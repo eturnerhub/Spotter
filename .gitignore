@@ -1,5 +1,5 @@
 # built or generated, not source
-app/
+/app/
 tests/out/
 __pycache__/
 *.pyc

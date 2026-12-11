@@ -1,0 +1,200 @@
+/* ---------- Body: what your training is doing inside you, what's ahead, and what to eat for it ----------
+   Everything here is built from your profile, your plan and what you've logged. Facts are kept short and sourced. */
+
+// how far along you are
+function trainCtx(){ const L=allLogs(), today=todayISO(), first=L.length? L[0].d: null, last=L.length? L[L.length-1].d: null;
+  const weeks=first? Math.max(0,daysBetween(first,today)/7): 0, recent=L.filter(x=>daysBetween(x.d,today)<=28).length;
+  const tr=liftTrends(), ups=tr.filter(t=>t.up>.005), strength=tr.length? tr.reduce((a,t)=>a+t.up,0)/tr.length: null;
+  return {L, n:L.length, first, last, gap: last? daysBetween(last,today): null, weeks, recent, mins:L.reduce((a,x)=>a+(x.mins||0),0), tr, ups, strength, ad:adherence(28)}; }
+
+/* ----- your build: the controls in Profile that make the figure look like you ----- */
+const FAT_W=F=> F<.17? 'Very lean': F<.375? 'Lean': F<.67? 'Average': F<.96? 'Softer': F<1.25? 'Heavier': 'Very heavy';
+const MUS_W=m=> m<.08? 'Light': m<.3? 'Below average': m<.55? 'About average': m<.8? 'Above average': m<1.02? 'Very muscular': 'Exceptional';
+// body fat that would put this weight at a given spot on the muscle scale
+function bfForM(b,p,m){ const sx=sexOf(p), [f0,f1]=FFMI_R[sx], h=b.hIn*.0254, ff=f0+m*(f1-f0), lean=(ff-6.1*(HREF[sx]-h))*h*h*2.2046; return (1-lean/b.lb)*100; }
+// five bodies at your height and weight, from lean and muscular to soft: the picture you pick sets your body fat
+function picChoices(b,p){ const sx=sexOf(p), lo=Math.max(BF_MIN[sx]+2,Math.min(30,bfForM(b,p,1.1))), hi=Math.min(50,Math.max(lo+12,bfForM(b,p,-.1)));
+  const span=Math.min(hi-lo,sx==='f'?26:24), mid=Math.max(lo+span/2,Math.min(hi-span/2,bodyFat(b,p))), a=Math.max(lo,mid-span/2);
+  return [0,1,2,3,4].map(i=>Math.round(a+span*i/4)); }
+const fatPic=(b,p,bf,on,act)=>{ const B=bodyModel(b,p,{bf}); B.key=bodyKey(B);
+  return `<button class="bpic${on?' on':''}" data-act="${act}" data-v="${bf}" aria-pressed="${!!on}"><span class="bpf">${standSVG(B)}</span><b>${esc(FAT_W(B.fat))}</b><small>about ${bf}%</small></button>`; };
+/* The build card: the figure stays in view (front and side) with a few numbers, and tabs below it hold one kind of
+   change each. Every change redraws just this card, so the body reshapes in place while you watch. In the Muscle tab
+   the area you're adjusting is colored on the figure. */
+const BTABS=[['fat','Body fat','chart'],['frame','Frame','user'],['where','Where fat sits','body'],['muscle','Muscle','spark']];
+const BHEAT={arms:['biceps','triceps','forearms'], sh:['side_delts','front_delts','rear_delts'], chest:['chest'], back:['lats','upper_back','traps'], core:['abs','obliques'], glutes:['glutes'], legs:['quads','hamstrings','adductors'], calves:['calves']};
+function buildPrev(){ const b=S.body, p=S.prof, B=calcBuild(b,false), bf=bodyFat(b,p), tab=ui.btab||'fat';
+  const hot= tab==='muscle'&&ui.bsel? Object.fromEntries((BHEAT[ui.bsel]||[]).filter(k=>MUSCLES[k]).map(k=>[k,1])): null;
+  return `<div class="bprev"><figure>${standSVG(B,hot)}<figcaption>Front</figcaption></figure><figure>${standSVG(B,hot,'side')}<figcaption>Side</figcaption></figure>
+      <ul class="bnums"><li><b>about ${Math.round(bf)}%</b><span>body fat</span></li><li><b>${esc(MUS_W(B.m))}</b><span>muscle for height</span></li><li><b>${fmt(toU(b.lb*(1-bf/100)))} ${unit()}</b><span>lean weight</span></li></ul></div>`; }
+function buildCard(){ const b=S.body, p=S.prof, m=b.bfm||'est', bf=bodyFat(b,p), sx=sexOf(p), tab=ui.btab||'fat', ti=BTABS.findIndex(x=>x[0]===tab);
+  const seg=(act,cur,map,cls)=>`<div class="seg sm wrap${cls?' '+cls:''}" role="group">${Object.entries(map).map(([k,n])=>`<button data-act="${act}" data-v="${k}" aria-pressed="${cur===k}">${esc(n)}</button>`).join('')}</div>`;
+  const chips=(f,cur,list)=>`<div class="seg sm wrap" role="group">${list.map(([k,n])=>`<button data-act="bshape" data-f="${f}" data-v="${k}" aria-pressed="${String(cur)===String(k)}">${esc(n)}</button>`).join('')}</div>`;
+  let panel='';
+  if(tab==='fat'){ const pics=picChoices(b,p), near=pics.reduce((x,y)=>Math.abs(y-bf)<Math.abs(x-bf)?y:x);
+    const wU= S.unit==='kg'? 'cm': 'in', wVal= b.waistIn? (S.unit==='kg'? Math.round(b.waistIn*2.54): b.waistIn): '';
+    const how={est:`Worked out from your height, weight, age and sex. Pick a picture or measure your waist to make it closer.`,
+      pic:`All five are at your height and weight. The leaner the body, the more of that weight is muscle. Tap the one closest to you.`,
+      pct:`From a body fat scale, a DEXA scan or calipers. The figure changes as you type.`, waist:`Measure around your stomach at the belly button, standing relaxed, after you breathe out. Spotter works out body fat from your waist and height (a method called relative fat mass).`}[m];
+    panel=`${seg('bfm',m,{est:'Estimate',pic:'Pick a picture',pct:'I know it',waist:'Measure waist'},'four')}<p class="psub">${esc(how)}</p>
+      ${m==='pic'?`<div class="bpics">${pics.map(v=>fatPic(b,p,v,b.bfm==='pic'&&Math.round(b.bf)===v||(!b.bf&&v===near),'bfpic')).join('')}</div>`:''}
+      ${m==='pct'?`<label class="bin">Body fat<span class="unitin"><input id="bfpct" type="number" inputmode="decimal" min="3" max="60" step=".5" value="${b.bf||Math.round(bf)}"><i>%</i></span></label>`:''}
+      ${m==='waist'?`<label class="bin">Waist<span class="unitin"><input id="bwaist" type="number" inputmode="decimal" min="${S.unit==='kg'?50:20}" max="${S.unit==='kg'?178:70}" step=".5" value="${wVal}" placeholder="${S.unit==='kg'?'86':'34'}"><i>${wU}</i></span></label>`:''}
+      <p class="note">Lean weight is everything that isn't fat: muscle, bone, organs and water. Compared with your height, it shows how much muscle you carry.</p>`; }
+  else if(tab==='frame') panel=`<p class="psub">Your bone structure: how wide you're built at the shoulders and hips. It doesn't change with training.</p>
+      <div class="frow"><span>Shoulders</span>${chips('shF',b.shF||0,[[-1,'Narrow'],[0,'Average'],[1,'Broad']])}</div>
+      <div class="frow"><span>Hips</span>${chips('hpF',b.hpF||0,[[-1,'Narrow'],[0,'Average'],[1,'Wide']])}</div>`;
+  else if(tab==='where') panel=`<p class="psub">Where fat shows up first on you, and leaves last. Most men carry it at the stomach and most women at the hips and thighs, but plenty of people don't.</p>
+      ${chips('dist',b.dist||(sx==='f'?'hips':sx==='m'?'belly':'even'),[['belly','Stomach'],['even','All over'],['hips','Hips and thighs']])}`;
+  else { const tune=b.tune||{}, tw=v=> v<=-2? 'Much smaller': v===-1? 'A bit smaller': v===0? 'Even with the rest': v===1? 'A bit bigger': 'Much bigger';
+    panel=`<p class="psub">Your overall muscle comes from your body fat and weight. If an area is bigger or smaller than the rest of you, adjust it here. The area you pick lights up on the figure.</p>
+      <ul class="tunes">${Object.keys(BREGS).map(r=>`<li class="${ui.bsel===r?'on':''}"><button class="tname" data-act="bsel" data-r="${r}" aria-pressed="${ui.bsel===r}">${esc(BREG_N[r])}</button><span class="stepper"><button data-act="btune" data-r="${r}" data-d="-1" aria-label="${esc(BREG_N[r])} smaller"${(tune[r]||0)<=-2?' disabled':''}>${PM(-1)}</button><output>${tw(tune[r]||0)}</output><button data-act="btune" data-r="${r}" data-d="1" aria-label="${esc(BREG_N[r])} bigger"${(tune[r]||0)>=2?' disabled':''}>${PM(1)}</button></span></li>`).join('')}</ul>
+      ${Object.values(tune).some(v=>v)?'<button class="btn ghost sm" data-act="btreset">Set every area back to even</button>':''}`; }
+  const next=BTABS[ti+1];
+  return `<section class="card bbuild zfig">${bodyTop('build')}
+    <div class="bbody">${buildPrev()}
+      <div class="bctl"><div class="btabs" role="tablist" aria-label="Parts of your build">${BTABS.map(([k,n,ic])=>`<button role="tab" data-act="btab" data-v="${k}" aria-selected="${k===tab}">${ico(ic)}<span>${esc(n)}</span></button>`).join('')}</div>
+        <div class="bpanel" role="tabpanel">${panel}
+          ${next?`<button class="bnext" data-act="btab" data-v="${next[0]}">Next: ${esc(next[1])}<i class="chev" aria-hidden="true">›</i></button>`:'<p class="note bdone">That\'s everything. Every figure in the app now uses this build.</p>'}</div></div></div>
+  </section>`; }
+// redraw only the build card (or just its figures while typing), and paint the figures straight away so nothing blinks
+function refreshBuild(prevOnly){ const el= prevOnly? $('.bbuild .bprev'): $('.bbuild'); if(!el){ render(); return; }
+  el.outerHTML= prevOnly? buildPrev(): buildCard();
+  for(const cv of $$('.bbuild .bprev canvas.figc')){ cv.dataset.q=1; paintOne(cv); }
+  for(const b of $$('.bbuild .bnums b')) b.classList.add('chg'); }
+
+/* ----- 1. where your body is: stages of the first months of training ----- */
+const STAGES=[
+  {id:'day1', at:0, h:'Day one', t:'Your first workouts mostly teach your brain the movements. Expect some soreness a day or two after. It fades quickly: after one or two sessions your muscles adapt and the same workout leaves you far less sore.'},
+  {id:'learn', at:0, h:'Learning the moves', t:'Right now your brain is getting better at each exercise: smoother reps, better balance, the right muscles firing at the right time. Soreness peaks 1 to 3 days after a workout and gets milder every week.'},
+  {id:'neural', at:2, h:'Strength jumps first', t:'Most of the strength you gain in these weeks comes from your nervous system: your brain is learning to switch on more of each muscle at once. That\'s why the weights climb fast before anything looks different.'},
+  {id:'grow', at:6, h:'Muscle starts to grow', t:'Around now, muscle growth starts to show up on measurements. Each workout switches on muscle building for a day or two afterward, and those small gains are starting to add up. Clothes may fit a little differently through the shoulders and legs.'},
+  {id:'visible', at:12, h:'Changes you can see', t:'Three months in, the changes are usually visible. A newer lifter training steadily and eating enough protein can add roughly 0.5 to 2 lb of muscle a month, and strength keeps climbing week to week.'},
+  {id:'base', at:26, h:'Building on a base', t:'Progress is slower now than in the first months, which is normal. Small, steady increases in weight or reps, plus a fresh mix of exercises every so often, keep it moving.'}];
+const STAGE_MARKS=[[0,'Start'],[2,'Week 2'],[6,'Week 6'],[12,'Month 3'],[26,'Month 6']], STAGE_AT=[0,22,45,71,100];
+// where a week count sits on the timeline (early weeks get more room)
+const stagePos=w=>{ const M=STAGE_MARKS.map(x=>x[0]); if(w>=26) return 100; let i=0; while(w>M[i+1]) i++; return STAGE_AT[i]+(w-M[i])/(M[i+1]-M[i])*(STAGE_AT[i+1]-STAGE_AT[i]); };
+function stageOf(c){ if(!c.n) return STAGES[0]; let s=STAGES[1]; for(const x of STAGES.slice(2)) if(c.weeks>=x.at) s=x; return s; }
+/* ----- where your body is headed: month by month, from your plan, how much of it you do, and how you're eating -----
+   Muscle: a newer lifter can add roughly 1 to 2 lb of muscle a month (about half that for women), less the more
+   muscle they already have, more when eating a little above maintenance and less in a calorie deficit. It goes to the
+   areas your plan trains most. Fat: eating less takes off about 0.5% of body weight a week (until you're lean), eating
+   more adds about 0.25%, and any muscle gained at a steady weight comes out of fat. Short sleep and little protein slow
+   the muscle side. These are averages; real bodies vary a lot. */
+const REG_W={legs:2,back:1.5,glutes:1.2,chest:1,sh:.8,arms:.8,calves:.4,core:.4};
+function planStim(){ const vol={};
+  // Spotter's plan: the weekly sets it aims each muscle at; your own workouts: the weeks you rotate through
+  if(AUTO()){ const T=autoTargets(wkStart(todayISO())); for(const m of MAIN) vol[m]=T[m]||0; }
+  else { const T= S.rot.seq.length? S.rot.seq.map(id=>S.weeks[id]).filter(Boolean): [tplFor(wkStart(todayISO()))]; for(const t of T){ const v=tplVol(t); for(const k in v) vol[k]=(vol[k]||0)+v[k]/T.length; } }
+  const st={}; for(const r in BREGS){ const sets=BREGS[r].reduce((a,k)=>a+(vol[k]||0),0)/BREGS[r].length; st[r]=Math.min(1.15,sets/10)**.6; }
+  const avg=Object.keys(st).reduce((a,r)=>a+st[r]*REG_W[r],0)/Object.values(REG_W).reduce((a,x)=>a+x,0);
+  return {st,avg,vol}; }
+function projectBody(months){ const b=S.body, p=S.prof, sx=sexOf(p), ad=adherence(28), k= ad&&ad.trained? Math.max(.3,Math.min(1,ad.overall)): .8;
+  const {st,avg}=planStim(), h=b.hIn*.0254, [f0,f1]=FFMI_R[sx], perM=(f1-f0)*h*h*2.2046;   // lb of lean mass per step of the muscle scale
+  // typical, not best case: most people don't train and eat perfectly every week
+  const R0={m:1.5,f:.75,x:1.1}[sx]*.8, ex={new:1,back:1.15,reg:.45}[p.exp]||1;
+  let lb=b.lb, bf=bodyFat(b,p); const out=[{n:0,lb,bf,lean:0,fat:0,gain:{}}], gain={}; for(const r in BREGS) gain[r]=0;
+  const wantLose=p.eat==='less', wantGain=p.eat==='more', lean={m:11,f:20,x:15}[sx], pro={most:1,some:.88,rarely:.72}[p.pro]||.88, slp={lo:.85,mid:.94}[p.sleep]||1;
+  let leanT=0, fatT=0;
+  for(let n=1;n<=months;n++){ const B=bodyModel(b,p,{lb,bf}), m=B.m;
+    // eating less keeps taking weight off until you're lean, then it levels out; eating more adds a little each month
+    let dW=0; if(wantLose&&bf>lean) dW=-Math.min(lb*.005*4.35,(bf-lean)/100*lb)*k;
+    else if(wantGain) dW=lb*.0025*4.35*k;
+    const cal= dW<-.2? .5: dW>.2? 1: .85, room=Math.max(0,Math.min(1.3,(1.15-m)/.85))**1.5;
+    const dLean=R0*ex*(p.exp==='back'&&m>.7? .45/1.15: 1)*room*cal*k*avg*pro*slp;
+    let dFat=dW-dLean; const fatLb=lb*bf/100, minFat=(lb+dW)*(BF_MIN[sx]+2)/100; if(fatLb+dFat<minFat) dFat=minFat-fatLb;
+    lb=lb+dLean+dFat; bf=(fatLb+dFat)/lb*100; leanT+=dLean; fatT+=dFat;
+    const dm=dLean/perM; for(const r in BREGS) gain[r]+=dm*(avg>0? Math.min(2.2,st[r]/avg): 0)-dm;
+    out.push({n,lb,bf,lean:leanT,fat:fatT,gain:Object.assign({},gain)}); }
+  return out; }
+const futureBody=q=>{ const B=bodyModel(S.body,S.prof,{lb:q.lb,bf:q.bf,gain:q.gain}); B.key=bodyKey(B); return B; };
+
+const LIMIT_FACTS={
+  shoulder:{h:'Your shoulder',avoid:'overhead presses, dips and other moves that put weight on the shoulder at the very end of its reach',build:'Rows, face pulls and rear-delt work strengthen the upper back and the small muscles around the shoulder blade, which help hold the joint in a good position.'},
+  elbow:{h:'Your elbow',avoid:'skull crushers, overhead triceps extensions and dips',build:'Tendons, the tough cords that attach muscle to bone, usually heal better with steady, gentle work than with complete rest. Slow, pain-free reps for the forearms and upper arms are where physical therapists often start.'},
+  wrist:{h:'Your wrist',avoid:'push-ups and other moves that bend your wrist back while it holds weight',build:'Holding dumbbells or push-up handles keeps your wrist straight. Grip work like carries and curls builds the forearm muscles that support the joint.'},
+  back:{h:'Your lower back',avoid:'Romanian deadlifts, back extensions and other heavy lifts where you bend forward',build:'Exercise is one of the most recommended treatments for long-lasting lower back pain. Learning to brace your core and building stronger glutes spreads out the work that would otherwise land on your back.'},
+  knee:{h:'Your knee',avoid:'deep lunges, split squats, step-ups and goblet squats',build:'Stronger quads and glutes take strain off the knee, and exercise is a first-line treatment for knee pain. Going only partway down, as far as feels fine, is a good place to start.'}};
+const PAIN_RULE='A little discomfort, up to about 3 out of 10, that settles by the next day is usually fine. Sharp pain, swelling, numbness, or pain that\'s worse the next morning means stop that move and get it checked by a doctor or physical therapist.';
+
+/* ----- 4. coming up ----- */
+function foodTargets(){ const b=S.body, p=S.prof, kg=b.lb*KG, cm=b.hIn*2.54, age=p.age||0, days=S.prof.days||3;
+  const sexAdj= p.sex==='m'? 5: p.sex==='f'? -161: -78, bmr=10*kg+6.25*cm-5*(age||30)+sexAdj;
+  const act= days<=1? 1.3: days<=3? 1.45: days<=5? 1.6: 1.75, maint=bmr*act;
+  const lose=p.eat==='less', gain=p.eat==='more';
+  const cal= lose? maint*.82: gain? maint+300: maint, r=x=>Math.round(x/10)*10;
+  const pro=[Math.round(kg*1.6/5)*5, Math.round(kg*2.2/5)*5], fat=Math.round(cal*.27/9), carb=Math.round((cal-((pro[0]+pro[1])/2)*4-fat*9)/4);
+  const water= p.sex==='f'? 2.7: 3.7, fiber=Math.round(cal/1000*14);
+  return {cal:r(cal), maint:r(maint), pro, fat, carb, water, fiber, lose, gain, rough:!age||!p.sex}; }
+
+/* ----- the page ----- */
+// the timeline at the top of the Body page: you now, and you after 1, 3, 6 or 12 months of this plan
+const BTL={1:'1 month',3:'3 months',6:'6 months',12:'1 year'};
+/* the one place your figure lives: where your plan is taking you, or your build as it is now (and the controls to fit it) */
+const bodyTop=m=>`${ttl('body','Your body','legs',m==='build'?'Change anything and the figure follows':'Now, and where your plan takes you')}
+  <div class="seg sm bmodes" role="group" aria-label="Show"><button data-act="bmode" data-v="ahead" aria-pressed="${m==='ahead'}">Where you're headed</button><button data-act="bmode" data-v="build" aria-pressed="${m==='build'}">Your build now</button></div>`;
+function bodyHero(c){ const N=ui.bodyT||3, view=ui.bodyV||'front', P=projectBody(12), q=P[N], now=calcBuild(S.body,false), fut=futureBody(q), today=todayISO();
+  const {st,avg}=planStim(), ps=S.prof, ad=adherence(28), k= ad&&ad.trained? Math.round(Math.max(.3,Math.min(1,ad.overall))*100): 80;
+  const top=Object.keys(BREGS).filter(r=>r!=='core').sort((a,b)=>st[b]*REG_W[b]-st[a]*REG_W[a]), even=Object.keys(BREGS).filter(r=>r!=='core').every(r=>st[r]>=.95*Math.max(...Object.values(st)));
+  const dW=q.lb-S.body.lb, dBF=q.bf-bodyFat(S.body,ps), when=nice(addD(today,Math.round(N*30.4)),{month:'short',year:addD(today,Math.round(N*30.4)).slice(0,4)!==today.slice(0,4)?'numeric':undefined});
+  const sgn=(x,d)=> (x>0?'+':x<0?'−':'')+fmt(Math.abs(Math.round(x*(d||1))/(d||1)));
+  const where= avg<.15? 'Your plan has little weekly work yet, so not much changes. Add a workout or two in Build and this updates.'
+    : even? 'Your plan trains every area about evenly, so the change shows all over.'
+    : `It shows most in your ${listJoin(top.slice(0,2).map(r=>BREG_N[r].toLowerCase()))}, the areas your plan trains most.`;
+  const wtLine= Math.abs(dW)<.6? `Your weight stays about the same, so the muscle you add replaces some fat.`: dW<0? `You're eating less, so your weight comes down: mostly fat, while lifting holds on to your muscle.`: `You're eating more, so your weight goes up a little; lifting steers more of it into muscle.`;
+  return `<section class="card bhero zfig">${bodyTop('ahead')}
+    <div class="bthead"><div class="seg sm" role="group" aria-label="How far ahead">${Object.entries(BTL).map(([n,l])=>`<button data-act="bodyt" data-v="${n}" aria-pressed="${+n===N}">${l}</button>`).join('')}</div>
+      <div class="seg sm" role="group" aria-label="View">${[['front','Front'],['side','Side']].map(([k2,l])=>`<button data-act="bodyv" data-v="${k2}" aria-pressed="${view===k2}">${l}</button>`).join('')}</div></div>
+    <div class="bfig"><figure>${standSVG(now,null,view)}<figcaption><b>Now</b><span>${fmt(toU(S.body.lb))} ${unit()}</span></figcaption></figure>
+      <span class="barr">${ico('fwd')}</span>
+      <figure>${standSVG(fut,null,view)}<figcaption><b>${esc(when)}</b><span>about ${fmt(toU(Math.round(q.lb*2)/2))} ${unit()}</span></figcaption></figure></div>
+    <ul class="bdelta"><li><b>${sgn(q.lean*(S.unit==='kg'?KG:1),10)} ${unit()}</b><span>muscle</span></li><li><b>${sgn(q.fat*(S.unit==='kg'?KG:1),10)} ${unit()}</b><span>fat</span></li><li><b>${Math.round(q.bf)}%</b><span>${dBF<=-.5||dBF>=.5?`body fat, now ${Math.round(q.bf-dBF)}%`:'body fat'}</span></li></ul>
+    <p class="bproj">${esc(where)} ${esc(wtLine)}</p>
+    <details class="more"><summary>How this is worked out</summary><p class="note">Based on doing about ${k}% of your plan${ad&&ad.trained?', like you have lately':''}, and ${ps.exp==='new'?'being newer to lifting, when muscle comes fastest':ps.exp==='back'?'coming back to lifting, when muscle returns fast':'years of lifting, when muscle comes slower'}. It's a rough picture from your height, weight and build, not a body scan. Real bodies vary, and progress is never a straight line.</p></details>
+  </section>`; }
+/* your lifts: the best set on each lift at the start and lately, so progress reads as real weights and reps.
+   Weighted lifts show the change in estimated strength (weight and reps folded into one number); bodyweight moves show reps. */
+function liftRows(){ const H=exHist(), best=hh=>hh.flatMap(x=>x.sets).filter(didSet).reduce((p,q)=>!p||(q.w>0? e1(q)>e1(p): xReps(q)>xReps(p))? q: p, null);
+  return Object.keys(H).filter(k=>EX[k]&&EX[k].type==='reps'&&!EX[k].warm&&H[k].length>=2).map(k=>{ const h=H[k], a=best([h[h.length-1]]), b=best(h.slice(0,3)); if(!a||!b) return null;
+    const wt=a.w>0&&b.w>0, rel= wt? e1(b)/e1(a)-1: xReps(b)/Math.max(1,xReps(a))-1; return {k,a,b,wt,rel,n:h.length}; }).filter(Boolean)
+    .sort((x,y)=>y.rel-x.rel||y.n-x.n).slice(0,6); }
+const setTxtS=x=> x.w>0? `${wDisp(x.w)} × ${xReps(x)}`: plural(xReps(x),'rep');
+function liftsCard(){ const L=liftRows(); if(!L.length) return '';
+  return `<section class="card zone">${ttl('up','Your lifts','push','Your best set on each lift, when you started and lately')}
+    <ul class="zlist lifts">${L.map(x=>{ const g= x.wt? Math.round(x.rel*100): xReps(x.b)-xReps(x.a), tx= x.wt? `${g>0?'+':''}${g}%`: `${g>0?'+':''}${plural(g,'rep')}`;
+      return `<li><span class="zi"><b>${esc(EX[x.k].name)}</b><small>${esc(setTxtS(x.a))} at the start, ${esc(setTxtS(x.b))} now</small></span><em class="trend ${g>0?'up':g<0?'dn':''}">${g===0?'Same':esc(tx)}</em></li>`; }).join('')}</ul>
+    <p class="note">For weighted lifts the percent folds weight and reps into one strength number, so 20 lb × 6 and 15 lb × 12 compare fairly.</p></section>`; }
+function viewBody(){ const c=trainCtx(), st=stageOf(c), today=todayISO(), ft=foodTargets();
+  const pos=stagePos(c.weeks);
+  const stageBar=`<div class="stg"><i class="stgf" style="width:${pos}%"></i>${STAGE_MARKS.map(([w,l],i)=>`<span style="left:${STAGE_AT[i]}%"><b></b><small>${l}</small></span>`).join('')}<em style="left:${pos}%"></em></div>`;
+  const stats= c.n? `<ul class="bstats"><li><b>${c.n}</b><span>${c.n===1?'workout':'workouts'}</span></li>${c.mins?`<li><b>${hmTxt(c.mins)}</b><span>training</span></li>`:`<li><b>${plural(Math.max(1,Math.ceil(c.weeks)),'week')}</b><span>training</span></li>`}<li><b>${c.strength!=null&&c.strength>.005?'+'+Math.round(c.strength*100)+'%':c.tr.length?'Steady':'–'}</b><span>${c.tr.length?'average lift strength':'strength trend'}</span></li></ul>`: '';
+  return `<header class="phd mast m-body">${pageHead('body','Your body','What your training is doing','good')}</header>
+    <div class="cols"><div>
+      ${ui.bmode==='build'? buildCard(): bodyHero(c)}
+      <section class="card">${ttl('chart','Your progress','good',c.n?'Your training so far, and what to expect at this stage':'Before your first workout')}
+        ${stats}
+        <div class="bstage"><p class="eyebrow">${c.n?`Week ${Math.max(1,Math.ceil(c.weeks))} · ${plural(c.recent,'workout')} in the last 4 weeks`:'Before your first workout'}</p><h2>${esc(st.h)}</h2><p>${esc(st.t)}</p>
+          ${S.prof.exp==='back'&&c.weeks<12?'<details class="more"><summary>Coming back after a break?</summary><p class="bnote">Muscle you built before comes back faster than it took to build. Your muscle fibers keep the extra control centers (nuclei) they gained the first time, a real kind of muscle memory, so they\'re ready to grow again.</p></details>':''}
+          ${c.gap!=null&&c.gap>=14?`<p class="bnote">It's been ${plural(c.gap,'day')} since your last workout. Strength and muscle fade slowly, so picking back up now loses very little.</p>`:''}
+          ${stageBar}</div>
+        </section>
+      ${liftsCard()}</div>
+    <div>
+      <section class="card zone">${ttl('leaf','What to eat for it','gold',ft.lose?'Daily targets for losing fat and keeping muscle':ft.gain?'Daily targets for building muscle':'Daily targets for your training')}
+        <div class="food"><div class="fcal"><b>${ft.cal.toLocaleString()}</b><span>calories a day</span><small>${ft.lose?`about ${(ft.maint-ft.cal).toLocaleString()} under what you burn`:ft.gain?'about 300 over what you burn':'about what you burn'}</small></div>
+          <ul class="fmac"><li class="p"><b>${ft.pro[0]} to ${ft.pro[1]} g</b><span>protein</span></li><li class="c"><b>${ft.carb} g</b><span>carbs</span></li><li class="f"><b>${ft.fat} g</b><span>fat</span></li></ul></div>
+        <ul class="zlist ffl">
+          <li class="t-gold"><b>Protein first</b><span>3 or 4 meals of 25 to 40 g: eggs, chicken, Greek yogurt, fish or tofu</span></li>
+          <li class="t-push"><b>Carbs fuel the work</b><span>Rice, potatoes, oats, fruit and bread refill your muscles</span></li>
+          <li class="t-pull"><b>Fiber and water</b><span>About ${ft.fiber} g of fiber and ${S.unit==='kg'?ft.water+' L':Math.round(ft.water*33.8)+' oz'} of water a day, food and drinks together</span></li>
+          <li class="t-good"><b>Weigh in weekly</b><span>No change after 2 or 3 weeks? Adjust by about 200 calories</span></li></ul>
+        <p class="note">${ft.rough?'Add your age and sex in Profile for a closer estimate. ':''}These are estimates from your height, weight and training days, not a prescription.</p></section>
+      <details class="card sup bsrc"><summary>Sources</summary><ul class="src">
+        <li>Early strength gains are mainly neural: Škarabot et al. 2021, European Journal of Applied Physiology.</li>
+        <li>Muscle growth measurable within weeks: Damas et al. 2016, Journal of Physiology.</li>
+        <li>Soreness and the repeated bout effect: Hyldahl et al. 2017, Frontiers in Physiology.</li>
+        <li>0.5 to 2 lb of muscle a month for newer lifters: American Council on Exercise.</li>
+        <li>Muscle memory and retained myonuclei: Psilander et al. 2019, Journal of Applied Physiology.</li>
+        <li>Calories: Mifflin et al. 1990, American Journal of Clinical Nutrition.</li>
+        <li>Protein 1.6 to 2.2 g per kg: Morton et al. 2018, British Journal of Sports Medicine.</li>
+        <li>Water and fiber: National Academies Dietary Reference Intakes, 2005.</li></ul></details></div></div>`; }
