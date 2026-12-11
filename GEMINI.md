@@ -1,0 +1,192 @@
+# Spotter: guide for the AI working on this project
+
+Read this whole file before changing anything. It explains what Spotter is, how the code is laid out, how to build and test it, and the rules the owner (Ethan) has set. Those rules come from many rounds of his feedback, so follow them even when another choice seems better.
+
+## What Spotter is
+
+Spotter is a workout app that runs in a phone browser and can be installed to the home screen. It has no server and no account: everything is saved in the browser's localStorage on the device.
+
+Each day it builds a fresh workout from:
+- the person's goal, schedule, equipment and time;
+- what they logged before (sets, reps, weight, how it felt);
+- their limits (pain, tight positions, moves they dislike).
+
+It shows each move with an animated 3D figure and a muscle heat map, runs the workout set by set with rest timers, and explains its choices in a calm coach voice.
+
+There are two plan modes:
+- **Spotter's plan** (`S.mode` is anything but `'custom'`; `AUTO()` returns true). The engine picks every workout.
+- **Your own workouts** (`S.mode==='custom'`). The person builds named workouts and puts them on days of the week.
+
+Inside Spotter's plan, `S.prof.kind` is the starting point picked in setup: `full`, `lift` (workouts first), `care` (fitness and body care) or `stretch` (stretching and recovery only, where every day is a `stretchDay`). `applyKind()` sets cardio and stretching to match; the person can still change each one. `S.prof.life` (1 to 10) and `S.prof.lifeT` (detail tags) describe how physical their days are; they lower volume, spare the lower back and add relief stretches (`RX()` in coach.js, `lifeStretch()`).
+
+There are two builds of the same code:
+1. `dist/index.html`: one self-contained file, used as a Claude artifact. It loads three.js from jsdelivr and the font from Google Fonts. It contains code that calls `window.claude.use(...)` (account sync, downloads). That code finds nothing outside Claude and falls back safely.
+2. `app/` (made by `build_app.py`): the standalone installable web app that testers use. It serves three.js and the font locally and adds a manifest, icons and an offline service worker. Account sync is removed, so data stays on the device. Ethan zips this folder and drags it onto his Netlify site (fancy-blini-53bf73.netlify.app). Every update has to go onto that same site so testers keep their data.
+
+## Rules from the owner (follow these)
+
+- No hyperlinks in the app.
+- No colored bars along the top or side of cards or sections. Full borders and tinted backgrounds are fine.
+- Muscles are shown in warm colors. Weights are in pounds by default.
+- Group colors: Push orange, Pull blue, Legs purple, Core gold. Cardio is shown with a heart, stretching with blue.
+- Tone: a calm coach. Short, plain sentences. "Less reading, more looking": prefer a picture, a bar or a chip over a paragraph.
+- No text may be cut off at any screen size: 320x640, 390x844, 844x390 landscape, 1280x800 desktop.
+- No icon redesign work. Ethan disliked every attempt; leave the icons as they are.
+- When a person's choice works against their goal (for example less cardio while trying to lose fat), the app must tell them the cost before going along with it, then respect their choice.
+- The workout screen stays front and center. The main button sits mid-screen and is easy to tap, not at the very bottom.
+- Batch changes and ship them together instead of many small updates.
+- Messages written for Ethan to send as himself contain no dashes.
+- Keep the app working offline. No server and no paid APIs; Ethan wants it cheap.
+
+## Files
+
+```
+build.py            joins src/ into dist/index.html
+build_app.py        turns dist/index.html into the standalone app in app/
+appkit/             draws the app icons (uses Playwright)
+vendor/             three.min.js and the Archivo font, used by build_app.py
+dist/index.html     the current build (matches src/)
+src/index.tpl.html  page shell: markup, fonts, and placeholders /*THEME*/ /*DATA*/ /*FIG*/ /*APP*/
+src/theme.css       all styles
+src/data.js         MUSCLES, the exercise library EX, NEED (equipment each move needs), presets
+src/data_more.js    more exercises (bodyweight, bands, cables, machines and more), merged into EX and NEED
+src/data_flow.js    warm-ups, cardio and cool-down stretches (same shape as EX, with ph: warm, cardio or cool)
+src/fig3d.js        the 3D figure's skeleton and the pose of every move
+src/figgl.js        WebGL renderer for the figures and the heat map painted on their skin
+src/heatmap.js      the flat front and back body map
+src/app/*.js        the app, joined in this order (order matters, see below)
+tests/              Playwright scripts that check the build (see Testing)
+```
+
+App files, in build order:
+
+| File | What it holds |
+|---|---|
+| icons.js | the icon set and small drawn illustrations |
+| core.js | the state `S`, `sanitize()` (loads and cleans saved data), `persist()`, `ui`, dates, `planOf(date)` and `itemsFor(date)` (what a day holds), `morphHTML()`, helpers |
+| disc.js | disciplines and sports: `DISC`, `SPORT`, `TRAIT`, `discOf`, `sportGuard`, `sportCare`, `traitList`, and the editor used in setup and on Profile (`trainEd`, `openTrain`) |
+| stage.js | cycle and life stage: `LSTAGE`, `lifeStage`, `stageLim`, `stageGentle`, `stageHold`, `stageWhyLines`, `PREG_STOP`, and the editor (`lifeEd`, `openLifeStage`) |
+| plan.js | swap alternatives, workout templates and splits (`SLOT`, `TPL`, `SPLIT`), plan building and rest checks |
+| coach.js | the coach's notes, cardio choices, the "why" lines, stretching |
+| auto.js | the engine for Spotter's plan: `autoTargets()` (weekly sets per muscle), `genDay0()` (builds a day), `presc()` (weight and rep progression) |
+| planner.js | weekly set limits per muscle (`LIM`) and the Plan page's month and week helpers |
+| builder.js | building your own workouts |
+| build.js | the Plan page: week card, shape panel (schedule, muscles, cardio, stretching), the muscle sheet (`openMus`), "How your plan works" |
+| today.js | the Today page, the workout session screen, rest flow, swap sheet |
+| loadouts.js | equipment setups, including dumbbell weights (a pair or a single) |
+| views.js | setup steps, Profile, Exercises, preferences |
+| body.js | the Body page (Ethan wants this reworked) |
+| missed.js | missed workouts: folding them into the next workout, or moving them to the next rest day |
+| change.js | suggested changes shown one way (`tcard`): what changes today, where the sets go, Apply or Keep original. Also the hard-day check-in (`openRough`) and equipment for a few days (`gearTmp`) |
+| events.js | `render()`, `VIEWS`, the one click handler (switch on `data-act`), sheets, toasts |
+
+## How the code works
+
+- **One global state `S`**, saved in localStorage under the key `ethan-workout-v1`. Main parts:
+  - `prof` (setup answers), `body`, `gear` (equipment setups);
+  - `progress` (logs by date), `pref` (likes, dislikes, muscle levels, cardio and volume feedback);
+  - `wfb` (workout ratings), `dayx` (per-day choices in Spotter's plan);
+  - `overrides`, `missed` and `fold` (moved and missed days), `gen` (frozen copies of finished days), `mode`.
+- **`sanitize()` in core.js is a whitelist.** Any field it doesn't copy over is dropped the next time the app loads. When you add a new saved field, add it to `sanitize()` too, or it will silently vanish.
+- **`persist()`** saves and bumps `S.updatedAt`. The engine's day cache keys off that.
+- **`ui`** holds screen state that isn't saved: current view, date, open panels and so on.
+- **Rendering.** `render()` in events.js draws the current view into `#main`. When the view is the same as last time it calls `morphHTML()`, which only changes the parts that differ. That keeps taps from flashing, keeps the scroll position, and leaves running figure animations alone. A different view is drawn fresh. Bottom sheets work the same way through `openSheet()` and `reSheet()`.
+- **Clicks.** Buttons carry `data-act="name"` plus `data-*` values. One delegated click handler in events.js switches on the action name. Add new actions there, not with addEventListener on elements inside `#main`.
+- **Function order.** Files are joined into one script. Function declarations are hoisted, so their order doesn't matter, but `const` and `let` values used while loading must come earlier in the build order (put them in core.js).
+- **CSS.** theme.css has grown by appending blocks, and later blocks win. Several selectors use a `:root` prefix to win on specificity. Check for class-name clashes before adding a new class; this has caused layout bugs before (`.wk`, `.mst` and `.warn` were all renamed for that reason).
+- **Figures.** Elements with `data-anim` are live figures; morphing keeps those nodes. `RUNTIME_ATTR` in core.js lists attributes the page sets while running (and `open` on details), which a redraw must not reset.
+
+## Build and test
+
+You need Python 3 with Playwright (`pip install playwright`, then `playwright install chromium`).
+
+```
+python3 build.py          # src/ -> dist/index.html
+python3 build_app.py      # dist/index.html -> app/ (standalone app)
+cd app && zip -r -X ../Spotter-app.zip .     # the zip Ethan drags onto Netlify
+```
+
+Tests run against `dist/index.html`, so build first. Opened from a `file:` URL, the page exposes `window.__t(code)`, which runs JavaScript inside the app so tests can set up any situation. `tests/setup_line.txt` holds a ready-made test profile. Screenshots go to `tests/out/`.
+
+| Command | What it checks |
+|---|---|
+| `python3 tests/err.py` | the page loads with no errors (prints `ok`) |
+| `python3 tests/sw.py` | swapping a move during a workout |
+| `python3 tests/ses.py 390 844 tests/out/ses.png` | the full workout session flow, as a screenshot strip |
+| `python3 tests/ses2.py 390 844 tests/out/ses2.png` | the position swap flow |
+| `python3 tests/sp.py 390` | the full setup flow and main screens at that width (try 390 and 1280; add `dark` for dark mode) |
+| `python3 tests/aud.py` | cut-off text audit at 4 sizes (one known harmless hit: `div#live.sr`, a screen-reader element) |
+| `python3 tests/eng.py hit,short,quit,cardiofail` | engine simulation: logs weeks of workouts in each mode and prints what the engine builds next |
+| `python3 tests/missed_move.py`, `missed_chain.py`, `missed_sizes.py` | a missed workout moving to the next rest day |
+| `python3 tests/gen.py "<js>"` | run any JavaScript in the app and print the result |
+| `python3 tests/shots.py OUTDIR "<js>" "shot:name" "click:selector"` | scripted screenshots (set W and H in the environment) |
+
+Before you hand any change back:
+1. Build.
+2. Run err.py, then the tests for the area you touched.
+3. Run aud.py, and check the screenshots at a phone size and in landscape.
+
+## What's next (Ethan's list)
+
+1. Walk the QA checklist. It lives in a separate spreadsheet that Ethan keeps.
+2. Add many more exercises. Every new move needs an EX entry, a NEED entry, a pose in fig3d.js, and a check that the figure, the muscles, the swap options and the engine all handle it.
+3. Rework the Body page (body.js). Ethan considers it the weakest part of the app.
+4. Stress-test the engine: odd schedules, injuries, very little equipment, missed weeks.
+5. Done: the workout screen is rebuilt round the move (today.js: `sessionView`, `secOf`, `subLine`, `paneFor`, `statRow`, `tmState`, `setDone`, `logList`, `actFor`; the `CAR` row and `carLay`; theme.css block "the workout, built round the move").
+   - The header is compact and takes the section's colour (`#ses[data-sec=...]` sets `--sc`): warm-up orange, lifting blue, cardio coral, cool-down teal, finish gold, as a glow in the header, the section name, the progress bar and the buttons.
+   - The exercise names are pills: a big one for the current move, and small ones beside it and a little higher for the previous and next (`.xt` big, `.xsp` small; `carMeasure` fits them so they never overlap, `carLay` places them). Swiping the card moves the pills with your finger.
+   - One card per move. Its border is the timer: a thick line that leaves the time pill's right edge, runs clockwise round the card and comes back into the pill's left edge at zero (`bdPath(w,h,pillWidth)`), when the pill fills green and says Go. The line, the time pill and the big buttons take the section's colour (`.sx3.ph-warm|main|cardio|cool` sets `--pc`/`--pci`): warm-up yellow-orange, lifting blue, cardio red, cool-down icy blue. In the last 5 seconds of a rest the line turns slowly to green, then Go.
+   - Resting: the figure fades and the set just done comes up in its place (reps chips, weight, and after the last set how many reps were left). With 5 seconds left it steps aside and the next set (or next move) comes back.
+   - The top of the card has a tile each for the set (with a bar of all the sets; tap it to see and change the ones done), the reps (or time) and the weight (`statRow`, `.sxt`). One big button below, with −15s / +15s (or Cancel / Finish when paused) either side while a timer runs.
+   - Finishing a key move gets a moment (`keyMove`, `CELE`, `ui.cele` in today.js; "finishing a key move" in theme.css): the button fills green from the bottom, a wave of green rises up the card into the set tile, the tile fills and turns to Done with a ring, the card glows, and a sound plays. Then the set panel comes up as usual; the rest waits for it. Key moves are lifting and cardio, plus the last move of the session, so a stretch day with no lifting still gets it.
+   - Fixed: starting a stretch or recovery day used to lose its moves (the locked copy of the day dropped `rec` and `rx`). `lockDay`, `planOf` and the save cleaner (`cleanRx`) now keep them.
+   - Moves that aren't key get a short version of the moment (the button and set tile turn green); a finished move's set tile stays green. The button on a finished move just says "Next exercise".
+   - Fell short of the target reps: the set panel offers to finish the set lighter (`finOf`, `finCard`, act `fin2`): the reps left, scaled up for the lighter weight. Taking it logs a second part and moves the sets still to come to that weight, with reps from `litePlan` (same effort, about two reps in reserve, between the plan's reps and six more, never over 20). Lowering the weight of the set just done does the same.
+   - Finishing a set lighter stops the rest and puts the move back on screen (`ui.fins`): the tiles read "Finish set k of n / Reps left / Lighter", the buttons are Cancel and "Set k finished" (acts `fincancel`, `finpart`). `finpart` logs the part (`dp` with its own planned reps `pr`), restarts the rest (`restAfter`) and opens the set panel showing both parts; if that part also came up short (`rpickp`), the panel offers another lighter finish, up to three parts.
+   - Taps and swipes: tapping the move beside this one (its pill, or Next exercise) slides the cards exactly like a swipe, using the neighbour card that `prepPeeks` built while idle (`tapSlide` in events.js), so it starts in a couple of milliseconds. A move that can't come on screen isn't offered (`showsMove`): while a timer runs a tap shows a note instead; in a rest's last 5 seconds a tap picks the move to go to. Pill sizes are measured once per name and width (`CMEM` in `carMeasure`).
+   - The row of names never overlaps anything: `carMeasure` measures the room between the progress bar and the muscle line (`CAR.top`, `CAR.bot`) and steps the type down until each name fits it (a side name that still can't fit at 10px gets a little wider and is scaled into place). `carLay` keeps every pill inside that room, never grows a side name taller than the title, and hands over one name to the next without drawing both at once (the title is gone by a third of a swipe, its small version shows from halfway). On phones under 340px the title gives back a little width. Test: `tests/workout_names.py`.
+   - Recovery and guardrails (phase from the v2 spec, sections 3, 4 and 6.2):
+     - Gear: `foam`, `massageball`, `massagegun`, `sauna`, `steam`, `coldplunge`, `tub`, `pool` in `EQUIP` (core.js, `REC_GEAR`), shown as "Recovery tools" and "Spa and pool" on the loadout screens (`SLOT_GROUPS`, loadouts.js). Pool has no moves yet (`SOON`): swims wait for distance logging.
+     - Moves: src/data_rec.js holds 19 recovery items from the v2 library (library ids kept): foam roller, massage ball and massage gun work, sauna, steam room, warm bath, cold plunge, cold shower, hot and cold contrast, and two breathing drills. All are `ph:'cool', warm:1` (never hard sets) with `rec` saying the kind (roll, ball, gun, heat, cold, contrast, breath); `cold:1` and `heat:1` drive the guardrails; `opt:1` items are offered as swaps but never put in a plan on their own. `REC_AREA` maps muscles to the rolling and massage moves.
+     - Cards: recovery items have no 3D pose. `recCard` (app/recov.js) draws what stands in for the figure: a body map with the area lit, a hot or cold card (with "Drink water after" for heat), the contrast rounds to scale, or a breathing circle paced by `br`. `figSVG` hands rec ids to it; the workout card, Steps view and guide (`openGuide`) all route around the pose animation for them.
+     - Engine (coach.js): `dayBlocks` puts one rolling or massage move first in the cool-down when the day's gear has the tool (`recTool`, the area that worked hardest; feet for a life on your feet), and slow breathing last for body-care mode, a hard day or a very physical life. `recoveryPlan` (rest days and stretching-only days) adds tools first, heat or cold near the end (`recTherm`: cold first on a day off; heat and cold take turns on stretching days) and breathing last, and a stretching day trims stretches to stay within your minutes. Cold is never put in a day with lifting.
+     - Guardrails: picking something cold in the swap sheet on a lifting day shows `coldGuard` (today.js): why, what to do today (heat if you have it), when it fits (`nextColdDay`), and the two choices. The Finish screen (`recAfter`) says what heat fits now and that the cold plunge waits. Hard cardio always comes after lifting (`withBlocks`, also for cardio saved in a workout), and after a heavy leg workout cardio skips running, jumping and burpees (`cardioPick(...,{legs})`, cue explains it).
+     - Rest by kind of move (`restKind`, `REST_BASE` in coach.js): big lifts 90 s, other compounds 90, smaller moves 60, holds 45, the low ends of the study ranges so workouts keep their sets; the rest setting nudges all of them (60 is "Standard", 0 turns the timer off). Tests: `engine_rest_times.py`, `engine_recovery.py`, `engine_leg_cardio.py`, `workout_recovery_cards.py W H`, `workout_recovery_swap.py W H`.
+   - Swapping a warm-up or cool-down move for a reason that sets it aside now keeps your pick: the slot is rebuilt, so the pick moves to the new slot (`doSwap`).
+   - Done is green and stays: the end of a timed set holds a green Done (pill and the line all the way round), and every finished move keeps that green Done on its card (`TM_END` from `tmState`; shown during the celebration too, and the clock never writes over it: `endShown`). While a rest runs the pill shows the rest instead. The set tile says "Complete" (set a little smaller, but a number's height, so the tiles don't shrink). A finished warm-up or cool-down move no longer jumps to the next one; it stays with its Done until Next exercise or a swipe. Test: `tests/workout_done.py W H`.
+   - The card sits 36px under the header (30px on short landscape), so the timer pill on its top edge always has a clear gap above it. Test: `tests/workout_pill_gap.py`.
+   - Steps view in the workout card: the arrows and dots have their own row under the figure (`.fbox.stswipe` is a grid), and the step's words sit in the tip's three-line box (`stepCap`; `stepsStage(id,1)` leaves its own caption out). On a short landscape screen the arrows go either side of the figure and the words sit beside the card, above the button (`.cue.stc.dk`). Test: `tests/workout_steps.py`.
+   - What's different about today's version of a move (added, swapped, changed, weight set to what you have) is a small badge on the title pill's corner, not a line of text: plus for added, arrows for swapped, a pencil for any change (`noteFor`, `NOTEIC`, `.xbg`; the side names get a white dot, `.xdt`). It sits outside the layout so the header never grows. Tapping the title of the move you're on reads the whole note as a toast, and the title's label carries it for screen readers. Test: `tests/workout_badges.py W H`.
+   - Short landscape: every bottom button is two lines tall, since a long label ("Start the 30-second timer") wraps there.
+   - Every card is the same shape, so nothing moves when you swipe: the tile row always keeps room for a set bar (`SXD0`, an unseen bar), the tip sits in a box three lines tall (`cueFit` steps the type down, not below 12px, for a tip that needs more), the move's phase ("Lower · 2 sec") has its own line under the figure, every title pill is the same height, and the line of muscles under the title is always one row (`subFit` leaves off muscles at the end that don't fit). Hyphenated words in names never split (`nwh`). Pill sizes are measured unscaled (`snug` divides by the pill's current scale), which fixed titles cached too narrow. Tests: `tests/workout_same_size.py W H` and `tests/workout_peek_match.py W H`.
+   - Moving to another move puts its section colours on at once (`#ses.notr` switches transitions off for that render), so the card that slid in never flips back to the old section's colour; the header starts easing to the new section the moment a swipe or tap commits (`secTo`). Buttons in the session press in at once (`:active` scale) and use `touch-action: manipulation`.
+   - The set editor (`qEditor`) is one row per number with a box for the part done lighter, a dashed box to add one, and Save. Changing a lighter part's weight moves its reps so the work stays the same. The sets list has Clear all (with Undo).
+   - Hand-fixed sets are marked `fx:1` in the log. Each one is a miss for the engine: the goal is plans good enough that nobody needs to fix a set. Progression already steps down after short sets.
+   - Two-sided timed sets pause 5 seconds in the middle to switch. Sounds are made in code (`SFX`, `sfx()` in core.js).
+   - Tests: `tests/workout_flow.py W H`, `tests/workout_cut.py` and `tests/workout_names.py`.
+6. Done: the science guardrails with recovery tools as cool-down options, and the first library batch (the recovery items). Next from the v2 library: strength and cardio moves in batches, each with a pose.
+7. Done: disciplines and sports (v2 spec layer 2; data/v2 library.json `disciplines` and `sport_hobby_tags`). All of it is in src/app/disc.js.
+   - Disciplines (`DISC`): strength, bodyweight and calisthenics, cardio, endurance, stretching and mobility, combat, swimming, yoga and Pilates, dance and barre, athletic power, and something else (named in `discO`). Each is Main focus, Sprinkle in or On demand (`DLV`). `live:1` ones change plans now; the others are saved and show "Moves coming later" until their moves are in the library.
+   - Sports (`SPORT`): golf, pickleball, tennis, skiing, hiking, court sports, field sports, climbing (Playing or Paused, no season), cycling, paddling, gardening, and something else (`sportO`). Each is In season (with play days, Mon=0), Off season or Paused (`SEAS`). A sport only brings its own traits (`tr`, looked up in `TRAIT`), never moves that don't fit it. Traits with no moves yet (`traitLive` false: upper-back rotation, rotational power, landing, rotational core) are listed as coming later.
+   - Profile: `S.prof.disc` {key: level}, `S.prof.sports` {key: {s, days}}, `discO`, `sportO`, cleaned in the save cleaner (core.js) and part of the RX cache key. `discOf(p)` gives the picks, or the old starting point's equivalent when nothing is picked (full: strength main and cardio sprinkled in; lift: strength; care: strength and mobility; stretch: mobility). With no picks, every plan is byte-for-byte what it was before this phase (checked against the last build for all four starting points, 4 lengths and 3 old sports answers).
+   - The old "Other sports or hard activity" question is gone from setup and Profile. `sportLoad(p)` works it out from in-season play days (1-2 days some, 3+ lots); until someone picks sports, their old answer still counts, and the sheet asks them to pick their sports.
+   - Setup: a new step 'train' after 'kind' ("What do you do, or want to try?"). Profile: the row "What you train" opens the same editor (`trainEd`, prefix su in setup, pd on Profile; handlers by regex in events.js; `trainTap`, `trainSave`). Strength can't be removed while the starting point lifts; it's Main focus or Sprinkle in. Cardio picks with cardio off show a note instead of silently doing nothing.
+   - Engine:
+     - RX (coach.js): cardio or endurance as a main focus: weekly cardio x1.5 (at least 45 min), and a session can give cardio 40% of its time (`R.cardio.sh`, cap 30 min). Combat main: x1.25 and 33%. Endurance main keeps cardio steady (no bursts). Strength sprinkled in: x1.25 and 10% more of each session for cardio. Cardio you turned off stays off. Each choice adds a line to the plan's reasons.
+     - Calisthenics main: the move picker puts bodyweight moves first (`isBwMove`), so push-ups, pull-ups, dips and split squats lead whenever the gear allows.
+     - Mobility main (not body-care mode, which already does this): one more mobility move in the warm-up, one more stretch, held 10 s longer. Sprinkled in: one more stretch. `blockMins` counts them, so workouts still fit your minutes.
+     - Combat: main makes every other cardio shadow boxing; sprinkled in makes shadow boxing the burst move whenever bursts come up (`cardioPick`).
+     - Sports in a workout (`genDay0`, auto.js): one move from a trait, rotating day to day, that fits the day's muscles and isn't a second move for a muscle already trained today. Sprinkled-in calisthenics joins the same rotation as the trait `calis`. A sport's warm-up move goes first in the warm-up, and its stretches score higher in the cool-down.
+     - In season: the day before a play day, `sportGuard` lowers readiness for the sport's guard muscles to 0.3 (0.6 when you play 3+ days, or those muscles would never train), so moves that load them sit out and the rest of the week makes the sets up, with a reason line ("Golf tomorrow: today goes easy on your lower back and grip"). The play day and the day before also get extra stretches for those muscles (`sportCare`), on workout and rest days.
+   - Tests: `tests/engine_disciplines.py` (two weeks of plans for each choice), `tests/setup_train.py` (setup step and Profile sheet at 4 sizes: taps, saving, nothing cut off).
+   - Next for this layer: moves for the traits and disciplines that wait on them (swimming, yoga, dance, athletic power, rotation work), then On demand sessions you can start from Today.
+8. Done: cycle and life stage (v2 spec 1.3). All of it is in src/app/stage.js. Names are `LSTAGE` and `lifeStage()` because body.js already has `STAGES` and `stageOf()` for progress stages: never reuse those names (a second `function stageOf` silently replaces the first).
+   - Settings: `S.prof.cyc` (period check-ins), `stage` ('', preg, post, meno), `due`, `born`, `clear` (cleared for exercise after birth). Cleaned in core.js, part of the RX cache key (as `lifeStage(today)`). Profile row "Cycle and life stage" opens `openLifeStage`; the same editor (`lifeEd`, prefix pd or su, handlers by regex in events.js, dates through a 'change' listener on `data-lfo`) shows in the setup body step unless sex is Male (picking sex re-renders the step).
+   - Period check-ins: no calendar and no cycle syncing (McNulty 2020: the phase makes a trivial difference). Turning them on adds "Period: low energy" and "Period: cramps" to "How's today going?" (`ROUGH.pe`, `ROUGH.pc` in change.js, `S.dayx[d].per` 'e' or 'c'), shown with the same explain-first card. Cramps: lighter like low energy, steady cardio only (`cardioPick`), and child's pose, knees to chest, cobra and figure-four score higher in the cool-down. Hidden while pregnant.
+   - Pregnant (ACOG 804, Canadian guideline 2019): sauna, steam, hot bath, contrast and cold plunge leave every picker (`stageLim` joins `limFor`); cardio has no bursts; pelvic floor squeezes join cool-downs and rest days. From 20 weeks (or with no due date): moves on your back (`SUPINE`) or stomach (`PRONE`) and jumping (`JUMPS`) leave too, and weights hold (`stageHold` makes `presc` act as on a low-energy day). Workout days show "When to stop" with ACOG's warning signs (`PREG_STOP`).
+   - After birth: until the person says they're cleared, workout days become "Gentle recovery" days (the stretching-day builder: walk, gentle stretches, pelvic floor; no inchworm, nothing on the stomach, no running or jumping). Once cleared, sets ramp from 60% at 6 weeks to 100% at 12 weeks (`ramp`, applied to dose and lifting time in `genDay0`), with no running or jumping before 12 weeks (Goom, Donnelly and Brockwell 2019). Pelvic floor work continues for the first year (2025 Canadian postpartum guideline: daily pelvic floor training). After a year the stage stops applying.
+   - Perimenopause or menopause (LIFTMOR; Strong, Steady and Straight 2022): the traits `balance` and `thext` join the sport trait rotation (`stageTraits`), warm-ups start with jumping jacks unless low impact applies, and cardio puts walking and jogging before the bike and rower.
+   - New item: `rec_pelvic_floor` (data_rec.js), drawn by the breathing card with its own words (`brw`).
+   - Also fixed: the explain-first card matched moves by slot, so a move that changed slots showed as "left out" and "new today". `diffRows` now matches by the move when the slot moved.
+   - Tests: `tests/engine_life_stage.py` (two weeks per stage against its rules), `tests/setup_life_stage.py` (sheet, period choices, warning row and setup section at 320 and 390). With no stage set, plans are byte-for-byte unchanged.
+9. Later, maybe: a "describe what you want" box that reads plain text with a built-in word list (no paid AI) and turns it into the same settings the buttons change. Buttons stay the main way to use the app.

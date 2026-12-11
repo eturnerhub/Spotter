@@ -1,0 +1,5749 @@
+{
+  "equipment_map": [
+    {
+      "library_name": "Ab Wheel",
+      "spotter_keys": [],
+      "new_key": {
+        "id": "abwheel",
+        "label": "Ab wheel"
+      },
+      "note": ""
+    },
+    {
+      "library_name": "Air / Assault Bike",
+      "spotter_keys": [
+        "bike"
+      ],
+      "new_key": null,
+      "note": "covered by exercise bike"
+    },
+    {
+      "library_name": "Ballet Barre",
+      "spotter_keys": [
+        "chair",
+        "table"
+      ],
+      "new_key": null,
+      "note": "sturdy chair or counter works as barre"
+    },
+    {
+      "library_name": "Barbell",
+      "spotter_keys": [
+        "bb"
+      ],
+      "new_key": null,
+      "note": ""
+    },
+    {
+      "library_name": "Battle Ropes",
+      "spotter_keys": [],
+      "new_key": {
+        "id": "battlerope",
+        "label": "Battle ropes"
+      },
+      "note": ""
+    },
+    {
+      "library_name": "Bench",
+      "spotter_keys": [
+        "bench"
+      ],
+      "new_key": null,
+      "note": ""
+    },
+    {
+      "library_name": "Bench/Box",
+      "spotter_keys": [
+        "bench",
+        "step"
+      ],
+      "new_key": null,
+      "note": "either bench or step/box"
+    },
+    {
+      "library_name": "Bike / Treadmill / Rower",
+      "spotter_keys": [
+        "bike",
+        "tread",
+        "rower"
+      ],
+      "new_key": null,
+      "note": "any one cardio machine"
+    },
+    {
+      "library_name": "Bodyweight",
+      "spotter_keys": [],
+      "new_key": null,
+      "note": "no equipment needed"
+    },
+    {
+      "library_name": "Cable Machine",
+      "spotter_keys": [
+        "cable"
+      ],
+      "new_key": null,
+      "note": ""
+    },
+    {
+      "library_name": "Calf Machine / Step",
+      "spotter_keys": [
+        "machines",
+        "step"
+      ],
+      "new_key": null,
+      "note": "either weight machine or step"
+    },
+    {
+      "library_name": "Chest Press Machine",
+      "spotter_keys": [
+        "machines"
+      ],
+      "new_key": null,
+      "note": "selectorized weight machine"
+    },
+    {
+      "library_name": "Cold Shower",
+      "spotter_keys": [],
+      "new_key": null,
+      "note": "standard home shower; no extra equipment"
+    },
+    {
+      "library_name": "Double-End / Speed Bag",
+      "spotter_keys": [],
+      "new_key": {
+        "id": "speedbag",
+        "label": "Speed or double-end bag"
+      },
+      "note": ""
+    },
+    {
+      "library_name": "Dry / Infrared Sauna",
+      "spotter_keys": [],
+      "new_key": {
+        "id": "sauna",
+        "label": "Sauna"
+      },
+      "note": ""
+    },
+    {
+      "library_name": "Dumbbells",
+      "spotter_keys": [
+        "db"
+      ],
+      "new_key": null,
+      "note": "placed in load: db rather than need"
+    },
+    {
+      "library_name": "EZ-Bar",
+      "spotter_keys": [
+        "bb"
+      ],
+      "new_key": null,
+      "note": "covered by barbell"
+    },
+    {
+      "library_name": "Foam Roller",
+      "spotter_keys": [],
+      "new_key": {
+        "id": "foam",
+        "label": "Foam roller"
+      },
+      "note": ""
+    },
+    {
+      "library_name": "Gymnastic Rings / TRX",
+      "spotter_keys": [
+        "pullup",
+        "table"
+      ],
+      "new_key": null,
+      "note": "pull-up bar or sturdy table covers inverted row"
+    },
+    {
+      "library_name": "Hack Squat Machine",
+      "spotter_keys": [
+        "machines"
+      ],
+      "new_key": null,
+      "note": "selectorized weight machine"
+    },
+    {
+      "library_name": "Heavy Bag & Gloves",
+      "spotter_keys": [],
+      "new_key": {
+        "id": "heavybag",
+        "label": "Heavy bag and gloves"
+      },
+      "note": ""
+    },
+    {
+      "library_name": "Hot Bath / Epsom Salt Soak",
+      "spotter_keys": [],
+      "new_key": {
+        "id": "tub",
+        "label": "Bathtub or hot soak"
+      },
+      "note": ""
+    },
+    {
+      "library_name": "Ice Bath / Cold Plunge",
+      "spotter_keys": [],
+      "new_key": {
+        "id": "coldplunge",
+        "label": "Ice bath or cold plunge"
+      },
+      "note": ""
+    },
+    {
+      "library_name": "Incline Bench",
+      "spotter_keys": [
+        "bench"
+      ],
+      "new_key": null,
+      "note": ""
+    },
+    {
+      "library_name": "Jump Rope",
+      "spotter_keys": [
+        "rope"
+      ],
+      "new_key": null,
+      "note": ""
+    },
+    {
+      "library_name": "Kettlebells",
+      "spotter_keys": [
+        "kb"
+      ],
+      "new_key": null,
+      "note": ""
+    },
+    {
+      "library_name": "Lacrosse / Massage Ball",
+      "spotter_keys": [],
+      "new_key": {
+        "id": "massageball",
+        "label": "Massage or lacrosse ball"
+      },
+      "note": ""
+    },
+    {
+      "library_name": "Lap Pool",
+      "spotter_keys": [],
+      "new_key": {
+        "id": "pool",
+        "label": "Lap pool"
+      },
+      "note": ""
+    },
+    {
+      "library_name": "Leg Extension Machine",
+      "spotter_keys": [
+        "machines"
+      ],
+      "new_key": null,
+      "note": "selectorized weight machine"
+    },
+    {
+      "library_name": "Leg Press Machine",
+      "spotter_keys": [
+        "machines"
+      ],
+      "new_key": null,
+      "note": "selectorized weight machine"
+    },
+    {
+      "library_name": "Lying Leg Curl Machine",
+      "spotter_keys": [
+        "machines"
+      ],
+      "new_key": null,
+      "note": "selectorized weight machine"
+    },
+    {
+      "library_name": "Medicine Ball",
+      "spotter_keys": [],
+      "new_key": {
+        "id": "medball",
+        "label": "Medicine ball"
+      },
+      "note": ""
+    },
+    {
+      "library_name": "Pec Deck Machine",
+      "spotter_keys": [
+        "machines"
+      ],
+      "new_key": null,
+      "note": "selectorized weight machine"
+    },
+    {
+      "library_name": "Percussion Massage Gun (Theragun)",
+      "spotter_keys": [],
+      "new_key": {
+        "id": "massagegun",
+        "label": "Percussion massage gun"
+      },
+      "note": ""
+    },
+    {
+      "library_name": "Plyo Box / Step",
+      "spotter_keys": [
+        "step"
+      ],
+      "new_key": null,
+      "note": ""
+    },
+    {
+      "library_name": "Pull-Up Bar / Dip Station",
+      "spotter_keys": [
+        "pullup"
+      ],
+      "new_key": null,
+      "note": "pull-up bar or pull-up/dip station"
+    },
+    {
+      "library_name": "Rack",
+      "spotter_keys": [
+        "bb"
+      ],
+      "new_key": null,
+      "note": "assumed part of barbell setup"
+    },
+    {
+      "library_name": "Resistance Bands",
+      "spotter_keys": [
+        "bands"
+      ],
+      "new_key": null,
+      "note": ""
+    },
+    {
+      "library_name": "Rope",
+      "spotter_keys": [
+        "cable"
+      ],
+      "new_key": null,
+      "note": "cable attachment"
+    },
+    {
+      "library_name": "Rope/Bar",
+      "spotter_keys": [
+        "cable"
+      ],
+      "new_key": null,
+      "note": "cable attachment"
+    },
+    {
+      "library_name": "Rowing Ergometer",
+      "spotter_keys": [
+        "rower"
+      ],
+      "new_key": null,
+      "note": ""
+    },
+    {
+      "library_name": "Running Shoes",
+      "spotter_keys": [
+        "out"
+      ],
+      "new_key": null,
+      "note": "outdoor run or treadmill"
+    },
+    {
+      "library_name": "Seated Calf Machine",
+      "spotter_keys": [
+        "machines"
+      ],
+      "new_key": null,
+      "note": "selectorized weight machine"
+    },
+    {
+      "library_name": "Seated Leg Curl Machine",
+      "spotter_keys": [
+        "machines"
+      ],
+      "new_key": null,
+      "note": "selectorized weight machine"
+    },
+    {
+      "library_name": "Shoulder Press Machine",
+      "spotter_keys": [
+        "machines"
+      ],
+      "new_key": null,
+      "note": "selectorized weight machine"
+    },
+    {
+      "library_name": "Sled / Prowler",
+      "spotter_keys": [],
+      "new_key": {
+        "id": "sled",
+        "label": "Sled or prowler"
+      },
+      "note": ""
+    },
+    {
+      "library_name": "Stair Climber",
+      "spotter_keys": [],
+      "new_key": {
+        "id": "stairs",
+        "label": "Stair climber"
+      },
+      "note": ""
+    },
+    {
+      "library_name": "Stationary / Road Bike",
+      "spotter_keys": [
+        "bike"
+      ],
+      "new_key": null,
+      "note": ""
+    },
+    {
+      "library_name": "Steam Room",
+      "spotter_keys": [],
+      "new_key": {
+        "id": "steam",
+        "label": "Steam room"
+      },
+      "note": ""
+    },
+    {
+      "library_name": "Treadmill",
+      "spotter_keys": [
+        "tread"
+      ],
+      "new_key": null,
+      "note": ""
+    },
+    {
+      "library_name": "Weighted Backpack / Ruck",
+      "spotter_keys": [],
+      "new_key": {
+        "id": "ruck",
+        "label": "Weighted backpack or ruck"
+      },
+      "note": ""
+    },
+    {
+      "library_name": "Yoga / Exercise Mat",
+      "spotter_keys": [],
+      "new_key": null,
+      "note": "floor space only; no special equipment needed"
+    }
+  ],
+  "items": [
+    {
+      "library_id": "str_db_bench_press",
+      "match": "same",
+      "spotter_id": "db_bench_press",
+      "parts": [
+        "main"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "bench"
+        ]
+      ],
+      "load": "db",
+      "bwOk": 0,
+      "muscles": {
+        "chest": 1,
+        "front_delts": 0.55,
+        "triceps": 0.45
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "str_bb_bench_press",
+      "match": "same",
+      "spotter_id": "bb_bench_press",
+      "parts": [
+        "main"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "bb"
+        ],
+        [
+          "bench"
+        ]
+      ],
+      "load": "bb",
+      "bwOk": 0,
+      "muscles": {
+        "chest": 1,
+        "front_delts": 0.55,
+        "triceps": 0.45
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "str_incline_db_press",
+      "match": "variant",
+      "spotter_id": "db_bench_press",
+      "parts": [
+        "main"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "bench"
+        ]
+      ],
+      "load": "db",
+      "bwOk": 0,
+      "muscles": {
+        "chest": 1,
+        "front_delts": 0.55,
+        "triceps": 0.45
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "str_incline_bb_press",
+      "match": "variant",
+      "spotter_id": "bb_bench_press",
+      "parts": [
+        "main"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "bb"
+        ],
+        [
+          "bench"
+        ]
+      ],
+      "load": "bb",
+      "bwOk": 0,
+      "muscles": {
+        "chest": 1,
+        "front_delts": 0.55,
+        "triceps": 0.45
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "str_machine_chest_press",
+      "match": "variant",
+      "spotter_id": "db_bench_press",
+      "parts": [
+        "main"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "machines"
+        ]
+      ],
+      "load": "stack",
+      "bwOk": 0,
+      "muscles": {
+        "chest": 1,
+        "front_delts": 0.55,
+        "triceps": 0.45
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "str_cable_chest_fly",
+      "match": "variant",
+      "spotter_id": "db_fly",
+      "parts": [
+        "main"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "cable"
+        ],
+        [
+          "bench"
+        ]
+      ],
+      "load": "stack",
+      "bwOk": 0,
+      "muscles": {
+        "chest": 1,
+        "front_delts": 0.55
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "str_pec_deck",
+      "match": "variant",
+      "spotter_id": "db_fly",
+      "parts": [
+        "main"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "machines"
+        ]
+      ],
+      "load": "stack",
+      "bwOk": 0,
+      "muscles": {
+        "chest": 1,
+        "front_delts": 0.55
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "str_low_to_high_fly",
+      "match": "variant",
+      "spotter_id": "db_fly",
+      "parts": [
+        "main"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "cable"
+        ]
+      ],
+      "load": "stack",
+      "bwOk": 0,
+      "muscles": {
+        "chest": 1,
+        "front_delts": 0.55
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "str_one_arm_db_row",
+      "match": "same",
+      "spotter_id": "one_arm_row",
+      "parts": [
+        "main"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "bench",
+          "chair"
+        ]
+      ],
+      "load": "db",
+      "bwOk": 0,
+      "muscles": {
+        "lats": 1,
+        "upper_back": 0.85,
+        "biceps": 0.55,
+        "rear_delts": 0.45
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "str_bb_bent_row",
+      "match": "same",
+      "spotter_id": "bb_row",
+      "parts": [
+        "main"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "bb"
+        ]
+      ],
+      "load": "bb",
+      "bwOk": 0,
+      "muscles": {
+        "upper_back": 1,
+        "lats": 0.85,
+        "rear_delts": 0.55,
+        "biceps": 0.45,
+        "lower_back": 0.45
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "str_chest_supported_row",
+      "match": "variant",
+      "spotter_id": "one_arm_row",
+      "parts": [
+        "main"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "bench"
+        ]
+      ],
+      "load": "db",
+      "bwOk": 0,
+      "muscles": {
+        "upper_back": 1,
+        "lats": 0.85,
+        "rear_delts": 0.55,
+        "biceps": 0.45
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "str_lat_pulldown",
+      "match": "same",
+      "spotter_id": "lat_pulldown",
+      "parts": [
+        "main"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "cable",
+          "machines"
+        ]
+      ],
+      "load": "stack",
+      "bwOk": 0,
+      "muscles": {
+        "lats": 1,
+        "biceps": 0.55,
+        "upper_back": 0.45
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "str_seated_cable_row",
+      "match": "same",
+      "spotter_id": "cable_row",
+      "parts": [
+        "main"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "cable"
+        ]
+      ],
+      "load": "stack",
+      "bwOk": 0,
+      "muscles": {
+        "upper_back": 1,
+        "lats": 0.85,
+        "biceps": 0.55,
+        "rear_delts": 0.45
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "str_straight_arm_pulldown",
+      "match": "variant",
+      "spotter_id": "db_pullover",
+      "parts": [
+        "main"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "cable"
+        ]
+      ],
+      "load": "stack",
+      "bwOk": 0,
+      "muscles": {
+        "lats": 1,
+        "triceps": 0.55,
+        "abs": 0.41,
+        "obliques": 0.27
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "str_face_pull",
+      "match": "same",
+      "spotter_id": "face_pull",
+      "parts": [
+        "main",
+        "warm"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "cable"
+        ]
+      ],
+      "load": "stack",
+      "bwOk": 0,
+      "muscles": {
+        "rear_delts": 1,
+        "upper_back": 0.55
+      },
+      "other_targets": [
+        "External Rotators"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "str_db_ohp",
+      "match": "same",
+      "spotter_id": "seated_ohp",
+      "parts": [
+        "main"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "bench",
+          "chair"
+        ]
+      ],
+      "load": "db",
+      "bwOk": 0,
+      "muscles": {
+        "front_delts": 1,
+        "side_delts": 0.85,
+        "triceps": 0.55,
+        "chest": 0.45
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "str_bb_ohp",
+      "match": "same",
+      "spotter_id": "bb_ohp",
+      "parts": [
+        "main"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "bb"
+        ]
+      ],
+      "load": "bb",
+      "bwOk": 0,
+      "muscles": {
+        "front_delts": 1,
+        "side_delts": 0.85,
+        "triceps": 0.55,
+        "abs": 0.41,
+        "obliques": 0.27
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "str_machine_ohp",
+      "match": "variant",
+      "spotter_id": "seated_ohp",
+      "parts": [
+        "main"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "machines"
+        ]
+      ],
+      "load": "stack",
+      "bwOk": 0,
+      "muscles": {
+        "front_delts": 1,
+        "side_delts": 0.85,
+        "triceps": 0.55
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "str_db_lateral_raise",
+      "match": "same",
+      "spotter_id": "lateral_raise",
+      "parts": [
+        "main"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [],
+      "load": "db",
+      "bwOk": 0,
+      "muscles": {
+        "side_delts": 1,
+        "traps": 0.55
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "str_cable_lateral_raise",
+      "match": "variant",
+      "spotter_id": "lateral_raise",
+      "parts": [
+        "main"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "cable"
+        ]
+      ],
+      "load": "stack",
+      "bwOk": 0,
+      "muscles": {
+        "side_delts": 1,
+        "traps": 0.55
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "str_reverse_pec_deck",
+      "match": "variant",
+      "spotter_id": "rear_delt_fly",
+      "parts": [
+        "main"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "machines"
+        ]
+      ],
+      "load": "stack",
+      "bwOk": 0,
+      "muscles": {
+        "rear_delts": 1,
+        "upper_back": 0.55
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "str_incline_db_curl",
+      "match": "variant",
+      "spotter_id": "db_curl",
+      "parts": [
+        "main"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "bench"
+        ]
+      ],
+      "load": "db",
+      "bwOk": 0,
+      "muscles": {
+        "biceps": 1,
+        "forearms": 0.55
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "str_ez_bar_curl",
+      "match": "variant",
+      "spotter_id": "bb_curl",
+      "parts": [
+        "main"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "bb"
+        ]
+      ],
+      "load": "bb",
+      "bwOk": 0,
+      "muscles": {
+        "biceps": 1,
+        "forearms": 0.55
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "str_hammer_curl",
+      "match": "same",
+      "spotter_id": "hammer_curl",
+      "parts": [
+        "main"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [],
+      "load": "db",
+      "bwOk": 0,
+      "muscles": {
+        "biceps": 0.9,
+        "forearms": 0.85
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "str_cable_curl",
+      "match": "variant",
+      "spotter_id": "cable_curl",
+      "parts": [
+        "main"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "cable"
+        ]
+      ],
+      "load": "stack",
+      "bwOk": 0,
+      "muscles": {
+        "biceps": 1,
+        "forearms": 0.55
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "str_overhead_tricep_ext",
+      "match": "variant",
+      "spotter_id": "oh_tricep_ext",
+      "parts": [
+        "main"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "cable"
+        ]
+      ],
+      "load": "stack",
+      "bwOk": 0,
+      "muscles": {
+        "triceps": 1,
+        "abs": 0.5,
+        "obliques": 0.33
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "str_tricep_pushdown",
+      "match": "same",
+      "spotter_id": "triceps_pushdown",
+      "parts": [
+        "main"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "cable"
+        ]
+      ],
+      "load": "stack",
+      "bwOk": 0,
+      "muscles": {
+        "triceps": 1,
+        "forearms": 0.55
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "str_skullcrusher",
+      "match": "variant",
+      "spotter_id": "skull_crusher",
+      "parts": [
+        "main"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "bb"
+        ],
+        [
+          "bench"
+        ]
+      ],
+      "load": "bb",
+      "bwOk": 0,
+      "muscles": {
+        "triceps": 1,
+        "forearms": 0.55
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "str_bb_back_squat",
+      "match": "same",
+      "spotter_id": "back_squat",
+      "parts": [
+        "main"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "bb"
+        ]
+      ],
+      "load": "bb",
+      "bwOk": 0,
+      "muscles": {
+        "quads": 1,
+        "glutes": 0.85,
+        "adductors": 0.55,
+        "abs": 0.41,
+        "obliques": 0.27,
+        "lower_back": 0.45
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "str_goblet_squat",
+      "match": "same",
+      "spotter_id": "goblet_squat",
+      "parts": [
+        "main"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [],
+      "load": "db",
+      "bwOk": 0,
+      "muscles": {
+        "quads": 1,
+        "glutes": 0.85,
+        "abs": 0.5,
+        "obliques": 0.33,
+        "upper_back": 0.45
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "str_leg_press",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "main"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "machines"
+        ]
+      ],
+      "load": "stack",
+      "bwOk": 0,
+      "muscles": {
+        "quads": 1,
+        "glutes": 0.85,
+        "adductors": 0.55
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "str_hack_squat",
+      "match": "variant",
+      "spotter_id": "back_squat",
+      "parts": [
+        "main"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "machines"
+        ]
+      ],
+      "load": "stack",
+      "bwOk": 0,
+      "muscles": {
+        "quads": 1,
+        "glutes": 0.55
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "str_bulgarian_split_squat",
+      "match": "same",
+      "spotter_id": "bulgarian_split_squat",
+      "parts": [
+        "main"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "bench",
+          "chair"
+        ]
+      ],
+      "load": "db",
+      "bwOk": 1,
+      "muscles": {
+        "quads": 1,
+        "glutes": 0.85,
+        "adductors": 0.55,
+        "abs": 0.41,
+        "obliques": 0.27
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "str_walking_lunge",
+      "match": "variant",
+      "spotter_id": "reverse_lunge",
+      "parts": [
+        "main"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [],
+      "load": "db",
+      "bwOk": 1,
+      "muscles": {
+        "quads": 1,
+        "glutes": 0.85,
+        "hamstrings": 0.55,
+        "abs": 0.41,
+        "obliques": 0.27
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "str_leg_extension",
+      "match": "same",
+      "spotter_id": "leg_extension",
+      "parts": [
+        "main"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "machines"
+        ]
+      ],
+      "load": "stack",
+      "bwOk": 0,
+      "muscles": {
+        "quads": 1
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "str_rdl_bb",
+      "match": "same",
+      "spotter_id": "bb_rdl",
+      "parts": [
+        "main"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "bb"
+        ]
+      ],
+      "load": "bb",
+      "bwOk": 0,
+      "muscles": {
+        "hamstrings": 1,
+        "glutes": 0.85,
+        "lower_back": 0.55,
+        "forearms": 0.45
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "str_rdl_db",
+      "match": "same",
+      "spotter_id": "db_rdl",
+      "parts": [
+        "main"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [],
+      "load": "db",
+      "bwOk": 0,
+      "muscles": {
+        "hamstrings": 1,
+        "glutes": 0.85,
+        "lower_back": 0.55
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "str_conv_deadlift",
+      "match": "same",
+      "spotter_id": "bb_deadlift",
+      "parts": [
+        "main"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "bb"
+        ]
+      ],
+      "load": "bb",
+      "bwOk": 0,
+      "muscles": {
+        "glutes": 1,
+        "hamstrings": 0.85,
+        "upper_back": 0.77,
+        "lats": 0.68,
+        "lower_back": 0.77,
+        "quads": 0.55,
+        "abs": 0.41,
+        "obliques": 0.27,
+        "forearms": 0.45
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "str_seated_leg_curl",
+      "match": "variant",
+      "spotter_id": "leg_curl",
+      "parts": [
+        "main"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "machines"
+        ]
+      ],
+      "load": "stack",
+      "bwOk": 0,
+      "muscles": {
+        "hamstrings": 1,
+        "calves": 0.55
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "str_lying_leg_curl",
+      "match": "same",
+      "spotter_id": "leg_curl",
+      "parts": [
+        "main"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "machines"
+        ]
+      ],
+      "load": "stack",
+      "bwOk": 0,
+      "muscles": {
+        "hamstrings": 1,
+        "calves": 0.55
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "str_hip_thrust",
+      "match": "same",
+      "spotter_id": "bb_hip_thrust",
+      "parts": [
+        "main"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "bb"
+        ],
+        [
+          "bench"
+        ]
+      ],
+      "load": "bb",
+      "bwOk": 0,
+      "muscles": {
+        "glutes": 1,
+        "hamstrings": 0.55,
+        "quads": 0.45
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "str_cable_glute_kickback",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "main"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "cable"
+        ]
+      ],
+      "load": "stack",
+      "bwOk": 0,
+      "muscles": {
+        "glutes": 1,
+        "hamstrings": 0.55,
+        "abs": 0.41,
+        "obliques": 0.27
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "str_standing_calf_raise",
+      "match": "variant",
+      "spotter_id": "standing_calf_raise",
+      "parts": [
+        "main"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "machines",
+          "step"
+        ]
+      ],
+      "load": "stack",
+      "bwOk": 1,
+      "muscles": {
+        "calves": 1
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "str_seated_calf_raise",
+      "match": "variant",
+      "spotter_id": "seated_calf_raise",
+      "parts": [
+        "main"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "machines"
+        ]
+      ],
+      "load": "stack",
+      "bwOk": 0,
+      "muscles": {
+        "calves": 1
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "cal_pushup",
+      "match": "same",
+      "spotter_id": "push_up",
+      "parts": [
+        "main"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "chest": 1,
+        "triceps": 0.85,
+        "front_delts": 0.55,
+        "abs": 0.41,
+        "obliques": 0.27
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "cal_incline_pushup",
+      "match": "variant",
+      "spotter_id": "push_up",
+      "parts": [
+        "main"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "bench",
+          "step",
+          "chair"
+        ]
+      ],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "chest": 1,
+        "triceps": 0.85,
+        "front_delts": 0.55,
+        "abs": 0.41,
+        "obliques": 0.27
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "cal_pike_pushup",
+      "match": "same",
+      "spotter_id": "pike_push_up",
+      "parts": [
+        "main"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "front_delts": 1,
+        "side_delts": 0.85,
+        "triceps": 0.55,
+        "chest": 0.45
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "cal_dip",
+      "match": "variant",
+      "spotter_id": "bench_dip",
+      "parts": [
+        "main"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "pullup"
+        ]
+      ],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "chest": 1,
+        "triceps": 0.85,
+        "front_delts": 0.55
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "cal_bench_dip",
+      "match": "same",
+      "spotter_id": "bench_dip",
+      "parts": [
+        "main"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "bench",
+          "chair"
+        ]
+      ],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "triceps": 1,
+        "front_delts": 0.55,
+        "chest": 0.45
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "cal_pullup",
+      "match": "same",
+      "spotter_id": "pull_up",
+      "parts": [
+        "main"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "pullup"
+        ]
+      ],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "lats": 1,
+        "upper_back": 0.85,
+        "biceps": 0.55,
+        "forearms": 0.45,
+        "abs": 0.41,
+        "obliques": 0.27
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "cal_inverted_row",
+      "match": "same",
+      "spotter_id": "inverted_row",
+      "parts": [
+        "main"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "pullup",
+          "table"
+        ]
+      ],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "upper_back": 1,
+        "lats": 0.85,
+        "biceps": 0.55,
+        "rear_delts": 0.45,
+        "abs": 0.41,
+        "obliques": 0.27
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "cal_air_squat",
+      "match": "variant",
+      "spotter_id": "bodyweight_squat",
+      "parts": [
+        "main",
+        "warm"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "quads": 1,
+        "glutes": 0.85,
+        "abs": 0.5,
+        "obliques": 0.33
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "cal_pistol_box",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "main"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "bench",
+          "step",
+          "chair"
+        ]
+      ],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "quads": 1,
+        "glutes": 0.85,
+        "abs": 0.5,
+        "obliques": 0.33
+      },
+      "other_targets": [
+        "Ankle Stabilizers"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "cal_glute_bridge",
+      "match": "same",
+      "spotter_id": "single_leg_glute_bridge",
+      "parts": [
+        "main",
+        "warm"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "glutes": 1,
+        "hamstrings": 0.55,
+        "abs": 0.41,
+        "obliques": 0.27
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "cal_plank",
+      "match": "same",
+      "spotter_id": "plank",
+      "parts": [
+        "main",
+        "cardio"
+      ],
+      "tracking": "time",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "abs": 1,
+        "obliques": 0.51,
+        "glutes": 0.55,
+        "front_delts": 0.36,
+        "side_delts": 0.32,
+        "rear_delts": 0.27
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "cal_side_plank",
+      "match": "variant",
+      "spotter_id": "plank",
+      "parts": [
+        "main",
+        "cardio"
+      ],
+      "tracking": "time",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "obliques": 1,
+        "glutes": 0.85,
+        "front_delts": 0.44,
+        "side_delts": 0.39,
+        "rear_delts": 0.33
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "cal_lsit_tuck",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "main"
+      ],
+      "tracking": "time",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "pullup"
+        ]
+      ],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "abs": 1,
+        "triceps": 0.55,
+        "front_delts": 0.36,
+        "side_delts": 0.32,
+        "rear_delts": 0.27
+      },
+      "other_targets": [
+        "Hip Flexors"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "cal_burpee",
+      "match": "same",
+      "spotter_id": "burpee",
+      "parts": [
+        "cardio"
+      ],
+      "tracking": "intervals",
+      "work_sec": 30,
+      "rest_sec": 30,
+      "rounds": 4,
+      "need": [],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "quads": 0.7,
+        "glutes": 0.7,
+        "chest": 0.6,
+        "upper_back": 0.6,
+        "abs": 0.7
+      },
+      "other_targets": [
+        "Cardio"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "run_easy_z2",
+      "match": "variant",
+      "spotter_id": "easy_jog",
+      "parts": [
+        "main"
+      ],
+      "tracking": "distance",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "out",
+          "tread"
+        ]
+      ],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "quads": 0.77,
+        "hamstrings": 0.68,
+        "glutes": 0.68,
+        "calves": 0.51,
+        "abs": 0.5,
+        "obliques": 0.33
+      },
+      "other_targets": [
+        "Heart/Lungs"
+      ],
+      "supported": false,
+      "why_not": "Spotter cannot log distance and pace yet"
+    },
+    {
+      "library_id": "run_long_run",
+      "match": "variant",
+      "spotter_id": "easy_jog",
+      "parts": [
+        "main"
+      ],
+      "tracking": "distance",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "out",
+          "tread"
+        ]
+      ],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "quads": 0.77,
+        "hamstrings": 0.68,
+        "glutes": 0.68,
+        "calves": 0.51,
+        "abs": 0.41,
+        "obliques": 0.27
+      },
+      "other_targets": [
+        "Heart/Lungs",
+        "Tendons"
+      ],
+      "supported": false,
+      "why_not": "Spotter cannot log distance and pace yet"
+    },
+    {
+      "library_id": "run_recovery_jog",
+      "match": "variant",
+      "spotter_id": "easy_jog",
+      "parts": [
+        "main",
+        "cool"
+      ],
+      "tracking": "distance",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "out",
+          "tread"
+        ]
+      ],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "quads": 0.77,
+        "hamstrings": 0.68,
+        "glutes": 0.68,
+        "calves": 0.51
+      },
+      "other_targets": [
+        "Heart/Lungs"
+      ],
+      "supported": false,
+      "why_not": "Spotter cannot log distance and pace yet"
+    },
+    {
+      "library_id": "run_progression_run",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "main"
+      ],
+      "tracking": "distance",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "out",
+          "tread"
+        ]
+      ],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "quads": 0.77,
+        "hamstrings": 0.68,
+        "glutes": 0.68,
+        "calves": 0.51
+      },
+      "other_targets": [
+        "Heart/Lungs",
+        "Lactate Clearance"
+      ],
+      "supported": false,
+      "why_not": "Spotter cannot log distance and pace yet"
+    },
+    {
+      "library_id": "run_tempo_threshold",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "main"
+      ],
+      "tracking": "distance",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "out",
+          "tread"
+        ]
+      ],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "quads": 0.77,
+        "hamstrings": 0.68,
+        "glutes": 0.68,
+        "calves": 0.51
+      },
+      "other_targets": [
+        "Heart/Lungs",
+        "Lactate Threshold"
+      ],
+      "supported": false,
+      "why_not": "Spotter cannot log distance and pace yet"
+    },
+    {
+      "library_id": "run_cruise_intervals",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "main"
+      ],
+      "tracking": "intervals",
+      "work_sec": 420,
+      "rest_sec": 90,
+      "rounds": 4,
+      "need": [
+        [
+          "out",
+          "tread"
+        ]
+      ],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "quads": 0.77,
+        "hamstrings": 0.68,
+        "glutes": 0.68,
+        "calves": 0.51
+      },
+      "other_targets": [
+        "Heart/Lungs",
+        "Lactate Threshold"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "run_vo2_intervals",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "main"
+      ],
+      "tracking": "intervals",
+      "work_sec": 210,
+      "rest_sec": 150,
+      "rounds": 5,
+      "need": [
+        [
+          "out",
+          "tread"
+        ]
+      ],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "quads": 0.77,
+        "hamstrings": 0.68,
+        "glutes": 0.68,
+        "calves": 0.51
+      },
+      "other_targets": [
+        "Heart/Lungs",
+        "Running Economy"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "run_fartlek",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "main"
+      ],
+      "tracking": "intervals",
+      "work_sec": 90,
+      "rest_sec": 120,
+      "rounds": 8,
+      "need": [
+        [
+          "out",
+          "tread"
+        ]
+      ],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "quads": 0.77,
+        "hamstrings": 0.68,
+        "glutes": 0.68,
+        "calves": 0.51
+      },
+      "other_targets": [
+        "Heart/Lungs"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "run_hill_sprints",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "main",
+        "cardio"
+      ],
+      "tracking": "intervals",
+      "work_sec": 15,
+      "rest_sec": 105,
+      "rounds": 6,
+      "need": [
+        [
+          "out"
+        ]
+      ],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "glutes": 1,
+        "calves": 0.85,
+        "hamstrings": 0.85
+      },
+      "other_targets": [
+        "Heart/Lungs"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "run_strides",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "cardio"
+      ],
+      "tracking": "intervals",
+      "work_sec": 20,
+      "rest_sec": 60,
+      "rounds": 5,
+      "need": [
+        [
+          "out",
+          "tread"
+        ]
+      ],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "quads": 0.9,
+        "hamstrings": 0.8,
+        "glutes": 0.8,
+        "calves": 0.6
+      },
+      "other_targets": [
+        "Running Economy"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "run_a_skips",
+      "match": "variant",
+      "spotter_id": "high_knees",
+      "parts": [
+        "warm"
+      ],
+      "tracking": "intervals",
+      "work_sec": 20,
+      "rest_sec": 30,
+      "rounds": 3,
+      "need": [],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "calves": 0.85,
+        "abs": 0.77,
+        "obliques": 0.51,
+        "hamstrings": 0.55
+      },
+      "other_targets": [
+        "Hip Flexors"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "run_pogo_hops",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "warm",
+        "main"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "calves": 1,
+        "abs": 0.5,
+        "obliques": 0.33
+      },
+      "other_targets": [
+        "Achilles/Ankle"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "run_sl_calf_raise",
+      "match": "variant",
+      "spotter_id": "single_leg_calf_raise",
+      "parts": [
+        "main"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "step"
+        ]
+      ],
+      "load": "db",
+      "bwOk": 1,
+      "muscles": {
+        "calves": 1
+      },
+      "other_targets": [
+        "Foot Intrinsics"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "end_ruck_walk",
+      "match": "variant",
+      "spotter_id": "brisk_walk",
+      "parts": [
+        "main",
+        "cardio"
+      ],
+      "tracking": "time",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "ruck"
+        ],
+        [
+          "out",
+          "tread"
+        ]
+      ],
+      "load": "",
+      "bwOk": 0,
+      "muscles": {
+        "glutes": 0.85,
+        "calves": 0.85,
+        "upper_back": 0.55,
+        "abs": 0.41,
+        "obliques": 0.27
+      },
+      "other_targets": [
+        "Heart/Lungs"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "end_endurance_ride",
+      "match": "variant",
+      "spotter_id": "bike_ride",
+      "parts": [
+        "main"
+      ],
+      "tracking": "time",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "bike"
+        ]
+      ],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "quads": 0.85,
+        "glutes": 0.55,
+        "calves": 0.45
+      },
+      "other_targets": [
+        "Heart/Lungs"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "car_zone2_bike",
+      "match": "same",
+      "spotter_id": "bike_ride",
+      "parts": [
+        "main",
+        "cardio",
+        "cool"
+      ],
+      "tracking": "time",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "bike"
+        ]
+      ],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "quads": 0.85,
+        "glutes": 0.55,
+        "calves": 0.45
+      },
+      "other_targets": [
+        "Heart/Lungs"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "car_zone2_incline_walk",
+      "match": "variant",
+      "spotter_id": "brisk_walk",
+      "parts": [
+        "main",
+        "cardio"
+      ],
+      "tracking": "time",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "tread"
+        ]
+      ],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "glutes": 0.85,
+        "calves": 0.85,
+        "hamstrings": 0.55
+      },
+      "other_targets": [
+        "Heart/Lungs"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "car_zone2_row",
+      "match": "same",
+      "spotter_id": "rowing",
+      "parts": [
+        "main",
+        "cardio"
+      ],
+      "tracking": "time",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "rower"
+        ]
+      ],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "quads": 0.7,
+        "glutes": 0.7,
+        "chest": 0.6,
+        "upper_back": 0.6,
+        "abs": 0.7,
+        "hamstrings": 0.44,
+        "calves": 0.33,
+        "lats": 0.36,
+        "lower_back": 0.41,
+        "obliques": 0.27
+      },
+      "other_targets": [
+        "Heart/Lungs"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "car_stair_climber",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "main",
+        "cardio"
+      ],
+      "tracking": "time",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "stairs"
+        ]
+      ],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "quads": 1,
+        "glutes": 0.85,
+        "calves": 0.55
+      },
+      "other_targets": [
+        "Heart/Lungs"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "car_norwegian_4x4",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "main"
+      ],
+      "tracking": "intervals",
+      "work_sec": 240,
+      "rest_sec": 180,
+      "rounds": 4,
+      "need": [
+        [
+          "bike",
+          "tread",
+          "rower"
+        ]
+      ],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "quads": 0.44,
+        "glutes": 0.39,
+        "hamstrings": 0.39,
+        "calves": 0.28
+      },
+      "other_targets": [
+        "Heart/Lungs"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "car_assault_bike_sit",
+      "match": "variant",
+      "spotter_id": "bike_ride",
+      "parts": [
+        "main",
+        "cardio"
+      ],
+      "tracking": "intervals",
+      "work_sec": 20,
+      "rest_sec": 100,
+      "rounds": 8,
+      "need": [
+        [
+          "bike"
+        ]
+      ],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "quads": 0.7,
+        "glutes": 0.7,
+        "chest": 0.6,
+        "upper_back": 0.6,
+        "abs": 0.7,
+        "biceps": 0.23,
+        "triceps": 0.23,
+        "forearms": 0.2
+      },
+      "other_targets": [
+        "Heart/Lungs"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "car_row_intervals",
+      "match": "variant",
+      "spotter_id": "rowing",
+      "parts": [
+        "main",
+        "cardio"
+      ],
+      "tracking": "intervals",
+      "work_sec": 120,
+      "rest_sec": 120,
+      "rounds": 5,
+      "need": [
+        [
+          "rower"
+        ]
+      ],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "quads": 0.7,
+        "glutes": 0.7,
+        "chest": 0.6,
+        "upper_back": 0.6,
+        "abs": 0.7,
+        "lats": 0.44,
+        "lower_back": 0.5,
+        "obliques": 0.27
+      },
+      "other_targets": [
+        "Heart/Lungs"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "car_jump_rope",
+      "match": "same",
+      "spotter_id": "jump_rope",
+      "parts": [
+        "warm",
+        "cardio"
+      ],
+      "tracking": "intervals",
+      "work_sec": 60,
+      "rest_sec": 30,
+      "rounds": 8,
+      "need": [
+        [
+          "rope"
+        ]
+      ],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "calves": 1,
+        "front_delts": 0.44,
+        "side_delts": 0.39,
+        "rear_delts": 0.33,
+        "abs": 0.41,
+        "obliques": 0.27
+      },
+      "other_targets": [
+        "Heart/Lungs"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "car_sled_push",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "main",
+        "cardio"
+      ],
+      "tracking": "intervals",
+      "work_sec": 20,
+      "rest_sec": 90,
+      "rounds": 6,
+      "need": [
+        [
+          "sled"
+        ]
+      ],
+      "load": "",
+      "bwOk": 0,
+      "muscles": {
+        "quads": 1,
+        "glutes": 0.85,
+        "calves": 0.85,
+        "abs": 0.5,
+        "obliques": 0.33
+      },
+      "other_targets": [
+        "Heart/Lungs"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "car_battle_ropes",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "cardio"
+      ],
+      "tracking": "intervals",
+      "work_sec": 25,
+      "rest_sec": 40,
+      "rounds": 6,
+      "need": [
+        [
+          "battlerope"
+        ]
+      ],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "front_delts": 0.8,
+        "side_delts": 0.7,
+        "rear_delts": 0.6,
+        "abs": 0.77,
+        "obliques": 0.51,
+        "forearms": 0.55,
+        "upper_back": 0.41,
+        "lats": 0.36,
+        "lower_back": 0.41
+      },
+      "other_targets": [
+        "Heart/Lungs"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "car_kettlebell_swing",
+      "match": "same",
+      "spotter_id": "kb_swing",
+      "parts": [
+        "main",
+        "cardio"
+      ],
+      "tracking": "intervals",
+      "work_sec": 30,
+      "rest_sec": 50,
+      "rounds": 6,
+      "need": [
+        [
+          "kb"
+        ]
+      ],
+      "load": "kb",
+      "bwOk": 0,
+      "muscles": {
+        "glutes": 1,
+        "hamstrings": 0.85,
+        "abs": 0.5,
+        "obliques": 0.33,
+        "upper_back": 0.45
+      },
+      "other_targets": [
+        "Heart/Lungs"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "car_farmers_carry",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "main",
+        "cardio"
+      ],
+      "tracking": "intervals",
+      "work_sec": 30,
+      "rest_sec": 90,
+      "rounds": 4,
+      "need": [],
+      "load": "db",
+      "bwOk": 0,
+      "muscles": {
+        "forearms": 1,
+        "traps": 0.85,
+        "abs": 0.77,
+        "obliques": 0.51,
+        "glutes": 0.55,
+        "calves": 0.45
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "swm_free_endurance",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "main",
+        "cardio"
+      ],
+      "tracking": "distance",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "pool"
+        ]
+      ],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "lats": 1,
+        "front_delts": 0.68,
+        "side_delts": 0.59,
+        "rear_delts": 0.51,
+        "abs": 0.5,
+        "obliques": 0.33,
+        "quads": 0.41,
+        "hamstrings": 0.36,
+        "glutes": 0.36,
+        "calves": 0.27
+      },
+      "other_targets": [
+        "Heart/Lungs"
+      ],
+      "supported": false,
+      "why_not": "Spotter cannot log distance and pace yet"
+    },
+    {
+      "library_id": "swm_catchup_drill",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "warm",
+        "main"
+      ],
+      "tracking": "distance",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "pool"
+        ]
+      ],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "lats": 1,
+        "front_delts": 0.68,
+        "side_delts": 0.59,
+        "rear_delts": 0.51,
+        "abs": 0.5,
+        "obliques": 0.33
+      },
+      "other_targets": [],
+      "supported": false,
+      "why_not": "Spotter cannot log distance and pace yet"
+    },
+    {
+      "library_id": "swm_fingertip_drag",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "warm",
+        "main"
+      ],
+      "tracking": "distance",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "pool"
+        ]
+      ],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "front_delts": 0.8,
+        "side_delts": 0.7,
+        "rear_delts": 0.6,
+        "lats": 0.85,
+        "abs": 0.5,
+        "obliques": 0.33
+      },
+      "other_targets": [],
+      "supported": false,
+      "why_not": "Spotter cannot log distance and pace yet"
+    },
+    {
+      "library_id": "swm_pull_buoy",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "main"
+      ],
+      "tracking": "distance",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "pool"
+        ]
+      ],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "lats": 1,
+        "triceps": 0.85,
+        "front_delts": 0.68,
+        "side_delts": 0.59,
+        "rear_delts": 0.51,
+        "abs": 0.5,
+        "obliques": 0.33
+      },
+      "other_targets": [],
+      "supported": false,
+      "why_not": "Spotter cannot log distance and pace yet"
+    },
+    {
+      "library_id": "swm_kickboard",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "main"
+      ],
+      "tracking": "distance",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "pool"
+        ]
+      ],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "quads": 1,
+        "glutes": 0.85,
+        "abs": 0.5,
+        "obliques": 0.33
+      },
+      "other_targets": [
+        "Hip Flexors",
+        "Heart/Lungs"
+      ],
+      "supported": false,
+      "why_not": "Spotter cannot log distance and pace yet"
+    },
+    {
+      "library_id": "swm_threshold_100s",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "main"
+      ],
+      "tracking": "intervals",
+      "work_sec": 110,
+      "rest_sec": 20,
+      "rounds": 10,
+      "need": [
+        [
+          "pool"
+        ]
+      ],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "lats": 1,
+        "front_delts": 0.68,
+        "side_delts": 0.59,
+        "rear_delts": 0.51,
+        "abs": 0.5,
+        "obliques": 0.33,
+        "quads": 0.41,
+        "hamstrings": 0.36,
+        "glutes": 0.36,
+        "calves": 0.27
+      },
+      "other_targets": [
+        "Heart/Lungs"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "swm_sprint_50s",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "main"
+      ],
+      "tracking": "intervals",
+      "work_sec": 45,
+      "rest_sec": 60,
+      "rounds": 6,
+      "need": [
+        [
+          "pool"
+        ]
+      ],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "lats": 1,
+        "triceps": 0.85,
+        "quads": 0.5,
+        "hamstrings": 0.44,
+        "glutes": 0.44,
+        "calves": 0.33,
+        "abs": 0.41,
+        "obliques": 0.27
+      },
+      "other_targets": [
+        "Heart/Lungs"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "swm_backstroke",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "main",
+        "cool"
+      ],
+      "tracking": "distance",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "pool"
+        ]
+      ],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "lats": 1,
+        "rear_delts": 0.85,
+        "abs": 0.77,
+        "obliques": 0.51,
+        "quads": 0.5,
+        "hamstrings": 0.44,
+        "glutes": 0.44,
+        "calves": 0.33
+      },
+      "other_targets": [],
+      "supported": false,
+      "why_not": "Spotter cannot log distance and pace yet"
+    },
+    {
+      "library_id": "swm_breaststroke",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "main",
+        "cool"
+      ],
+      "tracking": "distance",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "pool"
+        ]
+      ],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "chest": 1,
+        "adductors": 0.85,
+        "glutes": 0.85,
+        "lats": 0.55,
+        "abs": 0.41,
+        "obliques": 0.27
+      },
+      "other_targets": [],
+      "supported": false,
+      "why_not": "Spotter cannot log distance and pace yet"
+    },
+    {
+      "library_id": "swm_butterfly",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "main"
+      ],
+      "tracking": "intervals",
+      "work_sec": 35,
+      "rest_sec": 40,
+      "rounds": 6,
+      "need": [
+        [
+          "pool"
+        ]
+      ],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "lats": 1,
+        "front_delts": 0.68,
+        "side_delts": 0.59,
+        "rear_delts": 0.51,
+        "abs": 0.77,
+        "obliques": 0.51,
+        "chest": 0.55,
+        "glutes": 0.45
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "swm_dryland_lat_pull",
+      "match": "variant",
+      "spotter_id": "lat_pulldown",
+      "parts": [
+        "main",
+        "warm"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "bands",
+          "cable"
+        ]
+      ],
+      "load": "stack",
+      "bwOk": 1,
+      "muscles": {
+        "lats": 1,
+        "triceps": 0.85,
+        "abs": 0.77,
+        "obliques": 0.51,
+        "rear_delts": 0.55
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "swm_dryland_medball",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "main",
+        "cardio"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "medball"
+        ]
+      ],
+      "load": "",
+      "bwOk": 0,
+      "muscles": {
+        "lats": 1,
+        "abs": 0.77,
+        "obliques": 0.51,
+        "triceps": 0.85,
+        "glutes": 0.55,
+        "front_delts": 0.36,
+        "side_delts": 0.32,
+        "rear_delts": 0.27
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "cmb_shadowboxing",
+      "match": "same",
+      "spotter_id": "shadow_boxing",
+      "parts": [
+        "warm",
+        "main"
+      ],
+      "tracking": "intervals",
+      "work_sec": 180,
+      "rest_sec": 60,
+      "rounds": 4,
+      "need": [],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "front_delts": 0.8,
+        "side_delts": 0.7,
+        "rear_delts": 0.6,
+        "abs": 0.77,
+        "obliques": 0.51,
+        "calves": 0.55
+      },
+      "other_targets": [
+        "Heart/Lungs",
+        "Hips"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "cmb_heavy_bag_combo",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "main"
+      ],
+      "tracking": "intervals",
+      "work_sec": 180,
+      "rest_sec": 60,
+      "rounds": 5,
+      "need": [
+        [
+          "heavybag"
+        ]
+      ],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "front_delts": 0.8,
+        "side_delts": 0.7,
+        "rear_delts": 0.6,
+        "abs": 0.77,
+        "obliques": 0.51,
+        "lats": 0.85,
+        "quads": 0.5,
+        "hamstrings": 0.44,
+        "glutes": 0.44,
+        "calves": 0.33,
+        "triceps": 0.45
+      },
+      "other_targets": [
+        "Heart/Lungs"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "cmb_heavy_bag_burnout",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "cardio"
+      ],
+      "tracking": "intervals",
+      "work_sec": 30,
+      "rest_sec": 30,
+      "rounds": 5,
+      "need": [
+        [
+          "heavybag"
+        ]
+      ],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "front_delts": 0.8,
+        "side_delts": 0.7,
+        "rear_delts": 0.6,
+        "abs": 0.77,
+        "obliques": 0.51,
+        "quads": 0.5,
+        "hamstrings": 0.44,
+        "glutes": 0.44,
+        "calves": 0.33,
+        "biceps": 0.23,
+        "triceps": 0.23,
+        "forearms": 0.2
+      },
+      "other_targets": [
+        "Heart/Lungs"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "cmb_footwork_slip",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "warm",
+        "main"
+      ],
+      "tracking": "intervals",
+      "work_sec": 150,
+      "rest_sec": 45,
+      "rounds": 3,
+      "need": [],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "calves": 1,
+        "quads": 0.85,
+        "obliques": 0.85,
+        "abs": 0.5
+      },
+      "other_targets": [
+        "Heart/Lungs"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "cmb_speed_double_bag",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "warm",
+        "main"
+      ],
+      "tracking": "intervals",
+      "work_sec": 180,
+      "rest_sec": 60,
+      "rounds": 3,
+      "need": [
+        [
+          "speedbag"
+        ]
+      ],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "front_delts": 0.8,
+        "side_delts": 0.7,
+        "rear_delts": 0.6,
+        "forearms": 0.85,
+        "abs": 0.5,
+        "obliques": 0.33
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "cmb_kickboxing_roundhouse",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "main"
+      ],
+      "tracking": "intervals",
+      "work_sec": 180,
+      "rest_sec": 60,
+      "rounds": 4,
+      "need": [
+        [
+          "heavybag"
+        ]
+      ],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "glutes": 0.85,
+        "abs": 0.77,
+        "obliques": 0.51,
+        "calves": 0.55,
+        "front_delts": 0.36,
+        "side_delts": 0.32,
+        "rear_delts": 0.27
+      },
+      "other_targets": [
+        "Hips",
+        "Heart/Lungs"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "cmb_sprawl_conditioning",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "main",
+        "cardio"
+      ],
+      "tracking": "intervals",
+      "work_sec": 30,
+      "rest_sec": 30,
+      "rounds": 5,
+      "need": [],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "quads": 0.7,
+        "glutes": 0.7,
+        "chest": 0.6,
+        "upper_back": 0.6,
+        "abs": 0.7,
+        "obliques": 0.33,
+        "front_delts": 0.36,
+        "side_delts": 0.32,
+        "rear_delts": 0.27
+      },
+      "other_targets": [
+        "Hips",
+        "Heart/Lungs"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "cmb_shrimp_hip_escape",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "warm",
+        "main"
+      ],
+      "tracking": "intervals",
+      "work_sec": 45,
+      "rest_sec": 30,
+      "rounds": 3,
+      "need": [],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "abs": 0.77,
+        "obliques": 0.55,
+        "glutes": 0.85
+      },
+      "other_targets": [
+        "Hips"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "cmb_turkish_getup",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "main"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "kb"
+        ]
+      ],
+      "load": "kb",
+      "bwOk": 1,
+      "muscles": {
+        "front_delts": 0.8,
+        "side_delts": 0.7,
+        "rear_delts": 0.6,
+        "abs": 0.77,
+        "obliques": 0.51,
+        "glutes": 0.55,
+        "quads": 0.45
+      },
+      "other_targets": [
+        "Hips"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "cmb_neck_isometric",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "main",
+        "warm"
+      ],
+      "tracking": "time",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "traps": 0.55
+      },
+      "other_targets": [
+        "Neck"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "cmb_medball_punch_throw",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "main"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "medball"
+        ]
+      ],
+      "load": "",
+      "bwOk": 0,
+      "muscles": {
+        "obliques": 1,
+        "chest": 0.85,
+        "front_delts": 0.44,
+        "side_delts": 0.39,
+        "rear_delts": 0.33,
+        "triceps": 0.45
+      },
+      "other_targets": [
+        "Hips"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "cmb_wrist_forearm_roll",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "cardio"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [],
+      "load": "db",
+      "bwOk": 0,
+      "muscles": {
+        "forearms": 1
+      },
+      "other_targets": [
+        "Wrists"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "bal_barre_plie",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "warm",
+        "main"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "chair",
+          "table"
+        ]
+      ],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "quads": 1,
+        "adductors": 0.85,
+        "glutes": 0.85,
+        "calves": 0.55,
+        "abs": 0.41,
+        "obliques": 0.27
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "bal_releve_pointe_prep",
+      "match": "variant",
+      "spotter_id": "standing_calf_raise",
+      "parts": [
+        "main",
+        "warm"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "chair",
+          "table"
+        ]
+      ],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "calves": 1,
+        "glutes": 0.55,
+        "abs": 0.41,
+        "obliques": 0.27
+      },
+      "other_targets": [
+        "Ankle Stabilizers",
+        "Foot Intrinsics"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "bal_tendu_degage",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "warm",
+        "main"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "chair",
+          "table"
+        ]
+      ],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "adductors": 0.85,
+        "glutes": 0.55,
+        "abs": 0.41,
+        "obliques": 0.27
+      },
+      "other_targets": [
+        "Foot Intrinsics",
+        "Hip Flexors"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "bal_rond_de_jambe",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "warm",
+        "main"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "chair",
+          "table"
+        ]
+      ],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "adductors": 0.85,
+        "glutes": 0.85,
+        "abs": 0.5,
+        "obliques": 0.33
+      },
+      "other_targets": [
+        "Hip Rotators"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "bal_arabesque_lift",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "main"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "chair",
+          "table"
+        ]
+      ],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "glutes": 1,
+        "hamstrings": 0.85,
+        "lower_back": 0.85,
+        "upper_back": 0.42,
+        "abs": 0.5,
+        "obliques": 0.33
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "bal_turnout_clamshell",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "warm",
+        "main"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "bands"
+        ]
+      ],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "glutes": 1,
+        "abs": 0.5,
+        "obliques": 0.33
+      },
+      "other_targets": [
+        "Deep Hip Rotators"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "bal_barre_squat_pulse",
+      "match": "variant",
+      "spotter_id": "sumo_squat",
+      "parts": [
+        "main",
+        "cardio"
+      ],
+      "tracking": "time",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "chair",
+          "table"
+        ]
+      ],
+      "load": "db",
+      "bwOk": 1,
+      "muscles": {
+        "quads": 1,
+        "adductors": 0.85,
+        "glutes": 0.85,
+        "calves": 0.55,
+        "abs": 0.41,
+        "obliques": 0.27
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "bal_grand_battement",
+      "match": "variant",
+      "spotter_id": "leg_swings",
+      "parts": [
+        "main"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "chair",
+          "table"
+        ]
+      ],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "hamstrings": 0.85,
+        "glutes": 0.85,
+        "abs": 0.5,
+        "obliques": 0.33
+      },
+      "other_targets": [
+        "Hip Flexors"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "bal_developpe_hold",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "main"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "chair",
+          "table"
+        ]
+      ],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "quads": 0.85,
+        "abs": 0.77,
+        "obliques": 0.51,
+        "glutes": 0.55,
+        "adductors": 0.45
+      },
+      "other_targets": [
+        "Hip Flexors"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "bal_center_balance",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "main",
+        "warm"
+      ],
+      "tracking": "time",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "abs": 0.77,
+        "obliques": 0.51,
+        "glutes": 0.85,
+        "upper_back": 0.55,
+        "front_delts": 0.36,
+        "side_delts": 0.32,
+        "rear_delts": 0.27
+      },
+      "other_targets": [
+        "Ankle Stabilizers"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "bal_foot_doming",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "warm",
+        "cool"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "bands"
+        ]
+      ],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "calves": 0.55
+      },
+      "other_targets": [
+        "Foot Intrinsics",
+        "Ankles"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "yog_sun_sal_a",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "warm",
+        "main"
+      ],
+      "tracking": "intervals",
+      "work_sec": 75,
+      "rest_sec": 0,
+      "rounds": 5,
+      "need": [],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "quads": 0.7,
+        "glutes": 0.7,
+        "chest": 0.6,
+        "upper_back": 0.6,
+        "abs": 0.7,
+        "front_delts": 0.44,
+        "side_delts": 0.39,
+        "rear_delts": 0.33,
+        "obliques": 0.27,
+        "hamstrings": 0.45
+      },
+      "other_targets": [
+        "Mobility"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "yog_downward_dog",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "warm",
+        "cool"
+      ],
+      "tracking": "time",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "hamstrings": 1,
+        "calves": 0.85,
+        "front_delts": 0.68,
+        "side_delts": 0.59,
+        "rear_delts": 0.51,
+        "lats": 0.55,
+        "abs": 0.41,
+        "obliques": 0.27
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "yog_warrior_1",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "main"
+      ],
+      "tracking": "time",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "quads": 1,
+        "front_delts": 0.44,
+        "side_delts": 0.39,
+        "rear_delts": 0.33,
+        "glutes": 0.45,
+        "abs": 0.41,
+        "obliques": 0.27
+      },
+      "other_targets": [
+        "Hip Flexors"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "yog_warrior_2",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "main"
+      ],
+      "tracking": "time",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "quads": 1,
+        "adductors": 0.85,
+        "front_delts": 0.68,
+        "side_delts": 0.59,
+        "rear_delts": 0.51,
+        "glutes": 0.55,
+        "abs": 0.41,
+        "obliques": 0.27
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "yog_pigeon",
+      "match": "variant",
+      "spotter_id": "figure_four_stretch",
+      "parts": [
+        "cool"
+      ],
+      "tracking": "time",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "glutes": 1,
+        "lower_back": 0.55
+      },
+      "other_targets": [
+        "Piriformis",
+        "Hip Flexors"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "yog_cobra",
+      "match": "same",
+      "spotter_id": "cobra_stretch",
+      "parts": [
+        "warm",
+        "cool"
+      ],
+      "tracking": "time",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "chest": 1,
+        "abs": 0.85,
+        "lower_back": 0.85,
+        "upper_back": 0.42,
+        "front_delts": 0.44,
+        "side_delts": 0.39,
+        "rear_delts": 0.33
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "yog_childs_pose",
+      "match": "same",
+      "spotter_id": "childs_pose",
+      "parts": [
+        "cool"
+      ],
+      "tracking": "time",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "lats": 1,
+        "lower_back": 0.85,
+        "front_delts": 0.44,
+        "side_delts": 0.39,
+        "rear_delts": 0.33
+      },
+      "other_targets": [
+        "Hips"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "yog_cat_cow",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "warm",
+        "cool"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "lower_back": 0.85,
+        "abs": 0.5,
+        "obliques": 0.33
+      },
+      "other_targets": [
+        "Thoracic Spine",
+        "Neck"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "yog_forward_fold",
+      "match": "variant",
+      "spotter_id": "hamstring_stretch",
+      "parts": [
+        "cool"
+      ],
+      "tracking": "time",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "hamstrings": 1,
+        "calves": 0.85,
+        "lower_back": 0.55
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "yog_supine_twist",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "cool"
+      ],
+      "tracking": "time",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "lower_back": 1,
+        "obliques": 0.85,
+        "glutes": 0.85,
+        "chest": 0.55
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "yog_bridge",
+      "match": "variant",
+      "spotter_id": "glute_bridge",
+      "parts": [
+        "main",
+        "cool"
+      ],
+      "tracking": "time",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "glutes": 1,
+        "lower_back": 0.85,
+        "upper_back": 0.42,
+        "chest": 0.55,
+        "quads": 0.45
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "yog_tree_pose",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "main",
+        "warm"
+      ],
+      "tracking": "time",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "glutes": 0.85,
+        "abs": 0.5,
+        "obliques": 0.33
+      },
+      "other_targets": [
+        "Ankle Stabilizers"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "pil_hundred",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "main",
+        "cardio"
+      ],
+      "tracking": "intervals",
+      "work_sec": 60,
+      "rest_sec": 45,
+      "rounds": 1,
+      "need": [],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "abs": 1,
+        "obliques": 0.6,
+        "front_delts": 0.36,
+        "side_delts": 0.32,
+        "rear_delts": 0.27
+      },
+      "other_targets": [
+        "Hip Flexors"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "pil_single_leg_stretch",
+      "match": "variant",
+      "spotter_id": "dead_bug",
+      "parts": [
+        "main",
+        "cardio"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "abs": 1,
+        "obliques": 0.85
+      },
+      "other_targets": [
+        "Hip Flexors"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "pil_shoulder_bridge",
+      "match": "variant",
+      "spotter_id": "glute_bridge",
+      "parts": [
+        "warm",
+        "main"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "glutes": 1,
+        "hamstrings": 0.85,
+        "abs": 0.85,
+        "obliques": 0.51,
+        "lower_back": 0.44
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "pil_side_lying_leg",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "main"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "glutes": 1,
+        "adductors": 0.85,
+        "abs": 0.5,
+        "obliques": 0.45
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "ply_box_jump",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "main"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "step"
+        ]
+      ],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "quads": 1,
+        "glutes": 0.85,
+        "calves": 0.85,
+        "abs": 0.5,
+        "obliques": 0.33
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "ply_broad_jump",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "main"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "glutes": 1,
+        "quads": 0.85,
+        "hamstrings": 0.85,
+        "calves": 0.55,
+        "abs": 0.41,
+        "obliques": 0.27
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "ply_squat_jump",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "main"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "quads": 1,
+        "glutes": 0.85,
+        "calves": 0.85,
+        "abs": 0.5,
+        "obliques": 0.33
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "ply_lateral_skater",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "main",
+        "cardio"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "glutes": 1,
+        "quads": 0.85,
+        "calves": 0.85,
+        "abs": 0.5,
+        "obliques": 0.33
+      },
+      "other_targets": [
+        "Ankle Stabilizers"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "ply_medball_rot_slam",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "main"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "medball"
+        ]
+      ],
+      "load": "",
+      "bwOk": 0,
+      "muscles": {
+        "obliques": 1,
+        "abs": 0.77,
+        "front_delts": 0.44,
+        "side_delts": 0.39,
+        "rear_delts": 0.33,
+        "lats": 0.45
+      },
+      "other_targets": [
+        "Hips"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "core_cable_woodchop",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "main"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "cable",
+          "bands"
+        ]
+      ],
+      "load": "stack",
+      "bwOk": 1,
+      "muscles": {
+        "obliques": 1,
+        "abs": 0.77,
+        "front_delts": 0.44,
+        "side_delts": 0.39,
+        "rear_delts": 0.33
+      },
+      "other_targets": [
+        "Hips"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "core_dead_bug",
+      "match": "same",
+      "spotter_id": "dead_bug",
+      "parts": [
+        "warm",
+        "main",
+        "cardio"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "abs": 1,
+        "obliques": 0.6
+      },
+      "other_targets": [
+        "Hip Flexors"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "core_pallof_press",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "warm",
+        "main",
+        "cardio"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "cable",
+          "bands"
+        ]
+      ],
+      "load": "stack",
+      "bwOk": 1,
+      "muscles": {
+        "obliques": 1,
+        "abs": 0.85,
+        "glutes": 0.55,
+        "front_delts": 0.36,
+        "side_delts": 0.32,
+        "rear_delts": 0.27
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "core_hanging_leg_raise",
+      "match": "same",
+      "spotter_id": "hanging_knee_raise",
+      "parts": [
+        "main",
+        "cardio"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "pullup"
+        ]
+      ],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "abs": 1,
+        "forearms": 0.55
+      },
+      "other_targets": [
+        "Hip Flexors"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "core_ab_wheel",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "main",
+        "cardio"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "abwheel"
+        ]
+      ],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "abs": 1,
+        "obliques": 0.51,
+        "lats": 0.55,
+        "front_delts": 0.36,
+        "side_delts": 0.32,
+        "rear_delts": 0.27
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "core_cable_crunch",
+      "match": "variant",
+      "spotter_id": "crunch",
+      "parts": [
+        "main",
+        "cardio"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "cable"
+        ]
+      ],
+      "load": "stack",
+      "bwOk": 0,
+      "muscles": {
+        "abs": 1,
+        "obliques": 0.55
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "mob_rock_backs",
+      "match": "same",
+      "spotter_id": "rock_back",
+      "parts": [
+        "warm",
+        "cool"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "adductors": 1,
+        "abs": 0.41,
+        "obliques": 0.27
+      },
+      "other_targets": [
+        "Hips",
+        "Thoracic Spine"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "mob_worlds_greatest",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "warm"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "hamstrings": 0.85,
+        "glutes": 0.55,
+        "front_delts": 0.36,
+        "side_delts": 0.32,
+        "rear_delts": 0.27
+      },
+      "other_targets": [
+        "Hip Flexors",
+        "Thoracic Spine"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "mob_thoracic_open_book",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "warm",
+        "cool"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "chest": 0.85,
+        "front_delts": 0.44,
+        "side_delts": 0.39,
+        "rear_delts": 0.33
+      },
+      "other_targets": [
+        "Thoracic Spine"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "mob_90_90_hip",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "warm",
+        "cool"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "glutes": 0.85,
+        "abs": 0.5,
+        "obliques": 0.33
+      },
+      "other_targets": [
+        "Hips"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "mob_band_pull_apart",
+      "match": "same",
+      "spotter_id": "band_pull_apart",
+      "parts": [
+        "warm",
+        "main"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "bands"
+        ]
+      ],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "rear_delts": 1,
+        "upper_back": 0.85
+      },
+      "other_targets": [
+        "Rotator Cuff"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "mob_scap_wall_slide",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "warm",
+        "main"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "traps": 0.9,
+        "upper_back": 0.8,
+        "front_delts": 0.68,
+        "side_delts": 0.59,
+        "rear_delts": 0.51
+      },
+      "other_targets": [
+        "Serratus",
+        "Thoracic Spine"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "mob_ankle_rocks",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "warm"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "calves": 0.85
+      },
+      "other_targets": [
+        "Ankles"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "mob_golf_hip_tspine",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "warm"
+      ],
+      "tracking": "reps",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "abs": 0.5,
+        "obliques": 0.33,
+        "front_delts": 0.36,
+        "side_delts": 0.32,
+        "rear_delts": 0.27
+      },
+      "other_targets": [
+        "Thoracic Spine",
+        "Hips"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "mob_couch_hip_flexor",
+      "match": "same",
+      "spotter_id": "hip_flexor_stretch",
+      "parts": [
+        "cool"
+      ],
+      "tracking": "time",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "quads": 0.85,
+        "lower_back": 0.55
+      },
+      "other_targets": [
+        "Hip Flexors"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "mob_lowback_decompress",
+      "match": "variant",
+      "spotter_id": "knee_to_chest",
+      "parts": [
+        "cool"
+      ],
+      "tracking": "time",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "lower_back": 1,
+        "quads": 0.5,
+        "hamstrings": 0.44,
+        "glutes": 0.44,
+        "calves": 0.33
+      },
+      "other_targets": [
+        "Hips",
+        "Nervous System"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "mob_dead_hang",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "cool",
+        "warm"
+      ],
+      "tracking": "time",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "pullup"
+        ]
+      ],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "front_delts": 0.8,
+        "side_delts": 0.7,
+        "rear_delts": 0.6,
+        "lats": 0.85,
+        "lower_back": 0.85,
+        "forearms": 0.55
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "mob_doorway_pec",
+      "match": "variant",
+      "spotter_id": "chest_stretch",
+      "parts": [
+        "cool"
+      ],
+      "tracking": "time",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "chest": 1,
+        "front_delts": 0.85,
+        "biceps": 0.55
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "mob_copenhagen_plank",
+      "match": "variant",
+      "spotter_id": "plank",
+      "parts": [
+        "main",
+        "warm"
+      ],
+      "tracking": "time",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "bench",
+          "chair"
+        ]
+      ],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "adductors": 1,
+        "obliques": 0.85,
+        "glutes": 0.55,
+        "abs": 0.41
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "mob_spanish_squat",
+      "match": "variant",
+      "spotter_id": "wall_sit",
+      "parts": [
+        "warm",
+        "main"
+      ],
+      "tracking": "time",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "bands"
+        ]
+      ],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "quads": 1,
+        "glutes": 0.55
+      },
+      "other_targets": [
+        "Patellar Tendon"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "rec_stretch_calf_wall",
+      "match": "same",
+      "spotter_id": "calf_stretch",
+      "parts": [
+        "cool"
+      ],
+      "tracking": "time",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "calves": 1
+      },
+      "other_targets": [
+        "Achilles"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "rec_stretch_hamstring_strap",
+      "match": "variant",
+      "spotter_id": "hamstring_stretch",
+      "parts": [
+        "cool"
+      ],
+      "tracking": "time",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "bands"
+        ]
+      ],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "hamstrings": 1,
+        "calves": 0.55
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "rec_stretch_pnf_hamstring",
+      "match": "variant",
+      "spotter_id": "hamstring_stretch",
+      "parts": [
+        "cool"
+      ],
+      "tracking": "intervals",
+      "work_sec": 46,
+      "rest_sec": 15,
+      "rounds": 3,
+      "need": [
+        [
+          "bands"
+        ]
+      ],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "hamstrings": 1
+      },
+      "other_targets": [
+        "Hips"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "rec_foam_calves",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "warm",
+        "cool"
+      ],
+      "tracking": "time",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "foam"
+        ]
+      ],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "calves": 1
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "rec_foam_quads",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "warm",
+        "cool"
+      ],
+      "tracking": "time",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "foam"
+        ]
+      ],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "quads": 1
+      },
+      "other_targets": [
+        "Hip Flexors"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "rec_foam_upper_back",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "warm",
+        "cool"
+      ],
+      "tracking": "time",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "foam"
+        ]
+      ],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "upper_back": 0.85,
+        "chest": 0.55
+      },
+      "other_targets": [
+        "Thoracic Spine"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "rec_foam_lats",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "warm",
+        "cool"
+      ],
+      "tracking": "time",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "foam"
+        ]
+      ],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "lats": 1,
+        "front_delts": 0.44,
+        "side_delts": 0.39,
+        "rear_delts": 0.33
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "rec_ball_plantar",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "warm",
+        "cool"
+      ],
+      "tracking": "time",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "massageball"
+        ]
+      ],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "calves": 0.55
+      },
+      "other_targets": [
+        "Foot Intrinsics",
+        "Plantar Fascia"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "rec_ball_glute",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "cool"
+      ],
+      "tracking": "time",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "massageball"
+        ]
+      ],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "glutes": 1
+      },
+      "other_targets": [
+        "Piriformis",
+        "Hips"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "rec_theragun_calves",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "warm",
+        "cool"
+      ],
+      "tracking": "time",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "massagegun"
+        ]
+      ],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "calves": 1
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "rec_theragun_quads",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "warm",
+        "cool"
+      ],
+      "tracking": "time",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "massagegun"
+        ]
+      ],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "quads": 1
+      },
+      "other_targets": [
+        "Hip Flexors"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "rec_theragun_hamstrings",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "warm",
+        "cool"
+      ],
+      "tracking": "time",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "massagegun"
+        ]
+      ],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "hamstrings": 1
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "rec_theragun_glutes",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "warm",
+        "cool"
+      ],
+      "tracking": "time",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "massagegun"
+        ]
+      ],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "glutes": 1,
+        "lower_back": 0.55
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "rec_theragun_upper_back",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "cool"
+      ],
+      "tracking": "time",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "massagegun"
+        ]
+      ],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "traps": 1,
+        "front_delts": 0.68,
+        "side_delts": 0.59,
+        "rear_delts": 0.51,
+        "forearms": 0.85,
+        "lats": 0.55
+      },
+      "other_targets": [],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "rec_ice_bath",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "cool"
+      ],
+      "tracking": "time",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "coldplunge"
+        ]
+      ],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {},
+      "other_targets": [
+        "Nervous System",
+        "Full Body Recovery"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "rec_cold_shower",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "cool"
+      ],
+      "tracking": "time",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {},
+      "other_targets": [
+        "Nervous System",
+        "Alertness"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "rec_sauna",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "cool"
+      ],
+      "tracking": "time",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "sauna"
+        ]
+      ],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {},
+      "other_targets": [
+        "Cardiovascular",
+        "Full Body Recovery",
+        "Nervous System"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "rec_steam_room",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "cool"
+      ],
+      "tracking": "time",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "steam"
+        ]
+      ],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {},
+      "other_targets": [
+        "Respiratory",
+        "Full Body Recovery",
+        "Nervous System"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "rec_hot_bath",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "cool"
+      ],
+      "tracking": "time",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "tub"
+        ]
+      ],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {},
+      "other_targets": [
+        "Full Body Recovery",
+        "Sleep Prep",
+        "Nervous System"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "rec_contrast_cycle",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "cool"
+      ],
+      "tracking": "intervals",
+      "work_sec": 750,
+      "rest_sec": 150,
+      "rounds": 3,
+      "need": [
+        [
+          "sauna"
+        ],
+        [
+          "coldplunge"
+        ]
+      ],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {},
+      "other_targets": [
+        "Circulation",
+        "Full Body Recovery",
+        "Nervous System"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "rec_breath_downreg",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "cool"
+      ],
+      "tracking": "time",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {},
+      "other_targets": [
+        "Nervous System",
+        "Diaphragm"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "rec_box_breathing",
+      "match": "new",
+      "spotter_id": null,
+      "parts": [
+        "warm",
+        "cool"
+      ],
+      "tracking": "time",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {},
+      "other_targets": [
+        "Nervous System",
+        "Focus",
+        "Diaphragm"
+      ],
+      "supported": true,
+      "why_not": ""
+    },
+    {
+      "library_id": "rec_flush_walk",
+      "match": "variant",
+      "spotter_id": "brisk_walk",
+      "parts": [
+        "cool"
+      ],
+      "tracking": "time",
+      "work_sec": null,
+      "rest_sec": null,
+      "rounds": null,
+      "need": [
+        [
+          "out",
+          "tread"
+        ]
+      ],
+      "load": "",
+      "bwOk": 1,
+      "muscles": {
+        "quads": 0.77,
+        "hamstrings": 0.68,
+        "glutes": 0.68,
+        "calves": 0.51
+      },
+      "other_targets": [
+        "Heart/Lungs",
+        "Nervous System"
+      ],
+      "supported": true,
+      "why_not": ""
+    }
+  ],
+  "checks": {
+    "items_done": 184,
+    "same": 42,
+    "variant": 52,
+    "new": 90,
+    "new_equipment_keys": [
+      "abwheel",
+      "battlerope",
+      "coldplunge",
+      "foam",
+      "heavybag",
+      "massageball",
+      "massagegun",
+      "medball",
+      "pool",
+      "ruck",
+      "sauna",
+      "sled",
+      "speedbag",
+      "stairs",
+      "steam",
+      "tub"
+    ]
+  }
+}

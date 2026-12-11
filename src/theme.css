@@ -1,0 +1,1707 @@
+/* ===================== AFTER DARK =====================
+   IDEA a gym at night: a deep midnight-blue room, each kind of work lit by its own coloured light.
+        Sections are told apart by light and surface, never by grey borders or coloured edge bars.
+   COLOUR midnight base; Push orange, Pull blue, Legs violet, Core gold glow where they carry meaning.
+          Actions cornflower, big moments gold, status green. Every tab has its own light.
+   TYPE Archivo throughout: a grotesque with athletic roots. Titles and numbers set a touch narrow at a firm weight;
+   reading text at its normal width.
+   Rules are prefixed with :root so they sit above the older layers without !important. */
+:root{color-scheme:dark;
+--bg:#11132B;--card:#1B1F44;--card2:#252A5A;--cardb:transparent;--pan:#151838;--floor:#1A1D42;--well:#0D0F24;
+--ink:#EEF0FF;--mut:#A3A8D6;--line:#2A2F63;
+--mint:#7B9BFF;--mintink:#0B0F33;--mint2:#A9BCFF;--minttint:rgba(123,155,255,.16);
+--volt:#FFD166;--voltink:#2A1B00;--navy:#1B1F44;--navy2:#232857;
+--good:#43DE9A;--goodt:rgba(67,222,154,.14);
+--sand:rgba(255,209,102,.13);--sandink:#FFD98A;--coral:rgba(255,107,107,.14);--coralink:#FFA3A3;--red:#FF6B6B;
+--g-push:#FF8A4C;--g-pull:#6E96FF;--g-legs:#A57BFF;--g-core:#FFD166;--g-warm:#8F95C8;
+--k-up:#8FA6FF;--k-rest:#2A2F63;
+--coach:var(--card2);--coachline:transparent;
+--shadow:0 14px 34px rgba(4,5,20,.32);
+--mbase:#2C3168;--sil:#232857;--wall:#20244C;--wall2:#1C2046;--wall3:#171A3C;
+--disp:'Archivo','Archivo Variable',system-ui,-apple-system,'Segoe UI',sans-serif;--dstr:94%;--body:'Archivo','Archivo Variable',system-ui,-apple-system,'Segoe UI',sans-serif;
+--pg:#7B9BFF;--pg2:#6E96FF}
+:root body{font-family:'Archivo','Archivo Variable',system-ui,-apple-system,'Segoe UI',sans-serif;background:radial-gradient(140% 460px at 50% -190px,color-mix(in srgb,var(--pg) 34%,transparent),transparent 72%) no-repeat,var(--bg)}
+body[data-view=plan]{--pg:#45C8E8;--pg2:#7B9BFF}
+body[data-view=exercises]{--pg:#FF8A4C;--pg2:#FFD166}
+body[data-view=progress]{--pg:#A57BFF;--pg2:#FF85B3}
+body[data-view=profile]{--pg:#FF85B3;--pg2:#A57BFF}
+body[data-view=loadouts]{--pg:#43DE9A;--pg2:#45C8E8}
+
+/* type: titles and numbers in Archivo, slightly narrow, never in capitals by force */
+:root :is(h1,.hero h1,.pht h1,.tt h1,.fin h2,.bhd .tname,.lohd h1){font-family:var(--disp);font-stretch:var(--dstr);font-weight:700;letter-spacing:.005em}
+:root :is(.dchip b,.wd b,.pchip b,.gfacts dt,.stl b,.ld b,.cdh b,.eyebrow,.stp small,.gbadge,.role,.xn2 small,.pey,.dowpick small,h4.mon,.tday b,.bfig figcaption b,.bstage .eyebrow,.wfd b,.bnt small,.sgp h4,.s-ph,.sx-tile small,.tside,.tph,.qph,.s-sets,.slab,.bprev figcaption){text-transform:none;letter-spacing:.005em}
+:root :is(.kpis b,.fstats b,.bstats b,.selv b,.sv,.stat b,.hstat b,.nums b,.bnums b,.bdelta b){font-family:var(--disp);font-stretch:var(--dstr);font-weight:700;letter-spacing:.01em}
+
+/* surfaces: no borders; a section is a lit panel, and what sits inside it is a raised tile */
+:root .card{background:var(--card);border:0;border-radius:26px;box-shadow:var(--shadow)}
+:root .card:has(>.ttl:first-child){background:radial-gradient(130% 90% at 0% 0%,color-mix(in srgb,var(--tt) 17%,transparent),transparent 58%),var(--card)}
+:root .card>.ttl:first-child,:root .card>.covh:first-child{margin:0 0 14px;padding:0;background:none;border:0;border-radius:0}
+:root .ttl .ti,:root .card>.ttl:first-child .ti{display:none}
+:root .ttl h3,:root .ttl h2{font-family:var(--disp);font-stretch:var(--dstr);font-weight:700;font-size:24px;line-height:1;letter-spacing:.005em;color:var(--tt,var(--ink))}
+:root .ttl small{font-size:14px;color:var(--mut);font-weight:500;margin-top:4px}
+:root .t-plain{--tt:#C9CEF5;--tb:rgba(201,206,245,.12)}
+:root .t-ac{--tt:#8FA6FF}
+
+/* page tops: no box; the title stands in the tab's own light */
+:root .phd.mast{background:none;box-shadow:none;border-radius:0;padding:18px 4px 6px;margin:0 0 14px;overflow:visible}
+:root .phd.mast::before{content:"";position:absolute;inset:-30px -8px -10px;pointer-events:none;opacity:.9;z-index:0}
+:root .mast .pht .pi,:root .mast .pey{display:none}
+:root .mast h1{font-size:clamp(46px,13vw,64px);line-height:.9;color:var(--ink);-webkit-text-fill-color:var(--ink)}
+:root .mast .meta{color:var(--mut)!important;font-size:15.5px;max-width:34ch;margin-top:8px}
+:root .m-build::before{background:repeating-linear-gradient(0deg,rgba(69,200,232,.10) 0 1px,transparent 1px 26px),repeating-linear-gradient(90deg,rgba(69,200,232,.10) 0 1px,transparent 1px 26px);
+  -webkit-mask:radial-gradient(90% 100% at 85% 0%,#000 20%,transparent 75%);mask:radial-gradient(90% 100% at 85% 0%,#000 20%,transparent 75%)}
+:root .m-lib::before{background:radial-gradient(34% 60% at 72% 20%,rgba(255,138,76,.30),transparent 70%),radial-gradient(30% 55% at 92% 55%,rgba(110,150,255,.26),transparent 70%),radial-gradient(28% 50% at 55% 75%,rgba(165,123,255,.22),transparent 70%),radial-gradient(26% 45% at 98% 5%,rgba(255,209,102,.24),transparent 70%)}
+:root .m-body::before{background:repeating-radial-gradient(circle at 88% 10%,rgba(165,123,255,.16) 0 1.5px,transparent 1.5px 20px);-webkit-mask:radial-gradient(70% 100% at 88% 10%,#000 10%,transparent 70%);mask:radial-gradient(70% 100% at 88% 10%,#000 10%,transparent 70%)}
+:root .m-prof::before{background:radial-gradient(rgba(255,133,179,.32) 1.4px,transparent 1.6px) 0 0/14px 14px;-webkit-mask:radial-gradient(75% 100% at 90% 0%,#000 10%,transparent 70%);mask:radial-gradient(75% 100% at 90% 0%,#000 10%,transparent 70%)}
+
+/* controls */
+:root .btn{border:0;border-radius:14px;background:var(--card2);color:var(--ink);font-weight:700}
+:root .btn:hover{background:#2F3570}
+:root .btn.mint,:root .btn.go{background:var(--mint);color:var(--mintink);font-weight:700}
+:root .btn.mint:hover,:root .btn.go:hover{background:#94AFFF}
+:root .btn.go{font-family:var(--disp);font-stretch:var(--dstr);font-size:18px;letter-spacing:.02em;border-radius:18px;min-height:56px}
+:root .btn.ghost{background:rgba(123,155,255,.13);color:#C3D0FF;border:0}
+:root .btn.ghost:hover{background:rgba(123,155,255,.2)}
+:root .iconb{border:0;background:var(--card2);color:var(--ink)}
+:root .chip{border:0;background:var(--card2);color:var(--ink);border-radius:13px}
+:root .chip[aria-pressed=true]{background:var(--mint);color:var(--mintink);border:0}
+:root .seg{background:var(--well);border-radius:14px}
+:root .seg button[aria-pressed=true]{background:var(--card2);color:var(--ink);box-shadow:none}
+:root .search,:root .field input{border:0;background:var(--well);color:var(--ink);border-radius:14px}
+:root .tgl input{background:var(--card2)}
+:root .tgl input:checked{background:var(--good)}
+:root :focus-visible{outline-color:var(--mint)}
+
+/* week strip */
+:root .dchip{border:0}
+:root .dchip span{font-family:var(--disp);font-stretch:var(--dstr);font-size:19px;font-weight:700}
+:root .dchip.tdy{background:transparent;border:0}
+:root .dchip.tdy span{color:var(--mint)}
+:root .dchip.on{background:var(--mint);border:0}
+:root .dchip.on b,:root .dchip.on span{color:var(--mintink)}
+
+/* tab bar */
+:root .tabbar{border:0}
+@media(max-width:899px){:root .tabbar{background:rgba(12,14,36,.94);border-top:0}}
+:root .tab[aria-current=page]{background:transparent;color:var(--pg)}
+:root .tab[aria-current=page] svg{filter:drop-shadow(0 0 8px color-mix(in srgb,var(--pg) 70%,transparent))}
+:root .top{background:rgba(17,19,43,.82);border-bottom:0}
+
+/* ---------- Today ---------- */
+:root .tab[aria-current=page] svg{background:transparent;color:var(--pg);padding:2px 12px}
+:root .hero{background:var(--card);border:0}
+:root .hero.lit{background:radial-gradient(110% 70% at 12% 34%,color-mix(in srgb,var(--ga) 34%,transparent),transparent 62%),radial-gradient(90% 60% at 92% 50%,color-mix(in srgb,var(--gb) 24%,transparent),transparent 62%),var(--card);border-radius:30px;padding:20px 18px 18px;box-shadow:var(--shadow)}
+:root .hero .eyebrow{color:var(--mut);font-size:15px;font-weight:600;letter-spacing:0}
+:root .hero h1{font-size:clamp(46px,15.2vw,64px);line-height:.86;margin:4px 0 14px;color:var(--ink)}
+:root .board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 16px}
+:root .board div{background:rgba(9,10,30,.62);border-radius:18px;padding:10px 12px 9px}
+:root .board b{display:block;font-family:var(--disp);font-stretch:var(--dstr);font-weight:700;font-size:42px;line-height:.9;color:var(--volt)}
+:root .board span{font-size:13.5px;color:var(--mut);font-weight:600}
+:root .hero .hmus li{font-size:17px}
+:root .hero .hmus li small{font-family:var(--disp);font-stretch:var(--dstr);font-size:18px;font-weight:700;color:var(--mut)}
+:root .hero .btn.go{background:linear-gradient(180deg,#FFDD85,#FFC23D);color:#2A1B00;font-size:21px;box-shadow:0 10px 30px rgba(255,194,61,.26)}
+:root .hero .btn.go:hover{background:linear-gradient(180deg,#FFE39A,#FFC94F)}
+:root .hero .hbtn{background:rgba(255,255,255,.07);border:0;border-radius:16px}
+/* the plan */
+:root .plan{margin:22px 0 8px}
+:root .phh{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:10px;margin:22px 4px 10px;font-family:var(--disp);font-stretch:var(--dstr);font-weight:700;font-size:32px;line-height:1}
+:root .phh small{font-family:var(--body);font-stretch:100%;font-size:14.5px;font-weight:600;color:var(--mut)}
+:root .phh.ph-warm{color:#FFB86B}:root .phh.ph-main{color:var(--ink)}:root .phh.ph-cardio{color:#FF7A6B}:root .phh.ph-cool{color:var(--mint)}
+:root .plan .exl{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+:root .plan .exrow{display:flex;align-items:center;gap:14px;background:var(--card);border:0;border-radius:20px;padding:9px 14px 9px 9px;box-shadow:none}
+:root .plan .exrow:hover{background:#21265A}
+:root .plan .exrow>span:nth-child(2){flex:1}
+:root .plan .exrow b{font-size:17px;line-height:1.2}
+:root .plan .exrow small{font-size:14px;color:var(--mut);margin-top:2px}
+:root .plan .athumb{width:66px;height:62px;flex:none;border-radius:16px;overflow:hidden;background:radial-gradient(circle at 50% 62%,color-mix(in srgb,var(--gc,var(--mint)) 50%,transparent),transparent 72%),var(--well)}
+:root .plan .athumb .figsvg{width:66px;height:62px;background:transparent!important}
+:root .rxb{font-family:var(--disp);font-stretch:var(--dstr);font-weight:700;font-size:27px;line-height:1;color:var(--gc,var(--ink));white-space:nowrap}
+:root .rxb i{font-style:normal;font-size:20px;opacity:.75;margin:0 1px}
+:root .g-warm{--gc:#FFB86B}
+:root .g-cardio{--gc:#FF7A6B}:root .g-cool{--gc:var(--mint)}
+
+/* no grey outlines anywhere: shapes are told apart by fill and light. Selected states keep their coloured edge. */
+:root :where(.card,.iconb,.chip,.search,.field input,.opt,.gearpill,.win,.xt,.swb,.spinpill,.sarr,.sdot,.qedit,.alist li,.pchip,.locard,.ed select,.excard,.gcard,.bgrid input,.bgrid select,.bopt,.lod,.hero,.locls,.slot,.tpl,.msrc li,.madd li,.cday,.ins,.wkchip,.dowpick button,.bitem,.wocard,.bway,.mix,.eqo,.designer,.stile,.nseg button,.kpis li,.pgroup,.s-card,.s-timer,.qadd,.sreset,.bnext,.bpic){border-color:transparent}
+
+/* coach notes: each kind of note has its own light */
+:root .cnotes .crow{border:0;border-radius:20px;background:var(--card2)}
+:root .cnotes .crow.k-week{background:radial-gradient(120% 120% at 0% 0%,rgba(255,209,102,.16),transparent 60%),var(--card2)}
+:root .cnotes .crow.k-tip{background:radial-gradient(120% 120% at 0% 0%,rgba(165,123,255,.18),transparent 60%),var(--card2)}
+:root .cnotes .crow.k-good{background:radial-gradient(120% 120% at 0% 0%,rgba(67,222,154,.16),transparent 60%),var(--card2)}
+:root .cnotes .crow.k-miss,:root .cnotes .crow.k-rest{background:radial-gradient(120% 120% at 0% 0%,rgba(123,155,255,.18),transparent 60%),var(--card2)}
+:root .crow p{color:#C4C8EC}
+
+/* selected things are filled with light instead of outlined */
+:root :is(.opt.on,.bopt.on,.locls.on,.slot.on,.tpl.on,.cday.on,.mix.on,.stile.on,.gcard.on){border-color:transparent;box-shadow:none;background:radial-gradient(130% 150% at 0% 0%,rgba(123,155,255,.38),transparent 62%),#283070}
+:root :is(.eqo.on){border-color:transparent;box-shadow:none;background:radial-gradient(130% 150% at 0% 0%,rgba(67,222,154,.26),transparent 62%),#20295C}
+:root .slot.on .tick,:root .slot .tick{border-color:transparent}
+:root .slot .tick{background:var(--well)}
+:root .slot.on .tick{background:var(--good)}
+:root .dowpick button{border-color:transparent;background:var(--card2)}
+:root .dowpick button[aria-pressed=true]{border-color:transparent;background:var(--mint);color:var(--mintink)}
+:root .excard,:root .excard:hover{border-color:transparent}
+:root .excard:hover{background:#21265A}
+/* "this week", calendar rows, rotation chips: lit, not outlined */
+:root .bnt{box-shadow:none;background:radial-gradient(120% 140% at 0% 0%,color-mix(in srgb,var(--pg) 26%,transparent),transparent 62%),var(--card)}
+:root .yrow.now{box-shadow:none;background:color-mix(in srgb,var(--pg) 24%,var(--card2))}
+:root .rchip{box-shadow:none;background:color-mix(in srgb,var(--wc) 24%,var(--card2))}
+:root .wtcard{border:0;background:radial-gradient(120% 120% at 0% 0%,color-mix(in srgb,var(--wc) 20%,transparent),transparent 60%),var(--card2)}
+:root .stg b{box-shadow:none;background:var(--card2)}
+/* forms */
+:root select,:root .ed select,:root .two select,:root input[type=text],:root input[type=number],:root input:not([type]),:root .wide input{border-color:transparent;background-color:var(--well);color:var(--ink)}
+/* lists inside panels: spacing instead of rules */
+:root :is(.xlist li,.vlist li,.kpis li,.bnums,.xlist,.dprev,.lod,.sgp.ph-main,.fin){border-color:transparent}
+:root .wd-rest i{border-color:transparent;background:var(--card2)}
+:root .dchip .dp{border-color:var(--mint)}
+:root .s-card .cue{border-color:transparent}
+/* the exercise guide: muscle chips in the heat colours, lit on the dark */
+:root .mchip{border:0;color:var(--ink)}
+:root .mchip.h1c{background:rgba(255,107,90,.24);color:#FFC2B8}
+:root .mchip.h2c{background:rgba(255,138,76,.2);color:#FFC9A8}
+:root .mchip.h3c{background:rgba(255,209,102,.16);color:#FFE2A3}
+:root .mchip small{font-size:12px;font-weight:600;opacity:.75;margin-left:3px}
+
+/* ---------- the workout ---------- */
+:root .s-band{background:radial-gradient(90% 150% at 100% 0%,rgba(123,155,255,.24),transparent 55%),radial-gradient(70% 120% at 0% 0%,rgba(255,209,102,.10),transparent 60%),#171B42;box-shadow:0 12px 30px rgba(4,5,20,.35);border-radius:0 0 28px 28px}
+:root .s-tt b{font-size:28px;font-weight:900}
+:root .s-gear{border:0;background:rgba(255,255,255,.09)}
+:root .ses .xt{border:0;background:rgba(255,255,255,.075)}
+:root .ses .xt.on{background:var(--mint);border:0}
+:root .ses .xt.on .xl{color:var(--mintink)}
+:root .ses .xt.on .xn{background:var(--mintink);color:var(--mint)}
+:root .ses .xt.on.ph-warm{background:#FFB86B}:root .ses .xt.on.ph-cardio{background:#FF7A6B}
+:root .ses .xt.on.ph-warm .xl,:root .ses .xt.on.ph-cardio .xl{color:#2A1300}
+:root .ses .xt.on.ph-warm .xn,:root .ses .xt.on.ph-cardio .xn{background:#2A1300;color:#FFD9B5}
+:root .ses .xt.fint.on{background:var(--volt)}:root .ses .xt.fint.on .xl{color:var(--voltink)}
+:root .s-ex{font-family:var(--disp);font-stretch:var(--dstr);font-weight:700;font-size:clamp(29px,8.4vw,37px);line-height:1;letter-spacing:.005em}
+:root .s-ph{background:rgba(255,255,255,.08);color:var(--mut);font-size:13px;font-weight:700}
+:root .s-ph.ph-warm{background:rgba(255,184,107,.16);color:#FFC98F}:root .s-ph.ph-cardio{background:rgba(255,122,107,.16);color:#FFA99F}:root .s-ph.ph-cool{background:rgba(123,155,255,.16);color:#BFCDFF}
+:root .sx-tile{background:var(--well);border-radius:18px}
+:root .sx-tile small{font-size:13px;font-weight:700;color:var(--mut)}
+:root .sx-tile b{font-weight:900}
+:root .sx-tile.hot{background:radial-gradient(130% 130% at 0% 100%,rgba(255,209,102,.24),transparent 62%),var(--well)}
+:root .sx-tile.hot small{color:var(--volt)}
+:root .sx-tile.hot b{color:var(--volt);text-shadow:0 0 22px rgba(255,209,102,.42);font-size:clamp(50px,15vw,64px);line-height:.95}
+:root .sx-tile.hot b span{color:#E9C77A}
+:root .s-fig .vseg{background:var(--well)}
+:root .s-fig .vseg button[aria-pressed=true]{background:var(--mint);color:var(--mintink)}
+:root .sdot{border:0;background:var(--card2);color:var(--mut)}
+:root .sdot.on{background:rgba(67,222,154,.18);color:var(--good)}
+:root .sdot.cur{background:var(--mint);color:var(--mintink)}
+:root .sdot.nx{border:0;background:rgba(123,155,255,.2);color:#D2DCFF}
+:root .s-timer{border:0;background:var(--card)}
+:root .tring .tdig{font-weight:700;color:var(--volt)}
+:root .rinline .rdig,:root .rdig{font-family:var(--disp);font-stretch:var(--dstr);font-weight:700;color:var(--volt)}
+:root .fstats li{background:var(--well);border-radius:18px}
+:root .fstats b{font-family:var(--disp);font-stretch:var(--dstr);font-weight:700;font-size:27px;color:var(--volt)}
+
+/* ---------- Exercises ---------- */
+:root .l-cardio{--fc:#FF7A6B}:root .l-cool{--fc:var(--mint)}:root .l-warm{--fc:#FFB86B}:root .l-arms{--fc:#8FA6FF}
+:root .chip.lc{display:inline-flex;align-items:center;gap:7px}
+:root .chip.lc::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--fc);box-shadow:0 0 8px var(--fc)}
+:root .chip.lc[aria-pressed=true]{background:var(--fc);color:#120F26}
+:root .chip.lc[aria-pressed=true]::before{background:#120F26;box-shadow:none}
+:root .lgrp h2{display:flex;align-items:baseline;gap:10px;margin:26px 4px 12px;font-family:var(--disp);font-stretch:var(--dstr);font-weight:700;font-size:32px;line-height:1;color:var(--fc,var(--ink))}
+:root .lgrp h2 span{background:none;padding:0;color:var(--fc,var(--ink))}
+:root .lgrp h2 small{font-family:var(--body);font-stretch:100%;font-size:15px;font-weight:600;color:var(--mut)}
+:root .excard{background:var(--card);box-shadow:none;border-radius:20px}
+:root .excard .athumb,:root .excard .figsvg{background:radial-gradient(circle at 50% 62%,color-mix(in srgb,var(--fc,var(--mint)) 42%,transparent),transparent 72%),var(--well)!important;border-radius:16px}
+
+/* ---------- Profile: who you are, as a scoreboard ---------- */
+:root .pcard{position:relative;z-index:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:16px}
+:root .pcard div{background:rgba(9,10,30,.55);border-radius:18px;padding:10px 10px 9px}
+:root .pcard b{display:block;font-family:var(--disp);font-stretch:var(--dstr);font-weight:700;font-size:27px;line-height:.95;color:var(--pg);white-space:nowrap}
+:root .pcard b i{font-style:normal;font-size:17px;opacity:.75;margin:0 2px 0 1px}
+:root .pcard span{font-size:12.5px;color:var(--mut);font-weight:600}
+:root .pgroup{background:var(--card2);border-radius:20px}
+:root .pgroup h4{font-family:var(--disp);font-stretch:var(--dstr);font-weight:700;font-size:19px}
+:root .pgroup h4 .ic{color:var(--tt,var(--mint))}
+
+/* ---------- Body ---------- */
+:root details.more{margin-top:8px}
+:root details.more>summary{display:inline-flex;align-items:center;gap:6px;cursor:pointer;list-style:none;font-weight:700;font-size:14px;color:var(--tt,var(--mint2));padding:4px 0}
+:root details.more>summary::-webkit-details-marker{display:none}
+:root details.more>summary::after{content:"+";font-size:17px;line-height:1}
+:root details.more[open]>summary::after{content:"–"}
+:root details.more>p{margin-top:4px}
+:root .ffacts{list-style:none;padding:0;margin:14px 0 6px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+:root .ffacts li{background:radial-gradient(130% 120% at 0% 0%,color-mix(in srgb,var(--tt) 20%,transparent),transparent 60%),var(--card2);border-radius:18px;padding:12px 12px 13px;margin:0}
+:root .ffacts li b{display:block;font-family:var(--disp);font-stretch:var(--dstr);font-weight:700;font-size:17px;line-height:1.05;color:var(--tt);margin-bottom:5px}
+:root .ffacts li span{display:block;font-size:14px;line-height:1.4;color:#C9CDF0}
+:root :is(.pgroup,.ins,.bitem,.wtcard,.crow,.lfact) .chip:not([aria-pressed=true]){background:#30366F}
+:root .fcal{background:radial-gradient(130% 130% at 0% 0%,rgba(255,209,102,.24),transparent 60%),var(--well);border:0;border-radius:20px}
+:root .fcal b{font-family:var(--disp);font-stretch:var(--dstr);font-weight:700;font-size:45px;line-height:.95;color:var(--volt)}
+:root .fmac li{background:var(--card2);border:0;border-radius:14px}
+:root .fmac li.p{background:color-mix(in srgb,var(--g-core) 16%,var(--card2))}
+:root .fmac li b{font-family:var(--disp);font-stretch:var(--dstr);font-weight:700;font-size:18px}
+
+/* first run: the welcome is a lit stage, not a box */
+:root .hart{height:200px;background:radial-gradient(60% 80% at 30% 55%,rgba(255,209,102,.30),transparent 70%),radial-gradient(60% 80% at 75% 35%,rgba(123,155,255,.30),transparent 70%)!important;border-radius:0;margin:0 -16px 10px;overflow:visible}
+:root .hart .scene,:root .hart .sky{display:none}
+:root .hart .mark{left:50%;top:50%;transform:translate(-50%,-50%);width:104px;height:104px;border-radius:32px;background:linear-gradient(180deg,#FFDD85,#FFC23D);box-shadow:0 18px 50px rgba(255,194,61,.35)}
+:root .hart .mark svg{width:62px;height:62px;fill:#2A1B00}
+:root body[data-view=setup] h1{font-size:clamp(44px,12vw,56px);line-height:.95}
+:root body[data-view=setup] h2{font-family:var(--disp);font-stretch:var(--dstr);font-weight:700;font-size:27px;line-height:1}
+/* the suggested workout: each part under its own colour */
+:root .sgp{background:var(--card2);border-radius:20px}
+:root .sgp.ph-main{background:var(--card2)}
+:root .sgp h4{font-family:var(--disp);font-stretch:var(--dstr);font-weight:700;font-size:21px;line-height:1;letter-spacing:.005em;color:var(--mut);margin:2px 0 8px}
+:root .sgp.ph-warm h4{color:#FFB86B}:root .sgp.ph-main h4{color:var(--ink)}:root .sgp.ph-cardio h4{color:#FF7A6B}:root .sgp.ph-cool h4{color:var(--mint)}
+:root .sgp li{border-bottom-color:rgba(123,155,255,.08)}
+@media(max-width:370px){:root .pcard{grid-template-columns:repeat(2,minmax(0,1fr))}}
+:root .hero .hmus li small{white-space:nowrap;font-size:16px}
+@media(max-width:370px){:root .hero .hmus li{font-size:15.5px}:root .hero .hmus li small{font-size:14px}:root .board b{font-size:35px}}
+:root .hero .hmus li span{flex:1;min-width:0;overflow-wrap:anywhere}
+:root .hero .hmus li small{margin-left:6px;flex:none}
+:root .hmap{grid-template-columns:minmax(0,150px) minmax(0,1fr)}
+@media(max-width:370px){:root .hmap{grid-template-columns:96px minmax(0,1fr);gap:10px}}
+
+/* ===================== ROUND 2: calmer sizes, and sections as coloured zones =====================
+   A section is one zone: a soft haze of its colour behind it and a thin border in that colour around it. What sits
+   inside is joined, rows split by faint lines in the same colour, never a stack of separate floating boxes. */
+:root{--ph-warm:#FFB86B;--ph-main:#A9BCFF;--ph-cardio:#FF7A6B;--ph-cool:#4FD1E8}
+/* sizes */
+:root .hero h1{font-size:clamp(30px,8.4vw,40px);line-height:.92;margin:2px 0 12px}
+:root .board{gap:6px;margin-bottom:14px}
+:root .board div{border-radius:14px;padding:8px 10px 7px}
+:root .board b{font-size:29px}
+:root .board span{font-size:12.5px}
+:root .hero .hmus li{font-size:15.5px}
+:root .hero .hmus li small{font-size:14px}
+:root .btn.go{font-size:15px;min-height:50px;border-radius:15px}
+:root .hero .btn.go{font-size:16px}
+:root .mast h1{font-size:clamp(34px,9.5vw,44px);line-height:.95}
+:root .mast .meta{font-size:15px}
+:root .ttl h3,:root .ttl h2{font-size:18px}
+:root .phh{font-size:21px;margin:0 2px 6px}
+:root .phh small{font-size:13.5px}
+:root .rxb{font-size:19px}
+:root .rxb i{font-size:15px}
+:root .s-ex{font-size:clamp(22px,6.4vw,27px)}
+:root .sx-tile.hot b{font-size:clamp(40px,11vw,50px)}
+:root .s-tt b{font-size:22px}
+:root .pcard b{font-size:21px}
+:root .pcard b i{font-size:14px}
+:root .fcal b{font-size:32px}
+:root .fstats b{font-size:22px}
+:root .dchip span{font-size:17px}
+:root .lgrp h2{font-size:22px}
+:root .pgroup h4{font-size:15px}
+:root .rdig,:root .rinline .rdig{font-size:22px}
+:root .tring .tdig{font-size:24px}
+:root body[data-view=setup] h1{font-size:clamp(36px,10vw,44px)}
+:root body[data-view=setup] h2{font-size:22px}
+:root .hart{height:160px}
+:root .hart .mark{width:84px;height:84px;border-radius:26px}
+:root .hart .mark svg{width:50px;height:50px}
+
+/* zones */
+:root .card{--tt:#8FA6FF;background:radial-gradient(120% 60% at 0% 0%,color-mix(in srgb,var(--tt) 15%,transparent),transparent 62%),color-mix(in srgb,var(--tt) 4%,#151838);
+  border:1.5px solid color-mix(in srgb,var(--tt) 38%,transparent);border-radius:22px;box-shadow:0 0 42px -16px color-mix(in srgb,var(--tt) 55%,transparent);margin-bottom:16px}
+:root .card:has(>.ttl.t-ac){--tt:#8FA6FF}:root .card:has(>.ttl.t-gold){--tt:#FFD166}:root .card:has(>.ttl.t-good){--tt:#43DE9A}
+:root .card:has(>.ttl.t-push){--tt:#FF8A4C}:root .card:has(>.ttl.t-pull){--tt:#6E96FF}:root .card:has(>.ttl.t-legs){--tt:#A57BFF}:root .card:has(>.ttl.t-plain){--tt:#9AA0D6}
+:root .t-plain{--tt:#C2C7EE}
+:root .card.sup,:root details.card{--tt:#9AA0D6}
+/* inside a zone: joined, not floating */
+:root .card :is(.pgroup,.crow,.cnotes .crow,.wocard,.wtcard,.yrow,.bitem,.bitem.w,.wfacts li,.ahead li,.lfact,.gcard,.cwhy .whyl li){background:transparent;border:0;border-radius:0;box-shadow:none}
+:root .card .pgroup{padding:14px 2px 14px;margin:0}
+:root .card .pgroup+.pgroup,:root .card :is(.wolist,.wtlist,.glist,.crows,.yr,.ahead,.wfacts,.whyl)>*+*{border-top:1px solid color-mix(in srgb,var(--tt) 18%,transparent)}
+:root .card :is(.wolist,.wtlist,.glist,.crows,.yr,.ahead,.wfacts,.whyl){gap:0}
+:root .card .crow{padding:12px 2px}
+:root .card .yrow{padding:9px 2px}
+:root .card .yrow.now{background:color-mix(in srgb,var(--tt) 14%,transparent);border-radius:12px;padding:9px 8px}
+:root .card .wocard,:root .card .wtcard{padding:10px 2px}
+:root .card :is(.wocard,.wtcard,.yrow,.gcard):hover{background:color-mix(in srgb,var(--tt) 8%,transparent)}
+:root .card .pgroup h4 .ic{color:var(--tt)}
+:root .card .chip:not([aria-pressed=true]),:root .card :is(.pgroup,.ins,.bitem,.wtcard,.crow,.lfact) .chip:not([aria-pressed=true]){background:color-mix(in srgb,var(--tt) 12%,#262B5E)}
+:root .card .chip[aria-pressed=true]{background:var(--tt);color:#0E1030}
+:root .card .xc{background:color-mix(in srgb,var(--tt) 14%,transparent);border:0}
+:root .morebtn{display:block;width:100%;margin:6px 0 10px;padding:10px;border:0;border-radius:12px;background:color-mix(in srgb,var(--tt,#8FA6FF) 10%,transparent);color:var(--tt,#8FA6FF);font-weight:700;font-size:14.5px}
+:root .card>.btn.mint,:root .card>.btn.ghost{margin-top:8px}
+:root .card .ins{background:color-mix(in srgb,var(--tt) 10%,transparent);border:0}
+
+/* Today: each part of the workout is its own coloured zone */
+:root .plan{margin:18px 0 6px}
+:root .phz{--pc:var(--ph-main);border:1.5px solid color-mix(in srgb,var(--pc) 42%,transparent);border-radius:22px;padding:14px 12px 6px;margin:0 0 14px;
+  background:radial-gradient(120% 70% at 0% 0%,color-mix(in srgb,var(--pc) 17%,transparent),transparent 62%),color-mix(in srgb,var(--pc) 4%,#151838);box-shadow:0 0 42px -16px color-mix(in srgb,var(--pc) 60%,transparent)}
+:root .phz.ph-warm{--pc:var(--ph-warm)}:root .phz.ph-cardio{--pc:var(--ph-cardio)}:root .phz.ph-cool{--pc:var(--ph-cool)}
+:root .phh.ph-warm{color:var(--ph-warm)}:root .phh.ph-main{color:var(--ink)}:root .phh.ph-cardio{color:var(--ph-cardio)}:root .phh.ph-cool{color:var(--ph-cool)}
+:root .phz .exl{gap:0}
+:root .phz .exrow{background:transparent;border-radius:0;padding:9px 2px}
+:root .phz .exrow:hover{background:color-mix(in srgb,var(--pc) 8%,transparent)}
+:root .phz li+li .exrow{border-top:1px solid color-mix(in srgb,var(--pc) 18%,transparent)}
+:root .plan .athumb{width:56px;height:52px;border-radius:14px}
+:root .plan .athumb .figsvg{width:56px;height:52px}
+:root .g-cool{--gc:var(--ph-cool)}:root .g-warm{--gc:var(--ph-warm)}:root .g-cardio{--gc:var(--ph-cardio)}
+:root .s-ph.ph-cool{background:rgba(79,209,232,.15);color:#A6EAF5}
+:root .ses .xt.on.ph-cool{background:var(--ph-cool)}:root .ses .xt.on.ph-cool .xl{color:#00262E}:root .ses .xt.on.ph-cool .xn{background:#00262E;color:#A6EAF5}
+:root .sgp.ph-cool h4{color:var(--ph-cool)}
+/* the rest-day recovery zone */
+:root .rlist{list-style:none;margin:12px 0 4px;padding:0}
+:root .rlist li+li{border-top:1px solid color-mix(in srgb,var(--tt) 18%,transparent)}
+:root .rrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:transparent;border:0;padding:8px 2px;color:var(--ink)}
+:root .rrow>span:nth-child(2){flex:1}
+:root .rrow b{display:block;font-size:16px}
+:root .rrow small{display:block;font-size:13.5px;color:var(--mut)}
+:root .rrow .athumb{width:52px;height:48px;flex:none;border-radius:13px;overflow:hidden;background:radial-gradient(circle at 50% 62%,color-mix(in srgb,var(--gc) 45%,transparent),transparent 72%),var(--well)}
+:root .rrow .athumb .figsvg{width:52px;height:48px;background:transparent!important}
+:root .rlist .rxb{color:var(--gc)}
+:root .rwhy{margin:10px 0 14px;padding:0 0 0 18px;display:grid;gap:6px;font-size:14.5px;color:#C9CDF0;line-height:1.45}
+:root .rwhy li::marker{color:var(--tt)}
+:root .chips.sm .chip{min-height:34px;padding:5px 12px;font-size:14px}
+
+/* Build */
+:root .tdays{gap:4px;margin:4px 0 12px}
+:root .tday{border-radius:12px;min-height:62px;background:color-mix(in srgb,var(--k) 26%,#1E2350)}
+:root .tday.k-rest{background:rgba(255,255,255,.04)}
+:root .tday.tdy{box-shadow:inset 0 0 0 2px var(--tt)}
+:root .tday b{text-transform:none;letter-spacing:0;font-size:12.5px}
+:root .rotl{margin:2px 0 6px;font-size:15px;line-height:1.7}
+:root .wname2{display:inline-flex;align-items:center;gap:6px;font-weight:800;padding:1px 10px 1px 8px;border-radius:999px;background:color-mix(in srgb,var(--wc) 20%,transparent);white-space:nowrap}
+:root .wname2 i{width:9px;height:9px;border-radius:50%;background:var(--wc)}
+:root .rarr{margin:0 6px;color:var(--mut);font-size:14px}
+:root .rotx{list-style:none;padding:0;margin:8px 0;display:grid;gap:6px}
+:root .rotx li{display:flex;align-items:center;justify-content:space-between;gap:10px}
+:root .card .lbl{color:var(--ink)}
+
+/* Exercises: families, and a zone for each muscle in its family's colour, stronger the more that muscle does */
+:root .f-push{--fc:var(--g-push)}:root .f-pull{--fc:var(--g-pull)}:root .f-legs{--fc:var(--g-legs)}:root .f-core{--fc:var(--g-core)}
+:root .f-warm{--fc:var(--ph-warm)}:root .f-cardio{--fc:var(--ph-cardio)}:root .f-cool{--fc:var(--ph-cool)}
+:root .lfam{margin:22px 0 4px}
+:root .lfam>h2{display:flex;align-items:baseline;gap:10px;margin:0 4px 10px;font-family:var(--disp);font-stretch:var(--dstr);font-weight:700;font-size:26px;line-height:1;color:var(--fc)}
+:root .lfam>h2 small,:root .lmus h3 small{font-family:var(--body);font-stretch:100%;font-size:14px;font-weight:600;color:var(--mut)}
+:root .lmus{--mb:50%;--mh:16%;--mt:80%;border:1.5px solid color-mix(in srgb,var(--fc) var(--mb),transparent);border-radius:22px;padding:12px 12px 4px;margin:0 0 12px;
+  background:radial-gradient(120% 80% at 0% 0%,color-mix(in srgb,var(--fc) var(--mh),transparent),transparent 65%),color-mix(in srgb,var(--fc) 4%,#151838)}
+:root .lmus h3{display:flex;align-items:center;gap:8px;margin:0 2px 2px;font-family:var(--disp);font-stretch:var(--dstr);font-weight:700;font-size:18px;color:color-mix(in srgb,var(--fc) var(--mt),#EEF0FF)}
+:root .lmus h3 i{width:12px;height:12px;border-radius:50%;background:color-mix(in srgb,var(--fc) var(--mt),#2A2F63);box-shadow:0 0 10px color-mix(in srgb,var(--fc) var(--mb),transparent)}
+:root .mfn{margin:0 2px 6px;font-size:13.5px;color:var(--mut);line-height:1.4}
+:root .lmus .lgrid{display:grid;gap:0;grid-template-columns:1fr}
+@media(min-width:900px){:root .lmus .lgrid{grid-template-columns:1fr 1fr;column-gap:16px}}
+:root .lmus .excard{background:transparent;border-radius:0;padding:9px 2px;box-shadow:none}
+:root .lmus .excard+.excard{border-top:1px solid color-mix(in srgb,var(--fc) 16%,transparent)}
+@media(min-width:900px){:root .lmus .excard:nth-child(2){border-top:0}}
+:root .lmus .excard:hover{background:color-mix(in srgb,var(--fc) 7%,transparent)}
+:root .lmus .excard .athumb,:root .lmus .excard .figsvg{background:radial-gradient(circle at 50% 62%,color-mix(in srgb,var(--fc) 40%,transparent),transparent 72%),var(--well)!important}
+:root .helps{display:flex;flex-wrap:wrap;gap:4px;margin:3px 0 2px}
+:root .helps i{font-style:normal;font-size:12.5px;font-weight:700;padding:1px 8px;border-radius:999px;background:color-mix(in srgb,var(--fc) var(--mh),transparent);color:color-mix(in srgb,var(--fc) var(--mt),#EEF0FF)}
+:root .helps::before{content:"Helps";font-size:12.5px;color:var(--mut);margin-right:2px;align-self:center}
+:root .chip.lc::before{background:var(--fc);box-shadow:0 0 8px var(--fc)}
+:root .chip.lc[aria-pressed=true]{background:var(--fc)}
+
+/* Body: the one figure section */
+:root .bmodes{margin:0 0 12px}
+:root .zfig .bthead{margin-top:0}
+
+/* ===================== ROUND 3 ===================== */
+/* ---------- the workout: one screen, no scrolling ---------- */
+:root .ses .pane:has(>.sfit){display:block;overflow:hidden;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px))}
+:root .sfit{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);gap:8px}
+:root .sfit>.s-card{margin:0}
+:root .sfit .s-info{padding:10px 12px}
+:root .sfit .s-ph{margin:0 0 4px;font-size:12.5px;padding:2px 9px}
+:root .sfit .s-ex{margin:0 0 8px;font-size:clamp(19px,5.6vw,24px)}
+:root .sfit .sx-tiles{gap:6px}
+:root .sfit .sx-tile{padding:7px 11px 8px;border-radius:14px}
+:root .sfit .sx-tile.hot b{font-size:clamp(34px,9.5vw,42px)}
+:root .sfit .sx-tile b{font-size:clamp(24px,7vw,30px)}
+:root .sfit .sx-tile.works{padding:6px 11px}
+:root .sfit .tags{margin:6px 0 0;font-size:13px}
+:root .sfit>.s-fig{height:auto;min-height:0;display:flex;flex-direction:column;gap:6px;padding:8px}
+:root .sfit .fbox.stage{flex:1 1 0;min-height:0}
+:root .sfit .stage.steps{flex:1 1 0;min-height:0}
+:root .sfit .stage.steps .fbox{min-height:0!important;flex:1 1 0}
+:root .ses .sfit .s-fig:has(.stage.steps){height:auto;min-height:0}
+:root .sfit .cue{flex:none;margin:0 4px 2px;font-size:13.5px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+:root .s-dock{display:grid;gap:8px}
+:root .s-dock .s-act{margin:0}
+:root .s-sets{display:grid;gap:6px;background:var(--card);border-radius:18px;padding:8px 10px}
+:root .slog{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0;font-size:14px;color:var(--mut);min-height:26px}
+:root .slog span{min-width:0}
+:root .slog b{color:var(--ink);margin-right:8px}
+:root .slog.quiet b{color:var(--mut);font-weight:700}
+:root .slog .btn.xs{min-height:28px;padding:2px 12px;background:rgba(123,155,255,.18);color:#C9D4FF;flex:none}
+:root .setrow{display:flex;gap:6px;flex-wrap:wrap}
+:root .sdot{width:38px;height:38px}
+:root .s-dock .s-go{min-height:52px}
+/* the stage while a timer runs */
+:root .tstage{position:relative;flex:1 1 0;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;align-items:center;gap:10px;padding:6px 4px 4px}
+:root .tbig{position:relative;height:100%;max-height:270px;max-width:100%;aspect-ratio:1;min-height:0;border-radius:50%;box-shadow:0 0 46px -14px rgba(255,209,102,.5);transition:box-shadow .4s ease}
+:root .tbig svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+:root .tbig .rb{fill:none;stroke:rgba(255,255,255,.07);stroke-width:7}
+:root .tbig .rf{fill:none;stroke:var(--volt);stroke-width:7;stroke-linecap:round;transition:stroke-dashoffset .2s linear,stroke .4s ease}
+:root .tin{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:14%}
+:root .tin .tph{margin:0;font-size:15px;font-weight:800;color:var(--good)}
+:root .tin .tdig{font-family:var(--disp);font-stretch:var(--dstr);font-weight:700;font-size:clamp(42px,12.8vw,61px);line-height:1;color:var(--volt);font-variant-numeric:tabular-nums;position:static;display:block}
+:root .tin small{font-size:13px;color:var(--mut);font-weight:600;margin-top:2px;max-width:100%;overflow-wrap:anywhere}
+:root .t-lead .tph{color:var(--mut)}
+:root .t-lead .tdig{color:var(--ink);text-shadow:none;font-size:clamp(56px,17.6vw,80px)}
+:root .t-lead .rf{stroke:#C9CEF5}
+:root .t-lead .tbig{box-shadow:none}
+/* changing sides: a short pause in cornflower, like a rest */
+:root .t-sw .rf{stroke:var(--mint)}
+:root .t-sw .tbig{box-shadow:0 0 46px -14px rgba(123,155,255,.55)}
+:root .t-sw .tph{color:#C9D4FF}
+:root .t-sw .tdig{color:#DCE4FF}
+:root .tstage.paused .tph{color:var(--mut)}
+:root .tstage.paused .tdig{opacity:.6}
+:root .tctl{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:8px;width:100%;max-width:420px}
+:root .tctl .btn{min-height:46px;font-size:16px;background:var(--card2)}
+:root .tmini{position:absolute;left:6px;top:4px;width:30%;max-width:120px;height:44%;max-height:150px;border-radius:14px;overflow:hidden;background:radial-gradient(circle at 50% 62%,rgba(123,155,255,.28),transparent 72%),var(--well);z-index:1}
+:root .tmini .figsvg{width:100%;height:100%;max-height:none;object-fit:contain;background:transparent!important}
+:root .tx{position:absolute;right:6px;top:4px;z-index:1;background:rgba(255,255,255,.08);color:var(--mut)}
+/* rest: the same stage in cornflower, so it reads as a pause, not a set */
+:root .tstage.rest .rf{stroke:var(--mint)}
+:root .tstage.rest .tph{color:#C9D4FF}
+:root .tstage.rest .tdig{color:#DCE4FF;text-shadow:0 0 22px rgba(123,155,255,.45)}
+:root .tstage.rest.go .tdig,:root .tstage.rest.go .tph{color:var(--good);text-shadow:0 0 22px rgba(67,222,154,.5)}
+:root .tstage.rest.go .rf{stroke:var(--good)}
+:root .sfit.m-rest>.s-fig{background:radial-gradient(90% 70% at 50% 40%,rgba(123,155,255,.16),transparent 70%),var(--card)}
+:root .sfit.m-timer>.s-fig{background:radial-gradient(90% 70% at 50% 40%,rgba(255,209,102,.13),transparent 70%),var(--card)}
+/* the set editor takes the stage */
+:root .sedit{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:grid;gap:10px;align-content:start;padding:4px 4px 2px}
+:root .sedit .qedit{margin:0;border:0;padding:0;background:transparent}
+:root .sedit .s-rest .rinline{margin:0}
+:root .s-dock .s-rest .rinline{margin:0}
+/* wide screens and phones on their side: the stage on the left, the rest on the right */
+@media (min-width:900px) and (min-height:560px){
+ :root .sfit{grid-template-columns:minmax(0,1.4fr) minmax(330px,1fr);grid-template-rows:auto minmax(0,1fr) auto;column-gap:16px}
+ :root .sfit>.s-fig{grid-column:1;grid-row:1/-1}
+ :root .sfit>.s-info{grid-column:2;grid-row:1}
+ :root .sfit>.s-dock{grid-column:2;grid-row:3}
+ :root .tbig{max-height:380px}
+}
+@media (orientation:landscape) and (max-height:520px){
+ :root .sfit{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;column-gap:10px}
+ :root .sfit>.s-fig{grid-column:1;grid-row:1/-1}
+ :root .sfit>.s-info{grid-column:2;grid-row:1}
+ :root .sfit>.s-dock{grid-column:2;grid-row:3}
+ :root .sfit .sx-tile.works{display:none}
+}
+@media (max-height:700px){
+ :root .sfit .s-ex{font-size:19px;margin-bottom:6px}
+ :root .sfit .sx-tile.hot b{font-size:34px}
+ :root .sfit .sx-tile b{font-size:24px}
+ :root .sfit .sx-tile.works{padding:4px 10px}
+ :root .s-dock .s-go{min-height:48px}
+ :root .sdot{width:34px;height:34px}
+}
+/* the move (or the next one) beside the ring, never on top of it */
+:root .tstage{grid-template-columns:minmax(0,26%) minmax(0,1fr);column-gap:8px}
+:root .tstage>.tmini{position:relative;left:auto;top:auto;grid-column:1;grid-row:1;width:100%;max-width:none;height:min(100%,170px);max-height:none;align-self:center}
+:root .tstage>.tside{grid-column:1;grid-row:1;align-self:stretch;width:100%;min-width:0;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:8px}
+:root .tside>.tmini{position:relative;left:auto;top:auto;flex:0 1 170px;width:100%;max-width:none;height:auto;min-height:56px;max-height:170px}
+:root .tside>.tmini::after{content:attr(data-lab);position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:12px;font-weight:700;color:var(--mint2)}
+:root .tside>.tx{position:static;width:100%;padding-left:4px;padding-right:4px}
+:root .tstage>.tbig{grid-column:2;grid-row:1;justify-self:center}
+:root .tstage>.tctl{grid-column:1/-1;grid-row:2;justify-self:center}
+:root .tstage>.tmini::after{content:attr(data-lab);position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:12px;font-weight:700;color:var(--mut)}
+
+/* ---------- the library pattern, shared: a plain section heading, then coloured zones with rows split by soft lines ---------- */
+:root .zh{display:flex;align-items:baseline;gap:10px;margin:22px 4px 10px;font-family:var(--disp);font-stretch:var(--dstr);font-weight:700;font-size:24px;line-height:1;color:var(--ink)}
+:root .zh small{font-family:var(--body);font-stretch:100%;font-size:14px;font-weight:600;color:var(--mut)}
+:root .zs{--fc:var(--wc,#8FA6FF);border:1.5px solid color-mix(in srgb,var(--fc) 55%,transparent);border-radius:22px;padding:4px 12px 4px;margin:0 0 12px;
+  background:radial-gradient(120% 80% at 0% 0%,color-mix(in srgb,var(--fc) 18%,transparent),transparent 65%),color-mix(in srgb,var(--fc) 4%,#151838)}
+:root .zs.c-ac{--fc:#8FA6FF}:root .zs.c-gold{--fc:#FFD166}:root .zs.c-pull{--fc:#6E96FF}:root .zs.c-legs{--fc:#A57BFF}:root .zs.c-push{--fc:#FF8A4C}:root .zs.c-good{--fc:#43DE9A}
+:root .zs.z-free{--fc:#9AA0D6}
+:root .zsh{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;background:none;border:0;color:var(--ink);padding:10px 2px 8px}
+:root .zsh b{display:block;font-family:var(--disp);font-stretch:var(--dstr);font-weight:700;font-size:18px;line-height:1.05;color:color-mix(in srgb,var(--fc) 85%,#fff)}
+:root .zsh small{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+:root .zsh em{font-style:normal;font-size:12.5px;font-weight:700;padding:1px 8px;border-radius:999px;background:color-mix(in srgb,var(--fc) 18%,transparent);color:color-mix(in srgb,var(--fc) 70%,#EEF0FF)}
+:root .zsh em.ok{background:rgba(67,222,154,.16);color:#8FF0C3}
+:root .zedit{display:inline-flex;align-items:center;gap:4px;flex:none;font-size:14px;font-weight:700;color:color-mix(in srgb,var(--fc) 75%,#fff)}
+:root .zrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;border-top:1px solid color-mix(in srgb,var(--fc,var(--tt)) 18%,transparent);padding:11px 2px;color:var(--ink)}
+:root .zrows>.zrow:first-child{border-top:0}
+:root .zrow:hover{background:color-mix(in srgb,var(--fc,var(--tt)) 7%,transparent)}
+:root .zday{flex:none;width:58px;font-weight:800;font-size:14px;color:color-mix(in srgb,var(--fc,var(--tt)) 80%,#fff)}
+:root .zi{flex:1;min-width:0}
+:root .zi b{display:block;font-size:16.5px;line-height:1.2}
+:root .zi small{display:block;font-size:13.5px;color:var(--mut);margin-top:1px}
+:root .zrow .fdots{display:flex;gap:4px;flex:none}
+:root .zrow .fdots i{width:8px;height:8px;border-radius:50%;box-shadow:0 0 6px currentColor}
+:root .zrow .chev{color:var(--mut)}
+:root .zs .note{margin:4px 2px 12px}
+:root .zs .unused{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid color-mix(in srgb,var(--fc) 18%,transparent);padding:10px 2px;margin:0;background:none;border-radius:0;font-size:14px;color:var(--mut)}
+:root .cols>div>.lrow{margin:4px 0 16px}
+/* Body: each workout of the week as a zone in the colour of what it trains */
+:root .f-good{--fc:#43DE9A}:root .f-none{--fc:#9AA0D6}
+:root .wz .zsh{padding-bottom:4px}
+:root .wz .wst{margin:0;font-size:12.5px;padding:4px 9px;flex:none}
+:root .wst.s-next{background:rgba(255,255,255,.07);color:var(--mut)}
+:root .wzb{padding:4px 2px 12px}
+:root .wzb h4{margin:0 0 4px;font-size:17px;line-height:1.25}
+:root .wzb p{margin:0;font-size:15px;line-height:1.45;color:#C9CDF0}
+:root .wzb details.more>summary{color:color-mix(in srgb,var(--fc) 80%,#fff);font-size:13.5px}
+:root .wzb .wfold{margin-top:6px;font-size:14px;color:var(--mut)}
+/* "where you are": the stage sits in the zone, not in another box */
+:root .card .bstage{background:none;padding:0;margin-top:6px;border-radius:0}
+:root .card .bstage .eyebrow{color:var(--tt);font-size:13px}
+:root .card .bstage h2{font-family:var(--disp);font-stretch:var(--dstr);font-weight:700;font-size:21px;margin:2px 0 6px}
+:root .card .bstage>p{color:#C9CDF0}
+/* coming up and limits: rows, not tiles */
+:root .card .ahead li{padding:12px 2px}
+:root .card .ahead .ai{background:color-mix(in srgb,var(--tt) 16%,transparent);color:var(--tt)}
+:root .card .lfact{padding:12px 2px;border-top:1px solid color-mix(in srgb,var(--tt) 18%,transparent)}
+:root .card .lfact:first-of-type{border-top:0}
+:root button.tmini{border:0;padding:0;cursor:pointer;color:inherit}
+
+/* ---------- sheets: each one is a zone in its own colour, lit from the top ---------- */
+:root .sheet{background:rgba(5,6,20,.6)}
+:root .shin{--fc:#8FA6FF;--sbg:radial-gradient(120% 300px at 0 0,color-mix(in srgb,var(--fc) 16%,transparent),transparent 60%),#171B40;
+  background:var(--sbg);border:1.5px solid color-mix(in srgb,var(--fc) 45%,transparent);border-bottom:0;box-shadow:0 -10px 50px -10px color-mix(in srgb,var(--fc) 40%,transparent)}
+:root .shh{background:radial-gradient(120% 300px at 0 16px,color-mix(in srgb,var(--fc) 16%,transparent),transparent 60%),#171B40}
+:root .shh h2{font-family:var(--disp);font-stretch:var(--dstr);font-weight:700;font-size:21px;line-height:1.05;color:color-mix(in srgb,var(--fc) 75%,#fff)}
+:root .shin:has(.gw.f-push){--fc:#FF8A4C}:root .shin:has(.gw.f-pull){--fc:#6E96FF}:root .shin:has(.gw.f-legs){--fc:#A57BFF}:root .shin:has(.gw.f-core){--fc:#FFD166}
+:root .shin:has(.gw.f-warm){--fc:#FFB86B}:root .shin:has(.gw.f-cardio){--fc:#FF7A6B}:root .shin:has(.gw.f-cool){--fc:#4FD1E8}
+:root .shin .lbl{color:var(--ink)}
+/* options and choices in sheets: rows split by soft lines; the picked one lights up */
+:root :is(.opts,.bways,.eqopts){display:grid;gap:0}
+:root .shin :is(.opt,.bway,.eqo){background:transparent;border:0;border-radius:14px;border-top:1px solid color-mix(in srgb,var(--fc) 16%,transparent);padding:12px 8px;box-shadow:none}
+:root .shin :is(.opt,.bway,.eqo):first-child{border-top:0}
+:root .shin :is(.opt.on,.eqo.on){background:color-mix(in srgb,var(--fc) 16%,transparent);border-top-color:transparent}
+:root .shin :is(.opt.on,.eqo.on)+*{border-top-color:transparent}
+:root .bway .ti{background:color-mix(in srgb,var(--tt) 18%,transparent);border-radius:12px}
+:root .shin .ins{background:color-mix(in srgb,var(--fc) 10%,transparent)}
+/* a workout shown inside a sheet: a zone in the colour of its kind */
+:root .lod{border:1.5px solid color-mix(in srgb,var(--k,#8FA6FF) 50%,transparent);border-radius:20px;padding:10px 12px;margin:10px 0;
+  background:radial-gradient(120% 80% at 0% 0%,color-mix(in srgb,var(--k,#8FA6FF) 16%,transparent),transparent 65%),color-mix(in srgb,var(--k,#8FA6FF) 4%,#151838)}
+:root .lod summary b{font-family:var(--disp);font-stretch:var(--dstr);font-weight:700;font-size:16px;color:color-mix(in srgb,var(--k,#8FA6FF) 80%,#fff)}
+:root .lod .kb{width:32px;height:32px;border-radius:10px;font-size:13px}
+:root .xlist li{border-top-color:color-mix(in srgb,var(--k,var(--tt,#8FA6FF)) 16%,transparent)}
+:root .xc{background:rgba(255,255,255,.06);border-radius:8px}
+:root .xc.w{background:rgba(255,209,102,.12);color:#FFE2A3}
+:root .gd{border-radius:50%}
+/* the suggested workout sheet: each part a zone in its colour */
+:root .sgp{--pc:var(--ph-main);border:1.5px solid color-mix(in srgb,var(--pc) 42%,transparent);background:radial-gradient(120% 80% at 0% 0%,color-mix(in srgb,var(--pc) 15%,transparent),transparent 62%),color-mix(in srgb,var(--pc) 4%,#151838);border-radius:20px}
+:root .sgp.ph-warm{--pc:var(--ph-warm)}:root .sgp.ph-cardio{--pc:var(--ph-cardio)}:root .sgp.ph-cool{--pc:var(--ph-cool)}
+:root .sgp li{border-bottom-color:color-mix(in srgb,var(--pc) 16%,transparent)}
+:root .sgp.ph-main h4{color:var(--ink)}
+
+/* ---------- the exercise guide ---------- */
+:root .gw .fbox.big{background:radial-gradient(80% 70% at 50% 60%,color-mix(in srgb,var(--fc) 22%,transparent),transparent 70%),var(--well);border-radius:20px}
+:root .gw .mchip{border:0;background:color-mix(in srgb,var(--fc) var(--mh,16%),transparent);color:color-mix(in srgb,var(--fc) var(--mt,80%),#EEF0FF);padding:3px 10px}
+:root .gw .gfacts{display:block;border-top:1px solid color-mix(in srgb,var(--fc) 18%,transparent);margin:12px 0 0}
+:root .gw .gfacts>div{display:flex;justify-content:space-between;gap:16px;background:none;border-radius:0;padding:10px 2px;border-bottom:1px solid color-mix(in srgb,var(--fc) 18%,transparent)}
+:root .gw .gfacts dt{font-size:14px;font-weight:600;color:var(--mut);text-transform:none;letter-spacing:0;flex:none}
+:root .gw .gfacts dd{margin:0;text-align:right;font-size:15px}
+:root .gw .h3,:root .gw .hist h3{font-family:var(--disp);font-stretch:var(--dstr);font-weight:700;font-size:19px;color:color-mix(in srgb,var(--fc) 75%,#fff);margin:20px 0 8px}
+:root .gw .steps{display:block;border:1.5px solid color-mix(in srgb,var(--fc) 40%,transparent);border-radius:20px;padding:2px 12px;background:color-mix(in srgb,var(--fc) 4%,#151838)}
+:root .gw .steps li{display:grid;grid-template-columns:minmax(0,44%) minmax(0,1fr);gap:12px;align-items:center;padding:10px 0;border-top:1px solid color-mix(in srgb,var(--fc) 16%,transparent)}
+:root .gw .steps li:first-child{border-top:0}
+:root .gw .steps .fbox{background:radial-gradient(circle at 50% 60%,color-mix(in srgb,var(--fc) 22%,transparent),transparent 72%),var(--well);border-radius:14px}
+:root .gw .steps li p{margin:0;font-size:15px;line-height:1.4}
+:root .gw .steps li p b{background:color-mix(in srgb,var(--fc) 80%,#fff);color:#120F26}
+:root .gw .gcols{display:block;margin-top:16px;border:1.5px solid color-mix(in srgb,var(--fc) 40%,transparent);border-radius:20px;padding:2px 14px;background:color-mix(in srgb,var(--fc) 4%,#151838)}
+:root .gw .gcols section{padding:10px 0 12px;border-top:1px solid color-mix(in srgb,var(--fc) 16%,transparent)}
+:root .gw .gcols section:first-child{border-top:0}
+:root .gw .gcols h3{margin:0 0 6px;font-family:var(--disp);font-stretch:var(--dstr);font-weight:700;font-size:16px;color:color-mix(in srgb,var(--fc) 75%,#fff)}
+:root .gw .gcols li,:root .gw .gcols p{color:#C9CDF0;font-size:15px;line-height:1.45}
+:root .gw .gcols li::marker{color:color-mix(in srgb,var(--fc) 80%,#fff)}
+
+/* ---------- equipment ---------- */
+:root .locls{border:0;background:var(--card);box-shadow:none}
+:root .locls.on{background:radial-gradient(130% 120% at 0% 0%,rgba(67,222,154,.26),transparent 62%),#20295C}
+:root .locls.on .loi{background:var(--good);color:#06281A}
+:root .locls.add{border:1.5px dashed rgba(143,166,255,.4)}
+:root .slots{display:block;margin-top:4px}
+:root .slot,:root .slot.on{background:transparent;border:0;border-radius:0;border-top:1px solid color-mix(in srgb,var(--tt,#8FA6FF) 16%,transparent);min-height:58px;padding:10px 2px}
+:root .slots>.slot:first-child,:root .slots>:first-child .slot{border-top:0}
+:root .slot>.ic{color:var(--mut)}
+:root .slot.on>.ic{color:var(--good)}
+:root .slot small{color:var(--mut)}
+:root .slot:not(.on) b{color:#B9BEE0}
+:root .slot .tick{background:rgba(255,255,255,.06)}
+:root .slot.on .tick{background:var(--good);color:#06281A}
+/* ---------- the finish screen and finished days ---------- */
+:root .fxl{gap:0;background:var(--card);border-radius:20px;padding:2px 12px}
+:root .fxl>li{background:transparent;border-radius:0;padding:10px 0;border-top:1px solid rgba(143,166,255,.14)}
+:root .fxl>li:first-child{border-top:0}
+:root .fxl>li.open{background:transparent;box-shadow:none}
+:root .flog li{border-bottom-color:color-mix(in srgb,var(--tt,#8FA6FF) 16%,transparent)}
+:root .ses .fin{background:none;border:0;box-shadow:none;padding:4px 2px}
+/* ---------- the week page: actions as rows ---------- */
+:root .bacts{gap:0}
+:root .card .bact{background:transparent;border-radius:0;border-top:1px solid color-mix(in srgb,var(--tt) 18%,transparent);padding:12px 2px}
+:root .card .bact:first-child{border-top:0}
+:root .bact>.ic{color:var(--tt)}
+:root .bhd .wname{background:none}
+:root .tname{background:transparent;border:0;border-bottom:2px solid transparent;border-radius:0;font-family:var(--disp);font-stretch:var(--dstr);font-weight:700;color:var(--ink);padding:0 2px}
+:root .tname:focus{outline:none;border-bottom-color:var(--mint)}
+:root .bhd .lom .xc{background:rgba(255,255,255,.07)}
+:root input.tname,:root input.loname{background:transparent;border:0;border-bottom:2px solid transparent;border-radius:0;font-family:var(--disp);font-stretch:var(--dstr);font-weight:700;color:var(--ink);padding:0 2px;box-shadow:none}
+:root input.tname:focus,:root input.loname:focus{outline:none;border-bottom-color:var(--mint)}
+:root input.loname{font-size:22px;width:100%}
+:root .slot{width:100%}
+:root details.lod .xlist{background:transparent;border-top:1px solid color-mix(in srgb,var(--k,#8FA6FF) 20%,transparent);padding:0 2px 4px}
+:root .lohero{background:radial-gradient(120% 80% at 0% 0%,rgba(67,222,154,.16),transparent 62%),#151838;border-color:rgba(67,222,154,.38)}
+:root .meter{background:rgba(255,255,255,.07)}
+:root .meter i{background:var(--good)}
+/* the plan designer: the preview is part of the same zone, split by a soft line */
+:root .dprev{background:transparent!important;border:0;border-top:1px solid color-mix(in srgb,var(--tt,#FFD166) 22%,transparent)}
+:root .kpis li{background:var(--well);border:0;border-radius:16px}
+:root .kpis b{color:var(--volt)}
+:root .designer{--tt:#FFD166;border:1.5px solid rgba(255,209,102,.4);background:radial-gradient(120% 50% at 0% 0%,rgba(255,209,102,.14),transparent 62%),#151838;box-shadow:0 0 42px -16px rgba(255,209,102,.5)}
+/* the time scales with the ring, so it always fits inside it */
+:root .tbig{container-type:size}
+@supports (font-size:1cqh){
+ :root .tin .tdig{font-size:clamp(21px,31cqh,67px)}
+ :root .t-lead .tdig{font-size:clamp(27px,42cqh,88px)}
+ :root .tin .tph{font-size:clamp(11px,7.5cqh,16px)}
+ :root .tin small{font-size:clamp(10px,6.5cqh,14px);line-height:1.2}
+}
+@media (max-height:700px){
+ :root .sfit .sx-tile.works{display:none}
+ :root .sfit .cue{-webkit-line-clamp:1}
+ :root .sfit .s-info{padding:8px 10px}
+ :root .tctl .btn{min-height:40px}
+}
+@media (min-width:900px) and (min-height:560px){
+ :root .sfit{grid-template-rows:auto auto minmax(0,1fr)}
+ :root .sfit>.s-dock{grid-row:2;align-self:start}
+}
+:root .sedit .qh{flex-wrap:wrap}
+:root .sfit .cue .ic{display:inline-block;vertical-align:-3px;margin:0 6px 0 0;width:16px;height:16px}:root .sfit .cue span{display:inline}
+/* the tip is never cut short; the figure gives up the room instead */
+:root .sfit .cue{display:block;-webkit-line-clamp:unset;overflow:visible;font-size:13.5px}
+@media (max-height:700px){ :root .sfit .cue{-webkit-line-clamp:unset} }
+:root .sfit .sx-tile b.word{font-size:clamp(19px,6.2vw,28px);line-height:1.1;overflow-wrap:anywhere}
+/* phones on their side: too short for one fixed screen, so the right side scrolls and the stage stays put */
+@media (orientation:landscape) and (max-height:520px){
+ :root .ses .pane:has(>.sfit){overflow-y:auto}
+ :root .sfit{height:auto;min-height:100%;grid-template-rows:auto auto 1fr}
+ :root .sfit>.s-fig{position:sticky;top:0;height:calc(100dvh - 120px);min-height:200px}
+ :root .sfit>.s-dock{grid-row:2}
+}
+
+/* ===================== ROUND 4: Spotter's plan ===================== */
+/* what moved since last time, on a plan row or a tile */
+:root .pg{display:inline-block;font-style:normal;font-size:12px;font-weight:800;line-height:1.3;padding:0 7px;border-radius:999px;margin-right:6px;vertical-align:1px;white-space:nowrap}
+:root .pg-up{background:rgba(67,222,154,.18);color:#8FF0C3}
+:root .pg-more{background:rgba(123,155,255,.2);color:#C9D4FF}
+:root .pg-down{background:rgba(255,184,107,.18);color:#FFD0A0}
+:root .pg-new{background:rgba(255,209,102,.16);color:#FFE2A3}
+:root .sx-tile small .pg{margin:0 0 0 6px}
+/* how a move felt */
+:root .seff{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap;font-size:13.5px;color:var(--mut);margin-top:10px}
+:root .seff>span{flex:1;min-width:0;line-height:1.25}
+:root .seff .chips{gap:5px;flex-wrap:nowrap}
+:root .seff .chip{min-height:30px;padding:3px 11px;font-size:13.5px;background:var(--card2)}
+:root .seff .chip[aria-pressed=true]{background:var(--mint);color:var(--mintink)}
+/* sore muscles, by family */
+:root .sorep{display:grid;gap:8px;margin:4px 0 6px}
+:root .sgrp{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;align-items:start}
+:root .sgrp>b{font-size:13px;font-weight:800;color:var(--fc);padding-top:7px}
+:root .sgrp .chip.mc{background:color-mix(in srgb,var(--fc) 13%,#262B5E)}
+:root .sgrp .chip.mc[aria-pressed=true]{background:var(--fc);color:#120F26}
+/* adjust today: the result, live */
+:root .adjprev{margin:16px 0 6px;border:1.5px solid color-mix(in srgb,var(--fc) 40%,transparent);border-radius:18px;padding:10px 14px;background:color-mix(in srgb,var(--fc) 6%,#151838)}
+:root .adjprev h3{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px;margin:0 0 6px;font-family:var(--disp);font-stretch:var(--dstr);font-weight:700;font-size:18px;color:color-mix(in srgb,var(--fc) 80%,#fff)}
+:root .adjprev h3 small{font-family:var(--body);font-stretch:100%;font-size:13.5px;font-weight:600;color:var(--mut)}
+:root .adjprev ul{list-style:none;margin:0;padding:0}
+:root .adjprev li{display:grid;gap:1px;padding:7px 0;border-top:1px solid color-mix(in srgb,var(--fc) 15%,transparent);font-size:14.5px}
+:root .adjprev li b{font-weight:700}:root .adjprev li small{color:var(--mut);font-size:13.5px}
+:root .adjprev li:first-child{border-top:0}
+
+:root .lbl small{font-weight:500;color:var(--mut);margin-left:6px}
+/* the plan page */
+:root .wave{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:4px 0 12px;padding:0}
+:root .wave li{display:flex;flex-direction:column;gap:5px}
+:root .wave i{display:block;height:calc(26px*var(--h));align-self:stretch;margin-top:calc(30px - 26px*var(--h));border-radius:8px;background:rgba(143,166,255,.18)}
+:root .wave li.on i{background:var(--mint);box-shadow:0 0 14px rgba(123,155,255,.5)}
+:root .wave li.lt i{background:rgba(67,222,154,.25)}
+:root .wave li.on.lt i{background:var(--good)}
+:root .wave span{font-size:12px;font-weight:700;color:var(--mut);line-height:1.2}
+:root .wave li.on span{color:var(--ink)}
+:root .arow{--fc:var(--tt)}
+:root .arow.k-rest .zi b{color:var(--mut)}
+:root .arow.tdy{background:color-mix(in srgb,var(--tt) 12%,transparent);border-radius:12px;padding-left:8px;padding-right:8px}
+:root .arow .zday{width:44px}
+:root .arow .wst{flex:none;font-size:12px;padding:2px 9px;margin:0}
+:root .wst.s-now{background:var(--mint);color:var(--mintink)}
+:root .wst.s-done{background:rgba(67,222,154,.16);color:#8FF0C3}
+:root .wst.s-missed{background:rgba(255,184,107,.16);color:#FFD0A0}
+:root .arow.k-push .zi b{color:#FFB48A}:root .arow.k-pull .zi b{color:#A9C2FF}:root .arow.k-lo .zi b{color:#C9AEFF}:root .arow.k-up .zi b{color:#C9D4FF}:root .arow.k-full .zi b{color:#FFE2A3}
+:root .zlist{list-style:none;margin:0;padding:0}
+:root .zlist li{display:flex;align-items:center;gap:12px;padding:11px 2px;border-top:1px solid color-mix(in srgb,var(--tt) 18%,transparent)}
+:root .zlist li:first-child{border-top:0}
+:root .zlist .zi small{line-height:1.4}
+:root .trend{font-style:normal;flex:none;font-family:var(--disp);font-stretch:var(--dstr);font-weight:700;font-size:18px;color:var(--mut)}
+:root .trend.up{color:var(--good)}:root .trend.dn{color:#FFB86B}
+:root .zlist.rules li{display:block}
+:root .zlist.rules b{display:block;font-size:15.5px;color:color-mix(in srgb,var(--tt) 75%,#fff)}
+:root .zlist.rules span{display:block;font-size:14.5px;line-height:1.45;color:#C9CDF0;margin-top:2px}
+:root .mbars{display:grid;gap:12px}
+:root .mbg{display:grid;gap:5px}
+:root .mbg>b{font-size:13px;font-weight:800;color:var(--fc)}
+:root .mbar{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
+:root .mbar i{display:block;height:8px;border-radius:999px;background:rgba(255,255,255,.07);overflow:hidden}
+:root .mbar u{display:block;height:100%;border-radius:999px;background:var(--fc);box-shadow:0 0 8px color-mix(in srgb,var(--fc) 60%,transparent)}
+:root .mbar em{font-style:normal;font-size:13px;color:var(--mut);white-space:nowrap;min-width:54px;text-align:right}
+:root .sback{--tt:#FFD166}
+:root .sback .btn{margin-top:4px}
+
+/* equipment choices in the Adjust today sheet: the name and contents wrap, the "usual" mark keeps its room */
+.opt>span:not(.loi){flex:1;min-width:0}.opt>em{flex:none}
+/* the body timeline: the first and last labels sit inside the track instead of hanging past its ends */
+.stg span:first-of-type{transform:none;align-items:flex-start}.stg span:last-of-type{transform:translateX(-100%);align-items:flex-end}
+.stg span:first-of-type small,.stg span:last-of-type small{transform:none}
+/* many rounds (cardio intervals): one row of smaller dots, so the move keeps its room on small phones */
+:root .setrow.many{flex-wrap:nowrap;gap:4px}:root .setrow.many .sdot{flex:1 1 0;min-width:0;max-width:38px;width:auto;height:30px;font-size:12.5px}
+/* very short phones: the figure keeps its room; the full cues stay one tap away under Steps */
+@media (max-height:620px){:root .sfit .cue{display:none}}
+
+/* Plan: the block under the week, and minutes on upcoming days */
+:root .blk{border-top:1px solid color-mix(in srgb,var(--fc,var(--tt)) 18%,transparent);margin-top:6px;padding-top:12px}
+:root .blk .lbl{margin-top:0}
+:root .blk .note{margin:0}
+:root .arow .amin{flex:none;font-size:13px;font-weight:700;color:var(--mut)}
+
+/* Profile: answers as rows. About you keeps its fields, each on one line beside its label */
+:root .pfields .pf{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 2px;cursor:default}
+:root .pfields .pf:hover{background:none}
+:root .pfields .pf>b{font-weight:700;flex:none}
+:root .pfields :is(input,select){border:1px solid var(--line);background:var(--well,#0F1230);color:var(--ink);border-radius:10px;padding:8px 10px;font:500 15px/1.2 var(--body);min-width:0}
+:root .pfields .pf>input{flex:0 1 220px;text-align:right}
+:root .pfields .pf>select{flex:0 1 220px}
+:root .pfields .two{flex:0 1 220px;justify-content:flex-end;color:var(--mut)}
+:root .pfields .two :is(input,select){flex:1 1 0;width:auto;max-width:90px}
+:root .pfields .two input{text-align:right}
+:root .prow .zi small{color:color-mix(in srgb,var(--fc,var(--tt)) 55%,#C8CEF5)}
+:root .shin .opt small{display:block;margin-top:3px}
+:root .shin .opt>em{color:var(--mint2)}
+:root .lifts .trend{flex:none}
+:root .ffl li{display:grid;gap:2px}
+:root .ffl li b{font-weight:800}
+:root .ffl li.t-gold b{color:#FFD98A}:root .ffl li.t-push b{color:#FFB48A}:root .ffl li.t-pull b{color:#A9C2FF}:root .ffl li.t-good b{color:#8FF0C3}
+:root .ffl li span{color:var(--mut);font-size:14px}
+/* equipment rows: the "in use" mark sits with the name, so the contents get the full width */
+:root .gcard .gnow{font-style:normal;font-size:12px;font-weight:700;color:#8FF0C3;background:rgba(67,222,154,.14);border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:2px;white-space:nowrap}
+:root .gcard .gnow.q{color:var(--mut);background:rgba(255,255,255,.07)}
+:root .card .gcard{padding:11px 2px}
+/* badges: one row each, earned first, with soft lines between */
+:root .badges{grid-template-columns:minmax(0,1fr);gap:0}
+:root .card .bdg{display:grid;grid-template-columns:42px minmax(0,1fr);column-gap:12px;row-gap:1px;align-items:center;text-align:left;background:transparent;border-radius:0;padding:9px 2px;border-top:1px solid color-mix(in srgb,var(--tt) 18%,transparent)}
+:root .card .bdg:first-child{border-top:0}
+:root .card .bdg>svg,:root .card .bdg>.bpr{grid-row:1/3;align-self:center}
+:root .card .bdg.got svg{width:40px;height:40px;padding:8px}
+:root .card .bdg .bpr{width:40px;height:40px}
+:root .card .bdg .bpr svg{width:20px;height:20px}
+:root .card .bdg b{align-self:end}
+:root .card .bdg small{align-self:start}
+:root .shin .optl .opt:not(.on){border-radius:0}
+/* backups */
+:root .bkin{margin-top:10px}
+:root .bkfile{display:inline-flex;margin:4px 0 6px;cursor:pointer}
+:root .bktxt{width:100%;box-sizing:border-box;border:1px solid var(--line);background:var(--well,#0F1230);color:var(--ink);border-radius:12px;padding:10px 12px;font:500 14px/1.35 var(--body);resize:vertical}
+/* ---------- the workout, as one list in order ----------
+   One card holds the whole session. Each part gets a quiet heading in its own color, and the parts are split by soft
+   lines, so warm-up, lifting, cardio and cool-down read as one workout instead of four boxes. */
+:root .plan.wkl{display:block;margin:18px 0 8px;padding:16px 14px 6px}
+:root .wph{padding:6px 0 4px}
+:root .wph+.wph{border-top:1px solid var(--line);margin-top:6px;padding-top:12px}
+:root .wphh{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:10px;margin:2px 2px 6px;font:600 15px/1.2 var(--body);letter-spacing:.01em;color:var(--pc,var(--ink))}
+:root .wphh small{font-weight:500;font-size:13.5px;color:var(--mut)}
+:root .wph.ph-warm{--pc:var(--ph-warm)}:root .wph.ph-main{--pc:var(--ink)}:root .wph.ph-cardio{--pc:var(--ph-cardio)}:root .wph.ph-cool{--pc:var(--ph-cool)}
+:root .plan.wkl .exl{gap:0}
+:root .plan.wkl .exrow{width:100%;background:transparent;border-radius:14px;padding:8px 4px;gap:14px;text-align:left}
+:root .plan.wkl .exrow:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+:root .plan.wkl li+li .exrow{border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent);border-radius:0}
+:root .plan.wkl .athumb{width:52px;height:48px;border-radius:12px}
+:root .plan.wkl .athumb .figsvg{width:52px;height:48px}
+:root .exm{display:flex;flex-direction:column;flex:1;min-width:0;gap:2px}
+:root .plan .exm>b,:root .rlist .exm>b{display:block;font:600 16.5px/1.25 var(--body);color:var(--ink)}
+:root .rxl{font:500 14.5px/1.3 var(--body);color:color-mix(in srgb,var(--ink) 78%,var(--mut))}
+:root .plan .rxl b,:root .rlist .rxl b{display:inline;font-size:inherit;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+:root .rxl i{font-style:normal;color:var(--mut);margin:0 1px}
+:root .plan .exm small,:root .rlist .exm small{display:flex;text-align:left;font-size:13.5px;color:var(--mut);display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+:root .rlist .exm .rxl{color:color-mix(in srgb,var(--ink) 78%,var(--mut))}
+/* the swap button next to the move's name in the workout */
+:root .s-exh{display:flex;align-items:center;gap:10px;margin:0 0 8px}
+:root .s-exh .s-ex{flex:1;min-width:0;margin:0}
+:root .s-swap{flex:none;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:6px 12px 6px 9px;font:600 13.5px/1 var(--body);cursor:pointer}
+:root .s-swap .ic{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2}
+:root .s-swap:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+/* reps for the set just done: one tap, the target already picked */
+:root .rpick{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:0 0 8px}
+:root .rpick>span{font:600 14px/1.2 var(--body);color:var(--ink);display:flex;flex-direction:column}
+:root .rpick>span small{font-weight:500;font-size:12.5px;color:var(--mut)}
+:root .rpick .chips{display:flex;gap:6px;flex-wrap:wrap;margin:0}
+:root .rpick .chip{min-width:40px;min-height:36px;padding:0 10px;font:600 15px/1 var(--body);font-variant-numeric:tabular-nums}
+:root .glite{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin:0 0 8px}
+:root .glite p{margin:0;flex:1 1 180px;font-size:14px;line-height:1.35;color:var(--mut)}
+:root .glite p b{color:var(--ink)}
+:root .glite .gb{display:flex;gap:8px}
+/* rest's handoff into the next set */
+:root .tctl.two{grid-template-columns:1fr 1fr}
+:root .tctl .btn.mint,:root .rinline.go .btn.mint{background:var(--good);color:#06281A}
+:root .rinline.go .rdig{color:var(--good)}
+/* the swap sheet */
+:root .swsel{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:4px 0 12px;font-weight:600}
+:root .swh{margin:16px 2px 8px;font:600 16px/1.2 var(--body);color:var(--ink)}
+:root .swnote{border-radius:14px;background:color-mix(in srgb,var(--mint) 9%,transparent);padding:12px 14px;margin:0 0 6px;font-size:14.5px;line-height:1.45;color:var(--ink)}
+:root .swnote ul{margin:6px 0 0;padding-left:18px}
+:root .swnote li{margin:3px 0}
+:root .swnote .lrow{margin-top:10px}
+:root .swback{width:100%;margin:2px 0 10px}
+/* rating a workout */
+:root .rate{margin:16px 0 6px;text-align:left}
+:root .rate h4{margin:0 0 10px;font:600 16px/1.2 var(--body);color:var(--ink)}
+:root .rbig{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+:root .rbtn{display:flex;flex-direction:column;align-items:center;gap:6px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:16px;padding:12px 6px;font:600 13.5px/1.2 var(--body);cursor:pointer}
+:root .rbtn .ic{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8}
+:root .rbtn .ic.flip{transform:rotate(180deg)}
+:root .rbtn .rmid{display:block;width:20px;height:2px;margin:11px 0;border-radius:2px;background:currentColor}
+:root .rbtn.on{background:var(--mint);color:var(--mintink);border-color:var(--mint)}
+:root .rq{margin:14px 2px 8px;font-size:14px;color:var(--mut)}
+:root .rate .chips{display:flex;flex-wrap:wrap;gap:6px}
+:root .rate .chip.no[aria-pressed=true]{background:#FF8A7A;color:#2A0E0A}
+:root .rfix{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 0;font-size:14px;color:var(--mut)}
+:root .rnote{margin:12px 2px 0;font-size:13.5px;color:var(--mut)}
+/* the week on the body */
+:root .wmap .seg{margin:4px 0 2px}
+:root .wmap .fam .bodysvg{max-width:280px;margin:12px auto 0}
+:root .wmap .fam .dleg{max-width:280px;margin:8px auto 0}
+:root .wmap .fam .bl{display:none}
+:root .wmap .note{margin-top:10px}
+/* setup: the movement checks */
+:root .lbl.lq small{display:block;margin:4px 0 0;line-height:1.4;font-size:14px}
+:root .chips.stack .chip{text-align:left;height:auto;line-height:1.3}
+/* small rings: the words around the time drop out first, so the time never spills */
+@container (max-height:150px){ :root .tin small{display:none} }
+@container (max-height:115px){ :root .tin .tph{display:none} }
+@media (max-height:700px){
+ :root .rpick{gap:4px 8px;margin-bottom:6px}
+ :root .rpick .chip{min-height:32px;min-width:34px;padding:0 8px;font-size:14px}
+ :root .rpick>span{font-size:13px}
+}
+@media (max-height:700px) and (max-width:360px){ :root .rpick>span{display:none} }
+:root .card>.rate{margin:0}
+/* check-ins above the workout: one slim row each */
+:root .ckin{display:flex;align-items:center;gap:12px;width:100%;margin:14px 0 0;padding:12px 14px;border:1px solid color-mix(in srgb,var(--g-core) 45%,transparent);border-radius:16px;background:color-mix(in srgb,var(--g-core) 8%,var(--card));color:var(--ink);text-align:left;cursor:pointer}
+:root .ckin .ic{width:22px;height:22px;flex:none;stroke:var(--g-core);fill:none;stroke-width:1.8}
+:root .ckin span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+:root .ckin b{font:600 15.5px/1.25 var(--body)}
+:root .ckin small{font-size:13.5px;color:var(--mut)}
+/* what today works: the body beside its muscles, each a row to tap */
+:root .tmg{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:16px;align-items:center;margin-top:6px}
+:root .tmb .bodysvg{max-width:150px;margin:0 auto}
+:root .tmb .bl{display:none}
+:root .mrows{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+:root .mrow{display:flex;align-items:center;gap:10px;width:100%;padding:9px 6px;border:0;border-radius:12px;background:transparent;color:var(--ink);text-align:left;cursor:pointer;font:600 15px/1.2 var(--body)}
+:root .mrow:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+:root .mrow i{width:12px;height:12px;border-radius:50%;flex:none}
+:root .mrow span{flex:1;min-width:0}
+:root .mrow small{font-weight:500;color:var(--mut);white-space:nowrap}
+:root .mrow .chev{font-style:normal;color:var(--mut)}
+@media(max-width:370px){:root .tmg{grid-template-columns:100px minmax(0,1fr);gap:10px}}
+/* tap a muscle on any body that opens one */
+:root :is(.tapmap,.tmb) .bodysvg .mu{cursor:pointer}
+:root :is(.tapmap,.tmb) .bodysvg .mu:hover{filter:brightness(1.15)}
+/* the week's muscles as bars, by group; the notch is the target */
+:root .mgps{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;margin-top:14px}
+@media(max-width:520px){:root .mgps{grid-template-columns:1fr}}
+:root .mgp h4{margin:8px 2px 2px;font:600 13.5px/1.2 var(--body);color:var(--gc)}
+:root .mgp.g-push{--gc:var(--g-push)}:root .mgp.g-pull{--gc:var(--g-pull)}:root .mgp.g-legs{--gc:var(--g-legs)}:root .mgp.g-core{--gc:var(--g-core)}
+:root .mgp ul{list-style:none;margin:0;padding:0}
+:root .mbr{display:grid;grid-template-columns:minmax(0,110px) minmax(0,1fr) 58px;gap:10px;align-items:center;width:100%;padding:7px 4px;border:0;border-radius:10px;background:transparent;color:var(--ink);text-align:left;cursor:pointer;font:500 14.5px/1.2 var(--body)}
+:root .mbr:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+:root .mbr>span:first-child{display:flex;flex-direction:column;min-width:0}
+:root .mbadj{font-style:normal;font-size:11.5px;font-weight:600;color:var(--mint)}
+:root .mtr{position:relative;height:8px;border-radius:999px;background:color-mix(in srgb,var(--ink) 10%,transparent)}
+:root .mtr i{position:absolute;left:0;top:0;bottom:0;border-radius:999px}
+:root .mtr b{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;border-radius:2px;background:var(--ink);opacity:.7}
+:root .mbr small{text-align:right;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+:root .mbr small span{color:var(--mut);font-weight:500}
+:root .mkey{display:flex;align-items:center;gap:8px;font-size:13px}
+:root .mkey b{display:inline-block;width:2px;height:14px;border-radius:2px;background:var(--ink);opacity:.7}
+/* one muscle's week */
+:root .musheet{--mhl:var(--g-push)}
+:root .musheet.g-pull{--mhl:var(--g-pull)}:root .musheet.g-legs{--mhl:var(--g-legs)}:root .musheet.g-core{--mhl:var(--g-core)}
+:root .msum{display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;align-items:center;margin:4px 0 10px}
+:root .mfig .bodysvg{max-width:110px}
+:root .mfig .bl{display:none}
+:root .mbig{margin:0;display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px}
+:root .mbig b{font:700 40px/1 var(--disp);font-stretch:var(--dstr);color:var(--mhl);font-variant-numeric:tabular-nums}
+:root .mbig span{font-size:14.5px;color:var(--mut)}
+:root .mstate{display:inline-block;margin:8px 0 10px;font-style:normal;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--ink) 10%,transparent)}
+:root .mstate.s-on{background:color-mix(in srgb,var(--good) 20%,transparent);color:var(--good)}
+:root .mstate.s-low{background:color-mix(in srgb,#FF8A7A 20%,transparent);color:#FFB3A8}
+:root .mstate.s-close{background:color-mix(in srgb,var(--g-core) 20%,transparent);color:var(--g-core)}
+:root .mstate.s-over{background:color-mix(in srgb,var(--mint) 20%,transparent);color:var(--mint)}
+:root .mprog{position:relative;height:12px;border-radius:999px;background:color-mix(in srgb,var(--ink) 10%,transparent)}
+:root .mprog i{position:absolute;top:0;bottom:0}
+:root .mprog i.d{left:0;border-radius:999px 0 0 999px;background:var(--mhl)}
+:root .mprog i.p{background:color-mix(in srgb,var(--mhl) 40%,transparent)}
+:root .mprog b{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;border-radius:2px;background:var(--ink)}
+:root .mleg{display:flex;gap:14px;margin:8px 0 0;font-size:13px;color:var(--mut)}
+:root .mleg span{display:inline-flex;align-items:center;gap:6px}
+:root .mleg i{width:10px;height:10px;border-radius:3px;background:var(--mhl)}
+:root .mleg i.p{background:color-mix(in srgb,var(--mhl) 40%,transparent)}
+:root .mdays{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;height:118px;margin:8px 0 4px;padding:10px 0 0;border-top:1px solid var(--line)}
+:root .mdc{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+:root .mdv{height:16px;font-size:12.5px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+:root .mdb{flex:1;width:70%;max-width:30px;display:flex;align-items:flex-end;border-radius:8px;background:color-mix(in srgb,var(--ink) 5%,transparent)}
+:root .mdb i{width:100%;border-radius:8px}
+:root .mdb i.d{background:var(--mhl)}
+:root .mdb i.p{background:color-mix(in srgb,var(--mhl) 40%,transparent)}
+:root .mdc small{font-size:12.5px;color:var(--mut)}
+:root .mdc.tdy small{color:var(--ink);font-weight:700}
+:root .mwhy{list-style:none;margin:10px 0 4px;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+:root .mwhy li{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:color-mix(in srgb,var(--ink) 7%,transparent);font-size:13px}
+:root .mwhy .ic{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2}
+:root .msec{display:flex;align-items:baseline;gap:8px;margin:16px 2px 6px;font:600 15px/1.2 var(--body);color:var(--ink)}
+:root .msec small{font-weight:500;font-size:13px;color:var(--mut)}
+:root .mmoves{list-style:none;margin:0;padding:0}
+:root .mmoves li{display:flex;align-items:center;gap:12px;padding:8px 0}
+:root .mmoves li+li{border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
+:root .mmoves li>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+:root .mmoves b{font:600 15px/1.25 var(--body)}
+:root .mmoves small{font-size:13px;color:var(--mut)}
+:root .mpips{display:flex;flex-wrap:wrap;gap:4px}
+:root .mpips i{width:9px;height:9px;border-radius:50%;background:var(--mhl)}
+:root .mpips i.p{background:transparent;box-shadow:inset 0 0 0 1.6px var(--mhl)}
+:root .mdial{display:grid;grid-template-columns:repeat(3,1fr);width:100%}
+/* info that pushes back a little: what a change would cost, before you make it */
+:root .rinfo{display:flex;gap:12px;align-items:flex-start;margin:12px 0 0;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--ink) 6%,transparent)}
+:root .rinfo.rk{background:color-mix(in srgb,#FF7A6B 10%,transparent);border:1px solid color-mix(in srgb,#FF7A6B 35%,transparent)}
+:root .rinfo>.ic{width:22px;height:22px;flex:none;stroke:#FF8A7A;fill:none;stroke-width:1.8;margin-top:1px}
+:root .rinfo p{margin:0;font-size:14px;line-height:1.45;color:var(--ink)}
+:root .rib{flex:1;min-width:0}
+:root .cwk{display:grid;gap:6px;margin:10px 0 0}
+:root .cwb{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:13px}
+:root .cwb i{display:block;height:10px;border-radius:999px;background:#FF7A6B}
+:root .cwb.less i{background:color-mix(in srgb,#FF7A6B 45%,transparent)}
+:root .cwb b{font-weight:600;font-variant-numeric:tabular-nums}
+:root .rinfo .rq{margin:10px 0 0;font-size:12.5px}:root .rinfo .cwk{margin:6px 0 12px}
+/* the month and year over the week strip */
+:root .wkmo{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 6px 8px;min-height:28px}
+:root .wkmo b{font:600 15px/1.2 var(--body);letter-spacing:.01em;color:var(--ink)}
+/* ---------- This week ----------
+   Done days glow green, today has a yellow edge, a missed day is ghosted with an arrow to where its work went.
+   Each day opens in place to show every move. */
+:root .wrows{display:grid;gap:8px;margin-top:6px}
+:root .wrow{display:block;padding:0;border-radius:16px;border:1px solid var(--line);background:color-mix(in srgb,var(--card2) 60%,transparent);transition:box-shadow .2s}
+:root .wrh{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border:0;background:transparent;color:var(--ink);text-align:left;cursor:pointer;border-radius:16px}
+:root .wdy{flex:none;width:40px;display:flex;flex-direction:column;align-items:center;line-height:1.1}
+:root .wdy b{font:600 13px/1.2 var(--body);color:var(--mut)}
+:root .wdy small{font:700 19px/1.15 var(--disp);font-stretch:var(--dstr);color:var(--ink);font-variant-numeric:tabular-nums}
+:root .wmain{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+:root .wmain>b{font:600 16px/1.25 var(--body)}
+:root .wmain>small{font-size:13px;color:var(--mut)}
+:root .wgs{display:flex;flex-wrap:wrap;gap:5px}
+:root .wgs i{font-style:normal;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;color:var(--gc);background:color-mix(in srgb,var(--gc) 16%,transparent)}
+:root .wgs i.g-push{--gc:var(--g-push)}:root .wgs i.g-pull{--gc:var(--g-pull)}:root .wgs i.g-legs{--gc:var(--g-legs)}:root .wgs i.g-core{--gc:var(--g-core)}
+:root .wtag{flex:none;display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;color:var(--mut);white-space:nowrap}
+:root .wtag .ic{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2.2}
+:root .wrh .chev{transition:transform .2s;color:var(--mut)}
+:root .wrow.open .wrh .chev{transform:rotate(90deg)}
+:root .wrow.st-done{border-color:color-mix(in srgb,var(--good) 55%,transparent);background:linear-gradient(90deg,color-mix(in srgb,var(--good) 16%,transparent),color-mix(in srgb,var(--good) 5%,transparent));box-shadow:0 0 18px -6px color-mix(in srgb,var(--good) 70%,transparent)}
+:root .wrow.st-done .wtag{color:var(--good)}
+:root .wrow.st-now{border:1.5px solid #FFD166;box-shadow:0 0 20px -4px rgba(255,209,102,.55),inset 0 0 18px -10px rgba(255,209,102,.6)}
+:root .wrow.st-now .wtag{color:#FFD166}
+:root .wrow.st-missed{opacity:.6;border-style:dashed;background:transparent}
+:root .wrow.st-missed .wmain>b{text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--ink) 45%,transparent)}
+:root .wtag.t-moved{color:#FFD166}
+:root .wtag.t-moved .ic{animation:wnudge 1.6s ease-in-out infinite}
+@keyframes wnudge{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}
+@media (prefers-reduced-motion:reduce){:root .wtag.t-moved .ic{animation:none}}
+:root .wrow.st-rest{display:flex;align-items:center;gap:12px;padding:8px 12px;border-style:dashed;background:transparent}
+:root .wrow.st-rest .wmain>b{font-weight:500;color:var(--mut)}
+:root .wbody{padding:2px 14px 12px 64px}
+:root .wbh{margin:8px 0 2px;font:600 13.5px/1.2 var(--body);color:var(--pc,var(--ink))}
+:root .wbh.ph-warm{--pc:var(--ph-warm)}:root .wbh.ph-cardio{--pc:var(--ph-cardio)}:root .wbh.ph-cool{--pc:var(--ph-cool)}
+:root .wbl,.wlog{list-style:none;margin:0;padding:0}
+:root .wbl li{display:flex;align-items:center;gap:10px;padding:5px 0}
+:root .wbl li>span:last-child{display:flex;flex-direction:column;min-width:0}
+:root .wbl b{font:600 14.5px/1.25 var(--body)}
+:root .wbl small{font-size:13px;color:var(--mut)}
+:root .wbl small b{font:inherit;font-weight:700;color:var(--ink)}
+:root .athumb.xs{width:36px;height:34px;flex:none;border-radius:10px;overflow:hidden}
+:root .athumb.xs .figsvg{width:36px;height:34px}
+:root .wlog li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-size:14px}
+:root .wlog li span{color:var(--mut);text-align:right}
+:root .wbody .lrow{margin-top:10px}
+@media(max-width:420px){:root .wbody{padding-left:14px}}
+/* ---------- Shape your plan ---------- */
+:root .schd{display:grid;gap:12px;margin:8px 0 14px;padding:12px;border-radius:16px;background:color-mix(in srgb,var(--ink) 4%,transparent)}
+:root .dowpick.sm{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+:root .dowpick.sm button{min-height:38px;padding:0;font-size:13.5px;display:grid;place-items:center;line-height:1}
+:root .schd .chips{display:flex;flex-wrap:wrap;gap:6px;margin:0}
+:root .schd .tsl{margin:0}
+:root .splt{display:flex;flex-wrap:wrap;gap:6px;margin:0}
+:root .splt span{display:inline-flex;gap:6px;align-items:baseline;font-size:12.5px;padding:4px 9px;border-radius:10px;background:color-mix(in srgb,var(--kc,var(--mint)) 14%,transparent);color:var(--ink)}
+:root .splt span b{font-weight:700;color:var(--kc,var(--mint))}
+:root .splt .k-up{--kc:var(--g-pull)}:root .splt .k-lo{--kc:var(--g-legs)}:root .splt .k-full{--kc:var(--mint)}:root .splt .k-push{--kc:var(--g-push)}:root .splt .k-pull{--kc:var(--g-pull)}:root .splt .k-legs{--kc:var(--g-legs)}
+:root .shtabs{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}
+:root .shape .fam .bodysvg{max-width:300px;margin:12px auto 0}
+:root .shape .fam .dleg{max-width:300px;margin:8px auto 0}
+:root .shape .fam .bl{display:none}
+:root .dleg.blu i{background:linear-gradient(90deg,rgb(44,62,120),rgb(79,209,232))}
+:root .mgps.one{grid-template-columns:1fr}
+:root .mrw{display:flex;align-items:center;gap:8px}
+:root .mrn{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,118px) minmax(0,1fr) 56px;gap:10px;align-items:center;padding:7px 4px;border:0;border-radius:10px;background:transparent;color:var(--ink);text-align:left;font:500 14.5px/1.2 var(--body);cursor:pointer}
+:root span.mrn{cursor:default}
+:root button.mrn:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+:root .mn{display:flex;flex-direction:column;min-width:0}
+:root .mn em{font-style:normal;font-size:11.5px;font-weight:600;color:var(--mut)}
+:root .mn em.up{color:var(--mint)}
+:root .mn em.sk{color:#FFB3A8}
+:root .mn .ic{width:16px;height:16px;fill:none;stroke-width:2;vertical-align:-3px;margin-right:6px}
+:root .mn .ic.hrt{stroke:#FF7A6B}:root .mn .ic.blu{stroke:#4FD1E8}
+:root .mnh{display:flex;align-items:center}
+:root .mrn small{text-align:right;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+:root .mrn small span{color:var(--mut);font-weight:500}
+:root .mrw.skip .mtr{background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--ink) 14%,transparent) 0 6px,transparent 6px 10px)}
+:root .mlv{flex:none;display:flex;gap:4px}
+:root .mlv button{width:32px;height:32px;display:grid;place-items:center;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);cursor:pointer;padding:0}
+:root .mlv button:disabled{opacity:.3;cursor:default}
+:root .mlv button svg{width:14px;height:14px}
+:root .mwarn{display:flex;gap:8px;align-items:flex-start;margin:2px 0 6px;padding:8px 10px;border-radius:12px;font-size:13px;line-height:1.4;background:color-mix(in srgb,#FF7A6B 10%,transparent);color:var(--ink)}
+:root .mwarn .ic{width:16px;height:16px;flex:none;stroke:#FF8A7A;fill:none;stroke-width:2;margin-top:1px}
+:root .mgp.g-x{--gc:var(--ink)}
+:root .xbtn{flex:none;min-width:84px;height:32px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);font:600 13px/1 var(--body);cursor:pointer}
+:root .xbtn.on{background:#4FD1E8;border-color:#4FD1E8;color:#06202A}
+:root .sugg{width:100%;margin-top:14px}
+@media(max-width:400px){
+ :root .mrn{grid-template-columns:minmax(0,1fr) 52px;grid-template-areas:"n v" "t t";row-gap:6px}
+ :root .mrn .mn{grid-area:n}:root .mrn small{grid-area:v}:root .mrn .mtr{grid-area:t}
+}
+/* one muscle: Spotter's read, the dial, and moves to leave out this week */
+:root .msug{display:flex;gap:10px;align-items:flex-start;margin:10px 0 4px;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--mhl) 12%,transparent);font-size:14px;line-height:1.45}
+:root .msug .ic{width:18px;height:18px;flex:none;stroke:var(--mhl);fill:none;stroke-width:2;margin-top:1px}
+:root .mdial.n5{grid-template-columns:repeat(5,1fr)}
+:root .mdial button{padding-left:2px;padding-right:2px;font-size:13.5px}
+:root .mma{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+:root .mstate.s-skip{background:color-mix(in srgb,#FF8A7A 20%,transparent);color:#FFB3A8}
+/* ---------- How your plan works: tiles ---------- */
+:root .htg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:6px}
+:root .ht{border-radius:16px;background:color-mix(in srgb,var(--ink) 5%,transparent);border:1px solid var(--line);padding:0}
+:root .ht[open]{grid-column:1/-1}
+:root .ht summary{list-style:none;cursor:pointer;display:grid;gap:4px;padding:12px}
+:root .ht summary::-webkit-details-marker{display:none}
+:root .hti{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:color-mix(in srgb,#FFD166 16%,transparent)}
+:root .hti .ic{width:17px;height:17px;stroke:#FFD166;fill:none;stroke-width:2}
+:root .htv{display:flex;align-items:baseline;gap:5px;margin-top:4px}
+:root .htv b{font:700 30px/1 var(--disp);font-stretch:var(--dstr);color:var(--ink);font-variant-numeric:tabular-nums}
+:root .htv span{font-size:14px;color:var(--mut);font-weight:600}
+:root .htl{font-size:13.5px;color:var(--ink);line-height:1.3}
+:root .htc{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+:root .htc i{font-style:normal;font-size:11.5px;padding:2px 7px;border-radius:999px;background:color-mix(in srgb,var(--ink) 9%,transparent);color:var(--mut)}
+:root .ht p{margin:0;padding:0 12px 12px;font-size:14px;line-height:1.5;color:var(--mut)}
+:root .hrh{margin:18px 2px 8px;font:600 15px/1.2 var(--body)}
+:root .hrules{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+:root .hrules li{display:grid;gap:3px;padding:10px 12px;border-radius:14px;border:1px solid var(--line)}
+:root .hrules b{font:600 13.5px/1.25 var(--body)}
+:root .hrules li>span:last-child{font-size:13px;color:var(--mut)}
+:root .hrules .hti{width:26px;height:26px;margin-bottom:2px}
+:root .hrules li:nth-child(1) .hti{background:color-mix(in srgb,var(--good) 18%,transparent)}:root .hrules li:nth-child(1) .ic{stroke:var(--good)}
+:root .hrules li:nth-child(3) .hti{background:color-mix(in srgb,#FF7A6B 18%,transparent)}:root .hrules li:nth-child(3) .ic{stroke:#FF8A7A}
+/* the hero's muscles: each one opens its week */
+:root .hmb{display:flex;align-items:center;gap:9px;width:100%;padding:3px 0;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+:root .hmb i{width:12px;height:12px;border-radius:50%;flex:none}
+:root .hmb span{flex:1;min-width:0}
+:root .hmb small{margin-left:6px;flex:none;white-space:nowrap}
+/* ---------- the workout screen: one window ----------
+   The move fills the screen with its name, what part of the session it is and what it works laid over the top of the
+   window, so it reads as one page. Under it a single bar says the set, reps and weight and fills as the sets are done
+   (tap a done one to change it), then the reps for the set just done, then the big button. */
+:root .ses .pane:has(>.sx2){display:block;overflow:hidden;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px))}
+:root .sx2{height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);gap:10px}
+:root .sxw{position:relative;margin:0;min-height:0;height:auto;align-self:stretch;display:flex;flex-direction:column;gap:6px;padding:12px 12px 10px;border-radius:24px;border:1px solid var(--line);
+  background:radial-gradient(110% 70% at 50% 55%,color-mix(in srgb,var(--mint) 10%,transparent),transparent 70%),var(--card)}
+:root .sx2.m-rest>.sxw{background:radial-gradient(90% 70% at 50% 55%,rgba(123,155,255,.16),transparent 70%),var(--card)}
+:root .sx2.m-timer>.sxw{background:radial-gradient(90% 70% at 50% 55%,rgba(255,209,102,.13),transparent 70%),var(--card)}
+:root .sxw-h{flex:none;display:flex;align-items:flex-start;gap:10px;position:relative;z-index:2}
+:root .sxw-t{flex:1;min-width:0}
+:root .sxw .s-ph{display:inline-block;margin:0 0 6px;font-size:12.5px;padding:2px 9px}
+:root .sxw .s-ph.ph-main{color:var(--mint);background:color-mix(in srgb,var(--mint) 14%,transparent)}
+:root .sxw .s-ex{margin:0;font-size:clamp(22px,6.6vw,30px);line-height:1.1;white-space:nowrap}
+:root .sxw-m{display:flex;flex-wrap:wrap;gap:4px 12px;margin:6px 0 0}
+:root .sxw-m i{font-style:normal;font-size:13px;font-weight:600;color:var(--ink);display:inline-flex;align-items:center;gap:6px}
+:root .sxw-m i::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--gc,var(--g-warm))}
+:root .sxw-m i.h{color:var(--mut)}:root .sxw-m i.h::before{opacity:.55}
+:root .sxw-m i.g-push{--gc:var(--g-push)}:root .sxw-m i.g-pull{--gc:var(--g-pull)}:root .sxw-m i.g-legs{--gc:var(--g-legs)}:root .sxw-m i.g-core{--gc:var(--g-core)}
+:root .sxw .tags{margin:4px 0 0;font-size:12.5px;color:var(--mint)}
+:root .sxw .s-swap{margin-top:2px}
+:root .sxw-s{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+:root .sxw-s>.fbox.stage{flex:1 1 0;min-height:0;margin:0;background:transparent}
+:root .sxw-s>.stage.steps{flex:1 1 0;min-height:0;margin:0}
+:root .sxw-s>.tstage{flex:1 1 0;min-height:0}
+:root .sxw-s>.sedit{flex:1 1 0;min-height:0}
+:root .sxw-f{flex:none;display:grid;gap:8px;justify-items:center}
+:root .sxw-f .cue{margin:0;width:100%;font-size:13.5px;line-height:1.4;color:var(--mut);text-align:center;border:0;background:transparent;padding:0 4px}
+:root .sxw-f .cue .ic{display:inline-block;vertical-align:-3px;margin:0 6px 0 0;width:15px;height:15px}
+:root .sxw-f .vseg{margin:0}
+/* the set bar */
+:root .sbar2{display:grid;gap:8px;padding:10px 12px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
+:root .sbt{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 16px}
+:root .sbl{font:700 17px/1.2 var(--body);color:#FFD166}
+:root .sbl span{font-weight:500;color:var(--mut)}
+:root .sbar2.end .sbl{color:var(--good)}
+:root .sbr,.sbw{font-size:15px;color:var(--mut);white-space:nowrap}
+:root .sbr b,.sbw b{font:700 22px/1 var(--disp);font-stretch:var(--dstr);color:var(--ink);font-variant-numeric:tabular-nums}
+:root .sbt .pg{align-self:center}
+:root .sbs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px}
+:root .sg{height:30px;border-radius:9px;border:0;padding:0;background:color-mix(in srgb,var(--ink) 9%,transparent);display:grid;place-items:center;font:600 13px/1 var(--body);color:var(--ink);font-variant-numeric:tabular-nums}
+:root .sg.nx{background:transparent;box-shadow:inset 0 0 0 2px #FFD166,0 0 12px -2px rgba(255,209,102,.6)}
+:root .sg.on{background:var(--good);color:#06281A;cursor:pointer}
+:root .sg.on.sp{background:linear-gradient(90deg,var(--good) 55%,#9BE8C4)}
+:root .sg.on.cur{box-shadow:0 0 0 2px var(--ink)}
+:root .sbs.n9 .sg{font-size:0}
+:root .s-dock{display:grid;gap:8px}
+:root .s-dock .s-go{min-height:56px;font-size:18px;border-radius:18px}
+@media (max-height:700px){
+ :root .sxw{padding:10px 10px 8px}
+ :root .sxw .s-ex{font-size:clamp(20px,6vw,24px)}
+ :root .sxw-m{margin-top:4px}
+ :root .sbar2{padding:8px 10px;gap:6px}
+ :root .sbr b,.sbw b{font-size:19px}
+ :root .sg{height:26px}
+ :root .s-dock .s-go{min-height:50px}
+}
+/* wide screens and phones on their side: the window on the left, the bar and button on the right */
+@media (min-width:900px) and (min-height:560px){
+ :root .sx2{grid-template-columns:minmax(0,1.4fr) minmax(330px,1fr);grid-template-rows:minmax(0,1fr);column-gap:16px}
+ :root .sx2>.s-dock{align-self:end}
+}
+@media (orientation:landscape) and (max-height:520px){
+ :root .sx2{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);column-gap:10px}
+ :root .sx2>.s-dock{align-self:end}
+ :root .sxw-m{display:none}
+ :root .ses .pane:has(>.sx2){overflow-y:auto}
+ :root .sx2{height:auto;min-height:100%}
+ :root .sxw{height:max(280px,calc(100dvh - 140px));position:sticky;top:0}
+}
+@media (max-height:620px){ :root .sxw-f .cue{display:none} }
+/* the button sits in the middle of the screen, in easy reach: the window takes a set share of the height instead of all
+   of it, the bar and button come straight after, and the reps for the set just done go under the button */
+@media not ((min-width:900px) and (min-height:560px)){
+ :root .ses .pane:has(>.sx2){overflow-y:auto;overscroll-behavior:contain}
+ :root .sx2{height:auto;grid-template-rows:auto auto;align-content:start}
+ :root .sxw{height:clamp(250px,47vh,460px);align-self:start}
+ :root .sxw:has(.stage.steps){height:auto;min-height:clamp(250px,47vh,460px)}
+}
+@media (orientation:landscape) and (max-height:520px){
+ :root .sx2{grid-template-rows:minmax(0,1fr)}
+ :root .sxw{height:max(280px,calc(100dvh - 140px))}
+}
+@media (min-width:900px) and (min-height:560px){ :root .sx2>.s-dock{align-self:center} }
+:root .s-dock>.s-sets{margin-top:2px}
+/* dumbbell weights: a pair, or just one */
+:root .chips.wts .chip.dbw{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:44px;line-height:1.1}
+:root .chips.wts .chip.dbw small{font-size:10.5px;font-weight:600;opacity:.8}
+:root .chips.wts .chip.dbw.one[aria-pressed=true]{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--mint)}
+:root .dbpick .lbl small{display:block;margin-top:2px;font-weight:500;color:var(--mut)}
+
+/* a missed workout moved to today: one line under the name, with a way to rest instead */
+:root .hero .hmv{display:flex;align-items:center;gap:10px;margin:2px 0 14px;padding:10px 10px 10px 12px;border-radius:14px;
+  background:color-mix(in srgb,#FFD166 12%,transparent);border:1px solid color-mix(in srgb,#FFD166 38%,transparent);text-align:left}
+:root .hero .hmv>.ic{flex:none;width:20px;height:20px;color:#FFD166}
+:root .hero .hmv>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+:root .hero .hmv b{font:600 15px/1.25 var(--body);color:var(--ink)}
+:root .hero .hmv small{font-size:13px;line-height:1.35;color:var(--mut)}
+:root .hero .hmv .btn{flex:none;white-space:nowrap}
+:root .hero.rest .hmv{margin:14px 0 0;position:relative}
+
+/* ---------- how hands-on Spotter is: each starting point, and the session parts it turns on ---------- */
+:root .kinds .kopt{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left}
+:root .kopt>b{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+:root .ktag{font:600 11px/1 var(--body);font-style:normal;padding:4px 8px;border-radius:999px;background:color-mix(in srgb,var(--g-core) 22%,transparent);color:var(--g-core)}
+:root .kparts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+:root .kp{font:600 11.5px/1 var(--body);font-style:normal;padding:5px 9px;border-radius:999px;border:1px solid transparent;color:var(--ink)}
+:root .kp.kw{--kc:var(--ph-warm)}:root .kp.kl{--kc:var(--ph-main)}:root .kp.kc{--kc:var(--ph-cardio)}:root .kp.ks{--kc:var(--ph-cool)}
+:root .kp.k-on,:root .kp.k-plus{background:color-mix(in srgb,var(--kc) 24%,transparent);border-color:color-mix(in srgb,var(--kc) 55%,transparent)}
+:root .kp.k-plus::after{content:' +';font-weight:800;color:var(--kc)}
+:root .kp.k-short,:root .kp.k-walk{background:color-mix(in srgb,var(--kc) 10%,transparent);border-color:color-mix(in srgb,var(--kc) 35%,transparent);color:var(--mut)}
+:root .kp.k-short::after{content:' short'}:root .kp.k-walk::after{content:': walk'}
+:root .kp.k-off{color:color-mix(in srgb,var(--mut) 60%,transparent);border-color:var(--line);text-decoration:line-through}
+:root .kp.k-you{border-color:var(--line);color:var(--mut)}
+:root .kwarn{display:flex;align-items:center;gap:6px;color:#FFB4A8}
+:root .kwarn .ic{width:15px;height:15px;flex:none;stroke:#FF7A6B}
+:root .suq{margin:16px auto 0;display:block}
+
+/* ---------- daily life, 1 to 10: the card takes the band's color as you drag ---------- */
+:root .lifes{margin:6px 0 4px}
+:root .lifec{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:18px;border:1px solid color-mix(in srgb,var(--lc) 55%,transparent);
+  background:radial-gradient(120% 140% at 0% 0%,color-mix(in srgb,var(--lc) 30%,transparent),transparent 65%),var(--card);box-shadow:0 0 28px -8px color-mix(in srgb,var(--lc) 65%,transparent);transition:border-color .25s,box-shadow .25s,background .25s}
+:root .lfn{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;font:800 26px/1 var(--disp);color:#0B0F33;background:var(--lc);box-shadow:0 0 18px color-mix(in srgb,var(--lc) 70%,transparent)}
+:root .lifec>span{display:flex;flex-direction:column;gap:3px;min-width:0}
+:root .lifec>span>b{font:700 17px/1.2 var(--body);color:var(--ink)}
+:root .lifec small{color:var(--mut);font-size:13px;line-height:1.35}
+:root .lifec em{font-style:normal;font-size:13.5px;line-height:1.4;color:var(--ink)}
+:root .lifer{-webkit-appearance:none;appearance:none;display:block;width:100%;height:36px;margin:12px 0 0;background:transparent;cursor:pointer;touch-action:pan-y}
+:root .lifer:focus-visible{outline:2.5px solid var(--mint2);outline-offset:2px;border-radius:12px}
+:root .lifer::-webkit-slider-runnable-track{height:10px;border-radius:999px;background:linear-gradient(90deg,#7D9BFF,#4FD1C5 30%,#F6AD55 52%,#F5C242 74%,#F56565)}
+:root .lifer::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;border:5px solid var(--lc);margin-top:-10px;box-shadow:0 0 14px color-mix(in srgb,var(--lc) 80%,transparent)}
+:root .lifer::-moz-range-track{height:10px;border-radius:999px;background:linear-gradient(90deg,#7D9BFF,#4FD1C5 30%,#F6AD55 52%,#F5C242 74%,#F56565)}
+:root .lifer::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:5px solid var(--lc)}
+:root .lfs{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin:2px 2px 8px}
+:root .lfdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:1px;background:var(--lc);box-shadow:0 0 8px var(--lc)}
+
+/* ---------- a suggested change: what changes, where the sets go, and the choice ---------- */
+:root .tcard{margin:16px 0 4px;padding:16px;border-radius:18px;border:1px solid color-mix(in srgb,var(--mint) 45%,transparent);background:radial-gradient(130% 120% at 0% 0%,rgba(123,155,255,.2),transparent 60%),var(--card)}
+:root .tch{display:flex;gap:12px;align-items:flex-start}
+:root .tch>.ic{flex:none;width:22px;height:22px;stroke:var(--mint2);margin-top:2px}
+:root .tch b{display:block;font:700 17px/1.25 var(--body)}
+:root .tch small{display:block;color:var(--mut);font-size:13.5px;line-height:1.4;margin-top:3px}
+:root .tcn{display:flex;align-items:center;gap:14px;margin:14px 0 4px}
+:root .tcn>.ic{width:20px;height:20px;stroke:var(--mut)}
+:root .tcn span{display:flex;flex-direction:column;gap:2px}
+:root .tcn b{font:800 26px/1 var(--disp)}
+:root .tcn .now b{color:var(--mint2)}
+:root .tcn small{font-size:12px;color:var(--mut)}
+:root .tcl{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+:root .tcl li{display:flex;align-items:center;gap:10px}
+:root .tcl li>.ic{flex:none;width:18px;height:18px;stroke:var(--mut)}
+:root .tcl li span{display:flex;flex-direction:column;min-width:0}
+:root .tcl li b{font-size:14.5px;font-weight:600}
+:root .tcl li small{font-size:13px;color:var(--mut)}
+:root .tcl .r-add>.ic{stroke:var(--ph-cool)}:root .tcl .r-down>.ic{stroke:var(--ph-warm)}:root .tcl .r-swap>.ic{stroke:var(--mint2)}
+:root .tcg{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 2px}
+:root .tcg span{display:inline-flex;align-items:baseline;gap:6px;padding:7px 11px;border-radius:12px;background:var(--card2);font-size:14px;font-weight:700;color:var(--mint2)}
+:root .tcg span b{color:var(--ink);font-weight:600}
+:root .tcg.sm span{font-size:13px;font-weight:600;color:var(--mut)}
+:root .tcm{margin:12px 0 2px}
+:root .tbar{display:block;height:8px;border-radius:999px;background:var(--card2);overflow:hidden}
+:root .tbar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--mint),#6FE3B0)}
+:root .tcm small{display:block;margin-top:6px;font-size:13px;color:var(--mut)}
+:root .tca{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+:root .tca .btn{flex:1 1 140px}
+
+/* the day's muscles: a long name stays whole, and its set count drops below it when the row is narrow */
+:root .hmb{flex-wrap:wrap;row-gap:0}
+:root .hmb span{flex:1 1 auto;min-width:min-content;overflow-wrap:normal;word-break:normal}
+:root .hmb small{margin-left:auto}
+
+
+
+/* ===================== the workout, built round the move =====================
+   On top: where you are (the section, in its colour), the exercise names as a sliding row with the one you're on as the
+   title, then what it works. Below: one card for the move, whose border is the timer, and one big button under it. */
+/* each section has its own colour, and the whole top of the screen takes it on: warm-up orange, lifting blue, cardio coral,
+   cool-down teal, finish gold. --sc is the colour, --sci the ink that sits on it. */
+#ses{--sc:#7B9BFF;--sci:#0B1440}
+#ses[data-sec=warm]{--sc:#FFB86B;--sci:#2A1300}
+#ses[data-sec=main]{--sc:#7B9BFF;--sci:#0B1440}
+#ses[data-sec=cardio]{--sc:#FF8A7A;--sci:#2A0A05}
+#ses[data-sec=cool]{--sc:#6FDDF0;--sci:#00262E}
+#ses[data-sec=fin]{--sc:#FFD166;--sci:#2A1B00}
+/* the header: small, with the section's glow in it (it eases from one colour to the next) */
+#ses .s-band{padding-bottom:8px;border-radius:0 0 24px 24px;border-bottom:1px solid color-mix(in srgb,var(--sc) 34%,transparent);
+  box-shadow:0 14px 34px -22px color-mix(in srgb,var(--sc) 80%,transparent),0 10px 24px rgba(4,5,20,.3);transition:box-shadow .6s ease,border-color .6s ease}
+#ses .s-band::before{content:'';position:absolute;inset:0;pointer-events:none;color:var(--sc);transition:color .6s ease;
+  background:radial-gradient(60% 110% at 8% 0%,color-mix(in srgb,currentColor 30%,transparent),transparent 70%),radial-gradient(50% 90% at 96% 100%,color-mix(in srgb,currentColor 18%,transparent),transparent 72%)}
+#ses .s-band>*{position:relative}
+#ses .s-head{gap:8px;padding:6px 12px 4px}
+#ses .s-head .iconb{width:36px;height:36px;background:color-mix(in srgb,var(--sc) 14%,rgba(255,255,255,.08));transition:background-color .6s ease}
+#ses .s-head .iconb .ic{width:19px;height:19px}
+#ses .s-gear{min-height:32px;padding:3px 10px 3px 8px;font-size:12.5px;background:color-mix(in srgb,var(--sc) 12%,rgba(255,255,255,.07));transition:background-color .6s ease}
+#ses .s-gear .ic{color:var(--sc);transition:color .6s ease}
+#ses .s-tt b.s-sec{display:flex;align-items:baseline;justify-content:center;flex-wrap:wrap;gap:0 7px;font-family:var(--disp);font-stretch:var(--dstr);font-weight:800;font-size:18px;line-height:1.15;color:var(--sc);transition:color .6s ease;
+  text-shadow:0 0 18px color-mix(in srgb,var(--sc) 45%,transparent)}
+#ses .s-sec em{font-style:normal;font-weight:700;font-size:13.5px;color:rgba(255,255,255,.72);text-shadow:none}
+#ses .s-tt small{margin-top:1px;font-size:12px;text-wrap:balance}
+#ses .s-prog{height:4px;margin:2px auto 4px;background:rgba(255,255,255,.1)}
+#ses .s-prog i{background:var(--sc);box-shadow:0 0 10px color-mix(in srgb,var(--sc) 70%,transparent);transition:width .45s cubic-bezier(.2,.8,.25,1),background-color .6s ease,box-shadow .6s ease}
+/* the moves as pills: the big one in the middle, the small ones beside it and a little higher (placed in carLay) */
+#ses .xcar{position:relative;height:58px;margin:0 8px;overflow:visible}
+#ses .xcar .xt,#ses .xcar .xsp{position:absolute;left:0;top:0;margin:0;display:inline-flex;align-items:center;border-radius:999px;white-space:nowrap;font-family:var(--body);text-align:left;
+  transform:translate3d(-9999px,0,0);transform-origin:50% 50%;will-change:transform,opacity;cursor:pointer}
+#ses .xcar .xt,#ses .xcar .xsp{--pc:#7B9BFF;--pci:#0B1440}
+#ses .xcar .ph-warm{--pc:#FFB86B;--pci:#2A1300}
+#ses .xcar .ph-cardio{--pc:#FF8A7A;--pci:#2A0A05}
+#ses .xcar .ph-cool{--pc:#6FDDF0;--pci:#00262E}
+#ses .xcar .ph-fin{--pc:#FFD166;--pci:#2A1B00}
+#ses .xcar .xt{gap:8px;padding:4px 15px 4px 4px;min-height:40px;border:0;background:var(--pc);color:var(--pci);box-shadow:0 6px 20px -8px var(--pc)}
+#ses .xcar .xt .xn{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--pci);color:var(--pc);font-size:14px;font-weight:800}
+#ses .xcar .xt .xn .ic{width:17px;height:17px}
+#ses .xcar .xt .xl{font-size:17px;font-weight:800;line-height:1.15;color:inherit}
+#ses .xcar .xt.wrap{white-space:normal}
+#ses .xcar .xt.wrap .xl{text-wrap:balance}
+#ses .xcar .xt:focus-visible,#ses .xcar .xsp:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#ses .xcar .xsp{padding:5px 10px;min-height:28px;border-radius:15px;border:1px solid color-mix(in srgb,var(--pc) 42%,rgba(255,255,255,.1));background:rgba(255,255,255,.07);color:#fff;white-space:normal}
+#ses .xcar .xsp .xl{display:block;min-width:0;font-size:12px;font-weight:700;line-height:1.2;color:rgba(255,255,255,.86);text-align:center;text-wrap:balance;overflow-wrap:normal}
+/* done: a small tick on the pill's corner, so it takes no room from the name */
+#ses .xcar .xsp.ok::before{content:'✓';position:absolute;top:-6px;left:-5px;width:17px;height:17px;border-radius:50%;display:grid;place-items:center;background:var(--mint);color:var(--mintink);font-size:10px;font-weight:900;line-height:1}
+/* what it works, and Swap */
+#ses .xsub{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 12px;padding:0 14px;min-height:30px}
+#ses .xsub .sxw-m{display:flex;margin:0;justify-content:center;font-size:12.5px}
+#ses .xsub .sxw-m i{color:#fff;font-size:12.5px}
+#ses .xsub .sxw-m i.h{color:rgba(255,255,255,.66)}
+#ses .xsub .s-swap{min-height:28px;padding:3px 11px 3px 8px;font-size:12.5px;color:#fff;border-color:color-mix(in srgb,var(--sc) 40%,rgba(255,255,255,.2))}
+#ses .xtags{margin:0 16px 2px;text-align:center;font-size:12px;line-height:1.3;color:rgba(255,255,255,.6)}
+/* the card */
+#ses .pane:has(>.sx3){display:block;overflow:hidden;padding:24px 12px calc(10px + env(safe-area-inset-bottom,0px))}
+#ses .sx3{height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);gap:12px}
+#ses .sx3>.sxc{position:relative;height:auto;min-height:0;flex:none;display:flex;flex-direction:column;gap:6px;margin:0;padding:24px 14px 12px;border-radius:26px;border:1px solid var(--line);
+  background:radial-gradient(90% 70% at 50% 55%,color-mix(in srgb,var(--tc,#7B9BFF) 9%,transparent),transparent 72%),var(--card)}
+/* each section's own colour runs through its card: the timer line, the time pill, the tiles' tint and the big button
+   (warm-up orange, lifting blue, cardio red, cool-down icy blue); the last five seconds of a rest and Go are green */
+#ses .sx3{--pc:#7B9BFF;--pci:#0B1440}
+#ses .sx3.ph-warm{--pc:#FFB86B;--pci:#2A1300}
+#ses .sx3.ph-cardio{--pc:#FF8A7A;--pci:#2A0A05}
+#ses .sx3.ph-cool{--pc:#6FDDF0;--pci:#00262E}
+#ses .sx3{--tc:var(--pc)}
+#ses .sx3.tm-fin{--tc:#43DE9A}
+#ses .sx3.tm-go{--tc:#43DE9A}
+/* the border is the timer: it fills clockwise from the top middle */
+#ses .tbd{position:absolute;left:-1px;top:-1px;width:calc(100% + 2px);height:calc(100% + 2px);pointer-events:none;overflow:visible;z-index:1}
+#ses .tbd path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+#ses .tbd-t{stroke:transparent;stroke-width:6;transition:stroke .4s ease}
+/* the line's length is set every frame from the clock (no easing, so it is never behind) */
+#ses .tbd-p,#ses .tbd-g{stroke:var(--tc);transition:stroke .5s ease,opacity .35s ease}
+#ses .tbd-p{stroke-width:6}
+#ses .tbd-g{stroke-width:18;opacity:.22}
+#ses .sx3:is(.tm-work,.tm-lead,.tm-sw,.tm-rest) .tbd-t{stroke:rgba(255,255,255,.07)}
+#ses .sx3.tm-idle .tbd-p,#ses .sx3.tm-idle .tbd-g,#ses .sx3:not([class*=tm-]) .tbd-p,#ses .sx3:not([class*=tm-]) .tbd-g{opacity:0}
+/* five seconds out: blue gives way to green, slowly */
+#ses .sx3.tm-fin .tbd-p,#ses .sx3.tm-fin .tbd-g{transition:stroke 4.6s linear,opacity .35s ease}
+#ses .sx3.tm-go .tbd-g{opacity:.4}
+/* Go after Skip rest: green straight away, and the line sweeps the rest of the way round to the pill */
+#ses .sx3.tm-go .tbd-p,#ses .sx3.tm-go .tbd-g{transition:stroke-dasharray .45s cubic-bezier(.3,.7,.3,1),stroke .3s ease,opacity .35s ease}
+/* the number at the top middle */
+#ses .tpill{position:absolute;left:50%;top:0;z-index:3;display:flex;align-items:baseline;justify-content:center;gap:9px;min-width:118px;padding:7px 18px 8px;border-radius:999px;white-space:nowrap;
+  background:#0E1130;border:2.5px solid var(--tc);box-shadow:0 8px 20px rgba(0,0,0,.35),0 0 18px -6px var(--tc);transform:translate(-50%,-50%);
+  transition:opacity .3s ease,transform .4s cubic-bezier(.2,.8,.25,1),border-color .5s ease,background-color .35s ease,box-shadow .5s ease}
+#ses .tpill.off{opacity:0;transform:translate(-50%,-50%) scale(.8);pointer-events:none}
+#ses .tpill small{font:700 13.5px/1 var(--body);color:var(--tc);transition:color .5s ease}
+#ses .tpill small:empty{display:none}
+#ses .tpill .tdig{position:static;display:block;inset:auto;font-family:var(--disp);font-stretch:var(--dstr);font-weight:800;font-size:30px;line-height:1;font-variant-numeric:tabular-nums;color:var(--tc);transition:color .5s ease,opacity .3s}
+#ses .sx3.tm-idle .tpill{border-color:rgba(255,255,255,.18)}
+#ses .sx3.tm-idle .tpill .tdig{color:#fff}
+#ses .sx3.tm-fin .tpill,#ses .sx3.tm-fin .tpill small,#ses .sx3.tm-fin .tpill .tdig{transition:border-color 4.6s linear,color 4.6s linear,opacity .3s}
+/* zero: the line has come all the way round into the pill, and the pill fills green */
+#ses .sx3.tm-go .tpill{background:var(--good);border-color:var(--good);box-shadow:0 8px 20px rgba(0,0,0,.3),0 0 26px -4px var(--good);transition:opacity .3s ease,transform .4s ease,background-color .3s ease,border-color .3s ease,box-shadow .3s ease}
+/* a timed set's end: the yellow line meets the pill, and the pill fills yellow */
+#ses .sx3.tm-done .tpill{background:var(--pc);border-color:var(--pc);box-shadow:0 8px 20px rgba(0,0,0,.3),0 0 26px -4px var(--pc);transition:background-color .3s ease,border-color .3s ease,box-shadow .3s ease,opacity .3s ease,transform .4s ease}
+#ses .sx3.tm-done .tpill .tdig{color:var(--pci);transition:color .15s ease;animation:goPop .5s cubic-bezier(.2,1.5,.4,1) backwards}
+#ses .sx3.tm-done .tbd-g{opacity:.4}
+#ses .sx3.tm-go .tpill .tdig{color:#05301C;transition:color .15s ease;animation:goPop .5s cubic-bezier(.2,1.5,.4,1) backwards}
+@keyframes goPop{from{opacity:0;transform:scale(.5)}}
+#ses .sx3.paused .tpill .tdig{opacity:.55}
+/* the top of the card: the set, the reps and the weight, each in its own tile, set in from the edges */
+#ses .sxs{flex:none;display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:8px;margin:0 4px;position:relative;z-index:2}
+#ses .sxt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;margin:0;padding:8px 8px 9px;border-radius:16px;text-align:center;color:var(--ink);font:inherit;
+  border:1px solid color-mix(in srgb,var(--tc) 16%,rgba(255,255,255,.07));background:linear-gradient(180deg,color-mix(in srgb,var(--tc) 11%,rgba(255,255,255,.045)),rgba(255,255,255,.02));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05);transition:border-color .5s ease,background-color .5s ease}
+#ses button.sxt{cursor:pointer}
+#ses button.sxt:hover{border-color:color-mix(in srgb,var(--tc) 40%,rgba(255,255,255,.1))}
+#ses .sxt>small{display:flex;align-items:baseline;justify-content:center;gap:6px;font-size:12px;font-weight:600;line-height:1.1;color:var(--mut)}
+#ses .sxt{position:relative;container-type:inline-size}
+#ses .sxt>small em{position:absolute;top:5px;right:8px;font-style:normal;font-size:10.5px;font-weight:700;color:var(--mint2)}
+/* a narrow tile: Edit sits beside the label instead of in the corner */
+@container (max-width:112px){ #ses .sxt>small em{position:static;font-size:11px} }
+#ses .sxt>b{display:flex;align-items:baseline;justify-content:center;gap:4px;font-family:var(--disp);font-stretch:var(--dstr);font-weight:800;font-size:25px;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}
+#ses .sxt>b span{font-family:var(--body);font-size:13px;font-weight:700;color:var(--mut)}
+#ses .sxt>b.ok{font-size:20px;color:var(--good)}
+#ses .sxt.w>b{font-size:19px}
+#ses .sxd{display:flex;gap:3px;width:100%;max-width:74px;margin-top:2px}
+#ses .sxd i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.13);transition:background-color .3s ease}
+#ses .sxd i.d{background:var(--good)}
+#ses .sxd i.c{background:var(--volt)}
+/* the middle: the move, or (while you rest, or check your sets) a panel in its place */
+#ses .sxl{position:relative;flex:1 1 0;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+#ses .sxl>*{grid-area:1/1;min-height:0;min-width:0}
+#ses .sxl-f{display:flex;flex-direction:column;transition:opacity .5s ease,transform .5s cubic-bezier(.2,.8,.25,1)}
+#ses .sxl-f>.fbox.stage{flex:1 1 0;min-height:0;margin:0;background:transparent}
+#ses .sxl-f>.stage.steps{flex:1 1 0;min-height:0;margin:0}
+#ses .sx3.m-log .sxl-f{opacity:0;transform:scale(.95);pointer-events:none}
+#ses .sxl-p{overflow-y:auto;overscroll-behavior:contain;opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .4s ease .12s,transform .45s cubic-bezier(.2,.8,.25,1) .12s;z-index:2}
+#ses .sx3.m-log .sxl-p{opacity:1;pointer-events:auto;transform:none}
+#ses .sxl-p.ghost{opacity:1;transform:none;transition:none;pointer-events:none;z-index:3}
+#ses .sdone{display:flex;flex-direction:column;gap:14px;width:100%;max-width:480px;margin:0 auto;padding:10px 2px 6px}
+#ses .sdh{margin:0;display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+#ses .sdh b{font-family:var(--disp);font-stretch:var(--dstr);font-weight:800;font-size:22px;line-height:1.15;color:var(--ink)}
+#ses .sdh span{font-size:15px;font-weight:600;color:var(--mut)}
+#ses .sdone .rpick{display:flex;flex-direction:column;align-items:stretch;gap:8px;margin:0}
+#ses .sdone .rpick>span{font-size:14px;color:var(--mut)}
+#ses .sdone .rpick .chips{display:flex;flex-wrap:wrap;gap:6px}
+#ses .sdone .rpick .chip{flex:1 0 auto;min-width:48px;min-height:48px;padding:0 10px;font-size:17px;white-space:nowrap;justify-content:center}
+#ses .sdw{margin:0;display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:var(--well)}
+#ses .sdw span{font-size:14px;font-weight:600;color:var(--mut)}
+#ses .sdw b{flex:1;min-width:0;font-size:17px;color:var(--ink)}
+#ses .sdone .seff{margin:0;flex-wrap:wrap;padding:10px 12px;border-radius:14px;background:var(--well)}
+#ses .sdone .seff>span{flex-basis:100%;color:var(--ink);font-weight:600}
+#ses .sdone .seff .chips{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+#ses .sdone .seff .chip{min-height:42px;padding:0 6px;white-space:nowrap;justify-content:center}
+#ses .sdone .glite{margin:0}
+#ses .slgs{display:flex;flex-direction:column;gap:6px}
+#ses .slg{display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:14px;border:0;background:var(--well);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+#ses .slg span{min-width:52px;font-size:14px;font-weight:600;color:var(--mut)}
+#ses .slg b{flex:1;min-width:0;font-size:16px}
+#ses .slg em{font-style:normal;font-size:13.5px;font-weight:700;color:var(--mint2)}
+#ses .sxl-p .qedit{margin:0;padding:6px 0 0;border:0;background:transparent}
+/* the foot of the card: the cue and how to show the move; out of the way while a panel is up */
+#ses .sxf{flex:none;display:flex;flex-direction:column;align-items:center;gap:8px;position:relative;z-index:2;max-height:240px;overflow:hidden;transition:opacity .35s ease,max-height .45s cubic-bezier(.2,.8,.25,1)}
+#ses .sxf .cue{margin:0;max-width:560px;text-align:left}
+#ses .sx3.m-log .sxf{opacity:0;max-height:0;pointer-events:none;visibility:hidden;transition:opacity .35s ease,max-height .45s cubic-bezier(.2,.8,.25,1),visibility 0s .45s}
+/* the buttons: one big one in the middle; small ones either side while a timer runs */
+#ses .sx3>.s-dock{display:block;background:none;padding:0}
+#ses .s-act{margin:0}
+#ses .s-ctl{display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch;gap:10px;width:100%;max-width:480px;margin:0 auto}
+#ses .s-ctl:has(.s-sm){grid-template-columns:80px minmax(0,1fr) 80px}
+#ses .s-ctl[data-k~=two]{grid-template-columns:96px minmax(0,1fr)}
+#ses .s-ctl .s-go{width:100%;min-height:64px;font-size:19px;border-radius:22px}
+#ses .s-ctl .s-sm{min-height:64px;padding:0 4px;border-radius:22px;border:0;background:var(--card2);color:var(--ink);font-size:16px;font-weight:700}
+#ses .sx3 .s-ctl .btn.s-go{background:var(--pc);color:var(--pci);transition:background-color .35s ease,color .35s ease,transform .12s ease,filter .12s ease}
+#ses .s-ctl[data-k~=going]{opacity:.45;pointer-events:none;transition:opacity .3s}
+@media (prefers-reduced-motion:reduce){#ses .sxl-f,#ses .sxl-p,#ses .tpill,#ses .tbd path,#ses .sxf{transition:none!important}#ses .sx3.tm-go .tpill .tdig{animation:none}}
+/* short screens */
+@media (max-height:700px){
+  #ses .xcar{height:54px}
+  #ses .xsub{min-height:30px} #ses .s-ctl .s-go,#ses .s-ctl .s-sm{min-height:56px}
+  #ses .sxt>b{font-size:22px} #ses .sxt{padding:6px 6px 7px} #ses .tpill .tdig{font-size:26px}
+}
+/* a phone on its side: the card on the left, the buttons on the right */
+@media (orientation:landscape) and (max-height:520px){
+  #ses .s-head{padding:3px 12px 1px} #ses .s-tt b.s-sec{font-size:16px} #ses .s-tt small{font-size:11.5px}
+  #ses .s-prog{margin-bottom:2px} #ses .s-band{padding-bottom:3px}
+  #ses .xcar{height:46px}
+  #ses .xsub{min-height:26px;padding-bottom:2px} #ses .xtags{display:none}
+  #ses .pane:has(>.sx3){padding-top:20px}
+  #ses .sx3{grid-template-columns:minmax(0,1.4fr) minmax(220px,1fr);grid-template-rows:minmax(0,1fr);column-gap:14px}
+  #ses .sx3>.sxc{grid-column:1;grid-row:1;padding:20px 12px 8px}
+  #ses .sx3>.s-dock{grid-column:2;grid-row:1;align-self:center}
+  #ses .sxf .cue{display:none}
+  #ses .s-ctl:has(.s-sm){grid-template-columns:64px minmax(0,1fr) 64px}
+}
+/* wide screens: the card on the left, the buttons beside it */
+@media (min-width:900px) and (min-height:560px){
+  #ses .sx3{grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr);grid-template-rows:minmax(0,1fr);column-gap:20px}
+  #ses .sx3>.sxc{grid-column:1;grid-row:1}
+  #ses .sx3>.s-dock{grid-column:2;grid-row:1;align-self:end;padding-bottom:12px}
+}
+/* narrow phones: the two main muscles, so Swap stays on the same line */
+@media (max-width:359px){ #ses .xsub .sxw-m i:nth-child(n+3){display:none} }
+@media (max-height:700px){ #ses .sdone{gap:10px;padding-top:6px} #ses .sdh b{font-size:19px} #ses .sdone .rpick .chip{min-height:42px} #ses .sdw{padding:8px 12px} }
+@media (orientation:landscape) and (max-height:520px){ #ses .sxt>b{font-size:20px} #ses .sxt{padding:5px 6px 6px;gap:2px} }
+
+/* ===================== finishing a key move ===================== */
+/* the card glows green (and lets go of it slowly afterwards) */
+#ses .sx3>.sxc{transition:box-shadow .7s ease,border-color .7s ease}
+#ses .sx3.cele>.sxc{border-color:rgba(67,222,154,.9);box-shadow:0 0 0 1.5px rgba(67,222,154,.85),0 0 44px -6px rgba(67,222,154,.7),0 0 110px -30px rgba(67,222,154,.6);transition:box-shadow .5s ease .2s,border-color .5s ease .2s}
+#ses .sx3.cele .tbd{opacity:0}
+/* the wave: green light rising from the bottom of the card to the top, leaving a tint that fades */
+#ses .sx3.cele>.sxc::after{content:'';position:absolute;inset:0;z-index:1;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(to top,rgba(67,222,154,.24) 0%,rgba(67,222,154,.3) 30%,rgba(67,222,154,.78) 35.5%,rgba(190,255,225,.5) 38%,rgba(67,222,154,0) 48%,transparent 100%) 0 0/100% 300% no-repeat;
+  animation:celeWave 1.25s cubic-bezier(.35,.55,.3,1) .12s both}
+@keyframes celeWave{0%{background-position:0 0%;opacity:1}62%{background-position:0 100%;opacity:1}100%{background-position:0 100%;opacity:0}}
+/* the button you pressed fills green from the bottom */
+#ses .sx3 .s-ctl .btn.s-go.s-cele{position:relative;overflow:hidden;isolation:isolate;color:#05301C;pointer-events:none}
+#ses .s-ctl .s-cele::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,#43DE9A,#7CF0BF);transform-origin:50% 100%;animation:celeBtn .34s cubic-bezier(.3,.7,.3,1) both}
+@keyframes celeBtn{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+/* the set tile: the wave arrives and fills it from the bottom, the last set gives way to Done, and a ring pulses out */
+#ses .sx3.cele .sxt-s{overflow:visible;isolation:isolate}
+#ses .sx3.cele .sxt-s::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;background:linear-gradient(to top,#43DE9A,#8AF3C6);transform-origin:50% 100%;animation:celeBtn .32s cubic-bezier(.3,.7,.3,1) .62s both}
+#ses .sx3.cele .sxt-s::after{content:'';position:absolute;inset:-2px;border-radius:18px;border:2px solid #43DE9A;pointer-events:none;animation:celeRing .7s ease-out .9s both}
+@keyframes celeRing{from{opacity:.95;transform:scale(1)}to{opacity:0;transform:scale(1.28)}}
+#ses .sx3.cele .sxt-s>small,#ses .sx3.cele .sxt-s .sxd{animation:celeInk .25s ease .78s both}
+#ses .sx3.cele .sxt-s em{opacity:0}
+@keyframes celeInk{to{color:#05301C;opacity:.75}}
+#ses .sxv{display:grid}
+#ses .sxv>b{grid-area:1/1;display:flex;align-items:baseline;justify-content:center;gap:4px;font-family:var(--disp);font-stretch:var(--dstr);font-weight:800;font-size:25px;line-height:1;color:var(--ink)}
+#ses .sxv>b span{font-family:var(--body);font-size:13px;font-weight:700;color:var(--mut)}
+#ses .sx3.cele .sxv>b.was{animation:celeOut .2s ease .74s both}
+#ses .sx3.cele .sxv>b.now{font-size:21px;color:#05301C;animation:celeIn .45s cubic-bezier(.2,1.5,.4,1) .8s both}
+@keyframes celeOut{to{opacity:0;transform:scale(.8)}}
+@keyframes celeIn{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){
+  #ses .sx3.cele>.sxc::after,#ses .sx3.cele .sxt-s::after{display:none}
+  #ses .s-ctl .s-cele::before,#ses .sx3.cele .sxt-s::before,#ses .sx3.cele .sxv>b,#ses .sx3.cele .sxt-s>small,#ses .sx3.cele .sxt-s .sxd{animation-duration:.01s;animation-delay:0s}
+}
+
+/* ===================== checking and fixing sets ===================== */
+/* the set editor: one row per number (label left, stepper right), the part done lighter in its own box, then Save */
+:root .qedit .qh{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin:0 0 10px}
+:root .qedit .qh p{margin:0;min-width:0;display:flex;flex-direction:column;gap:3px}
+:root .qedit .qh p b{font-family:var(--disp);font-stretch:var(--dstr);font-weight:800;font-size:20px;line-height:1.15;color:var(--ink)}
+:root .qedit .qh p small{font-size:13.5px;line-height:1.35;color:var(--mut)}
+:root .qedit .qnd{flex:none}
+:root .qpt{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:16px;background:var(--well)}
+:root .qpt.dp{margin-top:10px;background:color-mix(in srgb,var(--mint) 10%,var(--well));border:1px solid color-mix(in srgb,var(--mint) 26%,transparent)}
+:root .qpl{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 2px;font-size:13px;color:var(--mut)}
+:root .qpl b{font-weight:700;color:var(--ink)}
+:root .qedit .qrow{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:12px}
+:root .qedit .qrow>span:first-child{min-width:0;font-size:14.5px;font-weight:600;color:var(--mut)}
+:root .qedit .qrow .stepper{display:inline-flex;flex:none;width:min(64%,220px);background:var(--card)}
+:root .qedit .qrow .stepper output{flex:1;min-width:0;font-size:18px;color:var(--ink)}
+:root .qedit .qrow .stepper button{width:44px;height:42px;background:var(--card2)}
+:root .qedit .qadd{justify-content:center;margin-top:10px;min-height:52px;border:1.5px dashed color-mix(in srgb,var(--mint2) 45%,var(--line));border-radius:16px;font-weight:600;color:var(--ink)}
+:root .qedit .qsave{width:100%;margin-top:12px;min-height:52px;font-size:16px}
+/* fell short: the offer to finish the set lighter */
+:root .sfin{display:flex;flex-direction:column;gap:10px;margin-top:10px;padding:12px 14px;border-radius:16px;background:color-mix(in srgb,#FFD166 9%,var(--well));border:1px solid color-mix(in srgb,#FFD166 34%,transparent)}
+:root .sfin p{margin:0;font-size:15px;line-height:1.4;color:var(--ink)}
+:root .sfin p b{font-weight:800}
+:root .sfin .gb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:8px}
+:root .sfin .btn{min-height:44px;white-space:normal}
+/* the sets done so far: reps big, the weight beside them, a lighter finish under them; short sets in yellow */
+#ses .sdb{display:flex;gap:6px}
+#ses .slg .slv{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 7px;font-size:inherit;color:var(--ink)}
+#ses .slg .slv b{flex:none;min-width:auto}
+#ses .slg .slv b{font-family:var(--disp);font-stretch:var(--dstr);font-weight:800;font-size:21px;line-height:1.1;color:var(--ink)}
+#ses .slg .slv i{font-style:normal;font-size:13.5px;font-weight:600;color:var(--mut)}
+#ses .slg .slv i.at{font-size:15px;font-weight:700;color:var(--ink)}
+#ses .slg .slv i.at::before{content:'·';margin-right:7px;color:var(--mut)}
+#ses .slg .slv i.then{flex-basis:100%;font-size:13px;color:var(--mint2)}
+#ses .slg.short .slv b{color:#FFD166}
+/* a move with every set done: its set tile stays green */
+#ses .sxt-s.all{border-color:rgba(67,222,154,.55);background:linear-gradient(180deg,rgba(67,222,154,.24),rgba(67,222,154,.08))}
+#ses .sxt-s.all>b.ok{color:#8AF3C6}
+#ses .sxt-s.all .sxd i{background:var(--good)}
+/* the short moment for moves that aren't the key ones: the button and the set tile turn green, no wave */
+#ses .sx3.cele.lite>.sxc{border-color:rgba(67,222,154,.5);box-shadow:0 0 26px -12px rgba(67,222,154,.6)}
+#ses .sx3.cele.lite>.sxc::after{display:none}
+#ses .sx3.cele.lite .sxt-s::before{animation-delay:.1s}
+#ses .sx3.cele.lite .sxt-s::after{animation-delay:.32s}
+#ses .sx3.cele.lite .sxv>b.was{animation-delay:.2s}
+#ses .sx3.cele.lite .sxv>b.now{animation-delay:.26s}
+#ses .sx3.cele.lite .sxt-s>small,#ses .sx3.cele.lite .sxt-s .sxd{animation-delay:.22s}
+
+/* finishing a set lighter: the tiles show what's left of the set, outlined in the section's colour */
+#ses .sxs.fin .sxt{border-color:color-mix(in srgb,var(--pc) 60%,transparent);background:linear-gradient(180deg,color-mix(in srgb,var(--pc) 18%,transparent),rgba(255,255,255,.02))}
+#ses .sxs.fin .sxt>small{color:var(--pc)}
+#ses .sparts{margin:-6px 0 0;font-size:14.5px;font-weight:600;color:var(--ink)}
+/* buttons answer the moment they're touched */
+#ses button,#ses .btn,.sheet button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#ses .btn:active,#ses .chip:active,#ses .slg:active,#ses .sxt:active,#ses .xcar .xsp:active,#ses .stepper button:active,#ses .qadd:active{transform:scale(.96);filter:brightness(1.12);transition:transform .06s ease,filter .06s ease}
+
+/* a different move just came on: its colours go straight on, no easing from the last section's */
+#ses.notr .pane,#ses.notr .pane *,#ses.notr .pane *::before,#ses.notr .pane *::after{transition:none!important}
+@media (max-width:359px){ #ses .xcar{margin:0 4px} #ses .xcar .xsp{padding:4px 7px} }
+/* every card the same shape: the tile row keeps room for a set bar, the tip keeps room for three lines */
+#ses .sxd.sxd0{visibility:hidden}
+#ses .sxf .cue{min-height:calc(3 * 1.4 * 14.5px);align-items:center;box-sizing:content-box}
+#ses .xcar .nw{white-space:nowrap}
+#ses .xcar .xt{min-height:44px}
+@media (orientation:landscape) and (max-height:520px){ #ses .xcar .xt{min-height:38px} }
+#ses .xsub{flex-wrap:nowrap}
+#ses .xsub .sxw-m{flex-wrap:nowrap;min-width:0}
+#ses .xsub .sxw-m i{white-space:nowrap}
+/* the move's phase ("Lower · 2 sec") has its own line under the figure, so the figure never covers it */
+#ses .sxl-f .fbox.stage .phase{position:static;flex:none;align-self:flex-start;height:18px;margin:2px 0 0 10px;line-height:18px;white-space:nowrap}
+/* today's version of a move is different: a small badge on the title's corner (plus = added, arrows = swapped,
+   pencil = changed, including the weight). It sits outside the layout, so the header never grows. */
+#ses .xcar .xt .xbg{position:absolute;top:-8px;right:8px;width:21px;height:21px;border-radius:50%;display:grid;place-items:center;
+  background:#fff;color:var(--pci);box-shadow:0 0 0 2px var(--pci),0 3px 8px rgba(0,0,0,.35);pointer-events:none}
+#ses .xcar .xt .xbg .ic{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#ses .xcar .xsp .xdt{position:absolute;top:-3px;right:-2px;width:9px;height:9px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px rgba(11,20,64,.9);pointer-events:none}
+@media (orientation:landscape) and (max-height:520px){ #ses .xcar .xt .xbg{top:-4px;width:19px;height:19px} #ses .xcar .xt .xbg .ic{width:12px;height:12px} }
+/* short landscape: a long button label takes two lines, so every bottom button is that tall and none sits higher than another */
+@media (orientation:landscape) and (max-height:520px){ #ses .sx3 .s-dock .s-ctl .btn{min-height:78px} }
+/* space between the header and the card, so the timer pill on the card's top edge never touches the header */
+#ses .pane:has(>.sx3){padding-top:36px}
+@media (orientation:landscape) and (max-height:520px){ #ses .pane:has(>.sx3){padding-top:30px} }
+/* Steps in the workout card: the arrows and dots get their own row under the figure (never over it),
+   and the step's words sit in the tip's three-line box, so the figure is the same size as in the normal view */
+#ses .sxl-f .stage.steps .fbox.stswipe{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr) auto;align-items:center;column-gap:8px;row-gap:4px}
+#ses .sxl-f .stage.steps .fbox.stswipe>.figsvg{grid-area:1/1/2/4;width:100%;height:100%;min-height:0;aspect-ratio:auto!important;object-fit:contain}
+#ses .sxl-f .stage.steps .sarr{position:static;transform:none;grid-row:2;width:36px;height:36px;font-size:22px}
+#ses .sxl-f .stage.steps .sarr.l{grid-column:1}
+#ses .sxl-f .stage.steps .sarr.r{grid-column:3}
+#ses .sxl-f .stage.steps .sarr:disabled{opacity:.3}
+#ses .sxl-f .stage.steps .stdots{position:static;transform:none;grid-row:2;grid-column:2;justify-self:center}
+#ses .cue.stc>b{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--pc);color:var(--pci);font:800 13px/1 var(--body);margin-top:1px}
+#ses .cue.stc small{color:var(--mut);white-space:nowrap;margin-left:4px;font-size:.85em}
+/* on a short landscape screen the card has no room for the step's words, so they sit beside it, above the button
+   (a box three lines tall, so the button doesn't move from step to step) */
+#ses .s-dock .cue.stc{display:none}
+@media (orientation:landscape) and (max-height:520px){ #ses .sxf .cue.stc{display:none} #ses .s-dock .cue.stc{display:flex;min-height:calc(3 * 1.4 * 14.5px);align-items:center;gap:10px;margin:0 4px 12px;font-size:14.5px;line-height:1.4;color:var(--ink)} }
+#ses .sxl-f>.stage.steps{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+#ses .sxl-f>.stage.steps>.fbox.stswipe{flex:1 1 0;min-height:0;height:auto}
+/* short landscape: height is what's scarce, so the arrows sit either side of the figure and only the dots go under it */
+@media (orientation:landscape) and (max-height:520px){
+  #ses .sxl-f .stage.steps .fbox.stswipe{grid-template-rows:minmax(0,1fr) auto}
+  #ses .sxl-f .stage.steps .fbox.stswipe>.figsvg{grid-area:1/2/2/3}
+  #ses .sxl-f .stage.steps .sarr{grid-row:1;width:32px;height:32px;font-size:20px}
+  #ses .sxl-f .stage.steps .stdots{grid-row:2} }
+/* Done is green: the pill, and the line all the way round the card. On a finished move it stays. */
+#ses .sx3.tm-done{--tc:var(--good)}
+#ses .sx3.tm-done .tpill{background:var(--good);border-color:var(--good);box-shadow:0 8px 20px rgba(0,0,0,.3),0 0 26px -4px var(--good)}
+#ses .sx3.tm-done .tpill .tdig{color:#05301C}
+#ses .sx3.tm-done .tbd-g{opacity:.55}
+#ses .sx3.tm-end .tpill .tdig{animation:none}
+/* Complete is set a little smaller than a number but keeps a number's height, so the row of tiles doesn't shrink */
+#ses .sxt-s>b.ok{font-size:25px;min-height:1em;align-items:center}
+#ses .sxt-s b.ok .okw{font-style:normal;font-size:clamp(14px,19cqw,.86em);line-height:1;letter-spacing:.01em}
+@media (max-height:700px){ #ses .sxt-s>b.ok{font-size:22px} }
+@media (orientation:landscape) and (max-height:520px){ #ses .sxt-s>b.ok{font-size:20px} }
+/* recovery cards (in place of the 3D figure): words in the app's own colours */
+.reccard{font-family:var(--body);overflow:visible}
+.reccard .rct{fill:var(--ink);font-weight:750}
+.reccard .rcs{fill:var(--mut);font-weight:600}
+.reccard .brw{fill:var(--ink);font-weight:750;opacity:0}
+.reccard .bodysvg .sil{opacity:.75}
+@media (prefers-reduced-motion:reduce){ .reccard .brc{animation:none!important;transform:scale(.8)} .reccard .brw{animation:none!important} .reccard .brw:first-of-type{opacity:1} }
+/* the cold-after-lifting guardrail in the swap sheet */
+.swnote.guard{display:flex;gap:12px;align-items:flex-start;border-color:rgba(111,221,240,.45);background:rgba(111,221,240,.08)}
+.swnote.guard .gi{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:rgba(111,221,240,.16);color:#8FE3FF}
+.swnote.guard .gi .ic{width:22px;height:22px}
+.swnote.guard p{margin:.35em 0 0;color:var(--mut)}
+.lrow.gch{flex-wrap:wrap}
+.alist li.later small{color:#8FE3FF}
+.alist .athumb.rc .reccard{width:100%;height:100%}
+/* the Finish screen's after-workout note: heat that fits now, cold that waits */
+.recaft{margin:14px 0 4px;padding:12px 14px;border-radius:18px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.recaft h4{margin:0 0 8px;font-size:13px;color:var(--mut);font-weight:700}
+.recaft .ra{display:flex;gap:12px;align-items:flex-start;padding:6px 0}
+.recaft .ra b{display:block;font-size:15px}
+.recaft .ra small{display:block;color:var(--mut);margin-top:2px;line-height:1.35}
+.recaft .rai{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center}
+.recaft .rai.warm{background:rgba(255,154,92,.18);color:#FFB067}
+.recaft .rai.cold{background:rgba(111,221,240,.16);color:#8FE3FF}
+.recaft .rai .ic{width:20px;height:20px}
+.gw .steps.rec li{grid-template-columns:1fr}
+.gw .fbox.big.rec{padding:10px}
+/* the rest setting: its helper line under the label, and the stepper wide enough for "Spotter's times" */
+.setl>span:first-child:has(small){display:flex;flex-direction:column;gap:2px;min-width:0}
+.setl>span:first-child small{font-size:12.5px;font-weight:500;color:var(--mut);line-height:1.3}
+.setl .stepper:has(output){flex:none}
+.setl .stepper output{white-space:nowrap;min-width:5.4em;text-align:center;font-size:16px}
+.setl:has(.stepper output){flex-wrap:wrap;row-gap:8px}
+.setl:has(.stepper output)>span:first-child{flex:1 1 170px}
+.setl:has(.stepper output)>.stepper{margin-left:auto}
+/* tile labels stay on one line (a wrapped "Reps each side" made its row taller than the others) */
+#ses .sxt>small{white-space:nowrap;font-size:clamp(10px,12cqw,13px);height:15px;line-height:15px}
+/* ---------- what you train: disciplines and sports ---------- */
+:root .trn{display:flex;flex-direction:column;gap:8px;margin:6px 0 14px}
+:root .trow{background:var(--card2);border-radius:18px;padding:4px;transition:background .2s}
+:root .trow.on{background:radial-gradient(130% 150% at 0% 0%,rgba(123,155,255,.30),transparent 62%),#283070}
+:root .tro{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:8px 10px;border-radius:14px;cursor:pointer}
+:root .tro:focus-visible{outline:2px solid var(--mint2);outline-offset:2px}
+:root .tro[aria-disabled=true]{cursor:default}
+:root .tic{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--well);color:var(--mint2)}
+:root .tic svg{width:21px;height:21px}
+:root .trow.on .tic{background:var(--mint);color:var(--mintink)}
+:root .trt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+:root .trt b{font-size:15.5px;line-height:1.25;color:var(--ink)}
+:root .trt small{font-size:13px;line-height:1.3;color:var(--mut)}
+:root .trt .soon{align-self:flex-start;margin-top:3px;font:600 11.5px/1 var(--body);font-style:normal;color:var(--sandink);background:var(--sand);border-radius:8px;padding:4px 7px}
+:root .tck{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--well);color:transparent}
+:root .tck svg{width:14px;height:14px}
+:root .trow.on .tck{background:var(--good);color:#06291A}
+:root .tlv{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));margin:2px 6px 6px}
+:root .tlv button{min-width:0;padding-inline:4px;font-size:13.5px;white-space:nowrap}
+:root .tfx{margin:2px 10px 8px;font-size:13px;line-height:1.35;color:var(--mut)}
+:root .tfx.warn{display:flex;gap:6px;align-items:flex-start;color:var(--coralink)}
+:root .tfx.warn svg{flex:none;width:15px;height:15px;margin-top:1px}
+:root .trin{display:block;margin:4px 6px 6px;font-size:13px;color:var(--mut)}
+:root .trin input{display:block;width:100%;box-sizing:border-box;margin-top:4px;min-height:42px;padding:0 12px;font-size:16px}
+:root .spk{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+:root .sprow{background:var(--card2);border-radius:18px;padding:12px 10px 4px;margin:0 0 8px;display:flex;flex-direction:column;gap:8px}
+:root .sprow>b{font-size:15.5px;margin:0 4px}
+:root .sprow .seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr))}
+:root .sprow .seg button{min-width:0;padding-inline:4px;font-size:13.5px;white-space:nowrap}
+:root .sprow .tfx{margin:0 4px 8px}
+:root .sprow .trin{margin:0 4px}
+:root .dpk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:0}
+:root .dpk .chip{min-width:0;min-height:36px;padding:0;font-size:13px;text-align:center}
+:root .dpk .chip[aria-pressed=true],:root .spk .chip[aria-pressed=true]{background:var(--mint);color:var(--mintink)}
+:root .trow{display:flex;flex-direction:column;align-items:stretch}
+:root .trow>*{min-width:0}
+:root .sprow .chips.dpk .chip{min-width:0;min-height:36px;padding:0;font-size:13px;text-align:center;background:var(--well)}
+:root .sprow .chips.dpk .chip[aria-pressed=true]{background:var(--mint);color:var(--mintink)}
+/* ---------- cycle and life stage ---------- */
+:root .cyseg{display:grid;grid-template-columns:1fr 1fr;max-width:340px;margin:2px 0 6px}
+:root .cyseg button{min-width:0;white-space:nowrap}
+:root .lstg{margin:4px 0 10px}
+:root .lstg~.trin{margin:4px 0 6px}
+:root .lstg~.tfx{margin:4px 0 8px}
