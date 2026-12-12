@@ -590,7 +590,7 @@ function vbox(id,mode){
 }
 function bestView(id){ return figEx(id).ex.anim.best||'side'; }
 function figInner(id,u,pfx,mode){ return renderEx(id,u,pfx,mode||'both'); }
-function figSVG(id,u,cls,mode){ if(EX[id]&&EX[id].rec) return recCard(id,cls); mode=mode||bestView(id);
+function figSVG(id,u,cls,mode){ if(EX[id]&&EX[id].rec) return recCard(id,cls); if(EX[id]&&(EX[id].anim||{}).np) return moveCard(id,cls); mode=mode||bestView(id);
   if(mode==='orbit'&&typeof GL!=='undefined'&&GL.ok){ const ob=GL.orbitBox(id); return `<canvas class="figsvg figc ${cls||''}" data-fig="${id}" data-mode="orbit" style="aspect-ratio:${Math.round(ob.w)} / ${Math.round(ob.h)}" aria-hidden="true"></canvas>`; }
   if(typeof GL!=='undefined'&&GL.ok){ const p=vbox(id,mode).str.split(' '); return `<canvas class="figsvg figc ${cls||''}" data-fig="${id}" data-u="${u==null?1:u}" data-mode="${mode}" style="aspect-ratio:${p[2]} / ${p[3]}" aria-hidden="true"></canvas>`; }
   return `<svg viewBox="${vbox(id,mode).str}" class="figsvg ${cls||''}" data-mode="${mode}" aria-hidden="true"><g class="figg">${figInner(id,u==null?1:u,null,mode)}</g></svg>`; }

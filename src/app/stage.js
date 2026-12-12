@@ -2,19 +2,34 @@
    All optional, and nothing here is cycle-syncing: research finds the phase of the cycle makes a trivial difference to most
    people's training (McNulty 2020), so there is no calendar. Instead:
    - Period check-ins: two extra choices in "How's today going?" (low energy, cramps), shown with the same explain-first card.
-   - Pregnant: no high heat or cold plunges; cardio at a talk-through pace; from 20 weeks no lying on your back or stomach,
-     no jumping, and weights held steady (ACOG 804; Canadian guideline 2019). Warning signs shown on workout days.
+   - Pregnant: Spotter's cautious defaults, not rules the guidelines set. ACOG 804 advises avoiding prolonged lying on your back
+     after about 20 weeks and avoiding overheating; the 2019 Canadian guideline suggests changing position if lying on your back
+     makes you lightheaded, and both allow people who trained hard before pregnancy to keep doing more. Spotter swaps moves on
+     your back or stomach and jumping from 20 weeks, holds weights steady, keeps cardio at a talk-through pace, and leaves out high
+     heat and cold plunges (heat: overheating early in pregnancy is linked to birth defects; cold: there is little research).
+     Warning signs (ACOG 804) are shown on workout days.
    - Had a baby: gentle days (walking, stretching, daily pelvic floor work, as the 2025 Canadian postpartum guideline advises)
-     until you say your doctor or midwife has cleared you; then workouts build back over the weeks to 12 after birth, with no
-     running or jumping before 12 weeks (Goom, Donnelly and Brockwell 2019).
-   - Perimenopause or menopause: lifting for strong bones, a balance move and an upper-back move rotating in, a little impact in
-     warm-ups and weight-bearing cardio (LIFTMOR; Strong, Steady and Straight 2022). */
+     until you say your doctor or midwife has cleared you; then workouts build back over the weeks to 12 after birth (Spotter's
+     own ramp). No running or jumping before 12 weeks: Goom, Donnelly and Brockwell 2019 (expert consensus) suggest 3 to 6
+     months at the earliest, and only once there's no leaking, heaviness or pain, so 12 weeks is a floor, not a green light.
+   - Perimenopause or menopause: lifting heavy enough that the last reps are hard, plus impact, is what helps bone (LIFTMOR;
+     Strong, Steady and Straight 2022). A balance move and an upper-back move rotate in, warm-ups start with a little impact,
+     and cardio puts walking first; walking on its own does little for bone, so it isn't described as bone work. */
 const LSTAGE={preg:{n:'Pregnant',s:'Due date sets the weeks'},post:{n:'Had a baby this past year',s:'Birth date and your clearance set the pace'},meno:{n:'Perimenopause or menopause',s:'Lifting and impact for strong bones'}};
 // moves done lying on your back, or on your stomach
-const SUPINE=['db_bench_press','bb_bench_press','db_floor_press','db_fly','db_pullover','skull_crusher','glute_bridge','single_leg_glute_bridge','lying_leg_raise','dead_bug','crunch','hollow_hold','figure_four_stretch','knee_to_chest','rec_foam_upper_back'];
+const SUPINE=['yog_supine_twist','pil_hundred','pil_heel_slides','db_bench_press','bb_bench_press','db_floor_press','db_fly','db_pullover','skull_crusher','glute_bridge','single_leg_glute_bridge','lying_leg_raise','dead_bug','crunch','hollow_hold','figure_four_stretch','knee_to_chest','rec_foam_upper_back'];
 const PRONE=['superman','prone_y_raise','leg_curl','cobra_stretch','rec_foam_quads'];
 const HEATX=['rec_sauna','rec_steam_room','rec_hot_bath','rec_contrast_cycle'], COLDX=['rec_ice_bath'];
-const JUMPS=['jump_rope','burpee','high_knees','jumping_jacks'], RUNS=['easy_jog'];
+const JUMPS=['jump_rope','burpee','high_knees','jumping_jacks','ply_squat_jump','ply_broad_jump','ply_lateral_skater','ply_box_jump','ath_pogo_hop','ath_fast_feet',
+  'lnd_step_off_stick','lnd_mini_jump_stick','lnd_broad_hop_stick','lnd_lateral_hop_stick','lnd_single_leg_hop_stick','lnd_quarter_turn_stick'], RUNS=['easy_jog'];
+// newer moves that stay in pregnancy with a gentler pace or a change (their risk.preg line says how)
+const PREG_MOD=new Set(['yog_downward_dog','yog_tree_pose','bal_center_balance','ath_lateral_shuffle','ath_explosive_step_up','ath_db_push_press','mob_worlds_greatest',
+  'rot_shadow_swing','rot_step_pivot_drive','rot_db_chop','rot_db_lift','rot_half_kneel_chop','rot_band_chop','rot_band_lift','rot_band_punch','lnd_single_leg_snap']);
+/* a move's own note for you, shown as its cue: pregnant (for the moves above), a sore knee (pad your knees, a shorter stance),
+   or a sore lower back (slower, smaller). Moves that are set aside for these never reach a workout, so they get no note. */
+function riskNote(k){ const r=(EX[k]||{}).risk; if(!r) return ''; const T=lifeStage(), L=S.prof.limits||[];
+  if(r.preg&&T&&T.s==='preg'&&PREG_MOD.has(k)) return r.preg;
+  if(r.knee&&L.includes('knee')) return r.knee; if(r.back&&L.includes('back')) return r.back; return ''; }
 // where you are, for a day: weeks pregnant or since birth, and which rules apply
 function lifeStage(d,p){ p=p||S.prof; d=d||todayISO(); const s=p.stage; if(!LSTAGE[s]) return null;
   if(s==='preg'){ const wk= p.due? 40-daysBetween(d,p.due)/7: null; return {s, wk: wk==null? null: Math.max(0,wk), late: wk==null||wk>=20}; }
@@ -35,12 +50,13 @@ const stageGentle=d=>{ const T=lifeStage(d); return !!(T&&T.gentle); };
 const stageHold=d=>{ const T=lifeStage(d); return !!(T&&T.s==='preg'&&T.late); };
 // the reasons, for the plan and the day
 function stageWhyLines(p){ const T=lifeStage(todayISO(),p); if(!T) return [];
-  if(T.s==='preg') return [['body', `Pregnant${T.wk!=null?`: about ${wkTxt(T.wk)}`:''}`, 'Cardio stays at a pace you can talk through. No saunas, steam rooms, hot baths or cold plunges, and pelvic floor squeezes join your cool-downs.'
-    +(T.late? ' From 20 weeks, moves done lying on your back or stomach are swapped, there is no jumping, and weights stay where they are.': ' From 20 weeks, moves on your back or stomach and jumping are swapped out.')]];
+  if(T.s==='preg') return [['body', `Pregnant${T.wk!=null?`: about ${wkTxt(T.wk)}`:''}`, 'Spotter plays it safe: cardio at a pace you can talk through, no saunas, steam rooms, hot baths or cold plunges, and pelvic floor squeezes in your cool-downs.'
+    +(T.late? ' From 20 weeks, moves on your back or stomach are swapped (lying flat for long can make you lightheaded), there is no jumping, and weights stay where they are.': ' From 20 weeks, moves on your back or stomach and jumping are swapped out.')
+    +' If you trained hard before pregnancy, your provider may clear you for more.']];
   if(T.s==='post') return T.gentle? [['body','Recovering after birth','Walking, gentle stretching and pelvic floor squeezes. Workouts come back once your doctor or midwife says you\'re ready.']]
-    : T.early? [['body','Building back after birth',`Workouts build back to your usual sets by 12 weeks after birth${T.ramp<1?` (about ${Math.round(T.ramp*100)}% now)`:''}. No running or jumping until then.`]]
-    : [['body','After birth','Leaking, heaviness or pain when you run or jump? A pelvic health physical therapist can help.']];
-  if(T.s==='meno') return [['up','Strong bones','Lifting heavy enough that the last reps are hard, a balance move and an upper-back move in your workouts, a little impact in warm-ups, and cardio on your feet.']];
+    : T.early? [['body','Building back after birth',`Workouts build back to your usual sets by 12 weeks after birth${T.ramp<1?` (about ${Math.round(T.ramp*100)}% now)`:''}. No running or jumping before then.`]]
+    : [['body','After birth','Running and jumping are back. Start small, and if you have leaking, heaviness or pain, stop and see a pelvic health physical therapist first.']];
+  if(T.s==='meno') return [['up','Strong bones','Lifting heavy enough that the last reps are hard, plus impact, is what helps bone, so warm-ups start with a little impact. A balance move and an upper-back move rotate in to keep you steady and upright.']];
   return []; }
 // pregnancy warning signs (ACOG): shown with the day's reasons
 const PREG_STOP='Stop and call your doctor or midwife if you have bleeding, fluid leaking, regular painful contractions, dizziness, a headache, chest pain, calf pain or swelling, shortness of breath before you start, or weakness that affects your balance.';
@@ -59,8 +75,8 @@ function lifeEd(L,P){ const T=lifeStage(todayISO(),L), on=(k,v)=>`aria-pressed="
       <p class="tfx warn">${ico('heart')}${esc(PREG_STOP)}</p>`:''}
     ${L.stage==='post'?`<label class="field trin">Your baby's birth date<input type="date" id="${P}born" data-lfo="${P}" data-f="born" value="${esc(L.born)}"></label>
       <p class="lbl">Cleared for exercise by your doctor or midwife?</p><div class="seg sm cyseg" role="group" aria-label="Cleared for exercise"><button data-act="${P}clr" data-v="0" ${on('clear',0)}>Not yet</button><button data-act="${P}clr" data-v="1" ${on('clear',1)}>Yes</button></div>
-      <p class="tfx">${!T? '': T.gentle? 'Gentle days for now: walking, stretching and pelvic floor squeezes.': T.early? 'Workouts build back up, with no running or jumping until 12 weeks after birth.': 'Back to your usual plan.'} Leaking, heaviness or pain? A pelvic health physical therapist can help.</p>`:''}
-    ${L.stage==='meno'?`<p class="tfx">Lifting and a little impact help keep bones strong, and balance work helps prevent falls. If you've had a fracture from a minor fall, ask your doctor which impact is right for you.</p>`:''}
+      <p class="tfx">${!T? '': T.gentle? 'Gentle days for now: walking, stretching and pelvic floor squeezes.': T.early? 'Workouts build back up, with no running or jumping before 12 weeks after birth.': 'Back to your usual plan. Start running and jumping small.'} Leaking, heaviness or pain? A pelvic health physical therapist can help.</p>`:''}
+    ${L.stage==='meno'?`<p class="tfx">Lifting heavy enough to be hard, plus impact, helps keep bones strong, and balance work helps prevent falls. Walking is great for your heart but does little for bone on its own. If you've had a fracture from a minor fall, ask your doctor which impact is right for you.</p>`:''}
     ${L.stage?`<div class="lrow"><button class="btn ghost sm" data-act="${P}stg" data-v="">None of these</button></div>`:''}`; }
 function lifeTap(L,f,t){ const v=t.dataset.v;
   if(f==='cyc') L.cyc=+v?1:0; else if(f==='clr') L.clear=+v?1:0; else if(f==='stg') L.stage= LSTAGE[v]? (L.stage===v? '': v): ''; else return false; return true; }

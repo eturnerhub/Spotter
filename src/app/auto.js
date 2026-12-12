@@ -118,6 +118,8 @@ function repRange(role,k,phase){ const m=EX[k]? topM(k): ''; let r;
   return r; }
 const avgOf=a=>a.reduce((p,q)=>p+q,0)/Math.max(1,a.length);
 function presc(k,role,d,g,ctx){ const ex=EX[k], H=lastExp(k,d), a=avail(k,g), [lo,hi]=repRange(role,k,ctx.phase), lowE=ctx.energy==='lo'||stageHold(d);
+  // jumps, landings and quick power moves: short, crisp sets of 5 to 8, never climbing toward 15 or 20
+  if(ex.pw&&!((NEED[k]||{}).load)) return {reps:Math.max(5,Math.min(8,ex.def.reps||6)),wt:'bw',pg:['hold','crisp reps']};
   if(ex.type==='time'){ let s=ex.def.sec, pg=['new','new'];
     if(H){ const b=Math.max(...H.sets.map(x=>x.s||0)), ps=Math.max(...H.sets.map(x=>x.ps||0))||b;
       if((H.f==='h'||H.miss)&&b<ps||H.miss&&H.f==='h'){ s=Math.max(10,Math.round(Math.min(b,ps-5)/5)*5); pg=['down','shorter']; }
@@ -266,16 +268,21 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
     if(minsOf(items.concat(it))<=lift+1){ items.push(it); used.add(k); why.push(`${EX[k].name} builds the strength to hold ${P.n.toLowerCase()}.`); } }
   // your sports (and bodyweight skills sprinkled in) add one move of their own, a different one each workout
   if(!W.deload){ const TL=traitList().filter(t=>TRAIT[t]&&TRAIT[t].lift&&TRAIT[t].ty.includes(type)), n0=daysBetween('2024-01-01',d);
-    for(let j=0;j<TL.length;j++){ const t=TL[(n0+j)%TL.length], T0=TRAIT[t];
-      if(T0.lift.some(x=>used.has(x))) break;
-      const fit=x=>{ const tm=topM(x); return ['abs','lower_back'].includes(tm)||ATYPES[type].ms.includes(tm); }, L=T0.lift.slice(n0%T0.lift.length).concat(T0.lift.slice(0,n0%T0.lift.length));
+    // done: a move added, or the trait already in today's moves, or no room. false: nothing of this trait fits today
+    const tryT=t=>{ const T0=TRAIT[t];
+      if(T0.lift.some(x=>used.has(x))) return true;
+      const fit=x=>{ const tm=topM(x); return ['abs','obliques','lower_back'].includes(tm)||ATYPES[type].ms.includes(tm); }, L=T0.lift.slice(n0%T0.lift.length).concat(T0.lift.slice(0,n0%T0.lift.length));
       // (not a second move for a muscle that already has one today, like two calf raises)
-      const k=L.find(x=>EX[x]&&!EX[x].warm&&fit(x)&&!used.has(x)&&!lim.has(x)&&avail(x,g)&&!loadsTired(x)&&!(FAM[x]&&fams().has(FAM[x]))&&!(topM(x)!=='abs'&&items.some(y=>topM(y.ex)===topM(x)))); if(!k) continue;
+      const k=L.find(x=>EX[x]&&!EX[x].warm&&fit(x)&&!used.has(x)&&!lim.has(x)&&avail(x,g)&&!loadsTired(x)&&!(FAM[x]&&fams().has(FAM[x]))&&(T0.d||EX[x].nc||['abs','obliques'].includes(topM(x))||!items.some(y=>topM(y.ex)===topM(x)))); if(!k) return false;
       const Pz=presc(k,'iso',d,g,{phase,deload:false,energy:X.energy}), it={id:gid(items.length,k),ex:k,sets:2,wt:Pz.wt,role:'iso',pg:Pz.pg}; if(Pz.sec) it.sec=Pz.sec; else { it.reps=Pz.reps; it.pr=Pz.reps; }
       let tries=0; while(minsOf(items.concat(it))>lift+1&&tries++<4){ const big=[...items].sort((a,b)=>b.sets-a.sets)[0]; if(!big||big.sets<=2) break; big.sets--; }
       if(minsOf(items.concat(it))<=lift+1){ items.push(it); used.add(k); const who=traitWho(t);
-        why.push(t==='calis'? `${EX[k].name}: a bodyweight skill, sprinkled in.`: who? `${EX[k].name} builds ${T0.n.toLowerCase()} for ${who}.`: `${EX[k].name} builds ${T0.n.toLowerCase()}: it helps keep you steady and upright.`); }
-      break; } }
+        why.push(T0.d? `${EX[k].name}: ${T0.msg}`: t==='calis'? `${EX[k].name}: a bodyweight skill, sprinkled in.`: who? `${EX[k].name} builds ${T0.n.toLowerCase()} for ${who}.`: `${EX[k].name} builds ${T0.n.toLowerCase()}: it helps keep you steady and upright.`); }
+      return true; };
+    // a main-focus discipline gets a slot of its own; everything else takes turns in one shared slot, a different one each workout
+    const mains=TL.filter(t=>TRAIT[t].d&&dLv(t)==='main'), rest=TL.filter(t=>!mains.includes(t));
+    for(const t of mains) tryT(t);
+    for(let j=0;j<rest.length;j++) if(tryT(rest[(n0+j)%rest.length])) break; }
   for(const m in MINOR){ const Mn=MINOR[m]; if(!(T[m]>0)||!Mn.days.includes(type)) continue; const have=loVol(items)[m]||0, need=T[m]-(done[m]||0)-have;
     if(need<1.5) continue; const k=Mn.moves.find(x=>EX[x]&&!used.has(x)&&!lim.has(x)&&avail(x,g)&&!loadsTired(x)&&!(FAM[x]&&fams().has(FAM[x]))); if(!k) continue;
     const hosts=1+later.filter(t=>Mn.days.includes(t)).length, Pz=presc(k,'iso',d,g,{phase,deload:W.deload,energy:X.energy});

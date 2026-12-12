@@ -271,7 +271,7 @@ document.addEventListener('click',e=>{
     case 'swcause': if(ui.sw){ ui.sw.cause=t.dataset.v; reSheet(()=>openSheet(swapSheet())); } break;
     case 'swuse': if(ui.sw){ const k=t.dataset.ex;
         // something cold on a lifting day: show the guardrail first; "Keep" on that card goes ahead
-        if(EX[k]&&EX[k].cold&&liftDay(ui.date)&&!t.dataset.ok){ ui.sw.cold=k; reSheet(()=>openSheet(swapSheet())); break; }
+        if(EX[k]&&EX[k].cold&&!EX[k].mild&&liftDay(ui.date)&&!t.dataset.ok){ ui.sw.cold=k; reSheet(()=>openSheet(swapSheet())); break; }
         doSwap(ui.sw.id,k,!!t.dataset.al); } break;
     case 'swwt': if(ui.sw){ const d=ui.date, m=S.mods[d]=S.mods[d]||{}, sid=ui.sw.id, w=+t.dataset.w, u=snapshot(); m[sid]=Object.assign({},m[sid],{wt:String(w)}); ui.sw=null; persist(); closeAll(); render(); toast(`${wDisp(w)} for the rest of today.`,u); } break;
     case 'pane': ui.pane=t.dataset.p; ui.step=0; ui.edit=null; render(); break;

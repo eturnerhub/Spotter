@@ -5128,7 +5128,7 @@ rec_sauna:recEx({name:'Sauna', rec:'heat', tool:'sauna', heat:1, def:{sets:1,sec
   setup:['Have water ready for afterwards.'],
   cues:['Sit or lie back and breathe slowly.','Step out any time you feel lightheaded.','Drink water when you come out.'],
   feel:'Warm and loose all over.', avoid:['Staying in if you feel dizzy or sick.','Going in dehydrated.'],
-  why:'Safe right after lifting and good for relaxing tired muscles. Unlike a cold plunge, it doesn\'t get in the way of muscle growth.',
+  why:'Fine right after lifting and good for relaxing tired muscles. So far, heat doesn\'t seem to get in the way of muscle growth the way a cold plunge can.',
   steps:['Bring water for afterwards.','Sit back and breathe slowly.','Out any time you feel lightheaded, then drink.']}),
 rec_steam_room:recEx({name:'Steam room', rec:'heat', tool:'steam', heat:1, def:{sets:1,sec:600,wt:'bw'},
   hm:{}, wk:['Whole body'], tempo:'10 to 15 minutes',
@@ -5149,28 +5149,28 @@ rec_ice_bath:recEx({name:'Cold plunge', rec:'cold', tool:'coldplunge', cold:1, d
   setup:['Cold but bearable water: about 50 to 59°F (10 to 15°C).'],
   cues:['Ease in slowly.','Control your breathing out through the first shock.','Get out if you start shivering hard.'],
   feel:'A sharp cold that settles into calm.', avoid:['Right after lifting: it can blunt muscle growth.','Water that\'s dangerously cold.'],
-  why:'Good after hard cardio or on rest days. Keep it 4 to 6 hours away from lifting, because cold right after lifting can blunt muscle growth.',
+  why:'Good after hard cardio or on rest days. Cold water right after lifting can blunt muscle growth, and how long a gap is enough isn\'t known yet, so a day without lifting is the safe bet.',
   steps:['Ease in slowly.','Slow breaths out through the first shock.','Out if you start shivering hard.']}),
-rec_cold_shower:recEx({name:'Cold shower finish', rec:'cold', cold:1, opt:1, def:{sets:1,sec:120,wt:'bw'},
+rec_cold_shower:recEx({name:'Cold shower finish', rec:'cold', cold:1, mild:1, opt:1, def:{sets:1,sec:120,wt:'bw'},
   hm:{}, wk:['Whole body'], tempo:'1 to 3 minutes, cool to cold',
   setup:['End your shower by turning it cool, then cold.'],
   cues:['Breathe out slowly through your nose.','Start cool and go colder as you get used to it.'],
-  feel:'Awake and fresh.', avoid:['Right after lifting: save it for cardio or rest days.'],
-  why:'A milder way to get the effect of cold water. Best on cardio or rest days.',
+  feel:'Awake and fresh.', avoid:['Staying under until you shiver hard.'],
+  why:'A milder way to feel the cold. The research on cold slowing muscle growth used cold plunges, not short showers.',
   steps:['Turn it cool at the end of your shower.','Slow breaths out.','Go colder as you get used to it.']}),
 rec_contrast_cycle:recEx({name:'Hot and cold contrast', rec:'contrast', tool:'sauna', cold:1, heat:1, opt:1, def:{sets:1,sec:1800,wt:'bw'},
   hm:{}, wk:['Whole body'], tempo:'Two rounds: 12 minutes hot, 3 minutes cold',
   setup:['You need a sauna and a cold plunge close together. Have water ready.'],
   cues:['About 12 minutes in the heat, then about 3 minutes in the cold.','Move calmly between them.','Drink water between rounds.'],
-  feel:'Warm, then bracing, then calm.', avoid:['Right after lifting: keep it 4 to 6 hours away.'],
-  why:'Good on rest days and after hard cardio. Keep it away from lifting, because cold right after can blunt muscle growth.',
+  feel:'Warm, then bracing, then calm.', avoid:['Right after lifting: the cold part may get in the way of muscle growth.'],
+  why:'Good on rest days and after hard cardio. Its cold rounds may get in the way of muscle growth right after lifting, so it suits a day without lifting.',
   steps:['About 12 minutes in the heat.','About 3 minutes in the cold.','Drink water, then go again.']}),
 rec_breath_downreg:recEx({name:'Long-exhale breathing', rec:'breath', br:[4,0,7,0], def:{sets:1,sec:180,wt:'bw'},
   hm:{}, wk:['Calm down'], tempo:'In for 4, out for 7',
   setup:['Lie flat or sit comfortably.'],
   cues:['Breathe in through your nose for 4.','Breathe out slowly for 7.','Follow the circle: it grows as you breathe in and shrinks as you breathe out.'],
   feel:'Your heart rate settling and your body getting heavy.', avoid:['Forcing big breaths.'],
-  why:'Long breaths out slow your heart down, so recovery starts sooner.',
+  why:'Long breaths out slow your heart down and help your body settle.',
   steps:['Lie down or sit comfortably.','In through your nose for 4.','Out slowly for 7.']}),
 rec_box_breathing:recEx({name:'Box breathing', rec:'breath', br:[4,4,4,4], def:{sets:1,sec:180,wt:'bw'},
   hm:{}, wk:['Calm down'], tempo:'In 4, hold 4, out 4, hold 4',
@@ -5200,6 +5200,670 @@ Object.assign(NEED_MORE,{
 const REC_AREA={calves:['rec_foam_calves','rec_theragun_calves'],quads:['rec_foam_quads','rec_theragun_quads'],hamstrings:['rec_theragun_hamstrings'],
   glutes:['rec_ball_glute','rec_theragun_glutes'],upper_back:['rec_foam_upper_back','rec_theragun_upper_back'],traps:['rec_theragun_upper_back'],
   rear_delts:['rec_foam_upper_back'],lats:['rec_foam_lats']};
+
+/* ---------- next exercises: the "Moves coming later" groups ----------
+   52 beginner-friendly moves for six groups, using bodyweight or common home gear:
+     1. Yoga and Pilates (10 moves)              -> DISC.yoga
+     2. Dance, ballet and barre (9 moves)        -> DISC.dance
+     3. Athletic power and agility (9 moves)     -> DISC.athletic
+     4. Upper-back rotation for golf (8 moves)   -> TRAIT.trot
+     5. Rotational power for tennis (8 moves)    -> TRAIT.rotpow (also fits rotcore)
+     6. Landing softly for court sports (8 moves)-> TRAIT.landing
+
+   Same fields and calm, plain coaching tone as src/data.js and src/data_rec.js.
+   - 3D poses (anim) are skipped here; add them when wiring into src/fig3d.js and build.py.
+   - Holds, yoga poses, mobility drills, balance work and agility cardio use warm:1 and m:{}
+     so they never inflate weekly muscle hard-set counts (per data/v2/IMPORT-NOTES.md).
+   - NEED_NEXT uses only existing EQUIP keys from src/app/core.js.
+   - pw:1 marks power and landing work: short, crisp sets of 5 to 8 that don't climb toward 15 or 20 reps (presc in auto.js).
+     nc:1 marks moves that don't count toward weekly muscle set targets (jumps and landing drills), so they never take lifting volume.
+   - risk flags knee, back and preg notes per move; RISK_NEXT collects IDs for LIMITS (core.js)
+     and SUPINE / PRONE / JUMPS / PREG_CARE (stage.js). */
+
+const EX_NEXT = {
+
+/* ==================== 1. YOGA AND PILATES (10) ==================== */
+
+yog_cat_cow:{name:'Cat-cow', cat:'Warm-up', ph:'warm', warm:1, eq:'bw', type:'reps', def:{sets:1,reps:8,wt:'bw'},
+  m:{}, hm:{lower_back:.5, upper_back:.5, abs:.25}, wk:['Spine','Upper back'], tempo:'Slow, with your breath',
+  setup:['Start on your hands and knees: hands under shoulders, knees under hips.','Put a folded towel under your knees if the floor is hard.'],
+  cues:['Breathe in, drop your belly gently, and lift your chest and gaze.','Breathe out, press the floor away, and round your back toward the ceiling.','Move slowly through the whole spine, one breath per shape.'],
+  feel:'Your back and ribs loosening up smoothly.',
+  avoid:['Forcing your lower back into a sharp arch.','Shrugging your shoulders up toward your ears.'],
+  why:'Warms up your spine and pairs easy movement with slow breathing.',
+  steps:['Hands and knees, back flat.','Breathe in and lift your chest gently.','Breathe out and round your back toward the ceiling.'],
+  risk:{knee:'Kneeling on the floor can bother sore knees. Pad your knees or do this seated.'}},
+
+yog_downward_dog:{name:'Downward dog', cat:'Stretch', ph:'warm', warm:1, eq:'bw', type:'time', def:{sets:1,sec:30,wt:'bw'},
+  m:{}, hm:{hamstrings:1, calves:.5, lats:.5, front_delts:.25}, wk:['Hamstrings','Shoulders and calves'], tempo:'Hold, breathe slowly',
+  setup:['Start on your hands and knees, hands shoulder width and fingers spread wide.','Tuck your toes under.'],
+  cues:['Lift your hips up and back so your body makes an upside-down V.','Press the floor away with your hands and let your head hang between your arms.','Keep your knees bent a little if your heels don\'t reach the floor.'],
+  feel:'A long stretch down the back of your legs and through your shoulders.',
+  avoid:['Locking your knees if it makes your back round.','Letting your shoulders slump toward your hands.'],
+  why:'Opens your calves, hamstrings and shoulders all at once.',
+  steps:['Hands flat, toes tucked.','Lift your hips up and back into an upside-down V, knees soft.'],
+  risk:{preg:'Head-below-heart holds can cause dizziness or heartburn later in pregnancy. Rest your hands on a sturdy chair or wall instead.'}},
+
+yog_warrior_1:{name:'Warrior I', cat:'Stretch', ph:'warm', warm:1, eq:'bw', uni:1, type:'time', def:{sets:1,sec:30,wt:'bw'},
+  m:{}, hm:{quads:1, glutes:.5, calves:.25}, wk:['Legs','Front of the hip'], tempo:'Hold, breathe slowly',
+  setup:['Step one foot forward into a comfortable lunge stance.','Turn your back foot out slightly and press the whole back heel into the floor.'],
+  cues:['Bend your front knee until it sits over your ankle.','Reach both arms overhead with your shoulders relaxed down.','Keep your ribs over your hips instead of leaning back.'],
+  feel:'Your front thigh working and a stretch at the front of your back hip.',
+  avoid:['Front knee caving inward.','Arching your lower back to reach higher.'],
+  why:'Builds steady leg strength while opening the front of your hips and chest.',
+  steps:['Lunge stance, back heel down, front knee over ankle.','Reach both arms overhead, shoulders relaxed. Then the other side.'],
+  risk:{knee:'Holding a bent front knee can bother sore knees. Use a shorter, higher stance.', back:'Reaching overhead with tight hips can arch the lower back. Keep your ribs down.'}},
+
+yog_warrior_2:{name:'Warrior II', cat:'Stretch', ph:'warm', warm:1, eq:'bw', uni:1, type:'time', def:{sets:1,sec:30,wt:'bw'},
+  m:{}, hm:{quads:1, adductors:.5, glutes:.5, side_delts:.25}, wk:['Legs','Inner thighs'], tempo:'Hold, breathe slowly',
+  setup:['Take a wide stance with your front toes pointing straight ahead and your back foot turned out to the side.','Raise your arms out to shoulder height, palms down.'],
+  cues:['Bend your front knee so it tracks straight over your middle toes.','Keep your torso tall right over your hips, not leaning forward.','Look softly over your front hand and breathe steadily.'],
+  feel:'Your front thigh and inner thighs working, with your hips opening.',
+  avoid:['Front knee rolling inward.','Shrugging your shoulders up.'],
+  why:'Opens your hips and builds steady lower-body endurance.',
+  steps:['Wide stance, front knee bent over your ankle, back leg straight.','Arms out to shoulder height, torso tall. Then the other side.'],
+  risk:{knee:'Holding a bent front knee can irritate sore knees. Shorten your stance and don\'t sink as low.'}},
+
+yog_tree_pose:{name:'Tree pose', cat:'Warm-up', ph:'warm', warm:1, eq:'bw', uni:1, type:'time', def:{sets:1,sec:30,wt:'bw'},
+  m:{}, hm:{glutes:.5, calves:.5, abs:.25}, wk:['Balance','Hips and ankles'], tempo:'Hold, steady breath',
+  setup:['Stand tall near a wall or chair in case you need a light touch for balance.','Shift your weight onto one foot.'],
+  cues:['Rest your other foot against your standing ankle with toes on the floor, or higher on your calf.','Never press your foot against the side of your knee joint.','Bring your hands to your chest and look at one still spot ahead.'],
+  feel:'Your standing ankle, foot and outer hip making small adjustments to keep you steady.',
+  avoid:['Pushing your foot into your knee.','Letting your standing hip jut out to the side.'],
+  why:'Trains quiet single-leg balance and ankle steadiness.',
+  steps:['Stand on one leg, other foot on your ankle or calf, never on your knee.','Hands at your chest, eyes on one still spot. Then the other side.'],
+  risk:{preg:'Balance shifts as pregnancy progresses. Keep a hand near a wall or chair and keep your toes lightly on the floor.'}},
+
+yog_supine_twist:{name:'Lying spinal twist', cat:'Stretch', ph:'cool', warm:1, eq:'bw', uni:1, type:'time', def:{sets:1,sec:30,wt:'bw'},
+  m:{}, hm:{lower_back:1, obliques:.5, glutes:.5}, wk:['Lower back','Hips'], tempo:'Hold, breathe slowly',
+  setup:['Lie on your back with your knees bent and feet flat on the floor.','Open your arms out to the sides like a T.'],
+  cues:['Let both knees drop slowly together to one side.','Keep both shoulder blades heavy on the floor.','Breathe out slowly and let your hips settle.'],
+  feel:'A gentle stretch along your lower back, side and outer hip.',
+  avoid:['Forcing your knees to the floor if your opposite shoulder lifts.','Twisting into sharp back pain.'],
+  why:'A calm way to unwind your back and hips at the end of a session.',
+  steps:['On your back, arms out wide, knees bent.','Drop both knees gently to one side, shoulders flat. Then the other side.'],
+  risk:{back:'End-range twisting can irritate a sensitive lower back. Put a pillow under your knees or skip if it pinches.', preg:'Done flat on your back with a deep twist. Skip from 20 weeks pregnant.'}},
+
+yog_low_lunge:{name:'Low lunge', cat:'Stretch', ph:'cool', warm:1, eq:'bw', uni:1, type:'time', def:{sets:1,sec:30,wt:'bw'},
+  m:{}, hm:{quads:1, glutes:.5}, wk:['Front of the hip','Thighs'], tempo:'Hold, breathe slowly',
+  setup:['Kneel on one knee with your other foot flat in front of you, knee over ankle.','Put a folded towel under your back knee for comfort.'],
+  cues:['Rest your hands on your front thigh or reach your arms gently up.','Squeeze your back glute and let your hips ease forward a little.','Keep your chest tall and breathe slowly.'],
+  feel:'A stretch across the front of your back hip and thigh.',
+  avoid:['Sinking so far forward that your lower back pinches.','Letting your front heel lift.'],
+  why:'Opens tight hips from sitting, walking or running.',
+  steps:['Back knee padded, front foot flat.','Ease your hips gently forward with your chest tall. Then the other side.'],
+  risk:{knee:'Kneeling on the back knee and bending the front knee can bother sore knees. Pad well or do a standing split-stance stretch.'}},
+
+pil_side_lying_leg:{name:'Side-lying leg lift', cat:'Legs', eq:'bw', uni:1, type:'reps', def:{sets:3,reps:15,wt:'bw'},
+  m:{glutes:1, adductors:.25, obliques:.25}, tempo:'1 sec up, pause, 2 sec down',
+  setup:['Lie on your side with your bottom arm under your head and your top hand on the floor in front of you.','Bend your bottom knee slightly for balance and straighten your top leg in line with your body.'],
+  cues:['Lift your top leg about hip height with your toes pointing straight ahead.','Pause a second at the top, then lower slowly without resting all the way down.','Keep your hips stacked straight up, not rolling backward.'],
+  feel:'The side of your upper glute working steadily.',
+  avoid:['Turning your toes toward the ceiling to lift higher.','Letting your waist collapse or your hips rock back.'],
+  why:'Builds the outer hip muscles that steady your pelvis and knees with zero joint impact.',
+  steps:['On your side, bottom knee bent, top leg straight.','Lift the top leg to hip height, toes forward, then lower slowly.']},
+
+pil_hundred:{name:'Pilates hundred', cat:'Core', eq:'bw', type:'time', def:{sets:2,sec:45,wt:'bw'},
+  m:{abs:1, obliques:.5}, tempo:'Small arm pulses, steady breath',
+  setup:['Lie on your back with your knees bent over your hips (tabletop), or keep your feet flat on the floor to make it easier.','Rest your arms straight by your sides just above the floor.'],
+  cues:['Curl your head and shoulder blades lightly off the floor, or keep your head down if your neck tires.','Pump your straight arms up and down in small, crisp pulses.','Breathe in for five pulses and out for five pulses while keeping your lower back pressed gently down.'],
+  feel:'Deep steadiness across your whole stomach.',
+  avoid:['Lower back lifting off the floor.','Straining your neck forward.'],
+  why:'Builds deep core endurance while teaching you to breathe under tension.',
+  steps:['On your back, knees in tabletop, shoulders lightly curled up.','Pump straight arms softly while breathing in for 5 and out for 5.'],
+  risk:{back:'Holding the legs up can arch and strain a sensitive lower back. Keep your feet flat on the floor if your back lifts.', preg:'Lying on your back and curling up can cause belly doming and reduce blood flow from 20 weeks. Skip during pregnancy.'}},
+
+pil_heel_slides:{name:'Pilates heel slides', cat:'Core', eq:'bw', uni:1, type:'reps', def:{sets:3,reps:10,wt:'bw'},
+  m:{abs:1, obliques:.25}, tempo:'2 sec out, 2 sec back',
+  setup:['Lie on your back with knees bent, feet flat and hip width apart.','Rest your hands lightly on your lower ribs or by your sides.'],
+  cues:['Press your lower back gently into the floor and brace your stomach.','Breathe out and slide one heel slowly away until that leg is nearly straight.','Breathe in and draw the heel back in without letting your back arch or your hips shift.'],
+  feel:'Quiet, steady work low in your stomach.',
+  avoid:['Letting your lower back lift as the leg straightens.','Rushing the slide.'],
+  why:'A gentle way to train deep core control before harder ab moves.',
+  steps:['On your back, knees bent, lower back gently pressed down.','Slide one heel out slowly as you breathe out, then draw it back in.'],
+  risk:{preg:'Done flat on your back. Skip from 20 weeks pregnant.'}},
+
+/* ==================== 2. DANCE, BALLET AND BARRE (9) ==================== */
+
+bal_barre_plie:{name:'Barre plié', cat:'Legs', eq:'bw', type:'reps', def:{sets:3,reps:12,wt:'bw'},
+  m:{quads:1, adductors:.5, glutes:.5, calves:.25}, tempo:'2 sec down, 1 sec up',
+  setup:['Stand side-on to a sturdy chair back or counter with one hand resting lightly on it.','Place your heels together and turn your toes out to a comfortable V, or take a wider stance.'],
+  cues:['Keep your torso straight up and down as if sliding along a wall.','Bend your knees straight out over your middle toes while keeping your heels down.','Press through your whole foot and zip your inner thighs together as you stand.'],
+  feel:'Your thighs, inner thighs and glutes working smoothly.',
+  avoid:['Forcing your feet turned out further than your hips allow.','Letting your knees collapse inward or your heels lift.'],
+  why:'Builds controlled leg strength, turnout and upright posture.',
+  steps:['Light hand on a chair, heels together, toes turned out comfortably.','Bend your knees over your toes with a tall back, then stand smoothly.'],
+  risk:{knee:'Turned-out knee bends can irritate sore knees. Use a smaller turnout and stop halfway down.'}},
+
+bal_barre_squat_pulse:{name:'Wide plié hold and pulse', cat:'Legs', eq:'one', type:'time', def:{sets:3,sec:30,wt:'bw'},
+  m:{quads:1, adductors:1, glutes:.5}, tempo:'Small, smooth pulses',
+  setup:['Take a wide stance with your toes turned out comfortably.','Rest a hand lightly on a chair back, or hold one light dumbbell at your chest if you have one.'],
+  cues:['Sit straight down until your thighs feel working, knees pointing over your toes.','Stay tall through your chest and ribs.','Move up and down just an inch or two in slow, controlled pulses.'],
+  feel:'A deep burn in your inner thighs and the front of your thighs.',
+  avoid:['Bouncing fast at the bottom.','Leaning your chest forward.'],
+  why:'Builds inner-thigh and quad endurance with light weight or none.',
+  steps:['Wide turned-out stance, knees over toes, torso tall.','Hold low and pulse smoothly an inch or two.'],
+  risk:{knee:'Sustained bent-knee pulsing can bother sore knees. Stand higher or swap for straight-leg work.'}},
+
+bal_releve_pointe_prep:{name:'Barre heel raise', cat:'Legs', eq:'bw', type:'reps', def:{sets:3,reps:15,wt:'bw'},
+  m:{calves:1}, tempo:'1 sec up, pause 1, 2 sec down',
+  setup:['Face a sturdy chair back or counter with both hands resting lightly on it.','Stand tall with your feet hip width and parallel, or heels together with toes turned out slightly.'],
+  cues:['Rise smoothly onto the balls of your feet, weight centered over your big and second toes.','Keep your ankles straight so they don\'t roll outward.','Pause a second at the top, then lower slowly all the way down.'],
+  feel:'Your calves and the small muscles of your feet and ankles.',
+  avoid:['Rolling out onto your pinky toes.','Dropping back down fast.'],
+  why:'Strengthens your calves and ankles for steady balance and graceful movement.',
+  steps:['Light hands on a chair, stand tall.','Rise smoothly onto the balls of your feet, pause, then lower slowly.']},
+
+bal_tendu_degage:{name:'Barre foot slide', cat:'Warm-up', ph:'warm', warm:1, eq:'bw', uni:1, type:'reps', def:{sets:1,reps:10,wt:'bw'},
+  m:{}, hm:{calves:.5, adductors:.5, quads:.25}, wk:['Feet and ankles','Inner thighs'], tempo:'Smooth out, smooth back',
+  setup:['Stand side-on to a sturdy chair back or counter with one hand resting lightly on it.','Stand tall with your heels close and toes turned out slightly.'],
+  cues:['Slide your outside foot smoothly along the floor straight ahead until your toes point lightly on the floor.','Keep your standing leg tall and your hips level.','Draw the foot smoothly back to the start, then repeat to the side if you like.'],
+  feel:'The arch of your foot, your inner thighs and your standing hip working quietly.',
+  avoid:['Sinking your weight into your standing hip.','Gripping the chair hard.'],
+  why:'Wakes up your feet, ankles and hip control without any impact.',
+  steps:['Light hand on a chair, stand tall.','Slide one foot smoothly out along the floor to a light toe point, then draw it back.']},
+
+bal_rond_de_jambe:{name:'Barre leg circles', cat:'Warm-up', ph:'warm', warm:1, eq:'bw', uni:1, type:'reps', def:{sets:1,reps:8,wt:'bw'},
+  m:{}, hm:{glutes:.5, adductors:.5, quads:.25}, wk:['Hips','Inner thighs'], tempo:'Slow and smooth',
+  setup:['Stand side-on to a sturdy chair back or counter with one hand resting lightly on it.','Stand tall on your inside leg with a soft, unlocked knee.'],
+  cues:['Slide your outside foot forward along the floor, then trace a smooth half-circle out to the side and behind you.','Bring it gently back to the middle without letting your hips twist.','Keep the circle small and steady.'],
+  feel:'Your hip joint moving smoothly and your standing glute holding you upright.',
+  avoid:['Swinging your torso to make the circle bigger.','Leaning heavily on the chair.'],
+  why:'Builds smooth hip mobility and standing stability.',
+  steps:['Light hand on a chair, tall on your inside leg.','Trace a smooth half-circle on the floor with your outside toes, front to side to back.']},
+
+bal_arabesque_lift:{name:'Standing barre glute lift', cat:'Legs', eq:'bw', uni:1, type:'reps', def:{sets:3,reps:15,wt:'bw'},
+  m:{glutes:1, hamstrings:.5, lower_back:.25}, tempo:'1 sec up, squeeze 1, 2 sec down',
+  setup:['Face a sturdy chair back or counter with both hands resting lightly on it.','Stand tall with a slight bend in your standing knee and extend your other leg straight behind you, toes touching the floor.'],
+  cues:['Squeeze your glute to lift the straight back leg a few inches off the floor.','Keep your torso tall and your lower back still.','Pause a second, then lower until your toes lightly tap the floor.'],
+  feel:'Your glute and the back of your lifted leg, plus your standing hip.',
+  avoid:['Arching your lower back to lift the leg higher.','Twisting your hips open to the side.'],
+  why:'Targets your glutes and posture with a small, controlled movement.',
+  steps:['Hands light on a chair, one leg straight behind you.','Lift the back leg a few inches by squeezing your glute, then lower slowly.'],
+  risk:{back:'Lifting too high arches the lower back. Keep the lift small and stop before your waist moves.'}},
+
+bal_turnout_clamshell:{name:'Turnout clamshell', cat:'Legs', eq:'bw', uni:1, type:'reps', def:{sets:3,reps:15,wt:'bw'},
+  m:{glutes:1, adductors:.25}, tempo:'1 sec up, pause 1, 2 sec down',
+  setup:['Lie on your side with your hips and knees bent about 45 degrees and your feet stacked together.','Add a light loop band just above your knees later if you want more challenge.'],
+  cues:['Keep your heels touching and lift your top knee open like a clamshell.','Stop before your top hip rolls backward.','Pause a second at the top, then lower slowly.'],
+  feel:'Deep in the back and outer part of your top hip.',
+  avoid:['Rolling your whole pelvis backward to open wider.','Rushing through the reps.'],
+  why:'Strengthens the deep hip rotators behind healthy turnout and steady knees.',
+  steps:['On your side, knees bent and feet together.','Open your top knee without rolling your hips back, pause, then lower.']},
+
+bal_center_balance:{name:'Passé balance hold', cat:'Warm-up', ph:'warm', warm:1, eq:'bw', uni:1, type:'time', def:{sets:1,sec:25,wt:'bw'},
+  m:{}, hm:{calves:.5, glutes:.5, abs:.25}, wk:['Balance','Ankles and hips'], tempo:'Hold, steady breath',
+  setup:['Stand tall near a chair or wall with your arms softly curved in front of your ribs.','Shift your weight cleanly onto one foot.'],
+  cues:['Slide your other toes lightly up to your standing ankle or just below your knee, knee pointing gently out.','Grow tall through the crown of your head and tighten your standing glute.','Touch the chair lightly whenever you need to reset.'],
+  feel:'Your standing ankle, glute and core working quietly to keep you tall.',
+  avoid:['Sinking down into your standing hip.','Holding your breath.'],
+  why:'Builds calm center balance and upright posture.',
+  steps:['Stand tall on one leg, other toes resting lightly by your ankle or calf.','Arms softly curved, hold steady. Then the other side.'],
+  risk:{preg:'Balance shifts during pregnancy. Keep a hand resting lightly on a chair or wall.'}},
+
+bal_foot_doming:{name:'Arch lift', cat:'Warm-up', ph:'warm', warm:1, eq:'bw', uni:1, type:'reps', def:{sets:1,reps:10,wt:'bw'},
+  m:{}, hm:{calves:.5}, wk:['Feet','Ankles'], tempo:'Hold 3 sec, relax',
+  setup:['Sit in a chair (or stand tall) with bare or socked feet flat on the floor.'],
+  cues:['Keep your toes long and flat on the floor without curling them.','Gently draw the ball of your foot toward your heel so your arch lifts slightly like a small dome.','Hold for 3 seconds, then relax completely.'],
+  feel:'A gentle tightening along the underside of your foot.',
+  avoid:['Scrunching or gripping the floor with your toes.','Lifting your heel or rolling onto the outside edge of your foot.'],
+  why:'Wakes up the small muscles that support your arch, ankles and balance.',
+  steps:['Foot flat on the floor, toes relaxed and long.','Gently lift your arch without curling your toes, hold 3 seconds, then relax.']},
+
+/* ==================== 3. ATHLETIC POWER AND AGILITY (9) ==================== */
+
+ply_squat_jump:{pw:1, nc:1, name:'Squat jump', cat:'Legs', eq:'bw', type:'reps', def:{sets:3,reps:6,wt:'bw'},
+  m:{quads:1, glutes:1, calves:.5}, tempo:'Explosive up, soft landing, reset',
+  setup:['Stand with your feet about shoulder width apart, arms relaxed by your sides.'],
+  cues:['Drop into a quick quarter-to-half squat as your arms swing back.','Drive up fast through your feet and swing your arms overhead into a comfortable jump.','Land quietly on the balls of your feet, let your heels down, bend your knees and hips, then pause a second before the next rep.'],
+  feel:'Quick power through your thighs, glutes and calves.',
+  avoid:['Landing stiff-legged or loud.','Letting your knees cave inward on takeoff or landing.'],
+  why:'Builds lower-body spring and power using just your bodyweight.',
+  steps:['Quarter squat, arms back.','Jump straight up, then land softly with bent knees and reset.'],
+  risk:{knee:'Jumping and landing load the knees. Keep jumps low or swap for quick step-ups if knees ache.', back:'Hard, stiff landings send shock up the lower back.', preg:'Jumping exercise. Skip from 20 weeks pregnant and before 12 weeks after birth.'}},
+
+ply_broad_jump:{pw:1, nc:1, name:'Standing broad jump', cat:'Legs', eq:'bw', type:'reps', def:{sets:3,reps:5,wt:'bw'},
+  m:{glutes:1, quads:1, hamstrings:.5, calves:.5}, tempo:'Explosive out, stick landing, reset',
+  setup:['Stand tall with your feet hip width apart and clear floor space in front of you.'],
+  cues:['Push your hips back into a quarter squat and swing your arms behind you.','Jump forward a comfortable distance (start small while you learn), swinging your arms ahead.','Land softly on both feet with knees bent and hips back, freeze for a second, then stand and walk back.'],
+  feel:'Your glutes and legs driving you forward, then catching you smoothly.',
+  avoid:['Jumping so far you stumble forward on landing.','Knees collapsing inward when you catch yourself.'],
+  why:'Builds forward athletic power from your hips and legs.',
+  steps:['Hips back, arms swung behind you.','Jump forward comfortably, land quietly with hips back, and freeze.'],
+  risk:{knee:'Forward landing puts braking force on the knees.', back:'Fast hip drive and landing shock can irritate a sore lower back.', preg:'Jumping exercise. Skip from 20 weeks pregnant and before 12 weeks after birth.'}},
+
+ply_lateral_skater:{pw:1, nc:1, name:'Skater hop', cat:'Legs', eq:'bw', uni:1, type:'reps', def:{sets:3,reps:8,wt:'bw'},
+  m:{glutes:1, quads:.5, calves:.5, adductors:.25}, tempo:'Hop, stick 1 sec, switch',
+  setup:['Stand with knees slightly bent and room to step or hop side to side.'],
+  cues:['Push off your right foot to hop sideways onto your left foot, swinging your arms naturally.','Land softly with a bent knee and hips back, letting your trailing foot tap behind you for balance if needed.','Hold steady for a second before hopping back to the other side.'],
+  feel:'Your outer glutes and legs pushing sideways and catching your balance.',
+  avoid:['Rushing side to side without control.','Knee caving inward as you land.'],
+  why:'Trains side-to-side power and single-leg stability.',
+  steps:['Soft knees, push off sideways onto the other foot.','Land quietly, steady yourself for a second, then hop back.'],
+  risk:{knee:'Side-to-side single-leg landings challenge knee stability. Step instead of hop if knees feel sore.', preg:'Jumping and lateral impact. Skip from 20 weeks pregnant and before 12 weeks after birth.'}},
+
+ply_box_jump:{pw:1, nc:1, name:'Low step jump', cat:'Legs', eq:'bw', type:'reps', def:{sets:3,reps:5,wt:'bw'},
+  m:{quads:1, glutes:1, calves:.5}, tempo:'Explosive up, step down',
+  setup:['Stand facing a sturdy low step or box (about 6 to 12 inches to start), a short step back.'],
+  cues:['Dip into a quarter squat and swing your arms back.','Jump smoothly onto the center of the step with both feet.','Land softly in a partial squat, stand tall, and always step back down one foot at a time.'],
+  feel:'Spring in your legs with a gentler landing than jumping on flat ground.',
+  avoid:['Jumping backward off the step.','Using a box so high you have to tuck your knees to your chest.'],
+  why:'Builds vertical jump power while keeping landing impact lower.',
+  steps:['Face a low sturdy step, quarter squat.','Jump up onto the center of the step, land softly, then step down.'],
+  risk:{knee:'Explosive takeoff and landing can aggravate sore knees.', preg:'Jumping and trip risk on a step. Skip from 20 weeks pregnant and before 12 weeks after birth.'}},
+
+ath_pogo_hop:{pw:1, nc:1, name:'Mini pogo hops', cat:'Legs', eq:'bw', type:'reps', def:{sets:3,reps:12,wt:'bw'},
+  m:{calves:1, quads:.25}, tempo:'Quick, light bounces',
+  setup:['Stand tall with feet hip width, knees almost straight (not locked), hands on hips or arms loose.'],
+  cues:['Make tiny, quick hops straight up and down from your ankles, just an inch or two off the floor.','Stay on the balls of your feet and keep your landings quiet and springy.','Keep your torso tall without folding at the waist.'],
+  feel:'Elastic spring in your calves and feet.',
+  avoid:['Letting your heels slam down between hops.','Bending deeply into a squat each rep.'],
+  why:'Trains springy calves and ankles for running, jumping and quick cuts.',
+  steps:['Stand tall, knees soft.','Make tiny, light hops from your ankles, staying quiet on the balls of your feet.'],
+  risk:{knee:'Repeated bouncing impact can bother sore knees.', preg:'Jumping exercise. Skip from 20 weeks pregnant and before 12 weeks after birth.'}},
+
+ath_lateral_shuffle:{name:'Side shuffle', cat:'Cardio', ph:'cardio', warm:1, cardio:1, lo:1, kind:'int', eq:'bw', type:'time', def:{sets:4,sec:30,wt:'bw'},
+  m:{}, hm:{quads:.5, glutes:.5, adductors:.5, calves:.5}, wk:['Agility','Legs'], tempo:'Quick steps, stay low',
+  setup:['Clear 6 to 10 feet of space side to side.','Stand in a light athletic stance: knees soft, hips back slightly, hands up.'],
+  cues:['Push off your outside foot and take two or three quick side steps without crossing your feet.','Plant softly, then shuffle back the other way.','Stay at a steady, low height instead of bobbing up and down.'],
+  feel:'Your legs, outer hips and breathing picking up quickly.',
+  avoid:['Crossing one foot over the other.','Clicking your heels together or standing straight up.'],
+  why:'Builds side-to-side footwork and quick direction changes with low impact.',
+  steps:['Light athletic stance, knees bent.','Shuffle two or three quick steps to one side, then back, without crossing your feet.'],
+  risk:{knee:'Quick side-to-side stopping can bother sore or unstable knees. Slow the pace down if needed.', preg:'Keep the pace smooth and conversational rather than all-out bursts, or swap for brisk walking.'}},
+
+ath_fast_feet:{name:'Quick feet', cat:'Cardio', ph:'cardio', warm:1, cardio:1, kind:'int', eq:'bw', type:'time', def:{sets:4,sec:20,wt:'bw'},
+  m:{}, hm:{calves:.5, quads:.5}, wk:['Footwork','Heart and lungs'], tempo:'Fast, light steps',
+  setup:['Stand in a light athletic stance with feet hip width and knees slightly bent.'],
+  cues:['Run in place with tiny, fast steps on the balls of your feet, lifting each foot just an inch off the floor.','Pump your arms gently in rhythm.','Stay light and quiet, keeping your hips steady.'],
+  feel:'Your calves firing fast and your heart rate climbing right away.',
+  avoid:['Stomping loudly on the floor.','Holding your breath.'],
+  why:'Trains quick footwork and fast reaction speed in a tiny space.',
+  steps:['Light athletic stance, knees soft.','Take tiny, fast steps in place on the balls of your feet.'],
+  risk:{knee:'Fast repeated impact can bother sore knees.', preg:'Hard interval bursts and quick bouncing. Swap for brisk marching in place during pregnancy and early postpartum.'}},
+
+ath_explosive_step_up:{pw:1, name:'Quick step-up', cat:'Legs', eq:'bw', uni:1, type:'reps', def:{sets:3,reps:8,wt:'bw'},
+  m:{quads:1, glutes:1, calves:.5}, tempo:'Fast drive up, controlled step down',
+  setup:['Stand facing a sturdy low step or bench and place your whole right foot flat on top.'],
+  cues:['Drive firmly through your top foot to stand up quickly, bringing your other knee up to hip height.','Stay balanced on the top foot (no need to leave the step).','Step back down slowly with control and reset before the next rep.'],
+  feel:'Your front thigh and glute driving you upward with speed.',
+  avoid:['Pushing hard off the floor foot instead of the top leg.','Top knee caving inward.'],
+  why:'A lower-impact way to build single-leg power without jumping.',
+  steps:['Whole foot on a sturdy step.','Drive up fast to bring the other knee high, then step down slowly.'],
+  risk:{knee:'Forceful pushing through a bent knee can bother sore knees. Use a lower step.', preg:'Keep your standing foot planted without hopping and stay near a wall for balance.'}},
+
+ath_db_push_press:{name:'Dumbbell push press', cat:'Push', eq:'pair', type:'reps', def:{sets:3,reps:8,wt:'15'},
+  m:{front_delts:1, side_delts:.5, triceps:.5, quads:.5, glutes:.25}, tempo:'Quick dip and drive, 2 sec down',
+  setup:['Stand tall with feet hip width, holding a pair of dumbbells at shoulder height, palms facing in or slightly forward.','Brace your stomach and keep your ribs down.'],
+  cues:['Make a quick, shallow dip of a few inches with your knees, torso upright.','Drive straight up through your legs and use that momentum to press the dumbbells overhead.','Lower the weights smoothly back to your shoulders and reset before the next rep.'],
+  feel:'Your legs starting the drive and your shoulders finishing the press.',
+  avoid:['Leaning back as the weights go up.','Dropping into a deep squat instead of a crisp shallow dip.'],
+  why:'Connects lower-body power to an overhead press so your whole body moves together.',
+  steps:['Dumbbells at shoulders, stand tall.','Quick shallow knee dip, drive up to press overhead, then lower slowly.'],
+  risk:{knee:'The quick dip-and-drive loads the knees slightly.', back:'Driving weight overhead can arch the lower back if your core relaxes.', preg:'Fast overhead momentum; from 20 weeks keep weights steady or swap to a controlled seated press.'}},
+
+/* ==================== 4. UPPER-BACK ROTATION FOR GOLF (8) ==================== */
+
+mob_thoracic_open_book:{name:'Open book', cat:'Warm-up', ph:'warm', warm:1, eq:'bw', uni:1, type:'reps', def:{sets:1,reps:8,wt:'bw'},
+  m:{}, hm:{upper_back:1, chest:.5, obliques:.25}, wk:['Upper back','Chest'], tempo:'Slow open, pause, return',
+  setup:['Lie on your side with your knees bent up to hip height and stacked together.','Reach both arms straight out in front of your chest, palms together.'],
+  cues:['Keep your knees pressed together on the floor (a pillow between them helps).','Lift your top arm and sweep it up and across toward the floor behind you, letting your chest and eyes follow.','Breathe out in the open stretch for a second, then close back smoothly.'],
+  feel:'Your upper back rotating and your chest opening wide.',
+  avoid:['Letting your top knee slide back off the bottom knee.','Forcing your hand to touch the floor if your shoulder pulls.'],
+  why:'Frees up upper-back turn while keeping your lower back still, which helps a smooth golf backswing.',
+  steps:['On your side, knees bent and stacked, arms straight ahead.','Sweep your top arm open behind you while keeping your knees together, then return.']},
+
+mob_golf_hip_tspine:{name:'Golf-stance torso turns', cat:'Warm-up', ph:'warm', warm:1, eq:'bw', type:'reps', def:{sets:1,reps:10,wt:'bw'},
+  m:{}, hm:{upper_back:1, obliques:.5, glutes:.25}, wk:['Upper back','Hips'], tempo:'Smooth and controlled',
+  setup:['Stand with feet shoulder width, knees soft, and cross your arms over your chest.','Hinge slightly forward from your hips into an easy golf posture with a flat back.'],
+  cues:['Keep your hips as quiet as you can and turn your chest smoothly to one side, then the other.','Let your head stay steady, eyes looking down toward an imaginary ball.','Turn only as far as your upper back allows without rounding.'],
+  feel:'Your upper back and ribcage turning smoothly above steady hips.',
+  avoid:['Swaying your hips side to side.','Rounding your lower back.'],
+  why:'Trains upper-back turn right in the posture you use on the course.',
+  steps:['Slight hip hinge, arms crossed on chest.','Turn your chest smoothly side to side while keeping your hips quiet.'],
+  risk:{back:'Holding a forward hinge while turning can bother a sore lower back. Stand taller if your back pulls.'}},
+
+mob_worlds_greatest:{name:'Lunge with reach', cat:'Warm-up', ph:'warm', warm:1, eq:'bw', uni:1, type:'reps', def:{sets:1,reps:5,wt:'bw'},
+  m:{}, hm:{glutes:.5, hamstrings:.5, upper_back:.5, chest:.25}, wk:['Hips','Upper back'], tempo:'Slow and unhurried',
+  setup:['Step one foot forward into a long lunge and place your opposite hand on the floor (or on a sturdy chair or bench) inside your front foot.','Rest your back knee on a folded towel if that feels better.'],
+  cues:['Keep your back long and turn your chest toward your front leg.','Reach your free hand straight up toward the ceiling, eyes following your hand.','Pause a breath at the top, bring your hand back down, and repeat.'],
+  feel:'Your hips opening and your upper back turning cleanly.',
+  avoid:['Forcing your hand to the floor if it makes your back round. Use a chair or bench instead.','Rushing the twist.'],
+  why:'Opens your hips and upper back together before swinging or training.',
+  steps:['Long lunge, inside hand planted on the floor or a chair.','Turn your chest toward your front knee and reach the other arm up.'],
+  risk:{knee:'Deep lunge position can bother sore knees. Put your back knee on a pad or use a higher hand support.', preg:'Deep closed lunge and twisting can crowd the belly later in pregnancy. Swap for open book or seated turns.'}},
+
+rot_thread_the_needle:{name:'Thread the needle', cat:'Warm-up', ph:'warm', warm:1, eq:'bw', uni:1, type:'reps', def:{sets:1,reps:6,wt:'bw'},
+  m:{}, hm:{upper_back:1, rear_delts:.5, lats:.25}, wk:['Upper back','Shoulders'], tempo:'Slow, with your breath',
+  setup:['Start on your hands and knees with hands under shoulders and knees under hips.','Pad your knees with a folded towel if the floor is hard.'],
+  cues:['Slide one hand palm-up along the floor under your other arm, letting your shoulder and temple lower toward the mat.','Breathe out into the gentle stretch across your upper back.','Press through your planted hand to come back up, then repeat.'],
+  feel:'A gentle unwinding across your upper back and the back of your shoulder.',
+  avoid:['Shifting your hips far to the side.','Forcing your shoulder to the floor if it feels tight.'],
+  why:'Loosens a stiff upper back and shoulder blades with very little strain.',
+  steps:['Hands and knees, hips steady.','Slide one arm under your chest, lower your shoulder gently, then return.'],
+  risk:{knee:'Kneeling on hands and knees can bother sore knees. Pad under your knees or do seated turns.'}},
+
+rot_quadruped_twist:{name:'Hands-and-knees upper-back twist', cat:'Warm-up', ph:'warm', warm:1, eq:'bw', uni:1, type:'reps', def:{sets:1,reps:8,wt:'bw'},
+  m:{}, hm:{upper_back:1, obliques:.5}, wk:['Upper back','Rotation'], tempo:'2 sec up, pause, 2 sec down',
+  setup:['Start on your hands and knees, then sit your hips halfway back toward your heels so your lower back stays locked.','Place one hand lightly behind your head.'],
+  cues:['Press your planted hand gently into the floor.','Rotate your chest and lifted elbow up toward the ceiling as far as your upper back goes comfortably.','Lower your elbow back toward your planted wrist and repeat.'],
+  feel:'Your mid and upper back turning while your hips stay completely still.',
+  avoid:['Pulling on your neck with your hand.','Letting your hips twist along with your shoulders.'],
+  why:'Locks out your lower back so every degree of turn comes from your upper back.',
+  steps:['Hands and knees, hips slightly back, one hand behind your head.','Turn your chest and elbow smoothly toward the ceiling, then lower back.'],
+  risk:{knee:'Sitting back on bent knees can bother sore knees. Keep hips over knees with a pad, or do seated turns.'}},
+
+rot_seated_chair_twist:{name:'Seated upper-back turn', cat:'Warm-up', ph:'warm', warm:1, eq:'bw', uni:1, type:'reps', def:{sets:1,reps:8,wt:'bw'},
+  m:{}, hm:{upper_back:1, obliques:.5}, wk:['Upper back','Rotation'], tempo:'Smooth, pause 1 sec',
+  setup:['Sit tall near the front of a sturdy chair or bench with feet flat and knees squeezed lightly together (a pillow between your knees helps).','Cross your arms over your chest.'],
+  cues:['Keep your knees completely even so neither one slides forward.','Breathe out and turn your chest and shoulders smoothly to one side.','Pause for a second, return to the middle, and repeat.'],
+  feel:'A clean turn through your upper back and ribs.',
+  avoid:['Slumping as you turn.','Letting one knee slide ahead of the other.'],
+  why:'An easy, knee-friendly way to build upper-back rotation anywhere.',
+  steps:['Sit tall, knees together, arms crossed over your chest.','Turn your chest smoothly to one side without letting your knees shift, then return.']},
+
+rot_wall_open_book:{name:'Standing wall windmill', cat:'Warm-up', ph:'warm', warm:1, eq:'bw', uni:1, type:'reps', def:{sets:1,reps:6,wt:'bw'},
+  m:{}, hm:{upper_back:1, chest:.5, front_delts:.25}, wk:['Upper back','Shoulders'], tempo:'Slow big arc',
+  setup:['Stand side-on about a foot from a wall, feet hip width, with both arms reaching straight ahead at shoulder height.'],
+  cues:['Keep your inside hip gently steady and your knees soft.','Sweep your inside arm up along the wall, overhead and behind you in a big smooth arc, turning your chest to follow it.','Trace the same arc slowly back to the start.'],
+  feel:'Your upper back, ribs and front shoulder opening together.',
+  avoid:['Turning your hips away from the front.','Forcing your arm against the wall if your shoulder pinches. Step slightly further out.'],
+  why:'Builds overhead reach and upper-back rotation standing up, with zero floor kneeling.',
+  steps:['Stand side-on to a wall, arms straight ahead.','Sweep your inside arm up and back along the wall as your chest turns, then return.']},
+
+rot_band_archer:{name:'Band archer pull', cat:'Pull', eq:'band', uni:1, type:'reps', def:{sets:3,reps:12,wt:'bw'},
+  m:{upper_back:1, rear_delts:.5, obliques:.5, lats:.25}, tempo:'1 sec pull, pause 1, 2 sec return',
+  setup:['Stand tall holding a light resistance band in front of your chest with straight arms, hands shoulder width.'],
+  cues:['Keep your lead arm straight and steady in front of you.','Pull the other hand back like drawing a bowstring, letting your chest and upper back rotate smoothly with the elbow.','Keep your hips facing forward, pause a second, then return slowly.'],
+  feel:'Between your shoulder blades, the back of your pulling shoulder and your upper-back muscles.',
+  avoid:['Shrugging your shoulders up.','Twisting your hips instead of your upper back.'],
+  why:'Adds light strength to your upper-back turn so you keep that mobility under load.',
+  steps:['Hold a light band straight in front of your chest.','Draw one elbow back like a bowstring as your chest turns, hips forward, then return.']},
+
+/* ==================== 5. ROTATIONAL POWER FOR TENNIS (8) ==================== */
+
+rot_shadow_swing:{name:'Shadow swing drive', cat:'Warm-up', ph:'warm', warm:1, eq:'bw', uni:1, type:'reps', def:{sets:2,reps:10,wt:'bw'},
+  m:{}, hm:{obliques:1, glutes:.5, front_delts:.25}, wk:['Rotation','Hips and core'], tempo:'Smooth load, crisp turn',
+  setup:['Stand in an athletic side-on stance with knees soft and hands clasped loosely in front of your back hip.'],
+  cues:['Push off your back foot, let your back heel pivot, and turn your hips first.','Let your chest and arms follow smoothly across your body like an easy forehand swing.','Reset with control before the next rep.'],
+  feel:'Power starting in your legs and hips and flowing through your waist.',
+  avoid:['Keeping your back foot glued flat so your knee or lower back twists alone.','Swinging wildly off balance.'],
+  why:'Teaches the ground-up hip-to-torso timing behind a crisp racquet swing.',
+  steps:['Side-on athletic stance, hands by your back hip.','Pivot your back heel, turn your hips, and sweep your hands smoothly across.'],
+  risk:{back:'Snappy twisting can bother a sore lower back. Slow down and let your back foot pivot freely.', preg:'Keep the turn smooth and moderate rather than sharp and explosive.'}},
+
+rot_step_pivot_drive:{name:'Step-and-pivot drive', cat:'Core', eq:'one', uni:1, type:'reps', def:{sets:3,reps:8,wt:'10'},
+  m:{obliques:1, glutes:.5, quads:.5, abs:.5}, tempo:'Quick drive, controlled return',
+  setup:['Stand tall holding one light dumbbell with both hands at chest height (or clasp your hands with no weight).'],
+  cues:['Take a short step slightly forward onto your lead foot, loading that hip.','Pivot your back foot and turn your hips and chest briskly toward the lead side, pressing your hands slightly forward.','Stop smoothly with your core braced, then step back and reset.'],
+  feel:'Your hips, glutes and obliques working together to start and stop the turn.',
+  avoid:['Twisting your knee while your back foot stays planted.','Letting the weight pull you off balance.'],
+  why:'Trains both generating and braking rotational power on your feet.',
+  steps:['Hold one light weight at your chest.','Step, pivot your back foot, and turn briskly through your hips and core, then reset.'],
+  risk:{knee:'Pivoting requires the back foot to turn freely so the knee doesn\'t torque.', back:'Loaded twisting can irritate a sore lower back. Brace your core and use light weight.', preg:'Fast loaded twisting; from 20 weeks slow down and keep weight light or bodyweight.'}},
+
+rot_db_chop:{name:'Dumbbell high-to-low chop', cat:'Core', eq:'one', uni:1, type:'reps', def:{sets:3,reps:10,wt:'10'},
+  m:{obliques:1, abs:.5, lats:.25, glutes:.5}, tempo:'Crisp chop down, 2 sec return',
+  setup:['Stand with feet wider than hip width, holding one light dumbbell with both hands (or no weight).','Start with the weight raised outside one shoulder, arms mostly straight.'],
+  cues:['Brace your stomach and pull the weight diagonally down across your body toward your opposite outer hip.','Bend your knees a little and pivot your back foot as you turn.','Control the weight back up to the starting shoulder without arching your back.'],
+  feel:'Your obliques, abs and hips driving the diagonal chop.',
+  avoid:['Rounding your lower back at the bottom.','Using a weight so heavy your arms yank your back around.'],
+  why:'Builds diagonal rotational power for serves, overheads and high balls.',
+  steps:['Hold one light weight outside one shoulder.','Chop diagonally down across to the opposite hip while pivoting your back foot, then return.'],
+  risk:{back:'Loaded diagonal bending and twisting can aggravate a sore lower back. Keep your back flat and weight light.', preg:'Loaded trunk twisting; keep turns gentle, slow and light from 20 weeks.'}},
+
+rot_db_lift:{name:'Dumbbell low-to-high lift', cat:'Core', eq:'one', uni:1, type:'reps', def:{sets:3,reps:10,wt:'10'},
+  m:{obliques:1, glutes:.5, front_delts:.5, abs:.5}, tempo:'Crisp drive up, 2 sec lower',
+  setup:['Stand with feet wider than hip width, holding one light dumbbell with both hands (or no weight).','Hinge slightly with soft knees and start with the weight outside one hip.'],
+  cues:['Push through your legs, pivot your back foot, and swing the weight smoothly up and across to above your opposite shoulder.','Stand tall at the top with your ribs down and glutes squeezed.','Lower back down across your body with control.'],
+  feel:'Your hips, obliques and shoulders working from low to high.',
+  avoid:['Leaning backward at the top.','Twisting from your lower back instead of pivoting your feet and hips.'],
+  why:'Mirrors the low-to-high hip drive of a tennis forehand or backhand.',
+  steps:['Slight hip hinge, one light weight outside one hip.','Pivot and drive it smoothly up and across past your opposite shoulder, then lower slowly.'],
+  risk:{back:'Twisting up from a hinge under load can irritate a sore lower back.', preg:'Fast loaded twisting; slow the tempo and keep weight light or steady from 20 weeks.'}},
+
+rot_half_kneel_chop:{name:'Half-kneeling chop', cat:'Core', eq:'one', uni:1, type:'reps', def:{sets:3,reps:10,wt:'10'},
+  m:{obliques:1, abs:.5, front_delts:.25}, tempo:'1 sec across, 2 sec return',
+  setup:['Kneel on one knee (pad it with a folded towel) with your other foot flat in front of you.','Hold one light dumbbell with both hands outside your upper shoulder on the front-leg side (or use no weight).'],
+  cues:['Squeeze the glute of your back leg so your hips stay facing straight ahead.','Pull the weight diagonally down across your body toward your opposite hip.','Return smoothly to the top without letting your torso wobble.'],
+  feel:'Your obliques and abs working hard while your hips stay locked in place.',
+  avoid:['Swaying side to side.','Arching your lower back.'],
+  why:'Teaches clean core rotation when your hips can\'t cheat.',
+  steps:['Half-kneeling, hips square, weight outside the front-leg shoulder.','Pull diagonally down to the opposite hip, then return slowly.'],
+  risk:{knee:'Kneeling on one knee can bother sore knees. Pad the knee well or do the standing chop.', back:'Loaded twisting; keep the weight light and your spine tall.', preg:'Loaded twisting; keep the turn smooth and modest from 20 weeks.'}},
+
+rot_band_chop:{name:'Quick band chop', cat:'Core', eq:'band', uni:1, type:'reps', def:{sets:3,reps:10,wt:'bw'},
+  m:{obliques:1, abs:.5, lats:.25, glutes:.25}, tempo:'Crisp pull, 2 sec return',
+  setup:['Anchor a resistance band above shoulder height (top of a closed door or high post) and stand side-on to it.','Hold the band with both hands, arms long, stepping out until there is light tension.'],
+  cues:['Keep your arms mostly straight and turn your hips and chest briskly to pull the band diagonally down across your body.','Pivot your back heel so your hips turn smoothly with you.','Control the band slowly back to the start without letting it snap you back.'],
+  feel:'Your obliques and core driving the pull and braking the return.',
+  avoid:['Pulling only with your arms while your torso stays frozen.','Letting the band yank your shoulders back.'],
+  why:'Lets you train crisp rotational speed safely with elastic tension.',
+  steps:['High band anchor, stand side-on with arms long.','Pivot and pull diagonally down across your body, then return slowly.'],
+  risk:{back:'Fast rotation under tension can bother a sore lower back. Pivot your feet and brace your abs.', preg:'Fast twisting; slow down to a steady pace during pregnancy.'}},
+
+rot_band_lift:{name:'Quick band low-to-high swing', cat:'Core', eq:'band', uni:1, type:'reps', def:{sets:3,reps:10,wt:'bw'},
+  m:{obliques:1, glutes:.5, front_delts:.5, abs:.5}, tempo:'Crisp drive up, 2 sec return',
+  setup:['Anchor a resistance band low (bottom of a closed door or sturdy chair leg) and stand side-on to it.','Hold the band with both hands near your outside hip, knees soft.'],
+  cues:['Push off your back foot, pivot your hips, and sweep your hands smoothly up and across past your far shoulder.','Finish tall with your core braced.','Return slowly back toward your starting hip.'],
+  feel:'Your hips, waist and shoulders driving up in one connected chain.',
+  avoid:['Arching your lower back at the top.','Keeping your feet locked while twisting your spine.'],
+  why:'Trains the exact low-to-high rotational power of groundstrokes.',
+  steps:['Low band anchor, stand side-on, hands near your hip.','Pivot and sweep smoothly up and across past your opposite shoulder, then return slowly.'],
+  risk:{back:'Fast loaded twisting can irritate a sore lower back. Keep tension light and drive from the hips.', preg:'Fast twisting; keep movement smooth and controlled during pregnancy.'}},
+
+rot_band_punch:{name:'Band rotational punch', cat:'Core', eq:'band', uni:1, type:'reps', def:{sets:3,reps:10,wt:'bw'},
+  m:{obliques:1, chest:.5, front_delts:.5, glutes:.5}, tempo:'Crisp punch, 2 sec return',
+  setup:['Anchor a resistance band at chest height behind you (doorknob or door anchor).','Hold one end in your back hand at your chest, standing in a split stance facing away from the anchor.'],
+  cues:['Push through your back foot, pivot your hips forward, and punch your hand straight out ahead.','Let your chest rotate naturally into the punch without leaning way forward.','Return slowly with control to your chest.'],
+  feel:'Your obliques, hip and shoulder snapping together cleanly.',
+  avoid:['Locking your elbow hard at the end of the punch.','Letting the band twist your shoulder backward on the return.'],
+  why:'Builds fast one-arm rotational drive from the ground up.',
+  steps:['Split stance facing away from a chest-high band, hand at chest.','Pivot your back hip and punch smoothly forward, then return slowly.'],
+  risk:{back:'Fast twisting under tension can irritate a sore lower back. Keep your core braced and feet pivoting.', preg:'Fast rotational work; slow the tempo and keep resistance light during pregnancy.'}},
+
+/* ==================== 6. LANDING SOFTLY FOR COURT SPORTS (8) ==================== */
+
+lnd_snap_down:{name:'Tall-to-short snap-down', cat:'Warm-up', ph:'warm', warm:1, eq:'bw', type:'reps', def:{sets:2,reps:8,wt:'bw'},
+  m:{}, hm:{quads:.5, glutes:.5, calves:.5}, wk:['Landing control','Legs'], tempo:'Quick drop, freeze 2 sec',
+  setup:['Stand tall with feet hip width, rise up onto the balls of your feet and reach your arms overhead.'],
+  cues:['Quickly pull your arms down beside your hips and drop into an athletic quarter-squat with your heels down.','Make your feet as quiet as possible and keep your knees lined up over your middle toes.','Freeze completely still for 2 seconds before standing back up.'],
+  feel:'Your legs and hips catching your weight smoothly without leaving the floor.',
+  avoid:['Knees caving inward.','Landing upright with stiff knees.'],
+  why:'Teaches soft, quiet landing posture before you ever add a jump.',
+  steps:['Rise tall on your toes, arms overhead.','Drop quickly into a quiet quarter-squat, knees over toes, and freeze 2 seconds.'],
+  risk:{knee:'Quick squat braking loads the knees slightly; slow the drop down if knees ache.'}},
+
+lnd_single_leg_snap:{name:'One-leg snap-down', cat:'Warm-up', ph:'warm', warm:1, eq:'bw', uni:1, type:'reps', def:{sets:2,reps:6,wt:'bw'},
+  m:{}, hm:{glutes:.5, quads:.5, calves:.5}, wk:['One-leg landing','Balance'], tempo:'Quick drop, freeze 2 sec',
+  setup:['Stand tall on both feet, rise onto your toes and reach your arms overhead.'],
+  cues:['Drop quickly into a quiet quarter-squat on one leg, lifting the other foot just off the floor.','Sit your hip slightly back and keep your standing knee pointing straight over your toes.','Freeze steady for 2 seconds without wobbling, then reset.'],
+  feel:'Your standing glute, thigh and ankle locking in smoothly.',
+  avoid:['Standing knee diving inward.','Falling onto your toes with your heel off the floor.'],
+  why:'Prepares your knees and ankles for single-leg court landings with almost no jump impact.',
+  steps:['Tall on both toes, arms overhead.','Drop quietly onto one bent leg, knee over toes, and freeze 2 seconds.'],
+  risk:{knee:'Catching your body weight on one bent knee challenges knee control.', preg:'Quick single-leg balance catch; hold near a wall or skip later in pregnancy.'}},
+
+lnd_step_off_stick:{pw:1, nc:1, name:'Low step-off and stick', cat:'Legs', eq:'bw', type:'reps', def:{sets:3,reps:6,wt:'bw'},
+  m:{quads:1, glutes:.5, calves:.5}, tempo:'Step off, land quietly, freeze 2 sec',
+  setup:['Stand near the front edge of a low sturdy step or bottom stair (about 4 to 8 inches high).'],
+  cues:['Step one foot slightly forward off the edge and let yourself drop smoothly, without jumping up.','Land quietly on both feet at the same time, balls of feet then heels, hips sitting back into a quarter-squat.','Keep your knees aligned over your toes and freeze completely for 2 seconds.'],
+  feel:'Your thighs, glutes and calves soaking up the landing like springs.',
+  avoid:['Landing loudly on stiff legs.','Stepping off a box that is too tall while learning.'],
+  why:'Builds calm, quiet shock absorption from a controlled drop.',
+  steps:['Stand on a low step, step smoothly off the edge.','Land quietly on both feet in a quarter-squat and freeze 2 seconds.'],
+  risk:{knee:'Drop landings load the knees; start on the lowest step.', back:'Stiff landings jar the lower back.', preg:'Drop-landing impact. Skip from 20 weeks pregnant and before 12 weeks after birth.'}},
+
+lnd_mini_jump_stick:{pw:1, nc:1, name:'Small jump and stick', cat:'Legs', eq:'bw', type:'reps', def:{sets:3,reps:6,wt:'bw'},
+  m:{quads:1, glutes:1, calves:.5}, tempo:'Small jump, quiet landing, freeze 2 sec',
+  setup:['Stand with feet hip width, knees soft.'],
+  cues:['Make a small, easy vertical jump. Height doesn\'t matter here.','Land as quietly as you can: balls of feet first, heels down, hips sitting back, knees over toes.','Freeze completely still in your athletic stance for 2 seconds before standing up.'],
+  feel:'Soft, quiet absorption through your ankles, knees and hips.',
+  avoid:['Jumping high and losing control of the landing.','Knees knocking inward.'],
+  why:'Turns soft landing mechanics into a habit for rebounds and jump shots.',
+  steps:['Make a small vertical jump.','Land quietly with hips back and knees over toes, and freeze 2 seconds.'],
+  risk:{knee:'Jump landing impact on knees.', back:'Stiff landings can jar a sore lower back.', preg:'Jumping exercise. Skip from 20 weeks pregnant and before 12 weeks after birth.'}},
+
+lnd_broad_hop_stick:{pw:1, nc:1, name:'Short forward hop and stick', cat:'Legs', eq:'bw', type:'reps', def:{sets:3,reps:6,wt:'bw'},
+  m:{glutes:1, quads:1, calves:.5}, tempo:'Short hop, stick 2 sec',
+  setup:['Stand with feet hip width and a few feet of clear space ahead.'],
+  cues:['Hop forward a short, comfortable distance (just a foot or two at first) from both feet.','Land quietly on both feet, sit your hips back to brake your momentum, and keep knees over toes.','Stick the landing for 2 seconds without taking an extra step.'],
+  feel:'Your glutes and thighs braking your forward speed cleanly.',
+  avoid:['Hopping so far that you stumble forward.','Landing on your heels with straight knees.'],
+  why:'Teaches your legs to brake cleanly after moving forward on court.',
+  steps:['Hop forward a short distance off both feet.','Land softly, hips back, and freeze 2 seconds without stepping forward.'],
+  risk:{knee:'Forward braking puts load on the front of the knees.', preg:'Jumping exercise. Skip from 20 weeks pregnant and before 12 weeks after birth.'}},
+
+lnd_lateral_hop_stick:{pw:1, nc:1, name:'Side hop and stick', cat:'Legs', eq:'bw', uni:1, type:'reps', def:{sets:3,reps:6,wt:'bw'},
+  m:{glutes:1, quads:.5, calves:.5, adductors:.25}, tempo:'Side hop, stick 2 sec',
+  setup:['Stand tall beside an imaginary line on the floor, knees slightly bent.'],
+  cues:['Make a small hop sideways over the line, taking off and landing on both feet together.','Land quietly with bent knees, hips back and knees tracking over your toes.','Freeze for 2 seconds before hopping back the other way.'],
+  feel:'Your outer hips and thighs catching your sideways momentum cleanly.',
+  avoid:['Letting your knees drift inward as you stop.','Making the hop too wide to control.'],
+  why:'Builds safe side-to-side stopping before moving up to single-leg cuts.',
+  steps:['Hop sideways over an imaginary line on both feet.','Land quietly with knees over toes and freeze 2 seconds, then hop back.'],
+  risk:{knee:'Sideways braking challenges knee alignment.', preg:'Jumping exercise. Skip from 20 weeks pregnant and before 12 weeks after birth.'}},
+
+lnd_single_leg_hop_stick:{pw:1, nc:1, name:'One-leg hop and stick', cat:'Legs', eq:'bw', uni:1, type:'reps', def:{sets:3,reps:5,wt:'bw'},
+  m:{quads:1, glutes:1, calves:.5}, tempo:'Tiny hop, freeze 2 sec',
+  setup:['Stand on one leg with a soft knee and clear space in front of you.'],
+  cues:['Make a tiny, controlled hop forward (just a few inches) and land back on the same foot.','Absorb the landing quietly with a bent knee and your hip sitting slightly back.','Keep your knee lined up over your middle toes and freeze for 2 seconds without putting the other foot down.'],
+  feel:'Your ankle, thigh and outer hip working together to keep your knee steady.',
+  avoid:['Hopping too far and letting your knee cave in.','Landing with a straight, locked knee.'],
+  why:'Protects your knees and ankles during real one-leg landings in basketball and court sports.',
+  steps:['Balance on one leg and make a tiny hop forward onto the same foot.','Land quietly, knee over toes, and freeze 2 seconds.'],
+  risk:{knee:'Single-leg landing puts higher load on the knee. Master two-foot landings first.', preg:'Single-leg jumping. Skip from 20 weeks pregnant and before 12 weeks after birth.'}},
+
+lnd_quarter_turn_stick:{pw:1, nc:1, name:'Quarter-turn jump and stick', cat:'Legs', eq:'bw', uni:1, type:'reps', def:{sets:3,reps:6,wt:'bw'},
+  m:{quads:1, glutes:1, calves:.5, obliques:.25}, tempo:'Small turn, stick 2 sec',
+  setup:['Stand with feet hip width and knees soft.'],
+  cues:['Make a small jump and turn 90 degrees in the air to face the side.','Land quietly on both feet at the same time, feet square, knees aligned over toes and hips back.','Freeze for 2 seconds, then jump back 90 degrees to the start.'],
+  feel:'Your legs and core stopping rotational momentum smoothly.',
+  avoid:['Landing with one foot twisted ahead of the other.','Jumping high before you can stick the turn quietly.'],
+  why:'Trains steady landings when you turn in midair for a rebound or pass.',
+  steps:['Small jump with a 90-degree turn in the air.','Land quietly with feet square and knees over toes, freeze 2 seconds, then turn back.'],
+  risk:{knee:'Rotational landing stresses the knee if feet and knees don\'t land together.', preg:'Jumping and turning. Skip from 20 weeks pregnant and before 12 weeks after birth.'}}
+
+};
+
+/* Equipment needed per move: exact same shape as NEED / NEED_MORE in core.js & data_more.js.
+   Uses only existing EQUIP keys: db, bench, chair, step, bands, table. */
+const NEED_NEXT = {
+  // Yoga and Pilates (all bodyweight)
+  yog_cat_cow:{}, yog_downward_dog:{}, yog_warrior_1:{}, yog_warrior_2:{}, yog_tree_pose:{},
+  yog_supine_twist:{}, yog_low_lunge:{}, pil_side_lying_leg:{}, pil_hundred:{}, pil_heel_slides:{},
+  // Dance, ballet and barre
+  bal_barre_plie:{need:[['chair','table']]},
+  bal_barre_squat_pulse:{need:[['chair','table']], load:'db', bwOk:1},
+  bal_releve_pointe_prep:{need:[['chair','table']]},
+  bal_tendu_degage:{need:[['chair','table']]},
+  bal_rond_de_jambe:{need:[['chair','table']]},
+  bal_arabesque_lift:{need:[['chair','table']]},
+  bal_turnout_clamshell:{},
+  bal_center_balance:{},
+  bal_foot_doming:{},
+  // Athletic power and agility
+  ply_squat_jump:{}, ply_broad_jump:{}, ply_lateral_skater:{},
+  ply_box_jump:{need:[['step']]},
+  ath_pogo_hop:{}, ath_lateral_shuffle:{}, ath_fast_feet:{},
+  ath_explosive_step_up:{need:[['step','bench']]},
+  ath_db_push_press:{load:'db'},
+  // Upper-back rotation for golf
+  mob_thoracic_open_book:{}, mob_golf_hip_tspine:{}, mob_worlds_greatest:{},
+  rot_thread_the_needle:{}, rot_quadruped_twist:{},
+  rot_seated_chair_twist:{need:[['chair','bench']]},
+  rot_wall_open_book:{},
+  rot_band_archer:{need:[['bands']]},
+  // Rotational power for tennis
+  rot_shadow_swing:{},
+  rot_step_pivot_drive:{load:'db', bwOk:1},
+  rot_db_chop:{load:'db', bwOk:1},
+  rot_db_lift:{load:'db', bwOk:1},
+  rot_half_kneel_chop:{load:'db', bwOk:1},
+  rot_band_chop:{need:[['bands']]},
+  rot_band_lift:{need:[['bands']]},
+  rot_band_punch:{need:[['bands']]},
+  // Landing softly for court sports
+  lnd_snap_down:{}, lnd_single_leg_snap:{},
+  lnd_step_off_stick:{need:[['step']]},
+  lnd_mini_jump_stick:{}, lnd_broad_hop_stick:{}, lnd_lateral_hop_stick:{},
+  lnd_single_leg_hop_stick:{}, lnd_quarter_turn_stick:{}
+};
+
+/* Groupings to wire into DISC and TRAIT in src/app/disc.js */
+const GROUPS_NEXT = {
+  yoga:{
+    warm:['yog_cat_cow','yog_downward_dog','yog_warrior_1','yog_warrior_2','yog_tree_pose'],
+    lift:['pil_side_lying_leg','pil_hundred','pil_heel_slides'],
+    cool:['yog_supine_twist','yog_low_lunge']
+  },
+  dance:{
+    warm:['bal_tendu_degage','bal_rond_de_jambe','bal_center_balance','bal_foot_doming'],
+    lift:['bal_barre_plie','bal_barre_squat_pulse','bal_releve_pointe_prep','bal_arabesque_lift','bal_turnout_clamshell']
+  },
+  athletic:{
+    lift:['ply_squat_jump','ply_broad_jump','ply_lateral_skater','ply_box_jump','ath_pogo_hop','ath_explosive_step_up','ath_db_push_press'],
+    cardio:['ath_lateral_shuffle','ath_fast_feet']
+  },
+  trot:{
+    warm:['mob_thoracic_open_book','mob_golf_hip_tspine','mob_worlds_greatest','rot_thread_the_needle','rot_quadruped_twist','rot_seated_chair_twist','rot_wall_open_book'],
+    lift:['rot_band_archer'],
+    cool:['mob_thoracic_open_book','rot_thread_the_needle']
+  },
+  rotpow:{
+    warm:['rot_shadow_swing'],
+    lift:['rot_step_pivot_drive','rot_db_chop','rot_db_lift','rot_half_kneel_chop','rot_band_chop','rot_band_lift','rot_band_punch']
+  },
+  landing:{
+    warm:['lnd_snap_down','lnd_single_leg_snap'],
+    lift:['lnd_step_off_stick','lnd_mini_jump_stick','lnd_broad_hop_stick','lnd_lateral_hop_stick','lnd_single_leg_hop_stick','lnd_quarter_turn_stick']
+  }
+};
+
+/* Risk flag index to merge into core.js (LIMITS.knee, LIMITS.back) and stage.js (SUPINE, JUMPS, PREG_SKIP / PREG_MODIFY). */
+const RISK_NEXT = {
+  // Candidates to add to LIMITS.knee in core.js
+  knee:[
+    'yog_cat_cow','yog_warrior_1','yog_warrior_2','yog_low_lunge',
+    'bal_barre_plie','bal_barre_squat_pulse',
+    'ply_squat_jump','ply_broad_jump','ply_lateral_skater','ply_box_jump','ath_pogo_hop','ath_lateral_shuffle','ath_fast_feet','ath_explosive_step_up','ath_db_push_press',
+    'mob_worlds_greatest','rot_thread_the_needle','rot_quadruped_twist',
+    'rot_step_pivot_drive','rot_half_kneel_chop',
+    'lnd_snap_down','lnd_single_leg_snap','lnd_step_off_stick','lnd_mini_jump_stick','lnd_broad_hop_stick','lnd_lateral_hop_stick','lnd_single_leg_hop_stick','lnd_quarter_turn_stick'
+  ],
+  // Candidates to add to LIMITS.back in core.js
+  back:[
+    'yog_warrior_1','yog_supine_twist','pil_hundred',
+    'bal_arabesque_lift',
+    'ply_squat_jump','ply_broad_jump','ath_db_push_press',
+    'mob_golf_hip_tspine',
+    'rot_shadow_swing','rot_step_pivot_drive','rot_db_chop','rot_db_lift','rot_half_kneel_chop','rot_band_chop','rot_band_lift','rot_band_punch',
+    'lnd_step_off_stick','lnd_mini_jump_stick'
+  ],
+  // Candidates to add to SUPINE in stage.js (skip from 20 weeks pregnant)
+  supine:['yog_supine_twist','pil_hundred','pil_heel_slides'],
+  // Candidates to add to JUMPS in stage.js (skip from 20 weeks pregnant & before 12 weeks postpartum)
+  jumps:[
+    'ply_squat_jump','ply_broad_jump','ply_lateral_skater','ply_box_jump','ath_pogo_hop','ath_fast_feet',
+    'lnd_step_off_stick','lnd_mini_jump_stick','lnd_broad_hop_stick','lnd_lateral_hop_stick','lnd_single_leg_hop_stick','lnd_quarter_turn_stick'
+  ],
+  // Other pregnancy cautions (inversion, deep closed twist, fast loaded rotation, balance shift)
+  pregModify:[
+    'yog_downward_dog','yog_tree_pose','bal_center_balance',
+    'ath_lateral_shuffle','ath_explosive_step_up','ath_db_push_press',
+    'mob_worlds_greatest',
+    'rot_shadow_swing','rot_step_pivot_drive','rot_db_chop','rot_db_lift','rot_half_kneel_chop','rot_band_chop','rot_band_lift','rot_band_punch',
+    'lnd_single_leg_snap'
+  ]
+};
+
+/* Until the poses arrive (the .glb character), each move gets a timing-only animation stub: Spotter times a rep from
+   anim.tAB and anim.tBA, and steps from anim.stepU. np:1 means "no pose yet", so the app draws a muscle-map card instead
+   of a figure (moveCard in recov.js). Power moves are quick up and a slower reset. */
+for(const x of Object.values(EX_NEXT)) if(!x.anim) x.anim={np:1, db:'none', props:[], tAB:x.pw? .6: 1.2, tBA:x.pw? 1.4: 1.6, stepU:(x.steps||[]).map((_,i)=>i)};
+// Safe auto-merge once this file is added to build.py
+if(typeof EX!=='undefined') Object.assign(EX, EX_NEXT);
+if(typeof NEED_MORE!=='undefined') Object.assign(NEED_MORE, NEED_NEXT);
 
 /* ---------- 3D form figure engine ----------
    World: X forward (the way the figure faces in the side view), Y down, Z sideways.
@@ -5793,7 +6457,7 @@ function vbox(id,mode){
 }
 function bestView(id){ return figEx(id).ex.anim.best||'side'; }
 function figInner(id,u,pfx,mode){ return renderEx(id,u,pfx,mode||'both'); }
-function figSVG(id,u,cls,mode){ if(EX[id]&&EX[id].rec) return recCard(id,cls); mode=mode||bestView(id);
+function figSVG(id,u,cls,mode){ if(EX[id]&&EX[id].rec) return recCard(id,cls); if(EX[id]&&(EX[id].anim||{}).np) return moveCard(id,cls); mode=mode||bestView(id);
   if(mode==='orbit'&&typeof GL!=='undefined'&&GL.ok){ const ob=GL.orbitBox(id); return `<canvas class="figsvg figc ${cls||''}" data-fig="${id}" data-mode="orbit" style="aspect-ratio:${Math.round(ob.w)} / ${Math.round(ob.h)}" aria-hidden="true"></canvas>`; }
   if(typeof GL!=='undefined'&&GL.ok){ const p=vbox(id,mode).str.split(' '); return `<canvas class="figsvg figc ${cls||''}" data-fig="${id}" data-u="${u==null?1:u}" data-mode="${mode}" style="aspect-ratio:${p[2]} / ${p[3]}" aria-hidden="true"></canvas>`; }
   return `<svg viewBox="${vbox(id,mode).str}" class="figsvg ${cls||''}" data-mode="${mode}" aria-hidden="true"><g class="figg">${figInner(id,u==null?1:u,null,mode)}</g></svg>`; }
@@ -6710,8 +7374,12 @@ const LIMITS={
   shoulder:{n:'Shoulder',ex:['seated_ohp','bench_dip','db_pullover','oh_tricep_ext','decline_push_up','standing_ohp','pike_push_up','bb_ohp','band_press','upright_row','db_fly','pull_up']},
   elbow:{n:'Elbow',ex:['skull_crusher','oh_tricep_ext','bench_dip','diamond_push_up']},
   wrist:{n:'Wrist',ex:['push_up','decline_push_up','bench_dip','pike_push_up','diamond_push_up','mountain_climber','bird_dog']},
-  back:{n:'Lower back',ex:['db_rdl','single_leg_rdl','superman','lying_leg_raise','bb_deadlift','bb_rdl','bb_row','back_squat','kb_swing','good_morning']},
-  knee:{n:'Knee',ex:['bulgarian_split_squat','reverse_lunge','step_up','goblet_squat','wall_sit','split_squat','lateral_lunge','back_squat','kb_goblet_squat','sumo_squat','leg_extension']}
+  back:{n:'Lower back',ex:['db_rdl','single_leg_rdl','superman','lying_leg_raise','bb_deadlift','bb_rdl','bb_row','back_squat','kb_swing','good_morning',
+    // newer library: hard landings, legs-up core work and loaded twisting (gentler twists and band work stay, with a note)
+    'ply_squat_jump','ply_broad_jump','lnd_step_off_stick','lnd_mini_jump_stick','pil_hundred','rot_db_chop','rot_db_lift','rot_step_pivot_drive','rot_half_kneel_chop']},
+  knee:{n:'Knee',ex:['bulgarian_split_squat','reverse_lunge','step_up','goblet_squat','wall_sit','split_squat','lateral_lunge','back_squat','kb_goblet_squat','sumo_squat','leg_extension',
+    // newer library: jumps, landings and deep knee bends (gentle kneeling stretches stay, with a "pad your knees" note)
+    'ply_squat_jump','ply_broad_jump','ply_lateral_skater','ply_box_jump','ath_pogo_hop','ath_fast_feet','ath_explosive_step_up','lnd_snap_down','lnd_single_leg_snap','lnd_step_off_stick','lnd_mini_jump_stick','lnd_broad_hop_stick','lnd_lateral_hop_stick','lnd_single_leg_hop_stick','lnd_quarter_turn_stick','bal_barre_plie','bal_barre_squat_pulse','mob_worlds_greatest','rot_step_pivot_drive']}
 };
 // moves that wait until you're ready: no pull-ups before your first one, no harder push-ups before 5 in a row
 const notYet=p=>[...(p.pull==='none'? ['pull_up','chin_up']: []),...(p.push==='lo'? ['decline_push_up','pike_push_up','diamond_push_up']: [])];
@@ -7077,7 +7745,7 @@ async function initDb(){
 
 /* ---------- plan math ---------- */
 const exOf=it=>EX[it.ex];
-function addVol(o,it,f){ const ex=exOf(it); if(!ex||ex.warm) return o; for(const k in ex.m) o[k]=(o[k]||0)+ex.m[k]*it.sets*(f||1); return o; }
+function addVol(o,it,f){ const ex=exOf(it); if(!ex||ex.warm||ex.nc) return o; for(const k in ex.m) o[k]=(o[k]||0)+ex.m[k]*it.sets*(f||1); return o; }
 const loVol=items=>items.reduce((o,it)=>addVol(o,it,1),{});
 function weekVol(pl){ const o={}; for(const lo of pl.week){ const L=lo&&pl.loadouts[lo]; if(L) for(const it of L.items) addVol(o,it,1); } return o; }
 const freqOf=(pl,lo)=>pl.week.filter(x=>x===lo).length;
@@ -7118,7 +7786,7 @@ function planOf(date){ const G=S.gen[date];
 const gearOf=date=>{ const ws=wkStart(date); return S.gear.sets[S.gearDay[date]]||S.gear.sets[S.weekGear[ws]]||S.gear.sets[tplFor(ws).gear]||S.gear.sets[S.gear.def]||Object.values(S.gear.sets)[0]; };
 function swapItem(it,exId){ const ne=EX[exId], o={id:it.id, ex:exId, sets:it.sets, wt:it.wt};
   // a recovery item keeps its own time (a sauna isn't a 30-second hold), and so does whatever replaces one
-  if(ne.type==='time') o.sec= exOf(it).type==='time'&&!ne.rec&&!exOf(it).rec? it.sec: ne.def.sec; else o.reps= exOf(it).type==='reps'? it.reps: ne.def.reps;
+  if(ne.type==='time') o.sec= exOf(it).type==='time'&&!ne.rec&&!exOf(it).rec? it.sec: ne.def.sec; else o.reps= ne.pw? Math.max(5,Math.min(8,ne.def.reps||6)): exOf(it).type==='reps'? it.reps: ne.def.reps;
   if(ne.eq==='bw') o.wt='bw'; else if(it.wt==='bw') o.wt=ne.def.wt;
   return o; }
 // same effort at a different weight: estimated strength stays put, reps move (Epley's estimate)
@@ -7138,7 +7806,7 @@ function closeAlts(exId,g,used,n){ const ex=EX[exId], prim=Object.keys(ex.m).fil
 function fitGear(x,g,lim,used){
   let a=avail(x.ex,g);
   if(!a||lim.has(x.ex)){ const from=x.ex, warm=!!EX[from].warm;
-    const cs=Object.keys(EX).filter(k=>k!==from&&!used.has(k)&&!lim.has(k)&&!!EX[k].warm===warm&&avail(k,g)).map(k=>[k,cosSim(EX[from].m,EX[k].m)]).filter(z=>warm||z[1]>.3).sort((p,q)=>q[1]-p[1]);
+    const cs=Object.keys(EX).filter(k=>k!==from&&!used.has(k)&&!lim.has(k)&&!!EX[k].warm===warm&&avail(k,g)&&grpOn(k)&&!(EX[k].nc&&!EX[from].nc)).map(k=>[k,cosSim(EX[from].m,EX[k].m)]).filter(z=>warm||z[1]>.3).sort((p,q)=>q[1]-p[1]);
     // a stand-in has to work the same main muscle (a row stays a back move), or be very close overall
     const prim=Object.keys(EX[from].m).filter(m=>EX[from].m[m]>=1), c= warm? cs[0]: (cs.find(z=>prim.includes(topM(z[0])))||cs.find(z=>z[1]>=.6));
     if(!c) return null; x=swapItem(x,c[0]); x.auto={from,why:a?'limit':'gear'}; a=avail(x.ex,g); }
@@ -7179,7 +7847,7 @@ const xReps=x=>(x.r||0)+(x.dp||[]).reduce((a,y)=>a+(y.r||0),0);
 const xLoad=x=>(x.r||0)*(x.w||0)+(x.dp||[]).reduce((a,y)=>a+(y.r||0)*(y.w||0),0);
 const setTxt=x=>[x].concat(x.dp||[]).map(y=>y.w>0? `${wDisp(y.w)} × ${y.r}`: `${y.r} reps`).join(' then ');
 function snapVol(date){ const p=S.progress[date]; if(!p) return; const o={};
-  if(p.l&&Object.keys(p.l).length){ for(const id in p.l) for(const x of p.l[id]){ const ex=EX[x.e]; if(!ex||ex.warm||!didSet(x)) continue; for(const k in ex.m) o[k]=(o[k]||0)+ex.m[k]; } }
+  if(p.l&&Object.keys(p.l).length){ for(const id in p.l) for(const x of p.l[id]){ const ex=EX[x.e]; if(!ex||ex.warm||ex.nc||!didSet(x)) continue; for(const k in ex.m) o[k]=(o[k]||0)+ex.m[k]; } }
   else for(const it of itemsFor(date)){ const n=doneOf(p,it); if(n) addVol(o,Object.assign({},it,{sets:n}),1); }
   p.v=o; }
 /* how training is actually going: sets and reps done against the plan, over recent weeks */
@@ -7308,9 +7976,9 @@ const DISC={
   mobility:{n:'Stretching, mobility and joint care',s:'Flexibility, posture resets and joint care. No yoga needed.',ic:'leaf',live:1,fx:{main:'Longer cool-downs and extra mobility in every warm-up',some:'A stretch more in your cool-downs',demand:'Stretching days when you ask for them'}},
   combat:{n:'Combat and martial arts',s:'Boxing, kickboxing, bag work and footwork',ic:'flame',live:1,fx:{main:'Shadow boxing as your cardio, and a little more of it',some:'Shadow boxing as your cardio more often',demand:'Shadow boxing when you add it'}},
   swim:{n:'Swimming',s:'Pool strokes, drills and swim fitness',ic:'pool',live:0},
-  yoga:{n:'Yoga, Pilates and mind-body',s:'Yoga flows, mat Pilates and breath-led movement',ic:'breath',live:0},
-  dance:{n:'Dance, ballet and barre',s:'Barre, turnout, balance and posture',ic:'spark',live:0},
-  athletic:{n:'Athletic power and agility',s:'Jumps, sprints, agility and explosive moves',ic:'up',live:0},
+  yoga:{n:'Yoga, Pilates and mind-body',s:'Yoga poses, mat Pilates and breath-led movement',ic:'breath',live:1,fx:{main:'Yoga poses in your warm-ups and cool-downs, and a Pilates move in every workout',some:'A yoga pose or a Pilates move worked into your week',demand:'Yoga and Pilates moves when you swap or add them'}},
+  dance:{n:'Dance, ballet and barre',s:'Barre, turnout, balance and posture',ic:'spark',live:1,fx:{main:'Barre moves in your warm-ups, and barre strength in every leg workout',some:'A barre move worked into your week',demand:'Barre moves when you swap or add them'}},
+  athletic:{n:'Athletic power and agility',s:'Jumps, landings, quick feet and explosive moves',ic:'up',live:1,fx:{main:'Jumps and quick feet in every workout, in short, crisp sets',some:'A jump or quick-feet drill worked into your week',demand:'Power moves when you swap or add them'}},
   other:{n:'Something else',s:'Name it and Spotter keeps it in mind',ic:'custom',live:0}};
 const DLV={main:'Main focus',some:'Sprinkle in',demand:'On demand'};
 // what each sport asks of your body. tr: its traits; guard: the muscles it works hardest, rested before and on play days
@@ -7334,7 +8002,7 @@ const GUARDM=k=> k==='sh'? ['front_delts','side_delts','rear_delts']: [k];
    cool = stretches for the cool-down. A trait with none of these yet waits for its moves (shown as coming later). */
 const UPPERD=['full','upper','push','pull'], LOWERD=['full','lower','legs'], ANYD=['full','upper','lower','push','pull','legs'];
 const TRAIT={
-  trot:{n:'Upper-back rotation'},
+  trot:{n:'Upper-back rotation',lift:['rot_band_archer'],ty:UPPERD,warm:['mob_thoracic_open_book','mob_golf_hip_tspine','rot_thread_the_needle','rot_seated_chair_twist','rot_wall_open_book','rot_quadruped_twist','mob_worlds_greatest'],cool:['mob_thoracic_open_book','rot_thread_the_needle']},
   hiprot:{n:'Hip rotation',warm:['hip_circles'],cool:['figure_four_stretch','butterfly_stretch']},
   antirot:{n:'Core that resists twisting',lift:['dead_bug','bird_dog','plank'],ty:ANYD},
   onearm:{n:'One-arm shoulder control',lift:['one_arm_row','prone_y_raise','band_pull_apart'],ty:UPPERD},
@@ -7342,14 +8010,14 @@ const TRAIT={
   calf:{n:'Strong calves and ankles',lift:['single_leg_calf_raise','standing_calf_raise'],ty:LOWERD,cool:['calf_stretch']},
   cuff:{n:'Shoulder care',lift:['face_pull','band_pull_apart','prone_y_raise'],ty:UPPERD,warm:['arm_circles']},
   balance:{n:'One-leg balance',lift:['single_leg_rdl'],ty:LOWERD},
-  rotpow:{n:'Rotational power'},
+  rotpow:{n:'Rotational power',lift:['rot_band_chop','rot_db_chop','rot_band_punch','rot_db_lift','rot_band_lift','rot_half_kneel_chop','rot_step_pivot_drive'],ty:ANYD,warm:['rot_shadow_swing']},
   forearm:{n:'Forearm and wrist care',lift:['hammer_curl'],ty:UPPERD},
   eccq:{n:'Quads for long descents',lift:['wall_sit','split_squat'],ty:LOWERD},
   lathip:{n:'Side-hip stability',lift:['band_lateral_walk','single_leg_glute_bridge','lateral_lunge'],ty:LOWERD},
   ankle:{n:'Ankle mobility',warm:['leg_swings'],cool:['calf_stretch']},
   stepup:{n:'Step-up endurance',lift:['step_up','reverse_lunge'],ty:LOWERD},
   core:{n:'Core endurance',lift:['plank','hollow_hold','bird_dog'],ty:ANYD},
-  landing:{n:'Landing softly'},
+  landing:{n:'Landing softly',lift:['lnd_mini_jump_stick','lnd_step_off_stick','lnd_lateral_hop_stick','lnd_broad_hop_stick','lnd_quarter_turn_stick','lnd_single_leg_hop_stick'],ty:LOWERD,warm:['lnd_snap_down','lnd_single_leg_snap']},
   adduct:{n:'Inner-thigh strength',lift:['sumo_squat','lateral_lunge'],ty:LOWERD,cool:['butterfly_stretch']},
   hamecc:{n:'Hamstring strength',lift:['single_leg_rdl','db_rdl','leg_curl'],ty:LOWERD},
   pull:{n:'Pulling strength',lift:['pull_up','chin_up','inverted_row','one_arm_row','band_row'],ty:UPPERD},
@@ -7359,13 +8027,17 @@ const TRAIT={
   glutham:{n:'Glute and hamstring balance',lift:['hip_thrust','single_leg_glute_bridge','glute_bridge'],ty:LOWERD},
   shend:{n:'Shoulder endurance',lift:['face_pull','band_pull_apart','lateral_raise'],ty:UPPERD,warm:['arm_circles']},
   pushpow:{n:'Push-up power',lift:['push_up'],ty:UPPERD},
-  rotcore:{n:'Rotational core'},
+  rotcore:{n:'Rotational core',lift:['rot_half_kneel_chop','rot_band_chop','rot_db_chop','rot_band_lift','rot_db_lift'],ty:ANYD},
   hinge:{n:'Bending from the hips',lift:['db_rdl','kb_deadlift','glute_bridge'],ty:LOWERD},
   squat:{n:'Comfortable squatting',lift:['goblet_squat'],ty:LOWERD,warm:['bodyweight_squat']},
   backrel:{n:'Lower-back relief',cool:['knee_to_chest','childs_pose']},
   grip:{n:'Grip and shoulder care',lift:['hammer_curl','band_pull_apart'],ty:UPPERD},
   // calisthenics sprinkled in: one bodyweight skill move
-  calis:{n:'A bodyweight skill',lift:['pike_push_up','hollow_hold','pull_up','diamond_push_up'],ty:ANYD}};
+  calis:{n:'A bodyweight skill',lift:['pike_push_up','hollow_hold','pull_up','diamond_push_up'],ty:ANYD},
+  // disciplines as traits (d:1): sprinkled in, or with a slot of their own in every workout as a main focus. msg is the reason line.
+  yoga:{n:'Yoga and Pilates',d:1,msg:'a Pilates move for your core and hips.',lift:['pil_hundred','pil_side_lying_leg','pil_heel_slides'],ty:ANYD,warm:['yog_cat_cow','yog_downward_dog','yog_warrior_2','yog_warrior_1','yog_tree_pose'],cool:['yog_low_lunge','yog_supine_twist']},
+  dance:{n:'Barre',d:1,msg:'barre strength, from your dance and barre.',lift:['bal_barre_plie','bal_arabesque_lift','bal_turnout_clamshell','bal_releve_pointe_prep','bal_barre_squat_pulse'],ty:LOWERD,warm:['bal_tendu_degage','bal_rond_de_jambe','bal_center_balance','bal_foot_doming']},
+  athletic:{n:'Power and agility',d:1,msg:'short, crisp power work.',lift:['ply_squat_jump','ply_lateral_skater','ply_broad_jump','ath_pogo_hop','ply_box_jump','ath_explosive_step_up','ath_db_push_press'],ty:ANYD,card:['ath_fast_feet','ath_lateral_shuffle']}};
 const traitLive=t=>{ const x=TRAIT[t]; return !!x&&!!((x.lift&&x.lift.length)||(x.warm&&x.warm.length)||(x.cool&&x.cool.length)); };
 // your picks (with defaults from your starting point for anyone who hasn't picked yet)
 function discOf(p){ p=p||S.prof; if(p.disc&&Object.keys(p.disc).length) return p.disc; const k=p.kind;
@@ -7383,7 +8055,7 @@ function sportLoad(p){ p=p||S.prof; return Object.keys(p.sports||{}).length? tra
 function sportGuard(d){ const tm=dowOf(addD(d,1)), ms=new Set(), why=[]; let lvl=1;
   for(const x of sportsOn().filter(x=>x.s==='in'&&(x.days||[]).length)){ const S0=SPORT[x.k]; if(!x.days.includes(tm)||!S0.guard.length) continue;
     const many=x.days.length>=3; lvl=Math.min(lvl,many? .6: .3); for(const g of S0.guard) for(const m of GUARDM(g)) ms.add(m);
-    why.push(many? `${S0.n} tomorrow: today goes a little lighter on ${S0.gn}.`: `${S0.n} tomorrow: today goes easy on ${S0.gn}, so you play fresh. Those sets come later in the week.`); }
+    why.push(many? `${S0.n} tomorrow: today goes a little lighter on ${S0.gn}.`: `${S0.n} tomorrow: today goes easy on ${S0.gn}, so you're fresher when you play. Those sets come later in the week.`); }
   return ms.size? {ms,why,lvl}: null; }
 // the day you play and the day before: what the sport works hardest gets extra stretching
 function sportCare(d){ const dw=dowOf(d), tm=dowOf(addD(d,1)), ms=new Set(), why=[];
@@ -7392,7 +8064,19 @@ function sportCare(d){ const dw=dowOf(d), tm=dowOf(addD(d,1)), ms=new Set(), why
   return ms.size? {ms,why}: null; }
 // the traits your sports (and sprinkled-in calisthenics) bring, as a list to take turns through
 function traitList(){ const t=[]; for(const x of sportsOn()) for(const tr of SPORT[x.k].tr) if(!t.includes(tr)) t.push(tr);
-  if(dLv('calis')==='some') t.push('calis'); for(const tr of stageTraits()) if(!t.includes(tr)) t.push(tr); return t; }
+  if(dLv('calis')==='some') t.push('calis'); for(const tr of stageTraits()) if(!t.includes(tr)) t.push(tr);
+  for(const k of ['yoga','dance','athletic']){ const lv=dLv(k); if(lv==='main'||lv==='some') t.push(k); } return t; }
+// a main-focus discipline's own warm-up moves and stretches (they come first)
+const traitMain=()=>traitList().filter(t=>TRAIT[t]&&TRAIT[t].d&&dLv(t)==='main');
+const traitWarmMain=()=>[...new Set(traitMain().flatMap(t=>TRAIT[t].warm||[]))];
+const traitCoolMain=()=>[...new Set(traitMain().flatMap(t=>TRAIT[t].cool||[]))];
+/* moves from the newer library (data_next.js) join swaps and alternatives only once one of their groups is part of your week
+   (a sport that brings it, a discipline you picked, even on demand), so nobody else's plans or swaps change */
+let NXG=null;
+function nxGroups(k){ if(!NXG){ NXG={}; if(typeof EX_NEXT!=='undefined') for(const [t,x] of Object.entries(TRAIT)) for(const id of [...(x.lift||[]),...(x.warm||[]),...(x.cool||[]),...(x.card||[])]) if(EX_NEXT[id]) (NXG[id]=NXG[id]||[]).push(t); }
+  return NXG[k]||null; }
+function grpOn(k){ if(typeof EX_NEXT==='undefined'||!EX_NEXT[k]) return true; const gs=nxGroups(k)||[], on=new Set(traitList());
+  return gs.some(t=>on.has(t)||(DISC[t]&&dLv(t)==='demand')); }
 // whose trait it is, for the reason line
 function traitWho(tr){ if(tr==='calis') return 'bodyweight training'; const x=sportsOn().find(x=>SPORT[x.k].tr.includes(tr)); return x? (x.k==='other'&&S.prof.sportO? S.prof.sportO: SPORT[x.k].n).toLowerCase(): ''; }
 // warm-up moves and cool-down stretches your sports ask for
@@ -7458,19 +8142,34 @@ function trainLine(p){ p=p||S.prof; const D=discOf(p), mains=Object.keys(D).filt
    All optional, and nothing here is cycle-syncing: research finds the phase of the cycle makes a trivial difference to most
    people's training (McNulty 2020), so there is no calendar. Instead:
    - Period check-ins: two extra choices in "How's today going?" (low energy, cramps), shown with the same explain-first card.
-   - Pregnant: no high heat or cold plunges; cardio at a talk-through pace; from 20 weeks no lying on your back or stomach,
-     no jumping, and weights held steady (ACOG 804; Canadian guideline 2019). Warning signs shown on workout days.
+   - Pregnant: Spotter's cautious defaults, not rules the guidelines set. ACOG 804 advises avoiding prolonged lying on your back
+     after about 20 weeks and avoiding overheating; the 2019 Canadian guideline suggests changing position if lying on your back
+     makes you lightheaded, and both allow people who trained hard before pregnancy to keep doing more. Spotter swaps moves on
+     your back or stomach and jumping from 20 weeks, holds weights steady, keeps cardio at a talk-through pace, and leaves out high
+     heat and cold plunges (heat: overheating early in pregnancy is linked to birth defects; cold: there is little research).
+     Warning signs (ACOG 804) are shown on workout days.
    - Had a baby: gentle days (walking, stretching, daily pelvic floor work, as the 2025 Canadian postpartum guideline advises)
-     until you say your doctor or midwife has cleared you; then workouts build back over the weeks to 12 after birth, with no
-     running or jumping before 12 weeks (Goom, Donnelly and Brockwell 2019).
-   - Perimenopause or menopause: lifting for strong bones, a balance move and an upper-back move rotating in, a little impact in
-     warm-ups and weight-bearing cardio (LIFTMOR; Strong, Steady and Straight 2022). */
+     until you say your doctor or midwife has cleared you; then workouts build back over the weeks to 12 after birth (Spotter's
+     own ramp). No running or jumping before 12 weeks: Goom, Donnelly and Brockwell 2019 (expert consensus) suggest 3 to 6
+     months at the earliest, and only once there's no leaking, heaviness or pain, so 12 weeks is a floor, not a green light.
+   - Perimenopause or menopause: lifting heavy enough that the last reps are hard, plus impact, is what helps bone (LIFTMOR;
+     Strong, Steady and Straight 2022). A balance move and an upper-back move rotate in, warm-ups start with a little impact,
+     and cardio puts walking first; walking on its own does little for bone, so it isn't described as bone work. */
 const LSTAGE={preg:{n:'Pregnant',s:'Due date sets the weeks'},post:{n:'Had a baby this past year',s:'Birth date and your clearance set the pace'},meno:{n:'Perimenopause or menopause',s:'Lifting and impact for strong bones'}};
 // moves done lying on your back, or on your stomach
-const SUPINE=['db_bench_press','bb_bench_press','db_floor_press','db_fly','db_pullover','skull_crusher','glute_bridge','single_leg_glute_bridge','lying_leg_raise','dead_bug','crunch','hollow_hold','figure_four_stretch','knee_to_chest','rec_foam_upper_back'];
+const SUPINE=['yog_supine_twist','pil_hundred','pil_heel_slides','db_bench_press','bb_bench_press','db_floor_press','db_fly','db_pullover','skull_crusher','glute_bridge','single_leg_glute_bridge','lying_leg_raise','dead_bug','crunch','hollow_hold','figure_four_stretch','knee_to_chest','rec_foam_upper_back'];
 const PRONE=['superman','prone_y_raise','leg_curl','cobra_stretch','rec_foam_quads'];
 const HEATX=['rec_sauna','rec_steam_room','rec_hot_bath','rec_contrast_cycle'], COLDX=['rec_ice_bath'];
-const JUMPS=['jump_rope','burpee','high_knees','jumping_jacks'], RUNS=['easy_jog'];
+const JUMPS=['jump_rope','burpee','high_knees','jumping_jacks','ply_squat_jump','ply_broad_jump','ply_lateral_skater','ply_box_jump','ath_pogo_hop','ath_fast_feet',
+  'lnd_step_off_stick','lnd_mini_jump_stick','lnd_broad_hop_stick','lnd_lateral_hop_stick','lnd_single_leg_hop_stick','lnd_quarter_turn_stick'], RUNS=['easy_jog'];
+// newer moves that stay in pregnancy with a gentler pace or a change (their risk.preg line says how)
+const PREG_MOD=new Set(['yog_downward_dog','yog_tree_pose','bal_center_balance','ath_lateral_shuffle','ath_explosive_step_up','ath_db_push_press','mob_worlds_greatest',
+  'rot_shadow_swing','rot_step_pivot_drive','rot_db_chop','rot_db_lift','rot_half_kneel_chop','rot_band_chop','rot_band_lift','rot_band_punch','lnd_single_leg_snap']);
+/* a move's own note for you, shown as its cue: pregnant (for the moves above), a sore knee (pad your knees, a shorter stance),
+   or a sore lower back (slower, smaller). Moves that are set aside for these never reach a workout, so they get no note. */
+function riskNote(k){ const r=(EX[k]||{}).risk; if(!r) return ''; const T=lifeStage(), L=S.prof.limits||[];
+  if(r.preg&&T&&T.s==='preg'&&PREG_MOD.has(k)) return r.preg;
+  if(r.knee&&L.includes('knee')) return r.knee; if(r.back&&L.includes('back')) return r.back; return ''; }
 // where you are, for a day: weeks pregnant or since birth, and which rules apply
 function lifeStage(d,p){ p=p||S.prof; d=d||todayISO(); const s=p.stage; if(!LSTAGE[s]) return null;
   if(s==='preg'){ const wk= p.due? 40-daysBetween(d,p.due)/7: null; return {s, wk: wk==null? null: Math.max(0,wk), late: wk==null||wk>=20}; }
@@ -7491,12 +8190,13 @@ const stageGentle=d=>{ const T=lifeStage(d); return !!(T&&T.gentle); };
 const stageHold=d=>{ const T=lifeStage(d); return !!(T&&T.s==='preg'&&T.late); };
 // the reasons, for the plan and the day
 function stageWhyLines(p){ const T=lifeStage(todayISO(),p); if(!T) return [];
-  if(T.s==='preg') return [['body', `Pregnant${T.wk!=null?`: about ${wkTxt(T.wk)}`:''}`, 'Cardio stays at a pace you can talk through. No saunas, steam rooms, hot baths or cold plunges, and pelvic floor squeezes join your cool-downs.'
-    +(T.late? ' From 20 weeks, moves done lying on your back or stomach are swapped, there is no jumping, and weights stay where they are.': ' From 20 weeks, moves on your back or stomach and jumping are swapped out.')]];
+  if(T.s==='preg') return [['body', `Pregnant${T.wk!=null?`: about ${wkTxt(T.wk)}`:''}`, 'Spotter plays it safe: cardio at a pace you can talk through, no saunas, steam rooms, hot baths or cold plunges, and pelvic floor squeezes in your cool-downs.'
+    +(T.late? ' From 20 weeks, moves on your back or stomach are swapped (lying flat for long can make you lightheaded), there is no jumping, and weights stay where they are.': ' From 20 weeks, moves on your back or stomach and jumping are swapped out.')
+    +' If you trained hard before pregnancy, your provider may clear you for more.']];
   if(T.s==='post') return T.gentle? [['body','Recovering after birth','Walking, gentle stretching and pelvic floor squeezes. Workouts come back once your doctor or midwife says you\'re ready.']]
-    : T.early? [['body','Building back after birth',`Workouts build back to your usual sets by 12 weeks after birth${T.ramp<1?` (about ${Math.round(T.ramp*100)}% now)`:''}. No running or jumping until then.`]]
-    : [['body','After birth','Leaking, heaviness or pain when you run or jump? A pelvic health physical therapist can help.']];
-  if(T.s==='meno') return [['up','Strong bones','Lifting heavy enough that the last reps are hard, a balance move and an upper-back move in your workouts, a little impact in warm-ups, and cardio on your feet.']];
+    : T.early? [['body','Building back after birth',`Workouts build back to your usual sets by 12 weeks after birth${T.ramp<1?` (about ${Math.round(T.ramp*100)}% now)`:''}. No running or jumping before then.`]]
+    : [['body','After birth','Running and jumping are back. Start small, and if you have leaking, heaviness or pain, stop and see a pelvic health physical therapist first.']];
+  if(T.s==='meno') return [['up','Strong bones','Lifting heavy enough that the last reps are hard, plus impact, is what helps bone, so warm-ups start with a little impact. A balance move and an upper-back move rotate in to keep you steady and upright.']];
   return []; }
 // pregnancy warning signs (ACOG): shown with the day's reasons
 const PREG_STOP='Stop and call your doctor or midwife if you have bleeding, fluid leaking, regular painful contractions, dizziness, a headache, chest pain, calf pain or swelling, shortness of breath before you start, or weakness that affects your balance.';
@@ -7515,8 +8215,8 @@ function lifeEd(L,P){ const T=lifeStage(todayISO(),L), on=(k,v)=>`aria-pressed="
       <p class="tfx warn">${ico('heart')}${esc(PREG_STOP)}</p>`:''}
     ${L.stage==='post'?`<label class="field trin">Your baby's birth date<input type="date" id="${P}born" data-lfo="${P}" data-f="born" value="${esc(L.born)}"></label>
       <p class="lbl">Cleared for exercise by your doctor or midwife?</p><div class="seg sm cyseg" role="group" aria-label="Cleared for exercise"><button data-act="${P}clr" data-v="0" ${on('clear',0)}>Not yet</button><button data-act="${P}clr" data-v="1" ${on('clear',1)}>Yes</button></div>
-      <p class="tfx">${!T? '': T.gentle? 'Gentle days for now: walking, stretching and pelvic floor squeezes.': T.early? 'Workouts build back up, with no running or jumping until 12 weeks after birth.': 'Back to your usual plan.'} Leaking, heaviness or pain? A pelvic health physical therapist can help.</p>`:''}
-    ${L.stage==='meno'?`<p class="tfx">Lifting and a little impact help keep bones strong, and balance work helps prevent falls. If you've had a fracture from a minor fall, ask your doctor which impact is right for you.</p>`:''}
+      <p class="tfx">${!T? '': T.gentle? 'Gentle days for now: walking, stretching and pelvic floor squeezes.': T.early? 'Workouts build back up, with no running or jumping before 12 weeks after birth.': 'Back to your usual plan. Start running and jumping small.'} Leaking, heaviness or pain? A pelvic health physical therapist can help.</p>`:''}
+    ${L.stage==='meno'?`<p class="tfx">Lifting heavy enough to be hard, plus impact, helps keep bones strong, and balance work helps prevent falls. Walking is great for your heart but does little for bone on its own. If you've had a fracture from a minor fall, ask your doctor which impact is right for you.</p>`:''}
     ${L.stage?`<div class="lrow"><button class="btn ghost sm" data-act="${P}stg" data-v="">None of these</button></div>`:''}`; }
 function lifeTap(L,f,t){ const v=t.dataset.v;
   if(f==='cyc') L.cyc=+v?1:0; else if(f==='clr') L.clear=+v?1:0; else if(f==='stg') L.stage= LSTAGE[v]? (L.stage===v? '': v): ''; else return false; return true; }
@@ -7530,7 +8230,7 @@ function lifeLine(p){ p=p||S.prof; const T=lifeStage(todayISO(),p), a=[];
   if(p.cyc&&!(T&&T.s==='preg')) a.push('Period check-ins on'); return a.join(', ')||'Off'; }
 
 /* ---------- alternatives ---------- */
-function alts(exId,n,skip,g){ const cur=EX[exId], lim=limSet(); return Object.keys(EX).filter(k=>k!==exId&&!EX[k].warm&&!(skip&&skip.has(k))&&!lim.has(k)&&(!g||avail(k,g))).map(k=>[k,cosSim(cur.m,EX[k].m)]).filter(x=>x[1]>.3).sort((a,b)=>b[1]-a[1]).slice(0,n||5); }
+function alts(exId,n,skip,g){ const cur=EX[exId], lim=limSet(); return Object.keys(EX).filter(k=>k!==exId&&!EX[k].warm&&!(skip&&skip.has(k))&&!lim.has(k)&&(!g||avail(k,g))&&grpOn(k)&&!(EX[k].nc&&!cur.nc)).map(k=>[k,cosSim(cur.m,EX[k].m)]).filter(x=>x[1]>.3).sort((a,b)=>b[1]-a[1]).slice(0,n||5); }
 function diffTxt(fromId,toId){ const a=EX[fromId].m, b=EX[toId].m, more=[], less=[];
   for(const m of MKEYS){ const d=(b[m]||0)-(a[m]||0); if(d>=.5) more.push(mLow(m)); else if(d<=-.5) less.push(mLow(m)); }
   if(!more.length&&!less.length) return 'Works the same muscles';
@@ -8083,7 +8783,7 @@ function cardioWhy(){ const R=RX(), fatJob= R.fat>=.5||S.prof.eat==='less'; retu
 function cardioPick(g,R,d,role,o){ const lim=limSet(), legs=!!(o&&o.legs), ok=k=>avail(k,g)&&!lim.has(k)&&!(legs&&['easy_jog','high_knees','jump_rope','burpee'].includes(k)), h=g&&g.has||{};
   const fav=a=>a.filter(k=>liked(k)).concat(a.filter(k=>!liked(k)));
   const ST=lifeStage(d), meno=!!(ST&&ST.s==='meno'), wb=[(h.tread||h.out)&&'brisk_walk',(h.tread||h.out)&&!R.cardio.low&&'easy_jog'], sit=[h.bike&&'bike_ride',h.rower&&'rowing'];
-  // menopause: cardio on your feet first, since impact helps bones
+  // menopause: cardio on your feet first (weight-bearing; the bone work itself comes from lifting and impact)
   const steady=fav((meno? wb.concat(sit): sit.concat(wb)).filter(Boolean));
   if(role==='warm'&&meno&&!R.cardio.low&&ok('jumping_jacks')) return 'jumping_jacks';
   if(role==='warm') return steady.find(k=>EX[k].lo&&ok(k))||(R.cardio.low||S.prof.exp==='new'||!ok('jumping_jacks')? 'march_in_place': 'jumping_jacks');
@@ -8092,7 +8792,9 @@ function cardioPick(g,R,d,role,o){ const lim=limSet(), legs=!!(o&&o.legs), ok=k=
   // combat as a main focus: shadow boxing is the cardio (sprinkled in: every other time)
   { const cb=dLv('combat'); if(cb==='main'&&ok('shadow_boxing')&&daysBetween('2024-01-01',d)%2===0) return 'shadow_boxing'; }
   if(dLv('endurance')==='main'&&dLv('cardio')!=='main'){ const s0=steady.find(ok); if(s0) return s0; }
-  const odd=(dowOf(d)%2)===1, bw= R.cardio.low? ['shadow_boxing','march_in_place']: R.cardio.ints? ['shadow_boxing','high_knees','jump_rope','burpee']: ['shadow_boxing','high_knees','jump_rope'];
+  const odd=(dowOf(d)%2)===1, bw0= R.cardio.low? ['shadow_boxing','march_in_place']: R.cardio.ints? ['shadow_boxing','high_knees','jump_rope','burpee']: ['shadow_boxing','high_knees','jump_rope'];
+  // athletic power picked: quick feet and side shuffles lead the bursts
+  const ath=dLv('athletic'), bw= ath==='main'||ath==='some'? (R.cardio.low? ['ath_lateral_shuffle']: ['ath_fast_feet','ath_lateral_shuffle']).concat(bw0): bw0;
   const bok=fav(bw.filter(ok)), turn=Math.floor(daysBetween('2024-01-01',d)/2), rot=bok.length? bok.slice(turn%bok.length).concat(bok.slice(0,turn%bok.length)): [];
   let pool=(R.cardio.ints&&odd? rot.concat(steady): steady.concat(rot)).filter(ok);
   if(dLv('combat')&&dLv('combat')!=='demand'&&rot.includes(pool[0])&&ok('shadow_boxing')) pool=['shadow_boxing'];
@@ -8115,13 +8817,15 @@ function cardioItem(ex,mins,d){ const e=EX[ex], p=S.prof, fit= p.jog==='twenty'?
     n=Math.max(3,Math.min(n,cap,8));
     return reps? blkItem('c-',ex,n,0,{reps:w,rs:rest}): blkItem('c-',ex,n,w,{rs:rest}); }
   return blkItem('c-',ex,1,mins*60); }
+// one cool-down item: a hold for most stretches, or slow reps for a moving one (open book, thread the needle)
+const coolItem=(k,hold)=>{ const e=EX[k]; return e.type==='reps'? blkItem('k-',k,1,0,{reps:e.def.reps}): blkItem('k-',k,1,Math.max(e.def.sec,hold)); };
 // build the warm-up, cardio and cool-down around a day's lifting (main may already hold warm-ups saved in the workout)
 function dayBlocks(d,main,g,o){ o=o||{}; const R=RX(), lim=limSet(), have=new Set(main.map(x=>x.ex)), vol=loVol(main.filter(x=>!exOf(x).warm));
   // a recovery day built from your recent training (see recoveryPlan): loosening moves, an easy walk, then the stretches it picked
   if(o.plan){ const P=o.plan, w=[], c=[], k=[];
     for(const x of P.mob){ const e=EX[x]; if(!e) continue; w.push(e.type==='reps'? blkItem('w-',x,1,0,{reps:e.def.reps}): blkItem('w-',x,1,e.def.sec)); }
     if(P.walk>0){ const ck=cardioPick(g,Object.assign({},R,{cardio:Object.assign({},R.cardio,{low:true,ints:false})}),d,'warm'); c.push(blkItem('c-',ck,1,P.walk*60)); }
-    for(const x of P.str){ const e=EX[x]; if(e) k.push(blkItem('k-',x,1,Math.max(e.def.sec,P.hold||R.cool.hold))); }
+    for(const x of P.str) if(EX[x]) k.push(coolItem(x,P.hold||R.cool.hold));
     return {warm:w,cardio:c,cool:k}; }
   const up=UPPER.reduce((a,k)=>a+(vol[k]||0),0), lo=LOWER.reduce((a,k)=>a+(vol[k]||0),0), core=(vol.abs||0)+(vol.lower_back||0), any=up+lo+core>0, light=!!o.light, rec=!!o.recover;
   // a bonus workout has its own length; everything else follows your usual minutes
@@ -8132,7 +8836,8 @@ function dayBlocks(d,main,g,o){ o=o||{}; const R=RX(), lim=limSet(), have=new Se
     have.add(gk);
     const stored=main.filter(x=>exOf(x).warm).length;
     // a sport's warm-up move goes first (taking turns day to day when you have more than one)
-    const tw=traitWarm().filter(k=>EX[k]&&EX[k].warm), tw1= tw.length? [tw[daysBetween('2024-01-01',d)%tw.length]]: [];
+    // (a main-focus discipline's warm-up moves take that spot first)
+    const twm=traitWarmMain().filter(k=>EX[k]&&EX[k].warm&&grpOn(k)), tw=(twm.length? twm: traitWarm()).filter(k=>EX[k]&&EX[k].warm), tw1= tw.length? [tw[daysBetween('2024-01-01',d)%tw.length]]: [];
     const tm=effTight().flatMap(t=>(TIGHT[t]||{mob:[]}).mob), pools=[...tw1,...tm.slice(0,1),...(lo>up*.6? MOB.lower: []),...(up>lo*.6? MOB.upper: []),...tm,...(S.prof.move==='sit'? MOB.sit: []),...MOB.upper,...MOB.lower];
     let n=Math.max(0,mob-stored); for(const k of pools){ if(n<=0) break; if(have.has(k)||lim.has(k)||!avail(k,g)) continue; const e=EX[k];
       warm.push(e.type==='reps'? blkItem('w-',k,1,0,{reps:e.def.reps}): blkItem('w-',k,1,e.def.sec)); have.add(k); n--; } }
@@ -8149,6 +8854,7 @@ function dayBlocks(d,main,g,o){ o=o||{}; const R=RX(), lim=limSet(), have=new Se
     for(const t of effTight()) for(const k of (TIGHT[t]||{str:[]}).str) sc[k]=(sc[k]||0)+2.5;
     // your sports' stretches, and on a play day (or the day before) extra care for what the sport works hardest
     for(const k of traitCool()) sc[k]=(sc[k]||0)+2.5;
+    for(const k of traitCoolMain()) sc[k]=(sc[k]||0)+2;
     { const SC=sportCare(d); if(SC) for(const m of SC.ms) for(const k of (STRETCH[m]||[])) sc[k]=(sc[k]||0)+2; }
     if(rec) for(const k of ['childs_pose','hamstring_stretch','hip_flexor_stretch','chest_stretch']) sc[k]=(sc[k]||0)+1;
     // period cramps: stretches that relax the belly and lower back
@@ -8160,7 +8866,7 @@ function dayBlocks(d,main,g,o){ o=o||{}; const R=RX(), lim=limSet(), have=new Se
     const pick=Object.entries(sc).filter(([k])=>avail(k,g)&&!lim.has(k)&&!have.has(k)).sort((a,b)=>b[1]-a[1]).slice(0,n-(tool?1:0)-(calm?1:0)-(pf?1:0));
     if(pf) cool.push(blkItem('k-',pf,1,EX[pf].def.sec));
     if(tool) cool.push(blkItem('k-',tool,1,Math.min(EX[tool].def.sec,45)));
-    for(const [k] of pick){ const e=EX[k]; cool.push(blkItem('k-',k,1,Math.max(e.def.sec,R.cool.hold+(sp>0||mobL==='main'?10:0)))); }
+    for(const [k] of pick) cool.push(coolItem(k,R.cool.hold+(sp>0||mobL==='main'?10:0)));
     if(calm) cool.push(blkItem('k-','rec_breath_downreg',1,120)); }
   return {warm,cardio,cool}; }
 // the rolling or massage move for the area that worked hardest, with whatever tool is here (feet too, for a life on your feet)
@@ -8429,6 +9135,8 @@ function repRange(role,k,phase){ const m=EX[k]? topM(k): ''; let r;
   return r; }
 const avgOf=a=>a.reduce((p,q)=>p+q,0)/Math.max(1,a.length);
 function presc(k,role,d,g,ctx){ const ex=EX[k], H=lastExp(k,d), a=avail(k,g), [lo,hi]=repRange(role,k,ctx.phase), lowE=ctx.energy==='lo'||stageHold(d);
+  // jumps, landings and quick power moves: short, crisp sets of 5 to 8, never climbing toward 15 or 20
+  if(ex.pw&&!((NEED[k]||{}).load)) return {reps:Math.max(5,Math.min(8,ex.def.reps||6)),wt:'bw',pg:['hold','crisp reps']};
   if(ex.type==='time'){ let s=ex.def.sec, pg=['new','new'];
     if(H){ const b=Math.max(...H.sets.map(x=>x.s||0)), ps=Math.max(...H.sets.map(x=>x.ps||0))||b;
       if((H.f==='h'||H.miss)&&b<ps||H.miss&&H.f==='h'){ s=Math.max(10,Math.round(Math.min(b,ps-5)/5)*5); pg=['down','shorter']; }
@@ -8577,16 +9285,21 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
     if(minsOf(items.concat(it))<=lift+1){ items.push(it); used.add(k); why.push(`${EX[k].name} builds the strength to hold ${P.n.toLowerCase()}.`); } }
   // your sports (and bodyweight skills sprinkled in) add one move of their own, a different one each workout
   if(!W.deload){ const TL=traitList().filter(t=>TRAIT[t]&&TRAIT[t].lift&&TRAIT[t].ty.includes(type)), n0=daysBetween('2024-01-01',d);
-    for(let j=0;j<TL.length;j++){ const t=TL[(n0+j)%TL.length], T0=TRAIT[t];
-      if(T0.lift.some(x=>used.has(x))) break;
-      const fit=x=>{ const tm=topM(x); return ['abs','lower_back'].includes(tm)||ATYPES[type].ms.includes(tm); }, L=T0.lift.slice(n0%T0.lift.length).concat(T0.lift.slice(0,n0%T0.lift.length));
+    // done: a move added, or the trait already in today's moves, or no room. false: nothing of this trait fits today
+    const tryT=t=>{ const T0=TRAIT[t];
+      if(T0.lift.some(x=>used.has(x))) return true;
+      const fit=x=>{ const tm=topM(x); return ['abs','obliques','lower_back'].includes(tm)||ATYPES[type].ms.includes(tm); }, L=T0.lift.slice(n0%T0.lift.length).concat(T0.lift.slice(0,n0%T0.lift.length));
       // (not a second move for a muscle that already has one today, like two calf raises)
-      const k=L.find(x=>EX[x]&&!EX[x].warm&&fit(x)&&!used.has(x)&&!lim.has(x)&&avail(x,g)&&!loadsTired(x)&&!(FAM[x]&&fams().has(FAM[x]))&&!(topM(x)!=='abs'&&items.some(y=>topM(y.ex)===topM(x)))); if(!k) continue;
+      const k=L.find(x=>EX[x]&&!EX[x].warm&&fit(x)&&!used.has(x)&&!lim.has(x)&&avail(x,g)&&!loadsTired(x)&&!(FAM[x]&&fams().has(FAM[x]))&&(T0.d||EX[x].nc||['abs','obliques'].includes(topM(x))||!items.some(y=>topM(y.ex)===topM(x)))); if(!k) return false;
       const Pz=presc(k,'iso',d,g,{phase,deload:false,energy:X.energy}), it={id:gid(items.length,k),ex:k,sets:2,wt:Pz.wt,role:'iso',pg:Pz.pg}; if(Pz.sec) it.sec=Pz.sec; else { it.reps=Pz.reps; it.pr=Pz.reps; }
       let tries=0; while(minsOf(items.concat(it))>lift+1&&tries++<4){ const big=[...items].sort((a,b)=>b.sets-a.sets)[0]; if(!big||big.sets<=2) break; big.sets--; }
       if(minsOf(items.concat(it))<=lift+1){ items.push(it); used.add(k); const who=traitWho(t);
-        why.push(t==='calis'? `${EX[k].name}: a bodyweight skill, sprinkled in.`: who? `${EX[k].name} builds ${T0.n.toLowerCase()} for ${who}.`: `${EX[k].name} builds ${T0.n.toLowerCase()}: it helps keep you steady and upright.`); }
-      break; } }
+        why.push(T0.d? `${EX[k].name}: ${T0.msg}`: t==='calis'? `${EX[k].name}: a bodyweight skill, sprinkled in.`: who? `${EX[k].name} builds ${T0.n.toLowerCase()} for ${who}.`: `${EX[k].name} builds ${T0.n.toLowerCase()}: it helps keep you steady and upright.`); }
+      return true; };
+    // a main-focus discipline gets a slot of its own; everything else takes turns in one shared slot, a different one each workout
+    const mains=TL.filter(t=>TRAIT[t].d&&dLv(t)==='main'), rest=TL.filter(t=>!mains.includes(t));
+    for(const t of mains) tryT(t);
+    for(let j=0;j<rest.length;j++) if(tryT(rest[(n0+j)%rest.length])) break; }
   for(const m in MINOR){ const Mn=MINOR[m]; if(!(T[m]>0)||!Mn.days.includes(type)) continue; const have=loVol(items)[m]||0, need=T[m]-(done[m]||0)-have;
     if(need<1.5) continue; const k=Mn.moves.find(x=>EX[x]&&!used.has(x)&&!lim.has(x)&&avail(x,g)&&!loadsTired(x)&&!(FAM[x]&&fams().has(FAM[x]))); if(!k) continue;
     const hosts=1+later.filter(t=>Mn.days.includes(t)).length, Pz=presc(k,'iso',d,g,{phase,deload:W.deload,energy:X.energy});
@@ -8763,7 +9476,7 @@ function rebalancePlan(m){
   const cut=(lo,it)=>{ const o=rec(lo,it,'cut'); if(it.sets>1){ it.sets--; move(lo,it,-1); } else { move(lo,it,-1); it.sets=0; it._rm=1; } fin(o,it); };
   const add=(lo,it)=>{ const o=rec(lo,it,'add'); it.sets++; move(lo,it,1); fin(o,it); };
   const hard=(lo,it,n)=>Object.entries(exOf(it).m).every(([k,w])=>!MAIN.includes(k)||((v[k]||0)+w*n*fq(lo)<=LIM.cap&&sess(lo,k)+w*n<=LIM.sessCap));
-  const best=(k,lo,avoid)=>Object.keys(EX).filter(x=>!EX[x].warm&&(EX[x].m[k]||0)>=1&&!lim.has(x)&&avail(x,gd)&&!P.loadouts[lo].items.some(y=>y.ex===x&&!y._rm)&&(!avoid||(EX[x].m[avoid]||0)<=.25))
+  const best=(k,lo,avoid)=>Object.keys(EX).filter(x=>!EX[x].warm&&grpOn(x)&&!EX[x].nc&&(EX[x].m[k]||0)>=1&&!lim.has(x)&&avail(x,gd)&&!P.loadouts[lo].items.some(y=>y.ex===x&&!y._rm)&&(!avoid||(EX[x].m[avoid]||0)<=.25))
     .map(x=>[x,(EX[x].m[k]||0)-.15*Object.entries(EX[x].m).reduce((a,[mm,w])=>a+(mm===k?0:w),0)]).sort((a,b)=>b[1]-a[1]).map(x=>x[0])[0];
   // spend minutes in one workout on the muscles furthest under target (never on m itself)
   const spend=(lo,budget)=>{ let g=0; while(budget>1.2&&g++<20){ const need=MAIN.filter(k=>k!==m&&(v[k]||0)<top(k)-2).sort((p,q)=>(v[p]||0)-(v[q]||0)).slice(0,4); if(!need.length) break; let done=false;
@@ -8907,7 +9620,7 @@ function muscleSheet(m){ const Tw=wkTpl(), v=tplVol(Tw), st=muscleWeek(m,Tw), gd
   const srcs= st.src.length? `${direct.length?`<h4 class="sec"><span class="role r1">Works it directly</span><small>${fmt(direct.reduce((a,r)=>a+r.tot,0))} sets</small></h4><ul class="msrc">${direct.map(srcRow).join('')}</ul>`:''}
       ${helps.length?`<h4 class="sec"><span class="role r2">Also helps</span><small>${fmt(helps.reduce((a,r)=>a+r.tot,0))} sets, counted at half</small></h4><ul class="msrc">${helps.map(srcRow).join('')}</ul>`:''}`
     : `<p class="note">Nothing in this week's plan trains ${esc(mLow(m))} yet.</p>`;
-  const cands= main? Object.keys(EX).filter(k=>!EX[k].warm&&(EX[k].m[m]||0)>=1&&!lim.has(k)&&avail(k,gd))
+  const cands= main? Object.keys(EX).filter(k=>!EX[k].warm&&grpOn(k)&&!EX[k].nc&&(EX[k].m[m]||0)>=1&&!lim.has(k)&&avail(k,gd))
       .map(k=>[k,(EX[k].m[m]||0)-.15*Object.entries(EX[k].m).reduce((a,[mm,w])=>a+(mm===m?0:w),0)]).sort((a,b)=>b[1]-a[1]).slice(0,4).map(x=>x[0]): [];
   const los=[...new Set(wkTpl().days.filter(x=>x&&S.loadouts[x]))], base= S.prof.exp==='new'? 2: 3;
   const addList= cands.length? `<ul class="madd">${cands.map(k=>{
@@ -9874,16 +10587,16 @@ function setLabel(it,done){ if(exOf(it).type==='time') return `Start set ${done+
 function paneFor(it,items,p,d){
   const ex=exOf(it), timing=T&&T.id===it.id&&T.date===d, pane=ui.pane==='swap'? 'watch': ui.pane||'watch';
   const slow= it.pg&&/slow/.test(it.pg[1]||'')? (it.pg[0]==='down'? 'Much lighter today, so lower it slowly, about 3 seconds down. Slow reps keep it challenging.': 'Lower it slowly, about 3 seconds down. That keeps it hard until the next weight up is in reach.'): '';
-  const st=ex.steps||[], cue= posNote(it.ex)||slow||(it.gr==='legs'? `Easy on your legs after today's leg work, so ${ex.name.toLowerCase()} instead of running or jumping.`: '')||(st.length>1? st[1]: st[0]||'');
+  const st=ex.steps||[], cue= posNote(it.ex)||riskNote(it.ex)||slow||(it.gr==='legs'? `Easy on your legs after today's leg work, so ${ex.name.toLowerCase()} instead of running or jumping.`: '')||(st.length>1? st[1]: st[0]||'');
   const E=ui.edit&&ui.edit.id===it.id? ui.edit: null, edOpen=!!E&&!E.auto, rest=!!R&&R.date===d&&!R.go&&!(T&&T.date===d)&&R.end-Date.now()>5000;
   // what takes the figure's place: the set editor, the set just done (while resting), or the list of sets done
   const fins=finOn(it,d), cele=celeOn(it,d), panel= cele||fins? '': edOpen? qEditor(it,p,E): rest&&E&&E.auto? setDone(it,p,E,d): ui.logv===it.id&&doneOf(p,it)? logList(it,p,d): '';
-  const tm= fins? null: cele? TM_END: tmState(it,d), v=ex.rec? 'both': sesView(it.ex), spin= pane==='watch'&&v==='orbit', cur= pane==='steps'? 'steps': spin? 'orbit': 'both';
+  const tm= fins? null: cele? TM_END: tmState(it,d), v=noPose(it.ex)? 'both': sesView(it.ex), spin= pane==='watch'&&v==='orbit', cur= pane==='steps'? 'steps': spin? 'orbit': 'both';
   // a recovery item has its card in place of the figure, and no 360° view
-  const opts= ex.rec? [['both','Picture'],['steps','Steps']]: [['both','Two views']].concat(GLOK()?[['orbit','360°']]:[]).concat([['steps','Steps']]);
+  const opts= noPose(it.ex)? [['both','Picture'],['steps','Steps']]: [['both','Two views']].concat(GLOK()?[['orbit','360°']]:[]).concat([['steps','Steps']]);
   const seg=`<div class="vseg" role="group" aria-label="How to show the move">${opts.map(([k,l])=>`<button data-act="sview" data-v="${k}" aria-pressed="${cur===k}">${l}</button>`).join('')}</div>`;
   const fig= pane==='steps'? stepsStage(it.ex,1)
-    : ex.rec? `<div class="fbox stage rec">${recCard(it.ex)}<span class="phase">${esc(ex.tempo||'')}</span></div>`
+    : noPose(it.ex)? `<div class="fbox stage rec">${figSVG(it.ex)}<span class="phase">${esc(ex.tempo||'')}</span></div>`
     : `<div class="fbox stage${spin?' orbit':''}" data-anim="${it.ex}"${spin?` data-yaw="${ui.yaw}" data-auto="1"`:''}>${figSVG(it.ex,0,'',v)}<span class="phase"></span>${spin?'<span class="spinhint">Drag to turn</span>':''}</div>`;
   const [cw,ch]=CWH, dd=bdPath(cw,ch,CPW), pr= tm? tm.pr.toFixed(2): 0;
   return `<div class="sx3${panel?' m-log':''}${tm?' '+tm.cls:''}${timing&&T.paused?' paused':''}${cele?' cele'+(ui.cele.lite?' lite':''):''}${fins?' m-fin':''} ph-${phaseOf(it)}">
@@ -9984,12 +10697,12 @@ function swapSheet(){ const d=ui.date, W=ui.sw, items=itemsFor(d), it=W&&items.f
   const btns=k=>cust? `<button class="btn sm ghost" data-act="swuse" data-ex="${k}">Today</button><button class="btn sm mint" data-act="swuse" data-ex="${k}" data-al="1">Always</button>`: `<button class="btn sm mint" data-act="swuse" data-ex="${k}">Use this</button>`;
   // a warm-up, cardio or cool-down move swaps for another of its kind
   // (a cool-down move also lists the recovery you have here: rolling, massage, breathing, heat and cold)
-  const lim=limSet(), wl0= ex.warm? Object.keys(EX).filter(k=>k!==it.ex&&!skip.has(k)&&!lim.has(k)&&avail(k,g)&&(it.blk==='cardio'? EX[k].cardio&&EX[k].ph!=='warm'||k==='march_in_place': EX[k].ph===ex.ph)): null;
+  const lim=limSet(), wl0= ex.warm? Object.keys(EX).filter(k=>k!==it.ex&&!skip.has(k)&&!lim.has(k)&&avail(k,g)&&grpOn(k)&&(it.blk==='cardio'? EX[k].cardio&&EX[k].ph!=='warm'||k==='march_in_place': EX[k].ph===ex.ph)): null;
   const wl= wl0&&wl0.filter(k=>!EX[k].rec).slice(0,5), wr= wl0? wl0.filter(k=>EX[k].rec).sort((a,b)=>recOrd(a)-recOrd(b)): [];
   // you picked something cold on a lifting day: say why that's a poor time, what to do today instead, and when it fits
   if(W.cold&&EX[W.cold]) return head+chosen+coldGuard(it,W.cold,d);
-  const sub=k=>{ const e=EX[k]; return e.rec? (e.cold&&liftDay(d)? 'Best on a rest day': e.tempo||''): e.lo?'Easy on the joints':e.kind==='int'?'Short bursts':'Steady pace'; };
-  const rows=ks=>`<ul class="alist">${ks.map(k=>`<li${EX[k].cold&&liftDay(d)?' class="later"':''}><span class="athumb${EX[k].rec?' rc':''}">${figSVG(k,1)}</span><div><b>${esc(EX[k].name)}</b><small>${esc(sub(k))}</small></div><div class="ab"><button class="btn sm ghost" data-guide="${k}">How</button>${btns(k)}</div></li>`).join('')}</ul>`;
+  const sub=k=>{ const e=EX[k]; return e.rec? (e.cold&&!e.mild&&liftDay(d)? 'Best on a rest day': e.tempo||''): e.lo?'Easy on the joints':e.kind==='int'?'Short bursts':'Steady pace'; };
+  const rows=ks=>`<ul class="alist">${ks.map(k=>`<li${EX[k].cold&&!EX[k].mild&&liftDay(d)?' class="later"':''}><span class="athumb${noPose(k)?' rc':''}">${figSVG(k,1)}</span><div><b>${esc(EX[k].name)}</b><small>${esc(sub(k))}</small></div><div class="ab"><button class="btn sm ghost" data-guide="${k}">How</button>${btns(k)}</div></li>`).join('')}</ul>`;
   const list= wl? (wl.length||wr.length? (wl.length? rows(wl): '')+(wr.length? `<h4 class="swh">Recovery you have here</h4>${rows(wr)}`: ''): '<p class="note">Nothing else fits here with your equipment.</p>'): altList(it.ex,btns,skip,g);
   return head+chosen+lead+`<h4 class="swh">${lead&&(W.why==='hard'||W.why==='easy')?'Or a different move':'Do this instead'}</h4>${list}`; }
 // make the swap: today's move changes, and whatever the answer taught Spotter is kept
@@ -10012,7 +10725,7 @@ const liftDay=d=> itemsFor(d).some(x=>!exOf(x).warm);
 function nextColdDay(d){ for(let k=1;k<=7;k++){ const dt=addD(d,k); if(!planOf(dt).L||!liftDay(dt)) return dt; } return null; }
 // the guardrail for cold after lifting: what's wrong with now, what to do today instead, when it fits, and your choice
 function coldGuard(it,k,d){ const g=gearOf(d), lim=limSet(), heat=['rec_sauna','rec_steam_room','rec_hot_bath'].find(x=>avail(x,g)&&!lim.has(x)), nd=nextColdDay(d), nm=EX[k].name, lc=s=>s.charAt(0).toLowerCase()+s.slice(1);
-  const when= nd? `${cap1(lc(nm))} fits ${nd===addD(d,1)? 'tomorrow': nice(nd,{weekday:'long'})} (${planOf(nd).L? 'no lifting that day': 'your rest day'}), or any time 4 to 6 hours after you lift.`: `Save it for a rest day, or 4 to 6 hours after you lift.`;
+  const when= nd? `${cap1(lc(nm))} fits ${nd===addD(d,1)? 'tomorrow': nice(nd,{weekday:'long'})} (${planOf(nd).L? 'no lifting that day': 'your rest day'}). How long to wait after lifting isn't known yet, so a day without lifting is the safe bet.`: `Save it for a day without lifting. How long to wait after lifting isn't known yet.`;
   const today= heat? `For today, ${lc(EX[heat].name)} is fine right after lifting and helps you relax.`: `For today, keep ${lc(exOf(it).name)}.`;
   return `<div class="swnote guard"><span class="gi" aria-hidden="true">${ico('coldplunge')}</span><div><b>Cold right after lifting can blunt muscle growth</b><p>${esc(today)}</p><p>${esc(when)}</p></div></div>
     <div class="lrow gch">${heat? `<button class="btn mint" data-act="swuse" data-ex="${heat}">Use ${esc(lc(EX[heat].name))} instead</button>`: `<button class="btn mint" data-act="close">Keep ${esc(lc(exOf(it).name))}</button>`}<button class="btn ghost" data-act="swuse" data-ex="${k}" data-ok="1">Keep ${esc(lc(nm))}</button></div>`; }
@@ -10036,11 +10749,12 @@ function finPane(items,p,d){ const s=daySummary(d), left=s.total-s.sets, mins=p.
   const cl= s.bests.length? `New best on ${listJoin(s.bests.slice(0,2).map(b=>exOf(b.it).name))}. Nice.`: left>0? 'Short on time or energy? Logging what you did still moves you forward.': 'Every set done. That\'s a full session.';
   return `<div class="fin">${coachCard([cl],1)}<h2>Finish workout</h2><p class="note">${left>0?`${plural(left,'set')} not done yet. Finishing marks ${left===1?'it':'them'} as skipped; everything you logged is kept.`:'Every set is done. Nice work.'}</p>${stats}<div class="s-act">${finFoot(items,p,d)}</div>${recAfter(items,d)}${bests}${rows}</div>${resetCard(p,d)}`; }
 /* after the workout, if where you trained has a sauna, steam room, bath or cold plunge: what fits now, and what to save.
-   Heat is fine right after lifting (drink water after); cold right after lifting can blunt muscle growth, so it waits. */
+   Heat is fine right after lifting as far as research shows (drink water after); a cold plunge right after lifting can blunt muscle growth,
+   and no study has shown how long a gap is enough, so it waits for a day without lifting. */
 function recAfter(items,d){ const g=gearOf(d), lift=items.some(x=>!exOf(x).warm), have=new Set(items.map(x=>x.ex)), rows=[], lc=s=>s.charAt(0).toLowerCase()+s.slice(1);
   const heat=['rec_sauna','rec_steam_room','rec_hot_bath'].find(k=>avail(k,g)&&!have.has(k)), cold=avail('rec_ice_bath',g)&&!have.has('rec_ice_bath');
   if(heat) rows.push([EX[heat].tool,`${EX[heat].name}: ${EX[heat].tempo.toLowerCase()}`,'Good after a workout. Drink water after.']);
-  if(cold&&lift){ const nd=nextColdDay(d); rows.push(['coldplunge','Save the cold plunge',`Right after lifting it can blunt muscle growth. It fits ${nd? (nd===addD(d,1)?'tomorrow':nice(nd,{weekday:'long'})): 'a rest day'}, or 4 to 6 hours from now.`]); }
+  if(cold&&lift){ const nd=nextColdDay(d); rows.push(['coldplunge','Save the cold plunge',`Right after lifting it can blunt muscle growth. It fits ${nd? (nd===addD(d,1)?'tomorrow':nice(nd,{weekday:'long'})): 'a rest day'}, a day without lifting.`]); }
   else if(cold) rows.push(['coldplunge',`Cold plunge: ${EX.rec_ice_bath.tempo.toLowerCase()}`,'No lifting today, so it fits.']);
   return rows.length? `<div class="recaft"><h4>After this, if you have time</h4>${rows.map(([ic,t,n])=>`<div class="ra"><span class="rai ${ic==='coldplunge'?'cold':'warm'}" aria-hidden="true">${ico(ic)}</span><div><b>${esc(t)}</b><small>${esc(n)}</small></div></div>`).join('')}</div>`: ''; }
 // each exercise in the finish list: what you logged, and (tap Edit) its sets to change and other moves to swap to
@@ -10267,6 +10981,20 @@ function recCard(id,cls){ const ex=EX[id], k=ex.rec, pc='var(--pc,#6FDDF0)';
       ${word('in',(ex.brw||[])[0]||'Breathe in')}${b[1]?word('h1',(ex.brw||[])[1]||'Hold'):''}${word('out',(ex.brw||[])[2]||'Breathe out')}${b[3]?word('h2',(ex.brw||[])[3]||'Hold'):''}`; }
   return `<svg viewBox="0 0 400 220" class="figsvg reccard rc-${k} ${cls||''}" role="img" aria-label="${esc(ex.name)}">${body}</svg>`; }
 
+/* ---------- a move with no pose yet (the newer library, until the .glb character arrives) ----------
+   The body map with the muscles it works lit up, its group's icon, what it works and its pace. Same size as a recovery card. */
+const noPose=id=>!!(EX[id]&&(EX[id].rec||(EX[id].anim||{}).np));
+const NX_IC={yoga:'breath',dance:'spark',athletic:'up',landing:'up',trot:'body',rotpow:'body',rotcore:'body'};
+function moveCard(id,cls){ const ex=EX[id], pc='var(--pc,#6FDDF0)', mm=ex.hm||ex.m||{}, gs=nxGroups(id)||[], ic=NX_IC[gs[0]]||'spark';
+  const map=bodySVG(mm,1,null,(m,v)=> v>0? `color-mix(in srgb, ${pc} ${Math.round(45+v*55)}%, #0B1440)`: '')
+    .replace('<svg viewBox="0 0 410 420" class="bodysvg"','<svg x="0" y="4" width="232" height="212" viewBox="0 0 410 420" class="bodysvg"');
+  const top=Object.entries(mm).sort((a,b)=>b[1]-a[1])[0], what= ex.warm&&(ex.wk||[]).length? ex.wk[0]: top&&MUSCLES[top[0]]? mName(top[0]): '';
+  const T=(x,y,txt,sz,o)=>`<text x="${x}" y="${y}" font-size="${sz}" ${o||''}>${esc(txt)}</text>`;
+  return `<svg viewBox="0 0 400 220" class="figsvg reccard rc-move ${cls||''}" role="img" aria-label="${esc(ex.name)}">${map}
+    <circle cx="318" cy="84" r="56" fill="color-mix(in srgb, ${pc} 14%, transparent)" stroke="${pc}" stroke-width="3"/>
+    <g transform="translate(272,38) scale(3.8)"><path d="${IC[ic]||IC.spark}" fill="none" stroke="${pc}" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></g>
+    ${what? T(318,170,what,21,'text-anchor="middle" class="rct"'): ''}${ex.uni? T(318,198,'Each side',17,'text-anchor="middle" class="rcs"'): ''}</svg>`; }
+
 /* ---------- Loadouts: like custom classes. Pick one from the list, see what's in it, change it, equip it. ---------- */
 const WORK_IDS=()=>Object.keys(EX).filter(k=>!EX[k].warm||EX[k].ph==='cardio');
 const unlocks=g=>WORK_IDS().filter(k=>avail(k,g)).length;
@@ -10389,12 +11117,12 @@ function openGuide(id){
   const adds= ex.warm? '': `<div class="gadd">${!ok?`<p class="note">Not possible with ${esc(g.name)}. It needs ${esc(listJoin(gearNeed(id)))}.</p>`:''}${lim?'<p class="note">You marked a limit this move can aggravate. Go light, and skip it if it hurts.</p>':''}
     <div class="lrow">${r.L&&ok?(inToday?'<span class="pill">In today\'s workout</span>':`<button class="btn mint" data-act="addtoday" data-ex="${id}">Add to today</button>`):''}<button class="btn ghost" data-act="addto" data-ex="${id}">Add to a workout</button></div></div>`;
   openSheet(`<div class="gw f-${libFam(id)}"><div class="shh"><h2>${esc(ex.name)}</h2><button class="btn ghost sm" data-act="close">${sheetStack.length?'Back':'Close'}</button></div>
-  ${ex.rec? `<div class="fbox big rec">${recCard(id)}</div>`: `<div class="fbox big" data-anim="${id}">${figSVG(id,0,'','both')}<span class="phase"></span><button class="btn sm pp" data-act="pp">Pause</button></div>`}
+  ${noPose(id)? `<div class="fbox big rec">${figSVG(id)}</div>`: `<div class="fbox big" data-anim="${id}">${figSVG(id,0,'','both')}<span class="phase"></span><button class="btn sm pp" data-act="pp">Pause</button></div>`}
   <div class="mchips">${chips}</div>
   <dl class="gfacts"><div><dt>Equipment</dt><dd>${gearNeed(id).length? esc(cap1(listJoin(gearNeed(id)))): 'None needed'}${gearOpt(id)? `<small>${ok==='db'?'Hold dumbbells to make it harder.':'Hold dumbbells to make it harder, if you have them.'}</small>`:''}</dd></div><div><dt>${ex.rec?'How':'Tempo'}</dt><dd>${esc(ex.tempo)}</dd></div></dl>${adds}
   ${histHTML(id)}
   <h3 class="h3">Step by step</h3>
-  ${ex.rec? `<ol class="steps rec">${(ex.steps||[]).map((t,i)=>`<li><p><b>${i+1}</b>${esc(t)}</p></li>`).join('')}</ol>`
+  ${noPose(id)? `<ol class="steps rec">${(ex.steps||[]).map((t,i)=>`<li><p><b>${i+1}</b>${esc(t)}</p></li>`).join('')}</ol>`
     : `<ol class="steps">${stepUs(id).map((u,i)=>`<li><div class="fbox">${figSVG(id,u,'','both')}</div><p><b>${i+1}</b>${esc((ex.steps||[])[i]||'')}</p></li>`).join('')}</ol>`}
   <div class="gcols"><section><h3>Set up</h3><ol>${ex.setup.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></section>
   <section><h3>Do it</h3><ol>${ex.cues.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></section>
@@ -11468,7 +12196,7 @@ document.addEventListener('click',e=>{
     case 'swcause': if(ui.sw){ ui.sw.cause=t.dataset.v; reSheet(()=>openSheet(swapSheet())); } break;
     case 'swuse': if(ui.sw){ const k=t.dataset.ex;
         // something cold on a lifting day: show the guardrail first; "Keep" on that card goes ahead
-        if(EX[k]&&EX[k].cold&&liftDay(ui.date)&&!t.dataset.ok){ ui.sw.cold=k; reSheet(()=>openSheet(swapSheet())); break; }
+        if(EX[k]&&EX[k].cold&&!EX[k].mild&&liftDay(ui.date)&&!t.dataset.ok){ ui.sw.cold=k; reSheet(()=>openSheet(swapSheet())); break; }
         doSwap(ui.sw.id,k,!!t.dataset.al); } break;
     case 'swwt': if(ui.sw){ const d=ui.date, m=S.mods[d]=S.mods[d]||{}, sid=ui.sw.id, w=+t.dataset.w, u=snapshot(); m[sid]=Object.assign({},m[sid],{wt:String(w)}); ui.sw=null; persist(); closeAll(); render(); toast(`${wDisp(w)} for the rest of today.`,u); } break;
     case 'pane': ui.pane=t.dataset.p; ui.step=0; ui.edit=null; render(); break;

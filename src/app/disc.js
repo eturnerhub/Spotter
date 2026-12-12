@@ -12,9 +12,9 @@ const DISC={
   mobility:{n:'Stretching, mobility and joint care',s:'Flexibility, posture resets and joint care. No yoga needed.',ic:'leaf',live:1,fx:{main:'Longer cool-downs and extra mobility in every warm-up',some:'A stretch more in your cool-downs',demand:'Stretching days when you ask for them'}},
   combat:{n:'Combat and martial arts',s:'Boxing, kickboxing, bag work and footwork',ic:'flame',live:1,fx:{main:'Shadow boxing as your cardio, and a little more of it',some:'Shadow boxing as your cardio more often',demand:'Shadow boxing when you add it'}},
   swim:{n:'Swimming',s:'Pool strokes, drills and swim fitness',ic:'pool',live:0},
-  yoga:{n:'Yoga, Pilates and mind-body',s:'Yoga flows, mat Pilates and breath-led movement',ic:'breath',live:0},
-  dance:{n:'Dance, ballet and barre',s:'Barre, turnout, balance and posture',ic:'spark',live:0},
-  athletic:{n:'Athletic power and agility',s:'Jumps, sprints, agility and explosive moves',ic:'up',live:0},
+  yoga:{n:'Yoga, Pilates and mind-body',s:'Yoga poses, mat Pilates and breath-led movement',ic:'breath',live:1,fx:{main:'Yoga poses in your warm-ups and cool-downs, and a Pilates move in every workout',some:'A yoga pose or a Pilates move worked into your week',demand:'Yoga and Pilates moves when you swap or add them'}},
+  dance:{n:'Dance, ballet and barre',s:'Barre, turnout, balance and posture',ic:'spark',live:1,fx:{main:'Barre moves in your warm-ups, and barre strength in every leg workout',some:'A barre move worked into your week',demand:'Barre moves when you swap or add them'}},
+  athletic:{n:'Athletic power and agility',s:'Jumps, landings, quick feet and explosive moves',ic:'up',live:1,fx:{main:'Jumps and quick feet in every workout, in short, crisp sets',some:'A jump or quick-feet drill worked into your week',demand:'Power moves when you swap or add them'}},
   other:{n:'Something else',s:'Name it and Spotter keeps it in mind',ic:'custom',live:0}};
 const DLV={main:'Main focus',some:'Sprinkle in',demand:'On demand'};
 // what each sport asks of your body. tr: its traits; guard: the muscles it works hardest, rested before and on play days
@@ -38,7 +38,7 @@ const GUARDM=k=> k==='sh'? ['front_delts','side_delts','rear_delts']: [k];
    cool = stretches for the cool-down. A trait with none of these yet waits for its moves (shown as coming later). */
 const UPPERD=['full','upper','push','pull'], LOWERD=['full','lower','legs'], ANYD=['full','upper','lower','push','pull','legs'];
 const TRAIT={
-  trot:{n:'Upper-back rotation'},
+  trot:{n:'Upper-back rotation',lift:['rot_band_archer'],ty:UPPERD,warm:['mob_thoracic_open_book','mob_golf_hip_tspine','rot_thread_the_needle','rot_seated_chair_twist','rot_wall_open_book','rot_quadruped_twist','mob_worlds_greatest'],cool:['mob_thoracic_open_book','rot_thread_the_needle']},
   hiprot:{n:'Hip rotation',warm:['hip_circles'],cool:['figure_four_stretch','butterfly_stretch']},
   antirot:{n:'Core that resists twisting',lift:['dead_bug','bird_dog','plank'],ty:ANYD},
   onearm:{n:'One-arm shoulder control',lift:['one_arm_row','prone_y_raise','band_pull_apart'],ty:UPPERD},
@@ -46,14 +46,14 @@ const TRAIT={
   calf:{n:'Strong calves and ankles',lift:['single_leg_calf_raise','standing_calf_raise'],ty:LOWERD,cool:['calf_stretch']},
   cuff:{n:'Shoulder care',lift:['face_pull','band_pull_apart','prone_y_raise'],ty:UPPERD,warm:['arm_circles']},
   balance:{n:'One-leg balance',lift:['single_leg_rdl'],ty:LOWERD},
-  rotpow:{n:'Rotational power'},
+  rotpow:{n:'Rotational power',lift:['rot_band_chop','rot_db_chop','rot_band_punch','rot_db_lift','rot_band_lift','rot_half_kneel_chop','rot_step_pivot_drive'],ty:ANYD,warm:['rot_shadow_swing']},
   forearm:{n:'Forearm and wrist care',lift:['hammer_curl'],ty:UPPERD},
   eccq:{n:'Quads for long descents',lift:['wall_sit','split_squat'],ty:LOWERD},
   lathip:{n:'Side-hip stability',lift:['band_lateral_walk','single_leg_glute_bridge','lateral_lunge'],ty:LOWERD},
   ankle:{n:'Ankle mobility',warm:['leg_swings'],cool:['calf_stretch']},
   stepup:{n:'Step-up endurance',lift:['step_up','reverse_lunge'],ty:LOWERD},
   core:{n:'Core endurance',lift:['plank','hollow_hold','bird_dog'],ty:ANYD},
-  landing:{n:'Landing softly'},
+  landing:{n:'Landing softly',lift:['lnd_mini_jump_stick','lnd_step_off_stick','lnd_lateral_hop_stick','lnd_broad_hop_stick','lnd_quarter_turn_stick','lnd_single_leg_hop_stick'],ty:LOWERD,warm:['lnd_snap_down','lnd_single_leg_snap']},
   adduct:{n:'Inner-thigh strength',lift:['sumo_squat','lateral_lunge'],ty:LOWERD,cool:['butterfly_stretch']},
   hamecc:{n:'Hamstring strength',lift:['single_leg_rdl','db_rdl','leg_curl'],ty:LOWERD},
   pull:{n:'Pulling strength',lift:['pull_up','chin_up','inverted_row','one_arm_row','band_row'],ty:UPPERD},
@@ -63,13 +63,17 @@ const TRAIT={
   glutham:{n:'Glute and hamstring balance',lift:['hip_thrust','single_leg_glute_bridge','glute_bridge'],ty:LOWERD},
   shend:{n:'Shoulder endurance',lift:['face_pull','band_pull_apart','lateral_raise'],ty:UPPERD,warm:['arm_circles']},
   pushpow:{n:'Push-up power',lift:['push_up'],ty:UPPERD},
-  rotcore:{n:'Rotational core'},
+  rotcore:{n:'Rotational core',lift:['rot_half_kneel_chop','rot_band_chop','rot_db_chop','rot_band_lift','rot_db_lift'],ty:ANYD},
   hinge:{n:'Bending from the hips',lift:['db_rdl','kb_deadlift','glute_bridge'],ty:LOWERD},
   squat:{n:'Comfortable squatting',lift:['goblet_squat'],ty:LOWERD,warm:['bodyweight_squat']},
   backrel:{n:'Lower-back relief',cool:['knee_to_chest','childs_pose']},
   grip:{n:'Grip and shoulder care',lift:['hammer_curl','band_pull_apart'],ty:UPPERD},
   // calisthenics sprinkled in: one bodyweight skill move
-  calis:{n:'A bodyweight skill',lift:['pike_push_up','hollow_hold','pull_up','diamond_push_up'],ty:ANYD}};
+  calis:{n:'A bodyweight skill',lift:['pike_push_up','hollow_hold','pull_up','diamond_push_up'],ty:ANYD},
+  // disciplines as traits (d:1): sprinkled in, or with a slot of their own in every workout as a main focus. msg is the reason line.
+  yoga:{n:'Yoga and Pilates',d:1,msg:'a Pilates move for your core and hips.',lift:['pil_hundred','pil_side_lying_leg','pil_heel_slides'],ty:ANYD,warm:['yog_cat_cow','yog_downward_dog','yog_warrior_2','yog_warrior_1','yog_tree_pose'],cool:['yog_low_lunge','yog_supine_twist']},
+  dance:{n:'Barre',d:1,msg:'barre strength, from your dance and barre.',lift:['bal_barre_plie','bal_arabesque_lift','bal_turnout_clamshell','bal_releve_pointe_prep','bal_barre_squat_pulse'],ty:LOWERD,warm:['bal_tendu_degage','bal_rond_de_jambe','bal_center_balance','bal_foot_doming']},
+  athletic:{n:'Power and agility',d:1,msg:'short, crisp power work.',lift:['ply_squat_jump','ply_lateral_skater','ply_broad_jump','ath_pogo_hop','ply_box_jump','ath_explosive_step_up','ath_db_push_press'],ty:ANYD,card:['ath_fast_feet','ath_lateral_shuffle']}};
 const traitLive=t=>{ const x=TRAIT[t]; return !!x&&!!((x.lift&&x.lift.length)||(x.warm&&x.warm.length)||(x.cool&&x.cool.length)); };
 // your picks (with defaults from your starting point for anyone who hasn't picked yet)
 function discOf(p){ p=p||S.prof; if(p.disc&&Object.keys(p.disc).length) return p.disc; const k=p.kind;
@@ -87,7 +91,7 @@ function sportLoad(p){ p=p||S.prof; return Object.keys(p.sports||{}).length? tra
 function sportGuard(d){ const tm=dowOf(addD(d,1)), ms=new Set(), why=[]; let lvl=1;
   for(const x of sportsOn().filter(x=>x.s==='in'&&(x.days||[]).length)){ const S0=SPORT[x.k]; if(!x.days.includes(tm)||!S0.guard.length) continue;
     const many=x.days.length>=3; lvl=Math.min(lvl,many? .6: .3); for(const g of S0.guard) for(const m of GUARDM(g)) ms.add(m);
-    why.push(many? `${S0.n} tomorrow: today goes a little lighter on ${S0.gn}.`: `${S0.n} tomorrow: today goes easy on ${S0.gn}, so you play fresh. Those sets come later in the week.`); }
+    why.push(many? `${S0.n} tomorrow: today goes a little lighter on ${S0.gn}.`: `${S0.n} tomorrow: today goes easy on ${S0.gn}, so you're fresher when you play. Those sets come later in the week.`); }
   return ms.size? {ms,why,lvl}: null; }
 // the day you play and the day before: what the sport works hardest gets extra stretching
 function sportCare(d){ const dw=dowOf(d), tm=dowOf(addD(d,1)), ms=new Set(), why=[];
@@ -96,7 +100,19 @@ function sportCare(d){ const dw=dowOf(d), tm=dowOf(addD(d,1)), ms=new Set(), why
   return ms.size? {ms,why}: null; }
 // the traits your sports (and sprinkled-in calisthenics) bring, as a list to take turns through
 function traitList(){ const t=[]; for(const x of sportsOn()) for(const tr of SPORT[x.k].tr) if(!t.includes(tr)) t.push(tr);
-  if(dLv('calis')==='some') t.push('calis'); for(const tr of stageTraits()) if(!t.includes(tr)) t.push(tr); return t; }
+  if(dLv('calis')==='some') t.push('calis'); for(const tr of stageTraits()) if(!t.includes(tr)) t.push(tr);
+  for(const k of ['yoga','dance','athletic']){ const lv=dLv(k); if(lv==='main'||lv==='some') t.push(k); } return t; }
+// a main-focus discipline's own warm-up moves and stretches (they come first)
+const traitMain=()=>traitList().filter(t=>TRAIT[t]&&TRAIT[t].d&&dLv(t)==='main');
+const traitWarmMain=()=>[...new Set(traitMain().flatMap(t=>TRAIT[t].warm||[]))];
+const traitCoolMain=()=>[...new Set(traitMain().flatMap(t=>TRAIT[t].cool||[]))];
+/* moves from the newer library (data_next.js) join swaps and alternatives only once one of their groups is part of your week
+   (a sport that brings it, a discipline you picked, even on demand), so nobody else's plans or swaps change */
+let NXG=null;
+function nxGroups(k){ if(!NXG){ NXG={}; if(typeof EX_NEXT!=='undefined') for(const [t,x] of Object.entries(TRAIT)) for(const id of [...(x.lift||[]),...(x.warm||[]),...(x.cool||[]),...(x.card||[])]) if(EX_NEXT[id]) (NXG[id]=NXG[id]||[]).push(t); }
+  return NXG[k]||null; }
+function grpOn(k){ if(typeof EX_NEXT==='undefined'||!EX_NEXT[k]) return true; const gs=nxGroups(k)||[], on=new Set(traitList());
+  return gs.some(t=>on.has(t)||(DISC[t]&&dLv(t)==='demand')); }
 // whose trait it is, for the reason line
 function traitWho(tr){ if(tr==='calis') return 'bodyweight training'; const x=sportsOn().find(x=>SPORT[x.k].tr.includes(tr)); return x? (x.k==='other'&&S.prof.sportO? S.prof.sportO: SPORT[x.k].n).toLowerCase(): ''; }
 // warm-up moves and cool-down stretches your sports ask for

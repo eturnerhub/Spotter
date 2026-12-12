@@ -12,6 +12,8 @@
    - Holds, yoga poses, mobility drills, balance work and agility cardio use warm:1 and m:{}
      so they never inflate weekly muscle hard-set counts (per data/v2/IMPORT-NOTES.md).
    - NEED_NEXT uses only existing EQUIP keys from src/app/core.js.
+   - pw:1 marks power and landing work: short, crisp sets of 5 to 8 that don't climb toward 15 or 20 reps (presc in auto.js).
+     nc:1 marks moves that don't count toward weekly muscle set targets (jumps and landing drills), so they never take lifting volume.
    - risk flags knee, back and preg notes per move; RISK_NEXT collects IDs for LIMITS (core.js)
      and SUPINE / PRONE / JUMPS / PREG_CARE (stage.js). */
 
@@ -46,7 +48,7 @@ yog_warrior_1:{name:'Warrior I', cat:'Stretch', ph:'warm', warm:1, eq:'bw', uni:
   feel:'Your front thigh working and a stretch at the front of your back hip.',
   avoid:['Front knee caving inward.','Arching your lower back to reach higher.'],
   why:'Builds steady leg strength while opening the front of your hips and chest.',
-  steps:['Lunge stance, back heel down, front knee over ankle.','Reach both arms overhead, shoulders relaxed. Switch sides halfway.'],
+  steps:['Lunge stance, back heel down, front knee over ankle.','Reach both arms overhead, shoulders relaxed. Then the other side.'],
   risk:{knee:'Holding a bent front knee can bother sore knees. Use a shorter, higher stance.', back:'Reaching overhead with tight hips can arch the lower back. Keep your ribs down.'}},
 
 yog_warrior_2:{name:'Warrior II', cat:'Stretch', ph:'warm', warm:1, eq:'bw', uni:1, type:'time', def:{sets:1,sec:30,wt:'bw'},
@@ -56,7 +58,7 @@ yog_warrior_2:{name:'Warrior II', cat:'Stretch', ph:'warm', warm:1, eq:'bw', uni
   feel:'Your front thigh and inner thighs working, with your hips opening.',
   avoid:['Front knee rolling inward.','Shrugging your shoulders up.'],
   why:'Opens your hips and builds steady lower-body endurance.',
-  steps:['Wide stance, front knee bent over your ankle, back leg straight.','Arms out to shoulder height, torso tall. Switch sides halfway.'],
+  steps:['Wide stance, front knee bent over your ankle, back leg straight.','Arms out to shoulder height, torso tall. Then the other side.'],
   risk:{knee:'Holding a bent front knee can irritate sore knees. Shorten your stance and don\'t sink as low.'}},
 
 yog_tree_pose:{name:'Tree pose', cat:'Warm-up', ph:'warm', warm:1, eq:'bw', uni:1, type:'time', def:{sets:1,sec:30,wt:'bw'},
@@ -66,7 +68,7 @@ yog_tree_pose:{name:'Tree pose', cat:'Warm-up', ph:'warm', warm:1, eq:'bw', uni:
   feel:'Your standing ankle, foot and outer hip making small adjustments to keep you steady.',
   avoid:['Pushing your foot into your knee.','Letting your standing hip jut out to the side.'],
   why:'Trains quiet single-leg balance and ankle steadiness.',
-  steps:['Stand on one leg, other foot on your ankle or calf, never on your knee.','Hands at your chest, eyes on one still spot. Switch sides halfway.'],
+  steps:['Stand on one leg, other foot on your ankle or calf, never on your knee.','Hands at your chest, eyes on one still spot. Then the other side.'],
   risk:{preg:'Balance shifts as pregnancy progresses. Keep a hand near a wall or chair and keep your toes lightly on the floor.'}},
 
 yog_supine_twist:{name:'Lying spinal twist', cat:'Stretch', ph:'cool', warm:1, eq:'bw', uni:1, type:'time', def:{sets:1,sec:30,wt:'bw'},
@@ -76,7 +78,7 @@ yog_supine_twist:{name:'Lying spinal twist', cat:'Stretch', ph:'cool', warm:1, e
   feel:'A gentle stretch along your lower back, side and outer hip.',
   avoid:['Forcing your knees to the floor if your opposite shoulder lifts.','Twisting into sharp back pain.'],
   why:'A calm way to unwind your back and hips at the end of a session.',
-  steps:['On your back, arms out wide, knees bent.','Drop both knees gently to one side, shoulders flat. Switch sides halfway.'],
+  steps:['On your back, arms out wide, knees bent.','Drop both knees gently to one side, shoulders flat. Then the other side.'],
   risk:{back:'End-range twisting can irritate a sensitive lower back. Put a pillow under your knees or skip if it pinches.', preg:'Done flat on your back with a deep twist. Skip from 20 weeks pregnant.'}},
 
 yog_low_lunge:{name:'Low lunge', cat:'Stretch', ph:'cool', warm:1, eq:'bw', uni:1, type:'time', def:{sets:1,sec:30,wt:'bw'},
@@ -86,7 +88,7 @@ yog_low_lunge:{name:'Low lunge', cat:'Stretch', ph:'cool', warm:1, eq:'bw', uni:
   feel:'A stretch across the front of your back hip and thigh.',
   avoid:['Sinking so far forward that your lower back pinches.','Letting your front heel lift.'],
   why:'Opens tight hips from sitting, walking or running.',
-  steps:['Back knee padded, front foot flat.','Ease your hips gently forward with your chest tall. Switch sides halfway.'],
+  steps:['Back knee padded, front foot flat.','Ease your hips gently forward with your chest tall. Then the other side.'],
   risk:{knee:'Kneeling on the back knee and bending the front knee can bother sore knees. Pad well or do a standing split-stance stretch.'}},
 
 pil_side_lying_leg:{name:'Side-lying leg lift', cat:'Legs', eq:'bw', uni:1, type:'reps', def:{sets:3,reps:15,wt:'bw'},
@@ -193,7 +195,7 @@ bal_center_balance:{name:'Passé balance hold', cat:'Warm-up', ph:'warm', warm:1
   feel:'Your standing ankle, glute and core working quietly to keep you tall.',
   avoid:['Sinking down into your standing hip.','Holding your breath.'],
   why:'Builds calm center balance and upright posture.',
-  steps:['Stand tall on one leg, other toes resting lightly by your ankle or calf.','Arms softly curved, hold steady. Switch sides halfway.'],
+  steps:['Stand tall on one leg, other toes resting lightly by your ankle or calf.','Arms softly curved, hold steady. Then the other side.'],
   risk:{preg:'Balance shifts during pregnancy. Keep a hand resting lightly on a chair or wall.'}},
 
 bal_foot_doming:{name:'Arch lift', cat:'Warm-up', ph:'warm', warm:1, eq:'bw', uni:1, type:'reps', def:{sets:1,reps:10,wt:'bw'},
@@ -207,7 +209,7 @@ bal_foot_doming:{name:'Arch lift', cat:'Warm-up', ph:'warm', warm:1, eq:'bw', un
 
 /* ==================== 3. ATHLETIC POWER AND AGILITY (9) ==================== */
 
-ply_squat_jump:{name:'Squat jump', cat:'Legs', eq:'bw', type:'reps', def:{sets:3,reps:6,wt:'bw'},
+ply_squat_jump:{pw:1, nc:1, name:'Squat jump', cat:'Legs', eq:'bw', type:'reps', def:{sets:3,reps:6,wt:'bw'},
   m:{quads:1, glutes:1, calves:.5}, tempo:'Explosive up, soft landing, reset',
   setup:['Stand with your feet about shoulder width apart, arms relaxed by your sides.'],
   cues:['Drop into a quick quarter-to-half squat as your arms swing back.','Drive up fast through your feet and swing your arms overhead into a comfortable jump.','Land quietly on the balls of your feet, let your heels down, bend your knees and hips, then pause a second before the next rep.'],
@@ -217,7 +219,7 @@ ply_squat_jump:{name:'Squat jump', cat:'Legs', eq:'bw', type:'reps', def:{sets:3
   steps:['Quarter squat, arms back.','Jump straight up, then land softly with bent knees and reset.'],
   risk:{knee:'Jumping and landing load the knees. Keep jumps low or swap for quick step-ups if knees ache.', back:'Hard, stiff landings send shock up the lower back.', preg:'Jumping exercise. Skip from 20 weeks pregnant and before 12 weeks after birth.'}},
 
-ply_broad_jump:{name:'Standing broad jump', cat:'Legs', eq:'bw', type:'reps', def:{sets:3,reps:5,wt:'bw'},
+ply_broad_jump:{pw:1, nc:1, name:'Standing broad jump', cat:'Legs', eq:'bw', type:'reps', def:{sets:3,reps:5,wt:'bw'},
   m:{glutes:1, quads:1, hamstrings:.5, calves:.5}, tempo:'Explosive out, stick landing, reset',
   setup:['Stand tall with your feet hip width apart and clear floor space in front of you.'],
   cues:['Push your hips back into a quarter squat and swing your arms behind you.','Jump forward a comfortable distance (start small while you learn), swinging your arms ahead.','Land softly on both feet with knees bent and hips back, freeze for a second, then stand and walk back.'],
@@ -227,7 +229,7 @@ ply_broad_jump:{name:'Standing broad jump', cat:'Legs', eq:'bw', type:'reps', de
   steps:['Hips back, arms swung behind you.','Jump forward comfortably, land quietly with hips back, and freeze.'],
   risk:{knee:'Forward landing puts braking force on the knees.', back:'Fast hip drive and landing shock can irritate a sore lower back.', preg:'Jumping exercise. Skip from 20 weeks pregnant and before 12 weeks after birth.'}},
 
-ply_lateral_skater:{name:'Skater hop', cat:'Legs', eq:'bw', uni:1, type:'reps', def:{sets:3,reps:8,wt:'bw'},
+ply_lateral_skater:{pw:1, nc:1, name:'Skater hop', cat:'Legs', eq:'bw', uni:1, type:'reps', def:{sets:3,reps:8,wt:'bw'},
   m:{glutes:1, quads:.5, calves:.5, adductors:.25}, tempo:'Hop, stick 1 sec, switch',
   setup:['Stand with knees slightly bent and room to step or hop side to side.'],
   cues:['Push off your right foot to hop sideways onto your left foot, swinging your arms naturally.','Land softly with a bent knee and hips back, letting your trailing foot tap behind you for balance if needed.','Hold steady for a second before hopping back to the other side.'],
@@ -237,7 +239,7 @@ ply_lateral_skater:{name:'Skater hop', cat:'Legs', eq:'bw', uni:1, type:'reps', 
   steps:['Soft knees, push off sideways onto the other foot.','Land quietly, steady yourself for a second, then hop back.'],
   risk:{knee:'Side-to-side single-leg landings challenge knee stability. Step instead of hop if knees feel sore.', preg:'Jumping and lateral impact. Skip from 20 weeks pregnant and before 12 weeks after birth.'}},
 
-ply_box_jump:{name:'Low step jump', cat:'Legs', eq:'bw', type:'reps', def:{sets:3,reps:5,wt:'bw'},
+ply_box_jump:{pw:1, nc:1, name:'Low step jump', cat:'Legs', eq:'bw', type:'reps', def:{sets:3,reps:5,wt:'bw'},
   m:{quads:1, glutes:1, calves:.5}, tempo:'Explosive up, step down',
   setup:['Stand facing a sturdy low step or box (about 6 to 12 inches to start), a short step back.'],
   cues:['Dip into a quarter squat and swing your arms back.','Jump smoothly onto the center of the step with both feet.','Land softly in a partial squat, stand tall, and always step back down one foot at a time.'],
@@ -247,7 +249,7 @@ ply_box_jump:{name:'Low step jump', cat:'Legs', eq:'bw', type:'reps', def:{sets:
   steps:['Face a low sturdy step, quarter squat.','Jump up onto the center of the step, land softly, then step down.'],
   risk:{knee:'Explosive takeoff and landing can aggravate sore knees.', preg:'Jumping and trip risk on a step. Skip from 20 weeks pregnant and before 12 weeks after birth.'}},
 
-ath_pogo_hop:{name:'Mini pogo hops', cat:'Legs', eq:'bw', type:'reps', def:{sets:3,reps:12,wt:'bw'},
+ath_pogo_hop:{pw:1, nc:1, name:'Mini pogo hops', cat:'Legs', eq:'bw', type:'reps', def:{sets:3,reps:12,wt:'bw'},
   m:{calves:1, quads:.25}, tempo:'Quick, light bounces',
   setup:['Stand tall with feet hip width, knees almost straight (not locked), hands on hips or arms loose.'],
   cues:['Make tiny, quick hops straight up and down from your ankles, just an inch or two off the floor.','Stay on the balls of your feet and keep your landings quiet and springy.','Keep your torso tall without folding at the waist.'],
@@ -277,7 +279,7 @@ ath_fast_feet:{name:'Quick feet', cat:'Cardio', ph:'cardio', warm:1, cardio:1, k
   steps:['Light athletic stance, knees soft.','Take tiny, fast steps in place on the balls of your feet.'],
   risk:{knee:'Fast repeated impact can bother sore knees.', preg:'Hard interval bursts and quick bouncing. Swap for brisk marching in place during pregnancy and early postpartum.'}},
 
-ath_explosive_step_up:{name:'Quick step-up', cat:'Legs', eq:'bw', uni:1, type:'reps', def:{sets:3,reps:8,wt:'bw'},
+ath_explosive_step_up:{pw:1, name:'Quick step-up', cat:'Legs', eq:'bw', uni:1, type:'reps', def:{sets:3,reps:8,wt:'bw'},
   m:{quads:1, glutes:1, calves:.5}, tempo:'Fast drive up, controlled step down',
   setup:['Stand facing a sturdy low step or bench and place your whole right foot flat on top.'],
   cues:['Drive firmly through your top foot to stand up quickly, bringing your other knee up to hip height.','Stay balanced on the top foot (no need to leave the step).','Step back down slowly with control and reset before the next rep.'],
@@ -479,7 +481,7 @@ lnd_single_leg_snap:{name:'One-leg snap-down', cat:'Warm-up', ph:'warm', warm:1,
   steps:['Tall on both toes, arms overhead.','Drop quietly onto one bent leg, knee over toes, and freeze 2 seconds.'],
   risk:{knee:'Catching your body weight on one bent knee challenges knee control.', preg:'Quick single-leg balance catch; hold near a wall or skip later in pregnancy.'}},
 
-lnd_step_off_stick:{name:'Low step-off and stick', cat:'Legs', eq:'bw', type:'reps', def:{sets:3,reps:6,wt:'bw'},
+lnd_step_off_stick:{pw:1, nc:1, name:'Low step-off and stick', cat:'Legs', eq:'bw', type:'reps', def:{sets:3,reps:6,wt:'bw'},
   m:{quads:1, glutes:.5, calves:.5}, tempo:'Step off, land quietly, freeze 2 sec',
   setup:['Stand near the front edge of a low sturdy step or bottom stair (about 4 to 8 inches high).'],
   cues:['Step one foot slightly forward off the edge and let yourself drop smoothly, without jumping up.','Land quietly on both feet at the same time, balls of feet then heels, hips sitting back into a quarter-squat.','Keep your knees aligned over your toes and freeze completely for 2 seconds.'],
@@ -489,7 +491,7 @@ lnd_step_off_stick:{name:'Low step-off and stick', cat:'Legs', eq:'bw', type:'re
   steps:['Stand on a low step, step smoothly off the edge.','Land quietly on both feet in a quarter-squat and freeze 2 seconds.'],
   risk:{knee:'Drop landings load the knees; start on the lowest step.', back:'Stiff landings jar the lower back.', preg:'Drop-landing impact. Skip from 20 weeks pregnant and before 12 weeks after birth.'}},
 
-lnd_mini_jump_stick:{name:'Small jump and stick', cat:'Legs', eq:'bw', type:'reps', def:{sets:3,reps:6,wt:'bw'},
+lnd_mini_jump_stick:{pw:1, nc:1, name:'Small jump and stick', cat:'Legs', eq:'bw', type:'reps', def:{sets:3,reps:6,wt:'bw'},
   m:{quads:1, glutes:1, calves:.5}, tempo:'Small jump, quiet landing, freeze 2 sec',
   setup:['Stand with feet hip width, knees soft.'],
   cues:['Make a small, easy vertical jump. Height doesn\'t matter here.','Land as quietly as you can: balls of feet first, heels down, hips sitting back, knees over toes.','Freeze completely still in your athletic stance for 2 seconds before standing up.'],
@@ -499,7 +501,7 @@ lnd_mini_jump_stick:{name:'Small jump and stick', cat:'Legs', eq:'bw', type:'rep
   steps:['Make a small vertical jump.','Land quietly with hips back and knees over toes, and freeze 2 seconds.'],
   risk:{knee:'Jump landing impact on knees.', back:'Stiff landings can jar a sore lower back.', preg:'Jumping exercise. Skip from 20 weeks pregnant and before 12 weeks after birth.'}},
 
-lnd_broad_hop_stick:{name:'Short forward hop and stick', cat:'Legs', eq:'bw', type:'reps', def:{sets:3,reps:6,wt:'bw'},
+lnd_broad_hop_stick:{pw:1, nc:1, name:'Short forward hop and stick', cat:'Legs', eq:'bw', type:'reps', def:{sets:3,reps:6,wt:'bw'},
   m:{glutes:1, quads:1, calves:.5}, tempo:'Short hop, stick 2 sec',
   setup:['Stand with feet hip width and a few feet of clear space ahead.'],
   cues:['Hop forward a short, comfortable distance (just a foot or two at first) from both feet.','Land quietly on both feet, sit your hips back to brake your momentum, and keep knees over toes.','Stick the landing for 2 seconds without taking an extra step.'],
@@ -509,7 +511,7 @@ lnd_broad_hop_stick:{name:'Short forward hop and stick', cat:'Legs', eq:'bw', ty
   steps:['Hop forward a short distance off both feet.','Land softly, hips back, and freeze 2 seconds without stepping forward.'],
   risk:{knee:'Forward braking puts load on the front of the knees.', preg:'Jumping exercise. Skip from 20 weeks pregnant and before 12 weeks after birth.'}},
 
-lnd_lateral_hop_stick:{name:'Side hop and stick', cat:'Legs', eq:'bw', uni:1, type:'reps', def:{sets:3,reps:6,wt:'bw'},
+lnd_lateral_hop_stick:{pw:1, nc:1, name:'Side hop and stick', cat:'Legs', eq:'bw', uni:1, type:'reps', def:{sets:3,reps:6,wt:'bw'},
   m:{glutes:1, quads:.5, calves:.5, adductors:.25}, tempo:'Side hop, stick 2 sec',
   setup:['Stand tall beside an imaginary line on the floor, knees slightly bent.'],
   cues:['Make a small hop sideways over the line, taking off and landing on both feet together.','Land quietly with bent knees, hips back and knees tracking over your toes.','Freeze for 2 seconds before hopping back the other way.'],
@@ -519,7 +521,7 @@ lnd_lateral_hop_stick:{name:'Side hop and stick', cat:'Legs', eq:'bw', uni:1, ty
   steps:['Hop sideways over an imaginary line on both feet.','Land quietly with knees over toes and freeze 2 seconds, then hop back.'],
   risk:{knee:'Sideways braking challenges knee alignment.', preg:'Jumping exercise. Skip from 20 weeks pregnant and before 12 weeks after birth.'}},
 
-lnd_single_leg_hop_stick:{name:'One-leg hop and stick', cat:'Legs', eq:'bw', uni:1, type:'reps', def:{sets:3,reps:5,wt:'bw'},
+lnd_single_leg_hop_stick:{pw:1, nc:1, name:'One-leg hop and stick', cat:'Legs', eq:'bw', uni:1, type:'reps', def:{sets:3,reps:5,wt:'bw'},
   m:{quads:1, glutes:1, calves:.5}, tempo:'Tiny hop, freeze 2 sec',
   setup:['Stand on one leg with a soft knee and clear space in front of you.'],
   cues:['Make a tiny, controlled hop forward (just a few inches) and land back on the same foot.','Absorb the landing quietly with a bent knee and your hip sitting slightly back.','Keep your knee lined up over your middle toes and freeze for 2 seconds without putting the other foot down.'],
@@ -529,7 +531,7 @@ lnd_single_leg_hop_stick:{name:'One-leg hop and stick', cat:'Legs', eq:'bw', uni
   steps:['Balance on one leg and make a tiny hop forward onto the same foot.','Land quietly, knee over toes, and freeze 2 seconds.'],
   risk:{knee:'Single-leg landing puts higher load on the knee. Master two-foot landings first.', preg:'Single-leg jumping. Skip from 20 weeks pregnant and before 12 weeks after birth.'}},
 
-lnd_quarter_turn_stick:{name:'Quarter-turn jump and stick', cat:'Legs', eq:'bw', uni:1, type:'reps', def:{sets:3,reps:6,wt:'bw'},
+lnd_quarter_turn_stick:{pw:1, nc:1, name:'Quarter-turn jump and stick', cat:'Legs', eq:'bw', uni:1, type:'reps', def:{sets:3,reps:6,wt:'bw'},
   m:{quads:1, glutes:1, calves:.5, obliques:.25}, tempo:'Small turn, stick 2 sec',
   setup:['Stand with feet hip width and knees soft.'],
   cues:['Make a small jump and turn 90 degrees in the air to face the side.','Land quietly on both feet at the same time, feet square, knees aligned over toes and hips back.','Freeze for 2 seconds, then jump back 90 degrees to the start.'],
@@ -652,6 +654,10 @@ const RISK_NEXT = {
   ]
 };
 
+/* Until the poses arrive (the .glb character), each move gets a timing-only animation stub: Spotter times a rep from
+   anim.tAB and anim.tBA, and steps from anim.stepU. np:1 means "no pose yet", so the app draws a muscle-map card instead
+   of a figure (moveCard in recov.js). Power moves are quick up and a slower reset. */
+for(const x of Object.values(EX_NEXT)) if(!x.anim) x.anim={np:1, db:'none', props:[], tAB:x.pw? .6: 1.2, tBA:x.pw? 1.4: 1.6, stepU:(x.steps||[]).map((_,i)=>i)};
 // Safe auto-merge once this file is added to build.py
 if(typeof EX!=='undefined') Object.assign(EX, EX_NEXT);
 if(typeof NEED_MORE!=='undefined') Object.assign(NEED_MORE, NEED_NEXT);

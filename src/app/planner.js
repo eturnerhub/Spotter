@@ -76,7 +76,7 @@ function rebalancePlan(m){
   const cut=(lo,it)=>{ const o=rec(lo,it,'cut'); if(it.sets>1){ it.sets--; move(lo,it,-1); } else { move(lo,it,-1); it.sets=0; it._rm=1; } fin(o,it); };
   const add=(lo,it)=>{ const o=rec(lo,it,'add'); it.sets++; move(lo,it,1); fin(o,it); };
   const hard=(lo,it,n)=>Object.entries(exOf(it).m).every(([k,w])=>!MAIN.includes(k)||((v[k]||0)+w*n*fq(lo)<=LIM.cap&&sess(lo,k)+w*n<=LIM.sessCap));
-  const best=(k,lo,avoid)=>Object.keys(EX).filter(x=>!EX[x].warm&&(EX[x].m[k]||0)>=1&&!lim.has(x)&&avail(x,gd)&&!P.loadouts[lo].items.some(y=>y.ex===x&&!y._rm)&&(!avoid||(EX[x].m[avoid]||0)<=.25))
+  const best=(k,lo,avoid)=>Object.keys(EX).filter(x=>!EX[x].warm&&grpOn(x)&&!EX[x].nc&&(EX[x].m[k]||0)>=1&&!lim.has(x)&&avail(x,gd)&&!P.loadouts[lo].items.some(y=>y.ex===x&&!y._rm)&&(!avoid||(EX[x].m[avoid]||0)<=.25))
     .map(x=>[x,(EX[x].m[k]||0)-.15*Object.entries(EX[x].m).reduce((a,[mm,w])=>a+(mm===k?0:w),0)]).sort((a,b)=>b[1]-a[1]).map(x=>x[0])[0];
   // spend minutes in one workout on the muscles furthest under target (never on m itself)
   const spend=(lo,budget)=>{ let g=0; while(budget>1.2&&g++<20){ const need=MAIN.filter(k=>k!==m&&(v[k]||0)<top(k)-2).sort((p,q)=>(v[p]||0)-(v[q]||0)).slice(0,4); if(!need.length) break; let done=false;
@@ -220,7 +220,7 @@ function muscleSheet(m){ const Tw=wkTpl(), v=tplVol(Tw), st=muscleWeek(m,Tw), gd
   const srcs= st.src.length? `${direct.length?`<h4 class="sec"><span class="role r1">Works it directly</span><small>${fmt(direct.reduce((a,r)=>a+r.tot,0))} sets</small></h4><ul class="msrc">${direct.map(srcRow).join('')}</ul>`:''}
       ${helps.length?`<h4 class="sec"><span class="role r2">Also helps</span><small>${fmt(helps.reduce((a,r)=>a+r.tot,0))} sets, counted at half</small></h4><ul class="msrc">${helps.map(srcRow).join('')}</ul>`:''}`
     : `<p class="note">Nothing in this week's plan trains ${esc(mLow(m))} yet.</p>`;
-  const cands= main? Object.keys(EX).filter(k=>!EX[k].warm&&(EX[k].m[m]||0)>=1&&!lim.has(k)&&avail(k,gd))
+  const cands= main? Object.keys(EX).filter(k=>!EX[k].warm&&grpOn(k)&&!EX[k].nc&&(EX[k].m[m]||0)>=1&&!lim.has(k)&&avail(k,gd))
       .map(k=>[k,(EX[k].m[m]||0)-.15*Object.entries(EX[k].m).reduce((a,[mm,w])=>a+(mm===m?0:w),0)]).sort((a,b)=>b[1]-a[1]).slice(0,4).map(x=>x[0]): [];
   const los=[...new Set(wkTpl().days.filter(x=>x&&S.loadouts[x]))], base= S.prof.exp==='new'? 2: 3;
   const addList= cands.length? `<ul class="madd">${cands.map(k=>{

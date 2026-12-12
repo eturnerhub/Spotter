@@ -1,6 +1,6 @@
 # Notes on `src/data_next.js` and Research Audit
 
-Branch: `gemini` (uncommitted, ready for review). No existing files were edited.
+Branch: `gemini`. Reviewed and merged by Claude; see "Resolved" at the end and item 9 in GEMINI.md.
 
 ---
 
@@ -174,3 +174,15 @@ I read every reason, cue, avoid, and safety line across all three files. Overall
 - **Daily pelvic floor squeezes (`data_rec.js` `rec_pelvic_floor`, line 153):** Strongly supported by Woodley SJ et al. (2020), *Cochrane Database Syst Rev* CD007471, and both the 2019 Canadian Pregnancy Guideline and 2025 Canadian Postpartum Guideline.
 - **Warm bath 1–2 hours before bed for sleep (`data_rec.js` `rec_hot_bath`, lines 108, 110):** Supported by Haghayegh S et al. (2019), *Sleep Med Rev* 46:124–135 (warm bathing 1–2 h before bed shortened sleep-onset latency).
 - **Foam rolling & massage gun copy (`data_rec.js` lines 13–90):** Restrained ("loosen", "ease tension") and avoids unsupported fascia-release or lactic-acid claims, matching Wiewelhove T et al. (2019), *Front Physiol* 10:376.
+
+---
+
+## Resolved (owner's answers, wired in by Claude)
+
+1. Weekly sets: yoga, mobility, plyometrics and landing drills don't count (`warm:1`, or `nc:1` for jumps and landings). Pilates and barre strength count. Jumps and landings stay at 5 to 8 crisp reps (`pw:1`).
+2. Kneeling moves: gentle kneeling stretches stay, with a "pad your knees" cue for anyone with a knee limit. Jumps and deep knee bends are hard exclusions.
+3. Pregnancy: on-your-back moves (from 20 weeks) and jumping are hard swaps; the `pregModify` moves stay with their gentler-pace note as the cue.
+4. Medicine ball: not added. Rotational power stays on bodyweight, dumbbells and bands.
+5. Disciplines: Yoga, Dance and barre, and Athletic power go into sprinkled-in slots, a main-focus slot, and warm-ups and cool-downs first. `TRAIT.rotcore` is unlocked with the overlapping rotation moves. Full dedicated sessions can come later.
+
+Research audit: every item in section 4 was reworded or acted on (see GEMINI.md item 9). Also fixed in review: steps that said "switch sides halfway" now say "then the other side", because Spotter times a one-sided hold for each side.

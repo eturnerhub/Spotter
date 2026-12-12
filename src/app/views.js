@@ -51,12 +51,12 @@ function openGuide(id){
   const adds= ex.warm? '': `<div class="gadd">${!ok?`<p class="note">Not possible with ${esc(g.name)}. It needs ${esc(listJoin(gearNeed(id)))}.</p>`:''}${lim?'<p class="note">You marked a limit this move can aggravate. Go light, and skip it if it hurts.</p>':''}
     <div class="lrow">${r.L&&ok?(inToday?'<span class="pill">In today\'s workout</span>':`<button class="btn mint" data-act="addtoday" data-ex="${id}">Add to today</button>`):''}<button class="btn ghost" data-act="addto" data-ex="${id}">Add to a workout</button></div></div>`;
   openSheet(`<div class="gw f-${libFam(id)}"><div class="shh"><h2>${esc(ex.name)}</h2><button class="btn ghost sm" data-act="close">${sheetStack.length?'Back':'Close'}</button></div>
-  ${ex.rec? `<div class="fbox big rec">${recCard(id)}</div>`: `<div class="fbox big" data-anim="${id}">${figSVG(id,0,'','both')}<span class="phase"></span><button class="btn sm pp" data-act="pp">Pause</button></div>`}
+  ${noPose(id)? `<div class="fbox big rec">${figSVG(id)}</div>`: `<div class="fbox big" data-anim="${id}">${figSVG(id,0,'','both')}<span class="phase"></span><button class="btn sm pp" data-act="pp">Pause</button></div>`}
   <div class="mchips">${chips}</div>
   <dl class="gfacts"><div><dt>Equipment</dt><dd>${gearNeed(id).length? esc(cap1(listJoin(gearNeed(id)))): 'None needed'}${gearOpt(id)? `<small>${ok==='db'?'Hold dumbbells to make it harder.':'Hold dumbbells to make it harder, if you have them.'}</small>`:''}</dd></div><div><dt>${ex.rec?'How':'Tempo'}</dt><dd>${esc(ex.tempo)}</dd></div></dl>${adds}
   ${histHTML(id)}
   <h3 class="h3">Step by step</h3>
-  ${ex.rec? `<ol class="steps rec">${(ex.steps||[]).map((t,i)=>`<li><p><b>${i+1}</b>${esc(t)}</p></li>`).join('')}</ol>`
+  ${noPose(id)? `<ol class="steps rec">${(ex.steps||[]).map((t,i)=>`<li><p><b>${i+1}</b>${esc(t)}</p></li>`).join('')}</ol>`
     : `<ol class="steps">${stepUs(id).map((u,i)=>`<li><div class="fbox">${figSVG(id,u,'','both')}</div><p><b>${i+1}</b>${esc((ex.steps||[])[i]||'')}</p></li>`).join('')}</ol>`}
   <div class="gcols"><section><h3>Set up</h3><ol>${ex.setup.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></section>
   <section><h3>Do it</h3><ol>${ex.cues.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></section>

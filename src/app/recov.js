@@ -40,3 +40,17 @@ function recCard(id,cls){ const ex=EX[id], k=ex.rec, pc='var(--pc,#6FDDF0)';
       <circle class="brc" cx="200" cy="110" r="92" fill="color-mix(in srgb, ${pc} 22%, transparent)" stroke="${pc}" stroke-width="3" style="transform-origin:200px 110px;animation:${nm} ${tot}s ease-in-out infinite"/>
       ${word('in',(ex.brw||[])[0]||'Breathe in')}${b[1]?word('h1',(ex.brw||[])[1]||'Hold'):''}${word('out',(ex.brw||[])[2]||'Breathe out')}${b[3]?word('h2',(ex.brw||[])[3]||'Hold'):''}`; }
   return `<svg viewBox="0 0 400 220" class="figsvg reccard rc-${k} ${cls||''}" role="img" aria-label="${esc(ex.name)}">${body}</svg>`; }
+
+/* ---------- a move with no pose yet (the newer library, until the .glb character arrives) ----------
+   The body map with the muscles it works lit up, its group's icon, what it works and its pace. Same size as a recovery card. */
+const noPose=id=>!!(EX[id]&&(EX[id].rec||(EX[id].anim||{}).np));
+const NX_IC={yoga:'breath',dance:'spark',athletic:'up',landing:'up',trot:'body',rotpow:'body',rotcore:'body'};
+function moveCard(id,cls){ const ex=EX[id], pc='var(--pc,#6FDDF0)', mm=ex.hm||ex.m||{}, gs=nxGroups(id)||[], ic=NX_IC[gs[0]]||'spark';
+  const map=bodySVG(mm,1,null,(m,v)=> v>0? `color-mix(in srgb, ${pc} ${Math.round(45+v*55)}%, #0B1440)`: '')
+    .replace('<svg viewBox="0 0 410 420" class="bodysvg"','<svg x="0" y="4" width="232" height="212" viewBox="0 0 410 420" class="bodysvg"');
+  const top=Object.entries(mm).sort((a,b)=>b[1]-a[1])[0], what= ex.warm&&(ex.wk||[]).length? ex.wk[0]: top&&MUSCLES[top[0]]? mName(top[0]): '';
+  const T=(x,y,txt,sz,o)=>`<text x="${x}" y="${y}" font-size="${sz}" ${o||''}>${esc(txt)}</text>`;
+  return `<svg viewBox="0 0 400 220" class="figsvg reccard rc-move ${cls||''}" role="img" aria-label="${esc(ex.name)}">${map}
+    <circle cx="318" cy="84" r="56" fill="color-mix(in srgb, ${pc} 14%, transparent)" stroke="${pc}" stroke-width="3"/>
+    <g transform="translate(272,38) scale(3.8)"><path d="${IC[ic]||IC.spark}" fill="none" stroke="${pc}" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></g>
+    ${what? T(318,170,what,21,'text-anchor="middle" class="rct"'): ''}${ex.uni? T(318,198,'Each side',17,'text-anchor="middle" class="rcs"'): ''}</svg>`; }

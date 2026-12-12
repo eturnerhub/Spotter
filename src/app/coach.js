@@ -139,7 +139,7 @@ function cardioWhy(){ const R=RX(), fatJob= R.fat>=.5||S.prof.eat==='less'; retu
 function cardioPick(g,R,d,role,o){ const lim=limSet(), legs=!!(o&&o.legs), ok=k=>avail(k,g)&&!lim.has(k)&&!(legs&&['easy_jog','high_knees','jump_rope','burpee'].includes(k)), h=g&&g.has||{};
   const fav=a=>a.filter(k=>liked(k)).concat(a.filter(k=>!liked(k)));
   const ST=lifeStage(d), meno=!!(ST&&ST.s==='meno'), wb=[(h.tread||h.out)&&'brisk_walk',(h.tread||h.out)&&!R.cardio.low&&'easy_jog'], sit=[h.bike&&'bike_ride',h.rower&&'rowing'];
-  // menopause: cardio on your feet first, since impact helps bones
+  // menopause: cardio on your feet first (weight-bearing; the bone work itself comes from lifting and impact)
   const steady=fav((meno? wb.concat(sit): sit.concat(wb)).filter(Boolean));
   if(role==='warm'&&meno&&!R.cardio.low&&ok('jumping_jacks')) return 'jumping_jacks';
   if(role==='warm') return steady.find(k=>EX[k].lo&&ok(k))||(R.cardio.low||S.prof.exp==='new'||!ok('jumping_jacks')? 'march_in_place': 'jumping_jacks');
@@ -148,7 +148,9 @@ function cardioPick(g,R,d,role,o){ const lim=limSet(), legs=!!(o&&o.legs), ok=k=
   // combat as a main focus: shadow boxing is the cardio (sprinkled in: every other time)
   { const cb=dLv('combat'); if(cb==='main'&&ok('shadow_boxing')&&daysBetween('2024-01-01',d)%2===0) return 'shadow_boxing'; }
   if(dLv('endurance')==='main'&&dLv('cardio')!=='main'){ const s0=steady.find(ok); if(s0) return s0; }
-  const odd=(dowOf(d)%2)===1, bw= R.cardio.low? ['shadow_boxing','march_in_place']: R.cardio.ints? ['shadow_boxing','high_knees','jump_rope','burpee']: ['shadow_boxing','high_knees','jump_rope'];
+  const odd=(dowOf(d)%2)===1, bw0= R.cardio.low? ['shadow_boxing','march_in_place']: R.cardio.ints? ['shadow_boxing','high_knees','jump_rope','burpee']: ['shadow_boxing','high_knees','jump_rope'];
+  // athletic power picked: quick feet and side shuffles lead the bursts
+  const ath=dLv('athletic'), bw= ath==='main'||ath==='some'? (R.cardio.low? ['ath_lateral_shuffle']: ['ath_fast_feet','ath_lateral_shuffle']).concat(bw0): bw0;
   const bok=fav(bw.filter(ok)), turn=Math.floor(daysBetween('2024-01-01',d)/2), rot=bok.length? bok.slice(turn%bok.length).concat(bok.slice(0,turn%bok.length)): [];
   let pool=(R.cardio.ints&&odd? rot.concat(steady): steady.concat(rot)).filter(ok);
   if(dLv('combat')&&dLv('combat')!=='demand'&&rot.includes(pool[0])&&ok('shadow_boxing')) pool=['shadow_boxing'];
@@ -171,13 +173,15 @@ function cardioItem(ex,mins,d){ const e=EX[ex], p=S.prof, fit= p.jog==='twenty'?
     n=Math.max(3,Math.min(n,cap,8));
     return reps? blkItem('c-',ex,n,0,{reps:w,rs:rest}): blkItem('c-',ex,n,w,{rs:rest}); }
   return blkItem('c-',ex,1,mins*60); }
+// one cool-down item: a hold for most stretches, or slow reps for a moving one (open book, thread the needle)
+const coolItem=(k,hold)=>{ const e=EX[k]; return e.type==='reps'? blkItem('k-',k,1,0,{reps:e.def.reps}): blkItem('k-',k,1,Math.max(e.def.sec,hold)); };
 // build the warm-up, cardio and cool-down around a day's lifting (main may already hold warm-ups saved in the workout)
 function dayBlocks(d,main,g,o){ o=o||{}; const R=RX(), lim=limSet(), have=new Set(main.map(x=>x.ex)), vol=loVol(main.filter(x=>!exOf(x).warm));
   // a recovery day built from your recent training (see recoveryPlan): loosening moves, an easy walk, then the stretches it picked
   if(o.plan){ const P=o.plan, w=[], c=[], k=[];
     for(const x of P.mob){ const e=EX[x]; if(!e) continue; w.push(e.type==='reps'? blkItem('w-',x,1,0,{reps:e.def.reps}): blkItem('w-',x,1,e.def.sec)); }
     if(P.walk>0){ const ck=cardioPick(g,Object.assign({},R,{cardio:Object.assign({},R.cardio,{low:true,ints:false})}),d,'warm'); c.push(blkItem('c-',ck,1,P.walk*60)); }
-    for(const x of P.str){ const e=EX[x]; if(e) k.push(blkItem('k-',x,1,Math.max(e.def.sec,P.hold||R.cool.hold))); }
+    for(const x of P.str) if(EX[x]) k.push(coolItem(x,P.hold||R.cool.hold));
     return {warm:w,cardio:c,cool:k}; }
   const up=UPPER.reduce((a,k)=>a+(vol[k]||0),0), lo=LOWER.reduce((a,k)=>a+(vol[k]||0),0), core=(vol.abs||0)+(vol.lower_back||0), any=up+lo+core>0, light=!!o.light, rec=!!o.recover;
   // a bonus workout has its own length; everything else follows your usual minutes
@@ -188,7 +192,8 @@ function dayBlocks(d,main,g,o){ o=o||{}; const R=RX(), lim=limSet(), have=new Se
     have.add(gk);
     const stored=main.filter(x=>exOf(x).warm).length;
     // a sport's warm-up move goes first (taking turns day to day when you have more than one)
-    const tw=traitWarm().filter(k=>EX[k]&&EX[k].warm), tw1= tw.length? [tw[daysBetween('2024-01-01',d)%tw.length]]: [];
+    // (a main-focus discipline's warm-up moves take that spot first)
+    const twm=traitWarmMain().filter(k=>EX[k]&&EX[k].warm&&grpOn(k)), tw=(twm.length? twm: traitWarm()).filter(k=>EX[k]&&EX[k].warm), tw1= tw.length? [tw[daysBetween('2024-01-01',d)%tw.length]]: [];
     const tm=effTight().flatMap(t=>(TIGHT[t]||{mob:[]}).mob), pools=[...tw1,...tm.slice(0,1),...(lo>up*.6? MOB.lower: []),...(up>lo*.6? MOB.upper: []),...tm,...(S.prof.move==='sit'? MOB.sit: []),...MOB.upper,...MOB.lower];
     let n=Math.max(0,mob-stored); for(const k of pools){ if(n<=0) break; if(have.has(k)||lim.has(k)||!avail(k,g)) continue; const e=EX[k];
       warm.push(e.type==='reps'? blkItem('w-',k,1,0,{reps:e.def.reps}): blkItem('w-',k,1,e.def.sec)); have.add(k); n--; } }
@@ -205,6 +210,7 @@ function dayBlocks(d,main,g,o){ o=o||{}; const R=RX(), lim=limSet(), have=new Se
     for(const t of effTight()) for(const k of (TIGHT[t]||{str:[]}).str) sc[k]=(sc[k]||0)+2.5;
     // your sports' stretches, and on a play day (or the day before) extra care for what the sport works hardest
     for(const k of traitCool()) sc[k]=(sc[k]||0)+2.5;
+    for(const k of traitCoolMain()) sc[k]=(sc[k]||0)+2;
     { const SC=sportCare(d); if(SC) for(const m of SC.ms) for(const k of (STRETCH[m]||[])) sc[k]=(sc[k]||0)+2; }
     if(rec) for(const k of ['childs_pose','hamstring_stretch','hip_flexor_stretch','chest_stretch']) sc[k]=(sc[k]||0)+1;
     // period cramps: stretches that relax the belly and lower back
@@ -216,7 +222,7 @@ function dayBlocks(d,main,g,o){ o=o||{}; const R=RX(), lim=limSet(), have=new Se
     const pick=Object.entries(sc).filter(([k])=>avail(k,g)&&!lim.has(k)&&!have.has(k)).sort((a,b)=>b[1]-a[1]).slice(0,n-(tool?1:0)-(calm?1:0)-(pf?1:0));
     if(pf) cool.push(blkItem('k-',pf,1,EX[pf].def.sec));
     if(tool) cool.push(blkItem('k-',tool,1,Math.min(EX[tool].def.sec,45)));
-    for(const [k] of pick){ const e=EX[k]; cool.push(blkItem('k-',k,1,Math.max(e.def.sec,R.cool.hold+(sp>0||mobL==='main'?10:0)))); }
+    for(const [k] of pick) cool.push(coolItem(k,R.cool.hold+(sp>0||mobL==='main'?10:0)));
     if(calm) cool.push(blkItem('k-','rec_breath_downreg',1,120)); }
   return {warm,cardio,cool}; }
 // the rolling or massage move for the area that worked hardest, with whatever tool is here (feet too, for a life on your feet)
