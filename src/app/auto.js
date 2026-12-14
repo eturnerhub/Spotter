@@ -177,7 +177,12 @@ function pickAnchor(c,slot,type,d,W){ const H=exHist(), bs=blockStart(W), easy=k
   const ok=c.filter(k=>!stalled(k,d)&&!easy(k)), L=(ok.length?ok:c).slice(0,2);
   return L[W.blk%L.length]; }
 // one-side-at-a-time moves take twice as long, so a short session rotates through the two-sided ones
-function pickRot(c,d,short){ const two=c.filter(k=>!EX[k].uni); if(short&&two.length) c=two; const top=c.slice(0,3).map(k=>[k,(lastExp(k,d)||{}).d||'']); top.sort((a,b)=>a[1]<b[1]?-1:a[1]>b[1]?1:0); return top[0][0]; }
+/* when a move was last done, or is already planned on an earlier day from today on: so the days ahead take turns too,
+   instead of each one repeating today's picks until something is logged */
+function lastSeen(k,d){ let t=(lastExp(k,d)||{}).d||''; const today=todayISO();
+  for(let x=addD(d,-1); x>=today&&x>t&&x>=addD(d,-7); x=addD(x,-1)) if(!logCount(S.progress[x]||{})&&itemsFor(x).some(i=>i.ex===k)){ t=x; break; }
+  return t; }
+function pickRot(c,d,short){ const two=c.filter(k=>!EX[k].uni); if(short&&two.length) c=two; const top=c.slice(0,3).map(k=>[k,lastSeen(k,d)]); top.sort((a,b)=>a[1]<b[1]?-1:a[1]>b[1]?1:0); return top[0][0]; }
 
 /* ----- one day ----- */
 function genDay(d){ genFresh(); if(d in GENC) return GENC[d]; GENC[d]=null; let A=null; try{ A=genDay0(d); }catch(e){ console.error(e); } return GENC[d]=A; }

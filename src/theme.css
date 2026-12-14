@@ -1705,3 +1705,7 @@ body[data-view=loadouts]{--pg:#43DE9A;--pg2:#45C8E8}
 :root .lstg{margin:4px 0 10px}
 :root .lstg~.trin{margin:4px 0 6px}
 :root .lstg~.tfx{margin:4px 0 8px}
+/* saved data that couldn't be opened */
+:root .loadfail{margin:10px 0 14px;border:1.5px solid var(--coral)}
+:root .loadfail h3{margin:0 0 6px;font-size:17px}
+:root .loadfail p{margin:0 0 10px;font-size:14px;line-height:1.4;color:var(--mut)}

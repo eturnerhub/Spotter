@@ -3505,6 +3505,10 @@ body[data-view=loadouts]{--pg:#43DE9A;--pg2:#45C8E8}
 :root .lstg{margin:4px 0 10px}
 :root .lstg~.trin{margin:4px 0 6px}
 :root .lstg~.tfx{margin:4px 0 8px}
+/* saved data that couldn't be opened */
+:root .loadfail{margin:10px 0 14px;border:1.5px solid var(--coral)}
+:root .loadfail h3{margin:0 0 6px;font-size:17px}
+:root .loadfail p{margin:0 0 10px;font-size:14px;line-height:1.4;color:var(--mut)}
 
 </style>
 </head>
@@ -7236,6 +7240,273 @@ function scene(kind){
   return `<svg viewBox="0 0 220 220" class="sky" aria-hidden="true"><g class="sc-rings">${[28,48,70,94,120].map(r=>`<circle cx="150" cy="70" r="${r}"/>`).join('')}</g>${mid}</svg><svg viewBox="0 0 300 40" class="scene" aria-hidden="true" preserveAspectRatio="none">
     <path d="M0 26 C 60 12, 110 18, 160 24 S 250 30, 300 18" class="sc-l1"/><path d="M0 34 C 80 24, 140 30, 200 33 S 270 30, 300 27" class="sc-l2"/></svg>`; }
 
+/* ---------- disciplines and sports (v2 spec, layer 2) ----------
+   Disciplines are the kinds of training you do or want to try, each at a priority:
+     main (drives what your sessions are made of), some (sprinkled in), demand (there when you ask, never scheduled).
+   Disciplines with moves in Spotter change plans now (live); the rest are kept and change plans once their moves arrive.
+   Sports and hobbies bring only their own traits (golf brings rotation and core work, never sprints), and in season the
+   day before and the day of play go easy on the parts the sport works hardest, so you play fresh. */
+const DISC={
+  strength:{n:'Strength and muscle',s:'Free weights, machines and cables',ic:'db',live:1,fx:{main:'Your lifting plan, built around muscle and strength',some:'Some lifting in the week',demand:'Lifting when you ask for it'}},
+  calis:{n:'Bodyweight and calisthenics',s:'Push-ups, pull-ups, dips and bodyweight skills',ic:'bw',live:1,fx:{main:'Push-ups, pull-ups and dips over the weighted versions',some:'One bodyweight skill move in your workouts',demand:'Bodyweight moves when you swap or add them'}},
+  cardio:{n:'Cardio and conditioning',s:'Steady cardio, intervals, jump rope and circuits',ic:'heart',live:1,fx:{main:'More cardio, with short hard bursts when you\'re fit for them',some:'Cardio at the end of workouts',demand:'Cardio when you add it'}},
+  endurance:{n:'Endurance and distance',s:'Running, cycling, rowing and long walks',ic:'out',live:1,fx:{main:'More easy, steady cardio, and leg strength stays in your week',some:'A little more steady cardio',demand:'Steady cardio when you add it'}},
+  mobility:{n:'Stretching, mobility and joint care',s:'Flexibility, posture resets and joint care. No yoga needed.',ic:'leaf',live:1,fx:{main:'Longer cool-downs and extra mobility in every warm-up',some:'A stretch more in your cool-downs',demand:'Stretching days when you ask for them'}},
+  combat:{n:'Combat and martial arts',s:'Boxing, kickboxing, bag work and footwork',ic:'flame',live:1,fx:{main:'Shadow boxing as your cardio, and a little more of it',some:'Shadow boxing as your cardio more often',demand:'Shadow boxing when you add it'}},
+  swim:{n:'Swimming',s:'Pool strokes, drills and swim fitness',ic:'pool',live:0},
+  yoga:{n:'Yoga, Pilates and mind-body',s:'Yoga poses, mat Pilates and breath-led movement',ic:'breath',live:1,fx:{main:'Yoga poses in your warm-ups and cool-downs, and a Pilates move in every workout',some:'A yoga pose or a Pilates move worked into your week',demand:'Yoga and Pilates moves when you swap or add them'}},
+  dance:{n:'Dance, ballet and barre',s:'Barre, turnout, balance and posture',ic:'spark',live:1,fx:{main:'Barre moves in your warm-ups, and barre strength in every leg workout',some:'A barre move worked into your week',demand:'Barre moves when you swap or add them'}},
+  athletic:{n:'Athletic power and agility',s:'Jumps, landings, quick feet and explosive moves',ic:'up',live:1,fx:{main:'Jumps and quick feet in every workout, in short, crisp sets',some:'A jump or quick-feet drill worked into your week',demand:'Power moves when you swap or add them'}},
+  other:{n:'Something else',s:'Name it and Spotter keeps it in mind',ic:'custom',live:0}};
+const DLV={main:'Main focus',some:'Sprinkle in',demand:'On demand'};
+// what each sport asks of your body. tr: its traits; guard: the muscles it works hardest, rested before and on play days
+const SPORT={
+  golf:{n:'Golf',tr:['trot','hiprot','antirot','onearm'],guard:['lower_back','forearms'],gn:'your lower back and grip'},
+  pickle:{n:'Pickleball',tr:['lateral','calf','cuff','balance'],guard:['calves','sh'],gn:'your calves and shoulders'},
+  tennis:{n:'Tennis and racquet sports',tr:['rotpow','lateral','cuff','forearm'],guard:['sh','calves','forearms'],gn:'your shoulders, calves and forearms'},
+  ski:{n:'Skiing and snowboarding',tr:['eccq','lathip','ankle','antirot'],guard:['quads','lower_back'],gn:'your quads and lower back'},
+  hike:{n:'Hiking and backpacking',tr:['stepup','calf','core'],guard:['quads','calves'],gn:'your quads and calves'},
+  court:{n:'Basketball and court sports',tr:['landing','lateral','calf'],guard:['quads','calves','hamstrings'],gn:'your legs'},
+  field:{n:'Soccer and field sports',tr:['adduct','hamecc','lateral'],guard:['hamstrings','adductors','calves'],gn:'your hamstrings, inner thighs and calves'},
+  climb:{n:'Climbing and bouldering',tr:['pull','forearm','hipopen','core'],guard:['forearms','lats'],gn:'your grip and lats',noSeason:1},
+  cycle:{n:'Cycling',tr:['hipflex','thext','glutham','core'],guard:['quads','lower_back'],gn:'your quads and lower back'},
+  paddle:{n:'Surfing, kayaking and paddling',tr:['thext','shend','pushpow','rotcore'],guard:['sh','lats','lower_back'],gn:'your shoulders and back'},
+  garden:{n:'Gardening and home projects',tr:['hinge','squat','backrel','grip'],guard:['lower_back','quads'],gn:'your lower back and knees'},
+  other:{n:'Something else',tr:[],guard:[],gn:''}};
+const SEAS={in:'In season',off:'Off season',pause:'Paused'};
+// shoulders as muscles
+const GUARDM=k=> k==='sh'? ['front_delts','side_delts','rear_delts']: [k];
+/* each trait: lift = moves for one extra slot in a workout (ty: which workouts it fits), warm = loosening moves for the warm-up,
+   cool = stretches for the cool-down. A trait with none of these yet waits for its moves (shown as coming later). */
+const UPPERD=['full','upper','push','pull'], LOWERD=['full','lower','legs'], ANYD=['full','upper','lower','push','pull','legs'];
+const TRAIT={
+  trot:{n:'Upper-back rotation',lift:['rot_band_archer'],ty:UPPERD,warm:['mob_thoracic_open_book','mob_golf_hip_tspine','rot_thread_the_needle','rot_seated_chair_twist','rot_wall_open_book','rot_quadruped_twist','mob_worlds_greatest'],cool:['mob_thoracic_open_book','rot_thread_the_needle']},
+  hiprot:{n:'Hip rotation',warm:['hip_circles'],cool:['figure_four_stretch','butterfly_stretch']},
+  antirot:{n:'Core that resists twisting',lift:['dead_bug','bird_dog','plank'],ty:ANYD},
+  onearm:{n:'One-arm shoulder control',lift:['one_arm_row','prone_y_raise','band_pull_apart'],ty:UPPERD},
+  lateral:{n:'Side-to-side quickness',lift:['lateral_lunge','band_lateral_walk'],ty:LOWERD,warm:['leg_swings']},
+  calf:{n:'Strong calves and ankles',lift:['single_leg_calf_raise','standing_calf_raise'],ty:LOWERD,cool:['calf_stretch']},
+  cuff:{n:'Shoulder care',lift:['face_pull','band_pull_apart','prone_y_raise'],ty:UPPERD,warm:['arm_circles']},
+  balance:{n:'One-leg balance',lift:['single_leg_rdl'],ty:LOWERD},
+  rotpow:{n:'Rotational power',lift:['rot_band_chop','rot_db_chop','rot_band_punch','rot_db_lift','rot_band_lift','rot_half_kneel_chop','rot_step_pivot_drive'],ty:ANYD,warm:['rot_shadow_swing']},
+  forearm:{n:'Forearm and wrist care',lift:['hammer_curl'],ty:UPPERD},
+  eccq:{n:'Quads for long descents',lift:['wall_sit','split_squat'],ty:LOWERD},
+  lathip:{n:'Side-hip stability',lift:['band_lateral_walk','single_leg_glute_bridge','lateral_lunge'],ty:LOWERD},
+  ankle:{n:'Ankle mobility',warm:['leg_swings'],cool:['calf_stretch']},
+  stepup:{n:'Step-up endurance',lift:['step_up','reverse_lunge'],ty:LOWERD},
+  core:{n:'Core endurance',lift:['plank','hollow_hold','bird_dog'],ty:ANYD},
+  landing:{n:'Landing softly',lift:['lnd_mini_jump_stick','lnd_step_off_stick','lnd_lateral_hop_stick','lnd_broad_hop_stick','lnd_quarter_turn_stick','lnd_single_leg_hop_stick'],ty:LOWERD,warm:['lnd_snap_down','lnd_single_leg_snap']},
+  adduct:{n:'Inner-thigh strength',lift:['sumo_squat','lateral_lunge'],ty:LOWERD,cool:['butterfly_stretch']},
+  hamecc:{n:'Hamstring strength',lift:['single_leg_rdl','db_rdl','leg_curl'],ty:LOWERD},
+  pull:{n:'Pulling strength',lift:['pull_up','chin_up','inverted_row','one_arm_row','band_row'],ty:UPPERD},
+  hipopen:{n:'Open hips',warm:['hip_circles'],cool:['butterfly_stretch','figure_four_stretch']},
+  hipflex:{n:'Open hip flexors',cool:['hip_flexor_stretch']},
+  thext:{n:'Upper-back extension',lift:['prone_y_raise','superman'],ty:ANYD,cool:['cobra_stretch']},
+  glutham:{n:'Glute and hamstring balance',lift:['hip_thrust','single_leg_glute_bridge','glute_bridge'],ty:LOWERD},
+  shend:{n:'Shoulder endurance',lift:['face_pull','band_pull_apart','lateral_raise'],ty:UPPERD,warm:['arm_circles']},
+  pushpow:{n:'Push-up power',lift:['push_up'],ty:UPPERD},
+  rotcore:{n:'Rotational core',lift:['rot_half_kneel_chop','rot_band_chop','rot_db_chop','rot_band_lift','rot_db_lift'],ty:ANYD},
+  hinge:{n:'Bending from the hips',lift:['db_rdl','kb_deadlift','glute_bridge'],ty:LOWERD},
+  squat:{n:'Comfortable squatting',lift:['goblet_squat'],ty:LOWERD,warm:['bodyweight_squat']},
+  backrel:{n:'Lower-back relief',cool:['knee_to_chest','childs_pose']},
+  grip:{n:'Grip and shoulder care',lift:['hammer_curl','band_pull_apart'],ty:UPPERD},
+  // calisthenics sprinkled in: one bodyweight skill move
+  calis:{n:'A bodyweight skill',lift:['pike_push_up','hollow_hold','pull_up','diamond_push_up'],ty:ANYD},
+  // disciplines as traits (d:1): sprinkled in, or with a slot of their own in every workout as a main focus. msg is the reason line.
+  yoga:{n:'Yoga and Pilates',d:1,msg:'a Pilates move for your core and hips.',lift:['pil_hundred','pil_side_lying_leg','pil_heel_slides'],ty:ANYD,warm:['yog_cat_cow','yog_downward_dog','yog_warrior_2','yog_warrior_1','yog_tree_pose'],cool:['yog_low_lunge','yog_supine_twist']},
+  dance:{n:'Barre',d:1,msg:'barre strength, from your dance and barre.',lift:['bal_barre_plie','bal_arabesque_lift','bal_turnout_clamshell','bal_releve_pointe_prep','bal_barre_squat_pulse'],ty:LOWERD,warm:['bal_tendu_degage','bal_rond_de_jambe','bal_center_balance','bal_foot_doming']},
+  athletic:{n:'Power and agility',d:1,msg:'short, crisp power work.',lift:['ply_squat_jump','ply_lateral_skater','ply_broad_jump','ath_pogo_hop','ply_box_jump','ath_explosive_step_up','ath_db_push_press'],ty:ANYD,card:['ath_fast_feet','ath_lateral_shuffle']}};
+const traitLive=t=>{ const x=TRAIT[t]; return !!x&&!!((x.lift&&x.lift.length)||(x.warm&&x.warm.length)||(x.cool&&x.cool.length)); };
+// your picks (with defaults from your starting point for anyone who hasn't picked yet)
+function discOf(p){ p=p||S.prof; if(p.disc&&Object.keys(p.disc).length) return p.disc; const k=p.kind;
+  return k==='stretch'? {mobility:'main'}: k==='care'? {strength:'main',mobility:'main'}: k==='lift'? {strength:'main'}: {strength:'main',cardio:'some'}; }
+const dLv=(k,p)=> discOf(p)[k]||'';
+const dLive=(k,lv,p)=> DISC[k]&&DISC[k].live&&dLv(k,p)===lv;
+// sports you have, in season or off season (paused ones are left out)
+function sportsOn(p){ p=p||S.prof; return Object.entries(p.sports||{}).filter(([k,v])=>SPORT[k]&&v&&v.s!=='pause').map(([k,v])=>Object.assign({k},v)); }
+// how much other hard activity your week has, from your in-season play days (feeds recovery and cardio)
+//   (before you pick any sports, the older answer to "other sports or hard activity" still counts)
+function sportLoad(p){ p=p||S.prof; return Object.keys(p.sports||{}).length? trainSport(p): (p.sport||'none'); }
+/* in season: the day before you play goes easy on what the sport works hardest, so you play fresh, and the rest of the week
+   makes those sets up. Playing 3 or more days a week, it only goes a little lighter (or those muscles would never get trained).
+   Returns the muscles to spare, how far (as readiness), and the reason; or null. */
+function sportGuard(d){ const tm=dowOf(addD(d,1)), ms=new Set(), why=[]; let lvl=1;
+  for(const x of sportsOn().filter(x=>x.s==='in'&&(x.days||[]).length)){ const S0=SPORT[x.k]; if(!x.days.includes(tm)||!S0.guard.length) continue;
+    const many=x.days.length>=3; lvl=Math.min(lvl,many? .6: .3); for(const g of S0.guard) for(const m of GUARDM(g)) ms.add(m);
+    why.push(many? `${S0.n} tomorrow: today goes a little lighter on ${S0.gn}.`: `${S0.n} tomorrow: today goes easy on ${S0.gn}, so you're fresher when you play. Those sets come later in the week.`); }
+  return ms.size? {ms,why,lvl}: null; }
+// the day you play and the day before: what the sport works hardest gets extra stretching
+function sportCare(d){ const dw=dowOf(d), tm=dowOf(addD(d,1)), ms=new Set(), why=[];
+  for(const x of sportsOn().filter(x=>x.s==='in'&&(x.days||[]).length)){ const S0=SPORT[x.k], today=x.days.includes(dw); if(!S0.guard.length||(!today&&!x.days.includes(tm))) continue;
+    for(const g of S0.guard) for(const m of GUARDM(g)) ms.add(m); why.push(`${S0.n} ${today?'today':'tomorrow'}: extra stretches for ${S0.gn}.`); }
+  return ms.size? {ms,why}: null; }
+// the traits your sports (and sprinkled-in calisthenics) bring, as a list to take turns through
+function traitList(){ const t=[]; for(const x of sportsOn()) for(const tr of SPORT[x.k].tr) if(!t.includes(tr)) t.push(tr);
+  if(dLv('calis')==='some') t.push('calis'); for(const tr of stageTraits()) if(!t.includes(tr)) t.push(tr);
+  for(const k of ['yoga','dance','athletic']){ const lv=dLv(k); if(lv==='main'||lv==='some') t.push(k); } return t; }
+// a main-focus discipline's own warm-up moves and stretches (they come first)
+const traitMain=()=>traitList().filter(t=>TRAIT[t]&&TRAIT[t].d&&dLv(t)==='main');
+const traitWarmMain=()=>[...new Set(traitMain().flatMap(t=>TRAIT[t].warm||[]))];
+const traitCoolMain=()=>[...new Set(traitMain().flatMap(t=>TRAIT[t].cool||[]))];
+/* moves from the newer library (data_next.js) join swaps and alternatives only once one of their groups is part of your week
+   (a sport that brings it, a discipline you picked, even on demand), so nobody else's plans or swaps change */
+let NXG=null;
+function nxGroups(k){ if(!NXG){ NXG={}; if(typeof EX_NEXT!=='undefined') for(const [t,x] of Object.entries(TRAIT)) for(const id of [...(x.lift||[]),...(x.warm||[]),...(x.cool||[]),...(x.card||[])]) if(EX_NEXT[id]) (NXG[id]=NXG[id]||[]).push(t); }
+  return NXG[k]||null; }
+function grpOn(k){ if(typeof EX_NEXT==='undefined'||!EX_NEXT[k]) return true; const gs=nxGroups(k)||[], on=new Set(traitList());
+  return gs.some(t=>on.has(t)||(DISC[t]&&dLv(t)==='demand')); }
+// whose trait it is, for the reason line
+function traitWho(tr){ if(tr==='calis') return 'bodyweight training'; const x=sportsOn().find(x=>SPORT[x.k].tr.includes(tr)); return x? (x.k==='other'&&S.prof.sportO? S.prof.sportO: SPORT[x.k].n).toLowerCase(): ''; }
+// warm-up moves and cool-down stretches your sports ask for
+const traitWarm=()=>[...new Set(traitList().flatMap(t=>(TRAIT[t]&&TRAIT[t].warm)||[]))];
+const traitCool=()=>[...new Set(traitList().flatMap(t=>(TRAIT[t]&&TRAIT[t].cool)||[]))];
+// pure bodyweight moves (nothing to load them with): what calisthenics as a main focus leans toward
+const isBwMove=k=>{ const n=NEED[k]||{}; return !n.load&&!(n.need||[]).some(g=>g.some(x=>['cable','machines','bb','kb','bands'].includes(x))); };
+/* ---------- the editor: the same in setup (su, answers kept in ui.setup.d) and on the Profile page (pd, saved as you tap) ---------- */
+// what a sport changes, in a line
+function sportFx(k,v){ const x=SPORT[k], tr=x.tr.filter(traitLive).map(t=>TRAIT[t].n.toLowerCase()), soon=x.tr.filter(t=>!traitLive(t)).map(t=>TRAIT[t].n.toLowerCase());
+  if(k==='other') return 'Spotter keeps it in mind. Moves for it come later.';
+  if(v.s==='pause') return 'Kept for later. Nothing changes until you set it back in season.';
+  const adds= tr.length? `Workouts add ${listJoin(tr)}.`: '', later= soon.length? ` Work for ${listJoin(soon)} comes later.`: '';
+  if(v.s==='off') return `${adds}${later}`.trim()||'Spotter keeps it in mind.';
+  if(!(v.days||[]).length) return 'Pick the days you play, so Spotter keeps you fresh for them.';
+  return `${(v.days||[]).length>=3? 'The day before you play goes a little lighter on': 'The day before you play goes easy on'} ${x.gn}. ${adds}${later}`.trim(); }
+function trainEd(T,P,o){ const lifts=o.kind!=='stretch', dsc=T.disc, sp=T.sports;
+  const rows=Object.entries(DISC).filter(([k])=>!(k==='strength'&&!lifts)).map(([k,x])=>{ const lv=dsc[k]||'', on=!!lv, fixed=k==='strength';
+    const lvs= fixed? ['main','some']: ['main','some','demand'];
+    const off= on&&lv!=='demand'&&['cardio','endurance','combat'].includes(k)&&o.cardOff? `<p class="tfx warn">${ico('heart')}${esc(o.cardOff)}</p>`: '';
+    return `<div class="trow${on?' on':''}" data-anchor="tr-${k}">
+      <button class="tro" data-act="${P}dsc" data-k="${k}" aria-pressed="${on}"${fixed?' aria-disabled="true"':''}><span class="tic">${ico(x.ic)}</span><span class="trt"><b>${esc(x.n)}</b><small>${esc(x.s)}</small>${x.live||k==='other'?'':'<em class="soon">Moves coming later</em>'}</span><i class="tck" aria-hidden="true">${ico('check')}</i></button>
+      ${on?`<div class="seg sm tlv" role="group" aria-label="${esc(x.n)}: how much">${lvs.map(v=>`<button data-act="${P}dlv" data-k="${k}" data-v="${v}" aria-pressed="${lv===v}">${DLV[v]}</button>`).join('')}</div>
+      ${k==='other'?`<label class="field trin">What is it?<input id="${P}discO" data-tro="${P}" data-f="discO" maxlength="30" value="${esc(T.discO||'')}" placeholder="Rucking, rowing, anything"></label>`:''}
+      ${x.live&&x.fx&&!(fixed&&lv==='main')?`<p class="tfx">${esc(x.fx[lv])}</p>`:''}${off}`:''}</div>`; }).join('');
+  const sps=Object.keys(SPORT).filter(k=>sp[k]).map(k=>{ const v=sp[k], x=SPORT[k];
+    return `<div class="sprow" data-anchor="sp-${k}"><b>${esc(k==='other'? (T.sportO||'Something else'): x.n)}</b>
+      ${k==='other'?`<label class="field trin">What is it?<input id="${P}sportO" data-tro="${P}" data-f="sportO" maxlength="30" value="${esc(T.sportO||'')}" placeholder="Volleyball, rowing, anything"></label>`:''}
+      <div class="seg sm" role="group" aria-label="Season">${Object.entries(SEAS).filter(([s])=>!(x.noSeason&&s==='off')).map(([s,n])=>`<button data-act="${P}sse" data-k="${k}" data-v="${s}" aria-pressed="${v.s===s}">${x.noSeason&&s==='in'?'Playing':n}</button>`).join('')}</div>
+      ${v.s==='in'?`<div class="chips sm dpk" role="group" aria-label="Days you play">${DOW.map((n,i)=>`<button class="chip" data-act="${P}sdy" data-k="${k}" data-v="${i}" aria-pressed="${(v.days||[]).includes(i)}">${n}</button>`).join('')}</div>`:''}
+      <p class="tfx">${esc(sportFx(k,v))}</p></div>`; }).join('');
+  return `<div class="trn">${rows}</div>
+    <p class="lbl">Sports and hobbies<small>Pick any you play</small></p>
+    <div class="chips sm spk" data-anchor="spk">${Object.entries(SPORT).map(([k,x])=>`<button class="chip" data-act="${P}spt" data-k="${k}" aria-pressed="${!!sp[k]}">${esc(x.n)}</button>`).join('')}</div>${sps}`; }
+// your picks as the editor works on them
+const trainOf=p=>({disc:clone(discOf(p)),sports:clone(p.sports||{}),discO:p.discO||'',sportO:p.sportO||''});
+// one tap in the editor
+function trainTap(T,f,t,lifts){ const k=t.dataset.k, v=t.dataset.v;
+  if(f==='dsc'){ if(k==='strength') return false; if(T.disc[k]) delete T.disc[k]; else T.disc[k]= DISC[k].live&&!Object.values(T.disc).includes('main')? 'main': 'some'; }
+  else if(f==='dlv'){ if(!DLV[v]||(k==='strength'&&v==='demand')) return false; T.disc[k]=v; }
+  else if(f==='spt'){ if(T.sports[k]) delete T.sports[k]; else T.sports[k]={s:'in',days:[]}; }
+  else if(f==='sse'){ if(!T.sports[k]||!SEAS[v]) return false; T.sports[k].s=v; }
+  else if(f==='sdy'){ const x=T.sports[k]; if(!x) return false; const i=+v; x.days= x.days.includes(i)? x.days.filter(y=>y!==i): x.days.concat(i).sort((a,b)=>a-b); }
+  else return false;
+  if(lifts&&!T.disc.strength) T.disc.strength='main';
+  return true; }
+// the old other-sports answer, now worked out from your in-season play days
+function trainSport(T){ const on=Object.values(T.sports||{}).filter(x=>x.s==='in'), n=new Set(on.flatMap(x=>x.days||[])).size; return n>=3? 'lots': n? 'some': 'none'; }
+function openTrain(){ ui.pq='train'; const T=trainOf(S.prof);
+  openSheet(`<div class="shh"><h2>What you train</h2><button class="btn ghost sm" data-act="close">Done</button></div>
+    <p class="note">Your main focus shapes your plan. Sprinkle in works it into your week, and On demand is there when you ask for it.</p>
+    ${!Object.keys(S.prof.sports||{}).length&&S.prof.sport&&S.prof.sport!=='none'?`<p class="note">You said you play other sports ${esc(SPORTS[S.prof.sport].toLowerCase())}. Pick them below so Spotter can plan around the days you play.</p>`:''}
+    ${trainEd(T,'pd',{kind:kindOf(),cardOff:S.prof.cardio==='off'? 'Cardio is off in your plan right now. Turn it back on from the Plan page and this comes in.': ''})}`); }
+// a change from the Profile page: saved now, and workouts already logged stay as they were
+function trainSave(T){ const today=todayISO(); for(const d in S.progress) if(d<=today&&logCount(S.progress[d])) lockDay(d,true);
+  Object.assign(S.prof,{disc:T.disc,sports:T.sports,discO:T.discO,sportO:T.sportO,sport:trainSport(T)}); GENV++; persist(); }
+// one line for the Profile page
+function trainLine(p){ p=p||S.prof; const D=discOf(p), mains=Object.keys(D).filter(k=>D[k]==='main').map(k=>k==='other'&&p.discO? p.discO: DISC[k].n);
+  const sp=sportsOn(p).map(x=>x.k==='other'&&p.sportO? p.sportO: SPORT[x.k].n);
+  return [mains.length? mains.join(', '): '', sp.length? sp.join(', '): ''].filter(Boolean).join(', ')||'Strength and muscle'; }
+
+/* ---------- cycle and life stage (v2 spec 1.3) ----------
+   All optional, and nothing here is cycle-syncing: research finds the phase of the cycle makes a trivial difference to most
+   people's training (McNulty 2020), so there is no calendar. Instead:
+   - Period check-ins: two extra choices in "How's today going?" (low energy, cramps), shown with the same explain-first card.
+   - Pregnant: Spotter's cautious defaults, not rules the guidelines set. ACOG 804 advises avoiding prolonged lying on your back
+     after about 20 weeks and avoiding overheating; the 2019 Canadian guideline suggests changing position if lying on your back
+     makes you lightheaded, and both allow people who trained hard before pregnancy to keep doing more. Spotter swaps moves on
+     your back or stomach and jumping from 20 weeks, holds weights steady, keeps cardio at a talk-through pace, and leaves out high
+     heat and cold plunges (heat: overheating early in pregnancy is linked to birth defects; cold: there is little research).
+     Warning signs (ACOG 804) are shown on workout days.
+   - Had a baby: gentle days (walking, stretching, daily pelvic floor work, as the 2025 Canadian postpartum guideline advises)
+     until you say your doctor or midwife has cleared you; then workouts build back over the weeks to 12 after birth (Spotter's
+     own ramp). No running or jumping before 12 weeks: Goom, Donnelly and Brockwell 2019 (expert consensus) suggest 3 to 6
+     months at the earliest, and only once there's no leaking, heaviness or pain, so 12 weeks is a floor, not a green light.
+   - Perimenopause or menopause: lifting heavy enough that the last reps are hard, plus impact, is what helps bone (LIFTMOR;
+     Strong, Steady and Straight 2022). A balance move and an upper-back move rotate in, warm-ups start with a little impact,
+     and cardio puts walking first; walking on its own does little for bone, so it isn't described as bone work. */
+const LSTAGE={preg:{n:'Pregnant',s:'Due date sets the weeks'},post:{n:'Had a baby this past year',s:'Birth date and your clearance set the pace'},meno:{n:'Perimenopause or menopause',s:'Lifting and impact for strong bones'}};
+// moves done lying on your back, or on your stomach
+const SUPINE=['yog_supine_twist','pil_hundred','pil_heel_slides','db_bench_press','bb_bench_press','db_floor_press','db_fly','db_pullover','skull_crusher','glute_bridge','single_leg_glute_bridge','lying_leg_raise','dead_bug','crunch','hollow_hold','figure_four_stretch','knee_to_chest','rec_foam_upper_back'];
+const PRONE=['superman','prone_y_raise','leg_curl','cobra_stretch','rec_foam_quads'];
+const HEATX=['rec_sauna','rec_steam_room','rec_hot_bath','rec_contrast_cycle'], COLDX=['rec_ice_bath'];
+const JUMPS=['jump_rope','burpee','high_knees','jumping_jacks','ply_squat_jump','ply_broad_jump','ply_lateral_skater','ply_box_jump','ath_pogo_hop','ath_fast_feet',
+  'lnd_step_off_stick','lnd_mini_jump_stick','lnd_broad_hop_stick','lnd_lateral_hop_stick','lnd_single_leg_hop_stick','lnd_quarter_turn_stick'], RUNS=['easy_jog'];
+// newer moves that stay in pregnancy with a gentler pace or a change (their risk.preg line says how)
+const PREG_MOD=new Set(['yog_downward_dog','yog_tree_pose','bal_center_balance','ath_lateral_shuffle','ath_explosive_step_up','ath_db_push_press','mob_worlds_greatest',
+  'rot_shadow_swing','rot_step_pivot_drive','rot_db_chop','rot_db_lift','rot_half_kneel_chop','rot_band_chop','rot_band_lift','rot_band_punch','lnd_single_leg_snap']);
+/* a move's own note for you, shown as its cue: pregnant (for the moves above), a sore knee (pad your knees, a shorter stance),
+   or a sore lower back (slower, smaller). Moves that are set aside for these never reach a workout, so they get no note. */
+function riskNote(k){ const r=(EX[k]||{}).risk; if(!r) return ''; const T=lifeStage(), L=S.prof.limits||[];
+  if(r.preg&&T&&T.s==='preg'&&PREG_MOD.has(k)) return r.preg;
+  if(r.knee&&L.includes('knee')) return r.knee; if(r.back&&L.includes('back')) return r.back; return ''; }
+// where you are, for a day: weeks pregnant or since birth, and which rules apply
+function lifeStage(d,p){ p=p||S.prof; d=d||todayISO(); const s=p.stage; if(!LSTAGE[s]) return null;
+  if(s==='preg'){ const wk= p.due? 40-daysBetween(d,p.due)/7: null; return {s, wk: wk==null? null: Math.max(0,wk), late: wk==null||wk>=20}; }
+  if(s==='post'){ const wk= p.born? Math.max(0,daysBetween(p.born,d)/7): null;
+    if(wk!=null&&wk>=52) return null;
+    const gentle=!p.clear, early=!gentle&&(wk==null||wk<12);
+    return {s, wk, gentle, early, ramp: gentle||wk==null? 1: Math.min(1,.6+.4*Math.max(0,wk-6)/6)}; }
+  return {s}; }
+const wkTxt=w=>w==null? '': `${Math.max(1,Math.round(w))} ${Math.round(w)===1?'week':'weeks'}`;
+// moves set aside for your stage (joins your limits, so swaps and every picker leave them out too)
+function stageLim(p){ const T=lifeStage(todayISO(),p); if(!T) return [];
+  if(T.s==='preg') return [...HEATX,...COLDX,...(T.late? [...SUPINE,...PRONE,...JUMPS]: [])];
+  if(T.s==='post') return T.gentle? ['inchworm',...PRONE,...JUMPS,...RUNS]: T.early? [...JUMPS,...RUNS]: [];
+  return []; }
+// the first weeks after birth: gentle days instead of workouts
+const stageGentle=d=>{ const T=lifeStage(d); return !!(T&&T.gentle); };
+// pregnant from 20 weeks: weights stay where they are
+const stageHold=d=>{ const T=lifeStage(d); return !!(T&&T.s==='preg'&&T.late); };
+// the reasons, for the plan and the day
+function stageWhyLines(p){ const T=lifeStage(todayISO(),p); if(!T) return [];
+  if(T.s==='preg') return [['body', `Pregnant${T.wk!=null?`: about ${wkTxt(T.wk)}`:''}`, 'Spotter plays it safe: cardio at a pace you can talk through, no saunas, steam rooms, hot baths or cold plunges, and pelvic floor squeezes in your cool-downs.'
+    +(T.late? ' From 20 weeks, moves on your back or stomach are swapped (lying flat for long can make you lightheaded), there is no jumping, and weights stay where they are.': ' From 20 weeks, moves on your back or stomach and jumping are swapped out.')
+    +' If you trained hard before pregnancy, your provider may clear you for more.']];
+  if(T.s==='post') return T.gentle? [['body','Recovering after birth','Walking, gentle stretching and pelvic floor squeezes. Workouts come back once your doctor or midwife says you\'re ready.']]
+    : T.early? [['body','Building back after birth',`Workouts build back to your usual sets by 12 weeks after birth${T.ramp<1?` (about ${Math.round(T.ramp*100)}% now)`:''}. No running or jumping before then.`]]
+    : [['body','After birth','Running and jumping are back. Start small, and if you have leaking, heaviness or pain, stop and see a pelvic health physical therapist first.']];
+  if(T.s==='meno') return [['up','Strong bones','Lifting heavy enough that the last reps are hard, plus impact, is what helps bone, so warm-ups start with a little impact. A balance move and an upper-back move rotate in to keep you steady and upright.']];
+  return []; }
+// pregnancy warning signs (ACOG): shown with the day's reasons
+const PREG_STOP='Stop and call your doctor or midwife if you have bleeding, fluid leaking, regular painful contractions, dizziness, a headache, chest pain, calf pain or swelling, shortness of breath before you start, or weakness that affects your balance.';
+// traits your stage brings into workouts (with sports' traits): balance and an upper-back move for menopause
+const stageTraits=()=>{ const T=lifeStage(); return T&&T.s==='meno'? ['balance','thext']: []; };
+
+/* ---------- the editor: Profile sheet (pd) and setup (su) ---------- */
+const lifeDraft=p=>({cyc:p.cyc?1:0,stage:p.stage||'',due:p.due||'',born:p.born||'',clear:p.clear?1:0});
+function lifeEd(L,P){ const T=lifeStage(todayISO(),L), on=(k,v)=>`aria-pressed="${L[k]===v}"`;
+  return `<p class="lbl">Period check-ins</p><div class="seg sm cyseg" role="group" aria-label="Period check-ins"><button data-act="${P}cyc" data-v="0" ${on('cyc',0)}>Off</button><button data-act="${P}cyc" data-v="1" ${on('cyc',1)}>On</button></div>
+    <p class="note sm">${L.cyc? 'Low energy and cramps are now choices in “How\'s today going?” on Today. No calendar to keep.': 'Adds low energy and cramps to “How\'s today going?” on Today. No calendar: the phase of your cycle makes little difference to training for most people.'}</p>
+    <p class="lbl">Life stage<small>Optional</small></p>
+    <div class="bigopts lstg">${Object.entries(LSTAGE).map(([k,x])=>`<button class="bopt${L.stage===k?' on':''}" data-act="${P}stg" data-v="${k}" aria-pressed="${L.stage===k}"><b>${esc(x.n)}</b><small>${esc(x.s)}</small></button>`).join('')}</div>
+    ${L.stage==='preg'?`<label class="field trin">Due date<input type="date" id="${P}due" data-lfo="${P}" data-f="due" value="${esc(L.due)}"></label>
+      <p class="tfx">${T&&T.wk!=null? `About ${esc(wkTxt(T.wk))} along. `: 'Add your due date so Spotter knows the weeks. '}Check with your doctor or midwife before starting or changing exercise while pregnant.</p>
+      <p class="tfx warn">${ico('heart')}${esc(PREG_STOP)}</p>`:''}
+    ${L.stage==='post'?`<label class="field trin">Your baby's birth date<input type="date" id="${P}born" data-lfo="${P}" data-f="born" value="${esc(L.born)}"></label>
+      <p class="lbl">Cleared for exercise by your doctor or midwife?</p><div class="seg sm cyseg" role="group" aria-label="Cleared for exercise"><button data-act="${P}clr" data-v="0" ${on('clear',0)}>Not yet</button><button data-act="${P}clr" data-v="1" ${on('clear',1)}>Yes</button></div>
+      <p class="tfx">${!T? '': T.gentle? 'Gentle days for now: walking, stretching and pelvic floor squeezes.': T.early? 'Workouts build back up, with no running or jumping before 12 weeks after birth.': 'Back to your usual plan. Start running and jumping small.'} Leaking, heaviness or pain? A pelvic health physical therapist can help.</p>`:''}
+    ${L.stage==='meno'?`<p class="tfx">Lifting heavy enough to be hard, plus impact, helps keep bones strong, and balance work helps prevent falls. Walking is great for your heart but does little for bone on its own. If you've had a fracture from a minor fall, ask your doctor which impact is right for you.</p>`:''}
+    ${L.stage?`<div class="lrow"><button class="btn ghost sm" data-act="${P}stg" data-v="">None of these</button></div>`:''}`; }
+function lifeTap(L,f,t){ const v=t.dataset.v;
+  if(f==='cyc') L.cyc=+v?1:0; else if(f==='clr') L.clear=+v?1:0; else if(f==='stg') L.stage= LSTAGE[v]? (L.stage===v? '': v): ''; else return false; return true; }
+function openLifeStage(){ ui.pq='stage'; const L=lifeDraft(S.prof);
+  openSheet(`<div class="shh"><h2>Cycle and life stage</h2><button class="btn ghost sm" data-act="close">Done</button></div>
+    <p class="note">All optional, and it stays on this device. Spotter isn't medical advice.</p>${lifeEd(L,'pd')}`); }
+function lifeSave(L){ const today=todayISO(); for(const d in S.progress) if(d<=today&&logCount(S.progress[d])) lockDay(d,true);
+  Object.assign(S.prof,lifeDraft(L)); GENV++; persist(); }
+function lifeLine(p){ p=p||S.prof; const T=lifeStage(todayISO(),p), a=[];
+  if(T) a.push(T.s==='preg'&&T.wk!=null? `Pregnant, about ${wkTxt(T.wk)}`: T.s==='post'&&T.wk!=null? `${wkTxt(T.wk)} after birth`: LSTAGE[T.s].n);
+  if(p.cyc&&!(T&&T.s==='preg')) a.push('Period check-ins on'); return a.join(', ')||'Off'; }
+
 /* ---------- helpers ---------- */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -7676,9 +7947,15 @@ function sanitize(d){
 // minutes before S exists (used while migrating)
 function minsOfRaw(items,rest){ return items.reduce((a,it)=>{ const ex=EX[it.ex], an=ex.anim, rep=an.tAB+an.tBA+(an.hA||0)+(an.hB||0), sides=ex.uni?2:1;
   const work= ex.type==='time'? (it.sec+5)*sides: it.reps*rep*sides; return a+it.sets*(work+(ex.warm?15:rest))/60; },0); }
-let S;
-try{ const raw=localStorage.getItem(KEY); S=sanitize(raw? JSON.parse(raw): null); }catch(e){ S=sanitize(null); }
-try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){}
+/* Loading your saved data. If it can't be read, it is NEVER written over: a copy goes to KEY+':rescue', the app starts
+   empty for the moment, and events.js reads it again once every part of the app has loaded (see loadRetry). In December
+   2026 a load-order bug threw here and the empty state was saved over everyone's data on every open; this guards against
+   any bug like it. */
+let S, LOADRAW=null, LOADERR=null;
+try{ LOADRAW=localStorage.getItem(KEY); }catch(e){}
+try{ S=sanitize(LOADRAW? JSON.parse(LOADRAW): null); }catch(e){ LOADERR=e; S=sanitize(null); }
+if(LOADERR&&LOADRAW){ try{ localStorage.setItem(KEY+':rescue', LOADRAW); }catch(e){} }
+else { try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
 /* ---------- the body model ----------
    Two numbers describe most of how a body looks: how much fat it carries (body fat %) and how much muscle it has for its
    height (the fat-free mass index, FFMI: lean mass in kg divided by height in metres squared). From your height and weight
@@ -7723,7 +8000,7 @@ const ui={live:null, ovr:null, loSel:null, loFrom:'profile', loDb:false, covOpen
 
 /* ---------- persistence ---------- */
 let dbRef=null, writing=false, pending=false, saveT=null, syncMsg='Saved on this device.';
-function persist(){ S.updatedAt=Date.now(); GENV++; try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} if(dbRef){ clearTimeout(saveT); saveT=setTimeout(flush,1200); } }
+function persist(){ S.updatedAt=Date.now(); GENV++; if(LOADERR) return; try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} if(dbRef){ clearTimeout(saveT); saveT=setTimeout(flush,1200); } }
 async function flush(){
   if(!dbRef) return; if(writing){ pending=true; return; } writing=true;
   try{ await dbRef.set(clone(S)); syncMsg='Saved to your Claude account.'; }
@@ -7731,7 +8008,7 @@ async function flush(){
   writing=false; if(pending){ pending=false; flush(); }
 }
 async function initDb(){
-  if(!window.claude||typeof window.claude.use!=='function') return;
+  if(LOADERR||!window.claude||typeof window.claude.use!=='function') return;
   try{
     const [db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]); if(!db||!user) return;
     const id=await user.id(); if(!id) return;
@@ -7961,273 +8238,6 @@ function toast(msg,undo,more){ const el=$('#toast');
   toast.t=setTimeout(hideToast,(undo?4500:2600)+(more?1500:0)); }
 function hideToast(){ const el=$('#toast'); clearTimeout(toast.t); toast.undo=null; if(!el||el.hidden) return; el.hidden=true; }
 function snapshot(){ const b=clone({dayx:S.dayx,gearTmp:S.gearTmp||null,mode:S.mode,loadouts:S.loadouts,weeks:S.weeks,wmain:S.wmain,rot:S.rot,weekSet:S.weekSet,weekGear:S.weekGear,overrides:S.overrides,subs:S.subs,mods:S.mods,extra:S.extra,missed:S.missed,fold:S.fold,focus:S.focus,light:S.light,gearDay:S.gearDay,gear:S.gear,progress:S.progress,prof:S.prof,body:S.body,pref:S.pref,wfb:S.wfb,gen:S.gen}); return ()=>{ Object.assign(S,b); S.week=S.weeks[S.wmain].days; BUILD=calcBuild(S.body,false); persist(); render(); }; }
-
-/* ---------- disciplines and sports (v2 spec, layer 2) ----------
-   Disciplines are the kinds of training you do or want to try, each at a priority:
-     main (drives what your sessions are made of), some (sprinkled in), demand (there when you ask, never scheduled).
-   Disciplines with moves in Spotter change plans now (live); the rest are kept and change plans once their moves arrive.
-   Sports and hobbies bring only their own traits (golf brings rotation and core work, never sprints), and in season the
-   day before and the day of play go easy on the parts the sport works hardest, so you play fresh. */
-const DISC={
-  strength:{n:'Strength and muscle',s:'Free weights, machines and cables',ic:'db',live:1,fx:{main:'Your lifting plan, built around muscle and strength',some:'Some lifting in the week',demand:'Lifting when you ask for it'}},
-  calis:{n:'Bodyweight and calisthenics',s:'Push-ups, pull-ups, dips and bodyweight skills',ic:'bw',live:1,fx:{main:'Push-ups, pull-ups and dips over the weighted versions',some:'One bodyweight skill move in your workouts',demand:'Bodyweight moves when you swap or add them'}},
-  cardio:{n:'Cardio and conditioning',s:'Steady cardio, intervals, jump rope and circuits',ic:'heart',live:1,fx:{main:'More cardio, with short hard bursts when you\'re fit for them',some:'Cardio at the end of workouts',demand:'Cardio when you add it'}},
-  endurance:{n:'Endurance and distance',s:'Running, cycling, rowing and long walks',ic:'out',live:1,fx:{main:'More easy, steady cardio, and leg strength stays in your week',some:'A little more steady cardio',demand:'Steady cardio when you add it'}},
-  mobility:{n:'Stretching, mobility and joint care',s:'Flexibility, posture resets and joint care. No yoga needed.',ic:'leaf',live:1,fx:{main:'Longer cool-downs and extra mobility in every warm-up',some:'A stretch more in your cool-downs',demand:'Stretching days when you ask for them'}},
-  combat:{n:'Combat and martial arts',s:'Boxing, kickboxing, bag work and footwork',ic:'flame',live:1,fx:{main:'Shadow boxing as your cardio, and a little more of it',some:'Shadow boxing as your cardio more often',demand:'Shadow boxing when you add it'}},
-  swim:{n:'Swimming',s:'Pool strokes, drills and swim fitness',ic:'pool',live:0},
-  yoga:{n:'Yoga, Pilates and mind-body',s:'Yoga poses, mat Pilates and breath-led movement',ic:'breath',live:1,fx:{main:'Yoga poses in your warm-ups and cool-downs, and a Pilates move in every workout',some:'A yoga pose or a Pilates move worked into your week',demand:'Yoga and Pilates moves when you swap or add them'}},
-  dance:{n:'Dance, ballet and barre',s:'Barre, turnout, balance and posture',ic:'spark',live:1,fx:{main:'Barre moves in your warm-ups, and barre strength in every leg workout',some:'A barre move worked into your week',demand:'Barre moves when you swap or add them'}},
-  athletic:{n:'Athletic power and agility',s:'Jumps, landings, quick feet and explosive moves',ic:'up',live:1,fx:{main:'Jumps and quick feet in every workout, in short, crisp sets',some:'A jump or quick-feet drill worked into your week',demand:'Power moves when you swap or add them'}},
-  other:{n:'Something else',s:'Name it and Spotter keeps it in mind',ic:'custom',live:0}};
-const DLV={main:'Main focus',some:'Sprinkle in',demand:'On demand'};
-// what each sport asks of your body. tr: its traits; guard: the muscles it works hardest, rested before and on play days
-const SPORT={
-  golf:{n:'Golf',tr:['trot','hiprot','antirot','onearm'],guard:['lower_back','forearms'],gn:'your lower back and grip'},
-  pickle:{n:'Pickleball',tr:['lateral','calf','cuff','balance'],guard:['calves','sh'],gn:'your calves and shoulders'},
-  tennis:{n:'Tennis and racquet sports',tr:['rotpow','lateral','cuff','forearm'],guard:['sh','calves','forearms'],gn:'your shoulders, calves and forearms'},
-  ski:{n:'Skiing and snowboarding',tr:['eccq','lathip','ankle','antirot'],guard:['quads','lower_back'],gn:'your quads and lower back'},
-  hike:{n:'Hiking and backpacking',tr:['stepup','calf','core'],guard:['quads','calves'],gn:'your quads and calves'},
-  court:{n:'Basketball and court sports',tr:['landing','lateral','calf'],guard:['quads','calves','hamstrings'],gn:'your legs'},
-  field:{n:'Soccer and field sports',tr:['adduct','hamecc','lateral'],guard:['hamstrings','adductors','calves'],gn:'your hamstrings, inner thighs and calves'},
-  climb:{n:'Climbing and bouldering',tr:['pull','forearm','hipopen','core'],guard:['forearms','lats'],gn:'your grip and lats',noSeason:1},
-  cycle:{n:'Cycling',tr:['hipflex','thext','glutham','core'],guard:['quads','lower_back'],gn:'your quads and lower back'},
-  paddle:{n:'Surfing, kayaking and paddling',tr:['thext','shend','pushpow','rotcore'],guard:['sh','lats','lower_back'],gn:'your shoulders and back'},
-  garden:{n:'Gardening and home projects',tr:['hinge','squat','backrel','grip'],guard:['lower_back','quads'],gn:'your lower back and knees'},
-  other:{n:'Something else',tr:[],guard:[],gn:''}};
-const SEAS={in:'In season',off:'Off season',pause:'Paused'};
-// shoulders as muscles
-const GUARDM=k=> k==='sh'? ['front_delts','side_delts','rear_delts']: [k];
-/* each trait: lift = moves for one extra slot in a workout (ty: which workouts it fits), warm = loosening moves for the warm-up,
-   cool = stretches for the cool-down. A trait with none of these yet waits for its moves (shown as coming later). */
-const UPPERD=['full','upper','push','pull'], LOWERD=['full','lower','legs'], ANYD=['full','upper','lower','push','pull','legs'];
-const TRAIT={
-  trot:{n:'Upper-back rotation',lift:['rot_band_archer'],ty:UPPERD,warm:['mob_thoracic_open_book','mob_golf_hip_tspine','rot_thread_the_needle','rot_seated_chair_twist','rot_wall_open_book','rot_quadruped_twist','mob_worlds_greatest'],cool:['mob_thoracic_open_book','rot_thread_the_needle']},
-  hiprot:{n:'Hip rotation',warm:['hip_circles'],cool:['figure_four_stretch','butterfly_stretch']},
-  antirot:{n:'Core that resists twisting',lift:['dead_bug','bird_dog','plank'],ty:ANYD},
-  onearm:{n:'One-arm shoulder control',lift:['one_arm_row','prone_y_raise','band_pull_apart'],ty:UPPERD},
-  lateral:{n:'Side-to-side quickness',lift:['lateral_lunge','band_lateral_walk'],ty:LOWERD,warm:['leg_swings']},
-  calf:{n:'Strong calves and ankles',lift:['single_leg_calf_raise','standing_calf_raise'],ty:LOWERD,cool:['calf_stretch']},
-  cuff:{n:'Shoulder care',lift:['face_pull','band_pull_apart','prone_y_raise'],ty:UPPERD,warm:['arm_circles']},
-  balance:{n:'One-leg balance',lift:['single_leg_rdl'],ty:LOWERD},
-  rotpow:{n:'Rotational power',lift:['rot_band_chop','rot_db_chop','rot_band_punch','rot_db_lift','rot_band_lift','rot_half_kneel_chop','rot_step_pivot_drive'],ty:ANYD,warm:['rot_shadow_swing']},
-  forearm:{n:'Forearm and wrist care',lift:['hammer_curl'],ty:UPPERD},
-  eccq:{n:'Quads for long descents',lift:['wall_sit','split_squat'],ty:LOWERD},
-  lathip:{n:'Side-hip stability',lift:['band_lateral_walk','single_leg_glute_bridge','lateral_lunge'],ty:LOWERD},
-  ankle:{n:'Ankle mobility',warm:['leg_swings'],cool:['calf_stretch']},
-  stepup:{n:'Step-up endurance',lift:['step_up','reverse_lunge'],ty:LOWERD},
-  core:{n:'Core endurance',lift:['plank','hollow_hold','bird_dog'],ty:ANYD},
-  landing:{n:'Landing softly',lift:['lnd_mini_jump_stick','lnd_step_off_stick','lnd_lateral_hop_stick','lnd_broad_hop_stick','lnd_quarter_turn_stick','lnd_single_leg_hop_stick'],ty:LOWERD,warm:['lnd_snap_down','lnd_single_leg_snap']},
-  adduct:{n:'Inner-thigh strength',lift:['sumo_squat','lateral_lunge'],ty:LOWERD,cool:['butterfly_stretch']},
-  hamecc:{n:'Hamstring strength',lift:['single_leg_rdl','db_rdl','leg_curl'],ty:LOWERD},
-  pull:{n:'Pulling strength',lift:['pull_up','chin_up','inverted_row','one_arm_row','band_row'],ty:UPPERD},
-  hipopen:{n:'Open hips',warm:['hip_circles'],cool:['butterfly_stretch','figure_four_stretch']},
-  hipflex:{n:'Open hip flexors',cool:['hip_flexor_stretch']},
-  thext:{n:'Upper-back extension',lift:['prone_y_raise','superman'],ty:ANYD,cool:['cobra_stretch']},
-  glutham:{n:'Glute and hamstring balance',lift:['hip_thrust','single_leg_glute_bridge','glute_bridge'],ty:LOWERD},
-  shend:{n:'Shoulder endurance',lift:['face_pull','band_pull_apart','lateral_raise'],ty:UPPERD,warm:['arm_circles']},
-  pushpow:{n:'Push-up power',lift:['push_up'],ty:UPPERD},
-  rotcore:{n:'Rotational core',lift:['rot_half_kneel_chop','rot_band_chop','rot_db_chop','rot_band_lift','rot_db_lift'],ty:ANYD},
-  hinge:{n:'Bending from the hips',lift:['db_rdl','kb_deadlift','glute_bridge'],ty:LOWERD},
-  squat:{n:'Comfortable squatting',lift:['goblet_squat'],ty:LOWERD,warm:['bodyweight_squat']},
-  backrel:{n:'Lower-back relief',cool:['knee_to_chest','childs_pose']},
-  grip:{n:'Grip and shoulder care',lift:['hammer_curl','band_pull_apart'],ty:UPPERD},
-  // calisthenics sprinkled in: one bodyweight skill move
-  calis:{n:'A bodyweight skill',lift:['pike_push_up','hollow_hold','pull_up','diamond_push_up'],ty:ANYD},
-  // disciplines as traits (d:1): sprinkled in, or with a slot of their own in every workout as a main focus. msg is the reason line.
-  yoga:{n:'Yoga and Pilates',d:1,msg:'a Pilates move for your core and hips.',lift:['pil_hundred','pil_side_lying_leg','pil_heel_slides'],ty:ANYD,warm:['yog_cat_cow','yog_downward_dog','yog_warrior_2','yog_warrior_1','yog_tree_pose'],cool:['yog_low_lunge','yog_supine_twist']},
-  dance:{n:'Barre',d:1,msg:'barre strength, from your dance and barre.',lift:['bal_barre_plie','bal_arabesque_lift','bal_turnout_clamshell','bal_releve_pointe_prep','bal_barre_squat_pulse'],ty:LOWERD,warm:['bal_tendu_degage','bal_rond_de_jambe','bal_center_balance','bal_foot_doming']},
-  athletic:{n:'Power and agility',d:1,msg:'short, crisp power work.',lift:['ply_squat_jump','ply_lateral_skater','ply_broad_jump','ath_pogo_hop','ply_box_jump','ath_explosive_step_up','ath_db_push_press'],ty:ANYD,card:['ath_fast_feet','ath_lateral_shuffle']}};
-const traitLive=t=>{ const x=TRAIT[t]; return !!x&&!!((x.lift&&x.lift.length)||(x.warm&&x.warm.length)||(x.cool&&x.cool.length)); };
-// your picks (with defaults from your starting point for anyone who hasn't picked yet)
-function discOf(p){ p=p||S.prof; if(p.disc&&Object.keys(p.disc).length) return p.disc; const k=p.kind;
-  return k==='stretch'? {mobility:'main'}: k==='care'? {strength:'main',mobility:'main'}: k==='lift'? {strength:'main'}: {strength:'main',cardio:'some'}; }
-const dLv=(k,p)=> discOf(p)[k]||'';
-const dLive=(k,lv,p)=> DISC[k]&&DISC[k].live&&dLv(k,p)===lv;
-// sports you have, in season or off season (paused ones are left out)
-function sportsOn(p){ p=p||S.prof; return Object.entries(p.sports||{}).filter(([k,v])=>SPORT[k]&&v&&v.s!=='pause').map(([k,v])=>Object.assign({k},v)); }
-// how much other hard activity your week has, from your in-season play days (feeds recovery and cardio)
-//   (before you pick any sports, the older answer to "other sports or hard activity" still counts)
-function sportLoad(p){ p=p||S.prof; return Object.keys(p.sports||{}).length? trainSport(p): (p.sport||'none'); }
-/* in season: the day before you play goes easy on what the sport works hardest, so you play fresh, and the rest of the week
-   makes those sets up. Playing 3 or more days a week, it only goes a little lighter (or those muscles would never get trained).
-   Returns the muscles to spare, how far (as readiness), and the reason; or null. */
-function sportGuard(d){ const tm=dowOf(addD(d,1)), ms=new Set(), why=[]; let lvl=1;
-  for(const x of sportsOn().filter(x=>x.s==='in'&&(x.days||[]).length)){ const S0=SPORT[x.k]; if(!x.days.includes(tm)||!S0.guard.length) continue;
-    const many=x.days.length>=3; lvl=Math.min(lvl,many? .6: .3); for(const g of S0.guard) for(const m of GUARDM(g)) ms.add(m);
-    why.push(many? `${S0.n} tomorrow: today goes a little lighter on ${S0.gn}.`: `${S0.n} tomorrow: today goes easy on ${S0.gn}, so you're fresher when you play. Those sets come later in the week.`); }
-  return ms.size? {ms,why,lvl}: null; }
-// the day you play and the day before: what the sport works hardest gets extra stretching
-function sportCare(d){ const dw=dowOf(d), tm=dowOf(addD(d,1)), ms=new Set(), why=[];
-  for(const x of sportsOn().filter(x=>x.s==='in'&&(x.days||[]).length)){ const S0=SPORT[x.k], today=x.days.includes(dw); if(!S0.guard.length||(!today&&!x.days.includes(tm))) continue;
-    for(const g of S0.guard) for(const m of GUARDM(g)) ms.add(m); why.push(`${S0.n} ${today?'today':'tomorrow'}: extra stretches for ${S0.gn}.`); }
-  return ms.size? {ms,why}: null; }
-// the traits your sports (and sprinkled-in calisthenics) bring, as a list to take turns through
-function traitList(){ const t=[]; for(const x of sportsOn()) for(const tr of SPORT[x.k].tr) if(!t.includes(tr)) t.push(tr);
-  if(dLv('calis')==='some') t.push('calis'); for(const tr of stageTraits()) if(!t.includes(tr)) t.push(tr);
-  for(const k of ['yoga','dance','athletic']){ const lv=dLv(k); if(lv==='main'||lv==='some') t.push(k); } return t; }
-// a main-focus discipline's own warm-up moves and stretches (they come first)
-const traitMain=()=>traitList().filter(t=>TRAIT[t]&&TRAIT[t].d&&dLv(t)==='main');
-const traitWarmMain=()=>[...new Set(traitMain().flatMap(t=>TRAIT[t].warm||[]))];
-const traitCoolMain=()=>[...new Set(traitMain().flatMap(t=>TRAIT[t].cool||[]))];
-/* moves from the newer library (data_next.js) join swaps and alternatives only once one of their groups is part of your week
-   (a sport that brings it, a discipline you picked, even on demand), so nobody else's plans or swaps change */
-let NXG=null;
-function nxGroups(k){ if(!NXG){ NXG={}; if(typeof EX_NEXT!=='undefined') for(const [t,x] of Object.entries(TRAIT)) for(const id of [...(x.lift||[]),...(x.warm||[]),...(x.cool||[]),...(x.card||[])]) if(EX_NEXT[id]) (NXG[id]=NXG[id]||[]).push(t); }
-  return NXG[k]||null; }
-function grpOn(k){ if(typeof EX_NEXT==='undefined'||!EX_NEXT[k]) return true; const gs=nxGroups(k)||[], on=new Set(traitList());
-  return gs.some(t=>on.has(t)||(DISC[t]&&dLv(t)==='demand')); }
-// whose trait it is, for the reason line
-function traitWho(tr){ if(tr==='calis') return 'bodyweight training'; const x=sportsOn().find(x=>SPORT[x.k].tr.includes(tr)); return x? (x.k==='other'&&S.prof.sportO? S.prof.sportO: SPORT[x.k].n).toLowerCase(): ''; }
-// warm-up moves and cool-down stretches your sports ask for
-const traitWarm=()=>[...new Set(traitList().flatMap(t=>(TRAIT[t]&&TRAIT[t].warm)||[]))];
-const traitCool=()=>[...new Set(traitList().flatMap(t=>(TRAIT[t]&&TRAIT[t].cool)||[]))];
-// pure bodyweight moves (nothing to load them with): what calisthenics as a main focus leans toward
-const isBwMove=k=>{ const n=NEED[k]||{}; return !n.load&&!(n.need||[]).some(g=>g.some(x=>['cable','machines','bb','kb','bands'].includes(x))); };
-/* ---------- the editor: the same in setup (su, answers kept in ui.setup.d) and on the Profile page (pd, saved as you tap) ---------- */
-// what a sport changes, in a line
-function sportFx(k,v){ const x=SPORT[k], tr=x.tr.filter(traitLive).map(t=>TRAIT[t].n.toLowerCase()), soon=x.tr.filter(t=>!traitLive(t)).map(t=>TRAIT[t].n.toLowerCase());
-  if(k==='other') return 'Spotter keeps it in mind. Moves for it come later.';
-  if(v.s==='pause') return 'Kept for later. Nothing changes until you set it back in season.';
-  const adds= tr.length? `Workouts add ${listJoin(tr)}.`: '', later= soon.length? ` Work for ${listJoin(soon)} comes later.`: '';
-  if(v.s==='off') return `${adds}${later}`.trim()||'Spotter keeps it in mind.';
-  if(!(v.days||[]).length) return 'Pick the days you play, so Spotter keeps you fresh for them.';
-  return `${(v.days||[]).length>=3? 'The day before you play goes a little lighter on': 'The day before you play goes easy on'} ${x.gn}. ${adds}${later}`.trim(); }
-function trainEd(T,P,o){ const lifts=o.kind!=='stretch', dsc=T.disc, sp=T.sports;
-  const rows=Object.entries(DISC).filter(([k])=>!(k==='strength'&&!lifts)).map(([k,x])=>{ const lv=dsc[k]||'', on=!!lv, fixed=k==='strength';
-    const lvs= fixed? ['main','some']: ['main','some','demand'];
-    const off= on&&lv!=='demand'&&['cardio','endurance','combat'].includes(k)&&o.cardOff? `<p class="tfx warn">${ico('heart')}${esc(o.cardOff)}</p>`: '';
-    return `<div class="trow${on?' on':''}" data-anchor="tr-${k}">
-      <button class="tro" data-act="${P}dsc" data-k="${k}" aria-pressed="${on}"${fixed?' aria-disabled="true"':''}><span class="tic">${ico(x.ic)}</span><span class="trt"><b>${esc(x.n)}</b><small>${esc(x.s)}</small>${x.live||k==='other'?'':'<em class="soon">Moves coming later</em>'}</span><i class="tck" aria-hidden="true">${ico('check')}</i></button>
-      ${on?`<div class="seg sm tlv" role="group" aria-label="${esc(x.n)}: how much">${lvs.map(v=>`<button data-act="${P}dlv" data-k="${k}" data-v="${v}" aria-pressed="${lv===v}">${DLV[v]}</button>`).join('')}</div>
-      ${k==='other'?`<label class="field trin">What is it?<input id="${P}discO" data-tro="${P}" data-f="discO" maxlength="30" value="${esc(T.discO||'')}" placeholder="Rucking, rowing, anything"></label>`:''}
-      ${x.live&&x.fx&&!(fixed&&lv==='main')?`<p class="tfx">${esc(x.fx[lv])}</p>`:''}${off}`:''}</div>`; }).join('');
-  const sps=Object.keys(SPORT).filter(k=>sp[k]).map(k=>{ const v=sp[k], x=SPORT[k];
-    return `<div class="sprow" data-anchor="sp-${k}"><b>${esc(k==='other'? (T.sportO||'Something else'): x.n)}</b>
-      ${k==='other'?`<label class="field trin">What is it?<input id="${P}sportO" data-tro="${P}" data-f="sportO" maxlength="30" value="${esc(T.sportO||'')}" placeholder="Volleyball, rowing, anything"></label>`:''}
-      <div class="seg sm" role="group" aria-label="Season">${Object.entries(SEAS).filter(([s])=>!(x.noSeason&&s==='off')).map(([s,n])=>`<button data-act="${P}sse" data-k="${k}" data-v="${s}" aria-pressed="${v.s===s}">${x.noSeason&&s==='in'?'Playing':n}</button>`).join('')}</div>
-      ${v.s==='in'?`<div class="chips sm dpk" role="group" aria-label="Days you play">${DOW.map((n,i)=>`<button class="chip" data-act="${P}sdy" data-k="${k}" data-v="${i}" aria-pressed="${(v.days||[]).includes(i)}">${n}</button>`).join('')}</div>`:''}
-      <p class="tfx">${esc(sportFx(k,v))}</p></div>`; }).join('');
-  return `<div class="trn">${rows}</div>
-    <p class="lbl">Sports and hobbies<small>Pick any you play</small></p>
-    <div class="chips sm spk" data-anchor="spk">${Object.entries(SPORT).map(([k,x])=>`<button class="chip" data-act="${P}spt" data-k="${k}" aria-pressed="${!!sp[k]}">${esc(x.n)}</button>`).join('')}</div>${sps}`; }
-// your picks as the editor works on them
-const trainOf=p=>({disc:clone(discOf(p)),sports:clone(p.sports||{}),discO:p.discO||'',sportO:p.sportO||''});
-// one tap in the editor
-function trainTap(T,f,t,lifts){ const k=t.dataset.k, v=t.dataset.v;
-  if(f==='dsc'){ if(k==='strength') return false; if(T.disc[k]) delete T.disc[k]; else T.disc[k]= DISC[k].live&&!Object.values(T.disc).includes('main')? 'main': 'some'; }
-  else if(f==='dlv'){ if(!DLV[v]||(k==='strength'&&v==='demand')) return false; T.disc[k]=v; }
-  else if(f==='spt'){ if(T.sports[k]) delete T.sports[k]; else T.sports[k]={s:'in',days:[]}; }
-  else if(f==='sse'){ if(!T.sports[k]||!SEAS[v]) return false; T.sports[k].s=v; }
-  else if(f==='sdy'){ const x=T.sports[k]; if(!x) return false; const i=+v; x.days= x.days.includes(i)? x.days.filter(y=>y!==i): x.days.concat(i).sort((a,b)=>a-b); }
-  else return false;
-  if(lifts&&!T.disc.strength) T.disc.strength='main';
-  return true; }
-// the old other-sports answer, now worked out from your in-season play days
-function trainSport(T){ const on=Object.values(T.sports||{}).filter(x=>x.s==='in'), n=new Set(on.flatMap(x=>x.days||[])).size; return n>=3? 'lots': n? 'some': 'none'; }
-function openTrain(){ ui.pq='train'; const T=trainOf(S.prof);
-  openSheet(`<div class="shh"><h2>What you train</h2><button class="btn ghost sm" data-act="close">Done</button></div>
-    <p class="note">Your main focus shapes your plan. Sprinkle in works it into your week, and On demand is there when you ask for it.</p>
-    ${!Object.keys(S.prof.sports||{}).length&&S.prof.sport&&S.prof.sport!=='none'?`<p class="note">You said you play other sports ${esc(SPORTS[S.prof.sport].toLowerCase())}. Pick them below so Spotter can plan around the days you play.</p>`:''}
-    ${trainEd(T,'pd',{kind:kindOf(),cardOff:S.prof.cardio==='off'? 'Cardio is off in your plan right now. Turn it back on from the Plan page and this comes in.': ''})}`); }
-// a change from the Profile page: saved now, and workouts already logged stay as they were
-function trainSave(T){ const today=todayISO(); for(const d in S.progress) if(d<=today&&logCount(S.progress[d])) lockDay(d,true);
-  Object.assign(S.prof,{disc:T.disc,sports:T.sports,discO:T.discO,sportO:T.sportO,sport:trainSport(T)}); GENV++; persist(); }
-// one line for the Profile page
-function trainLine(p){ p=p||S.prof; const D=discOf(p), mains=Object.keys(D).filter(k=>D[k]==='main').map(k=>k==='other'&&p.discO? p.discO: DISC[k].n);
-  const sp=sportsOn(p).map(x=>x.k==='other'&&p.sportO? p.sportO: SPORT[x.k].n);
-  return [mains.length? mains.join(', '): '', sp.length? sp.join(', '): ''].filter(Boolean).join(', ')||'Strength and muscle'; }
-
-/* ---------- cycle and life stage (v2 spec 1.3) ----------
-   All optional, and nothing here is cycle-syncing: research finds the phase of the cycle makes a trivial difference to most
-   people's training (McNulty 2020), so there is no calendar. Instead:
-   - Period check-ins: two extra choices in "How's today going?" (low energy, cramps), shown with the same explain-first card.
-   - Pregnant: Spotter's cautious defaults, not rules the guidelines set. ACOG 804 advises avoiding prolonged lying on your back
-     after about 20 weeks and avoiding overheating; the 2019 Canadian guideline suggests changing position if lying on your back
-     makes you lightheaded, and both allow people who trained hard before pregnancy to keep doing more. Spotter swaps moves on
-     your back or stomach and jumping from 20 weeks, holds weights steady, keeps cardio at a talk-through pace, and leaves out high
-     heat and cold plunges (heat: overheating early in pregnancy is linked to birth defects; cold: there is little research).
-     Warning signs (ACOG 804) are shown on workout days.
-   - Had a baby: gentle days (walking, stretching, daily pelvic floor work, as the 2025 Canadian postpartum guideline advises)
-     until you say your doctor or midwife has cleared you; then workouts build back over the weeks to 12 after birth (Spotter's
-     own ramp). No running or jumping before 12 weeks: Goom, Donnelly and Brockwell 2019 (expert consensus) suggest 3 to 6
-     months at the earliest, and only once there's no leaking, heaviness or pain, so 12 weeks is a floor, not a green light.
-   - Perimenopause or menopause: lifting heavy enough that the last reps are hard, plus impact, is what helps bone (LIFTMOR;
-     Strong, Steady and Straight 2022). A balance move and an upper-back move rotate in, warm-ups start with a little impact,
-     and cardio puts walking first; walking on its own does little for bone, so it isn't described as bone work. */
-const LSTAGE={preg:{n:'Pregnant',s:'Due date sets the weeks'},post:{n:'Had a baby this past year',s:'Birth date and your clearance set the pace'},meno:{n:'Perimenopause or menopause',s:'Lifting and impact for strong bones'}};
-// moves done lying on your back, or on your stomach
-const SUPINE=['yog_supine_twist','pil_hundred','pil_heel_slides','db_bench_press','bb_bench_press','db_floor_press','db_fly','db_pullover','skull_crusher','glute_bridge','single_leg_glute_bridge','lying_leg_raise','dead_bug','crunch','hollow_hold','figure_four_stretch','knee_to_chest','rec_foam_upper_back'];
-const PRONE=['superman','prone_y_raise','leg_curl','cobra_stretch','rec_foam_quads'];
-const HEATX=['rec_sauna','rec_steam_room','rec_hot_bath','rec_contrast_cycle'], COLDX=['rec_ice_bath'];
-const JUMPS=['jump_rope','burpee','high_knees','jumping_jacks','ply_squat_jump','ply_broad_jump','ply_lateral_skater','ply_box_jump','ath_pogo_hop','ath_fast_feet',
-  'lnd_step_off_stick','lnd_mini_jump_stick','lnd_broad_hop_stick','lnd_lateral_hop_stick','lnd_single_leg_hop_stick','lnd_quarter_turn_stick'], RUNS=['easy_jog'];
-// newer moves that stay in pregnancy with a gentler pace or a change (their risk.preg line says how)
-const PREG_MOD=new Set(['yog_downward_dog','yog_tree_pose','bal_center_balance','ath_lateral_shuffle','ath_explosive_step_up','ath_db_push_press','mob_worlds_greatest',
-  'rot_shadow_swing','rot_step_pivot_drive','rot_db_chop','rot_db_lift','rot_half_kneel_chop','rot_band_chop','rot_band_lift','rot_band_punch','lnd_single_leg_snap']);
-/* a move's own note for you, shown as its cue: pregnant (for the moves above), a sore knee (pad your knees, a shorter stance),
-   or a sore lower back (slower, smaller). Moves that are set aside for these never reach a workout, so they get no note. */
-function riskNote(k){ const r=(EX[k]||{}).risk; if(!r) return ''; const T=lifeStage(), L=S.prof.limits||[];
-  if(r.preg&&T&&T.s==='preg'&&PREG_MOD.has(k)) return r.preg;
-  if(r.knee&&L.includes('knee')) return r.knee; if(r.back&&L.includes('back')) return r.back; return ''; }
-// where you are, for a day: weeks pregnant or since birth, and which rules apply
-function lifeStage(d,p){ p=p||S.prof; d=d||todayISO(); const s=p.stage; if(!LSTAGE[s]) return null;
-  if(s==='preg'){ const wk= p.due? 40-daysBetween(d,p.due)/7: null; return {s, wk: wk==null? null: Math.max(0,wk), late: wk==null||wk>=20}; }
-  if(s==='post'){ const wk= p.born? Math.max(0,daysBetween(p.born,d)/7): null;
-    if(wk!=null&&wk>=52) return null;
-    const gentle=!p.clear, early=!gentle&&(wk==null||wk<12);
-    return {s, wk, gentle, early, ramp: gentle||wk==null? 1: Math.min(1,.6+.4*Math.max(0,wk-6)/6)}; }
-  return {s}; }
-const wkTxt=w=>w==null? '': `${Math.max(1,Math.round(w))} ${Math.round(w)===1?'week':'weeks'}`;
-// moves set aside for your stage (joins your limits, so swaps and every picker leave them out too)
-function stageLim(p){ const T=lifeStage(todayISO(),p); if(!T) return [];
-  if(T.s==='preg') return [...HEATX,...COLDX,...(T.late? [...SUPINE,...PRONE,...JUMPS]: [])];
-  if(T.s==='post') return T.gentle? ['inchworm',...PRONE,...JUMPS,...RUNS]: T.early? [...JUMPS,...RUNS]: [];
-  return []; }
-// the first weeks after birth: gentle days instead of workouts
-const stageGentle=d=>{ const T=lifeStage(d); return !!(T&&T.gentle); };
-// pregnant from 20 weeks: weights stay where they are
-const stageHold=d=>{ const T=lifeStage(d); return !!(T&&T.s==='preg'&&T.late); };
-// the reasons, for the plan and the day
-function stageWhyLines(p){ const T=lifeStage(todayISO(),p); if(!T) return [];
-  if(T.s==='preg') return [['body', `Pregnant${T.wk!=null?`: about ${wkTxt(T.wk)}`:''}`, 'Spotter plays it safe: cardio at a pace you can talk through, no saunas, steam rooms, hot baths or cold plunges, and pelvic floor squeezes in your cool-downs.'
-    +(T.late? ' From 20 weeks, moves on your back or stomach are swapped (lying flat for long can make you lightheaded), there is no jumping, and weights stay where they are.': ' From 20 weeks, moves on your back or stomach and jumping are swapped out.')
-    +' If you trained hard before pregnancy, your provider may clear you for more.']];
-  if(T.s==='post') return T.gentle? [['body','Recovering after birth','Walking, gentle stretching and pelvic floor squeezes. Workouts come back once your doctor or midwife says you\'re ready.']]
-    : T.early? [['body','Building back after birth',`Workouts build back to your usual sets by 12 weeks after birth${T.ramp<1?` (about ${Math.round(T.ramp*100)}% now)`:''}. No running or jumping before then.`]]
-    : [['body','After birth','Running and jumping are back. Start small, and if you have leaking, heaviness or pain, stop and see a pelvic health physical therapist first.']];
-  if(T.s==='meno') return [['up','Strong bones','Lifting heavy enough that the last reps are hard, plus impact, is what helps bone, so warm-ups start with a little impact. A balance move and an upper-back move rotate in to keep you steady and upright.']];
-  return []; }
-// pregnancy warning signs (ACOG): shown with the day's reasons
-const PREG_STOP='Stop and call your doctor or midwife if you have bleeding, fluid leaking, regular painful contractions, dizziness, a headache, chest pain, calf pain or swelling, shortness of breath before you start, or weakness that affects your balance.';
-// traits your stage brings into workouts (with sports' traits): balance and an upper-back move for menopause
-const stageTraits=()=>{ const T=lifeStage(); return T&&T.s==='meno'? ['balance','thext']: []; };
-
-/* ---------- the editor: Profile sheet (pd) and setup (su) ---------- */
-const lifeDraft=p=>({cyc:p.cyc?1:0,stage:p.stage||'',due:p.due||'',born:p.born||'',clear:p.clear?1:0});
-function lifeEd(L,P){ const T=lifeStage(todayISO(),L), on=(k,v)=>`aria-pressed="${L[k]===v}"`;
-  return `<p class="lbl">Period check-ins</p><div class="seg sm cyseg" role="group" aria-label="Period check-ins"><button data-act="${P}cyc" data-v="0" ${on('cyc',0)}>Off</button><button data-act="${P}cyc" data-v="1" ${on('cyc',1)}>On</button></div>
-    <p class="note sm">${L.cyc? 'Low energy and cramps are now choices in “How\'s today going?” on Today. No calendar to keep.': 'Adds low energy and cramps to “How\'s today going?” on Today. No calendar: the phase of your cycle makes little difference to training for most people.'}</p>
-    <p class="lbl">Life stage<small>Optional</small></p>
-    <div class="bigopts lstg">${Object.entries(LSTAGE).map(([k,x])=>`<button class="bopt${L.stage===k?' on':''}" data-act="${P}stg" data-v="${k}" aria-pressed="${L.stage===k}"><b>${esc(x.n)}</b><small>${esc(x.s)}</small></button>`).join('')}</div>
-    ${L.stage==='preg'?`<label class="field trin">Due date<input type="date" id="${P}due" data-lfo="${P}" data-f="due" value="${esc(L.due)}"></label>
-      <p class="tfx">${T&&T.wk!=null? `About ${esc(wkTxt(T.wk))} along. `: 'Add your due date so Spotter knows the weeks. '}Check with your doctor or midwife before starting or changing exercise while pregnant.</p>
-      <p class="tfx warn">${ico('heart')}${esc(PREG_STOP)}</p>`:''}
-    ${L.stage==='post'?`<label class="field trin">Your baby's birth date<input type="date" id="${P}born" data-lfo="${P}" data-f="born" value="${esc(L.born)}"></label>
-      <p class="lbl">Cleared for exercise by your doctor or midwife?</p><div class="seg sm cyseg" role="group" aria-label="Cleared for exercise"><button data-act="${P}clr" data-v="0" ${on('clear',0)}>Not yet</button><button data-act="${P}clr" data-v="1" ${on('clear',1)}>Yes</button></div>
-      <p class="tfx">${!T? '': T.gentle? 'Gentle days for now: walking, stretching and pelvic floor squeezes.': T.early? 'Workouts build back up, with no running or jumping before 12 weeks after birth.': 'Back to your usual plan. Start running and jumping small.'} Leaking, heaviness or pain? A pelvic health physical therapist can help.</p>`:''}
-    ${L.stage==='meno'?`<p class="tfx">Lifting heavy enough to be hard, plus impact, helps keep bones strong, and balance work helps prevent falls. Walking is great for your heart but does little for bone on its own. If you've had a fracture from a minor fall, ask your doctor which impact is right for you.</p>`:''}
-    ${L.stage?`<div class="lrow"><button class="btn ghost sm" data-act="${P}stg" data-v="">None of these</button></div>`:''}`; }
-function lifeTap(L,f,t){ const v=t.dataset.v;
-  if(f==='cyc') L.cyc=+v?1:0; else if(f==='clr') L.clear=+v?1:0; else if(f==='stg') L.stage= LSTAGE[v]? (L.stage===v? '': v): ''; else return false; return true; }
-function openLifeStage(){ ui.pq='stage'; const L=lifeDraft(S.prof);
-  openSheet(`<div class="shh"><h2>Cycle and life stage</h2><button class="btn ghost sm" data-act="close">Done</button></div>
-    <p class="note">All optional, and it stays on this device. Spotter isn't medical advice.</p>${lifeEd(L,'pd')}`); }
-function lifeSave(L){ const today=todayISO(); for(const d in S.progress) if(d<=today&&logCount(S.progress[d])) lockDay(d,true);
-  Object.assign(S.prof,lifeDraft(L)); GENV++; persist(); }
-function lifeLine(p){ p=p||S.prof; const T=lifeStage(todayISO(),p), a=[];
-  if(T) a.push(T.s==='preg'&&T.wk!=null? `Pregnant, about ${wkTxt(T.wk)}`: T.s==='post'&&T.wk!=null? `${wkTxt(T.wk)} after birth`: LSTAGE[T.s].n);
-  if(p.cyc&&!(T&&T.s==='preg')) a.push('Period check-ins on'); return a.join(', ')||'Off'; }
 
 /* ---------- alternatives ---------- */
 function alts(exId,n,skip,g){ const cur=EX[exId], lim=limSet(); return Object.keys(EX).filter(k=>k!==exId&&!EX[k].warm&&!(skip&&skip.has(k))&&!lim.has(k)&&(!g||avail(k,g))&&grpOn(k)&&!(EX[k].nc&&!cur.nc)).map(k=>[k,cosSim(cur.m,EX[k].m)]).filter(x=>x[1]>.3).sort((a,b)=>b[1]-a[1]).slice(0,n||5); }
@@ -9194,7 +9204,12 @@ function pickAnchor(c,slot,type,d,W){ const H=exHist(), bs=blockStart(W), easy=k
   const ok=c.filter(k=>!stalled(k,d)&&!easy(k)), L=(ok.length?ok:c).slice(0,2);
   return L[W.blk%L.length]; }
 // one-side-at-a-time moves take twice as long, so a short session rotates through the two-sided ones
-function pickRot(c,d,short){ const two=c.filter(k=>!EX[k].uni); if(short&&two.length) c=two; const top=c.slice(0,3).map(k=>[k,(lastExp(k,d)||{}).d||'']); top.sort((a,b)=>a[1]<b[1]?-1:a[1]>b[1]?1:0); return top[0][0]; }
+/* when a move was last done, or is already planned on an earlier day from today on: so the days ahead take turns too,
+   instead of each one repeating today's picks until something is logged */
+function lastSeen(k,d){ let t=(lastExp(k,d)||{}).d||''; const today=todayISO();
+  for(let x=addD(d,-1); x>=today&&x>t&&x>=addD(d,-7); x=addD(x,-1)) if(!logCount(S.progress[x]||{})&&itemsFor(x).some(i=>i.ex===k)){ t=x; break; }
+  return t; }
+function pickRot(c,d,short){ const two=c.filter(k=>!EX[k].uni); if(short&&two.length) c=two; const top=c.slice(0,3).map(k=>[k,lastSeen(k,d)]); top.sort((a,b)=>a[1]<b[1]?-1:a[1]>b[1]?1:0); return top[0][0]; }
 
 /* ----- one day ----- */
 function genDay(d){ genFresh(); if(d in GENC) return GENC[d]; GENC[d]=null; let A=null; try{ A=genDay0(d); }catch(e){ console.error(e); } return GENC[d]=A; }
@@ -10218,10 +10233,12 @@ function checkIns(d){ const today=todayISO(), p=S.progress[d], rows=[]; if(d!==t
 function notesCard(rows,title){
   return `<section class="card cnotes">${ttl('spark',title||'Coach notes','ac')}<ul class="crows">${rows.map(x=>{ const body=`${x.tag?`<span class="ctag c-${x.tone}">${esc(x.tag)}</span>`:''}<b>${esc(x.h)}</b>${x.viz||''}${x.t?`<p>${esc(x.t)}</p>`:''}`;
     return `<li class="crow k-${x.tone}">${x.go? `<button class="crowb" ${x.go}><span>${body}</span><i class="chev" aria-hidden="true">›</i></button>`: body+(x.btn||'')}</li>`; }).join('')}</ul></section>`; }
+// saved data that couldn't be opened: say so, and offer it as a backup file (it's never written over)
+const loadFailCard=()=> LOADERR? `<section class="card loadfail"><h3>Your saved data couldn't be opened</h3><p>It's kept safe on this device, and nothing will be saved over it. Save it as a backup file now, then restore it after Spotter updates.</p><div class="lrow"><button class="btn mint" data-act="rescuedl">Save it as a backup file</button></div></section>`: '';
 function viewToday(){
   const d=ui.date, r=planOf(d), items=itemsFor(d), p=S.progress[d]||{d:{}}, today=todayISO(), g=gearOf(d);
   const total=setsOf(work(items)), done=work(items).reduce((a,it)=>a+doneOf(p,it),0), ws=wkStart(d);
-  const strip=`<header class="thd">${weekStrip(d)}</header>`;
+  const strip=`<header class="thd">${weekStrip(d)}</header>`+loadFailCard();
   // rest day
   if(!r.L){ let nx=null; for(let k=1;k<8;k++){ const dt=addD(d,k); if(planOf(dt).L){ nx=dt; break; } }
     return strip+`<div class="tview"><section class="hero rest">${scene('night')}<p class="eyebrow">${greet(d)}</p><h1>Rest day</h1><p class="meta">${nx?`Next up: ${esc(dayTitle(nx))}, ${esc(nice(nx,{weekday:'long'}))}`:'Nothing planned this week'}</p>${restKept(d)}</section>
@@ -11323,8 +11340,8 @@ function viewProfile(){ const p=S.prof, b=S.body, B=badgeList(), got=B.filter(x=
    download here and a restore there. */
 function backupText(){ return JSON.stringify(Object.assign(clone(S),{app:'spotter',savedAt:new Date().toISOString()})); }
 // inside Claude a page can't download on its own: the platform's save does it. Anywhere else, a normal download.
-async function downloadBackup(){ const txt=backupText(), name=`spotter-backup-${todayISO()}.json`, n=Object.keys(S.progress).filter(d=>logCount(S.progress[d])).length;
-  const more=`${plural(n,'workout')} in it. Restore it in any copy of Spotter.`;
+async function downloadBackup(raw){ const txt=raw||backupText(), name=`spotter-backup-${todayISO()}.json`, n=raw? 0: Object.keys(S.progress).filter(d=>logCount(S.progress[d])).length;
+  const more= raw? 'Your saved data, exactly as it was. Restore it once Spotter is updated.': `${plural(n,'workout')} in it. Restore it in any copy of Spotter.`;
   try{ navigator.clipboard&&navigator.clipboard.writeText(txt).catch(()=>{}); }catch(e){}
   let dl=null; try{ dl= window.claude&&typeof window.claude.use==='function'? await window.claude.use('downloads'): null; }catch(e){ dl=null; }
   if(dl){ try{ await dl.save({filename:name, data:txt}); toast('Backup saved.', null, more); }
@@ -11404,7 +11421,7 @@ function startSetup(){ const p=S.prof, g=S.gear.sets[S.gear.def];
 function viewSetup(){ const U=ui.setup, step=SETUP[U.i], d=U.d, n=SETUP.length;
   const pick=(f,map,sub)=>`<div class="bigopts">${Object.entries(map).map(([k,v])=>`<button class="bopt${d[f]===k?' on':''}" data-act="su" data-f="${f}" data-v="${k}"><b>${esc(v)}</b>${sub&&sub[k]?`<small>${esc(sub[k])}</small>`:''}</button>`).join('')}</div>`;
   let body='';
-  if(step==='welcome') body=`<div class="hello"><div class="hart">${scene()}<span class="mark" aria-hidden="true">${LOGO}</span></div><h1>Welcome to Spotter</h1>
+  if(step==='welcome') body=loadFailCard()+`<div class="hello"><div class="hart">${scene()}<span class="mark" aria-hidden="true">${LOGO}</span></div><h1>Welcome to Spotter</h1>
     <p>Tell Spotter where you train and how much time you've got. It builds the workouts, then coaches you through every rep: how to do it, where you should feel it, and when you've done enough.</p>
     ${U.legacy?'<p class="note">Your plan and every workout you\'ve logged are safe. A few quick questions help Spotter fit them to where you train.</p>':'<p class="note">A few quick questions, about a minute. You can change your answers any time.</p><button class="btn ghost sm bkin" data-act="bkopen">Moving from another device? Restore a backup</button>'}</div>`;
   else if(step==='kind') body=`<h2>How hands-on should Spotter be?</h2><p class="note">Pick a starting point. You can change it, or any part of it, later.</p>${kindOpts(d.kind,'sukind',false)}
@@ -12517,6 +12534,7 @@ document.addEventListener('click',e=>{
     // how hands-on Spotter is, and how physical your days are
     case 'kindopen': openKind(); break;
     case 'trainopen': openTrain(); break;
+    case 'rescuedl': downloadBackup(LOADRAW||(()=>{ try{ return localStorage.getItem(KEY+':rescue'); }catch(e){ return null; } })()); break;
     case 'stageopen': openLifeStage(); break;
     case 'kindset': setKind(t.dataset.v); break;
     case 'lifeopen': openLife(); break;
@@ -12596,6 +12614,12 @@ window.addEventListener('hashchange',route);
 // saves from before the Spotter plan: keep every logged day exactly as it was, then switch to the dynamic plan
 function migrateMode(){ if(S.mode!=='new') return; if(!S.prof.dow.length){ const w=(S.weeks[S.wmain]||{days:[]}).days, ds=w.map((x,i)=>x?i:-1).filter(i=>i>=0); if(ds.length){ S.prof.dow=ds; S.prof.days=ds.length; } }
   S.mode='custom'; const t0=todayISO(); for(const d in S.progress) if(d<=t0&&logCount(S.progress[d])) lockDay(d,true); S.mode='auto'; persist(); }
+// saved data that couldn't be read while loading: read it again now that every part of the app exists
+function loadRetry(){ if(!LOADERR) return; const raw=LOADRAW||(()=>{ try{ return localStorage.getItem(KEY+':rescue'); }catch(e){ return null; } })();
+  try{ S=sanitize(JSON.parse(raw)); BUILD=calcBuild(S.body,false); LOADERR=null; GENV++;
+    try{ localStorage.setItem(KEY, JSON.stringify(S)); localStorage.removeItem(KEY+':rescue'); }catch(e){} }
+  catch(e){ console.error('Spotter could not read your saved data; it is kept safe on this device.', e); } }
+loadRetry();
 migrateMode();
 freezePast();
 if(!S.prof.done){ ui.view='today'; startSetup(); } else route();

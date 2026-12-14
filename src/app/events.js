@@ -592,6 +592,7 @@ document.addEventListener('click',e=>{
     // how hands-on Spotter is, and how physical your days are
     case 'kindopen': openKind(); break;
     case 'trainopen': openTrain(); break;
+    case 'rescuedl': downloadBackup(LOADRAW||(()=>{ try{ return localStorage.getItem(KEY+':rescue'); }catch(e){ return null; } })()); break;
     case 'stageopen': openLifeStage(); break;
     case 'kindset': setKind(t.dataset.v); break;
     case 'lifeopen': openLife(); break;
@@ -671,6 +672,12 @@ window.addEventListener('hashchange',route);
 // saves from before the Spotter plan: keep every logged day exactly as it was, then switch to the dynamic plan
 function migrateMode(){ if(S.mode!=='new') return; if(!S.prof.dow.length){ const w=(S.weeks[S.wmain]||{days:[]}).days, ds=w.map((x,i)=>x?i:-1).filter(i=>i>=0); if(ds.length){ S.prof.dow=ds; S.prof.days=ds.length; } }
   S.mode='custom'; const t0=todayISO(); for(const d in S.progress) if(d<=t0&&logCount(S.progress[d])) lockDay(d,true); S.mode='auto'; persist(); }
+// saved data that couldn't be read while loading: read it again now that every part of the app exists
+function loadRetry(){ if(!LOADERR) return; const raw=LOADRAW||(()=>{ try{ return localStorage.getItem(KEY+':rescue'); }catch(e){ return null; } })();
+  try{ S=sanitize(JSON.parse(raw)); BUILD=calcBuild(S.body,false); LOADERR=null; GENV++;
+    try{ localStorage.setItem(KEY, JSON.stringify(S)); localStorage.removeItem(KEY+':rescue'); }catch(e){} }
+  catch(e){ console.error('Spotter could not read your saved data; it is kept safe on this device.', e); } }
+loadRetry();
 migrateMode();
 freezePast();
 if(!S.prof.done){ ui.view='today'; startSetup(); } else route();

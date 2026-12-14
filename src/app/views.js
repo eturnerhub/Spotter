@@ -257,8 +257,8 @@ function viewProfile(){ const p=S.prof, b=S.body, B=badgeList(), got=B.filter(x=
    download here and a restore there. */
 function backupText(){ return JSON.stringify(Object.assign(clone(S),{app:'spotter',savedAt:new Date().toISOString()})); }
 // inside Claude a page can't download on its own: the platform's save does it. Anywhere else, a normal download.
-async function downloadBackup(){ const txt=backupText(), name=`spotter-backup-${todayISO()}.json`, n=Object.keys(S.progress).filter(d=>logCount(S.progress[d])).length;
-  const more=`${plural(n,'workout')} in it. Restore it in any copy of Spotter.`;
+async function downloadBackup(raw){ const txt=raw||backupText(), name=`spotter-backup-${todayISO()}.json`, n=raw? 0: Object.keys(S.progress).filter(d=>logCount(S.progress[d])).length;
+  const more= raw? 'Your saved data, exactly as it was. Restore it once Spotter is updated.': `${plural(n,'workout')} in it. Restore it in any copy of Spotter.`;
   try{ navigator.clipboard&&navigator.clipboard.writeText(txt).catch(()=>{}); }catch(e){}
   let dl=null; try{ dl= window.claude&&typeof window.claude.use==='function'? await window.claude.use('downloads'): null; }catch(e){ dl=null; }
   if(dl){ try{ await dl.save({filename:name, data:txt}); toast('Backup saved.', null, more); }
@@ -338,7 +338,7 @@ function startSetup(){ const p=S.prof, g=S.gear.sets[S.gear.def];
 function viewSetup(){ const U=ui.setup, step=SETUP[U.i], d=U.d, n=SETUP.length;
   const pick=(f,map,sub)=>`<div class="bigopts">${Object.entries(map).map(([k,v])=>`<button class="bopt${d[f]===k?' on':''}" data-act="su" data-f="${f}" data-v="${k}"><b>${esc(v)}</b>${sub&&sub[k]?`<small>${esc(sub[k])}</small>`:''}</button>`).join('')}</div>`;
   let body='';
-  if(step==='welcome') body=`<div class="hello"><div class="hart">${scene()}<span class="mark" aria-hidden="true">${LOGO}</span></div><h1>Welcome to Spotter</h1>
+  if(step==='welcome') body=loadFailCard()+`<div class="hello"><div class="hart">${scene()}<span class="mark" aria-hidden="true">${LOGO}</span></div><h1>Welcome to Spotter</h1>
     <p>Tell Spotter where you train and how much time you've got. It builds the workouts, then coaches you through every rep: how to do it, where you should feel it, and when you've done enough.</p>
     ${U.legacy?'<p class="note">Your plan and every workout you\'ve logged are safe. A few quick questions help Spotter fit them to where you train.</p>':'<p class="note">A few quick questions, about a minute. You can change your answers any time.</p><button class="btn ghost sm bkin" data-act="bkopen">Moving from another device? Restore a backup</button>'}</div>`;
   else if(step==='kind') body=`<h2>How hands-on should Spotter be?</h2><p class="note">Pick a starting point. You can change it, or any part of it, later.</p>${kindOpts(d.kind,'sukind',false)}

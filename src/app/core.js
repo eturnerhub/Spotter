@@ -438,9 +438,15 @@ function sanitize(d){
 // minutes before S exists (used while migrating)
 function minsOfRaw(items,rest){ return items.reduce((a,it)=>{ const ex=EX[it.ex], an=ex.anim, rep=an.tAB+an.tBA+(an.hA||0)+(an.hB||0), sides=ex.uni?2:1;
   const work= ex.type==='time'? (it.sec+5)*sides: it.reps*rep*sides; return a+it.sets*(work+(ex.warm?15:rest))/60; },0); }
-let S;
-try{ const raw=localStorage.getItem(KEY); S=sanitize(raw? JSON.parse(raw): null); }catch(e){ S=sanitize(null); }
-try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){}
+/* Loading your saved data. If it can't be read, it is NEVER written over: a copy goes to KEY+':rescue', the app starts
+   empty for the moment, and events.js reads it again once every part of the app has loaded (see loadRetry). In December
+   2026 a load-order bug threw here and the empty state was saved over everyone's data on every open; this guards against
+   any bug like it. */
+let S, LOADRAW=null, LOADERR=null;
+try{ LOADRAW=localStorage.getItem(KEY); }catch(e){}
+try{ S=sanitize(LOADRAW? JSON.parse(LOADRAW): null); }catch(e){ LOADERR=e; S=sanitize(null); }
+if(LOADERR&&LOADRAW){ try{ localStorage.setItem(KEY+':rescue', LOADRAW); }catch(e){} }
+else { try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
 /* ---------- the body model ----------
    Two numbers describe most of how a body looks: how much fat it carries (body fat %) and how much muscle it has for its
    height (the fat-free mass index, FFMI: lean mass in kg divided by height in metres squared). From your height and weight
@@ -485,7 +491,7 @@ const ui={live:null, ovr:null, loSel:null, loFrom:'profile', loDb:false, covOpen
 
 /* ---------- persistence ---------- */
 let dbRef=null, writing=false, pending=false, saveT=null, syncMsg='Saved on this device.';
-function persist(){ S.updatedAt=Date.now(); GENV++; try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} if(dbRef){ clearTimeout(saveT); saveT=setTimeout(flush,1200); } }
+function persist(){ S.updatedAt=Date.now(); GENV++; if(LOADERR) return; try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} if(dbRef){ clearTimeout(saveT); saveT=setTimeout(flush,1200); } }
 async function flush(){
   if(!dbRef) return; if(writing){ pending=true; return; } writing=true;
   try{ await dbRef.set(clone(S)); syncMsg='Saved to your Claude account.'; }
@@ -493,7 +499,7 @@ async function flush(){
   writing=false; if(pending){ pending=false; flush(); }
 }
 async function initDb(){
-  if(!window.claude||typeof window.claude.use!=='function') return;
+  if(LOADERR||!window.claude||typeof window.claude.use!=='function') return;
   try{
     const [db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]); if(!db||!user) return;
     const id=await user.id(); if(!id) return;
