@@ -83,7 +83,7 @@ function viewToday(){
     const line= s.bests.length? `New best on ${listJoin(s.bests.slice(0,2).map(b=>exOf(b.it).name))}. That's real progress.`: s.sets>=s.total? 'Every set done. Recovery starts now: eat well and sleep.': `${s.sets} of ${s.total} sets. Showing up is the part that counts most.`;
     return strip+`<div class="tview"><section class="hero done">${scene('done')}<p class="eyebrow">Logged</p><h1>${esc(dayTitle(d))}, done</h1><p class="meta">${s.sets} sets · ${s.reps} reps${s.lbs?` · ${Math.round(toU(s.lbs)).toLocaleString()} ${unit()} lifted`:''}${mins?` · ${mins} min`:''}</p></section>
       ${notesCard([Object.assign({tag:'Today', tone:'good'},splitNote(line))])}
-      <section class="card">${rateCard(itemsFor(d),p,d)}</section>
+      ${(x=>x?`<section class="card">${x}</section>`:'')(rateCard(itemsFor(d),p,d))}
       <section class="card">${ttl('check','What you did','good')}<ul class="flog">${s.rows.map(x=>`<li><b>${esc(EX[x.logs[0].e].name)}</b><span>${esc(logTxt(null,x.logs))}</span></li>`).join('')}</ul>
         <div class="lrow"><button class="btn ghost" data-act="golive">Open the workout</button><button class="btn ghost" data-act="reopen">Reopen</button></div></section></div>`; }
   // ready to start: an overview with the coach
@@ -326,7 +326,7 @@ function tmState(it,d){ const now=Date.now(), X=exOf(it);
   if(T&&T.date===d&&T.id===it.id){ const lead=T.phase==='lead', left= T.paused? T.paused/1000: (T.end-now)/1000, wl= lead? left: tWorkLeft(now);
     return {cls: lead? 'tm-lead': T.sw===1? 'tm-sw': 'tm-work', lab:tLab(), dig: lead? String(Math.max(1,Math.ceil(left))): T.sw===1? String(Math.max(1,Math.ceil(left-wl))): fmtT(wl), pr: linePr(now)}; }
   if(R&&R.date===d&&!(T&&T.date===d)){ if(R.go) return {cls:'tm-rest tm-fin tm-go', lab:'', dig:'Go', pr:100};
-    const left=Math.max(0,(R.end-now)/1000); return {cls: left<=5? 'tm-rest tm-fin': 'tm-rest', lab:'Rest', dig:fmtT(left), pr:linePr(now)}; }
+    const left=Math.max(0,(R.paused||R.end-now)/1000); return {cls: left<=5? 'tm-rest tm-fin': 'tm-rest', lab: R.paused? 'Paused': 'Rest', dig:fmtT(left), pr:linePr(now)}; }
   if(doneOf(S.progress[d]||{d:{}},it)>=it.sets) return TM_END;
   if(X.type==='time') return {cls:'tm-idle', lab:'', dig:fmtT(it.sec*(X.uni?2:1)), pr:0};
   return null; }
@@ -351,7 +351,9 @@ function statRow(it,p,d){ const F=finOn(it,d); if(F) return `<div class="sxs fin
   return `<div class="sxs" style="--n:${wt?3:2}">${setT}${amt}${wt}</div>`; }
 // the set you just did, to check while you rest: reps one tap away, the weight, and (after the last set) how it felt
 function setDone(it,p,E,d){ const lg=logOf(p,it,E.k); if(!lg) return ''; const X=exOf(it), reps=lg.s==null&&!X.warm, ask=doneOf(p,it)>=it.sets&&!X.warm, fv=((S.progress[d]||{}).f||{})[it.ex]||'';
-  const P=(lg.dp||[]).slice(-1)[0], head=`<p class="sdh"><b>${it.sets>1? `${it.blk==='cardio'?'Round':'Set'} ${E.k+1} done`: 'Done'}</b>${reps? `<span>${P? `How many at ${esc(wDisp(P.w))}?`: `How many ${X.uni?'reps each side':'reps'}?`}</span>`: ''}</p>`
+  const nx= E.adv&&E.adv!=='fin'? itemsFor(d).find(x=>x.id===E.adv): null;
+  const P=(lg.dp||[]).slice(-1)[0], head=(nx? `<p class="sdnx"><small>Next up</small><b>${esc(exOf(nx).name)}</b></p>`: '')
+    +`<div class="sdh"><p><b>${it.sets>1? `${it.blk==='cardio'?'Round':'Set'} ${E.k+1} done`: 'Done'}</b>${reps? `<span>${P? `How many at ${esc(wDisp(P.w))}?`: `How many ${X.uni?'reps each side':'reps'}?`}</span>`: ''}</p><button class="btn sm mint sdok" data-act="sdok">Confirm</button></div>`
     +(P? `<p class="sparts">${lg.r} at ${esc(wDisp(lg.w))}${lg.dp.map(y=>`, then ${y.r} at ${esc(wDisp(y.w))}`).join('')}</p>`: '');
   const wt= lg.w>0? esc(wDisp(lg.w))+(lg.dp&&lg.dp.length? lg.dp.map(y=>`, then ${y.r} at ${esc(wDisp(y.w))}`).join(''): ''): '';
   const body= reps? repPick(it,p,E,d,true)+(wt&&!P? `<p class="sdw"><span>Weight</span><b>${wt}</b><button class="btn xs" data-act="qopen">Change</button></p>`: P? `<p class="sdw"><span>Weights</span><b>${[lg.w].concat(lg.dp.map(y=>y.w)).map(w=>esc(wDisp(w))).join(', ')}</b><button class="btn xs" data-act="qopen">Change</button></p>`: '')
@@ -374,7 +376,10 @@ function actFor(it,items,p,d){ const ex=exOf(it), done=doneOf(p,it), full=done>=
     if(T.phase==='lead') return ctl('lead two',sm('tcancel','Cancel')+`<button class="btn go s-go" data-act="tskip">Start now</button>`);
     if(T.paused) return ctl('paused',sm('tcancel','Cancel')+`<button class="btn go s-go" data-act="tpause">Resume</button>`+sm('tdone','Finish'));
     return ctl('work',sm('tadj','−15s',' data-d="-15" aria-label="15 seconds less"')+`<button class="btn s-go s-pause" data-act="tpause">Pause</button>`+sm('tadj','+15s',' data-d="15" aria-label="15 seconds more"')); }
-  if(R&&R.date===d&&!(T&&T.date===d)) return ctl('rest'+(R.go?' going':''),sm('radd','−15s',' data-d="-15" aria-label="15 seconds less rest"')+`<button class="btn s-go s-rest" data-act="rskip">Skip rest</button>`+sm('radd','+15s',' data-d="15" aria-label="15 seconds more rest"'));
+  if(R&&R.date===d&&!(T&&T.date===d)){ const more=sm('radd','+15s',' data-d="15" aria-label="15 seconds more rest"'), nx=items.find(x=>x.id===R.nid);
+    // the rest pauses (Pause, or Resume to go on); a rest before a timed set has Pause in place of −15s, since that set starts by itself
+    if(R.paused) return ctl('rest paused',sm('rskip','Skip',' aria-label="Skip rest"')+`<button class="btn go s-go" data-act="rpause">Resume</button>`+more);
+    return ctl('rest'+(R.go?' going':''),(nx&&exOf(nx).type==='time'? sm('rpause','Pause',' aria-label="Pause the rest"'): sm('radd','−15s',' data-d="-15" aria-label="15 seconds less rest"'))+`<button class="btn s-go s-rest" data-act="rskip">Skip rest</button>`+more); }
   if(full){ const nx=items[items.indexOf(it)+1]; return ctl('next',`<button class="btn go s-go" data-act="tab" data-id="${(nx||{id:'fin'}).id}">${nx?'Next exercise':'Finish the workout'}<span aria-hidden="true">›</span></button>`); }
   return ctl('set',`<button class="btn go s-go" data-act="${ex.type==='time'?'timed':'set'}" data-id="${it.id}">${ex.type==='time'?`${ico('clock')}Start the ${it.sec>=120?`${Math.round(it.sec/60*10)/10}-minute`:`${it.sec*(ex.uni?2:1)}-second`} timer`:`${ico('check')}${it.sets>1?`${it.blk==='cardio'?'Round':'Set'} ${done+1} done`:'Done'}`}</button>`); }
 // a move's name stays on one line: long names step the type down to fit (and only wrap if even that isn't enough)
@@ -434,7 +439,7 @@ function paneFor(it,items,p,d){
   const ex=exOf(it), timing=T&&T.id===it.id&&T.date===d, pane=ui.pane==='swap'? 'watch': ui.pane||'watch';
   const slow= it.pg&&/slow/.test(it.pg[1]||'')? (it.pg[0]==='down'? 'Much lighter today, so lower it slowly, about 3 seconds down. Slow reps keep it challenging.': 'Lower it slowly, about 3 seconds down. That keeps it hard until the next weight up is in reach.'): '';
   const st=ex.steps||[], cue= posNote(it.ex)||riskNote(it.ex)||slow||(it.gr==='legs'? `Easy on your legs after today's leg work, so ${ex.name.toLowerCase()} instead of running or jumping.`: '')||(st.length>1? st[1]: st[0]||'');
-  const E=ui.edit&&ui.edit.id===it.id? ui.edit: null, edOpen=!!E&&!E.auto, rest=!!R&&R.date===d&&!R.go&&!(T&&T.date===d)&&R.end-Date.now()>5000;
+  const E=ui.edit&&ui.edit.id===it.id? ui.edit: null, edOpen=!!E&&!E.auto, rest=!!R&&R.date===d&&!R.go&&!(T&&T.date===d)&&(R.paused||R.end-Date.now())>5000;
   // what takes the figure's place: the set editor, the set just done (while resting), or the list of sets done
   const fins=finOn(it,d), cele=celeOn(it,d), panel= cele||fins? '': edOpen? qEditor(it,p,E): rest&&E&&E.auto? setDone(it,p,E,d): ui.logv===it.id&&doneOf(p,it)? logList(it,p,d): '';
   const tm= fins? null: cele? TM_END: tmState(it,d), v=noPose(it.ex)? 'both': sesView(it.ex), spin= pane==='watch'&&v==='orbit', cur= pane==='steps'? 'steps': spin? 'orbit': 'both';
@@ -445,7 +450,7 @@ function paneFor(it,items,p,d){
     : noPose(it.ex)? `<div class="fbox stage rec">${figSVG(it.ex)}<span class="phase">${esc(ex.tempo||'')}</span></div>`
     : `<div class="fbox stage${spin?' orbit':''}" data-anim="${it.ex}"${spin?` data-yaw="${ui.yaw}" data-auto="1"`:''}>${figSVG(it.ex,0,'',v)}<span class="phase"></span>${spin?'<span class="spinhint">Drag to turn</span>':''}</div>`;
   const [cw,ch]=CWH, dd=bdPath(cw,ch,CPW), pr= tm? tm.pr.toFixed(2): 0;
-  return `<div class="sx3${panel?' m-log':''}${tm?' '+tm.cls:''}${timing&&T.paused?' paused':''}${cele?' cele'+(ui.cele.lite?' lite':''):''}${fins?' m-fin':''} ph-${phaseOf(it)}">
+  return `<div class="sx3${panel?' m-log':''}${tm?' '+tm.cls:''}${timing&&T.paused||!timing&&R&&R.date===d&&R.paused?' paused':''}${cele?' cele'+(ui.cele.lite?' lite':''):''}${fins?' m-fin':''} ph-${phaseOf(it)}">
   <section class="sxc s-fig"><svg class="tbd" viewBox="0 0 ${cw} ${ch}" preserveAspectRatio="none" aria-hidden="true"><path class="tbd-t" d="${dd}"/><path class="tbd-g" id="tbdg" d="${dd}" pathLength="100" stroke-dasharray="${pr} 100"/><path class="tbd-p" id="tbdp" d="${dd}" pathLength="100" stroke-dasharray="${pr} 100"/></svg>
     <div class="tpill${tm?'':' off'}" role="timer" aria-live="off"><small id="tph">${tm? esc(tm.lab): ''}</small><b class="tdig" id="tdig">${tm? tm.dig: ''}</b></div>
     ${statRow(it,p,d)}
@@ -453,7 +458,7 @@ function paneFor(it,items,p,d){
     <div class="sxf">${pane==='steps'? stepCap(it.ex): pane==='watch'? (cue?`<p class="cue">${ico('spark')}<span>${esc(cue)}</span></p>`:'<p class="cue" aria-hidden="true"></p>'):''}${seg}</div></section>
   <div class="s-dock">${pane==='steps'? stepCap(it.ex).replace('class="cue stc"','class="cue stc dk"'): ''}<div class="s-act" data-k="${actKey(it,p,d)}">${actFor(it,items,p,d)}</div></div></div>`;
 }
-const actKey=(it,p,d)=> finOn(it,d)? 'f': celeOn(it,d)? 'g': T&&T.id===it.id&&T.date===d? 't'+T.phase+(T.paused?'p':''): R&&R.date===d? 'r': doneOf(p,it)>=it.sets? 'n': 'g';
+const actKey=(it,p,d)=> finOn(it,d)? 'f': celeOn(it,d)? 'g': T&&T.id===it.id&&T.date===d? 't'+T.phase+(T.paused?'p':''): R&&R.date===d? 'r'+(R.paused?'p':''): doneOf(p,it)>=it.sets? 'n': 'g';
 // why a move was swapped on its own: your equipment, a move you set aside, a position that's out of reach for now, or a limit
 function autoWhy(it){ const f=it.auto.from, n=EX[f].name, no=(S.pref.no||{})[f];
   return it.auto.why==='gear'? `swapped for your equipment (was ${n})`: no? `swapped: you ${no==='hurt'?'said it hurt':'set it aside'} (was ${n})`
@@ -502,7 +507,8 @@ function swapStage(it,items,d){
     ${altList(cur,k=>`<button class="btn sm ghost" data-act="subday" data-id="${it.id}" data-ex="${k}">Today only</button><button class="btn sm mint" data-act="subalways" data-id="${it.id}" data-ex="${k}">Always</button>`,inW,g)}</div>`; }
 
 /* ---------- swapping a move mid-workout ----------
-   First, what isn't working: the answer decides what comes next and what Spotter learns. A position you can't get into
+   Swap opens straight on the moves to use instead. Telling Spotter why is optional (a button under the list): the answer
+   decides what comes next and what Spotter learns. A position you can't get into
    updates your profile (so every plan after today fits it); a move that hurts or that you don't like is set aside until
    you bring it back in Profile. Too hard or too easy is about today: a weight change comes first, then other moves. */
 const SWR={pos:"Can't get into the position",hurt:'It hurts',hard:'Too hard right now',easy:'Too easy',dis:"I don't like it",gear:"I don't have what it needs"};
@@ -520,8 +526,8 @@ function swapSheet(){ const d=ui.date, W=ui.sw, items=itemsFor(d), it=W&&items.f
   const head=`<div class="shh"><h2>Swap ${esc(ex.name)}</h2><button class="btn ghost sm" data-act="close">Close</button></div>`;
   const back= subbed&&base? `<button class="btn ghost swback" data-act="unsub" data-id="${it.id}">Go back to ${esc(EX[base.ex].name)}</button>`: '';
   const opt=(act,k,n,on)=>`<button class="opt${on?' on':''}" data-act="${act}" data-v="${k}" aria-pressed="${!!on}"><span><b>${esc(n)}</b></span>${on?`<em>${ico('check')}</em>`:''}</button>`;
-  if(!W.why) return head+back+`<p class="note">What isn't working? Your answer shapes what Spotter picks from now on.</p><div class="optl">${Object.entries(SWR).map(([k,n])=>opt('swwhy',k,n)).join('')}</div>`;
-  const chosen=`<div class="swsel"><span>${esc(SWR[W.why])}</span><button class="btn xs" data-act="swwhy" data-v="">Change</button></div>`;
+  if(!W.why&&W.ask) return head+back+`<p class="note">What isn't working? Your answer shapes what Spotter picks from now on.</p><div class="optl">${Object.entries(SWR).map(([k,n])=>opt('swwhy',k,n)).join('')}</div>`;
+  const chosen= W.why? `<div class="swsel"><span>${esc(SWR[W.why])}</span><button class="btn xs" data-act="swwhy" data-v="">Change</button></div>`: back;
   // a position: what stops you, first
   if(W.why==='pos'&&pk&&!W.cause) return head+chosen+`<h4 class="swh">What stops you?</h4><p class="note">${esc(POS[pk].n)} is the position here. Knowing why tells Spotter whether stretching or strength gets you there.</p><div class="optl">${Object.entries(SWC).map(([k,n])=>opt('swcause',k,n)).join('')}</div>`;
   const P=swapPlan(it), prof=P.mob? Object.assign({},S.prof,{mob:Object.assign({},S.prof.mob,{[P.mob[0]]:P.mob[1]})}): S.prof;
@@ -550,11 +556,14 @@ function swapSheet(){ const d=ui.date, W=ui.sw, items=itemsFor(d), it=W&&items.f
   const sub=k=>{ const e=EX[k]; return e.rec? (e.cold&&!e.mild&&liftDay(d)? 'Best on a rest day': e.tempo||''): e.lo?'Easy on the joints':e.kind==='int'?'Short bursts':'Steady pace'; };
   const rows=ks=>`<ul class="alist">${ks.map(k=>`<li${EX[k].cold&&!EX[k].mild&&liftDay(d)?' class="later"':''}><span class="athumb${noPose(k)?' rc':''}">${figSVG(k,1)}</span><div><b>${esc(EX[k].name)}</b><small>${esc(sub(k))}</small></div><div class="ab"><button class="btn sm ghost" data-guide="${k}">How</button>${btns(k)}</div></li>`).join('')}</ul>`;
   const list= wl? (wl.length||wr.length? (wl.length? rows(wl): '')+(wr.length? `<h4 class="swh">Recovery you have here</h4>${rows(wr)}`: ''): '<p class="note">Nothing else fits here with your equipment.</p>'): altList(it.ex,btns,skip,g);
-  return head+chosen+lead+`<h4 class="swh">${lead&&(W.why==='hard'||W.why==='easy')?'Or a different move':'Do this instead'}</h4>${list}`; }
+  return head+chosen+lead+`<h4 class="swh">${lead&&(W.why==='hard'||W.why==='easy')?'Or a different move':'Do this instead'}</h4>${list}`
+    +(W.why? '': `<div class="swask"><button class="btn ghost sm" data-act="swask">Tell Spotter what's wrong</button></div>`); }
+// the moves swapped out of a day's workout, for the review at the end
+function noteSwap(d,from){ if(!from||(!S.progress[d]&&SES!==d)) return; const p=prog(d); p.sw=[...new Set([...(p.sw||[]).filter(k=>k!==from),from])].slice(-12); }
 // make the swap: today's move changes, and whatever the answer taught Spotter is kept
 function doSwap(id,k,always){ const d=ui.date, items=itemsFor(d), it=items.find(x=>x.id===id); if(!it) return; const u=snapshot(), P=swapPlan(it), from=it.ex;
   if(P.mob){ S.prof.mob=Object.assign({},S.prof.mob,{[P.mob[0]]:P.mob[1]}); S.prof.mobAt=todayISO(); }
-  if(P.no){ S.pref.no[from]=P.no; delete S.pref.like[from]; }
+  if(P.no){ S.pref.no[from]=P.no; delete S.pref.like[from]; } noteSwap(d,from);
   // a warm-up, cardio or cool-down slot is rebuilt once its move is set aside: the pick goes on whatever now fills that slot
   let key=id; if(P.no&&it.blk){ S.updatedAt=Date.now(); genFresh(); const after=itemsFor(d);
     if(!after.some(x=>x.id===id)){ const nw=after.find(x=>x.blk===it.blk&&!items.some(y=>y.id===x.id)); if(nw) key=nw.id; } }
@@ -612,28 +621,21 @@ function finRows(items,p,d){ const work=items.filter(x=>!exOf(x).warm||doneOf(p,
       ${!n&&!p.fin?`<button class="btn sm ghost" data-act="tab" data-id="${it.id}">Do it now</button>`:''}
       ${ui.fxSwap===it.id? swapStage(it,items,d): `<button class="btn sm ghost fxsw" data-act="fxswap" data-id="${it.id}"><span aria-hidden="true">⇄</span> Swap for something else</button>`}</div>`: '';
     return `<li class="${open?'open':''}${n?'':' skip'}"><div class="fxr"><span class="xn" aria-hidden="true">${n>=it.sets?'✓':n?n:'–'}</span><div><b>${esc(ex.name)}</b><small>${esc(sum)}</small></div><button class="btn sm ghost" data-act="fxopen" data-id="${it.id}" aria-expanded="${open}">${open?'Done':'Edit'}</button></div>${body}</li>`; }).join('')}</ul>`; }
-/* how the workout felt, in one tap, then what made it so. Liked moves come up more often, ones you didn't like are
-   set aside, and too hard, too easy, too long or too much cardio shift how much work your next weeks hold. */
-function rateCard(items,p,d){ const R=S.wfb[d]||null, r=R? R.r: null, main=items.filter(x=>!exOf(x).warm&&doneOf(p,x)), ws=(R&&R.why)||[];
-  const big=(v,ic,n,cls)=>`<button class="rbtn${r===v?' on':''}" data-act="wrate" data-v="${v}" aria-pressed="${r===v}">${ic}<span>${n}</span></button>`;
-  let more='';
-  if(r===1) more=`<p class="rq">Any favorites? Spotter picks them more often.</p><div class="chips sm">${main.map(x=>`<button class="chip" data-act="wfav" data-ex="${x.ex}" aria-pressed="${liked(x.ex)}">${esc(exOf(x).name)}</button>`).join('')}</div>`;
-  else if(r!=null){ more=`<p class="rq">${r<0?'What was off?':'Anything off?'}</p><div class="chips sm">${Object.entries(WFB_WHY).map(([k,n])=>`<button class="chip" data-act="wwhy" data-v="${k}" aria-pressed="${ws.includes(k)}">${esc(n)}</button>`).join('')}</div>`;
-    if(ws.includes('moves')) more+=`<p class="rq">Tap the ones to leave out from now on.</p><div class="chips sm">${main.map(x=>`<button class="chip no" data-act="wno" data-ex="${x.ex}" aria-pressed="${(S.pref.no||{})[x.ex]==='dis'}">${esc(exOf(x).name)}</button>`).join('')}</div>`;
-    if(ws.includes('long')&&(S.prof.mins||30)>15) more+=`<div class="rfix"><span>Shorter workouts from now on?</span><button class="btn sm ghost" data-act="wshort">${(S.prof.mins||30)-10} minutes</button></div>`;
-    if(ws.includes('awk')) more+=`<div class="rfix"><span>Tell Spotter which positions are hard. Moves that need them get swapped.</span><button class="btn sm ghost" data-act="wpos">Check positions</button></div>`;
-    if(ws.includes('cardio')) more+=cardioTalk(R);
-    const fx=[ws.includes('hard')&&'a little less work each week', ws.includes('easy')&&'a little more work each week', ws.includes('long')&&'fewer sets a session', ws.includes('cardio')&&R.c==='less'&&'less cardio', ws.includes('cardio')&&R.c==='easy'&&'easier, steady cardio'].filter(Boolean);
-    if(fx.length) more+=`<p class="rnote">${esc(cap1(listJoin(fx)))} from here on. It eases back as your next ratings come in.</p>`; }
-  return `<section class="rate" aria-label="Rate this workout"><h4>How was this workout?</h4><div class="rbig">${big(1,ico('thumb'),'Liked it')}${big(0,'<span class="rmid" aria-hidden="true"></span>','It was okay')}${big(-1,ico('thumb','flip'),'Not for me')}</div>${more}</section>`; }
-// "too much cardio": if it's doing a job (fat to lose), say what, show the trade, and let them pick. Lean: just trim it.
-function cardioTalk(R){ const C=cardioWhy(), c=R.c||'', less=Math.round(C.wk*.75/5)*5;
-  if(!C.fatJob) return `<div class="rinfo">${ico('heart')}<p><b>Fair. You're lean,</b> so cardio here is for your heart. It gets shorter but keeps a small amount.</p></div>`;
-  const bar=(n,v,cls)=>`<div class="cwb ${cls}"><span>${n}</span><i style="width:${Math.min(100,v/Math.max(C.wk,1)*100)}%"></i><b>${v} min</b></div>`;
-  return `<div class="rinfo rk">${ico('heart')}<div class="rib"><p><b>Cardio is doing a job for you.</b> With fat to lose, it burns energy your lifting doesn't. Less means slower fat loss.</p>
-    <p class="rq">A week of cardio</p><div class="cwk">${bar('Now',C.wk,'now')}${bar('Less',less,'less')}</div>
-    <div class="chips sm"><button class="chip" data-act="wcard" data-v="easy" aria-pressed="${c==='easy'}">Keep it, make it easier</button><button class="chip" data-act="wcard" data-v="less" aria-pressed="${c==='less'}">Less anyway</button></div>
-    ${c==='easy'?'<p class="rnote">Steady, easy cardio instead of hard bursts. Same help with fat loss, far less brutal.</p>':''}</div></div>`; }
+/* the review at the end: the moves you did (and the ones you swapped out), each with a thumbs up or down, all of it optional.
+   Up: Spotter picks it more often. Down: it's left out from now on (bring it back in Profile). One optional row for how hard
+   the whole thing was nudges how much work the next weeks hold. */
+const effOf=R=> !R? '': R.why.includes('hard')? 'hard': R.why.includes('easy')? 'easy': 'ok';
+function rateCard(items,p,d){ const R=S.wfb[d]||null, cur=effOf(R), seen=new Set(), rows=[];
+  for(const x of items) if(doneOf(p,x)&&(!exOf(x).warm||phaseOf(x)==='cardio')&&!seen.has(x.ex)){ seen.add(x.ex); rows.push([x.ex,'']); }
+  for(const k of (p.sw||[])) if(EX[k]&&!seen.has(k)){ seen.add(k); rows.push([k,'Swapped out']); }
+  if(!rows.length) return '';
+  const li=([k,sub])=>{ const n=esc(EX[k].name);
+    return `<li><span class="rvn"><b>${n}</b>${sub?`<small>${sub}</small>`:''}</span><span class="rvb"><button class="rv up" data-act="wfav" data-ex="${k}" aria-pressed="${!!liked(k)}" aria-label="Like ${n}">${ico('thumb')}</button><button class="rv dn" data-act="wno" data-ex="${k}" aria-pressed="${!!(S.pref.no||{})[k]}" aria-label="Leave out ${n} from now on">${ico('thumb','flip')}</button></span></li>`; };
+  const eff=[['easy','Too easy'],['ok','About right'],['hard','Too hard']];
+  return `<section class="rate" aria-label="Rate your moves"><h4>Rate your moves</h4><p class="rq">Optional. Thumbs up and you'll see a move more often. Thumbs down leaves it out from now on.</p>
+    <ul class="rvl">${rows.map(li).join('')}</ul>
+    <div class="reff"><span>How hard was it?</span><div class="chips sm" role="group" aria-label="How hard was it">${eff.map(([v,n])=>`<button class="chip" data-act="weff" data-v="${v}" aria-pressed="${cur===v}">${n}</button>`).join('')}</div></div>
+    ${cur==='hard'||cur==='easy'? `<p class="rnote">${cur==='hard'?'A little less':'A little more'} work each week from here. It eases back as your next workouts come in.</p>`: ''}</section>`; }
 function resetCard(p,d){ const n=itemsFor(d).reduce((a,x)=>a+doneOf(p,x),0); if(!p.s&&!n) return '';
   return ui.resetAsk===d? `<section class="sreset ask" aria-live="polite"><span class="ri" aria-hidden="true">${ico('restart')}</span><div><b>Clear ${n? plural(n,'logged set'): 'today\'s workout'} and the clock?</b><small>Everything goes back to the start. You can undo it right after.</small></div><div class="rb"><button class="btn sm ghost" data-act="sresetno">Keep them</button><button class="btn sm danger" data-act="sresetok">Start over</button></div></section>`
     : `<section class="sreset"><span class="ri" aria-hidden="true">${ico('restart')}</span><div><b>Start this workout over</b><small>Clears today's logged sets and resets the clock. Swaps and changes you made stay.</small></div><div class="rb"><button class="btn sm ghost" data-act="sreset">Start over</button></div></section>`; }
@@ -664,8 +666,12 @@ function completeSet(id,secs,quiet){ ui.logv=null;
   snapVol(d); persist(); wake();
   $('#live').textContent= itemDone? `${ex.name} done.`: `Set ${p.d[id]} of ${it.sets} done.`;
   const nx= items.slice(items.indexOf(it)+1).find(x=>doneOf(p,x)<x.sets)||items.find(x=>doneOf(p,x)<x.sets);
-  // rest after a working set; short bursts of cardio get their own easy rest between rounds
-  if(!allDone&&S.rest>0&&(!ex.warm||(it.rs&&!itemDone))) startRest(itemDone? nx: it, itemDone? doneOf(p,nx)+1: p.d[id]+1, !itemDone); else stopRest(true);
+  // rest after a working set; short bursts of cardio get their own easy rest between rounds (even with the rest timer
+  // off: that rest is part of the intervals)
+  const rOn= ex.warm? !!(it.rs&&!itemDone): S.rest>0;
+  if(!allDone&&rOn) startRest(itemDone? nx: it, itemDone? doneOf(p,nx)+1: p.d[id]+1, !itemDone); else stopRest(true);
+  // a timed move with sets still to go and no rest between them: the next set counts itself in (start once, it runs through)
+  const autoT= !allDone&&!rOn&&!itemDone&&ex.type==='time'&&SES===d&&ui.date===d;
   // (a finished warm-up or cool-down move stays on screen with its green Done until you go on with Next exercise or a swipe)
   if(ex.warm){ ui.edit=null; }
   else { ui.edit={id,k,auto:1,adv: itemDone? (nx? nx.id: 'fin'): null}; ui.editScroll=1; }
@@ -674,9 +680,12 @@ function completeSet(id,secs,quiet){ ui.logv=null;
     if(key){ sfx('cele'); buzz([40,50,40,50,60,320,140]); } else if(!quiet) sfx('done');
     clearTimeout(ui.celeT); ui.celeT=setTimeout(()=>{ ui.cele=null; render(); },ms); }
   else if(allDone){ if(!quiet) sfx('done'); buzz([80,60,80,60,200]); } else if(!quiet) sfx('set');
-  render();
+  render(); if(autoT) startTimed(id);
 }
 function closeEdit(go){ const E=ui.edit; ui.edit=null; if(E&&E.adv&&go!==false){ ui.active=E.adv; ui.pane='watch'; ui.step=0; } render(); }
+// on to the next move while the rest runs (Confirm, or halfway through the rest)
+function nextUp(){ const E=ui.edit; if(!E||!E.adv||E.adv==='fin') return; const nx=itemsFor(ui.date).find(x=>x.id===E.adv); ui.logv=null; sfx('next'); closeEdit(true);
+  if(nx) $('#live').textContent=`Next up: ${exOf(nx).name}.`; }
 
 /* ---------- loadout for today ---------- */
 /* change today's equipment: pick what you have, see every swap, and choose a different similar move for any of them */
@@ -716,13 +725,13 @@ function ensureTick(){ if(!tick) tick=setInterval(onTick,200); lineRun(); }
 const LEAD=.25;
 function linePr(now){ const pc=(tot,left)=> Math.max(0,Math.min(100,(tot-left)/Math.max(.5,tot-LEAD)*100));
   if(T){ if(T.hold) return 100; if(T.phase==='lead') return pc(T.total, T.paused? T.paused/1000: (T.end-now)/1000); return pc(T.total, Math.max(0,tWorkLeft(now))); }
-  if(R){ return R.go? 100: pc(R.total, Math.max(0,(R.end-now)/1000)); } return null; }
+  if(R){ return R.go? 100: pc(R.total, Math.max(0,(R.paused||R.end-now)/1000)); } return null; }
 // the line is drawn every frame (smooth, and never behind the clock); the clock's own checks still run on the tick
 let LRAF=0;
 function lineRun(){ if(LRAF) return; const f=()=>{ LRAF=0; if(!T&&!R) return; const now=Date.now(), v=linePr(now);
     if(v!=null&&!endShown()) for(const id of ['tbdp','tbdg']){ const e=document.getElementById(id); if(e) e.style.strokeDasharray=`${v.toFixed(2)} 100`; }
     // the moment the clock reaches zero, act on it now rather than at the next tick
-    if((T&&!T.hold&&!T.paused&&T.end<=now)||(R&&!R.go&&R.end<=now)) onTick();
+    if((T&&!T.hold&&!T.paused&&T.end<=now)||(R&&!R.go&&!R.paused&&R.end<=now)) onTick();
     LRAF=requestAnimationFrame(f); };
   LRAF=requestAnimationFrame(f); }
 function maybeStopTick(){ if(!T&&!R&&tick){ clearInterval(tick); tick=null; } }
@@ -731,13 +740,13 @@ function startTimed(id){ lockDay(ui.date); const it=itemsFor(ui.date).find(x=>x.
 // a timed set runs inside the session: the figure keeps moving above the countdown
 function renderTm(){ if(T&&!itemsFor(T.date).find(x=>x.id===T.id)) T=null; if(T) ui.active=T.id; render(); onTick(); }
 function startRest(nextIt,setN,same){
-  const rs= nextIt&&nextIt.rs!=null? nextIt.rs: restSec(exOf(nextIt)); R={date:ui.date,end:Date.now()+rs*1000,total:rs,nid:nextIt.id,next: same? `set ${setN} of ${nextIt.sets}`: exOf(nextIt).name,same:!!same,go:false,last:4};
+  const rs= nextIt&&nextIt.rs!=null? nextIt.rs: restSec(exOf(nextIt)); R={date:ui.date,end:Date.now()+rs*1000,total:rs,paused:0,nid:nextIt.id,next: same? `set ${setN} of ${nextIt.sets}`: exOf(nextIt).name,same:!!same,go:false,last:4};
   ensureTick();
 }
 // zero: Go takes the place of the time for about a second, then the next set is up
 function restGo(){ if(!R||R.go) return; R.go=true; R.goAt=Date.now(); R.goEnd=R.goAt+(RM.matches?700:1100); R.last=0; sfx('go'); buzz([120,60,120]); render(); }
 // Skip rest: a timed move still gets its five second count in (that's its lead-in); a set of reps goes straight to Go
-function restSkip(){ if(!R||R.go) return; const nx=itemsFor(R.date).find(x=>x.id===R.nid), left=(R.end-Date.now())/1000;
+function restSkip(){ if(!R||R.go) return; if(R.paused){ R.end=Date.now()+R.paused; R.paused=0; } const nx=itemsFor(R.date).find(x=>x.id===R.nid), left=(R.end-Date.now())/1000;
   if(nx&&exOf(nx).type==='time'&&left>5.2){ R.end=Date.now()+5000; R.total=Math.max(R.total,5); R.last=4; onTick(); } else restGo(); }
 // the rest is over: on to the next set. A timed one starts its clock at Go (the last five seconds were its lead-in);
 // for reps, the next set is on screen and its button is ready. Anything you're in the middle of changing stays put.
@@ -773,8 +782,11 @@ function onTick(){
     else if(!T.paused&&left<=0){
       if(lead){ const it=itemsFor(T.date).find(x=>x.id===T.id), tot=it.sec*(exOf(it).uni?2:1); T={id:T.id,date:T.date,phase:'work',end:now+tot*1000,total:tot,start:now,paused:0,set:T.set,last:4,half:exOf(it).uni?it.sec:0,hold:{k:'go',until:now+(RM.matches?300:750)}}; sfx('go'); buzz(120); renderTm(); onTick(); }
       else { T.hold={k:'done',until:now+(RM.matches?400:950)}; sfx('done'); buzz([150,80,150]); renderTm(); onTick(); } } }
-  if(R){ const left=(R.end-now)/1000;
-    if(!R.go){ const fin=left<=5;
+  if(R&&R.paused&&!R.go) setTm(fmtT(R.paused/1000));
+  else if(R){ const left=(R.end-now)/1000;
+    if(!R.go){
+      // a move just finished: halfway through its rest (or at Confirm) the next move comes up, with the rest still running
+      const E=ui.edit; if(!R.same&&E&&E.auto&&!E.fin&&E.adv===R.nid&&ui.active===E.id&&SES===R.date&&ui.view==='today'&&ui.date===R.date&&!ui.cele&&left>0&&left<=Math.max(10,R.total/2)){ nextUp(); return; } const fin=left<=5;
       // five seconds out: the set panel steps aside, the next set comes back, and the border turns slowly from blue to green
       if(fin!==!!R.fin){ R.fin=fin?1:0; if(fin&&left>4) sfx('soon'); render(); }
       setTm(fmtT(Math.max(0,left)),(1-Math.max(0,left)/R.total)*100);

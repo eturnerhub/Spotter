@@ -238,14 +238,10 @@ document.addEventListener('click',e=>{
     case 'fxopen': ui.fx= ui.fx===id? null: id; ui.fxSwap=null; ui.edit=null; render(); break;
     case 'fxswap': ui.fxSwap=id; render(); break;
     case 'swap': openSwap(id); break;
-    // the rating at the end of a workout
-    case 'wrate': { const d=ui.date, v=+t.dataset.v, R=S.wfb[d]; S.wfb[d]={r:v, why: R&&R.r===v? R.why: []}; persist(); render(); } break;
-    case 'wwhy': { const d=ui.date, R=S.wfb[d]; if(!R) break; const k=t.dataset.v, i=R.why.indexOf(k); if(i>-1){ R.why.splice(i,1); if(k==='cardio') delete R.c; } else { R.why.push(k); if(k==='cardio'&&!cardioWhy().fatJob) R.c='less'; } persist(); render(); } break;
-    case 'wcard': { const R=S.wfb[ui.date]; if(R){ R.c= R.c===t.dataset.v? undefined: t.dataset.v; if(!R.c) delete R.c; persist(); render(); } } break;
+    // the review at the end of a workout
+    case 'weff': { const d=ui.date, v=t.dataset.v; if(effOf(S.wfb[d]||null)===v) delete S.wfb[d]; else S.wfb[d]={r:0, why: v==='ok'? []: [v]}; persist(); render(); } break;
     case 'wfav': { const k=t.dataset.ex; if(S.pref.like[k]) delete S.pref.like[k]; else { S.pref.like[k]=1; delete S.pref.no[k]; } persist(); render(); } break;
     case 'wno': { const k=t.dataset.ex; if(S.pref.no[k]) delete S.pref.no[k]; else { S.pref.no[k]='dis'; delete S.pref.like[k]; } persist(); render(); } break;
-    case 'wshort': { const u=snapshot(); S.prof.mins=Math.max(15,(S.prof.mins||30)-10); persist(); render(); toast(`Workouts are now about ${S.prof.mins} minutes.`,u); } break;
-    case 'wpos': openPQ('hinge'); break;
     case 'prefs': openPrefs(t.dataset.k); break;
     case 'pmob': { const k=t.dataset.k; S.prof.mob=Object.assign({},S.prof.mob,{[k]:t.dataset.v}); S.prof.mobAt=todayISO(); persist(); render(); reSheet(openMob); } break;
     case 'mobopen': openMob(); break;
@@ -268,6 +264,7 @@ document.addEventListener('click',e=>{
     case 'sugreset': { const u=snapshot(); S.pref.mus={}; S.pref.skip={}; S.pref.str=0; delete S.pref.wkno; S.prof.cardio='auto'; S.prof.stretch=1; persist(); render(); toast('Back to what Spotter suggests.',u); } break;
     case 'prefrm': { const k=t.dataset.ex, no=t.dataset.k==='no'; if(no) delete S.pref.no[k]; else delete S.pref.like[k]; persist(); render(); reSheet(()=>openPrefs(t.dataset.k)); toast(`${EX[k].name} ${no?'can show up again':'is no longer a favorite'}.`); } break;
     case 'swwhy': if(ui.sw){ ui.sw.why=t.dataset.v; ui.sw.cause=''; ui.sw.cold=''; reSheet(()=>openSheet(swapSheet())); } break;
+    case 'swask': if(ui.sw){ ui.sw.ask=1; reSheet(()=>openSheet(swapSheet())); } break;
     case 'swcause': if(ui.sw){ ui.sw.cause=t.dataset.v; reSheet(()=>openSheet(swapSheet())); } break;
     case 'swuse': if(ui.sw){ const k=t.dataset.ex;
         // something cold on a lifting day: show the guardrail first; "Keep" on that card goes ahead
@@ -354,14 +351,14 @@ document.addEventListener('click',e=>{
       keepAsPlanned(d); persist(); render(); toast(`${d===todayISO()?'Today':dayName(d)} is back to its usual workout.`,u,`The ${what} moves were taken out.`); } break;
     case 'wk': goDate(addD(ui.date,+t.dataset.d)); render(); break;
     case 'merge': { const d=ui.date, raw=itemsFor(d,true), src=raw.find(x=>x.id===t.dataset.src), dst=raw.find(x=>x.id===t.dataset.dst); if(!src||!dst) break;
-      const u=snapshot(), sn=exOf(src).name, dn=exOf(dst).name, L=planOf(d).L, bs=L.items.find(x=>x.id===src.id), bd=L.items.find(x=>x.id===dst.id);
+      const u=snapshot(), sn=exOf(src).name, dn=exOf(dst).name, L=planOf(d).L, bs=L.items.find(x=>x.id===src.id), bd=L.items.find(x=>x.id===dst.id); noteSwap(d,src.ex);
       if(t.dataset.w==='always'&&bs&&bd){ Object.assign(bd,mergeInto(bs,bd)); L.items=L.items.filter(x=>x.id!==src.id); for(const id2 of [src.id,dst.id]){ if(S.subs[d]) delete S.subs[d][id2]; if(S.mods[d]) delete S.mods[d][id2]; }
         toast(`${sn} is out of ${L.name}. ${dn} now has its sets.`,u); }
       else { const m=S.mods[d]=S.mods[d]||{}; m[src.id]={skip:1}; m[dst.id]=mergeInto(src,dst); toast(`Today: skipping ${sn}, extra sets on ${dn}.`,u); }
       ui.active=dst.id; ui.pane='watch'; persist(); render(); } break;
-    case 'subday': { const u=snapshot(); ui.fxSwap=null; (S.subs[ui.date]=S.subs[ui.date]||{})[id]=t.dataset.ex; ui.pane='watch'; persist(); closeAll(); render(); toast(`Using ${EX[t.dataset.ex].name} today only.`,u); } break;
+    case 'subday': { const u=snapshot(); ui.fxSwap=null; noteSwap(ui.date,(itemsFor(ui.date).find(x=>x.id===id)||{}).ex); (S.subs[ui.date]=S.subs[ui.date]||{})[id]=t.dataset.ex; ui.pane='watch'; persist(); closeAll(); render(); toast(`Using ${EX[t.dataset.ex].name} today only.`,u); } break;
     case 'unsub': { const u=snapshot(); ui.fxSwap=null; if(S.subs[ui.date]){ delete S.subs[ui.date][id]; if(!Object.keys(S.subs[ui.date]).length) delete S.subs[ui.date]; } ui.pane='watch'; persist(); closeAll(); render(); toast('Back to the original exercise.',u); } break;
-    case 'subalways': { ui.fxSwap=null; const L=planOf(ui.date).L, i=L.items.findIndex(x=>x.id===id), u=snapshot();
+    case 'subalways': { ui.fxSwap=null; const L=planOf(ui.date).L, i=L.items.findIndex(x=>x.id===id), u=snapshot(); noteSwap(ui.date,(itemsFor(ui.date).find(x=>x.id===id)||{}).ex);
       if(i<0){ const ex2=(S.extra[ui.date]||[]).find(x=>x.id===id); if(ex2) Object.assign(ex2,swapItem(ex2,t.dataset.ex)); else break; } else L.items[i]=swapItem(L.items[i],t.dataset.ex);
       if(S.subs[ui.date]) delete S.subs[ui.date][id]; ui.pane='watch'; persist(); closeAll(); render(); toast(`${EX[t.dataset.ex].name} is now part of ${L.name}.`,u); } break;
     case 'tadj': if(T&&T.phase==='work'&&!(T.hold&&T.hold.k==='done')){ const dd=(+t.dataset.d)*1000; if(T.paused) T.paused=Math.max(1000,T.paused+dd); else T.end=Math.max(Date.now()+1000,T.end+dd); T.total=Math.max(5,T.total+dd/1000); T.last=4; renderTm(); } break;
@@ -370,8 +367,12 @@ document.addEventListener('click',e=>{
     case 'tcancel': T=null; renderTm(); maybeStopTick(); break;
     case 'tpause': if(T&&!T.hold){ const n=Date.now(); if(T.paused){ T.end=n+T.paused; if(T.sw===1) T.swEnd=n+(T.swP||0); T.paused=0; } else { T.paused=Math.max(0,T.end-n); if(T.sw===1) T.swP=Math.max(0,T.swEnd-n); } renderTm(); } break;
     case 'tdone': if(T){ const i=T.id, sec= T.phase==='work'? Math.max(0,Math.round(T.total-Math.max(0,tWorkLeft(Date.now())))): 0; T=null; renderTm(); completeSet(i,sec); } break;
-    case 'radd': if(R&&!R.go){ R.end+=(+t.dataset.d)*1000; R.total=Math.max(R.total,(R.end-Date.now())/1000); if(R.end<=Date.now()) R.end=Date.now()+100; R.last=4; onTick(); } break;
+    case 'radd': if(R&&!R.go&&R.paused){ R.paused=Math.max(1000,R.paused+(+t.dataset.d)*1000); R.total=Math.max(R.total,R.paused/1000); render(); onTick(); break; }
+      if(R&&!R.go){ R.end+=(+t.dataset.d)*1000; R.total=Math.max(R.total,(R.end-Date.now())/1000); if(R.end<=Date.now()) R.end=Date.now()+100; R.last=4; onTick(); } break;
     case 'rskip': restSkip(); break;
+    case 'rpause': if(R&&!R.go){ const n=Date.now(); if(R.paused){ R.end=n+R.paused; R.paused=0; R.last=4; } else R.paused=Math.max(1000,R.end-n); render(); onTick(); } break;
+    // the set just done is right: back to the move, or on to the next one if this move is finished
+    case 'sdok': { const E=ui.edit; if(!E) break; if(E.adv&&E.adv!=='fin') nextUp(); else closeEdit(false); } break;
     case 'rgo': restDone(); break;
     case 'close': closeSheet(); break;
     case 'pp': { const fb=t.closest('.fbox'); if(fb.dataset.paused){ delete fb.dataset.paused; t.textContent='Pause'; } else { fb.dataset.paused='1'; t.textContent='Play'; } } break;

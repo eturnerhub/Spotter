@@ -13,7 +13,7 @@ with sync_playwright() as p:
     pg.click('[data-act=start]'); pg.wait_for_timeout(2500)
     E(pg,"(()=>{ const c=itemsFor(ui.date).filter(x=>phaseOf(x)==='cool')[0]; ui.active=c.id; render(); return 0; })()"); pg.wait_for_timeout(600)
     print('lifting day:', E(pg,"String(liftDay(ui.date))"), '| next cold day:', E(pg,"nextColdDay(ui.date)"))
-    pg.click('#ses .s-swap'); pg.wait_for_timeout(500); pg.click('.sheet [data-act=swwhy] >> nth=0'); pg.wait_for_timeout(600)
+    pg.click('#ses .s-swap'); pg.wait_for_timeout(900)  # Swap opens straight on the list
     pg.screenshot(path=_os.path.join(_O,'swap_list.png'))
     print('recovery rows:', E(pg,"JSON.stringify([...document.querySelectorAll('.sheet .alist li')].map(l=>l.querySelector('b').textContent+' | '+l.querySelector('small').textContent))"))
     pg.evaluate("()=>{ const b=[...document.querySelectorAll('.sheet [data-act=swuse]')].find(x=>x.dataset.ex==='rec_ice_bath'); b.scrollIntoView(); b.click(); }"); pg.wait_for_timeout(600)
@@ -23,7 +23,7 @@ with sync_playwright() as p:
     print('after apply:', pg.inner_text('#ses .xt.on .xl'), '| toast:', pg.inner_text('#toast')[:60])
     # and "keep" path
     E(pg,"(()=>{ const c=itemsFor(ui.date).filter(x=>phaseOf(x)==='cool')[1]; ui.active=c.id; render(); return 0; })()"); pg.wait_for_timeout(600)
-    pg.click('#ses .s-swap'); pg.wait_for_timeout(500); pg.click('.sheet [data-act=swwhy] >> nth=0'); pg.wait_for_timeout(500)
+    pg.click('#ses .s-swap'); pg.wait_for_timeout(800)
     pg.evaluate("()=>{ [...document.querySelectorAll('.sheet [data-act=swuse]')].find(x=>x.dataset.ex==='rec_ice_bath').click(); }"); pg.wait_for_timeout(500)
     pg.click('.sheet .gch .btn.ghost'); pg.wait_for_timeout(700)
     print('after keep:', pg.inner_text('#ses .xt.on .xl'))

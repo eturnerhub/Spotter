@@ -370,6 +370,7 @@ function sanitize(d){
     if(+v.s) o.s=+v.s; if(+v.e) o.e=+v.e; if(+v.fin) o.fin=+v.fin; if(+v.la) o.la=+v.la; if(DATERE.test(v.g||'')||IDRE.test(v.g||'')) o.g=v.g;
     if(typeof v.n==='string') o.n=v.n.slice(0,24); if(+v.t) o.t=Math.min(200,Math.round(+v.t));
     if(v.f&&typeof v.f==='object'){ o.f={}; for(const e in v.f) if(EX[e]&&['e','r','h'].includes(v.f[e])) o.f[e]=v.f[e]; }
+    if(Array.isArray(v.sw)){ const a=[...new Set(v.sw.filter(e=>typeof e==='string'&&EX[e]))].slice(-12); if(a.length) o.sw=a; }
     s.progress[k]=o;
   }
   if(d.body&&typeof d.body==='object'){ const b=d.body;
@@ -584,7 +585,9 @@ function fitGear(x,g,lim,used){
     const [s,r]= timed||x.wt==='bw'? [snapW(w,own),x.reps]: snapPick(w,x.reps,own);
     if(x.wt==='bw'||Math.abs(s-w)>.01){ if(x.wt!=='bw'){ x.wtFrom=x.wt; if(!timed) x.reps=r; } x.wt=String(s); } }
   return x; }
-function itemsFor(date,full){ const r=planOf(date); if(!r.L) return []; const sub=S.subs[date]||{}, mod=S.mods[date]||{}, g=gearOf(date), lim=limSet();
+function itemsFor(date,full){ const r=planOf(date); if(!r.L) return []; const sub=S.subs[date]||{}, mod=S.mods[date]||{}, g=gearOf(date), P=S.progress[date];
+  // a move already logged on this day stays as it was done, even if it has been set aside since (a thumbs down after the workout)
+  const did= P&&P.l? new Set(Object.values(P.l).flatMap(a=>a.map(z=>z.e))): null, lim0=limSet(), lim= did&&did.size&&[...did].some(k=>lim0.has(k))? new Set([...lim0].filter(k=>!did.has(k))): lim0;
   const list=r.L.items.concat(S.extra[date]||[]).filter(it=>!(mod[it.id]&&mod[it.id].skip)).map(it=>sub[it.id]? swapItem(it,sub[it.id]): Object.assign({},it));
   const used=new Set(list.map(x=>x.ex)), out=[];
   for(let x of list){ const md=mod[x.id];

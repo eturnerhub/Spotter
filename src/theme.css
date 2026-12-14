@@ -845,17 +845,25 @@ body[data-view=loadouts]{--pg:#43DE9A;--pg2:#45C8E8}
 /* rating a workout */
 :root .rate{margin:16px 0 6px;text-align:left}
 :root .rate h4{margin:0 0 10px;font:600 16px/1.2 var(--body);color:var(--ink)}
-:root .rbig{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-:root .rbtn{display:flex;flex-direction:column;align-items:center;gap:6px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:16px;padding:12px 6px;font:600 13.5px/1.2 var(--body);cursor:pointer}
-:root .rbtn .ic{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8}
-:root .rbtn .ic.flip{transform:rotate(180deg)}
-:root .rbtn .rmid{display:block;width:20px;height:2px;margin:11px 0;border-radius:2px;background:currentColor}
-:root .rbtn.on{background:var(--mint);color:var(--mintink);border-color:var(--mint)}
 :root .rq{margin:14px 2px 8px;font-size:14px;color:var(--mut)}
 :root .rate .chips{display:flex;flex-wrap:wrap;gap:6px}
-:root .rate .chip.no[aria-pressed=true]{background:#FF8A7A;color:#2A0E0A}
-:root .rfix{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 0;font-size:14px;color:var(--mut)}
 :root .rnote{margin:12px 2px 0;font-size:13.5px;color:var(--mut)}
+:root .rvl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+:root .rvl li{display:flex;align-items:center;gap:10px;padding:6px 6px 6px 14px;border-radius:14px;background:var(--card2)}
+:root .rvn{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+:root .rvn b{font-size:15px;font-weight:600;line-height:1.25;color:var(--ink);overflow-wrap:anywhere}
+:root .rvn small{font-size:12.5px;color:var(--mut)}
+:root .rvb{display:flex;gap:6px;flex:none}
+:root .rv{width:44px;height:44px;padding:0;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--mut);display:grid;place-items:center;cursor:pointer;transition:background-color .2s ease,color .2s ease,border-color .2s ease}
+:root .rv .ic{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8}
+:root .rv .ic.flip{transform:rotate(180deg)}
+:root .rv.up[aria-pressed=true]{background:var(--mint);border-color:var(--mint);color:var(--mintink)}
+:root .rv.dn[aria-pressed=true]{background:#FF8A7A;border-color:#FF8A7A;color:#2A0E0A}
+:root .reff{margin:14px 0 0;display:flex;flex-direction:column;gap:8px}
+:root .reff>span{font-size:14px;color:var(--mut)}
+:root .reff .chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+:root .reff .chips .chip{justify-content:center;text-align:center;white-space:normal;line-height:1.15;min-height:40px;padding:4px 4px}
+:root .swask{display:flex;justify-content:center;margin:16px 0 4px}
 /* the week on the body */
 :root .wmap .seg{margin:4px 0 2px}
 :root .wmap .fam .bodysvg{max-width:280px;margin:12px auto 0}
@@ -965,13 +973,6 @@ body[data-view=loadouts]{--pg:#43DE9A;--pg2:#45C8E8}
 :root .rinfo.rk{background:color-mix(in srgb,#FF7A6B 10%,transparent);border:1px solid color-mix(in srgb,#FF7A6B 35%,transparent)}
 :root .rinfo>.ic{width:22px;height:22px;flex:none;stroke:#FF8A7A;fill:none;stroke-width:1.8;margin-top:1px}
 :root .rinfo p{margin:0;font-size:14px;line-height:1.45;color:var(--ink)}
-:root .rib{flex:1;min-width:0}
-:root .cwk{display:grid;gap:6px;margin:10px 0 0}
-:root .cwb{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:13px}
-:root .cwb i{display:block;height:10px;border-radius:999px;background:#FF7A6B}
-:root .cwb.less i{background:color-mix(in srgb,#FF7A6B 45%,transparent)}
-:root .cwb b{font-weight:600;font-variant-numeric:tabular-nums}
-:root .rinfo .rq{margin:10px 0 0;font-size:12.5px}:root .rinfo .cwk{margin:6px 0 12px}
 /* the month and year over the week strip */
 :root .wkmo{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 6px 8px;min-height:28px}
 :root .wkmo b{font:600 15px/1.2 var(--body);letter-spacing:.01em;color:var(--ink)}
@@ -1409,7 +1410,12 @@ body[data-view=loadouts]{--pg:#43DE9A;--pg2:#45C8E8}
 #ses .sx3.m-log .sxl-p{opacity:1;pointer-events:auto;transform:none}
 #ses .sxl-p.ghost{opacity:1;transform:none;transition:none;pointer-events:none;z-index:3}
 #ses .sdone{display:flex;flex-direction:column;gap:14px;width:100%;max-width:480px;margin:0 auto;padding:10px 2px 6px}
-#ses .sdh{margin:0;display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+#ses .sdh{margin:0;display:flex;align-items:center;justify-content:space-between;gap:10px}
+#ses .sdh>p{margin:0;display:flex;flex-direction:column;gap:3px;min-width:0}
+#ses .sdh .sdok{flex:none;min-height:46px;padding:0 20px;border-radius:14px;font-size:16px}
+#ses .sdnx{margin:0;display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px;padding:9px 12px;border-radius:12px;background:var(--well)}
+#ses .sdnx small{font-size:13px;font-weight:600;color:var(--mut)}
+#ses .sdnx b{font-size:16px;font-weight:700;color:var(--ink);overflow-wrap:anywhere}
 #ses .sdh b{font-family:var(--disp);font-stretch:var(--dstr);font-weight:800;font-size:22px;line-height:1.15;color:var(--ink)}
 #ses .sdh span{font-size:15px;font-weight:600;color:var(--mut)}
 #ses .sdone .rpick{display:flex;flex-direction:column;align-items:stretch;gap:8px;margin:0}

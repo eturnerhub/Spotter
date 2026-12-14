@@ -15,7 +15,7 @@ with sync_playwright() as p:
     def snap(wait=500): pg.wait_for_timeout(wait); shots.append(Image.open(io.BytesIO(pg.screenshot())))
     print('move', E(pg,"(()=>{ const it=itemsFor(ui.date).find(x=>posFor(x.ex)); ui.active=it.id; render(); return it.ex; })()")); snap(600)
     pg.click('#ses [data-act=set]'); snap(400)
-    pg.click('#ses [data-act=swap]'); pg.click('#sheet [data-act=swwhy][data-v=pos]'); snap(400)
+    pg.click('#ses [data-act=swap]'); pg.click('#sheet [data-act=swask]'); pg.wait_for_timeout(300); pg.click('#sheet [data-act=swwhy][data-v=pos]'); snap(400)
     pg.click('#sheet [data-act=swcause][data-v=tight]'); snap(400)
     pg.click('#sheet [data-act=swuse] >> nth=0'); snap(500)
     print('mob', E(pg,"JSON.stringify(S.prof.mob)"), 'items', E(pg,"itemsFor(ui.date).filter(x=>!exOf(x).warm).map(x=>x.ex+(x.auto?'(auto '+x.auto.from+')':'')).join(', ')"))

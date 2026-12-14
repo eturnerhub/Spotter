@@ -23,7 +23,7 @@ with sync_playwright() as p:
     pg.wait_for_timeout(5300); snap(200)                                                    # 6 after handoff
     print('rest after handoff:', E(pg,"String(!!R)"), 'weight now', E(pg,"itemsFor(ui.date).find(x=>x.id===ui.active).wt"))
     pg.click('#ses [data-act=swap]'); snap(500)                                            # 7 swap sheet
-    pg.click('#sheet [data-act=swwhy][data-v=pos]'); snap(400)                             # 8 position question (or list)
+    pg.click('#sheet [data-act=swask]'); pg.wait_for_timeout(300); pg.click('#sheet [data-act=swwhy][data-v=pos]'); snap(400)                             # 8 position question (or list)
     if pg.query_selector('#sheet [data-act=swcause]'):
         pg.click('#sheet [data-act=swcause][data-v=tight]'); snap(400)                     # 9 alternatives with note
     pg.evaluate("()=>{ const s=document.querySelector('#sheet .shin'); s.scrollTop=s.scrollHeight; }"); snap(300)
@@ -34,9 +34,9 @@ with sync_playwright() as p:
     print('timer phase after handoff:', E(pg,"T?T.phase:'none'"), E(pg,"T?T.id:''"))
     E(pg,"(()=>{ T=null; ui.active='fin'; render(); return 0; })()"); pg.wait_for_timeout(300)
     pg.click('#ses [data-act=finish]'); pg.wait_for_timeout(600)
-    pg.click('[data-act=wrate][data-v="-1"]'); pg.wait_for_timeout(300)
-    pg.click('[data-act=wwhy][data-v=hard]'); pg.click('[data-act=wwhy][data-v=moves]'); pg.wait_for_timeout(300)
-    pg.evaluate("()=>{ const r=document.querySelector('.rate'); r&&r.scrollIntoView({block:'center'}); }"); snap(400)     # rating
+    pg.click('[data-act=weff][data-v=hard]'); pg.click('.rvl li >> nth=0 >> .rv.dn'); pg.wait_for_timeout(300)
+    pg.evaluate("()=>{ const r=document.querySelector('.rate'); r&&r.scrollIntoView({block:'center'}); }"); snap(400)     # move review
+    print('left out', E(pg,"JSON.stringify(S.pref.no)"))
     print('wfb', E(pg,"JSON.stringify(S.wfb)"), 'bias', E(pg,"JSON.stringify(fbBias())"))
     W=sum(s.width for s in shots)+10*(len(shots)-1); H=max(s.height for s in shots); im=Image.new('RGB',(W,H),'white'); x=0
     for s in shots: im.paste(s,(x,0)); x+=s.width+10
