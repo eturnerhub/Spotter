@@ -277,7 +277,7 @@ document.addEventListener('click',e=>{
     case 'qadj': { const x=editTarget(); if(!x) break; const [E,it]=x, p=prog(ui.date), lg=Object.assign({},logOf(p,it,E.k)), f=t.dataset.f, dd=+t.dataset.d;
       // a part after the first (data-p) is changed the same way as the first part
       const pi=t.dataset.p, o= pi!=null&&lg.dp&&lg.dp[+pi]? (lg.dp=lg.dp.map(y=>Object.assign({},y)))[+pi]: lg;
-      if(f==='r') o.r=Math.max(0,Math.min(100,o.r+dd)); else if(f==='s') o.s=Math.max(0,Math.min(900,o.s+dd));
+      if(f==='r') o.r=Math.max(0,Math.min(100,o.r+dd)); else if(f==='s') o.s=Math.max(0,Math.min(TMAX,o.s+dd));
       else { const ws=wSteps(it,ui.date), w0=o.w; let i=ws.findIndex(w=>Math.abs(w-o.w)<.01); if(i<0) i=ws.filter(w=>w<o.w).length-(dd>0?1:0); o.w=ws[Math.max(0,Math.min(ws.length-1,i+dd))];
         // a lighter (or heavier) weight for the part done after switching: its reps follow, so the work it covers stays the same
         if(pi!=null&&w0>0&&o.w>0&&o.w!==w0) o.r=Math.max(1,Math.min(50,Math.round(o.r*w0/o.w))); }
@@ -400,7 +400,7 @@ document.addEventListener('click',e=>{
       else { it.sets=Math.max(1,it.sets+dd); for(const d of wkDates(ui.wk)){ const md=S.mods[d]&&S.mods[d][id]; if(md&&md.sets) md.sets=Math.max(1,Math.min(LIM.exCap,md.sets+dd)); } }
       persist(); render(); ui.covPrev=null; const jv=judge(v,tplVol(wkTpl())); if(jv) toast(jv,u); } break;
     case 'covrep': case 'covwt': { const loc=locate(id); if(!loc.item) break; const it=loc.item, ex=exOf(it), dd=+t.dataset.d, u=snapshot();
-      if(a==='covrep'){ if(ex.type==='time'){ it.sec=Math.max(10,Math.min(120,(it.sec||30)+dd*5)); } else { it.reps=Math.max(3,Math.min(30,(it.reps||10)+dd)); }
+      if(a==='covrep'){ if(ex.type==='time'){ it.sec=Math.max(10,Math.min(TMAX,(it.sec||30)+dd*5)); } else { it.reps=Math.max(3,Math.min(30,(it.reps||10)+dd)); }
         for(const d in S.mods){ const md=S.mods[d][id]; if(md){ delete md.reps; delete md.sec; } } }
       else { const opts=wtOptions(it).map(o=>o[0]), i=opts.indexOf(String(it.wt)), n=opts[Math.max(0,Math.min(opts.length-1,(i<0?0:i)+dd))]; if(n==null||n===String(it.wt)) break;
         it.wt= n==='bw'? 'bw': +n; for(const d in S.mods){ const md=S.mods[d][id]; if(md) delete md.wt; } }
@@ -437,7 +437,7 @@ document.addEventListener('click',e=>{
     case 'setpat': { const u=snapshot(), i=+t.dataset.i, T=S.weeks[t.dataset.w]||S.weeks[S.wmain]; freezePast(); T.days[i]= t.dataset.v==='rest'? null: t.dataset.v; persist(); closeAll(); render(); toast(`${DAYS[i]} in ${T.name} is now ${t.dataset.v==='rest'?'a rest day':S.loadouts[t.dataset.v].name}.`,u); } break;
     case 'lotoggle': ui.openLo= ui.openLo===t.dataset.lo? null: t.dataset.lo; render(); break;
     case 'editex': openEditEx(t.dataset.lo,id); break;
-    case 'ed': { const [L,i]=findItem(t.dataset.lo,id); if(!L||i<0) break; const it=L.items[i], f=t.dataset.f, lim={sets:[1,10],reps:[1,50],sec:[5,600]}[f]; it[f]=Math.max(lim[0],Math.min(lim[1],it[f]+(+t.dataset.d))); persist(); render(); reSheet(()=>openEditEx(t.dataset.lo,id)); } break;
+    case 'ed': { const [L,i]=findItem(t.dataset.lo,id); if(!L||i<0) break; const it=L.items[i], f=t.dataset.f, lim={sets:[1,10],reps:[1,50],sec:[5,TMAX]}[f]; it[f]=Math.max(lim[0],Math.min(lim[1],it[f]+(+t.dataset.d))); persist(); render(); reSheet(()=>openEditEx(t.dataset.lo,id)); } break;
     case 'mv': { const [L,i]=findItem(t.dataset.lo,id), j=i+(+t.dataset.d); if(L&&j>=0&&j<L.items.length){ const x=L.items.splice(i,1)[0]; L.items.splice(j,0,x); persist(); render(); reSheet(()=>openEditEx(t.dataset.lo,id)); } } break;
     case 'rm': { const [L,i]=findItem(t.dataset.lo,id); if(L&&i>-1){ const u=snapshot(), nm=exOf(L.items[i]).name; L.items.splice(i,1); persist(); closeAll(); render(); toast(`Removed ${nm}.`,u); } } break;
     case 'swapperm': { const [L,i]=findItem(t.dataset.lo,id); if(L&&i>-1){ const u=snapshot(); L.items[i]=swapItem(L.items[i],t.dataset.ex); persist(); closeAll(); render(); toast(`Swapped in ${EX[t.dataset.ex].name}.`,u); } } break;
@@ -593,7 +593,7 @@ document.addEventListener('click',e=>{
     // how hands-on Spotter is, and how physical your days are
     case 'kindopen': openKind(); break;
     case 'trainopen': openTrain(); break;
-    case 'rescuedl': downloadBackup(LOADRAW||(()=>{ try{ return localStorage.getItem(KEY+':rescue'); }catch(e){ return null; } })()); break;
+    case 'rescuedl': downloadBackup(LOADRAW||readRaw(KEY+':rescue')); break;
     case 'stageopen': openLifeStage(); break;
     case 'kindset': setKind(t.dataset.v); break;
     case 'lifeopen': openLife(); break;
@@ -673,14 +673,22 @@ window.addEventListener('hashchange',route);
 // saves from before the Spotter plan: keep every logged day exactly as it was, then switch to the dynamic plan
 function migrateMode(){ if(S.mode!=='new') return; if(!S.prof.dow.length){ const w=(S.weeks[S.wmain]||{days:[]}).days, ds=w.map((x,i)=>x?i:-1).filter(i=>i>=0); if(ds.length){ S.prof.dow=ds; S.prof.days=ds.length; } }
   S.mode='custom'; const t0=todayISO(); for(const d in S.progress) if(d<=t0&&logCount(S.progress[d])) lockDay(d,true); S.mode='auto'; persist(); }
-// saved data that couldn't be read while loading: read it again now that every part of the app exists
-function loadRetry(){ if(!LOADERR) return; const raw=LOADRAW||(()=>{ try{ return localStorage.getItem(KEY+':rescue'); }catch(e){ return null; } })();
-  try{ S=sanitize(JSON.parse(raw)); BUILD=calcBuild(S.body,false); LOADERR=null; GENV++;
-    try{ localStorage.setItem(KEY, JSON.stringify(S)); localStorage.removeItem(KEY+':rescue'); }catch(e){} }
-  catch(e){ console.error('Spotter could not read your saved data; it is kept safe on this device.', e); } }
-loadRetry();
-migrateMode();
-freezePast();
+/* startup: saved data that couldn't be read while loading is read again now that every part of the app exists; then old
+   saves are brought up to date (migrateMode, freezePast) with saving held, and checked: if most logged days went missing on
+   the way, or anything throws, the stored copy is left exactly as it was (LOADERR, a copy in KEY+':rescue') and the app
+   shows what it could read without saving. Only a clean load is saved, once, and then the copy kept safe is dropped. */
+function bootData(){
+  const fail=e=>{ LOADERR=e; HOLDSAVE=false; keepRescue(LOADRAW); try{ S=sanitize(LOADRAW? JSON.parse(LOADRAW): null); }catch(_){ S=sanitize(null); }
+    BUILD=calcBuild(S.body,false); GENV++; console.error('Spotter could not open your saved data; it is kept safe on this device.', e); };
+  if(LOADERR){ try{ S=sanitize(JSON.parse(LOADRAW)); LOADERR=null; }catch(e){ return fail(e); } }
+  HOLDSAVE=true;
+  try{ if(LOADRAW){ const raw=JSON.parse(LOADRAW), had=loggedDays(raw), kept=loggedDays(S);
+         if((raw.prof&&raw.prof.done&&!S.prof.done)||(had>=3&&kept<had/2)) throw new Error(`Saved data lost most of its workouts while loading (${kept} of ${had} days)`); }
+       migrateMode(); freezePast(); }
+  catch(e){ return fail(e); }
+  HOLDSAVE=false; BUILD=calcBuild(S.body,false); GENV++;
+  if(saveLocal()) dropRescue(); }
+bootData();
 if(!S.prof.done){ ui.view='today'; startSetup(); } else route();
 initDb();
 // local testing only: lets the test scripts read app state when the page is opened from a file

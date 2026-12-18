@@ -275,10 +275,22 @@ function openBackup(){ openSheet(`<div class="shh"><h2>Restore a backup</h2><but
     <label class="btn ghost bkfile">Choose a backup file<input type="file" accept=".json,application/json" data-act="bkfile" hidden></label>
     <p class="lbl">Or paste it</p><textarea id="bktxt" class="bktxt" rows="5" placeholder="Paste the backup text here" aria-label="Backup text"></textarea>
     <div class="lrow"><button class="btn go" data-act="bkpaste">Restore</button></div><p class="note" id="bkerr" hidden></p>`); }
+/* restoring a backup: it's read, cleaned (sanitize) and brought up to date with saving held. Only then is the lock lifted
+   (LOADERR, set when saved data couldn't be opened) and the copy kept safe dropped, so the restore is what gets saved and
+   it's still there after a reload. Undo puts back exactly what was stored before: the saved text, the copy kept safe, the lock. */
 function restoreBackup(txt){ let d=null; try{ d=JSON.parse(String(txt||'').trim()); }catch(e){}
-  const err=$('#bkerr'); if(!d||typeof d!=='object'||!d.prof||!d.progress){ if(err){ err.hidden=false; err.textContent="That isn't a Spotter backup. Download one from Profile, Settings in the copy that has your data."; } return; }
-  const prev=JSON.stringify(S); S=sanitize(d); if(S.mode==='new') migrateMode(); S.prof.done=S.prof.done||1; BUILD=calcBuild(S.body,false); ui.setup=null; persist(); closeSheet(); ui.view='today'; ui.date=todayISO(); render();
-  toast(`Restored. ${plural(Object.keys(S.progress).filter(x=>logCount(S.progress[x])).length,'workout')} and your profile are back.`, ()=>{ S=sanitize(JSON.parse(prev)); BUILD=calcBuild(S.body,false); persist(); render(); }); }
+  const err=$('#bkerr'), bad=m=>{ if(err){ err.hidden=false; err.textContent=m; } };
+  if(!d||typeof d!=='object'||!d.prof||!d.progress) return bad("That isn't a Spotter backup. Download one from Profile, Settings in the copy that has your data.");
+  const was={S, err:LOADERR, raw:readRaw(KEY), rescue:readRaw(KEY+':rescue'), build:BUILD};
+  HOLDSAVE=true;
+  try{ S=sanitize(d); if(S.mode==='new') migrateMode(); S.prof.done=S.prof.done||1; }
+  catch(e){ HOLDSAVE=false; S=was.S; return bad("That backup couldn't be read. Download a fresh one from the copy that has your data and try again."); }
+  HOLDSAVE=false; LOADERR=null; dropRescue();
+  BUILD=calcBuild(S.body,false); ui.setup=null; persist(); closeSheet(); ui.view='today'; ui.date=todayISO(); render();
+  toast(`Restored. ${plural(Object.keys(S.progress).filter(x=>logCount(S.progress[x])).length,'workout')} and your profile are back.`, ()=>{
+    S=was.S; LOADERR=was.err; BUILD=was.build; GENV++;
+    try{ if(was.raw!=null) localStorage.setItem(KEY,was.raw); else localStorage.removeItem(KEY); if(was.rescue!=null) localStorage.setItem(KEY+':rescue',was.rescue); }catch(e){}
+    render(); }); }
 function saveBody(){ const b=S.body, g=id=>$('#'+id), p=S.prof;
   if(g('bcm')){ const cm=+g('bcm').value; if(cm>=137&&cm<=229) b.hIn=Math.round(cm/2.54); } else b.hIn=Math.min(90,Math.max(54,(+g('bft').value)*12+(+g('bin').value)));
   const lb=fromU(parseFloat(g('blb').value)); if(lb>=80&&lb<=450){ b.lb=Math.round(lb*10)/10; b.goal=b.lb; }

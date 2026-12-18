@@ -63,7 +63,7 @@ function notesCard(rows,title){
   return `<section class="card cnotes">${ttl('spark',title||'Coach notes','ac')}<ul class="crows">${rows.map(x=>{ const body=`${x.tag?`<span class="ctag c-${x.tone}">${esc(x.tag)}</span>`:''}<b>${esc(x.h)}</b>${x.viz||''}${x.t?`<p>${esc(x.t)}</p>`:''}`;
     return `<li class="crow k-${x.tone}">${x.go? `<button class="crowb" ${x.go}><span>${body}</span><i class="chev" aria-hidden="true">›</i></button>`: body+(x.btn||'')}</li>`; }).join('')}</ul></section>`; }
 // saved data that couldn't be opened: say so, and offer it as a backup file (it's never written over)
-const loadFailCard=()=> LOADERR? `<section class="card loadfail"><h3>Your saved data couldn't be opened</h3><p>It's kept safe on this device, and nothing will be saved over it. Save it as a backup file now, then restore it after Spotter updates.</p><div class="lrow"><button class="btn mint" data-act="rescuedl">Save it as a backup file</button></div></section>`: '';
+const loadFailCard=()=> LOADERR? `<section class="card loadfail"><h3>Your saved data couldn't be opened</h3><p>It's kept safe on this device, and nothing will be saved over it. Save it as a backup file now, then restore it after Spotter updates.</p><div class="lrow"><button class="btn mint" data-act="rescuedl">Save it as a backup file</button><button class="btn ghost" data-act="bkopen">Restore a backup</button></div></section>`: '';
 function viewToday(){
   const d=ui.date, r=planOf(d), items=itemsFor(d), p=S.progress[d]||{d:{}}, today=todayISO(), g=gearOf(d);
   const total=setsOf(work(items)), done=work(items).reduce((a,it)=>a+doneOf(p,it),0), ws=wkStart(d);

@@ -7556,6 +7556,7 @@ function morphKids(a,b){ const pool=new Map();
 function morphHTML(el,html){ const t=document.createElement('template'); t.innerHTML=html; const b=document.createElement(el.nodeName); b.append(t.content); morphKids(el,b); }
 const cap1=t=>t.charAt(0).toUpperCase()+t.slice(1);
 const KEY='ethan-workout-v1';
+const TMAX=3600;   // the longest timed set or log, in seconds (60 minutes: long cardio, sauna and other recovery)
 const RM=matchMedia('(prefers-reduced-motion: reduce)');
 const IDRE=/^[a-z0-9]{4,12}$/, DATERE=/^\d{4}-\d{2}-\d{2}$/;
 // warm-up, cardio and cool-down moves are named by their part of the session: w-, c-, k-
@@ -7783,7 +7784,7 @@ function mkItem(it){
   const ex=EX[it.ex], w=String(it.wt);
   const o={id: typeof it.id==='string'&&IDRE.test(it.id)? it.id: newId(), ex:it.ex,
     sets:Math.min(10,Math.max(1,Math.round(+it.sets)||ex.def.sets)), wt: w==='bw'||(+w>0&&+w<=600)? w: ex.def.wt};
-  if(ex.type==='time') o.sec=Math.min(600,Math.max(5,Math.round(+it.sec)||ex.def.sec)); else o.reps=Math.min(50,Math.max(1,Math.round(+it.reps)||ex.def.reps));
+  if(ex.type==='time') o.sec=Math.min(TMAX,Math.max(5,Math.round(+it.sec)||ex.def.sec)); else o.reps=Math.min(50,Math.max(1,Math.round(+it.reps)||ex.def.reps));
   return o;
 }
 const normItems=a=>(Array.isArray(a)?a:[]).filter(it=>it&&EX[it.ex]).slice(0,20).map(mkItem);
@@ -7839,7 +7840,7 @@ function sanitize(d){
   if(d.subs&&typeof d.subs==='object') for(const k in d.subs){ if(!DATERE.test(k)||daysBetween(k,today)>60) continue; const o={}; for(const id in d.subs[k]) if(okId(id)&&EX[d.subs[k][id]]) o[id]=d.subs[k][id]; if(Object.keys(o).length) s.subs[k]=o; }
   if(d.mods&&typeof d.mods==='object') for(const k in d.mods){ if(!DATERE.test(k)||daysBetween(k,today)>60) continue; const o={};
     for(const id in d.mods[k]){ const v=d.mods[k][id]; if(!okId(id)||!v||typeof v!=='object') continue;
-      if(v.skip) o[id]={skip:1}; else { const r={}; if(+v.sets) r.sets=Math.min(10,Math.max(1,Math.round(+v.sets))); if(+v.reps) r.reps=Math.min(50,Math.max(1,Math.round(+v.reps))); if(+v.sec) r.sec=Math.min(600,Math.max(5,Math.round(+v.sec))); if(+v.wt>0&&+v.wt<=600) r.wt=String(+v.wt); if(Object.keys(r).length) o[id]=r; } }
+      if(v.skip) o[id]={skip:1}; else { const r={}; if(+v.sets) r.sets=Math.min(10,Math.max(1,Math.round(+v.sets))); if(+v.reps) r.reps=Math.min(50,Math.max(1,Math.round(+v.reps))); if(+v.sec) r.sec=Math.min(TMAX,Math.max(5,Math.round(+v.sec))); if(+v.wt>0&&+v.wt<=600) r.wt=String(+v.wt); if(Object.keys(r).length) o[id]=r; } }
     if(Object.keys(o).length) s.mods[k]=o; }
   // a workout built for a day off (train anyway)
   if(d.bonus&&typeof d.bonus==='object') for(const k in d.bonus){ const B=d.bonus[k]; if(!DATERE.test(k)||!B||daysBetween(k,today)>60) continue;
@@ -7878,7 +7879,7 @@ function sanitize(d){
     if(!DATERE.test(k)||daysBetween(k,today)>800) continue; const v=d.progress[k]; if(!v||typeof v!=='object') continue;
     const o={d:{}}; for(const id in (v.d||{})) if(okId(id)) o.d[id]=Math.max(0,Math.min(10,Math.round(+v.d[id])||0));
     if(v.l&&typeof v.l==='object'){ o.l={}; for(const id in v.l){ if(!okId(id)||!Array.isArray(v.l[id])) continue;
-      o.l[id]=v.l[id].slice(0,10).filter(x=>x&&EX[x.e]).map(x=>{ const r={e:x.e}; if(x.s!=null){ r.s=Math.max(0,Math.min(900,Math.round(+x.s)||0)); if(+x.ps) r.ps=Math.min(900,Math.round(+x.ps)); if(+x.of) r.of=Math.min(20,Math.round(+x.of)); } else { r.r=Math.max(0,Math.min(100,Math.round(+x.r)||0)); r.w=Math.max(0,Math.min(600,+x.w||0)); if(+x.pr) r.pr=Math.min(100,Math.round(+x.pr)); if(+x.ns) r.ns=Math.min(10,Math.round(+x.ns)); if(x.fx) r.fx=1;
+      o.l[id]=v.l[id].slice(0,10).filter(x=>x&&EX[x.e]).map(x=>{ const r={e:x.e}; if(x.s!=null){ r.s=Math.max(0,Math.min(TMAX,Math.round(+x.s)||0)); if(+x.ps) r.ps=Math.min(TMAX,Math.round(+x.ps)); if(+x.of) r.of=Math.min(20,Math.round(+x.of)); } else { r.r=Math.max(0,Math.min(100,Math.round(+x.r)||0)); r.w=Math.max(0,Math.min(600,+x.w||0)); if(+x.pr) r.pr=Math.min(100,Math.round(+x.pr)); if(+x.ns) r.ns=Math.min(10,Math.round(+x.ns)); if(x.fx) r.fx=1;
         if(Array.isArray(x.dp)&&x.dp.length) r.dp=x.dp.slice(0,3).filter(y=>y&&typeof y==='object').map(y=>Object.assign({r:Math.max(0,Math.min(100,Math.round(+y.r)||0)),w:Math.max(0,Math.min(600,+y.w||0))}, +y.pr? {pr:Math.min(100,Math.round(+y.pr))}: {})); } return r; });
       o.d[id]=Math.max(o.d[id]||0,o.l[id].length); } }
     if(v.v&&typeof v.v==='object'){ o.v={}; for(const m in v.v) if(MUSCLES[m]) o.v[m]=Math.max(0,Math.min(60,+v.v[m]||0)); }
@@ -7954,15 +7955,26 @@ function sanitize(d){
 // minutes before S exists (used while migrating)
 function minsOfRaw(items,rest){ return items.reduce((a,it)=>{ const ex=EX[it.ex], an=ex.anim, rep=an.tAB+an.tBA+(an.hA||0)+(an.hB||0), sides=ex.uni?2:1;
   const work= ex.type==='time'? (it.sec+5)*sides: it.reps*rep*sides; return a+it.sets*(work+(ex.warm?15:rest))/60; },0); }
-/* Loading your saved data. If it can't be read, it is NEVER written over: a copy goes to KEY+':rescue', the app starts
-   empty for the moment, and events.js reads it again once every part of the app has loaded (see loadRetry). In December
-   2026 a load-order bug threw here and the empty state was saved over everyone's data on every open; this guards against
-   any bug like it. */
-let S, LOADRAW=null, LOADERR=null;
-try{ LOADRAW=localStorage.getItem(KEY); }catch(e){}
+/* ---------- your saved data on this device ----------
+   One reader (readRaw) and one writer (saveLocal) for everything stored. Saved data that can't be opened is NEVER written
+   over: LOADERR is set, which stops every write (persist, saveLocal), a copy of the stored text goes to KEY+':rescue', and the
+   app runs on an empty state for the moment. Nothing is written while loading: events.js (bootData) reads it again once
+   every part of the app exists, brings old saves up to date, checks nothing went missing, and only then saves. Restoring a
+   backup (views.js, restoreBackup) is the other way out of the lock. In December 2026 a load-order bug threw here and the
+   empty state was saved over everyone's data on every open; this guards against any bug like it. */
+function readRaw(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+let HOLDSAVE=false;   // true while startup or a restore is still checking the data: persist() waits
+function saveLocal(){ if(LOADERR||HOLDSAVE) return false; try{ localStorage.setItem(KEY, JSON.stringify(S)); return true; }catch(e){ return false; } }
+function keepRescue(raw){ if(raw) try{ localStorage.setItem(KEY+':rescue', raw); }catch(e){} }
+function dropRescue(){ try{ localStorage.removeItem(KEY+':rescue'); }catch(e){} }
+// the stored copy, or the copy kept safe if the stored one has gone missing
+let S, LOADRAW=readRaw(KEY)||readRaw(KEY+':rescue'), LOADERR=null;
 try{ S=sanitize(LOADRAW? JSON.parse(LOADRAW): null); }catch(e){ LOADERR=e; S=sanitize(null); }
-if(LOADERR&&LOADRAW){ try{ localStorage.setItem(KEY+':rescue', LOADRAW); }catch(e){} }
-else { try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+if(LOADERR) keepRescue(LOADRAW);
+// how many days have logged sets: startup compares the stored text with what loaded, so data that quietly went missing
+// while loading (no error, just less) is caught too
+function loggedDays(o){ const P=o&&typeof o==='object'&&o.progress; if(!P||typeof P!=='object') return 0;
+  return Object.values(P).filter(v=>v&&v.l&&typeof v.l==='object'&&Object.values(v.l).some(a=>Array.isArray(a)&&a.length)).length; }
 /* ---------- the body model ----------
    Two numbers describe most of how a body looks: how much fat it carries (body fat %) and how much muscle it has for its
    height (the fat-free mass index, FFMI: lean mass in kg divided by height in metres squared). From your height and weight
@@ -8007,7 +8019,7 @@ const ui={live:null, ovr:null, loSel:null, loFrom:'profile', loDb:false, covOpen
 
 /* ---------- persistence ---------- */
 let dbRef=null, writing=false, pending=false, saveT=null, syncMsg='Saved on this device.';
-function persist(){ S.updatedAt=Date.now(); GENV++; if(LOADERR) return; try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} if(dbRef){ clearTimeout(saveT); saveT=setTimeout(flush,1200); } }
+function persist(){ S.updatedAt=Date.now(); GENV++; if(!saveLocal()&&(LOADERR||HOLDSAVE)) return; if(dbRef){ clearTimeout(saveT); saveT=setTimeout(flush,1200); } }
 async function flush(){
   if(!dbRef) return; if(writing){ pending=true; return; } writing=true;
   try{ await dbRef.set(clone(S)); syncMsg='Saved to your Claude account.'; }
@@ -8022,7 +8034,7 @@ async function initDb(){
     const ref=db.doc('data/users/'+id+'/state');
     let tm; const snap=await Promise.race([ref.get(), new Promise((_,rej)=>{ tm=setTimeout(()=>rej(new Error('timeout')),10000); })]); clearTimeout(tm); dbRef=ref;
     const data=snap.exists? snap.data(): null;
-    if(data&&(+data.updatedAt||0)>(S.updatedAt||0)){ S=sanitize(data); if(S.mode==='new') migrateMode(); BUILD=calcBuild(S.body,false); try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} syncMsg='Synced with your Claude account.'; render(); }
+    if(data&&(+data.updatedAt||0)>(S.updatedAt||0)){ S=sanitize(data); if(S.mode==='new') migrateMode(); BUILD=calcBuild(S.body,false); saveLocal(); syncMsg='Synced with your Claude account.'; render(); }
     else { syncMsg='Saved to your Claude account.'; flush(); }
   }catch(e){ syncMsg='Saved on this device. Account sync isn\'t reachable right now.'; }
 }
@@ -8116,7 +8128,7 @@ function itemsFor(date,full){ const r=planOf(date); if(!r.L) return []; const su
 // move the work of one exercise onto a similar one that is already in the workout:
 // sets go up to 5 (more per session adds little), anything left over becomes extra reps or seconds
 function mergeInto(src,dst){ const room=Math.max(0,5-dst.sets), add=Math.min(room,src.sets), left=src.sets-add, o={sets:dst.sets+add};
-  if(exOf(dst).type==='time') o.sec=Math.min(600,dst.sec+Math.min(30,10*left)); else o.reps=Math.min(Math.max(dst.reps,20),dst.reps+Math.min(3,left));
+  if(exOf(dst).type==='time') o.sec=Math.min(TMAX,dst.sec+Math.min(30,10*left)); else o.reps=Math.min(Math.max(dst.reps,20),dst.reps+Math.min(3,left));
   return o; }
 const mergeTxt=(dst,o)=> exOf(dst).type==='time'? `${dst.sets} × ${dst.sec} sec → ${o.sets} × ${o.sec} sec`: `${dst.sets} × ${dst.reps} → ${o.sets} × ${o.reps}`;
 function similarIn(items,it){ const m=exOf(it).m; return items.filter(x=>x.id!==it.id&&!exOf(x).warm&&x.ex!==it.ex).map(x=>[x,cosSim(m,exOf(x).m)]).filter(z=>z[1]>=.5).sort((a,b)=>b[1]-a[1]).slice(0,2); }
@@ -8246,7 +8258,7 @@ function toast(msg,undo,more){ const el=$('#toast');
   el.classList.toggle('two',!!more); el.hidden=false; toast.undo=undo||null; toast.at=performance.now(); clearTimeout(toast.t);
   toast.t=setTimeout(hideToast,(undo?4500:2600)+(more?1500:0)); }
 function hideToast(){ const el=$('#toast'); clearTimeout(toast.t); toast.undo=null; if(!el||el.hidden) return; el.hidden=true; }
-function snapshot(){ const b=clone({dayx:S.dayx,gearTmp:S.gearTmp||null,mode:S.mode,loadouts:S.loadouts,weeks:S.weeks,wmain:S.wmain,rot:S.rot,weekSet:S.weekSet,weekGear:S.weekGear,overrides:S.overrides,subs:S.subs,mods:S.mods,extra:S.extra,missed:S.missed,fold:S.fold,focus:S.focus,light:S.light,gearDay:S.gearDay,gear:S.gear,progress:S.progress,prof:S.prof,body:S.body,pref:S.pref,wfb:S.wfb,gen:S.gen}); return ()=>{ Object.assign(S,b); S.week=S.weeks[S.wmain].days; BUILD=calcBuild(S.body,false); persist(); render(); }; }
+function snapshot(){ const b=clone({dayx:S.dayx,gearTmp:S.gearTmp||null,mode:S.mode,loadouts:S.loadouts,weeks:S.weeks,wmain:S.wmain,rot:S.rot,weekSet:S.weekSet,weekGear:S.weekGear,overrides:S.overrides,subs:S.subs,mods:S.mods,extra:S.extra,missed:S.missed,fold:S.fold,focus:S.focus,light:S.light,gearDay:S.gearDay,gear:S.gear,progress:S.progress,prof:S.prof,body:S.body,pref:S.pref,wfb:S.wfb,gen:S.gen,bonus:S.bonus,sore:S.sore}); return ()=>{ Object.assign(S,b); S.week=S.weeks[S.wmain].days; BUILD=calcBuild(S.body,false); persist(); render(); }; }
 
 /* ---------- alternatives ---------- */
 function alts(exId,n,skip,g){ const cur=EX[exId], lim=limSet(); return Object.keys(EX).filter(k=>k!==exId&&!EX[k].warm&&!(skip&&skip.has(k))&&!lim.has(k)&&(!g||avail(k,g))&&grpOn(k)&&!(EX[k].nc&&!cur.nc)).map(k=>[k,cosSim(cur.m,EX[k].m)]).filter(x=>x[1]>.3).sort((a,b)=>b[1]-a[1]).slice(0,n||5); }
@@ -10243,7 +10255,7 @@ function notesCard(rows,title){
   return `<section class="card cnotes">${ttl('spark',title||'Coach notes','ac')}<ul class="crows">${rows.map(x=>{ const body=`${x.tag?`<span class="ctag c-${x.tone}">${esc(x.tag)}</span>`:''}<b>${esc(x.h)}</b>${x.viz||''}${x.t?`<p>${esc(x.t)}</p>`:''}`;
     return `<li class="crow k-${x.tone}">${x.go? `<button class="crowb" ${x.go}><span>${body}</span><i class="chev" aria-hidden="true">›</i></button>`: body+(x.btn||'')}</li>`; }).join('')}</ul></section>`; }
 // saved data that couldn't be opened: say so, and offer it as a backup file (it's never written over)
-const loadFailCard=()=> LOADERR? `<section class="card loadfail"><h3>Your saved data couldn't be opened</h3><p>It's kept safe on this device, and nothing will be saved over it. Save it as a backup file now, then restore it after Spotter updates.</p><div class="lrow"><button class="btn mint" data-act="rescuedl">Save it as a backup file</button></div></section>`: '';
+const loadFailCard=()=> LOADERR? `<section class="card loadfail"><h3>Your saved data couldn't be opened</h3><p>It's kept safe on this device, and nothing will be saved over it. Save it as a backup file now, then restore it after Spotter updates.</p><div class="lrow"><button class="btn mint" data-act="rescuedl">Save it as a backup file</button><button class="btn ghost" data-act="bkopen">Restore a backup</button></div></section>`: '';
 function viewToday(){
   const d=ui.date, r=planOf(d), items=itemsFor(d), p=S.progress[d]||{d:{}}, today=todayISO(), g=gearOf(d);
   const total=setsOf(work(items)), done=work(items).reduce((a,it)=>a+doneOf(p,it),0), ws=wkStart(d);
@@ -11379,10 +11391,22 @@ function openBackup(){ openSheet(`<div class="shh"><h2>Restore a backup</h2><but
     <label class="btn ghost bkfile">Choose a backup file<input type="file" accept=".json,application/json" data-act="bkfile" hidden></label>
     <p class="lbl">Or paste it</p><textarea id="bktxt" class="bktxt" rows="5" placeholder="Paste the backup text here" aria-label="Backup text"></textarea>
     <div class="lrow"><button class="btn go" data-act="bkpaste">Restore</button></div><p class="note" id="bkerr" hidden></p>`); }
+/* restoring a backup: it's read, cleaned (sanitize) and brought up to date with saving held. Only then is the lock lifted
+   (LOADERR, set when saved data couldn't be opened) and the copy kept safe dropped, so the restore is what gets saved and
+   it's still there after a reload. Undo puts back exactly what was stored before: the saved text, the copy kept safe, the lock. */
 function restoreBackup(txt){ let d=null; try{ d=JSON.parse(String(txt||'').trim()); }catch(e){}
-  const err=$('#bkerr'); if(!d||typeof d!=='object'||!d.prof||!d.progress){ if(err){ err.hidden=false; err.textContent="That isn't a Spotter backup. Download one from Profile, Settings in the copy that has your data."; } return; }
-  const prev=JSON.stringify(S); S=sanitize(d); if(S.mode==='new') migrateMode(); S.prof.done=S.prof.done||1; BUILD=calcBuild(S.body,false); ui.setup=null; persist(); closeSheet(); ui.view='today'; ui.date=todayISO(); render();
-  toast(`Restored. ${plural(Object.keys(S.progress).filter(x=>logCount(S.progress[x])).length,'workout')} and your profile are back.`, ()=>{ S=sanitize(JSON.parse(prev)); BUILD=calcBuild(S.body,false); persist(); render(); }); }
+  const err=$('#bkerr'), bad=m=>{ if(err){ err.hidden=false; err.textContent=m; } };
+  if(!d||typeof d!=='object'||!d.prof||!d.progress) return bad("That isn't a Spotter backup. Download one from Profile, Settings in the copy that has your data.");
+  const was={S, err:LOADERR, raw:readRaw(KEY), rescue:readRaw(KEY+':rescue'), build:BUILD};
+  HOLDSAVE=true;
+  try{ S=sanitize(d); if(S.mode==='new') migrateMode(); S.prof.done=S.prof.done||1; }
+  catch(e){ HOLDSAVE=false; S=was.S; return bad("That backup couldn't be read. Download a fresh one from the copy that has your data and try again."); }
+  HOLDSAVE=false; LOADERR=null; dropRescue();
+  BUILD=calcBuild(S.body,false); ui.setup=null; persist(); closeSheet(); ui.view='today'; ui.date=todayISO(); render();
+  toast(`Restored. ${plural(Object.keys(S.progress).filter(x=>logCount(S.progress[x])).length,'workout')} and your profile are back.`, ()=>{
+    S=was.S; LOADERR=was.err; BUILD=was.build; GENV++;
+    try{ if(was.raw!=null) localStorage.setItem(KEY,was.raw); else localStorage.removeItem(KEY); if(was.rescue!=null) localStorage.setItem(KEY+':rescue',was.rescue); }catch(e){}
+    render(); }); }
 function saveBody(){ const b=S.body, g=id=>$('#'+id), p=S.prof;
   if(g('bcm')){ const cm=+g('bcm').value; if(cm>=137&&cm<=229) b.hIn=Math.round(cm/2.54); } else b.hIn=Math.min(90,Math.max(54,(+g('bft').value)*12+(+g('bin').value)));
   const lb=fromU(parseFloat(g('blb').value)); if(lb>=80&&lb<=450){ b.lb=Math.round(lb*10)/10; b.goal=b.lb; }
@@ -12240,7 +12264,7 @@ document.addEventListener('click',e=>{
     case 'qadj': { const x=editTarget(); if(!x) break; const [E,it]=x, p=prog(ui.date), lg=Object.assign({},logOf(p,it,E.k)), f=t.dataset.f, dd=+t.dataset.d;
       // a part after the first (data-p) is changed the same way as the first part
       const pi=t.dataset.p, o= pi!=null&&lg.dp&&lg.dp[+pi]? (lg.dp=lg.dp.map(y=>Object.assign({},y)))[+pi]: lg;
-      if(f==='r') o.r=Math.max(0,Math.min(100,o.r+dd)); else if(f==='s') o.s=Math.max(0,Math.min(900,o.s+dd));
+      if(f==='r') o.r=Math.max(0,Math.min(100,o.r+dd)); else if(f==='s') o.s=Math.max(0,Math.min(TMAX,o.s+dd));
       else { const ws=wSteps(it,ui.date), w0=o.w; let i=ws.findIndex(w=>Math.abs(w-o.w)<.01); if(i<0) i=ws.filter(w=>w<o.w).length-(dd>0?1:0); o.w=ws[Math.max(0,Math.min(ws.length-1,i+dd))];
         // a lighter (or heavier) weight for the part done after switching: its reps follow, so the work it covers stays the same
         if(pi!=null&&w0>0&&o.w>0&&o.w!==w0) o.r=Math.max(1,Math.min(50,Math.round(o.r*w0/o.w))); }
@@ -12363,7 +12387,7 @@ document.addEventListener('click',e=>{
       else { it.sets=Math.max(1,it.sets+dd); for(const d of wkDates(ui.wk)){ const md=S.mods[d]&&S.mods[d][id]; if(md&&md.sets) md.sets=Math.max(1,Math.min(LIM.exCap,md.sets+dd)); } }
       persist(); render(); ui.covPrev=null; const jv=judge(v,tplVol(wkTpl())); if(jv) toast(jv,u); } break;
     case 'covrep': case 'covwt': { const loc=locate(id); if(!loc.item) break; const it=loc.item, ex=exOf(it), dd=+t.dataset.d, u=snapshot();
-      if(a==='covrep'){ if(ex.type==='time'){ it.sec=Math.max(10,Math.min(120,(it.sec||30)+dd*5)); } else { it.reps=Math.max(3,Math.min(30,(it.reps||10)+dd)); }
+      if(a==='covrep'){ if(ex.type==='time'){ it.sec=Math.max(10,Math.min(TMAX,(it.sec||30)+dd*5)); } else { it.reps=Math.max(3,Math.min(30,(it.reps||10)+dd)); }
         for(const d in S.mods){ const md=S.mods[d][id]; if(md){ delete md.reps; delete md.sec; } } }
       else { const opts=wtOptions(it).map(o=>o[0]), i=opts.indexOf(String(it.wt)), n=opts[Math.max(0,Math.min(opts.length-1,(i<0?0:i)+dd))]; if(n==null||n===String(it.wt)) break;
         it.wt= n==='bw'? 'bw': +n; for(const d in S.mods){ const md=S.mods[d][id]; if(md) delete md.wt; } }
@@ -12400,7 +12424,7 @@ document.addEventListener('click',e=>{
     case 'setpat': { const u=snapshot(), i=+t.dataset.i, T=S.weeks[t.dataset.w]||S.weeks[S.wmain]; freezePast(); T.days[i]= t.dataset.v==='rest'? null: t.dataset.v; persist(); closeAll(); render(); toast(`${DAYS[i]} in ${T.name} is now ${t.dataset.v==='rest'?'a rest day':S.loadouts[t.dataset.v].name}.`,u); } break;
     case 'lotoggle': ui.openLo= ui.openLo===t.dataset.lo? null: t.dataset.lo; render(); break;
     case 'editex': openEditEx(t.dataset.lo,id); break;
-    case 'ed': { const [L,i]=findItem(t.dataset.lo,id); if(!L||i<0) break; const it=L.items[i], f=t.dataset.f, lim={sets:[1,10],reps:[1,50],sec:[5,600]}[f]; it[f]=Math.max(lim[0],Math.min(lim[1],it[f]+(+t.dataset.d))); persist(); render(); reSheet(()=>openEditEx(t.dataset.lo,id)); } break;
+    case 'ed': { const [L,i]=findItem(t.dataset.lo,id); if(!L||i<0) break; const it=L.items[i], f=t.dataset.f, lim={sets:[1,10],reps:[1,50],sec:[5,TMAX]}[f]; it[f]=Math.max(lim[0],Math.min(lim[1],it[f]+(+t.dataset.d))); persist(); render(); reSheet(()=>openEditEx(t.dataset.lo,id)); } break;
     case 'mv': { const [L,i]=findItem(t.dataset.lo,id), j=i+(+t.dataset.d); if(L&&j>=0&&j<L.items.length){ const x=L.items.splice(i,1)[0]; L.items.splice(j,0,x); persist(); render(); reSheet(()=>openEditEx(t.dataset.lo,id)); } } break;
     case 'rm': { const [L,i]=findItem(t.dataset.lo,id); if(L&&i>-1){ const u=snapshot(), nm=exOf(L.items[i]).name; L.items.splice(i,1); persist(); closeAll(); render(); toast(`Removed ${nm}.`,u); } } break;
     case 'swapperm': { const [L,i]=findItem(t.dataset.lo,id); if(L&&i>-1){ const u=snapshot(); L.items[i]=swapItem(L.items[i],t.dataset.ex); persist(); closeAll(); render(); toast(`Swapped in ${EX[t.dataset.ex].name}.`,u); } } break;
@@ -12556,7 +12580,7 @@ document.addEventListener('click',e=>{
     // how hands-on Spotter is, and how physical your days are
     case 'kindopen': openKind(); break;
     case 'trainopen': openTrain(); break;
-    case 'rescuedl': downloadBackup(LOADRAW||(()=>{ try{ return localStorage.getItem(KEY+':rescue'); }catch(e){ return null; } })()); break;
+    case 'rescuedl': downloadBackup(LOADRAW||readRaw(KEY+':rescue')); break;
     case 'stageopen': openLifeStage(); break;
     case 'kindset': setKind(t.dataset.v); break;
     case 'lifeopen': openLife(); break;
@@ -12636,14 +12660,22 @@ window.addEventListener('hashchange',route);
 // saves from before the Spotter plan: keep every logged day exactly as it was, then switch to the dynamic plan
 function migrateMode(){ if(S.mode!=='new') return; if(!S.prof.dow.length){ const w=(S.weeks[S.wmain]||{days:[]}).days, ds=w.map((x,i)=>x?i:-1).filter(i=>i>=0); if(ds.length){ S.prof.dow=ds; S.prof.days=ds.length; } }
   S.mode='custom'; const t0=todayISO(); for(const d in S.progress) if(d<=t0&&logCount(S.progress[d])) lockDay(d,true); S.mode='auto'; persist(); }
-// saved data that couldn't be read while loading: read it again now that every part of the app exists
-function loadRetry(){ if(!LOADERR) return; const raw=LOADRAW||(()=>{ try{ return localStorage.getItem(KEY+':rescue'); }catch(e){ return null; } })();
-  try{ S=sanitize(JSON.parse(raw)); BUILD=calcBuild(S.body,false); LOADERR=null; GENV++;
-    try{ localStorage.setItem(KEY, JSON.stringify(S)); localStorage.removeItem(KEY+':rescue'); }catch(e){} }
-  catch(e){ console.error('Spotter could not read your saved data; it is kept safe on this device.', e); } }
-loadRetry();
-migrateMode();
-freezePast();
+/* startup: saved data that couldn't be read while loading is read again now that every part of the app exists; then old
+   saves are brought up to date (migrateMode, freezePast) with saving held, and checked: if most logged days went missing on
+   the way, or anything throws, the stored copy is left exactly as it was (LOADERR, a copy in KEY+':rescue') and the app
+   shows what it could read without saving. Only a clean load is saved, once, and then the copy kept safe is dropped. */
+function bootData(){
+  const fail=e=>{ LOADERR=e; HOLDSAVE=false; keepRescue(LOADRAW); try{ S=sanitize(LOADRAW? JSON.parse(LOADRAW): null); }catch(_){ S=sanitize(null); }
+    BUILD=calcBuild(S.body,false); GENV++; console.error('Spotter could not open your saved data; it is kept safe on this device.', e); };
+  if(LOADERR){ try{ S=sanitize(JSON.parse(LOADRAW)); LOADERR=null; }catch(e){ return fail(e); } }
+  HOLDSAVE=true;
+  try{ if(LOADRAW){ const raw=JSON.parse(LOADRAW), had=loggedDays(raw), kept=loggedDays(S);
+         if((raw.prof&&raw.prof.done&&!S.prof.done)||(had>=3&&kept<had/2)) throw new Error(`Saved data lost most of its workouts while loading (${kept} of ${had} days)`); }
+       migrateMode(); freezePast(); }
+  catch(e){ return fail(e); }
+  HOLDSAVE=false; BUILD=calcBuild(S.body,false); GENV++;
+  if(saveLocal()) dropRescue(); }
+bootData();
 if(!S.prof.done){ ui.view='today'; startSetup(); } else route();
 initDb();
 // local testing only: lets the test scripts read app state when the page is opened from a file

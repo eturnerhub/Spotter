@@ -209,4 +209,12 @@ Before you hand any change back:
    - Timed moves run on their own: cardio intervals rest between rounds even with the rest timer off (their rest is part of the intervals), and a timed move with sets left and no rest counts its next set in by itself (`autoT` in `completeSet`).
    - Rests can pause (`R.paused`, act `rpause`): a rest before a timed set (which starts by itself) has Pause in place of −15s; paused, the buttons are Skip, Resume and +15s.
    - Tests: `tests/session_smooth.py W H`.
-11. Later, maybe: a "describe what you want" box that reads plain text with a built-in word list (no paid AI) and turns it into the same settings the buttons change. Buttons stay the main way to use the app.
+11. Done: data security (Dec 18). Saved data on the device has one reader and one writer, and nothing can save an empty state over it.
+   - core.js: `readRaw(k)` reads, `saveLocal()` writes (persist and the Claude account sync both use it). `LOADERR` (saved data couldn't be opened) and `HOLDSAVE` (startup or a restore still checking) stop every write. `keepRescue`/`dropRescue` manage the copy kept safe in `KEY+':rescue'`; if the stored copy is gone but the safe copy is there, it loads from the safe copy.
+   - Nothing is written while core.js loads. events.js `bootData()` re-reads data that failed, runs `migrateMode` and `freezePast` with saving held, and checks `loggedDays` (raw text vs what loaded): if the profile lost its done flag or at least half of 3+ logged days went missing, or anything throws, the lock goes on and the stored text is left exactly as it was. Only a clean load is saved, once, then the safe copy is dropped.
+   - `restoreBackup` (views.js): cleans and migrates with saving held; a backup that fails is refused with a message and changes nothing. A good one lifts the lock and drops the safe copy before `persist()`, so it survives a reload. Undo writes back exactly what was stored before (text, safe copy, lock). The failure notice (`loadFailCard`) has Restore a backup beside Save it as a backup file.
+   - `snapshot()` (Undo) includes `bonus` and `sore`.
+   - Timed lengths go up to `TMAX` (3600 s, 60 minutes) everywhere: `mkItem`, `S.mods`, logs (`s`, `ps`), merged sets, and the `ed`, `covrep` and `qadj` steppers.
+   - build.py asserts the load order (disc and stage before core, events last).
+   - Tests: `tests/reload_keeps_data.py` (PASS/FAIL lines, then ALL problems).
+12. Later, maybe: a "describe what you want" box that reads plain text with a built-in word list (no paid AI) and turns it into the same settings the buttons change. Buttons stay the main way to use the app.
