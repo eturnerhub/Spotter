@@ -320,7 +320,7 @@ function sanitize(d){
   const today=todayISO(), fresh=!d||!d.loadouts;
   const s={v:4, loadouts:{}, week:[null,null,null,null,null,null,null], overrides:{}, subs:{}, mods:{}, extra:{}, bonus:{}, focus:null, progress:{}, pref:{no:{},like:{},vol:0,card:0,mus:{},skip:{},str:0}, wfb:{},
     body:clone(DEF_BODY), prof:clone(DEF_PROF), gear:{sets:{},def:''}, gearDay:{}, weeks:{}, wmain:'', rot:{seq:[],start:''}, weekSet:{}, weekGear:{}, unit:'lb',
-    light:{goal:true, every4:false, start:''}, rest:60, sound:true, since:today, missed:{}, fold:{}, sore:{}, mode:'auto', gen:{}, dayx:{}, updatedAt:+(d&&d.updatedAt)||0};
+    light:{goal:true, every4:false, start:''}, rest:60, sound:true, since:today, missed:{}, fold:{}, sore:{}, acts:{}, mode:'auto', gen:{}, dayx:{}, updatedAt:+(d&&d.updatedAt)||0};
   if(fresh){ s.mode='auto'; s.light.start=wkStart(today); const g=cleanGearSet('home01',GEAR_PRESETS.home); s.gear={sets:{[g.id]:g},def:g.id}; const id=newId(); s.weeks[id]={id,name:'Week A',days:s.week,gear:null,c:'ac'}; s.wmain=id; s.rot={seq:[id],start:wkStart(today)}; return s; }
   for(const k in d.loadouts){ const L=d.loadouts[k]; if(!IDRE.test(k)||!L) continue; s.loadouts[k]={id:k, name:String(L.name||'Workout').slice(0,24), items:normItems(L.items)}; if(Object.keys(s.loadouts).length>=60) break; }
   if(Array.isArray(d.week)) for(let i=0;i<7;i++){ const v=d.week[i]; s.week[i]= v&&s.loadouts[v]? v: null; }
@@ -343,6 +343,20 @@ function sanitize(d){
   // how you said you felt: the muscles that were sore, by day, kept two weeks (older saves named areas: they become their muscles)
   if(d.sore&&typeof d.sore==='object') for(const k in d.sore){ const v=d.sore[k]; if(!DATERE.test(k)||daysBetween(k,today)>14||!Array.isArray(v)) continue;
     const ms=[...new Set(v.flatMap(x=> x==='none'? ['none']: SORE[x]? SORE[x].m: MUSCLES[x]? [x]: []))].slice(0,20); if(ms.length) s.sore[k]=ms; }
+  // real-world logged activities (kept 120 days; never added to lifting hypertrophy bars)
+  if(d.acts&&typeof d.acts==='object') for(const k in d.acts){ const v=d.acts[k]; if(!DATERE.test(k)||daysBetween(k,today)>120||!Array.isArray(v)) continue;
+    const arr=v.slice(0,6).filter(x=>x&&typeof x==='object'&&x.name).map(x=>({
+      id:IDRE.test(x.id||'')? x.id: 'a'+newId(), key:String(x.key||'custom').slice(0,24), name:String(x.name).slice(0,32),
+      preset:String(x.preset||'custom').slice(0,24), label:String(x.label||'').slice(0,36),
+      mins:Math.max(10,Math.min(600,Math.round(+x.mins)||60)), met:Math.max(1.5,Math.min(16,Math.round((+x.met||4)*10)/10)),
+      effort:['easy','normal','brutal'].includes(x.effort)? x.effort: 'normal',
+      cardioMin:Math.max(0,Math.min(300,Math.round(+x.cardioMin)||0)), kcal:Math.max(0,Math.min(5000,Math.round(+x.kcal)||0)),
+      carbG:Math.max(0,Math.min(400,Math.round(+x.carbG)||0)), waterOz:Math.max(0,Math.min(128,Math.round(+x.waterOz)||0)),
+      muscles:(Array.isArray(x.muscles)?x.muscles:[]).filter(m=>MUSCLES[m]).slice(0,8),
+      guard:(Array.isArray(x.guard)?x.guard:[]).filter(m=>MUSCLES[m]).slice(0,8),
+      legCut:Math.max(0,Math.min(.6,Math.round((+x.legCut||0)*100)/100)), hingeSwap:x.hingeSwap?1:0,
+      cool:(Array.isArray(x.cool)?x.cool:[]).filter(c=>EX[c]).slice(0,5), applied:x.applied===0? 0: 1, why:String(x.why||'').slice(0,260)}));
+    if(arr.length) s.acts[k]=arr; }
   // Spotter's plan or your own workouts; a save from before this choice starts on Spotter's plan once its past days are kept (see events)
   s.mode= d.mode==='custom'||d.mode==='auto'? d.mode: 'new';
   // days whose workout is fixed because it started (or happened before the plan changed)
@@ -763,4 +777,4 @@ function toast(msg,undo,more){ const el=$('#toast');
   el.classList.toggle('two',!!more); el.hidden=false; toast.undo=undo||null; toast.at=performance.now(); clearTimeout(toast.t);
   toast.t=setTimeout(hideToast,(undo?4500:2600)+(more?1500:0)); }
 function hideToast(){ const el=$('#toast'); clearTimeout(toast.t); toast.undo=null; if(!el||el.hidden) return; el.hidden=true; }
-function snapshot(){ const b=clone({dayx:S.dayx,gearTmp:S.gearTmp||null,mode:S.mode,loadouts:S.loadouts,weeks:S.weeks,wmain:S.wmain,rot:S.rot,weekSet:S.weekSet,weekGear:S.weekGear,overrides:S.overrides,subs:S.subs,mods:S.mods,extra:S.extra,missed:S.missed,fold:S.fold,focus:S.focus,light:S.light,gearDay:S.gearDay,gear:S.gear,progress:S.progress,prof:S.prof,body:S.body,pref:S.pref,wfb:S.wfb,gen:S.gen,bonus:S.bonus,sore:S.sore}); return ()=>{ Object.assign(S,b); S.week=S.weeks[S.wmain].days; BUILD=calcBuild(S.body,false); persist(); render(); }; }
+function snapshot(){ const b=clone({dayx:S.dayx,gearTmp:S.gearTmp||null,mode:S.mode,loadouts:S.loadouts,weeks:S.weeks,wmain:S.wmain,rot:S.rot,weekSet:S.weekSet,weekGear:S.weekGear,overrides:S.overrides,subs:S.subs,mods:S.mods,extra:S.extra,missed:S.missed,fold:S.fold,focus:S.focus,light:S.light,gearDay:S.gearDay,gear:S.gear,progress:S.progress,prof:S.prof,body:S.body,pref:S.pref,wfb:S.wfb,gen:S.gen,bonus:S.bonus,sore:S.sore,acts:S.acts}); return ()=>{ Object.assign(S,b); S.week=S.weeks[S.wmain].days; BUILD=calcBuild(S.body,false); persist(); render(); }; }

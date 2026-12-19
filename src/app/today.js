@@ -79,10 +79,11 @@ function homeWeekSummary(d){ const ws=wkStart(d), today=todayISO(), ds=wkDates(w
     return `<div class="hwg g-${g}"><span><b>${n}</b><small>${Math.round(v)}/${Math.round(tg)}</small></span><i class="hwb"><b style="width:${pct}%"></b></i></div>`; }).join('');
   const cSec=cardioWeek(ws), cMin=Math.round(cSec/60), cTgt=RX().cardio.wk||0;
   const actMin= typeof weekActCardio==='function'? weekActCardio(ws): 0;
-  const totCardio=cMin+actMin;
+  const totCardio=cMin+actMin, outNote= typeof actWorkedNote==='function'? actWorkedNote(ws): '';
   return `<section class="card hweek"><div class="hwh"><div><h3>This week</h3><small>${doneN} of ${plural(planN,'workout')} done · ${totCardio}${cTgt?` / ${cTgt}`:''} min cardio</small></div><button class="btn xs ghost" data-go="plan">Open Train</button></div>
     <div class="hwgs">${grps}</div>
-    <div class="hwc">${ico('heart','hrt')}<span>Cardio: <b>${totCardio} min</b>${actMin? ` (${actMin} min logged outside the gym)`: ''}</span></div></section>`; }
+    <div class="hwc">${ico('heart','hrt')}<span>Cardio: <b>${totCardio} min</b>${actMin? ` (${actMin} min logged outside the gym)`: ''}</span></div>
+    ${outNote?`<p class="actnote">${esc(outNote)}</p>`:''}</section>`; }
 function notesCard(rows,title){
   return `<section class="card cnotes">${ttl('spark',title||'Coach notes','ac')}<ul class="crows">${rows.map(x=>{ const body=`${x.tag?`<span class="ctag c-${x.tone}">${esc(x.tag)}</span>`:''}<b>${esc(x.h)}</b>${x.viz||''}${x.t?`<p>${esc(x.t)}</p>`:''}`;
     return `<li class="crow k-${x.tone}">${x.go? `<button class="crowb" ${x.go}><span>${body}</span><i class="chev" aria-hidden="true">›</i></button>`: body+(x.btn||'')}</li>`; }).join('')}</ul></section>`; }

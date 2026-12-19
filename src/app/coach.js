@@ -204,12 +204,15 @@ function dayBlocks(d,main,g,o){ o=o||{}; const R=RX(), lim=limSet(d), have=new S
     let n=Math.max(0,mob-stored); for(const k of pools){ if(n<=0) break; if(have.has(k)||lim.has(k)||!avail(k,g)) continue; const e=EX[k];
       warm.push(e.type==='reps'? blkItem('w-',k,1,0,{reps:e.def.reps}): blkItem('w-',k,1,e.def.sec)); have.add(k); n--; } }
   // cardio after the lifting, so your strength goes into the weights
+  const AG= typeof actGuard==='function'? actGuard(d): null;
   let per= rec? Math.max(15,Math.round(M*.5/5)*5): R.cardio.per? Math.min(R.cardio.per,Math.max(5,Math.floor(M*(R.cardio.sh||.25)/5)*5)): 0; if(M<=20&&!rec) per=0; if(light) per=Math.round(per/2/5)*5;
+  // logged real-life cardio trims or drops redundant post-lift cardio (full aerobic credit >= 45 min drops it; moderate credit trims it)
+  if(AG&&AG.cardioDrop>0&&!rec&&per>0){ per= AG.cardioDrop>=45? 0: Math.max(5,Math.round(per*.5/5)*5); }
   // (and after a heavy leg workout, nothing that pounds tired legs: cycling or rowing beats running there)
   const legs= lo>=6&&lo>up;
   if(per>0){ const ck=cardioPick(g,R,d,'main',{legs}), ci=cardioItem(ck,per,d); if(legs&&!['easy_jog','high_knees','jump_rope','burpee'].includes(ck)) ci.gr='legs'; cardio.push(ci); }
   // cool-down: stretches for what worked, most-worked first
-  const n=(rec? Math.max(3,coolN): light? Math.max(0,coolN-1): coolN)+(X.hard&&coolN>0?1:0);
+  const n=(rec? Math.max(3,coolN): light? Math.max(0,coolN-1): coolN)+(X.hard&&coolN>0?1:0)+(AG&&AG.cool.length&&coolN>0?1:0);
   // pregnant or after birth: pelvic floor squeezes every workout day, even with stretching turned off (the 2025 Canadian
   // postpartum guideline asks for daily pelvic floor training)
   const STc=lifeStage(d), pfOn= !!(STc&&['preg','post'].includes(STc.s)&&EX.rec_pelvic_floor&&!lim.has('rec_pelvic_floor')&&!have.has('rec_pelvic_floor'));
@@ -222,6 +225,8 @@ function dayBlocks(d,main,g,o){ o=o||{}; const R=RX(), lim=limSet(d), have=new S
     for(const k of traitCool()) sc[k]=(sc[k]||0)+2.5;
     for(const k of traitCoolMain()) sc[k]=(sc[k]||0)+2;
     { const SC=sportCare(d); if(SC) for(const m of SC.ms) for(const k of (STRETCH[m]||[])) sc[k]=(sc[k]||0)+2; }
+    // logged real-life activity cool-down relief (e.g., upper-back rotation, hip decompression, calf relief)
+    if(AG&&AG.cool.length) for(const k of AG.cool) sc[k]=(sc[k]||0)+12;
     if(rec) for(const k of ['childs_pose','hamstring_stretch','hip_flexor_stretch','chest_stretch']) sc[k]=(sc[k]||0)+1;
     // period cramps: stretches that relax the belly and lower back
     if(X.per==='c') for(const k of ['childs_pose','knee_to_chest','cobra_stretch','figure_four_stretch']) sc[k]=(sc[k]||0)+3;

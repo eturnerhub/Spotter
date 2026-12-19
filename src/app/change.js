@@ -15,10 +15,10 @@ function logVol(d){ const ws=wkStart(d), o={};
   for(let x=ws;x<d&&x<todayISO();x=addD(x,1)){ const p=S.progress[x]; if(!p) continue; if(!p.v) snapVol(x); for(const [m,v] of Object.entries(p.v||{})) o[m]=(o[m]||0)+v; }
   return o; }
 // run the plan with a change in place, then put everything back
-function preview(d,apply){ const keep={dayx:clone(S.dayx),gearDay:clone(S.gearDay),gen:clone(S.gen),subs:clone(S.subs)};
+function preview(d,apply){ const keep={dayx:clone(S.dayx),gearDay:clone(S.gearDay),gen:clone(S.gen),subs:clone(S.subs),acts:clone(S.acts||{})};
   const B=weekSets(d), itemsB=itemsFor(d); let A, itemsA;
   try{ apply(); GENV++; A=weekSets(d); itemsA=itemsFor(d); }
-  finally{ S.dayx=keep.dayx; S.gearDay=keep.gearDay; S.gen=keep.gen; S.subs=keep.subs; GENV++; }
+  finally{ S.dayx=keep.dayx; S.gearDay=keep.gearDay; S.gen=keep.gen; S.subs=keep.subs; S.acts=keep.acts; GENV++; }
   return {d,before:B.o,after:A.o,vB:B.v,vA:A.v,itemsB,itemsA}; }
 // what changed today, one line each: swaps, fewer or more sets, moves dropped, stretches added
 function diffRows(P){ const rows=[], B=P.itemsB, A=P.itemsA;

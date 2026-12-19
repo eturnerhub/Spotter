@@ -123,19 +123,20 @@ const PAIN_RULE='A little discomfort, up to about 3 out of 10, that settles by t
    2.4 g per kg of everything but fat), so a heavier frame isn't asked for protein its fat doesn't use. Floors: never under
    30 calories per kg of lean mass (below that, energy for normal body function runs short), and carbs at least 3 g per kg
    of lean mass for training (fat gives way first, then calories rise to meet it). */
-function foodTargets(){ const b=S.body, p=S.prof, kg=b.lb*KG, cm=b.hIn*2.54, age=p.age||0, days=trainDows().length;
+function foodTargets(d){ const b=S.body, p=S.prof, kg=b.lb*KG, cm=b.hIn*2.54, age=p.age||0, days=trainDows().length;
   const sexAdj= p.sex==='m'? 5: p.sex==='f'? -161: -78, bmr=10*kg+6.25*cm-5*(age||30)+sexAdj, bf=bodyFat(b,p), ffm=kg*(1-Math.max(5,Math.min(60,bf))/100);
   const sl=sportLoad(p), act=Math.max(1.2,Math.min(2.2,1.2+(lifeOf(p)-1)*.055+.085*days+(sl==='lots'? .12: sl==='some'? .05: 0))), maint=bmr*act;
+  const AF= typeof actFuel==='function'? actFuel(d||todayISO()): {kcal:0,carb:0,waterL:0,waterOz:0};
   // pregnant: what you burn plus the trimester's extra, never a deficit (see pregKcal)
-  const T=lifeStage(todayISO(),p), preg=!!(T&&T.s==='preg'), add=preg? pregKcal(T): 0;
+  const T=lifeStage(d||todayISO(),p), preg=!!(T&&T.s==='preg'), add=preg? pregKcal(T): 0;
   const lose=eatLess(p), gain=!preg&&p.eat==='more';
-  let cal= Math.max(30*ffm, preg? maint+add: lose? maint*.82: gain? maint+300: maint); const r=x=>Math.round(x/10)*10;
+  let cal= Math.max(30*ffm, preg? maint+add: lose? maint*.82: gain? maint+300: maint) + AF.kcal; const r=x=>Math.round(x/10)*10;
   const pro=[Math.round(ffm*2.0/5)*5, Math.round(ffm*2.4/5)*5], pm=(pro[0]+pro[1])/2, cMin=3*ffm;
-  let fat=cal*.27/9, carb=(cal-pm*4-fat*9)/4;
+  let fat=(cal-AF.kcal)*.27/9, carb=(cal-pm*4-fat*9)/4;
   if(carb<cMin){ fat=Math.max(.6*kg,(cal-pm*4-cMin*4)/9); carb=(cal-pm*4-fat*9)/4; if(carb<cMin){ carb=cMin; cal=pm*4+fat*9+carb*4; } }
   fat=Math.round(fat); carb=Math.round(carb);
-  const water= p.sex==='f'? 2.7: 3.7, fiber=Math.round(cal/1000*14);
-  return {cal:r(cal), maint:r(maint), pro, fat, carb, water, fiber, lose, gain, preg, add, rough:!age||!p.sex}; }
+  const water= Math.round(((p.sex==='f'? 2.7: 3.7) + AF.waterL)*10)/10, fiber=Math.round(cal/1000*14);
+  return {cal:r(cal), maint:r(maint), pro, fat, carb, water, fiber, lose, gain, preg, add, actKcal:AF.kcal, actCarb:AF.carb, actWaterOz:AF.waterOz, rough:!age||!p.sex}; }
 
 /* ----- the page ----- */
 // the timeline at the top of the Body page: you now, and you after 1, 3, 6 or 12 months of this plan

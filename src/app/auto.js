@@ -227,7 +227,9 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
   const ws=wkStart(d), today=todayISO(), seq=autoSeq(dows.length), R=RX(), g=gearOf(d), lim=new Set([...limSet(d),...wkNo(ws)]), T=autoTargets(ws), W=waveOf(ws);
   const done=doneBefore(ws,d), ready=Object.assign({},readyMap(d)), sore=soreMs(d), why=[], planned= on? seq[dows.indexOf(dw)]: null;
   // in season: the day you play, and the day before, go easy on what the sport works hardest (the rest of the week makes it up)
-  const ready0=Object.assign({},ready), SG=sportGuard(d); if(SG) for(const m of SG.ms) ready[m]=Math.min(ready[m]==null?1:ready[m],SG.lvl);
+  const ready0=Object.assign({},ready), SG=sportGuard(d), AG= typeof actGuard==='function'? actGuard(d): null;
+  if(SG) for(const m of SG.ms) ready[m]=Math.min(ready[m]==null?1:ready[m],SG.lvl);
+  if(AG) for(const m of AG.ms) ready[m]=Math.min(ready[m]==null?1:ready[m],AG.lvl);
   const later=dows.filter(x=>x>dw).map(x=>seq[dows.indexOf(x)]).filter(t=>t);
   const left=m=>later.filter(t=>ATYPES[t].ms.includes(m)).length;
   // starting partway through a week: only the days from your first one count toward its targets
@@ -246,25 +248,27 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
       type=best; } }
   else if(ATYPES[X.type]&&X.type!==planned&&!X.mv) why.push(`${ATYPES[type].n}, as you asked.`);
   const STg=lifeStage(d), ms=ATYPES[type].ms, cap=S.prof.exp==='new'? 6: 8, en=(X.energy==='lo'? .7: X.energy==='hi'? 1.12: 1), dose={};
-  // after a hard day on your feet the legs get less (they've already worked); the rest of the week picks it up
-  const legE= X.hard===2? .6: X.hard===1? .75: 1;
+  // after a hard day on your feet (or heavy leg activity like walking 18 holes) legs get less; the rest of the week picks it up
+  const legE= Math.min(X.hard===2? .6: X.hard===1? .75: 1, AG&&AG.legCut? Math.max(.45,1-AG.legCut): 1);
   // a normal session's share of each muscle's week, even when the week is ahead: what's owed comes on top, up to the cap
   const slotsIn=m=>Math.max(1,dows.filter(x=>ATYPES[seq[dows.indexOf(x)]].ms.includes(m)).length), asked=!!ATYPES[X.type];
   // and never less than a couple of sets for each muscle the day trains: short weeks still cover every main move, and time decides the rest
   for(const m of ms){ const share=(T[m]||0)/(asked? 2: slotsIn(m)), floor=(done[m]||0)>=wk(m)? 0: ['abs','calves'].includes(m)? 1.5: 2; dose[m]=Math.min(cap,Math.max(urg(m),share*.8,floor))*ready[m]*en*(LOWER.includes(m)?legE:1); }
   const mins=X.mins||S.prof.mins||30, lowE=X.energy==='lo', lift=Math.max(8,(mins-blockMins(mins,false,R))*(lowE?.8:1)*(X.hard===2?.75:X.hard===1?.85:1)*(STg&&STg.s==='post'? STg.ramp: 1)), phase=W.blk%2;   // building back after birth: applied once, here (sets follow time)
-  // standing all day already worked your calves: none today
-  if(X.hard) dose.calves=0;
+  // standing all day (or heavy calf activity) already worked your calves: skip direct calves today
+  if(X.hard||(AG&&AG.legCut>=.3)) dose.calves=0;
   const rem=Object.assign({},dose), used=new Set(), items=[];
-  // tired or sore muscles rule out any move they help with; a play-day guard only rules out moves where they do the main work
+  // tired or sore muscles rule out any move they help with; a play-day or activity guard only rules out moves where they do the main work
   const loadsTired=k=>Object.entries(EX[k].m).some(([m,w])=>(w>=.5&&(ready0[m]==null?1:ready0[m])<.35)||(w>=1&&(ready[m]==null?1:ready[m])<.35));
   const gain=k=>Object.entries(EX[k].m).reduce((a,[m,w])=>a+Math.min(Math.max(0,rem[m]||0),w*3),0);
   // a first pass of a few sets each, so a short session still covers its main moves; time left adds sets after
   const perMove=Math.max(2,Math.min(R.maxSets,Math.floor(lift/2.5/Math.min(4,ATYPES[type].slots.length))));
   const fams=()=>new Set(items.map(x=>FAM[x.ex]).filter(Boolean));
+  const HINGE_SPINE=new Set(['bb_rdl','db_rdl','bb_deadlift','kb_deadlift','single_leg_rdl','good_morning','kb_swing','bb_row','db_bent_row']);
   const add=(slot,force)=>{ const fm=fams(), pool=(SLOT[slot]||[]).filter(k=>EX[k]&&!EX[k].warm&&!used.has(k)&&!(FAM[k]&&fm.has(FAM[k]))&&!lim.has(k)&&avail(k,g)&&!loadsTired(k)&&mLevel(topM(k),ws)!==-2);
     let c=pool.filter(k=>Object.entries(EX[k].m).some(([m,w])=>w>=.5&&(rem[m]||0)>=(force?1.5:1))&&gain(k)>=1.5); if(!c.length) return false;
-    const spareK=k=>(R.spare||X.hard===2||(SG&&SG.ms.has('lower_back')&&SG.lvl<.5))&&(EX[k].m.lower_back||0)>=.5; if(c.some(k=>!spareK(k))) c=c.filter(k=>!spareK(k));
+    const spareK=k=>((R.spare||X.hard===2||(SG&&SG.ms.has('lower_back')&&SG.lvl<.5)||(AG&&AG.hingeSwap))&&(EX[k].m.lower_back||0)>=.5)||(AG&&AG.hingeSwap&&HINGE_SPINE.has(k));
+    if(c.some(k=>!spareK(k))) c=c.filter(k=>!spareK(k));
     // bodyweight as your main focus: push-ups, pull-ups and dips before the weighted versions
     if(dLv('calis')==='main'){ const bw=c.filter(isBwMove); if(bw.length) c=bw.concat(c.filter(k=>!isBwMove(k))); }
     c=c.filter(liked).concat(c.filter(k=>!liked(k)));
@@ -281,7 +285,7 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
   for(const slot of ATYPES[type].slots){ if(items.length>=8||(items.length>=3&&minsOf(items)>=lift*.65)) break; const m0=mOf(slot); if(m0&&!ANCH_SLOTS.has(slot)&&frac(m0)>=1) continue; add(slot); }
   // the main lifts get a third set before the day adds more moves
   // (a lighter week keeps its lower set count: none of the time-filling below runs)
-  if(!W.deload) for(const x of items) if(x.role!=='iso'&&x.sets<3&&(ready[topM(x.ex)]==null||ready[topM(x.ex)]>=.6)){ x.sets++; if(minsOf(items)>lift-3){ x.sets--; break; } for(const [mm,ww] of Object.entries(EX[x.ex].m)) rem[mm]=(rem[mm]||0)-ww; }
+  if(!W.deload) for(const x of items) if(x.role!=='iso'&&x.sets<3&&(ready[topM(x.ex)]==null||ready[topM(x.ex)]>=.6)&&!(AG&&AG.legCut>=.3&&LOWER.includes(topM(x.ex)))){ x.sets++; if(minsOf(items)>lift-3){ x.sets--; break; } for(const [mm,ww] of Object.entries(EX[x.ex].m)) rem[mm]=(rem[mm]||0)-ww; }
   // time left: a move for whatever is furthest behind today, then extra sets where the need is still open
   for(const m of ms.filter(m=>(rem[m]||0)>=2).sort((a,b)=>rem[b]-rem[a])) if(items.length<8&&minsOf(items)<lift-4) add(MSLOT[m],1);
   // still time: another move from the day's list rather than a fifth set of one (different angles grow a muscle more evenly)
@@ -291,8 +295,8 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
     for(const {slot,m:m0} of order){ if(items.length>=7||minsOf(items)>=lift-4) break;
       if(items.filter(x=>(SLOT[slot]||[]).includes(x.ex)).length>=ATYPES[type].slots.filter(x=>x===slot).length) continue;
       if(m0&&((ready[m0]==null?1:ready[m0])<.6||frac(m0)>=1)) continue;
-      // a hard day leaves the legs at what they got: no extra leg moves to fill the time
-      if(m0&&X.hard&&LOWER.includes(m0)) continue;
+      // a hard day or heavy leg activity leaves the legs at what they got: no extra leg moves to fill the time
+      if(m0&&(X.hard||(AG&&AG.legCut>=.3))&&LOWER.includes(m0)) continue;
       const keep=rem[m0]; if(m0) rem[m0]=Math.max(rem[m0]||0,2.5); if(!add(slot)&&m0) rem[m0]=keep; } }
   let guard= W.deload? 99: 0; while(guard++<30){ const c=items.filter(x=>x.sets<(x.role==='iso'?3:4)&&(rem[topM(x.ex)]||0)>=.6).sort((a,b)=>(rem[topM(b.ex)]-b.sets*.6)-(rem[topM(a.ex)]-a.sets*.6))[0]; if(!c) break;
     c.sets++; if(minsOf(items)>lift){ c.sets--; break; } for(const [mm,ww] of Object.entries(EX[c.ex].m)) rem[mm]=(rem[mm]||0)-ww; }
@@ -363,6 +367,7 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
       : more? `${more===1?'One move asks':more+' moves ask'} for a little more than last time. Beat ${more===1?'it':'them'} and the weight goes up next.`
       : `${ATYPES[type].n} today: the muscles it works have had the most rest and are the furthest behind on this week's sets.`); }
   if(SG) why.push(...SG.why);
+  if(AG) why.push(...AG.why);
   if(X.mins) why.push(`Fitted to ${X.mins} minutes.`);
   if(X.per==='c') why.push('Cramps today: lighter sets, easy steady cardio, and stretches that relax your belly and lower back. Moving tends to ease period pain, and warmth helps too.');
   else if(X.per==='e') why.push('A low-energy day: fewer sets, and no weight increases. Showing up still counts.');

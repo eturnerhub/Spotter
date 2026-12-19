@@ -629,7 +629,17 @@ document.addEventListener('click',e=>{
     case 'gohealthbuild': ui.bmode='build'; closeAll(); go('progress'); break;
     case 'tryopen': openTryPreview(t.dataset.sid); break;
     case 'tryapply': applyTrySession(t.dataset.sid); break;
-    case 'actopen': if(typeof openActivityLogger==='function') openActivityLogger(t.dataset.d2||ui.date); else toast('Activity logger opens here.'); break;
+    case 'actopen': ui.act=null; openActivityLogger(t.dataset.d2||ui.date); break;
+    case 'actpick': if(ui.act){ ui.act.k=t.dataset.k; ui.act.step='preset'; openActivityLogger(ui.act.d); } break;
+    case 'actpre': if(ui.act){ ui.act.pre=t.dataset.p; ui.act.effort='normal'; ui.act.step='preview'; openActivityLogger(ui.act.d); } break;
+    case 'actback': if(ui.act){ ui.act.step= ui.act.step==='preview'&&ui.act.k!=='custom'? 'preset': 'pick'; openActivityLogger(ui.act.d); } break;
+    case 'acteff': if(ui.act){ ui.act.effort=t.dataset.v; openActivityLogger(ui.act.d); } break;
+    case 'actcust': if(ui.act){ ui.act.k='custom'; ui.act.custName=ui.act.q||''; ui.act.step='custom'; openActivityLogger(ui.act.d); } break;
+    case 'actarea': if(ui.act){ ui.act.area=t.dataset.v; openActivityLogger(ui.act.d); } break;
+    case 'actdur': if(ui.act){ ui.act.dur=+t.dataset.v||60; openActivityLogger(ui.act.d); } break;
+    case 'actcprev': if(ui.act){ const inp=$('#actcn'); if(inp) ui.act.custName=inp.value; ui.act.k='custom'; ui.act.effort='normal'; ui.act.step='preview'; openActivityLogger(ui.act.d); } break;
+    case 'actapply': applyActivity(t.dataset.mode==='1'); break;
+    case 'actdel': removeActivity(t.dataset.d2||ui.date,t.dataset.aid); break;
     case 'sunext': setupRead(); suStep(ui.setup,1); render(); window.scrollTo(0,0); break;
     case 'suback': setupRead(); suStep(ui.setup,-1); render(); window.scrollTo(0,0); break;
     case 'sudone': setupRead(); finishSetup(); break;
@@ -681,6 +691,8 @@ function buildInput(t){ if(t.id==='bfpct'){ const v=parseFloat(t.value); if(v>=3
   else { let v=parseFloat(t.value); if(S.unit==='kg') v/=2.54; if(v>=20&&v<=70){ S.body.waistIn=Math.round(v*4)/4; S.body.bfm='waist'; bodyChanged(true); } } }
 document.addEventListener('input',e=>{ const t=e.target;
   if(t.id==='bfpct'||t.id==='bwaist'){ clearTimeout(buildInput.t); buildInput.t=setTimeout(()=>buildInput(t),250); return; }
+  if(t.id==='actq'&&ui.act){ ui.act.q=t.value; const el=$('#actlist'); if(el) el.innerHTML=actGridHTML(ui.act.d,ui.act.q); return; }
+  if(t.id==='actcn'&&ui.act){ ui.act.custName=t.value; return; }
   if(t.id==='pq'){ ui.libQ=t.value; $('#plist').innerHTML=pickList(); }
   else if(t.id==='lq'){ ui.libQ=t.value; $('#lres').innerHTML=libResults(); } });
 document.addEventListener('submit',e=>{ if(e.target.id==='rnf'){ e.preventDefault(); const L=S.loadouts[e.target.dataset.lo], v=$('#rnv').value.trim().slice(0,24); if(L&&v){ L.name=v; persist(); } closeAll(); render(); } });
