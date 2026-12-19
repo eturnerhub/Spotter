@@ -1,14 +1,15 @@
 """The smoother session (GEMINI.md item 10): Swap opens on the list, Confirm and Next up on the set just done, the next move
-comes up halfway through the rest, timed moves run on their own, rests pause, and the move review after Finish.
+comes up half a minute into the count-up between moves (Batch 1: no countdown, no Go, nothing starting by itself), timed
+moves run on their own, rests pause, and the move review after Finish.
 Usage: python3 tests/session_smooth.py W H   (prints PASS or FAIL lines, then BAD [...])"""
 import os as _os, pathlib as _pl, sys, json; _T=_os.path.dirname(_os.path.abspath(__file__)); _R=_os.path.dirname(_T); _U=_pl.Path(_R,'dist','index.html').as_uri(); sys.path.insert(0,_T)
 from gl import page
 from playwright.sync_api import sync_playwright
 setup=open(_os.path.join(_T,'setup_line.txt')).read().strip(); setup=setup[setup.index('"')+1:setup.rindex('"')]
 FF="""ms=>{ if(T){ T.end-=ms; if(T.start) T.start-=ms; if(T.swEnd) T.swEnd-=ms; if(T.hold) T.hold.until-=ms; }
-  if(R){ R.end-=ms; if(R.goEnd) R.goEnd-=ms; if(R.goAt) R.goAt-=ms; } if(ui.celeT&&ui.cele){ clearTimeout(ui.celeT); ui.cele=null; render(); } onTick(); return 1; }"""
+  if(R){ if(R.up) R.st-=ms; else R.end-=ms; if(R.goEnd) R.goEnd-=ms; if(R.goAt) R.goAt-=ms; } if(ui.celeT&&ui.cele){ clearTimeout(ui.celeT); ui.cele=null; render(); } onTick(); return 1; }"""
 ST="""(()=>{ const items=itemsFor(ui.date), cur=items.find(x=>x.id===ui.active); const pn=document.querySelector('#ses .pane:not(.peek)');
- return JSON.stringify({T:T?{id:T.id,ph:T.phase,set:T.set,hold:T.hold&&T.hold.k,paused:!!T.paused}:null,R:R?{nid:R.nid,next:R.next,left:Math.round((R.end-Date.now())/1000),go:R.go}:null,
+ return JSON.stringify({T:T?{id:T.id,ph:T.phase,set:T.set,hold:T.hold&&T.hold.k,paused:!!T.paused}:null,R:R?{nid:R.nid,next:R.next,left:Math.round((R.end-Date.now())/1000),go:R.go,up:!!R.up,el:R.up?Math.round((Date.now()-R.st)/1000):null,mark:R.mark||0,grn:!!R.grn}:null,
   active:ui.active,edit:ui.edit&&{id:ui.edit.id,k:ui.edit.k,auto:ui.edit.auto,adv:ui.edit.adv},done:cur?doneOf(S.progress[ui.date],cur)+'/'+cur.sets:null,
   btns:pn?[...pn.querySelectorAll('.s-act button')].map(b=>b.textContent.trim()).join(' | '):null, panel:pn?(pn.querySelector('.sxl-p')||{}).textContent.slice(0,140):null, pill:pn?(pn.querySelector('.tpill')||{}).textContent:null}); })()"""
 def mk(p,w=390,h=844):
@@ -71,9 +72,14 @@ with sync_playwright() as p:
     s=st(pg); print(s)
     ok(s['R'] and s['edit'] and s['edit']['adv'] and 'Next up' in (s['panel'] or ''), 'last set: Next up shows')
     pg.wait_for_timeout(900); pg.screenshot(path=_os.path.join(_T,'out',f'smooth_nextup_{W}.png'))
-    left=s['R']['left']; ff(pg,max(0,(left-45-6))*1000); s2=st(pg); ok(s2['active']==a[0], f'still on the move before halfway {s2["R"]}')
-    ff(pg,9000); s3=st(pg); print(s3)
-    ok(s3['active']==s['edit']['adv'] and s3['R'] and not s3['R']['go'], 'halfway: the next move comes up with the rest running')
+    ok(s['R']['up'] and s['pill'].startswith('Rested'), f"between moves: a count-up, not a countdown {s['pill']}")
+    ok('Skip rest' not in (s['btns'] or ''), f"no rest buttons on the count-up {s['btns']}")
+    ff(pg,max(0,(24-s['R']['el']))*1000); s2=st(pg); ok(s2['active']==a[0] and s2['R']['el']>=20, f'still on the move before half a minute {s2["R"]}')
+    ff(pg,8000); s3=st(pg); print(s3)
+    ok(s3['active']==s['edit']['adv'] and s3['R'] and s3['R']['up'] and not s3['R']['go'], 'half a minute on: the next move comes up, the count still going')
+    ff(pg,150000); s4=st(pg)
+    ok(s4['R'] and s4['R']['up'] and not s4['T'] and not s4['R']['go'], f'no Go and nothing starts by itself {s4["R"]} {s4["T"]}')
+    ok(s4['R']['grn']==bool(s4['R']['mark']), f"green only when the next move shares a main muscle (mark {s4['R']['mark']})")
     pg.wait_for_timeout(900); pg.screenshot(path=_os.path.join(_T,'out',f'smooth_switched_{W}.png'))
     print('errs',errs[:5])
     b.close()

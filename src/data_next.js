@@ -279,7 +279,7 @@ ath_fast_feet:{name:'Quick feet', cat:'Cardio', ph:'cardio', warm:1, cardio:1, k
   steps:['Light athletic stance, knees soft.','Take tiny, fast steps in place on the balls of your feet.'],
   risk:{knee:'Fast repeated impact can bother sore knees.', preg:'Hard interval bursts and quick bouncing. Swap for brisk marching in place during pregnancy and early postpartum.'}},
 
-ath_explosive_step_up:{pw:1, name:'Quick step-up', cat:'Legs', eq:'bw', uni:1, type:'reps', def:{sets:3,reps:8,wt:'bw'},
+ath_explosive_step_up:{pw:1, nc:1, name:'Quick step-up', cat:'Legs', eq:'bw', uni:1, type:'reps', def:{sets:3,reps:8,wt:'bw'},
   m:{quads:1, glutes:1, calves:.5}, tempo:'Fast drive up, controlled step down',
   setup:['Stand facing a sturdy low step or bench and place your whole right foot flat on top.'],
   cues:['Drive firmly through your top foot to stand up quickly, bringing your other knee up to hip height.','Stay balanced on the top foot (no need to leave the step).','Step back down slowly with control and reset before the next rep.'],
@@ -289,7 +289,7 @@ ath_explosive_step_up:{pw:1, name:'Quick step-up', cat:'Legs', eq:'bw', uni:1, t
   steps:['Whole foot on a sturdy step.','Drive up fast to bring the other knee high, then step down slowly.'],
   risk:{knee:'Forceful pushing through a bent knee can bother sore knees. Use a lower step.', preg:'Keep your standing foot planted without hopping and stay near a wall for balance.'}},
 
-ath_db_push_press:{name:'Dumbbell push press', cat:'Push', eq:'pair', type:'reps', def:{sets:3,reps:8,wt:'15'},
+ath_db_push_press:{pw:1, name:'Dumbbell push press', cat:'Push', eq:'pair', type:'reps', def:{sets:3,reps:8,wt:'15'},
   m:{front_delts:1, side_delts:.5, triceps:.5, quads:.5, glutes:.25}, tempo:'Quick dip and drive, 2 sec down',
   setup:['Stand tall with feet hip width, holding a pair of dumbbells at shoulder height, palms facing in or slightly forward.','Brace your stomach and keep your ribs down.'],
   cues:['Make a quick, shallow dip of a few inches with your knees, torso upright.','Drive straight up through your legs and use that momentum to press the dumbbells overhead.','Lower the weights smoothly back to your shoulders and reset before the next rep.'],
@@ -389,7 +389,7 @@ rot_shadow_swing:{name:'Shadow swing drive', cat:'Warm-up', ph:'warm', warm:1, e
   steps:['Side-on athletic stance, hands by your back hip.','Pivot your back heel, turn your hips, and sweep your hands smoothly across.'],
   risk:{back:'Snappy twisting can bother a sore lower back. Slow down and let your back foot pivot freely.', preg:'Keep the turn smooth and moderate rather than sharp and explosive.'}},
 
-rot_step_pivot_drive:{name:'Step-and-pivot drive', cat:'Core', eq:'one', uni:1, type:'reps', def:{sets:3,reps:8,wt:'10'},
+rot_step_pivot_drive:{pw:1, name:'Step-and-pivot drive', cat:'Core', eq:'one', uni:1, type:'reps', def:{sets:3,reps:8,wt:'10'},
   m:{obliques:1, glutes:.5, quads:.5, abs:.5}, tempo:'Quick drive, controlled return',
   setup:['Stand tall holding one light dumbbell with both hands at chest height (or clasp your hands with no weight).'],
   cues:['Take a short step slightly forward onto your lead foot, loading that hip.','Pivot your back foot and turn your hips and chest briskly toward the lead side, pressing your hands slightly forward.','Stop smoothly with your core braced, then step back and reset.'],
@@ -399,7 +399,7 @@ rot_step_pivot_drive:{name:'Step-and-pivot drive', cat:'Core', eq:'one', uni:1, 
   steps:['Hold one light weight at your chest.','Step, pivot your back foot, and turn briskly through your hips and core, then reset.'],
   risk:{knee:'Pivoting requires the back foot to turn freely so the knee doesn\'t torque.', back:'Loaded twisting can irritate a sore lower back. Brace your core and use light weight.', preg:'Fast loaded twisting; from 20 weeks slow down and keep weight light or bodyweight.'}},
 
-rot_db_chop:{name:'Dumbbell high-to-low chop', cat:'Core', eq:'one', uni:1, type:'reps', def:{sets:3,reps:10,wt:'10'},
+rot_db_chop:{pw:1, name:'Dumbbell high-to-low chop', cat:'Core', eq:'one', uni:1, type:'reps', def:{sets:3,reps:10,wt:'10'},
   m:{obliques:1, abs:.5, lats:.25, glutes:.5}, tempo:'Crisp chop down, 2 sec return',
   setup:['Stand with feet wider than hip width, holding one light dumbbell with both hands (or no weight).','Start with the weight raised outside one shoulder, arms mostly straight.'],
   cues:['Brace your stomach and pull the weight diagonally down across your body toward your opposite outer hip.','Bend your knees a little and pivot your back foot as you turn.','Control the weight back up to the starting shoulder without arching your back.'],
@@ -409,7 +409,7 @@ rot_db_chop:{name:'Dumbbell high-to-low chop', cat:'Core', eq:'one', uni:1, type
   steps:['Hold one light weight outside one shoulder.','Chop diagonally down across to the opposite hip while pivoting your back foot, then return.'],
   risk:{back:'Loaded diagonal bending and twisting can aggravate a sore lower back. Keep your back flat and weight light.', preg:'Loaded trunk twisting; keep turns gentle, slow and light from 20 weeks.'}},
 
-rot_db_lift:{name:'Dumbbell low-to-high lift', cat:'Core', eq:'one', uni:1, type:'reps', def:{sets:3,reps:10,wt:'10'},
+rot_db_lift:{pw:1, name:'Dumbbell low-to-high lift', cat:'Core', eq:'one', uni:1, type:'reps', def:{sets:3,reps:10,wt:'10'},
   m:{obliques:1, glutes:.5, front_delts:.5, abs:.5}, tempo:'Crisp drive up, 2 sec lower',
   setup:['Stand with feet wider than hip width, holding one light dumbbell with both hands (or no weight).','Hinge slightly with soft knees and start with the weight outside one hip.'],
   cues:['Push through your legs, pivot your back foot, and swing the weight smoothly up and across to above your opposite shoulder.','Stand tall at the top with your ribs down and glutes squeezed.','Lower back down across your body with control.'],
@@ -419,7 +419,7 @@ rot_db_lift:{name:'Dumbbell low-to-high lift', cat:'Core', eq:'one', uni:1, type
   steps:['Slight hip hinge, one light weight outside one hip.','Pivot and drive it smoothly up and across past your opposite shoulder, then lower slowly.'],
   risk:{back:'Twisting up from a hinge under load can irritate a sore lower back.', preg:'Fast loaded twisting; slow the tempo and keep weight light or steady from 20 weeks.'}},
 
-rot_half_kneel_chop:{name:'Half-kneeling chop', cat:'Core', eq:'one', uni:1, type:'reps', def:{sets:3,reps:10,wt:'10'},
+rot_half_kneel_chop:{pw:1, name:'Half-kneeling chop', cat:'Core', eq:'one', uni:1, type:'reps', def:{sets:3,reps:10,wt:'10'},
   m:{obliques:1, abs:.5, front_delts:.25}, tempo:'1 sec across, 2 sec return',
   setup:['Kneel on one knee (pad it with a folded towel) with your other foot flat in front of you.','Hold one light dumbbell with both hands outside your upper shoulder on the front-leg side (or use no weight).'],
   cues:['Squeeze the glute of your back leg so your hips stay facing straight ahead.','Pull the weight diagonally down across your body toward your opposite hip.','Return smoothly to the top without letting your torso wobble.'],
@@ -511,7 +511,7 @@ lnd_broad_hop_stick:{pw:1, nc:1, name:'Short forward hop and stick', cat:'Legs',
   steps:['Hop forward a short distance off both feet.','Land softly, hips back, and freeze 2 seconds without stepping forward.'],
   risk:{knee:'Forward braking puts load on the front of the knees.', preg:'Jumping exercise. Skip from 20 weeks pregnant and before 12 weeks after birth.'}},
 
-lnd_lateral_hop_stick:{pw:1, nc:1, name:'Side hop and stick', cat:'Legs', eq:'bw', uni:1, type:'reps', def:{sets:3,reps:6,wt:'bw'},
+lnd_lateral_hop_stick:{pw:1, nc:1, name:'Side hop and stick', cat:'Legs', eq:'bw', type:'reps', def:{sets:3,reps:6,wt:'bw'},
   m:{glutes:1, quads:.5, calves:.5, adductors:.25}, tempo:'Side hop, stick 2 sec',
   setup:['Stand tall beside an imaginary line on the floor, knees slightly bent.'],
   cues:['Make a small hop sideways over the line, taking off and landing on both feet together.','Land quietly with bent knees, hips back and knees tracking over your toes.','Freeze for 2 seconds before hopping back the other way.'],
@@ -531,7 +531,7 @@ lnd_single_leg_hop_stick:{pw:1, nc:1, name:'One-leg hop and stick', cat:'Legs', 
   steps:['Balance on one leg and make a tiny hop forward onto the same foot.','Land quietly, knee over toes, and freeze 2 seconds.'],
   risk:{knee:'Single-leg landing puts higher load on the knee. Master two-foot landings first.', preg:'Single-leg jumping. Skip from 20 weeks pregnant and before 12 weeks after birth.'}},
 
-lnd_quarter_turn_stick:{pw:1, nc:1, name:'Quarter-turn jump and stick', cat:'Legs', eq:'bw', uni:1, type:'reps', def:{sets:3,reps:6,wt:'bw'},
+lnd_quarter_turn_stick:{pw:1, nc:1, name:'Quarter-turn jump and stick', cat:'Legs', eq:'bw', type:'reps', def:{sets:3,reps:6,wt:'bw'},
   m:{quads:1, glutes:1, calves:.5, obliques:.25}, tempo:'Small turn, stick 2 sec',
   setup:['Stand with feet hip width and knees soft.'],
   cues:['Make a small jump and turn 90 degrees in the air to face the side.','Land quietly on both feet at the same time, feet square, knees aligned over toes and hips back.','Freeze for 2 seconds, then jump back 90 degrees to the start.'],
@@ -549,13 +549,13 @@ const NEED_NEXT = {
   // Yoga and Pilates (all bodyweight)
   yog_cat_cow:{}, yog_downward_dog:{}, yog_warrior_1:{}, yog_warrior_2:{}, yog_tree_pose:{},
   yog_supine_twist:{}, yog_low_lunge:{}, pil_side_lying_leg:{}, pil_hundred:{}, pil_heel_slides:{},
-  // Dance, ballet and barre
-  bal_barre_plie:{need:[['chair','table']]},
-  bal_barre_squat_pulse:{need:[['chair','table']], load:'db', bwOk:1},
-  bal_releve_pointe_prep:{need:[['chair','table']]},
-  bal_tendu_degage:{need:[['chair','table']]},
-  bal_rond_de_jambe:{need:[['chair','table']]},
-  bal_arabesque_lift:{need:[['chair','table']]},
+  // Dance, ballet and barre (anything sturdy to hold: a chair, a table or the end of a bench)
+  bal_barre_plie:{need:[['chair','table','bench']]},
+  bal_barre_squat_pulse:{need:[['chair','table','bench']]},   // a timed pulse: bodyweight only
+  bal_releve_pointe_prep:{need:[['chair','table','bench']]},
+  bal_tendu_degage:{need:[['chair','table','bench']]},
+  bal_rond_de_jambe:{need:[['chair','table','bench']]},
+  bal_arabesque_lift:{need:[['chair','table','bench']]},
   bal_turnout_clamshell:{},
   bal_center_balance:{},
   bal_foot_doming:{},

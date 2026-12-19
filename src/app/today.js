@@ -302,7 +302,7 @@ function finCard(it,b,E){ const F=E.fin; if(!F) return ''; const t=b.pr||it.reps
 // after the rest of a set is finished lighter (or that's put off), the rest starts again, as after any set
 function restAfter(d,it){ const items=itemsFor(d), p=prog(d), done=doneOf(p,it), itemDone=done>=it.sets, allDone=work(items).every(x=>doneOf(p,x)>=x.sets);
   const nx=items.slice(items.indexOf(it)+1).find(x=>doneOf(p,x)<x.sets)||items.find(x=>doneOf(p,x)<x.sets);
-  if(!allDone&&S.rest>0&&(nx||!itemDone)) startRest(itemDone? nx: it, itemDone? doneOf(p,nx)+1: done+1, !itemDone); }
+  if(!allDone&&S.rest>0&&(nx||!itemDone)) startRest(itemDone? nx: it, itemDone? doneOf(p,nx)+1: done+1, !itemDone, it); }
 const finOn=(it,d)=> ui.fins&&ui.fins.id===it.id&&ui.fins.d===d? ui.fins: null;
 // what to finish with: a lighter weight you own, and the reps that cover what was left of the set
 function finOf(it,lg,d){ const t=lg.pr||it.reps, left=t-(lg.r||0); if(left<=0||!(lg.w>0)) return null;
@@ -325,6 +325,8 @@ function tmState(it,d){ const now=Date.now(), X=exOf(it);
   if(T&&T.date===d&&T.id===it.id&&T.hold) return T.hold.k==='go'? {cls:'tm-lead tm-go', lab:'', dig:'Go', pr:100}: {cls:'tm-work tm-done', lab:'', dig:'Done', pr:100};
   if(T&&T.date===d&&T.id===it.id){ const lead=T.phase==='lead', left= T.paused? T.paused/1000: (T.end-now)/1000, wl= lead? left: tWorkLeft(now);
     return {cls: lead? 'tm-lead': T.sw===1? 'tm-sw': 'tm-work', lab:tLab(), dig: lead? String(Math.max(1,Math.ceil(left))): T.sw===1? String(Math.max(1,Math.ceil(left-wl))): fmtT(wl), pr: linePr(now)}; }
+  if(R&&R.date===d&&!(T&&T.date===d)&&R.up){ const el=Math.max(0,(now-R.st)/1000);
+    return {cls:'tm-up'+(R.mark?' tm-upm':'')+(R.grn?' tm-ready':''), lab:'Rested', dig:fmtT(Math.floor(el)), pr:linePr(now)}; }
   if(R&&R.date===d&&!(T&&T.date===d)){ if(R.go) return {cls:'tm-rest tm-fin tm-go', lab:'', dig:'Go', pr:100};
     const left=Math.max(0,(R.paused||R.end-now)/1000); return {cls: left<=5? 'tm-rest tm-fin': 'tm-rest', lab: R.paused? 'Paused': 'Rest', dig:fmtT(left), pr:linePr(now)}; }
   if(doneOf(S.progress[d]||{d:{}},it)>=it.sets) return TM_END;
@@ -376,7 +378,7 @@ function actFor(it,items,p,d){ const ex=exOf(it), done=doneOf(p,it), full=done>=
     if(T.phase==='lead') return ctl('lead two',sm('tcancel','Cancel')+`<button class="btn go s-go" data-act="tskip">Start now</button>`);
     if(T.paused) return ctl('paused',sm('tcancel','Cancel')+`<button class="btn go s-go" data-act="tpause">Resume</button>`+sm('tdone','Finish'));
     return ctl('work',sm('tadj','−15s',' data-d="-15" aria-label="15 seconds less"')+`<button class="btn s-go s-pause" data-act="tpause">Pause</button>`+sm('tadj','+15s',' data-d="15" aria-label="15 seconds more"')); }
-  if(R&&R.date===d&&!(T&&T.date===d)){ const more=sm('radd','+15s',' data-d="15" aria-label="15 seconds more rest"'), nx=items.find(x=>x.id===R.nid);
+  if(R&&R.date===d&&!(T&&T.date===d)&&!R.up){ const more=sm('radd','+15s',' data-d="15" aria-label="15 seconds more rest"'), nx=items.find(x=>x.id===R.nid);
     // the rest pauses (Pause, or Resume to go on); a rest before a timed set has Pause in place of −15s, since that set starts by itself
     if(R.paused) return ctl('rest paused',sm('rskip','Skip',' aria-label="Skip rest"')+`<button class="btn go s-go" data-act="rpause">Resume</button>`+more);
     return ctl('rest'+(R.go?' going':''),(nx&&exOf(nx).type==='time'? sm('rpause','Pause',' aria-label="Pause the rest"'): sm('radd','−15s',' data-d="-15" aria-label="15 seconds less rest"'))+`<button class="btn s-go s-rest" data-act="rskip">Skip rest</button>`+more); }
@@ -438,8 +440,8 @@ function setLabel(it,done){ if(exOf(it).type==='time') return `Start set ${done+
 function paneFor(it,items,p,d){
   const ex=exOf(it), timing=T&&T.id===it.id&&T.date===d, pane=ui.pane==='swap'? 'watch': ui.pane||'watch';
   const slow= it.pg&&/slow/.test(it.pg[1]||'')? (it.pg[0]==='down'? 'Much lighter today, so lower it slowly, about 3 seconds down. Slow reps keep it challenging.': 'Lower it slowly, about 3 seconds down. That keeps it hard until the next weight up is in reach.'): '';
-  const st=ex.steps||[], cue= posNote(it.ex)||riskNote(it.ex)||slow||(it.gr==='legs'? `Easy on your legs after today's leg work, so ${ex.name.toLowerCase()} instead of running or jumping.`: '')||(st.length>1? st[1]: st[0]||'');
-  const E=ui.edit&&ui.edit.id===it.id? ui.edit: null, edOpen=!!E&&!E.auto, rest=!!R&&R.date===d&&!R.go&&!(T&&T.date===d)&&(R.paused||R.end-Date.now())>5000;
+  const st=ex.steps||[], cue= posNote(it.ex)||riskNote(it.ex,d)||dampNote(d,it)||slow||(it.gr==='legs'? `Easy on your legs after today's leg work, so ${ex.name.toLowerCase()} instead of running or jumping.`: '')||(st.length>1? st[1]: st[0]||'');
+  const E=ui.edit&&ui.edit.id===it.id? ui.edit: null, edOpen=!!E&&!E.auto, rest=!!R&&R.date===d&&!R.go&&!(T&&T.date===d)&&(R.up||(R.paused||R.end-Date.now())>5000);
   // what takes the figure's place: the set editor, the set just done (while resting), or the list of sets done
   const fins=finOn(it,d), cele=celeOn(it,d), panel= cele||fins? '': edOpen? qEditor(it,p,E): rest&&E&&E.auto? setDone(it,p,E,d): ui.logv===it.id&&doneOf(p,it)? logList(it,p,d): '';
   const tm= fins? null: cele? TM_END: tmState(it,d), v=noPose(it.ex)? 'both': sesView(it.ex), spin= pane==='watch'&&v==='orbit', cur= pane==='steps'? 'steps': spin? 'orbit': 'both';
@@ -450,7 +452,7 @@ function paneFor(it,items,p,d){
     : noPose(it.ex)? `<div class="fbox stage rec">${figSVG(it.ex)}<span class="phase">${esc(ex.tempo||'')}</span></div>`
     : `<div class="fbox stage${spin?' orbit':''}" data-anim="${it.ex}"${spin?` data-yaw="${ui.yaw}" data-auto="1"`:''}>${figSVG(it.ex,0,'',v)}<span class="phase"></span>${spin?'<span class="spinhint">Drag to turn</span>':''}</div>`;
   const [cw,ch]=CWH, dd=bdPath(cw,ch,CPW), pr= tm? tm.pr.toFixed(2): 0;
-  return `<div class="sx3${panel?' m-log':''}${tm?' '+tm.cls:''}${timing&&T.paused||!timing&&R&&R.date===d&&R.paused?' paused':''}${cele?' cele'+(ui.cele.lite?' lite':''):''}${fins?' m-fin':''} ph-${phaseOf(it)}">
+  return `<div class="sx3${panel?' m-log':''}${tm?' '+tm.cls:''}${timing&&T.paused||!timing&&R&&R.date===d&&!R.up&&R.paused?' paused':''}${cele?' cele'+(ui.cele.lite?' lite':''):''}${fins?' m-fin':''} ph-${phaseOf(it)}">
   <section class="sxc s-fig"><svg class="tbd" viewBox="0 0 ${cw} ${ch}" preserveAspectRatio="none" aria-hidden="true"><path class="tbd-t" d="${dd}"/><path class="tbd-g" id="tbdg" d="${dd}" pathLength="100" stroke-dasharray="${pr} 100"/><path class="tbd-p" id="tbdp" d="${dd}" pathLength="100" stroke-dasharray="${pr} 100"/></svg>
     <div class="tpill${tm?'':' off'}" role="timer" aria-live="off"><small id="tph">${tm? esc(tm.lab): ''}</small><b class="tdig" id="tdig">${tm? tm.dig: ''}</b></div>
     ${statRow(it,p,d)}
@@ -458,7 +460,7 @@ function paneFor(it,items,p,d){
     <div class="sxf">${pane==='steps'? stepCap(it.ex): pane==='watch'? (cue?`<p class="cue">${ico('spark')}<span>${esc(cue)}</span></p>`:'<p class="cue" aria-hidden="true"></p>'):''}${seg}</div></section>
   <div class="s-dock">${pane==='steps'? stepCap(it.ex).replace('class="cue stc"','class="cue stc dk"'): ''}<div class="s-act" data-k="${actKey(it,p,d)}">${actFor(it,items,p,d)}</div></div></div>`;
 }
-const actKey=(it,p,d)=> finOn(it,d)? 'f': celeOn(it,d)? 'g': T&&T.id===it.id&&T.date===d? 't'+T.phase+(T.paused?'p':''): R&&R.date===d? 'r'+(R.paused?'p':''): doneOf(p,it)>=it.sets? 'n': 'g';
+const actKey=(it,p,d)=> finOn(it,d)? 'f': celeOn(it,d)? 'g': T&&T.id===it.id&&T.date===d? 't'+T.phase+(T.paused?'p':''): R&&R.date===d&&!R.up? 'r'+(R.paused?'p':''): doneOf(p,it)>=it.sets? 'n': 'g';
 // why a move was swapped on its own: your equipment, a move you set aside, a position that's out of reach for now, or a limit
 function autoWhy(it){ const f=it.auto.from, n=EX[f].name, no=(S.pref.no||{})[f];
   return it.auto.why==='gear'? `swapped for your equipment (was ${n})`: no? `swapped: you ${no==='hurt'?'said it hurt':'set it aside'} (was ${n})`
@@ -477,7 +479,7 @@ function repNote(it,lg,E){ if(E.auto) return 'Logged as planned'; const g=gearOf
 function qEditor(it,p,E){ const lg=logOf(p,it,E.k)||{}, timed=lg.s!=null, ws=wSteps(it,ui.date), hasW=ws.length>1||ws[0]>0, dp=lg.dp||[], rl=exOf(it).uni?'Reps each side':'Reps';
   const row=(lab,f,d,val,more,less,pi)=>{ const pa= pi!=null? ` data-p="${pi}"`: ''; return `<div class="qrow"><span>${lab}</span><span class="stepper"><button data-act="qadj" data-f="${f}" data-d="${-d}"${pa} aria-label="${less}">${PM(-1)}</button><output>${val}</output><button data-act="qadj" data-f="${f}" data-d="${d}"${pa} aria-label="${more}">${PM(1)}</button></span></div>`; };
   const wv=x=> x>0? wDisp(x): 'None', rw=(o,pi)=> row(rl,'r',1,o.r,'One rep more','One rep less',pi)+(hasW? row('Weight','w',1,wv(o.w),'Heavier','Lighter',pi): '');
-  const main= timed? row('Seconds','s',5,lg.s,'5 seconds more','5 seconds less'): rw(lg);
+  const main= timed? row('Time','s',5,tLen(lg.s),'More time','Less time'): rw(lg);
   const parts= timed||!hasW? '': dp.map((x,q)=>`<div class="qpt dp"><p class="qpl"><b>Then, lighter${dp.length>1?` (${q+2})`:''}</b><button class="btn xs ghost" data-act="qpdel" data-p="${q}">Remove</button></p>${rw(x,q)}</div>`).join('')
     + (dp.length<3? `<button class="qadd" data-act="qpadd">${PM(1)}<span>${dp.length?'Switched weights again? Add another part':'Switched weights mid-set? Add the rest of the set'}</span></button>`: '');
   return `<div class="qedit" role="group" aria-label="${it.blk==='cardio'?'Round':'Set'} ${E.k+1}"><div class="qh"><p><b>${it.blk==='cardio'?'Round':'Set'} ${E.k+1}</b><small>${esc(repNote(it,lg,E))}</small></p><button class="btn xs ghost qnd" data-act="qdel">Not done</button></div>
@@ -549,7 +551,8 @@ function swapSheet(){ const d=ui.date, W=ui.sw, items=itemsFor(d), it=W&&items.f
   const btns=k=>cust? `<button class="btn sm ghost" data-act="swuse" data-ex="${k}">Today</button><button class="btn sm mint" data-act="swuse" data-ex="${k}" data-al="1">Always</button>`: `<button class="btn sm mint" data-act="swuse" data-ex="${k}">Use this</button>`;
   // a warm-up, cardio or cool-down move swaps for another of its kind
   // (a cool-down move also lists the recovery you have here: rolling, massage, breathing, heat and cold)
-  const lim=limSet(), wl0= ex.warm? Object.keys(EX).filter(k=>k!==it.ex&&!skip.has(k)&&!lim.has(k)&&avail(k,g)&&grpOn(k)&&(it.blk==='cardio'? EX[k].cardio&&EX[k].ph!=='warm'||k==='march_in_place': EX[k].ph===ex.ph)): null;
+  // (low-impact cardio for you, from your knees, back, age or weight: no jumping or jogging in the list either)
+  const lowC=RX().cardio.low, lim=limSet(d), wl0= ex.warm? Object.keys(EX).filter(k=>k!==it.ex&&!skip.has(k)&&!lim.has(k)&&!(lowC&&(JUMPS.includes(k)||RUNS.includes(k)))&&avail(k,g)&&grpOn(k)&&(it.blk==='cardio'? EX[k].cardio&&EX[k].ph!=='warm'||k==='march_in_place': EX[k].ph===ex.ph)): null;
   const wl= wl0&&wl0.filter(k=>!EX[k].rec).slice(0,5), wr= wl0? wl0.filter(k=>EX[k].rec).sort((a,b)=>recOrd(a)-recOrd(b)): [];
   // you picked something cold on a lifting day: say why that's a poor time, what to do today instead, and when it fits
   if(W.cold&&EX[W.cold]) return head+chosen+coldGuard(it,W.cold,d);
@@ -562,13 +565,15 @@ function swapSheet(){ const d=ui.date, W=ui.sw, items=itemsFor(d), it=W&&items.f
 function noteSwap(d,from){ if(!from||(!S.progress[d]&&SES!==d)) return; const p=prog(d); p.sw=[...new Set([...(p.sw||[]).filter(k=>k!==from),from])].slice(-12); }
 // make the swap: today's move changes, and whatever the answer taught Spotter is kept
 function doSwap(id,k,always){ const d=ui.date, items=itemsFor(d), it=items.find(x=>x.id===id); if(!it) return; const u=snapshot(), P=swapPlan(it), from=it.ex;
+  // the day's plan is kept as it is first, so a swap made before the first set still fits it after the changes below
+  lockDay(d);
   if(P.mob){ S.prof.mob=Object.assign({},S.prof.mob,{[P.mob[0]]:P.mob[1]}); S.prof.mobAt=todayISO(); }
   if(P.no){ S.pref.no[from]=P.no; delete S.pref.like[from]; } noteSwap(d,from);
   // a warm-up, cardio or cool-down slot is rebuilt once its move is set aside: the pick goes on whatever now fills that slot
   let key=id; if(P.no&&it.blk){ S.updatedAt=Date.now(); genFresh(); const after=itemsFor(d);
     if(!after.some(x=>x.id===id)){ const nw=after.find(x=>x.blk===it.blk&&!items.some(y=>y.id===x.id)); if(nw) key=nw.id; } }
   const L=planOf(d).L, i= always? L.items.findIndex(x=>x.id===id): -1;
-  if(i>=0){ L.items[i]=swapItem(L.items[i],k); if(S.subs[d]) delete S.subs[d][id]; } else (S.subs[d]=S.subs[d]||{})[key]=k; always= i>=0;
+  if(i>=0){ L.items[i]=swapItem(L.items[i],k,d); if(S.subs[d]) delete S.subs[d][id]; } else (S.subs[d]=S.subs[d]||{})[key]=k; always= i>=0;
   ui.sw=null; ui.pane='watch'; if(ui.active===id) ui.active=key; persist(); closeAll(); render();
   toast(`${EX[k].name} ${always?'is now part of this workout':'today'}.${P.mob?' Your plan now fits that position.':P.no?` ${EX[from].name} is set aside.`:''}`,u); }
 
@@ -579,7 +584,7 @@ const liftDay=d=> itemsFor(d).some(x=>!exOf(x).warm);
 // the next day cold fits: a rest day, or a day with no lifting
 function nextColdDay(d){ for(let k=1;k<=7;k++){ const dt=addD(d,k); if(!planOf(dt).L||!liftDay(dt)) return dt; } return null; }
 // the guardrail for cold after lifting: what's wrong with now, what to do today instead, when it fits, and your choice
-function coldGuard(it,k,d){ const g=gearOf(d), lim=limSet(), heat=['rec_sauna','rec_steam_room','rec_hot_bath'].find(x=>avail(x,g)&&!lim.has(x)), nd=nextColdDay(d), nm=EX[k].name, lc=s=>s.charAt(0).toLowerCase()+s.slice(1);
+function coldGuard(it,k,d){ const g=gearOf(d), lim=limSet(d), heat=['rec_sauna','rec_steam_room','rec_hot_bath'].find(x=>avail(x,g)&&!lim.has(x)), nd=nextColdDay(d), nm=EX[k].name, lc=s=>s.charAt(0).toLowerCase()+s.slice(1);
   const when= nd? `${cap1(lc(nm))} fits ${nd===addD(d,1)? 'tomorrow': nice(nd,{weekday:'long'})} (${planOf(nd).L? 'no lifting that day': 'your rest day'}). How long to wait after lifting isn't known yet, so a day without lifting is the safe bet.`: `Save it for a day without lifting. How long to wait after lifting isn't known yet.`;
   const today= heat? `For today, ${lc(EX[heat].name)} is fine right after lifting and helps you relax.`: `For today, keep ${lc(exOf(it).name)}.`;
   return `<div class="swnote guard"><span class="gi" aria-hidden="true">${ico('coldplunge')}</span><div><b>Cold right after lifting can blunt muscle growth</b><p>${esc(today)}</p><p>${esc(when)}</p></div></div>
@@ -606,8 +611,9 @@ function finPane(items,p,d){ const s=daySummary(d), left=s.total-s.sets, mins=p.
 /* after the workout, if where you trained has a sauna, steam room, bath or cold plunge: what fits now, and what to save.
    Heat is fine right after lifting as far as research shows (drink water after); a cold plunge right after lifting can blunt muscle growth,
    and no study has shown how long a gap is enough, so it waits for a day without lifting. */
-function recAfter(items,d){ const g=gearOf(d), lift=items.some(x=>!exOf(x).warm), have=new Set(items.map(x=>x.ex)), rows=[], lc=s=>s.charAt(0).toLowerCase()+s.slice(1);
-  const heat=['rec_sauna','rec_steam_room','rec_hot_bath'].find(k=>avail(k,g)&&!have.has(k)), cold=avail('rec_ice_bath',g)&&!have.has('rec_ice_bath');
+function recAfter(items,d){ const g=gearOf(d), lim=limSet(d), lift=items.some(x=>!exOf(x).warm), have=new Set(items.map(x=>x.ex)), rows=[], lc=s=>s.charAt(0).toLowerCase()+s.slice(1);
+  // (through your limits for the day: pregnant, no sauna, steam room, hot bath or cold plunge)
+  const heat=['rec_sauna','rec_steam_room','rec_hot_bath'].find(k=>avail(k,g)&&!have.has(k)&&!lim.has(k)), cold=avail('rec_ice_bath',g)&&!have.has('rec_ice_bath')&&!lim.has('rec_ice_bath');
   if(heat) rows.push([EX[heat].tool,`${EX[heat].name}: ${EX[heat].tempo.toLowerCase()}`,'Good after a workout. Drink water after.']);
   if(cold&&lift){ const nd=nextColdDay(d); rows.push(['coldplunge','Save the cold plunge',`Right after lifting it can blunt muscle growth. It fits ${nd? (nd===addD(d,1)?'tomorrow':nice(nd,{weekday:'long'})): 'a rest day'}, a day without lifting.`]); }
   else if(cold) rows.push(['coldplunge',`Cold plunge: ${EX.rec_ice_bath.tempo.toLowerCase()}`,'No lifting today, so it fits.']);
@@ -651,12 +657,29 @@ function finFoot(items,p,d){ return p.fin? `<div class="tbtns two"><button class
 const keyMove=(it,items)=>{ const ph=phaseOf(it); return ph==='main'||ph==='cardio'||it===items[items.length-1]; };
 const CELE=1500;
 const celeOn=(it,d)=> !!ui.cele&&ui.cele.id===it.id&&ui.cele.d===d;
+/* tired from a move (reps came up two or more short, you rated it hard, or you moved on with sets left): the lifts still
+   to come today that work the same main muscle come down a step, the next lighter weight you own or two fewer reps.
+   Once each, with a quiet line on the card (damp holds the muscle). */
+function damp(d,src){ if(!src||SES!==d||d!==todayISO()) return 0; const e0=exOf(src); if(e0.warm) return 0;
+  const ms=Object.keys(e0.m).filter(m=>e0.m[m]>=1); if(!ms.length) return 0;
+  const p=S.progress[d], g=gearOf(d), mods=S.mods[d]=S.mods[d]||{}; let n=0;
+  for(const it of itemsFor(d)){ const e=exOf(it), m0=Object.assign({},mods[it.id]||{}), hit=ms.find(m=>(e.m[m]||0)>=1);
+    if(it.id===src.id||e.warm||it.blk||e.type!=='reps'||doneOf(p,it)>0||m0.damp||m0.skip||!hit) continue;
+    const w=+it.wt, lo=w>0? ownW(it.ex,g).filter(v=>v<w-.01).pop(): null;
+    if(lo) m0.wt=String(lo); else if(it.reps>4) m0.reps=it.reps-2; else continue;
+    m0.damp=hit; mods[it.id]=m0; n++; }
+  return n; }
+const dampNote=(d,it)=>{ const m=((S.mods[d]||{})[it.id]||{}).damp; return m&&MUSCLES[m]? `A step lighter than planned: your ${MUSCLES[m].name.toLowerCase()} worked hard on the last move.`: ''; };
 function completeSet(id,secs,quiet){ ui.logv=null;
   lockDay(ui.date); const d=ui.date, items=itemsFor(d), it=items.find(x=>x.id===id); if(!it) return;
   const p=prog(d), now=Date.now(); if(!p.s) p.s=now; delete p.fin;
   // back after a long break: the break beyond 15 minutes doesn't count as training time
   if(p.la&&now-p.la>IDLE) p.s=Math.min(now,p.s+(now-p.la-IDLE)); p.la=now;
   const k=doneOf(p,it), ex=exOf(it);
+  // a two-sided hold is timed for both sides; the log (and its target) is one side's seconds
+  if(secs&&ex.uni&&ex.type==='time') secs=Math.round(secs/2);
+  // moving on with sets left on an earlier lift counts as tired too
+  if(!ex.warm&&!it.blk&&k===0) for(const x of items) if(x.id!==id&&!exOf(x).warm&&!x.blk){ const n=doneOf(p,x); if(n>0&&n<x.sets) damp(d,x); }
   // what was planned goes in too (reps, sets, rounds), so the next session can tell a short set or a stopped move from a full one
   const of= it.blk==='cardio'? {of:it.sets}: {};
   setLog(d,it,k, ex.type==='time'? Object.assign({s:Math.round(secs!=null?secs:it.sec), ps:it.sec},of): Object.assign({r:it.reps, w:it.wt==='bw'?0:+it.wt, pr:it.reps, ns:it.sets},of));
@@ -669,14 +692,14 @@ function completeSet(id,secs,quiet){ ui.logv=null;
   // rest after a working set; short bursts of cardio get their own easy rest between rounds (even with the rest timer
   // off: that rest is part of the intervals)
   const rOn= ex.warm? !!(it.rs&&!itemDone): S.rest>0;
-  if(!allDone&&rOn) startRest(itemDone? nx: it, itemDone? doneOf(p,nx)+1: p.d[id]+1, !itemDone); else stopRest(true);
+  if(!allDone&&rOn) startRest(itemDone? nx: it, itemDone? doneOf(p,nx)+1: p.d[id]+1, !itemDone, it); else stopRest(true);
   // a timed move with sets still to go and no rest between them: the next set counts itself in (start once, it runs through)
   const autoT= !allDone&&!rOn&&!itemDone&&ex.type==='time'&&SES===d&&ui.date===d;
   // (a finished warm-up or cool-down move stays on screen with its green Done until you go on with Next exercise or a swipe)
   if(ex.warm){ ui.edit=null; }
   else { ui.edit={id,k,auto:1,adv: itemDone? (nx? nx.id: 'fin'): null}; ui.editScroll=1; }
   // the moment for a key move: the rest waits for it (so no rest time is lost), and it ends by itself
-  if(itemDone&&SES===d&&ui.view==='today'){ const key=keyMove(it,items), ms=RM.matches?600:key?CELE:850; ui.cele={id,d,lite:key?0:1}; if(R) R.end+=ms;
+  if(itemDone&&SES===d&&ui.view==='today'){ const key=keyMove(it,items), ms=RM.matches?600:key?CELE:850; ui.cele={id,d,lite:key?0:1}; if(R){ if(R.up) R.st+=ms; else R.end+=ms; }
     if(key){ sfx('cele'); buzz([40,50,40,50,60,320,140]); } else if(!quiet) sfx('done');
     clearTimeout(ui.celeT); ui.celeT=setTimeout(()=>{ ui.cele=null; render(); },ms); }
   else if(allDone){ if(!quiet) sfx('done'); buzz([80,60,80,60,200]); } else if(!quiet) sfx('set');
@@ -692,8 +715,8 @@ function nextUp(){ const E=ui.edit; if(!E||!E.adv||E.adv==='fin') return; const 
 function openEquip(d){ const L=planOf(d).L; if(!L){ toast('Rest day: nothing to adjust.'); return; }
   if(!ui.eq||ui.eq.d!==d){ const T=tmpOn(d); ui.eq={d,g:gearOf(d).id,subs:{},to:T?T.to:d}; } const E2=ui.eq, g=S.gear.sets[E2.g];
   // preview: the day's workout with that equipment and the swaps picked so far
-  const kG=S.gearDay[d], kS=S.subs[d]; S.gearDay[d]=E2.g; S.subs[d]=Object.assign({},kS||{},E2.subs); const out=itemsFor(d);
-  if(kG===undefined) delete S.gearDay[d]; else S.gearDay[d]=kG; if(kS===undefined) delete S.subs[d]; else S.subs[d]=kS;
+  const kG=S.gearDay[d], kS=S.subs[d]; S.gearDay[d]=E2.g; S.subs[d]=Object.assign({},kS||{},E2.subs); GENV++; const out=itemsFor(d);
+  if(kG===undefined) delete S.gearDay[d]; else S.gearDay[d]=kG; if(kS===undefined) delete S.subs[d]; else S.subs[d]=kS; GENV++;
   const used=new Set(out.map(x=>x.ex));
   const rows=L.items.filter(it=>!exOf(it).warm).map(it=>{ const o=out.find(x=>x.id===it.id), al=closeAlts(it.ex,g,new Set([...used].filter(k=>k!==(o&&o.ex))),4).filter(k=>k!==(o&&o.ex));
     const state= !o? 'gone': o.ex!==it.ex? 'swap': 'same';
@@ -725,13 +748,14 @@ function ensureTick(){ if(!tick) tick=setInterval(onTick,200); lineRun(); }
 const LEAD=.25;
 function linePr(now){ const pc=(tot,left)=> Math.max(0,Math.min(100,(tot-left)/Math.max(.5,tot-LEAD)*100));
   if(T){ if(T.hold) return 100; if(T.phase==='lead') return pc(T.total, T.paused? T.paused/1000: (T.end-now)/1000); return pc(T.total, Math.max(0,tWorkLeft(now))); }
+  if(R&&R.up) return R.mark? Math.min(100,Math.max(0,(now-R.st)/1000)/R.mark*100): 0;
   if(R){ return R.go? 100: pc(R.total, Math.max(0,(R.paused||R.end-now)/1000)); } return null; }
 // the line is drawn every frame (smooth, and never behind the clock); the clock's own checks still run on the tick
 let LRAF=0;
 function lineRun(){ if(LRAF) return; const f=()=>{ LRAF=0; if(!T&&!R) return; const now=Date.now(), v=linePr(now);
     if(v!=null&&!endShown()) for(const id of ['tbdp','tbdg']){ const e=document.getElementById(id); if(e) e.style.strokeDasharray=`${v.toFixed(2)} 100`; }
     // the moment the clock reaches zero, act on it now rather than at the next tick
-    if((T&&!T.hold&&!T.paused&&T.end<=now)||(R&&!R.go&&!R.paused&&R.end<=now)) onTick();
+    if((T&&!T.hold&&!T.paused&&T.end<=now)||(R&&!R.up&&!R.go&&!R.paused&&R.end<=now)) onTick();
     LRAF=requestAnimationFrame(f); };
   LRAF=requestAnimationFrame(f); }
 function maybeStopTick(){ if(!T&&!R&&tick){ clearInterval(tick); tick=null; } }
@@ -739,14 +763,27 @@ function startTimed(id){ lockDay(ui.date); const it=itemsFor(ui.date).find(x=>x.
   T={id,date:ui.date,phase:'lead',end:Date.now()+5000,total:5,paused:0,set:doneOf(S.progress[ui.date],it)+1,last:6}; renderTm(); ensureTick(); wake(); }
 // a timed set runs inside the session: the figure keeps moving above the countdown
 function renderTm(){ if(T&&!itemsFor(T.date).find(x=>x.id===T.id)) T=null; if(T) ui.active=T.id; render(); onTick(); }
-function startRest(nextIt,setN,same){
-  const rs= nextIt&&nextIt.rs!=null? nextIt.rs: restSec(exOf(nextIt)); R={date:ui.date,end:Date.now()+rs*1000,total:rs,paused:0,nid:nextIt.id,next: same? `set ${setN} of ${nextIt.sets}`: exOf(nextIt).name,same:!!same,go:false,last:4};
+/* Between sets of the same move: a countdown, then Go (and a timed set starts by itself). Between one move and the next:
+   a quiet count-up instead (0:00, 0:15, 0:45...), with no Go and nothing starting by itself; you start the next move when
+   you're set up for it. If the next move works the same main muscle as the one just finished, the clock turns green,
+   quietly, once the usual rest for it (60 to 90 seconds) has gone by; otherwise it stays neutral. */
+const UP_NEXT=30, UP_MAX=20*60;   // seconds: when an untouched finished move gives way to the next one; when the count-up gives up
+function startRest(nextIt,setN,same,from){
+  const rs= nextIt&&nextIt.rs!=null? nextIt.rs: restSec(exOf(nextIt));
+  if(!same){ const a=from? exOf(from).m: {}, b=exOf(nextIt).m, shared=Object.keys(a).some(m=>a[m]>=1&&(b[m]||0)>=1);
+    R={date:ui.date,up:1,st:Date.now(),mark: shared? Math.max(60,Math.min(90,rs||60)): 0,grn:0,total:0,paused:0,nid:nextIt.id,next:exOf(nextIt).name,same:false,go:false};
+    ensureTick(); return; }
+  R={date:ui.date,end:Date.now()+rs*1000,total:rs,paused:0,nid:nextIt.id,next:`set ${setN} of ${nextIt.sets}`,same:true,go:false,last:4};
   ensureTick();
 }
 // zero: Go takes the place of the time for about a second, then the next set is up
 function restGo(){ if(!R||R.go) return; R.go=true; R.goAt=Date.now(); R.goEnd=R.goAt+(RM.matches?700:1100); R.last=0; sfx('go'); buzz([120,60,120]); render(); }
 // Skip rest: a timed move still gets its five second count in (that's its lead-in); a set of reps goes straight to Go
-function restSkip(){ if(!R||R.go) return; if(R.paused){ R.end=Date.now()+R.paused; R.paused=0; } const nx=itemsFor(R.date).find(x=>x.id===R.nid), left=(R.end-Date.now())/1000;
+// picking a different move during a countdown: it becomes the count-up between moves, counted from when the rest began
+// (nothing starts by itself)
+function restToUp(nid){ if(!R||R.up) return; const items=itemsFor(R.date), from=items.find(x=>x.id===R.nid), to=items.find(x=>x.id===nid); if(!to) return;
+  const st=Math.min(Date.now(),(R.end||Date.now())-(R.total||0)*1000); startRest(to,0,false,from); R.st=st; }
+function restSkip(){ if(!R||R.go||R.up) return; if(R.paused){ R.end=Date.now()+R.paused; R.paused=0; } const nx=itemsFor(R.date).find(x=>x.id===R.nid), left=(R.end-Date.now())/1000;
   if(nx&&exOf(nx).type==='time'&&left>5.2){ R.end=Date.now()+5000; R.total=Math.max(R.total,5); R.last=4; onTick(); } else restGo(); }
 // the rest is over: on to the next set. A timed one starts its clock at Go (the last five seconds were its lead-in);
 // for reps, the next set is on screen and its button is ready. Anything you're in the middle of changing stays put.
@@ -782,11 +819,15 @@ function onTick(){
     else if(!T.paused&&left<=0){
       if(lead){ const it=itemsFor(T.date).find(x=>x.id===T.id), tot=it.sec*(exOf(it).uni?2:1); T={id:T.id,date:T.date,phase:'work',end:now+tot*1000,total:tot,start:now,paused:0,set:T.set,last:4,half:exOf(it).uni?it.sec:0,hold:{k:'go',until:now+(RM.matches?300:750)}}; sfx('go'); buzz(120); renderTm(); onTick(); }
       else { T.hold={k:'done',until:now+(RM.matches?400:950)}; sfx('done'); buzz([150,80,150]); renderTm(); onTick(); } } }
-  if(R&&R.paused&&!R.go) setTm(fmtT(R.paused/1000));
+  if(R&&R.up){ const el=Math.max(0,(now-R.st)/1000); setTm(fmtT(Math.floor(el)));
+    // the usual rest for the same muscle has gone by: green, quietly (no sound, no Go)
+    if(R.mark&&!R.grn&&el>=R.mark){ R.grn=1; render(); }
+    // a move just finished: half a minute on (or at Confirm), the next move comes up, with the count still going
+    const E=ui.edit; if(E&&E.auto&&!E.fin&&E.adv===R.nid&&ui.active===E.id&&SES===R.date&&ui.view==='today'&&ui.date===R.date&&!ui.cele&&el>=UP_NEXT){ nextUp(); return; }
+    if(el>UP_MAX) stopRest(); }
+  else if(R&&R.paused&&!R.go) setTm(fmtT(R.paused/1000));
   else if(R){ const left=(R.end-now)/1000;
-    if(!R.go){
-      // a move just finished: halfway through its rest (or at Confirm) the next move comes up, with the rest still running
-      const E=ui.edit; if(!R.same&&E&&E.auto&&!E.fin&&E.adv===R.nid&&ui.active===E.id&&SES===R.date&&ui.view==='today'&&ui.date===R.date&&!ui.cele&&left>0&&left<=Math.max(10,R.total/2)){ nextUp(); return; } const fin=left<=5;
+    if(!R.go){ const fin=left<=5;
       // five seconds out: the set panel steps aside, the next set comes back, and the border turns slowly from blue to green
       if(fin!==!!R.fin){ R.fin=fin?1:0; if(fin&&left>4) sfx('soon'); render(); }
       setTm(fmtT(Math.max(0,left)),(1-Math.max(0,left)/R.total)*100);

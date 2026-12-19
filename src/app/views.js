@@ -49,7 +49,7 @@ function openGuide(id){
   const chips=Object.entries(ex.m).sort((a,b)=>b[1]-a[1]).map(([m,w])=>`<span class="mchip" style="${mStyle(m)}">${esc(MUSCLES[m].name)} <small>${w>=1?'main':w>=.5?'helps':'minor'}</small></span>`).join('');
   const inToday= r.L&&itemsFor(d).some(x=>x.ex===id);
   const adds= ex.warm? '': `<div class="gadd">${!ok?`<p class="note">Not possible with ${esc(g.name)}. It needs ${esc(listJoin(gearNeed(id)))}.</p>`:''}${lim?'<p class="note">You marked a limit this move can aggravate. Go light, and skip it if it hurts.</p>':''}
-    <div class="lrow">${r.L&&ok?(inToday?'<span class="pill">In today\'s workout</span>':`<button class="btn mint" data-act="addtoday" data-ex="${id}">Add to today</button>`):''}<button class="btn ghost" data-act="addto" data-ex="${id}">Add to a workout</button></div></div>`;
+    <div class="lrow">${r.L&&ok?(inToday?'<span class="pill">In today\'s workout</span>':`<button class="btn mint" data-act="addtoday" data-ex="${id}">Add to today</button>`):''}${AUTO()&&!Object.keys(S.loadouts).length? '': `<button class="btn ghost" data-act="addto" data-ex="${id}">Add to a workout</button>`}</div></div>`;
   openSheet(`<div class="gw f-${libFam(id)}"><div class="shh"><h2>${esc(ex.name)}</h2><button class="btn ghost sm" data-act="close">${sheetStack.length?'Back':'Close'}</button></div>
   ${noPose(id)? `<div class="fbox big rec">${figSVG(id)}</div>`: `<div class="fbox big" data-anim="${id}">${figSVG(id,0,'','both')}<span class="phase"></span><button class="btn sm pp" data-act="pp">Pause</button></div>`}
   <div class="mchips">${chips}</div>
@@ -408,8 +408,9 @@ function viewSetup(){ const U=ui.setup, step=SETUP[U.i], d=U.d, n=SETUP.length;
     <div class="subody">${body}</div>
     <div class="sufoot"><button class="btn go" data-act="${last?'sudone':'sunext'}">${U.i===0?"Let's get started":last?'Start training':'Continue'}</button></div></div>`; }
 // the end of setup: your answers tried out for real. The plan, and the first workout, are built with them in place
-function autoPreview(d,g){ const keep={prof:S.prof,gear:S.gear,body:S.body,mode:S.mode};
+function autoPreview(d,g){ const keep={prof:S.prof,gear:S.gear,body:S.body,mode:S.mode};   // (your life stage from this step counts too: d.life2)
   try{ S.prof=Object.assign({},S.prof,{kind:d.kind==='custom'?'full':d.kind,life:d.life,lifeT:(d.lifeT||[]).slice(),exp:d.exp,days:d.days,mins:d.mins,split:d.style,limits:d.limits,sex:d.sex,age:d.age,sleep:d.sleep,move:d.move,eat:d.eat,push:d.push||'',pull:d.pull||'',jog:d.jog||'',stress:d.stress||'mid',sport:trainSport(d),disc:clone(d.disc||discOf({kind:d.kind})),sports:clone(d.sports||{}),tight:(d.tight||[]).slice(),mob:Object.assign({},d.mob),mobAt:Object.keys(d.mob||{}).length?todayISO():S.prof.mobAt,dow:(d.dayset&&d.dayset.length? d.dayset: defaultDays(d)).slice()});
+    if(d.life2&&d.sex!=='m') Object.assign(S.prof,lifeDraft(d.life2));
     S.gear={sets:Object.assign({},S.gear.sets,{[g.id]:g}),def:g.id}; S.body=Object.assign({},S.body,{focus:d.focus||[]}); S.mode='auto'; GENV++;
     const dows=trainDows(), seq=autoSeq(dows.length), t=todayISO(); let first=null; for(let k=0;k<8&&!first;k++){ const x=addD(t,k); if(genDay(x)) first=x; }
     if(d.kind==='stretch'){ let sd=null, sdD=''; for(let k=0;k<8&&!sd;k++){ sdD=addD(t,k); sd=stretchDay(sdD); }
@@ -433,7 +434,8 @@ function finishSetup(){ const U=ui.setup, d=U.d, u=snapshot();
   S.body.focus=d.focus; S.body.hIn=U.body.hIn; if(U.bf){ S.body.bfm='pic'; S.body.bf=U.bf; } if(Math.abs(U.body.lb-S.body.lb)>.01){ S.body.lb=U.body.lb; S.body.goal=U.body.lb; }
   const gid=S.gear.sets[U.gear.id]? U.gear.id: newId(); S.gear.sets[gid]=cleanGearSet(gid,U.gear); S.gear.def=gid;
   if(!Object.values(S.gear.sets).some(x=>!x.has.db&&!x.has.bench&&x.id!==gid)&&Object.keys(S.gear.sets).length<8){ const b=cleanGearSet('bwonly',GEAR_PRESETS.bw); if(!S.gear.sets.bwonly) S.gear.sets.bwonly=b; }
-  if(!U.keep) useBuilt(buildPlan(S.prof,S.gear.sets[gid],S.body.focus,{style:d.style,custom:d.custom,dayset:d.dayset}));
+  // the kind of plan first (it sets cardio and stretching), so the plan is built from it
   if(!U.keep) applyKind(d.kind||'full');
+  if(!U.keep) useBuilt(buildPlan(S.prof,S.gear.sets[gid],S.body.focus,{style:d.style,custom:d.custom,dayset:d.dayset}));
   BUILD=calcBuild(S.body,false); ui.setup=null; ui.view='today'; ui.date=todayISO(); ui.active=null; persist(); render(); window.scrollTo(0,0);
   toast(U.keep?'All set. Your plan now fits your equipment.':S.prof.kind==='stretch'&&S.mode==='auto'? 'Your stretching plan is ready.': S.mode==='auto'?"Spotter's plan is ready. Every workout is built fresh for you.":'Your plan is ready.',u); }

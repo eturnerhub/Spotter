@@ -10,8 +10,9 @@ function dbSummary(g){ if(!(g.has.db&&g.db.length)) return 'None'; const pr=g.db
 function loIcon(g,cls){ return `<span class="loi${cls?' '+cls:''}">${ico(g.icon||'custom')}</span>`; }
 // what today's workout would look like with loadout g
 function loPreview(g,d){ const r=planOf(d); if(!r.L) return null; const keep=S.gearDay[d], before=itemsFor(d);
-  if(g.id===S.gear.def) delete S.gearDay[d]; else S.gearDay[d]=g.id; const after=itemsFor(d);
-  if(keep) S.gearDay[d]=keep; else delete S.gearDay[d];
+  // (the day is worked out again with that equipment, then put back)
+  if(g.id===S.gear.def) delete S.gearDay[d]; else S.gearDay[d]=g.id; GENV++; const after=itemsFor(d);
+  if(keep) S.gearDay[d]=keep; else delete S.gearDay[d]; GENV++;
   const ch=[]; for(const b of before){ const a=after.find(x=>x.id===b.id);
     if(!a) ch.push(['out',`${EX[b.ex].name} is skipped`,'Nothing here works the same muscles.']);
     else if(a.ex!==b.ex) ch.push(['swap',`${EX[b.ex].name} → ${EX[a.ex].name}`,`Closest match ${a.auto&&a.auto.why==='limit'?'that suits your limits':'this equipment allows'}.`]);

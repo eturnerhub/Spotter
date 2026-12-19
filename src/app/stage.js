@@ -27,7 +27,16 @@ const PREG_MOD=new Set(['yog_downward_dog','yog_tree_pose','bal_center_balance',
   'rot_shadow_swing','rot_step_pivot_drive','rot_db_chop','rot_db_lift','rot_half_kneel_chop','rot_band_chop','rot_band_lift','rot_band_punch','lnd_single_leg_snap']);
 /* a move's own note for you, shown as its cue: pregnant (for the moves above), a sore knee (pad your knees, a shorter stance),
    or a sore lower back (slower, smaller). Moves that are set aside for these never reach a workout, so they get no note. */
-function riskNote(k){ const r=(EX[k]||{}).risk; if(!r) return ''; const T=lifeStage(), L=S.prof.limits||[];
+/* late pregnancy (from 20 weeks): a change for moves that load the belly face down. After birth, once cleared: core moves
+   stay in, with a line on what to watch for. A 2023 trial (Gluppe, J Physiother) found curl-ups 6 to 12 months after birth
+   didn't widen a tummy gap or worsen pelvic floor symptoms; the 2025 Canadian postpartum guideline (Davenport, BJSM) asks for
+   daily pelvic floor training and individual progression. */
+const LATE_CUE={plank:'Hands on a bench or the wall takes load off your belly. Stop if your belly domes or cones down the middle.',
+  mountain_climber:'Hands on a bench or the wall, and step instead of running. Stop if your belly domes or cones down the middle.'};
+const POST_CORE='If you feel pain, leaking or heaviness low in your pelvis, ease off or swap it.';
+function riskNote(k,d){ const T=lifeStage(d), L=S.prof.limits||[], e=EX[k]||{}, r=e.risk||{};
+  if(T&&T.s==='preg'&&T.late&&LATE_CUE[k]) return LATE_CUE[k];
+  if(T&&T.s==='post'&&!T.gentle&&!e.warm&&((e.m||{}).abs>=1||(e.m||{}).obliques>=1)) return POST_CORE;
   if(r.preg&&T&&T.s==='preg'&&PREG_MOD.has(k)) return r.preg;
   if(r.knee&&L.includes('knee')) return r.knee; if(r.back&&L.includes('back')) return r.back; return ''; }
 // where you are, for a day: weeks pregnant or since birth, and which rules apply
@@ -36,11 +45,18 @@ function lifeStage(d,p){ p=p||S.prof; d=d||todayISO(); const s=p.stage; if(!LSTA
   if(s==='post'){ const wk= p.born? Math.max(0,daysBetween(p.born,d)/7): null;
     if(wk!=null&&wk>=52) return null;
     const gentle=!p.clear, early=!gentle&&(wk==null||wk<12);
-    return {s, wk, gentle, early, ramp: gentle||wk==null? 1: Math.min(1,.6+.4*Math.max(0,wk-6)/6)}; }
+    return {s, wk, gentle, early, ramp: gentle? 1: wk==null? .6: Math.min(1,.6+.4*Math.max(0,wk-6)/6)}; }   // cleared with no birth date: start at 60%
   return {s}; }
+// pregnant (on day d): no calorie deficit, no fat-loss cardio, no weight-loss projection, whatever "eat less" says
+const pregOn=(p,d)=>{ const T=lifeStage(d||todayISO(),p); return !!(T&&T.s==='preg'); };
+const eatLess=p=>(p||S.prof).eat==='less'&&!pregOn(p||S.prof);
+/* extra calories a day when pregnant, by trimester: none in the first (to 13 weeks), about 340 in the second (14 to 27),
+   about 450 from 28 weeks (Institute of Medicine Dietary Reference Intakes, repeated by ACOG's nutrition guidance).
+   No due date: none, so the targets stay at what you burn. */
+const pregKcal=T=> !T||T.s!=='preg'||T.wk==null||T.wk<14? 0: T.wk<28? 340: 450;
 const wkTxt=w=>w==null? '': `${Math.max(1,Math.round(w))} ${Math.round(w)===1?'week':'weeks'}`;
 // moves set aside for your stage (joins your limits, so swaps and every picker leave them out too)
-function stageLim(p){ const T=lifeStage(todayISO(),p); if(!T) return [];
+function stageLim(p,d){ const T=lifeStage(d||todayISO(),p); if(!T) return [];
   if(T.s==='preg') return [...HEATX,...COLDX,...(T.late? [...SUPINE,...PRONE,...JUMPS]: [])];
   if(T.s==='post') return T.gentle? ['inchworm',...PRONE,...JUMPS,...RUNS]: T.early? [...JUMPS,...RUNS]: [];
   return []; }
@@ -61,7 +77,7 @@ function stageWhyLines(p){ const T=lifeStage(todayISO(),p); if(!T) return [];
 // pregnancy warning signs (ACOG): shown with the day's reasons
 const PREG_STOP='Stop and call your doctor or midwife if you have bleeding, fluid leaking, regular painful contractions, dizziness, a headache, chest pain, calf pain or swelling, shortness of breath before you start, or weakness that affects your balance.';
 // traits your stage brings into workouts (with sports' traits): balance and an upper-back move for menopause
-const stageTraits=()=>{ const T=lifeStage(); return T&&T.s==='meno'? ['balance','thext']: []; };
+const stageTraits=d=>{ const T=lifeStage(d); return T&&T.s==='meno'? ['balance','thext']: []; };
 
 /* ---------- the editor: Profile sheet (pd) and setup (su) ---------- */
 const lifeDraft=p=>({cyc:p.cyc?1:0,stage:p.stage||'',due:p.due||'',born:p.born||'',clear:p.clear?1:0});

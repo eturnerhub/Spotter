@@ -183,7 +183,8 @@ const opVol=op=> op&&op.date? wkPlanVol(wkStart(op.date)): tplVol(wkTpl());
 function toDesigner(){ ui.bview='wiz'; ui.wiz={kind:'weekfresh'}; go('plan'); scrollTo(0,0); }
 // open one of your weeks in Build
 function toWeek(w){ ui.bview='week'; ui.btpl=w; closeAll(); if(ui.view!=='plan') go('plan'); else render(); scrollTo(0,0); }
-function newItem(exId){ const ex=EX[exId], it={id:newId(),ex:exId,sets:ex.def.sets,wt:ex.def.wt}; if(ex.type==='time') it.sec=ex.def.sec; else it.reps=ex.def.reps; return it; }
+// (weight: worked out for you, like a swap; bodyweight and band moves are bodyweight)
+function newItem(exId){ const ex=EX[exId], it={id:newId(),ex:exId,sets:ex.def.sets,wt:(NEED[exId]||{}).load? moveWt(exId,todayISO()): 'bw'}; if(ex.type==='time') it.sec=ex.def.sec; else it.reps=ex.def.reps; return it; }
 function confirmTap(key,fn,rr){ if(ui.confirm===key){ ui.confirm=null; fn(); } else { ui.confirm=key; (rr||render)(); setTimeout(()=>{ if(ui.confirm===key){ ui.confirm=null; (rr||render)(); } },3000); } }
 function setDay(dt,val){ const def=tplFor(wkStart(dt)).days[dowOf(dt)], cur=S.overrides[dt];
   if(cur&&(cur.mv||cur.mvno)){ unmove(dt); moveKey=''; }
@@ -226,7 +227,7 @@ document.addEventListener('click',e=>{
         // the timed move stays on screen while its clock runs; in the last seconds of a rest (or the moment after a set)
         // a tap picks the move to go to instead
         if(T&&T.date===ui.date){ toast('The timer is running. Finish or cancel it to change moves.'); break; }
-        if(ui.cele) ui.cele=null; if(R&&R.date===ui.date){ R.nid= id==='fin'? null: id; R.same=false; }
+        if(ui.cele) ui.cele=null; if(R&&R.date===ui.date){ if(id==='fin'){ R.nid=null; R.same=false; } else if(R.up) R.nid=id; else if(id!==R.nid) restToUp(id); }
         if(!showsMove(id)) break; }
       // tapping the title of the move you're on reads its note, if today's version is different
       if(SES&&id===SES_A){ const it=itemsFor(ui.date).find(x=>x.id===id), n=it&&noteFor(it,ui.date); if(n) toast(n.text); break; }
@@ -251,7 +252,8 @@ document.addEventListener('click',e=>{
     case 'mlv': case 'mlvset': { const m=t.dataset.m, ws=wkStart(todayISO()), cur=mLevel(m,ws), minor=!MAIN.includes(m), lo=minor?0:-2;
       let v= a==='mlvset'? +t.dataset.v: Math.max(lo,Math.min(2,cur+(+t.dataset.d))); if(v===cur) break; const u=snapshot();
       S.pref.mus=S.pref.mus||{}; S.pref.skip=S.pref.skip||{};
-      if(v===-2){ S.pref.skip[m]=ws; S.pref.mus[m]=-1; } else { delete S.pref.skip[m]; if(v) S.pref.mus[m]=v; else delete S.pref.mus[m]; }
+      // (skipping this week leaves your usual level alone: it comes back next week)
+      if(v===-2){ S.pref.skip[m]=ws; } else { delete S.pref.skip[m]; if(v) S.pref.mus[m]=v; else delete S.pref.mus[m]; }
       persist(); render(); if(!$('#sheet').hidden&&ui.mus===m) reSheet(()=>openMus(m));
       toast(v===-2? `${mName(m)} skipped this week. It catches up next week.`: `${mName(m)}: ${LVN[v].toLowerCase()}${v===0&&minor?', from other moves':''}.`,u); } break;
     case 'clv': { const L=['off','less','auto','more'], i=Math.max(0,Math.min(3,L.indexOf(S.prof.cardio||'auto')+(+t.dataset.d))), u=snapshot(); S.prof.cardio=L[i]; persist(); render(); toast(`Cardio: ${['off','less','normal','more'][i]}.`,u); } break;
@@ -277,7 +279,7 @@ document.addEventListener('click',e=>{
     case 'qadj': { const x=editTarget(); if(!x) break; const [E,it]=x, p=prog(ui.date), lg=Object.assign({},logOf(p,it,E.k)), f=t.dataset.f, dd=+t.dataset.d;
       // a part after the first (data-p) is changed the same way as the first part
       const pi=t.dataset.p, o= pi!=null&&lg.dp&&lg.dp[+pi]? (lg.dp=lg.dp.map(y=>Object.assign({},y)))[+pi]: lg;
-      if(f==='r') o.r=Math.max(0,Math.min(100,o.r+dd)); else if(f==='s') o.s=Math.max(0,Math.min(TMAX,o.s+dd));
+      if(f==='r') o.r=Math.max(0,Math.min(100,o.r+dd)); else if(f==='s') o.s=tStep(o.s,dd,0,TMAX);
       else { const ws=wSteps(it,ui.date), w0=o.w; let i=ws.findIndex(w=>Math.abs(w-o.w)<.01); if(i<0) i=ws.filter(w=>w<o.w).length-(dd>0?1:0); o.w=ws[Math.max(0,Math.min(ws.length-1,i+dd))];
         // a lighter (or heavier) weight for the part done after switching: its reps follow, so the work it covers stays the same
         if(pi!=null&&w0>0&&o.w>0&&o.w!==w0) o.r=Math.max(1,Math.min(50,Math.round(o.r*w0/o.w))); }
@@ -290,6 +292,7 @@ document.addEventListener('click',e=>{
     // the reps you got, from the chips under a set just done; two or more short with sets to go: offer a lighter weight
     case 'rpick': { const x=editTarget(); if(!x) break; const [E,it]=x, d=ui.date, p=prog(d), r=+t.dataset.r;
       const was=logOf(p,it,E.k)||{}; setLog(d,it,E.k,Object.assign({r,dp:undefined}, r!==(was.pr||it.reps)? {fx:1}: {})); E.picked=1; const lg=logOf(p,it,E.k);
+      if(r<=(was.pr||it.reps)-2) damp(d,it);
       // short of the target: offer to finish the set lighter (only while the set is still a single part)
       E.fin= r<(lg.pr||it.reps)? finOf(it,lg,d): null; snapVol(d); persist(); render(); } break;
     // finish the set lighter: the rest of it goes in as a second part, and the sets still to come move down to that weight
@@ -367,10 +370,10 @@ document.addEventListener('click',e=>{
     case 'tcancel': T=null; renderTm(); maybeStopTick(); break;
     case 'tpause': if(T&&!T.hold){ const n=Date.now(); if(T.paused){ T.end=n+T.paused; if(T.sw===1) T.swEnd=n+(T.swP||0); T.paused=0; } else { T.paused=Math.max(0,T.end-n); if(T.sw===1) T.swP=Math.max(0,T.swEnd-n); } renderTm(); } break;
     case 'tdone': if(T){ const i=T.id, sec= T.phase==='work'? Math.max(0,Math.round(T.total-Math.max(0,tWorkLeft(Date.now())))): 0; T=null; renderTm(); completeSet(i,sec); } break;
-    case 'radd': if(R&&!R.go&&R.paused){ R.paused=Math.max(1000,R.paused+(+t.dataset.d)*1000); R.total=Math.max(R.total,R.paused/1000); render(); onTick(); break; }
+    case 'radd': if(R&&R.up) break; if(R&&!R.go&&R.paused){ R.paused=Math.max(1000,R.paused+(+t.dataset.d)*1000); R.total=Math.max(R.total,R.paused/1000); render(); onTick(); break; }
       if(R&&!R.go){ R.end+=(+t.dataset.d)*1000; R.total=Math.max(R.total,(R.end-Date.now())/1000); if(R.end<=Date.now()) R.end=Date.now()+100; R.last=4; onTick(); } break;
     case 'rskip': restSkip(); break;
-    case 'rpause': if(R&&!R.go){ const n=Date.now(); if(R.paused){ R.end=n+R.paused; R.paused=0; R.last=4; } else R.paused=Math.max(1000,R.end-n); render(); onTick(); } break;
+    case 'rpause': if(R&&!R.go&&!R.up){ const n=Date.now(); if(R.paused){ R.end=n+R.paused; R.paused=0; R.last=4; } else R.paused=Math.max(1000,R.end-n); render(); onTick(); } break;
     // the set just done is right: back to the move, or on to the next one if this move is finished
     case 'sdok': { const E=ui.edit; if(!E) break; if(E.adv&&E.adv!=='fin') nextUp(); else closeEdit(false); } break;
     case 'rgo': restDone(); break;
@@ -400,7 +403,7 @@ document.addEventListener('click',e=>{
       else { it.sets=Math.max(1,it.sets+dd); for(const d of wkDates(ui.wk)){ const md=S.mods[d]&&S.mods[d][id]; if(md&&md.sets) md.sets=Math.max(1,Math.min(LIM.exCap,md.sets+dd)); } }
       persist(); render(); ui.covPrev=null; const jv=judge(v,tplVol(wkTpl())); if(jv) toast(jv,u); } break;
     case 'covrep': case 'covwt': { const loc=locate(id); if(!loc.item) break; const it=loc.item, ex=exOf(it), dd=+t.dataset.d, u=snapshot();
-      if(a==='covrep'){ if(ex.type==='time'){ it.sec=Math.max(10,Math.min(TMAX,(it.sec||30)+dd*5)); } else { it.reps=Math.max(3,Math.min(30,(it.reps||10)+dd)); }
+      if(a==='covrep'){ if(ex.type==='time'){ it.sec=tStep(it.sec||30,dd,10,TMAX); } else { it.reps=Math.max(3,Math.min(30,(it.reps||10)+dd)); }
         for(const d in S.mods){ const md=S.mods[d][id]; if(md){ delete md.reps; delete md.sec; } } }
       else { const opts=wtOptions(it).map(o=>o[0]), i=opts.indexOf(String(it.wt)), n=opts[Math.max(0,Math.min(opts.length-1,(i<0?0:i)+dd))]; if(n==null||n===String(it.wt)) break;
         it.wt= n==='bw'? 'bw': +n; for(const d in S.mods){ const md=S.mods[d][id]; if(md) delete md.wt; } }
@@ -437,7 +440,7 @@ document.addEventListener('click',e=>{
     case 'setpat': { const u=snapshot(), i=+t.dataset.i, T=S.weeks[t.dataset.w]||S.weeks[S.wmain]; freezePast(); T.days[i]= t.dataset.v==='rest'? null: t.dataset.v; persist(); closeAll(); render(); toast(`${DAYS[i]} in ${T.name} is now ${t.dataset.v==='rest'?'a rest day':S.loadouts[t.dataset.v].name}.`,u); } break;
     case 'lotoggle': ui.openLo= ui.openLo===t.dataset.lo? null: t.dataset.lo; render(); break;
     case 'editex': openEditEx(t.dataset.lo,id); break;
-    case 'ed': { const [L,i]=findItem(t.dataset.lo,id); if(!L||i<0) break; const it=L.items[i], f=t.dataset.f, lim={sets:[1,10],reps:[1,50],sec:[5,TMAX]}[f]; it[f]=Math.max(lim[0],Math.min(lim[1],it[f]+(+t.dataset.d))); persist(); render(); reSheet(()=>openEditEx(t.dataset.lo,id)); } break;
+    case 'ed': { const [L,i]=findItem(t.dataset.lo,id); if(!L||i<0) break; const it=L.items[i], f=t.dataset.f, lim={sets:[1,10],reps:[1,50],sec:[5,TMAX]}[f]; it[f]= f==='sec'? tStep(it[f],+t.dataset.d,5,TMAX): Math.max(lim[0],Math.min(lim[1],it[f]+(+t.dataset.d))); persist(); render(); reSheet(()=>openEditEx(t.dataset.lo,id)); } break;
     case 'mv': { const [L,i]=findItem(t.dataset.lo,id), j=i+(+t.dataset.d); if(L&&j>=0&&j<L.items.length){ const x=L.items.splice(i,1)[0]; L.items.splice(j,0,x); persist(); render(); reSheet(()=>openEditEx(t.dataset.lo,id)); } } break;
     case 'rm': { const [L,i]=findItem(t.dataset.lo,id); if(L&&i>-1){ const u=snapshot(), nm=exOf(L.items[i]).name; L.items.splice(i,1); persist(); closeAll(); render(); toast(`Removed ${nm}.`,u); } } break;
     case 'swapperm': { const [L,i]=findItem(t.dataset.lo,id); if(L&&i>-1){ const u=snapshot(); L.items[i]=swapItem(L.items[i],t.dataset.ex); persist(); closeAll(); render(); toast(`Swapped in ${EX[t.dataset.ex].name}.`,u); } } break;
@@ -501,7 +504,7 @@ document.addEventListener('click',e=>{
     case 'tadj': ui.adjD=t.dataset.d2||ui.date; openTodayAdj(ui.adjD); break;
     case 'dx': { const d=ui.adjD||ui.date; setDx(d,t.dataset.f,t.dataset.v); render(); reSheet(()=>openTodayAdj(d)); } break;
     case 'dxreset': { const d=t.dataset.d2||ui.adjD||ui.date, u=snapshot(); if(S.dayx[d]&&(S.dayx[d].mv||S.dayx[d].mvno)){ unmove(d); moveKey=''; } delete S.dayx[d]; delete S.sore[d]; delete S.gearDay[d]; unlockDay(d); persist(); render(); reSheet(()=>openTodayAdj(d)); toast("Back to Spotter's plan for this day.",u); } break;
-    case 'effort': { const p=prog(ui.date), e=t.dataset.ex, v=t.dataset.v; p.f=p.f||{}; if(p.f[e]===v) delete p.f[e]; else p.f[e]=v; persist(); render(); } break;
+    case 'effort': { const p=prog(ui.date), e=t.dataset.ex, v=t.dataset.v; p.f=p.f||{}; if(p.f[e]===v) delete p.f[e]; else p.f[e]=v; if(p.f[e]==='h') damp(ui.date,itemsFor(ui.date).find(x=>x.ex===e)); persist(); render(); } break;
     case 'mode': setMode(t.dataset.v==='custom'?'custom':'auto'); break;
     case 'adow': { const i=+t.dataset.v, a2=trainDows(), k=a2.indexOf(i); if(k>-1){ if(a2.length>1) a2.splice(k,1); } else a2.push(i); a2.sort((x,y)=>x-y);
       const u=snapshot(); S.prof.dow=a2; S.prof.days=a2.length; persist(); render(); toast(`Training ${plural(a2.length,'day')} a week.`,u); } break;
@@ -522,7 +525,9 @@ document.addEventListener('click',e=>{
     case 'lodb': ui.loDb=!ui.loDb; render(); break;
     case 'loequip': setGearDay(ui.loSel); break;
     case 'lodef': { const u=snapshot(); S.gear.def=ui.loSel; persist(); render(); toast(`${S.gear.sets[ui.loSel].name} is now your usual equipment.`,u); } break;
-    case 'lodel': confirmTap('lodel',()=>{ const id=ui.loSel, g=S.gear.sets[id], u=snapshot(); delete S.gear.sets[id]; if(S.gear.def===id) S.gear.def=Object.keys(S.gear.sets)[0]; for(const k in S.gearDay) if(S.gearDay[k]===id) delete S.gearDay[k]; ui.loSel=gearOf(ui.date).id; persist(); render(); toast(`Deleted ${g.name}.`,u); }); break;
+    case 'lodel': confirmTap('lodel',()=>{ const id=ui.loSel, g=S.gear.sets[id], u=snapshot(); delete S.gear.sets[id]; if(S.gear.def===id) S.gear.def=Object.keys(S.gear.sets)[0]; for(const k in S.gearDay) if(S.gearDay[k]===id) delete S.gearDay[k];
+      // and nothing else points at it: weeks, week templates, or equipment you were using for a while
+      for(const k in S.weekGear) if(S.weekGear[k]===id) delete S.weekGear[k]; for(const w in S.weeks) if(S.weeks[w].gear===id) S.weeks[w].gear=null; if(S.gearTmp&&S.gearTmp.g===id) S.gearTmp=null; GENV++; ui.loSel=gearOf(ui.date).id; persist(); render(); toast(`Deleted ${g.name}.`,u); }); break;
     case 'loback': go(t.dataset.v); break;
     case 'unit': { if(ui.setup) setupRead(); S.unit=t.dataset.v; persist(); render(); } break;
     case 'rest': S.rest=Math.max(0,Math.min(180,S.rest+(+t.dataset.d))); persist(); render(); break;
@@ -538,7 +543,7 @@ document.addEventListener('click',e=>{
     case 'wkdset': { const u=snapshot(), T=S.weeks[t.dataset.w]||S.weeks[S.wmain], days=[0,1,2,3,4,5,6].filter(i=>T.days[i]), seq=days.map(i=>T.days[i]), nd=t.dataset.days.split(',').map(Number), W=[null,null,null,null,null,null,null];
       freezePast(); nd.forEach((d,i)=>W[d]=seq[i]); setDays(T.id,W); persist(); render(); toast(`${T.name}: workouts moved to ${nd.map(i=>DOW[i]).join(', ')}.`,u,'Rest days now fall between sessions that share muscles.'); } break;
     /* weeks: open, set, rotate, copy, vary */
-    case 'wkopen': openWeek(t.dataset.ws); break;
+    case 'wkcal': openWeek(t.dataset.ws); break;
     case 'tplopen': toWeek(t.dataset.w); break;
     case 'wkset': { const u=snapshot(), ws=t.dataset.ws, w=t.dataset.w; freezePast(); if(w) S.weekSet[ws]=w; else delete S.weekSet[ws]; persist(); render(); reSheet(()=>openWeek(ws)); toast(`Week of ${nice(ws,{month:'short',day:'numeric'})}: ${tplFor(ws).name}.`,u); } break;
     case 'wkgear': { const u=snapshot(), ws=t.dataset.ws, g=t.dataset.g; if(g) S.weekGear[ws]=g; else delete S.weekGear[ws]; persist(); render(); reSheet(()=>openWeek(ws)); toast(g? `Week of ${nice(ws,{month:'short',day:'numeric'})} uses ${S.gear.sets[g].name}. Workouts adjust to it.`: 'Back to the usual equipment for that week.',u); } break;

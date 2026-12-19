@@ -100,8 +100,11 @@ const soreMs=d=>(S.sore[d]||[]).filter(m=>MUSCLES[m]);
 function readyMap(d){ const fat=freshness(d,true), sore=new Set(soreMs(d)), o={};
   for(const m of MKEYS) o[m]= sore.has(m)? 0: Math.max(0,Math.min(1,1-(fat[m]||0)/7)); return o; }
 // volume already in the bank this week before day d: logged sets for days gone by, the plan for days still to come
+// (today with sets logged: what's logged, plus the sets still to come if the workout isn't finished)
 function doneBefore(ws,d){ const o={}, today=todayISO();
-  for(let x=ws;x<d;x=addD(x,1)){ if(x<today){ const p=S.progress[x]; if(!p) continue; if(!p.v) snapVol(x); for(const [m,v] of Object.entries(S.progress[x].v||{})) o[m]=(o[m]||0)+v; }
+  for(let x=ws;x<d;x=addD(x,1)){ const p=S.progress[x];
+    if(x<today||(x===today&&p&&hasWork(x))){ if(!p) continue; if(!p.v||x===today) snapVol(x); for(const [m,v] of Object.entries(S.progress[x].v||{})) o[m]=(o[m]||0)+v;
+      if(x===today&&!p.fin) for(const it of itemsFor(x)){ const rem=it.sets-doneOf(p,it); if(rem>0) addVol(o,Object.assign({},it,{sets:rem}),1); } }
     else for(const it of itemsFor(x)) addVol(o,it,1); }
   return o; }
 
@@ -110,7 +113,11 @@ function doneBefore(ws,d){ const o={}, today=todayISO();
    Within a range, beat the top of it on every set and the weight goes up; land inside it and you aim for one more rep;
    fall well short and the weight comes down a step. How a move felt (easy, right, hard) moves this along faster or slower. */
 function repRange(role,k,phase){ const m=EX[k]? topM(k): ''; let r;
+  // quick power moves stay short and crisp, loaded or not
+  if(EX[k]&&EX[k].pw) return [5,8];
   if(['calves','abs','obliques'].includes(m)) r=[12,20];
+  // one leg at a time (lunges, split squats, step-ups): a big lift's range whatever its place in the workout
+  else if(uniLower(k)) r= phase? [6,8]: [8,12];
   else if(role==='anchor') r= phase? [6,8]: [8,12];
   else if(role==='comp') r= phase? [8,10]: [10,14];
   else r= phase? [10,14]: [12,16];
@@ -152,18 +159,39 @@ function presc(k,role,d,g,ctx){ const ex=EX[k], H=lastExp(k,d), a=avail(k,g), [l
         else if(ra<25){ w=have; r=Math.min(25,ra+(H.f==='e'?2:1)); pg=['more',`+${r-ra} ${r-ra===1?'rep':'reps'}`]; }
         else { w=have; r=25; pg=['more','go slow']; } }
       else { w=have; r=Math.min(25,ra+1); pg=['more','+1 rep, heaviest you have']; } }
+    else if(fell&&(av>hi||(dn(have)&&dn(have)/have<.7))&&mn>=lo){
+      // fell short of the target but still did a full range of clean reps: keep the weight and aim a little lower, rather
+      // than dropping to a much lighter dumbbell (a step down from 25 to 12 throws away half the load)
+      w=have; r=Math.max(lo,mn); pg= r<pr0? ['down',`${r} reps`]: ['hold','same weight']; }
     else if(fell){ const w1=dn(have);
       // a step lighter, at reps worked out from your best set; a big drop gets slow reps so it still counts
       if(w1){ const br=Math.max(...top.map(x=>x.r||0)), big=w1/have<.75; w=w1; r=Math.max(lo,Math.min(hi,repsAt(Math.max(1,br),have,w1))); pg=['down',`−${wDisp(have-w1)}${big?', go slow':''}`]; }
       else { w=have; r=Math.max(Math.max(3,lo-3),Math.min(pr0,mn)); pg= r<pr0? ['down',`${r} reps`]: ['hold','same weight']; } }
     else { w=have; r= H.f==='h'||lowE? ra: Math.min(hi,ra+1); pg= r>ra? ['more','+1 rep']: ['hold','same as last time']; } }
-  else { w=guessW(k,d,g,own); r=hi; pg=['new','new']; }
+  else { w=guessW(k,d,g,own); r=lo; pg=['new','new'];
+    // the lightest weight you own would be too much for a first go at this one: bodyweight first
+    if(w==='bw') return {reps:Math.max(lo,ex.def.reps||lo),wt:'bw',pg}; }
   if(ctx.deload){ const w2=own.length? (snapW(w*.9,own)||w): Math.round(w*.9); if(w2<w) w=w2; r=lo; pg=['down','lighter week']; }
   return {wt:String(w),reps:Math.max(1,Math.round(r)),pg}; }
 // a move you've never done: scaled from a related move you have done, else a careful guess for your experience
-function guessW(k,d,g,own){ const def=+EX[k].def.wt||0;
-  for(const pool of Object.values(SLOT)) if(pool.includes(k)) for(const j of pool){ if(j===k) continue; const h=lastExp(j,d), dj=+(EX[j]&&EX[j].def.wt)||0; if(!h||!dj||!def) continue;
-    const wj=Math.max(...h.sets.map(x=>x.w||0)); if(wj>0) return own.length? snapW(wj*def/dj,own): Math.round(wj*def/dj); }
+/* Everything is worked out as the total weight moved (two dumbbells count twice), so a goblet squat with one 25 and a lunge
+   holding two dumbbells compare fairly. Two legs to one (a squat or Romanian deadlift you know to a lunge, split squat,
+   step-up or single-leg deadlift): about 60% of the two-leg total (0.55 to 0.65 is typical), and back the other way. A
+   reference that went badly last time (sets missed, reps two or more short, or rated hard) counts for 15% less. The guess snaps down to a weight you
+   own; if even the lightest is well over it, a move that can be done without weights starts at bodyweight. */
+const TOTW=(k,w)=>(EX[k].eq==='pair'? 2: 1)*w;
+const LOWC=k=>EX[k]&&EX[k].type==='reps'&&!EX[k].warm&&['quads','glutes','hamstrings'].includes(topM(k))&&!!(NEED[k]||{}).load;
+const uniLower=k=>LOWC(k)&&!!EX[k].uni;
+function guessW(k,d,g,own){ const ex=EX[k], def=+ex.def.wt||0, per=ex.eq==='pair'? 2: 1;
+  const fit=T=>{ const w=T/per; if(!own.length) return Math.max(1,Math.round(w));
+    if(own[0]>w*1.15&&(NEED[k]||{}).bwOk) return 'bw'; return snapW(w,own); };
+  const ref=j=>{ const h=lastExp(j,d); if(!h) return 0; const wj=Math.max(0,...h.sets.map(x=>x.w||0)), short=h.sets.some(x=>x.pr&&(x.r||0)<=x.pr-2); return wj>0? TOTW(j,wj)*(h.miss>0||h.f==='h'||short? .85: 1): 0; };
+  // the same slot, same kind (both two-legged or both one-legged): scaled by their usual weights
+  for(const pool of Object.values(SLOT)) if(pool.includes(k)) for(const j of pool){ if(j===k||!EX[j]) continue; const dj=+EX[j].def.wt||0; if(!dj||!def) continue;
+    if(LOWC(k)&&LOWC(j)&&!!EX[k].uni!==!!EX[j].uni) continue; const T=ref(j); if(T>0) return fit(T*TOTW(k,def)/TOTW(j,dj)); }
+  // two legs to one, or one to two, across the squat, hinge and single-leg slots
+  if(LOWC(k)) for(const j of [...new Set([...SLOT.squat,...SLOT.hinge,...SLOT.single])]){ if(j===k||!LOWC(j)||!!EX[j].uni===!!ex.uni) continue;
+    const T=ref(j); if(T>0) return fit(ex.uni? T*.6: T/.6); }
   const p=S.prof, f=(p.exp==='new'?.75:p.exp==='back'?.85:1)*(sexOf(p)==='f'?.65:sexOf(p)==='x'?.8:1)*((p.age||0)>=55?.85:1);
   return own.length? snapW(Math.max(own[0],def*f),own): Math.max(1,Math.round(def*f)); }
 
@@ -190,10 +218,10 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
   // stretching only, or the first weeks after birth: those days are stretching and recovery instead
   if(S.prof.kind==='stretch'||stageGentle(d)) return null;
   if(X.type==='rest'||(!on&&!ATYPES[X.type])) return null;
-  const ws=wkStart(d), today=todayISO(), seq=autoSeq(dows.length), R=RX(), g=gearOf(d), lim=new Set([...limSet(),...wkNo(ws)]), T=autoTargets(ws), W=waveOf(ws);
+  const ws=wkStart(d), today=todayISO(), seq=autoSeq(dows.length), R=RX(), g=gearOf(d), lim=new Set([...limSet(d),...wkNo(ws)]), T=autoTargets(ws), W=waveOf(ws);
   const done=doneBefore(ws,d), ready=Object.assign({},readyMap(d)), sore=soreMs(d), why=[], planned= on? seq[dows.indexOf(dw)]: null;
   // in season: the day you play, and the day before, go easy on what the sport works hardest (the rest of the week makes it up)
-  const SG=sportGuard(d); if(SG) for(const m of SG.ms) ready[m]=Math.min(ready[m]==null?1:ready[m],SG.lvl);
+  const ready0=Object.assign({},ready), SG=sportGuard(d); if(SG) for(const m of SG.ms) ready[m]=Math.min(ready[m]==null?1:ready[m],SG.lvl);
   const later=dows.filter(x=>x>dw).map(x=>seq[dows.indexOf(x)]).filter(t=>t);
   const left=m=>later.filter(t=>ATYPES[t].ms.includes(m)).length;
   // starting partway through a week: only the days from your first one count toward its targets
@@ -211,18 +239,19 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
         : `${ATYPES[best].n} work fell behind this week, so today catches it up instead of ${ATYPES[type].n.toLowerCase()}.`);
       type=best; } }
   else if(ATYPES[X.type]&&X.type!==planned&&!X.mv) why.push(`${ATYPES[type].n}, as you asked.`);
-  const STg=lifeStage(d), ms=ATYPES[type].ms, cap=S.prof.exp==='new'? 6: 8, en=(X.energy==='lo'? .7: X.energy==='hi'? 1.12: 1)*(STg&&STg.s==='post'? STg.ramp: 1), dose={};
+  const STg=lifeStage(d), ms=ATYPES[type].ms, cap=S.prof.exp==='new'? 6: 8, en=(X.energy==='lo'? .7: X.energy==='hi'? 1.12: 1), dose={};
   // after a hard day on your feet the legs get less (they've already worked); the rest of the week picks it up
   const legE= X.hard===2? .6: X.hard===1? .75: 1;
   // a normal session's share of each muscle's week, even when the week is ahead: what's owed comes on top, up to the cap
   const slotsIn=m=>Math.max(1,dows.filter(x=>ATYPES[seq[dows.indexOf(x)]].ms.includes(m)).length), asked=!!ATYPES[X.type];
   // and never less than a couple of sets for each muscle the day trains: short weeks still cover every main move, and time decides the rest
   for(const m of ms){ const share=(T[m]||0)/(asked? 2: slotsIn(m)), floor=(done[m]||0)>=wk(m)? 0: ['abs','calves'].includes(m)? 1.5: 2; dose[m]=Math.min(cap,Math.max(urg(m),share*.8,floor))*ready[m]*en*(LOWER.includes(m)?legE:1); }
-  const mins=X.mins||S.prof.mins||30, lowE=X.energy==='lo', lift=Math.max(8,(mins-blockMins(mins,false,R))*(lowE?.8:1)*(X.hard===2?.75:X.hard===1?.85:1)*(STg&&STg.s==='post'? STg.ramp: 1)), phase=W.blk%2;
+  const mins=X.mins||S.prof.mins||30, lowE=X.energy==='lo', lift=Math.max(8,(mins-blockMins(mins,false,R))*(lowE?.8:1)*(X.hard===2?.75:X.hard===1?.85:1)*(STg&&STg.s==='post'? STg.ramp: 1)), phase=W.blk%2;   // building back after birth: applied once, here (sets follow time)
   // standing all day already worked your calves: none today
   if(X.hard) dose.calves=0;
   const rem=Object.assign({},dose), used=new Set(), items=[];
-  const loadsTired=k=>Object.entries(EX[k].m).some(([m,w])=>w>=.5&&(ready[m]==null?1:ready[m])<.35);
+  // tired or sore muscles rule out any move they help with; a play-day guard only rules out moves where they do the main work
+  const loadsTired=k=>Object.entries(EX[k].m).some(([m,w])=>(w>=.5&&(ready0[m]==null?1:ready0[m])<.35)||(w>=1&&(ready[m]==null?1:ready[m])<.35));
   const gain=k=>Object.entries(EX[k].m).reduce((a,[m,w])=>a+Math.min(Math.max(0,rem[m]||0),w*3),0);
   // a first pass of a few sets each, so a short session still covers its main moves; time left adds sets after
   const perMove=Math.max(2,Math.min(R.maxSets,Math.floor(lift/2.5/Math.min(4,ATYPES[type].slots.length))));
@@ -272,7 +301,7 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
     let tries=0; while(minsOf(items.concat(it))>lift+1&&tries++<4){ const big=[...items].sort((a,b)=>b.sets-a.sets)[0]; if(!big||big.sets<=2) break; big.sets--; }
     if(minsOf(items.concat(it))<=lift+1){ items.push(it); used.add(k); why.push(`${EX[k].name} builds the strength to hold ${P.n.toLowerCase()}.`); } }
   // your sports (and bodyweight skills sprinkled in) add one move of their own, a different one each workout
-  if(!W.deload){ const TL=traitList().filter(t=>TRAIT[t]&&TRAIT[t].lift&&TRAIT[t].ty.includes(type)), n0=daysBetween('2024-01-01',d);
+  if(!W.deload){ const TL=traitList(d).filter(t=>TRAIT[t]&&TRAIT[t].lift&&TRAIT[t].ty.includes(type)), n0=daysBetween('2024-01-01',d);
     // done: a move added, or the trait already in today's moves, or no room. false: nothing of this trait fits today
     const tryT=t=>{ const T0=TRAIT[t];
       if(T0.lift.some(x=>used.has(x))) return true;

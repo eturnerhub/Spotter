@@ -29,7 +29,7 @@ function calendarCard(){ const today=todayISO(), w0=wkStart(today), seq=S.rot.se
       <div class="chips">${Ws.map(T=>`<button class="chip sm ico" data-act="rotadd" data-w="${T.id}">${ico('plus')}${esc(T.name)}</button>`).join('')}</div>
       ${seq.length>1?`<button class="btn sm ghost" data-act="rotstart">Start the turns from this week</button>`:''}</details>`: '';
   const row=k=>{ const ws=addD(w0,7*k), T=tplFor(ws), src=weekSource(ws), gid=S.weekGear[ws]||T.gear, gn=gid&&gid!==S.gear.def&&S.gear.sets[gid]? S.gear.sets[gid].name: '', light=wkDates(ws).some(d=>planOf(d).light);
-    return `<li><button class="yrow c-${T.c}${k===0?' now':''}" data-act="wkopen" data-ws="${ws}"><span class="yd">${esc(nice(ws,{month:'short',day:'numeric'}))}<small>${k===0?'this week':k===1?'next week':`in ${k} weeks`}</small></span><span class="yt"><i></i>${esc(T.name)}</span><span class="ym">${src==='set'?'<span class="xc set">set</span>':''}${gn?`<span class="xc">${ico('home')}${esc(gn)}</span>`:''}${light?'<span class="xc">light</span>':''}</span></button></li>`; };
+    return `<li><button class="yrow c-${T.c}${k===0?' now':''}" data-act="wkcal" data-ws="${ws}"><span class="yd">${esc(nice(ws,{month:'short',day:'numeric'}))}<small>${k===0?'this week':k===1?'next week':`in ${k} weeks`}</small></span><span class="yt"><i></i>${esc(T.name)}</span><span class="ym">${src==='set'?'<span class="xc set">set</span>':''}${gn?`<span class="xc">${ico('home')}${esc(gn)}</span>`:''}${light?'<span class="xc">light</span>':''}</span></button></li>`; };
   let yr='', lastM=-1;
   for(let k=4;k<52;k++){ const ws=addD(w0,7*k), mo=parseD(ws).getMonth(); if(mo!==lastM){ yr+=`${lastM>-1?'</ul>':''}<h4 class="mon">${MONTHS[mo]} ${parseD(ws).getFullYear()!==parseD(today).getFullYear()?parseD(ws).getFullYear():''}</h4><ul class="yr">`; lastM=mo; } yr+=row(k); }
   return `<section class="card zone">${ttl('clock','Calendar','pull','Which week runs when. Tap any week to change it')}
@@ -56,13 +56,17 @@ function dayGroups(v){ const o={}; for(const m in v) if(DAYG[m]){ const [n,g]=DA
 const MSHOW=['chest','front_delts','side_delts','triceps','lats','upper_back','rear_delts','traps','biceps','forearms','glutes','quads','hamstrings','adductors','calves','abs','obliques','lower_back'];
 // this week, every muscle: done, planned, and what counts as enough (its target, or for the smaller ones the low end of a healthy range)
 function wkMus(ws,T,so){ const done=wkDoneVol(ws), all=Object.assign({},done), today=todayISO();
-  if(!so) for(const d of wkDates(ws)) if(d>=today&&!hasWork(d)) for(const it of itemsFor(d)) addVol(all,it,1);
+  if(!so) for(const d of wkDates(ws)){ if(d>=today&&!hasWork(d)) for(const it of itemsFor(d)) addVol(all,it,1);
+    // today's workout under way: the sets still to come count too
+    else if(d===today&&hasWork(d)&&!(S.progress[d]||{}).fin){ const p=S.progress[d]; for(const it of itemsFor(d)){ const rem=it.sets-doneOf(p,it); if(rem>0) addVol(all,Object.assign({},it,{sets:rem}),1); } } }
   const o={}; for(const m of MSHOW){ const tg= T[m]>0? T[m]: MINOR[m]? TARGET[m][0]: 0, v=all[m]||0; o[m]={v,tg,f: tg? Math.min(1.2,v/tg): (mLevel(m,ws)===-2? 0: 1)}; } return o; }
 // stretching this week, by muscle (seconds held) and by tight spot
-function wkStretch(ws){ const m={}, area={}, today=todayISO();
-  for(const d of wkDates(ws)){ if(d<today&&!hasWork(d)) continue; for(const it of itemsFor(d)){ if(phaseOf(it)!=='cool') continue; const e=exOf(it), sec=(it.sec||30)*(it.sets||1)*(e.uni?2:1);
-    for(const k in (e.hm||{})) m[k]=(m[k]||0)+sec*e.hm[k]; for(const t in TIGHT) if(TIGHT[t].str.includes(it.ex)) area[t]=(area[t]||0)+sec; } }
-  return {m,area}; }
+// (tot: every stretch once, whether or not it's on a tight-spot list; area: by tight spot, where one stretch can help two.
+//  Rolling, massage, breathing and pelvic floor work in the cool-down aren't stretches.)
+function wkStretch(ws){ const m={}, area={}, today=todayISO(); let tot=0;
+  for(const d of wkDates(ws)){ if(d<today&&!hasWork(d)) continue; for(const it of itemsFor(d)){ if(phaseOf(it)!=='cool') continue; const e=exOf(it); if(e.rec) continue; const sec=(it.sec||30)*(it.sets||1)*(e.uni?2:1);
+    tot+=sec; for(const k in (e.hm||{})) m[k]=(m[k]||0)+sec*e.hm[k]; for(const t in TIGHT) if(TIGHT[t].str.includes(it.ex)) area[t]=(area[t]||0)+sec; } }
+  return {m,area,tot}; }
 const blueOf=v=>{ v=Math.max(0,Math.min(1,v)); const a=[44,62,120], b=[79,209,232]; return `rgb(${a.map((x,i)=>Math.round(x+(b[i]-x)*v)).join(',')})`; };
 const minsTxt=sec=>{ const n=Math.round(sec/60); return n>=1? `${n} min`: `${Math.round(sec)} sec`; };
 function cardioWeek(ws){ let sec=0; const today=todayISO(); for(const d of wkDates(ws)){ if(d<today&&!hasWork(d)) continue; for(const it of itemsFor(d)) if(phaseOf(it)==='cardio') sec+=(it.sec||0)*it.sets+(it.rs||0)*Math.max(0,it.sets-1)+(it.reps? it.reps*3*it.sets: 0); } return sec; }
@@ -103,7 +107,7 @@ function shapeCard(ws,T,dows,seq){ const R=RX(), view=ui.shapeV==='str'? 'str': 
       return `<li class="mrw${lv?' adj':''}${lv===-2?' skip':''}"><button class="mrn" data-act="mus" data-m="${m}"><span class="mn">${esc(mName(m))}${tag?`<em class="${lv===-2?'sk':lv?'up':''}">${tag}</em>`:''}</span><span class="mtr"><i style="width:${pct}%;background:${lv===-2?'transparent':heat(Math.min(1,x.f))}"></i>${x.tg?`<b style="left:${100/1.2}%"></b>`:''}</span><small>${fmt(x.v)}<span>/${fmt(x.tg)}</span></small></button>${lvBtns('mlv',m,mLow(m),minor? lv>0: lv>-2,lv<2)}</li>`; };
     const grp=[['push','Push'],['pull','Pull'],['legs','Legs'],['core','Core']].map(([g,n])=>`<div class="mgp g-${g}"><h4>${n}</h4><ul>${MSHOW.filter(m=>GRP(m)===g).map(row).join('')}</ul></div>`).join('');
     // cardio and stretching, under the muscles
-    const C=cardioWhy(), cw=cardioWeek(ws), cl={off:0,less:1,auto:2,more:3}[S.prof.cardio||'auto'], stw=wkStretch(ws), stTot=Object.values(stw.area).reduce((a,x)=>a+x,0), sl= S.prof.stretch===0? 0: 2+((S.pref||{}).str||0);
+    const C=cardioWhy(), cw=cardioWeek(ws), cl={off:0,less:1,auto:2,more:3}[S.prof.cardio||'auto'], stw=wkStretch(ws), stTot=stw.tot, sl= S.prof.stretch===0? 0: 2+((S.pref||{}).str||0);
     const xtra=`<div class="mgp g-x"><h4>Around the lifting</h4><ul>
       <li class="mrw xr${cl!==2?' adj':''}"><span class="mrn" role="group"><span class="mn"><span class="mnh">${ico('heart','hrt')}Cardio</span><em class="${cl!==2?'up':''}">${['Off','Less','Normal','More'][cl]}${R.cardio.walk>=15?', plus walks on rest days':''}</em></span><span class="mtr">${C.per?`<i style="width:${Math.min(100,cw/60/Math.max(1,C.per*dows.length)*100/1.2)}%;background:#FF7A6B"></i><b style="left:${100/1.2}%"></b>`:''}</span><small>${Math.round(cw/60)}<span> min</span></small></span>${lvBtns('clv','c','cardio',cl>0,cl<3)}</li>
       ${cl<2&&C.fatJob?`<li class="mwarn">${ico('heart')}<span>With fat to lose, less cardio means slower fat loss. Lifting still counts, and easy walks on rest days help.</span></li>`:''}
@@ -150,9 +154,11 @@ function howCard(ws,T,W,R,dows,seq){ const p=S.prof, C=cardioWhy(), [a,b]=repRan
    The target comes from your recovery and the time you have; asking for more takes a little from the muscles that are
    ahead, so your sessions keep their length. */
 function musWeek(m){ const ws=wkStart(todayISO()), today=todayISO(), days=[], mv={};
-  for(const d of wkDates(ws)){ const p=S.progress[d], did=hasWork(d), its= did||d>=today? itemsFor(d).filter(x=>!exOf(x).warm&&(exOf(x).m[m]||0)>0): [];
-    let dn=0, pl=0; for(const it of its){ const w=exOf(it).m[m], n= did? doneOf(p,it): it.sets; if(!n) continue; if(did) dn+=n*w; else pl+=n*w;
-      const r=mv[it.ex]=mv[it.ex]||{ex:it.ex,w,done:0,plan:0,days:[]}; if(did) r.done+=n; else r.plan+=n; if(!r.days.includes(d)) r.days.push(d); }
+  for(const d of wkDates(ws)){ const p=S.progress[d], did=hasWork(d), its= did||d>=today? itemsFor(d).filter(x=>!exOf(x).warm&&!exOf(x).nc&&(exOf(x).m[m]||0)>0): [];
+    // (today under way: the sets done count as done, the ones still to come as planned)
+    const open= did&&d===today&&!(p||{}).fin;
+    let dn=0, pl=0; for(const it of its){ const w=exOf(it).m[m], n= did? doneOf(p,it): it.sets, left= open? Math.max(0,it.sets-n): 0; if(!n&&!left) continue; if(did) dn+=n*w; else pl+=n*w; pl+=left*w;
+      const r=mv[it.ex]=mv[it.ex]||{ex:it.ex,w,done:0,plan:0,days:[]}; if(did) r.done+=n; else r.plan+=n; r.plan+=left; if(!r.days.includes(d)) r.days.push(d); }
     days.push({d,dn,pl,today:d===today,past:d<today&&!did}); }
   return {ws,days,moves:Object.values(mv).sort((a,b)=>b.w-a.w||(b.done+b.plan)-(a.done+a.plan)),done:days.reduce((a,x)=>a+x.dn,0),plan:days.reduce((a,x)=>a+x.pl,0)}; }
 function openMus(m){ ui.mus=m; openSheet(musSheet(m)); }

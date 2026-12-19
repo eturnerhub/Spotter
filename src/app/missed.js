@@ -91,6 +91,8 @@ const mvNo=d=>{ const X=dxOf(d); return X&&X.mvno||null; };
 // nothing points at this day any more (its moved workout was taken back out)
 const unmove=d=>{ for(const k in S.missed) if(S.missed[k]===d) delete S.missed[k]; };
 let moveKey='';
+// a workout's main muscles: its type's, or (your own workouts) what its moves work most
+const dayMs=L=> ATYPES[L.type]? new Set(ATYPES[L.type].ms): new Set((L.items||[]).filter(x=>EX[x.ex]&&!EX[x.ex].warm).flatMap(x=>Object.keys(EX[x.ex].m).filter(m=>EX[x.ex].m[m]>=1)));
 function autoMove(){ if(!S||!S.prof.done) return; const today=todayISO(), A=AUTO(), X=dxOf(today);
   // checked again after any change (a new schedule can turn today into a rest day), and only then
   const key=today+'|'+A+'|'+(S.updatedAt||0)+'|'+JSON.stringify(X||0); if(key===moveKey) return; moveKey=key;
@@ -100,6 +102,10 @@ function autoMove(){ if(!S||!S.prof.done) return; const today=todayISO(), A=AUTO
   for(let k=1;k<=3;k++){ const d=addD(today,-k); if(d<S.since||hasWork(d)||mvNo(d)) return; const r=planOf(d); if(!r.L) continue;
     if(r.bonus||dayStatus(d)!=='missed') return;
     const from=mvOf(d)||d; if(daysBetween(from,today)>3) return;
+    // tomorrow already trains most of the same main muscles: moving it here would mean two of the same back to back, so
+    // the week spreads those sets instead
+    { const T=planOf(addD(today,1)).L; if(T&&!T.bonus){ const a=dayMs(r.L), b=dayMs(T), both=[...a].filter(m=>b.has(m)).length;
+        if(a.size&&b.size&&both>=Math.min(a.size,b.size)/2) return; } }
     if(A){ if(!ATYPES[r.L.type]) return; S.dayx[today]=Object.assign({},X||{},{type:r.L.type,mv:from}); unlockDay(today); }
     else { if(!r.lo) return; S.overrides[today]={lo:r.lo,mv:from};
       // that day had taken another missed day's moves: they go into this one now

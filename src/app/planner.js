@@ -8,7 +8,7 @@ function locate(id){ for(const L of Object.values(S.loadouts)){ const it=L.items
 // one muscle across a week: total, days trained, the heaviest session, and which exercises it comes from
 function muscleWeek(m,T){ const per=[], src=new Map();
   for(let i=0;i<7;i++){ let s=0; const L=T.days[i]&&S.loadouts[T.days[i]];
-    for(const it of (L?L.items:[])){ const ex=exOf(it), w=ex.m[m]||0; if(!w||ex.warm) continue; s+=w*it.sets;
+    for(const it of (L?L.items:[])){ const ex=exOf(it), w=ex.m[m]||0; if(!w||ex.warm||ex.nc) continue; s+=w*it.sets;
       let r=src.get(it.id); if(!r){ r={id:it.id,ex:it.ex,w,lo:L.id,item:it,days:[],tot:0}; src.set(it.id,r); }
       r.days.push(DOW[i]); r.tot+=w*it.sets; }
     per.push({d:i,s}); }
@@ -63,14 +63,15 @@ const trimWorthy=(m,v)=> MAIN.includes(m)&&(heavyM(v).includes(m)||(v[m]||0)>Mat
 function rebalancePlan(m){
   const P=clone({loadouts:S.loadouts,week:wkTpl().days}), v=weekVol(P), before=clone(v), los=[...new Set(P.week.filter(x=>x&&P.loadouts[x]))];
   if(!los.length) return null;
-  const F=(S.body.focus||[]).flatMap(f=>FOCUS[f]||[]), pri=k=>F.includes(k)||isFocus(k), top=k=>pri(k)?22:LIM.hi, fq=lo=>Math.max(1,freqOf(P,lo));
+  // your own recovery limits (RX): weekly sets for each muscle (more for a focus), and sets for one muscle in one workout
+  const RR=RX(), F=(S.body.focus||[]).flatMap(f=>FOCUS[f]||[]), pri=k=>F.includes(k)||isFocus(k), top=k=>pri(k)? RR.topF: RR.top, fq=lo=>Math.max(1,freqOf(P,lo));
   // keep other muscles from dropping well below the plan's typical muscle
   const mid0=targets()._mid, flo=Math.max(2,mid0*.75), lowK=k=>(v[k]||0)<flo;
   const gd=S.gear.sets[S.gear.def], lim=limSet(), ops=new Map(), m0={}; for(const lo of los) m0[lo]=minsOf(P.loadouts[lo].items);
   const items=()=>los.flatMap(lo=>P.loadouts[lo].items.filter(x=>!exOf(x).warm&&!x._rm).map(it=>({lo,it})));
   const move=(lo,it,d)=>{ for(const [k,w] of Object.entries(exOf(it).m)) v[k]=(v[k]||0)+w*d*fq(lo); };
   const sess=(lo,k)=>P.loadouts[lo].items.filter(x=>!x._rm).reduce((a,x)=>a+(exOf(x).m[k]||0)*x.sets,0);
-  const room=(lo,it,n)=>Object.entries(exOf(it).m).every(([k,w])=>!MAIN.includes(k)||((v[k]||0)+w*n*fq(lo)<=top(k)&&sess(lo,k)+w*n<=LIM.sess));
+  const room=(lo,it,n)=>Object.entries(exOf(it).m).every(([k,w])=>!MAIN.includes(k)||((v[k]||0)+w*n*fq(lo)<=top(k)&&sess(lo,k)+w*n<=RR.sess));
   const rec=(lo,it,kind)=>{ const key=lo+':'+it.id; let o=ops.get(key); if(!o){ o={lo,id:it.id,ex:it.ex,from:it._new?0:it.sets,kind}; ops.set(key,o); } return o; };
   const fin=(o,it)=>{ o.to=it._rm?0:it.sets; if(it._new){ o.kind='new'; o.from=0; } };
   const cut=(lo,it)=>{ const o=rec(lo,it,'cut'); if(it.sets>1){ it.sets--; move(lo,it,-1); } else { move(lo,it,-1); it.sets=0; it._rm=1; } fin(o,it); };
@@ -215,7 +216,7 @@ function muscleSheet(m){ const Tw=wkTpl(), v=tplVol(Tw), st=muscleWeek(m,Tw), gd
   const srcRow=r=>{ const it=r.item, ex=EX[r.ex], L=r.lo&&S.loadouts[r.lo], wt= it&&it.wt!=='bw'? fmt(toU(+it.wt)): it&&wtOptions(it).length>1? 'BW': null;
     return `<li class="src" data-anchor="src-${m}-${r.id}"><div class="srh"><span class="athumb sm">${figSVG(r.ex,1)}</span><div><b>${esc(ex.name)}</b>
         <span class="srm">${L?`<span class="wkp k-${LOKIND(L.name)}">${esc(L.name)}</span>`:`<span class="wkp">Extra</span>`}<span>${esc(r.days.join(', '))}</span><span class="cnt">${fmt(r.tot)} a week</span></span>${srcTag(m,r,v)}</div></div>
-      ${it?`<div class="eds">${step('covset',r.id,it.sets,'sets',it.sets<=1?'Remove':'One set less','One set more').replace(`data-d="-1" aria-label="Remove">${PM(-1)}`,`data-d="-1" aria-label="Remove">${PM('x')}`)}${ex.type==='time'? step('covrep',r.id,it.sec,'sec','5 seconds less','5 seconds more'): step('covrep',r.id,it.reps,'reps','One rep less','One rep more')}${wt!=null? step('covwt',r.id,wt,unit(),'Lighter','Heavier'): ''}</div>`:''}</li>`; };
+      ${it?`<div class="eds">${step('covset',r.id,it.sets,'sets',it.sets<=1?'Remove':'One set less','One set more').replace(`data-d="-1" aria-label="Remove">${PM(-1)}`,`data-d="-1" aria-label="Remove">${PM('x')}`)}${ex.type==='time'? step('covrep',r.id,tLen(it.sec),'time','Less time','More time'): step('covrep',r.id,it.reps,'reps','One rep less','One rep more')}${wt!=null? step('covwt',r.id,wt,unit(),'Lighter','Heavier'): ''}</div>`:''}</li>`; };
   const direct=st.src.filter(r=>r.w>=1), helps=st.src.filter(r=>r.w<1);
   const srcs= st.src.length? `${direct.length?`<h4 class="sec"><span class="role r1">Works it directly</span><small>${fmt(direct.reduce((a,r)=>a+r.tot,0))} sets</small></h4><ul class="msrc">${direct.map(srcRow).join('')}</ul>`:''}
       ${helps.length?`<h4 class="sec"><span class="role r2">Also helps</span><small>${fmt(helps.reduce((a,r)=>a+r.tot,0))} sets, counted at half</small></h4><ul class="msrc">${helps.map(srcRow).join('')}</ul>`:''}`

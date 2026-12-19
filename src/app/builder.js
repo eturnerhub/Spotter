@@ -7,8 +7,8 @@ const STYLES={
   bro:{n:'Body-part split',d:'One area a day: chest, back, legs, shoulders, arms.',days:[4,5]},
   daily:{n:'Full body every day',d:'Short sessions most days, each touching a few muscles.',days:[5,6,7]},
   cali:{n:'Calisthenics',d:'Bodyweight moves only, whatever equipment you have.',days:[2,3,4,5,6]},
-  custom:{n:'Pick muscles per day',d:'Choose what each day trains. Spotter fills in the exercises.',days:[1,2,3,4,5,6,7]},
-  yoga:{n:'Yoga and mobility',d:'Guided flows need their own moves. They arrive with the next exercise batch.',soon:1}
+  custom:{n:'Pick muscles per day',d:'Choose what each day trains. Spotter fills in the exercises.',days:[1,2,3,4,5,6,7]}
+  // (yoga isn't a style here: pick it under what you train in Profile, and its moves come into your warm-ups, cool-downs and workouts)
 };
 const weekDays=W=>[0,1,2,3,4,5,6].filter(i=>W[i]);
 const defaultDays=B=>splitFor(B.style,B.days).map(x=>x[1]).sort((a,b)=>a-b);
@@ -26,7 +26,7 @@ function styleNote(B,g){ const n=B.days;
     ppl: n===3? 'At 3 days each muscle is trained once a week. The same weekly sets can work, but twice a week tends to build more. At 6 days you run it twice.': n===6? 'Each muscle gets two sessions a week. Plenty of work, so watch your recovery and sleep.': 'Push, pull and legs plus extra days, so most muscles get trained twice.',
     bro:'Each muscle gets one big session a week. Studies lean toward twice a week for the same sets, and one workout can only make good use of about 10 sets per muscle, so this limits how much each muscle can grow. If faster progress is the goal, Upper / Lower or Push / Pull / Legs at 6 days hits everything twice.',
     daily:'Short sessions most days. Total weekly sets matter most, and spreading them thin keeps each day easy to recover from and easy to fit in.',
-    cali:`Bodyweight only. Push-ups, dips, split squats and core work cover most of the body. Back work is limited without pulling moves${g.has.pullup?'; pull-up bar moves arrive with the next exercise batch':''}, so the plan will show your back as short.`,
+    cali:`Bodyweight only. Push-ups, dips, split squats and core work cover most of the body.${g.has.pullup?' Your pull-up bar adds pull-ups and chin-ups for your back and biceps.':' Back work is limited without pulling moves, so the plan will show your back as short.'}`,
     custom:'You choose the muscles; Spotter fills the exercises and checks the week. Giving each muscle two days beats one.'})[B.style]||''; }
 // how often each main muscle gets a real session in a plan
 function freqMap(P){ const f={}; for(const lo of P.week){ const L=lo&&P.loadouts[lo]; if(!L) continue; const s={}; for(const it of L.items){ if(exOf(it).warm) continue; for(const [k,w] of Object.entries(exOf(it).m)) s[k]=(s[k]||0)+w*it.sets; } for(const k in s) if(s[k]>=1) f[k]=(f[k]||0)+1; } return f; }

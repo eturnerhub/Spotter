@@ -5,6 +5,8 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 const newId=()=>Math.random().toString(36).slice(2,10);
 const fmt=n=>String(Math.round(n*2)/2);
 const fmtT=s=>{ s=Math.max(0,Math.ceil(s)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); };
+// a length on a stepper: seconds under a minute, then minutes and seconds
+const tLen=s=>{ s=Math.round(+s||0); return s<60? s+'s': fmtT(s); };
 const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
 // minutes spent training: the clock runs from the first set, and a gap of more than 15 minutes between sets
 // (the app left open, a long break) only counts as 15
@@ -42,6 +44,12 @@ function morphHTML(el,html){ const t=document.createElement('template'); t.inner
 const cap1=t=>t.charAt(0).toUpperCase()+t.slice(1);
 const KEY='ethan-workout-v1';
 const TMAX=3600;   // the longest timed set or log, in seconds (60 minutes: long cardio, sauna and other recovery)
+/* one tap of + or − on a length of time: 5 seconds under a minute, 15 up to 5 minutes, a minute up to 15, then 5 minutes, so 30
+   to 60 minutes is a few taps away. Steps land on whole marks (from 0:52, + goes to 0:55), and the bands meet cleanly
+   (5:00 − 15 s is 4:45, 15:00 + is 20:00). */
+function tStep(cur,dir,lo,hi){ cur=Math.round(+cur||0); const band=x=> x<60? 5: x<300? 15: x<900? 60: 300;
+  const n= dir>0? (Math.floor(cur/band(cur))+1)*band(cur): (Math.ceil(cur/band(cur-1))-1)*band(cur-1);
+  return Math.max(lo==null?0:lo,Math.min(hi==null?TMAX:hi,n)); }
 const RM=matchMedia('(prefers-reduced-motion: reduce)');
 const IDRE=/^[a-z0-9]{4,12}$/, DATERE=/^\d{4}-\d{2}-\d{2}$/;
 // warm-up, cardio and cool-down moves are named by their part of the session: w-, c-, k-
@@ -111,12 +119,12 @@ const pairOnly=exId=>EX[exId]&&EX[exId].eq==='pair';
 const dbPairs=g=>(g&&g.db||[]).filter(w=>!(g.one||[]).some(o=>Math.abs(o-w)<.01));
 function ownW(exId,g){ const ld=(NEED[exId]||{}).load; return ld==='db'? (pairOnly(exId)? dbPairs(g): (g&&g.db||[])).slice().sort((a,b)=>a-b): ladder(ld); }
 const GEAR_PRESETS={
-  home:{name:'Home',icon:'home',has:{db:1,bench:1},db:[10,15,20,25],note:'A few pairs of dumbbells and a bench'},
+  home:{name:'Home',icon:'home',has:{db:1,bench:1,out:1},db:[10,15,20,25],note:'A few pairs of dumbbells and a bench'},
   apt:{name:'Apartment gym',icon:'apt',has:{db:1,bench:1,step:1,cable:1,tread:1,bike:1},db:[5,10,15,20,25,30,35,40,45,50],note:'Dumbbells to 50, a bench and a cable machine'},
   hotel:{name:'Hotel gym',icon:'hotel',has:{db:1,bench:1,tread:1,bike:1},db:[5,10,15,20,25,30,35,40,45,50],note:'Dumbbells to 50 and a bench'},
   gym:{name:'Full gym',icon:'gym',has:{db:1,bench:1,step:1,bb:1,kb:1,cable:1,machines:1,pullup:1,bands:1,tread:1,bike:1,rower:1},db:[5,10,15,20,25,30,35,40,45,50,55,60,70,80,90,100],note:'Everything, including barbells and machines'},
   park:{name:'Park',icon:'park',has:{pullup:1,bench:1,step:1,out:1},db:[],note:'A pull-up bar, a bench, steps and room to run'},
-  bw:{name:'Bodyweight',icon:'bw',has:{chair:1,table:1},db:[],note:'Just you, a sturdy chair and a table'}
+  bw:{name:'Bodyweight',icon:'bw',has:{chair:1,table:1,out:1},db:[],note:'Just you, a sturdy chair and a table'}
 };
 // equipment in plain words: what a move needs, and whether dumbbells are an optional extra
 const EQA={db:'dumbbells',bench:'a bench',chair:'a sturdy chair',table:'a sturdy table or desk',step:'a step or box',bb:'a barbell',kb:'a kettlebell',bands:'a resistance band',pullup:'a pull-up bar',cable:'a cable machine',machines:'a weight machine',out:'somewhere to walk or run',tread:'a treadmill',bike:'an exercise bike',rower:'a rowing machine',rope:'a jump rope',foam:'a foam roller',massageball:'a massage ball',massagegun:'a massage gun',sauna:'a sauna',steam:'a steam room',coldplunge:'a cold plunge or ice bath',tub:'a bathtub',pool:'a pool'};
@@ -134,13 +142,13 @@ function avail(id,g){ const n=NEED[id]||{}; if(!g) return 'bw';
   if(LADDER[n.load]) return n.load;
   return 'bw'; }
 const LIMITS={
-  shoulder:{n:'Shoulder',ex:['seated_ohp','bench_dip','db_pullover','oh_tricep_ext','decline_push_up','standing_ohp','pike_push_up','bb_ohp','band_press','upright_row','db_fly','pull_up']},
+  shoulder:{n:'Shoulder',ex:['seated_ohp','bench_dip','db_pullover','oh_tricep_ext','decline_push_up','standing_ohp','pike_push_up','bb_ohp','band_press','upright_row','db_fly','pull_up','ath_db_push_press','yog_downward_dog','yog_warrior_1']},
   elbow:{n:'Elbow',ex:['skull_crusher','oh_tricep_ext','bench_dip','diamond_push_up']},
-  wrist:{n:'Wrist',ex:['push_up','decline_push_up','bench_dip','pike_push_up','diamond_push_up','mountain_climber','bird_dog']},
+  wrist:{n:'Wrist',ex:['push_up','decline_push_up','bench_dip','pike_push_up','diamond_push_up','mountain_climber','bird_dog','inchworm','burpee','yog_downward_dog']},
   back:{n:'Lower back',ex:['db_rdl','single_leg_rdl','superman','lying_leg_raise','bb_deadlift','bb_rdl','bb_row','back_squat','kb_swing','good_morning',
     // newer library: hard landings, legs-up core work and loaded twisting (gentler twists and band work stay, with a note)
     'ply_squat_jump','ply_broad_jump','lnd_step_off_stick','lnd_mini_jump_stick','pil_hundred','rot_db_chop','rot_db_lift','rot_step_pivot_drive','rot_half_kneel_chop']},
-  knee:{n:'Knee',ex:['bulgarian_split_squat','reverse_lunge','step_up','goblet_squat','wall_sit','split_squat','lateral_lunge','back_squat','kb_goblet_squat','sumo_squat','leg_extension',
+  knee:{n:'Knee',ex:['bulgarian_split_squat','reverse_lunge','step_up','goblet_squat','wall_sit','split_squat','lateral_lunge','back_squat','kb_goblet_squat','sumo_squat','leg_extension','ath_lateral_shuffle',
     // newer library: jumps, landings and deep knee bends (gentle kneeling stretches stay, with a "pad your knees" note)
     'ply_squat_jump','ply_broad_jump','ply_lateral_skater','ply_box_jump','ath_pogo_hop','ath_fast_feet','ath_explosive_step_up','lnd_snap_down','lnd_single_leg_snap','lnd_step_off_stick','lnd_mini_jump_stick','lnd_broad_hop_stick','lnd_lateral_hop_stick','lnd_single_leg_hop_stick','lnd_quarter_turn_stick','bal_barre_plie','bal_barre_squat_pulse','mob_worlds_greatest','rot_step_pivot_drive']}
 };
@@ -198,8 +206,9 @@ const wkNo=ws=>{ try{ const w=S.pref.wkno; return w&&w.ws===ws? w.ex: []; }catch
 function fbBias(){ let v=0,c=0,n=0,ez=false; const t=todayISO(); try{ for(const d of Object.keys(S.wfb||{}).sort().reverse()){ if(daysBetween(d,t)>42||n++>=6) break;
   const W=S.wfb[d]; for(const x of W.why){ if(x==='hard') v-=1; else if(x==='easy') v+=1; else if(x==='long') v-=.5; else if(x==='cardio'){ if(W.c==='less') c-=1; else if(W.c==='easy') ez=true; } } } }catch(e){}
   return {vol:Math.max(-3,Math.min(2,v)), card:Math.max(-2,Math.min(0,c)), easy:ez}; }
-const limFor=p=>new Set((p.limits||[]).flatMap(l=>LIMITS[l]? LIMITS[l].ex: []).concat(notYet(p),posLim(p),prefNo(),stageLim(p)));
-const limSet=()=>limFor(S.prof);
+// moves set aside: your limits, positions, dislikes and life stage (for day d: weeks pregnant or since birth change by date)
+const limFor=(p,d)=>new Set((p.limits||[]).flatMap(l=>LIMITS[l]? LIMITS[l].ex: []).concat(notYet(p),posLim(p),prefNo(),stageLim(p,d)));
+const limSet=d=>limFor(S.prof,d);
 // a starting rep cap for push-ups and pull-ups from what you can do in a row; your logged sets take over once you have them
 const REPCAP={pull_up:{p:'pull',c:{few:3,some:6}},chin_up:{p:'pull',c:{few:3,some:6}},push_up:{p:'push',c:{lo:5,mid:8}},diamond_push_up:{p:'push',c:{mid:6}},decline_push_up:{p:'push',c:{mid:6}}};
 let BESTR={}, BESTK='';
@@ -325,7 +334,7 @@ function sanitize(d){
   if(d.subs&&typeof d.subs==='object') for(const k in d.subs){ if(!DATERE.test(k)||daysBetween(k,today)>60) continue; const o={}; for(const id in d.subs[k]) if(okId(id)&&EX[d.subs[k][id]]) o[id]=d.subs[k][id]; if(Object.keys(o).length) s.subs[k]=o; }
   if(d.mods&&typeof d.mods==='object') for(const k in d.mods){ if(!DATERE.test(k)||daysBetween(k,today)>60) continue; const o={};
     for(const id in d.mods[k]){ const v=d.mods[k][id]; if(!okId(id)||!v||typeof v!=='object') continue;
-      if(v.skip) o[id]={skip:1}; else { const r={}; if(+v.sets) r.sets=Math.min(10,Math.max(1,Math.round(+v.sets))); if(+v.reps) r.reps=Math.min(50,Math.max(1,Math.round(+v.reps))); if(+v.sec) r.sec=Math.min(TMAX,Math.max(5,Math.round(+v.sec))); if(+v.wt>0&&+v.wt<=600) r.wt=String(+v.wt); if(Object.keys(r).length) o[id]=r; } }
+      if(v.skip) o[id]={skip:1}; else { const r={}; if(+v.sets) r.sets=Math.min(10,Math.max(1,Math.round(+v.sets))); if(+v.reps) r.reps=Math.min(50,Math.max(1,Math.round(+v.reps))); if(+v.sec) r.sec=Math.min(TMAX,Math.max(5,Math.round(+v.sec))); if(+v.wt>0&&+v.wt<=600) r.wt=String(+v.wt); else if(v.wt==='bw') r.wt='bw'; if(Object.keys(r).length){ if(MUSCLES[v.damp]) r.damp=v.damp; o[id]=r; } } }
     if(Object.keys(o).length) s.mods[k]=o; }
   // a workout built for a day off (train anyway)
   if(d.bonus&&typeof d.bonus==='object') for(const k in d.bonus){ const B=d.bonus[k]; if(!DATERE.test(k)||!B||daysBetween(k,today)>60) continue;
@@ -565,11 +574,16 @@ function planOf(date){ const G=S.gen[date];
   return {lo:L?lo:null, L:L||null, ov:!!o, light: L? (o&&'light' in o? !!o.light: autoLight(date)): false}; }
 // equipment for a day: one picked for that day, else for that week, else the week template's, else your default
 const gearOf=date=>{ const ws=wkStart(date); return S.gear.sets[S.gearDay[date]]||S.gear.sets[S.weekGear[ws]]||S.gear.sets[tplFor(ws).gear]||S.gear.sets[S.gear.def]||Object.values(S.gear.sets)[0]; };
-function swapItem(it,exId){ const ne=EX[exId], o={id:it.id, ex:exId, sets:it.sets, wt:it.wt};
+function swapItem(it,exId,d){ const ne=EX[exId], o={id:it.id, ex:exId, sets:it.sets};
   // a recovery item keeps its own time (a sauna isn't a 30-second hold), and so does whatever replaces one
   if(ne.type==='time') o.sec= exOf(it).type==='time'&&!ne.rec&&!exOf(it).rec? it.sec: ne.def.sec; else o.reps= ne.pw? Math.max(5,Math.min(8,ne.def.reps||6)): exOf(it).type==='reps'? it.reps: ne.def.reps;
-  if(ne.eq==='bw') o.wt='bw'; else if(it.wt==='bw') o.wt=ne.def.wt;
+  // the weight is worked out for the new move (your own history with it, else scaled from related moves you've done; see
+  // moveWt), never carried over from the old move; a move without weights (bodyweight or band) is bodyweight
+  o.wt= (NEED[exId]||{}).load? moveWt(exId,d||todayISO()): 'bw';
   return o; }
+function moveWt(k,d){ const g=gearOf(d), own=ownW(k,g), h=lastExp(k,d), w0=h? Math.max(0,...h.sets.map(x=>x.w||0)): 0;
+  if(w0>0) return String(own.length? snapW(w0,own): w0);
+  return String(guessW(k,d,g,own)); }
 // same effort at a different weight: estimated strength stays put, reps move (Epley's estimate)
 function repsAt(reps,w,w2){ if(!(w>0)||!(w2>0)) return reps; const est=w*(1+reps/30); return Math.max(5,Math.min(30,Math.round(30*(est/w2-1)))); }
 function snapW(w,own){ if(!own.length) return w; if(own.some(v=>Math.abs(v-w)<.01)) return w; const lo=own.filter(v=>v<=w+.01); return lo.length? lo[lo.length-1]: own[0]; }
@@ -584,28 +598,29 @@ const topM=k=>{ const e=Object.entries(EX[k].m).sort((a,b)=>b[1]-a[1])[0]; retur
 // moves that can stand in for this one: same main muscle first, then anything very close
 function closeAlts(exId,g,used,n){ const ex=EX[exId], prim=Object.keys(ex.m).filter(k=>ex.m[k]>=1), a=alts(exId,14,used,g);
   return a.filter(([k])=>prim.includes(topM(k))).concat(a.filter(([k,v])=>!prim.includes(topM(k))&&v>=.6)).slice(0,n||4).map(x=>x[0]); }
-function fitGear(x,g,lim,used){
+function fitGear(x,g,lim,used,d){
   let a=avail(x.ex,g);
   if(!a||lim.has(x.ex)){ const from=x.ex, warm=!!EX[from].warm;
     const cs=Object.keys(EX).filter(k=>k!==from&&!used.has(k)&&!lim.has(k)&&!!EX[k].warm===warm&&avail(k,g)&&grpOn(k)&&!(EX[k].nc&&!EX[from].nc)).map(k=>[k,cosSim(EX[from].m,EX[k].m)]).filter(z=>warm||z[1]>.3).sort((p,q)=>q[1]-p[1]);
     // a stand-in has to work the same main muscle (a row stays a back move), or be very close overall
     const prim=Object.keys(EX[from].m).filter(m=>EX[from].m[m]>=1), c= warm? cs[0]: (cs.find(z=>prim.includes(topM(z[0])))||cs.find(z=>z[1]>=.6));
-    if(!c) return null; x=swapItem(x,c[0]); x.auto={from,why:a?'limit':'gear'}; a=avail(x.ex,g); }
+    if(!c) return null; x=swapItem(x,c[0],d); x.auto={from,why:a?'limit':'gear'}; a=avail(x.ex,g); }
   const own=ownW(x.ex,g);
   if(a==='bw'&&x.wt!=='bw'){ x.wtFrom=x.wt; x.wt='bw'; if(exOf(x).type==='reps') x.reps=Math.min(30,Math.max(x.reps+4,15)); }
-  else if(a==='db'||LADDER[a]){ const w= x.wt==='bw'? +exOf(x).def.wt: +x.wt, timed=exOf(x).type!=='reps';
+  // (bodyweight on a move that can be done either way stays bodyweight: you or Spotter chose it)
+  else if((a==='db'||LADDER[a])&&!(x.wt==='bw'&&(NEED[x.ex]||{}).bwOk)){ const w= x.wt==='bw'? +exOf(x).def.wt: +x.wt, timed=exOf(x).type!=='reps';
     const [s,r]= timed||x.wt==='bw'? [snapW(w,own),x.reps]: snapPick(w,x.reps,own);
     if(x.wt==='bw'||Math.abs(s-w)>.01){ if(x.wt!=='bw'){ x.wtFrom=x.wt; if(!timed) x.reps=r; } x.wt=String(s); } }
   return x; }
 function itemsFor(date,full){ const r=planOf(date); if(!r.L) return []; const sub=S.subs[date]||{}, mod=S.mods[date]||{}, g=gearOf(date), P=S.progress[date];
   // a move already logged on this day stays as it was done, even if it has been set aside since (a thumbs down after the workout)
-  const did= P&&P.l? new Set(Object.values(P.l).flatMap(a=>a.map(z=>z.e))): null, lim0=limSet(), lim= did&&did.size&&[...did].some(k=>lim0.has(k))? new Set([...lim0].filter(k=>!did.has(k))): lim0;
-  const list=r.L.items.concat(S.extra[date]||[]).filter(it=>!(mod[it.id]&&mod[it.id].skip)).map(it=>sub[it.id]? swapItem(it,sub[it.id]): Object.assign({},it));
+  const did= P&&P.l? new Set(Object.values(P.l).flatMap(a=>a.map(z=>z.e))): null, lim0=limSet(date), lim= did&&did.size&&[...did].some(k=>lim0.has(k))? new Set([...lim0].filter(k=>!did.has(k))): lim0;
+  const list=r.L.items.concat(S.extra[date]||[]).filter(it=>!(mod[it.id]&&mod[it.id].skip)).map(it=>sub[it.id]? swapItem(it,sub[it.id],date): Object.assign({},it));
   const used=new Set(list.map(x=>x.ex)), out=[];
   for(let x of list){ const md=mod[x.id];
     if(md){ for(const f of ['sets','reps','sec']) if(md[f]&&f in x) x[f]=md[f]; if(md.wt&&x.wt!=='bw'){ x.wtWas=x.wt; x.wt=md.wt; } }
     if(r.light&&!full&&x.sets>2) x.sets=2;
-    x=fitGear(x,g,lim,used); if(!x) continue; repCap(x); used.add(x.ex); out.push(x); }
+    x=fitGear(x,g,lim,used,date); if(!x) continue; repCap(x); used.add(x.ex); out.push(x); }
   // moves folded in from a missed day go before any ab work at the end, so the session still finishes on its finisher
   const f=S.fold&&S.fold[date]; if(f){ const ids=new Set(f.add.filter(a=>!a.bump).map(a=>a.id)), fx=out.filter(x=>ids.has(x.id)), rest=out.filter(x=>!ids.has(x.id));
     let k=rest.length; while(k>0&&topM(rest[k-1].ex)==='abs') k--; return withBlocks(date,rest.slice(0,k).concat(fx,rest.slice(k)),g,r,full); }

@@ -3144,6 +3144,20 @@ body[data-view=loadouts]{--pg:#43DE9A;--pg2:#45C8E8}
 #ses .sx3{--tc:var(--pc)}
 #ses .sx3.tm-fin{--tc:#43DE9A}
 #ses .sx3.tm-go{--tc:#43DE9A}
+/* between moves: a quiet count-up. Neutral, no line, unless the next move works the same main muscle: then a faint line fills
+   toward the usual rest and turns green, slowly, once it's reached */
+#ses .sx3.tm-up{--tc:rgba(255,255,255,.62)}
+#ses .sx3.tm-up .tpill{border-color:rgba(255,255,255,.2)}
+#ses .sx3.tm-up .tpill .tdig{color:#fff}
+#ses .sx3.tm-up .tbd-p,#ses .sx3.tm-up .tbd-g{opacity:0}
+#ses .sx3.tm-upm .tbd-t{stroke:rgba(255,255,255,.07)}
+#ses .sx3.tm-upm .tbd-p{opacity:.5}
+#ses .sx3.tm-up.tm-ready{--tc:#43DE9A}
+#ses .sx3.tm-up.tm-ready .tpill{border-color:var(--tc)}
+#ses .sx3.tm-up.tm-ready .tpill .tdig{color:var(--tc)}
+#ses .sx3.tm-up.tm-ready .tbd-p{opacity:1}
+#ses .sx3.tm-up.tm-ready .tbd-g{opacity:.22}
+#ses .sx3.tm-up .tbd-p,#ses .sx3.tm-up .tbd-g,#ses .sx3.tm-up .tpill,#ses .sx3.tm-up .tpill .tdig{transition:stroke 2.4s ease,opacity 1s ease,border-color 2.4s ease,color 2.4s ease}
 /* the border is the timer: it fills clockwise from the top middle */
 #ses .tbd{position:absolute;left:-1px;top:-1px;width:calc(100% + 2px);height:calc(100% + 2px);pointer-events:none;overflow:visible;z-index:1}
 #ses .tbd path{fill:none;stroke-linecap:round;stroke-linejoin:round}
@@ -4684,7 +4698,7 @@ march_in_place:{name:'March in place', cat:'Warm-up', ph:'warm', warm:1, cardio:
       {hip:[118,93], t:180, aN:[-18,-6,8,8], aF:[26,64,8,8], lN:{to:[121,176,9],k:1,f:90}, lF:{to:[157,141,9],k:1,f:62}}],
     tAB:.58, tBA:.58, hA:0, hB:0, lAB:'March', lBA:'March'}},
 
-jumping_jacks:{name:'Jumping jacks', cat:'Warm-up', ph:'warm', warm:1, cardio:1, eq:'bw', type:'time', def:{sets:1,sec:60,wt:'bw'},
+jumping_jacks:{name:'Jumping jacks', cat:'Warm-up', ph:'warm', warm:1, cardio:1, maxSec:60, eq:'bw', type:'time', def:{sets:1,sec:60,wt:'bw'},   // high impact: a minute at most in a warm-up (see dayBlocks)
   m:{}, hm:{calves:.5, side_delts:.25, glutes:.25}, wk:['Heart and lungs','Calves'], tempo:'Quick and light',
   setup:['Stand with your feet together and your arms at your sides.'],
   cues:['Jump your feet out wide as your arms swing up overhead.','Jump back to feet together, arms down.','Stay light on the balls of your feet.'],
@@ -4792,7 +4806,7 @@ high_knees:{name:'High knees', cat:'Cardio', ph:'cardio', warm:1, cardio:1, kind
       {hip:[118,90], t:178, aN:[6,92,8,8], aF:[6,92,8,8], lN:{to:[138,160,9],k:1,f:64}, lF:{to:[124,168,9],k:1,f:66}}],
     tAB:.28, tBA:.28, hA:0, hB:0, lAB:'Drive', lBA:'Drive'}},
 
-jump_rope:{name:'Jump rope', cat:'Cardio', ph:'cardio', warm:1, cardio:1, eq:'bw', type:'time', def:{sets:4,sec:60,wt:'bw'},
+jump_rope:{name:'Jump rope', cat:'Cardio', ph:'cardio', warm:1, cardio:1, kind:'int', eq:'bw', type:'time', def:{sets:4,sec:60,wt:'bw'},
   m:{}, hm:{calves:1, front_delts:.25}, wk:['Heart and lungs','Calves'], tempo:'Light, small hops',
   setup:['Hold a handle in each hand, elbows close to your sides.','Rope behind your heels.'],
   cues:['Turn the rope with your wrists, not your whole arms.','Small hops, just high enough to clear the rope.','Land softly on the balls of your feet.'],
@@ -4880,7 +4894,7 @@ quad_stretch:{name:'Standing quad stretch', cat:'Stretch', ph:'cool', warm:1, eq
   feel:'A stretch down the front of your thigh.',
   avoid:['Arching your lower back.','Letting your knee drift out to the side.'],
   why:'Eases tight thighs after squats and lunges.',
-  steps:['Hold your ankle behind you, heel toward your glute. Switch sides halfway.'],
+  steps:['Hold your ankle behind you, heel toward your glute. Then the other side.'],
   anim:{props:[{b:'sidewall',x:84,w:70,z:66}], db:'none', toes:'free', stepU:[1],
     A:{hip:[118,94], t:181, aN:{to:[96,99,15],pole:[-1,0,.8]}, aF:{to:[122,52,64],pole:[-.2,1,0]}, lN:[-3,207,250,0], lF:{to:[121,176,10],k:1,f:90}},
     B:{hip:[119,94], t:182, aN:{to:[94,97,15],pole:[-1,0,.8]}, aF:{to:[122,52,64],pole:[-.2,1,0]}, lN:[-8,204,246,0], lF:{to:[121,176,10],k:1,f:90}},
@@ -4893,7 +4907,7 @@ hamstring_stretch:{name:'Standing hamstring stretch', cat:'Stretch', ph:'cool', 
   feel:'A stretch down the back of your front leg.',
   avoid:['Rounding your back to reach further.','Bouncing.'],
   why:'Keeps the back of your legs from tightening up after hinges and deadlifts.',
-  steps:['Heel forward, toes up. Hinge forward with a flat back. Switch sides halfway.'],
+  steps:['Heel forward, toes up. Hinge forward with a flat back. Then the other side.'],
   anim:{props:[], db:'none', toes:'free', stepU:[1],
     A:{hip:[112,96], t:176, n:0, aN:{to:[130,106,15],pole:[0,-.3,1]}, aF:{to:[130,106,15],pole:[0,-.3,1]}, lN:{to:[152,175,10],k:1,f:139}, lF:{to:[104,176,10],k:1,f:90}},
     B:{hip:[106,102], t:128, n:-14, aN:{to:[133,123,14],pole:[0,-.3,1]}, aF:{to:[133,123,-1],pole:[0,-.3,1]}, lN:{to:[152,175,10],k:1,f:142}, lF:{to:[104,176,10],k:1,f:90}},
@@ -4906,7 +4920,8 @@ hip_flexor_stretch:{name:'Kneeling hip flexor stretch', cat:'Stretch', ph:'cool'
   feel:'A stretch at the front of the hip of the back leg.',
   avoid:['Arching your lower back.','Your front knee going far past your toes.'],
   why:'Sitting a lot tightens the front of your hips. This opens them back up.',
-  steps:['Kneel, squeeze your back glute and shift your hips forward. Switch sides halfway.'],
+  steps:['Kneel, squeeze your back glute and shift your hips forward. Then the other side.'],
+  risk:{knee:'Kneeling can bother sore knees. Pad your knee with a folded towel or mat.'},
   anim:{props:[], db:'none', stepU:[1],
     A:{hip:[114,134], t:181, aN:{rel:[1,44,21],e:-1,el:1.2}, aF:{rel:[1,44,21],e:-1,el:1.2}, lN:{to:[74,168,9],k:1,f:12}, lF:{to:[158,176,11],k:1,f:90}},
     B:{hip:[122,134], t:183, aN:{rel:[1,44,21],e:-1,el:1.2}, aF:{rel:[1,44,21],e:-1,el:1.2}, lN:{to:[74,168,9],k:1,f:12}, lF:{to:[158,176,11],k:1,f:90}},
@@ -4919,7 +4934,7 @@ figure_four_stretch:{name:'Figure-four stretch', cat:'Stretch', ph:'cool', warm:
   feel:'A deep stretch in the glute of the crossed leg.',
   avoid:['Lifting your head off the floor.','Pulling so hard your hips twist.'],
   why:'Loosens your glutes and outer hips after lower-body work.',
-  steps:['Ankle over knee, then pull that thigh toward your chest. Switch sides halfway.'],
+  steps:['Ankle over knee, then pull that thigh toward your chest. Then the other side.'],
   anim:{props:[], db:'none', toes:'free', stepU:[1], best:'side',
     keys:[
       {hip:[112,168], t:273, n:-6, aN:{to:[80,176,30],pole:[0,-1,.3],flat:1}, aF:{to:[80,176,30],pole:[0,-1,.3],flat:1}, lF:{to:[150,176,11],k:1,kz:.22,f:90}, lN:{to:[129,135,-15],k:.4,kz:1.8,f:180}},
@@ -4948,7 +4963,7 @@ calf_stretch:{name:'Wall calf stretch', cat:'Stretch', ph:'cool', warm:1, eq:'bw
   feel:'A stretch in the calf of your back leg.',
   avoid:['Letting the back heel lift.','Turning your back foot out.'],
   why:'Keeps your calves and ankles from getting stiff.',
-  steps:['Back leg straight, heel down, lean into the wall. Switch sides halfway.'],
+  steps:['Back leg straight, heel down, lean into the wall. Then the other side.'],
   anim:{props:[{b:'wall',x:162}], db:'none', stepU:[1],
     A:{hip:[120,95], t:174, aN:{to:[160,54,13],pole:[0,1,.2],flat:1}, aF:{to:[160,54,17],pole:[0,1,.2],flat:1}, lN:{to:[88,176,10],k:1,f:90}, lF:{to:[138,176,11],k:1,f:90}},
     B:{hip:[126,98], t:166, aN:{to:[160,58,13],pole:[0,1,.2],flat:1}, aF:{to:[160,58,17],pole:[0,1,.2],flat:1}, lN:{to:[88,176,10],k:1,f:90}, lF:{to:[138,176,11],k:1,f:90}},
@@ -5000,7 +5015,7 @@ cross_body_stretch:{name:'Cross-body shoulder stretch', cat:'Stretch', ph:'cool'
   feel:'A stretch at the back of your shoulder.',
   avoid:['Twisting your body to follow the arm.'],
   why:'Loosens the back of your shoulders after pulling and pressing.',
-  steps:['One arm across your chest, the other pulls it in. Switch sides halfway.'],
+  steps:['One arm across your chest, the other pulls it in. Then the other side.'],
   anim:{best:'front', props:[], db:'none', stepU:[1],
     A:{hip:[118,94], t:180, n:0, aN:{to:[150,54,-22],pole:[1,.3,0]}, aF:{to:[143,50,1],pole:[0,1,.3]}, lN:{to:[121,176,10],k:1,f:90}, lF:{to:[121,176,10],k:1,f:90}},
     B:{hip:[118,94], t:180, n:0, aN:{to:[152,52,-31],pole:[1,.3,0]}, aF:{to:[138,47.5,0],pole:[0,1,.3]}, lN:{to:[121,176,10],k:1,f:90}, lF:{to:[121,176,10],k:1,f:90}},
@@ -5013,7 +5028,7 @@ triceps_stretch:{name:'Overhead triceps stretch', cat:'Stretch', ph:'cool', warm
   feel:'A stretch along the back of your upper arm and down your side.',
   avoid:['Pushing your head forward.'],
   why:'Loosens your triceps after pressing.',
-  steps:['Hand behind your head, other hand on the elbow. Switch sides halfway.'],
+  steps:['Hand behind your head, other hand on the elbow. Then the other side.'],
   anim:{best:'front', props:[], db:'none', stepU:[1],
     A:{hip:[118,94], t:180, n:-3, aN:{to:[108,36,8],pole:[.1,-1,.3]}, aF:{to:[122,10,-16],pole:[1,-.3,.8]}, lN:{to:[121,176,10],k:1,f:90}, lF:{to:[121,176,10],k:1,f:90}},
     B:{hip:[118,94], t:180, n:-5, aN:{to:[106.5,39,6],pole:[0,-1,.3]}, aF:{to:[121,10,-16.5],pole:[1,-.3,.8]}, lN:{to:[121,176,10],k:1,f:90}, lF:{to:[121,176,10],k:1,f:90}},
@@ -5492,7 +5507,7 @@ ath_fast_feet:{name:'Quick feet', cat:'Cardio', ph:'cardio', warm:1, cardio:1, k
   steps:['Light athletic stance, knees soft.','Take tiny, fast steps in place on the balls of your feet.'],
   risk:{knee:'Fast repeated impact can bother sore knees.', preg:'Hard interval bursts and quick bouncing. Swap for brisk marching in place during pregnancy and early postpartum.'}},
 
-ath_explosive_step_up:{pw:1, name:'Quick step-up', cat:'Legs', eq:'bw', uni:1, type:'reps', def:{sets:3,reps:8,wt:'bw'},
+ath_explosive_step_up:{pw:1, nc:1, name:'Quick step-up', cat:'Legs', eq:'bw', uni:1, type:'reps', def:{sets:3,reps:8,wt:'bw'},
   m:{quads:1, glutes:1, calves:.5}, tempo:'Fast drive up, controlled step down',
   setup:['Stand facing a sturdy low step or bench and place your whole right foot flat on top.'],
   cues:['Drive firmly through your top foot to stand up quickly, bringing your other knee up to hip height.','Stay balanced on the top foot (no need to leave the step).','Step back down slowly with control and reset before the next rep.'],
@@ -5502,7 +5517,7 @@ ath_explosive_step_up:{pw:1, name:'Quick step-up', cat:'Legs', eq:'bw', uni:1, t
   steps:['Whole foot on a sturdy step.','Drive up fast to bring the other knee high, then step down slowly.'],
   risk:{knee:'Forceful pushing through a bent knee can bother sore knees. Use a lower step.', preg:'Keep your standing foot planted without hopping and stay near a wall for balance.'}},
 
-ath_db_push_press:{name:'Dumbbell push press', cat:'Push', eq:'pair', type:'reps', def:{sets:3,reps:8,wt:'15'},
+ath_db_push_press:{pw:1, name:'Dumbbell push press', cat:'Push', eq:'pair', type:'reps', def:{sets:3,reps:8,wt:'15'},
   m:{front_delts:1, side_delts:.5, triceps:.5, quads:.5, glutes:.25}, tempo:'Quick dip and drive, 2 sec down',
   setup:['Stand tall with feet hip width, holding a pair of dumbbells at shoulder height, palms facing in or slightly forward.','Brace your stomach and keep your ribs down.'],
   cues:['Make a quick, shallow dip of a few inches with your knees, torso upright.','Drive straight up through your legs and use that momentum to press the dumbbells overhead.','Lower the weights smoothly back to your shoulders and reset before the next rep.'],
@@ -5602,7 +5617,7 @@ rot_shadow_swing:{name:'Shadow swing drive', cat:'Warm-up', ph:'warm', warm:1, e
   steps:['Side-on athletic stance, hands by your back hip.','Pivot your back heel, turn your hips, and sweep your hands smoothly across.'],
   risk:{back:'Snappy twisting can bother a sore lower back. Slow down and let your back foot pivot freely.', preg:'Keep the turn smooth and moderate rather than sharp and explosive.'}},
 
-rot_step_pivot_drive:{name:'Step-and-pivot drive', cat:'Core', eq:'one', uni:1, type:'reps', def:{sets:3,reps:8,wt:'10'},
+rot_step_pivot_drive:{pw:1, name:'Step-and-pivot drive', cat:'Core', eq:'one', uni:1, type:'reps', def:{sets:3,reps:8,wt:'10'},
   m:{obliques:1, glutes:.5, quads:.5, abs:.5}, tempo:'Quick drive, controlled return',
   setup:['Stand tall holding one light dumbbell with both hands at chest height (or clasp your hands with no weight).'],
   cues:['Take a short step slightly forward onto your lead foot, loading that hip.','Pivot your back foot and turn your hips and chest briskly toward the lead side, pressing your hands slightly forward.','Stop smoothly with your core braced, then step back and reset.'],
@@ -5612,7 +5627,7 @@ rot_step_pivot_drive:{name:'Step-and-pivot drive', cat:'Core', eq:'one', uni:1, 
   steps:['Hold one light weight at your chest.','Step, pivot your back foot, and turn briskly through your hips and core, then reset.'],
   risk:{knee:'Pivoting requires the back foot to turn freely so the knee doesn\'t torque.', back:'Loaded twisting can irritate a sore lower back. Brace your core and use light weight.', preg:'Fast loaded twisting; from 20 weeks slow down and keep weight light or bodyweight.'}},
 
-rot_db_chop:{name:'Dumbbell high-to-low chop', cat:'Core', eq:'one', uni:1, type:'reps', def:{sets:3,reps:10,wt:'10'},
+rot_db_chop:{pw:1, name:'Dumbbell high-to-low chop', cat:'Core', eq:'one', uni:1, type:'reps', def:{sets:3,reps:10,wt:'10'},
   m:{obliques:1, abs:.5, lats:.25, glutes:.5}, tempo:'Crisp chop down, 2 sec return',
   setup:['Stand with feet wider than hip width, holding one light dumbbell with both hands (or no weight).','Start with the weight raised outside one shoulder, arms mostly straight.'],
   cues:['Brace your stomach and pull the weight diagonally down across your body toward your opposite outer hip.','Bend your knees a little and pivot your back foot as you turn.','Control the weight back up to the starting shoulder without arching your back.'],
@@ -5622,7 +5637,7 @@ rot_db_chop:{name:'Dumbbell high-to-low chop', cat:'Core', eq:'one', uni:1, type
   steps:['Hold one light weight outside one shoulder.','Chop diagonally down across to the opposite hip while pivoting your back foot, then return.'],
   risk:{back:'Loaded diagonal bending and twisting can aggravate a sore lower back. Keep your back flat and weight light.', preg:'Loaded trunk twisting; keep turns gentle, slow and light from 20 weeks.'}},
 
-rot_db_lift:{name:'Dumbbell low-to-high lift', cat:'Core', eq:'one', uni:1, type:'reps', def:{sets:3,reps:10,wt:'10'},
+rot_db_lift:{pw:1, name:'Dumbbell low-to-high lift', cat:'Core', eq:'one', uni:1, type:'reps', def:{sets:3,reps:10,wt:'10'},
   m:{obliques:1, glutes:.5, front_delts:.5, abs:.5}, tempo:'Crisp drive up, 2 sec lower',
   setup:['Stand with feet wider than hip width, holding one light dumbbell with both hands (or no weight).','Hinge slightly with soft knees and start with the weight outside one hip.'],
   cues:['Push through your legs, pivot your back foot, and swing the weight smoothly up and across to above your opposite shoulder.','Stand tall at the top with your ribs down and glutes squeezed.','Lower back down across your body with control.'],
@@ -5632,7 +5647,7 @@ rot_db_lift:{name:'Dumbbell low-to-high lift', cat:'Core', eq:'one', uni:1, type
   steps:['Slight hip hinge, one light weight outside one hip.','Pivot and drive it smoothly up and across past your opposite shoulder, then lower slowly.'],
   risk:{back:'Twisting up from a hinge under load can irritate a sore lower back.', preg:'Fast loaded twisting; slow the tempo and keep weight light or steady from 20 weeks.'}},
 
-rot_half_kneel_chop:{name:'Half-kneeling chop', cat:'Core', eq:'one', uni:1, type:'reps', def:{sets:3,reps:10,wt:'10'},
+rot_half_kneel_chop:{pw:1, name:'Half-kneeling chop', cat:'Core', eq:'one', uni:1, type:'reps', def:{sets:3,reps:10,wt:'10'},
   m:{obliques:1, abs:.5, front_delts:.25}, tempo:'1 sec across, 2 sec return',
   setup:['Kneel on one knee (pad it with a folded towel) with your other foot flat in front of you.','Hold one light dumbbell with both hands outside your upper shoulder on the front-leg side (or use no weight).'],
   cues:['Squeeze the glute of your back leg so your hips stay facing straight ahead.','Pull the weight diagonally down across your body toward your opposite hip.','Return smoothly to the top without letting your torso wobble.'],
@@ -5724,7 +5739,7 @@ lnd_broad_hop_stick:{pw:1, nc:1, name:'Short forward hop and stick', cat:'Legs',
   steps:['Hop forward a short distance off both feet.','Land softly, hips back, and freeze 2 seconds without stepping forward.'],
   risk:{knee:'Forward braking puts load on the front of the knees.', preg:'Jumping exercise. Skip from 20 weeks pregnant and before 12 weeks after birth.'}},
 
-lnd_lateral_hop_stick:{pw:1, nc:1, name:'Side hop and stick', cat:'Legs', eq:'bw', uni:1, type:'reps', def:{sets:3,reps:6,wt:'bw'},
+lnd_lateral_hop_stick:{pw:1, nc:1, name:'Side hop and stick', cat:'Legs', eq:'bw', type:'reps', def:{sets:3,reps:6,wt:'bw'},
   m:{glutes:1, quads:.5, calves:.5, adductors:.25}, tempo:'Side hop, stick 2 sec',
   setup:['Stand tall beside an imaginary line on the floor, knees slightly bent.'],
   cues:['Make a small hop sideways over the line, taking off and landing on both feet together.','Land quietly with bent knees, hips back and knees tracking over your toes.','Freeze for 2 seconds before hopping back the other way.'],
@@ -5744,7 +5759,7 @@ lnd_single_leg_hop_stick:{pw:1, nc:1, name:'One-leg hop and stick', cat:'Legs', 
   steps:['Balance on one leg and make a tiny hop forward onto the same foot.','Land quietly, knee over toes, and freeze 2 seconds.'],
   risk:{knee:'Single-leg landing puts higher load on the knee. Master two-foot landings first.', preg:'Single-leg jumping. Skip from 20 weeks pregnant and before 12 weeks after birth.'}},
 
-lnd_quarter_turn_stick:{pw:1, nc:1, name:'Quarter-turn jump and stick', cat:'Legs', eq:'bw', uni:1, type:'reps', def:{sets:3,reps:6,wt:'bw'},
+lnd_quarter_turn_stick:{pw:1, nc:1, name:'Quarter-turn jump and stick', cat:'Legs', eq:'bw', type:'reps', def:{sets:3,reps:6,wt:'bw'},
   m:{quads:1, glutes:1, calves:.5, obliques:.25}, tempo:'Small turn, stick 2 sec',
   setup:['Stand with feet hip width and knees soft.'],
   cues:['Make a small jump and turn 90 degrees in the air to face the side.','Land quietly on both feet at the same time, feet square, knees aligned over toes and hips back.','Freeze for 2 seconds, then jump back 90 degrees to the start.'],
@@ -5762,13 +5777,13 @@ const NEED_NEXT = {
   // Yoga and Pilates (all bodyweight)
   yog_cat_cow:{}, yog_downward_dog:{}, yog_warrior_1:{}, yog_warrior_2:{}, yog_tree_pose:{},
   yog_supine_twist:{}, yog_low_lunge:{}, pil_side_lying_leg:{}, pil_hundred:{}, pil_heel_slides:{},
-  // Dance, ballet and barre
-  bal_barre_plie:{need:[['chair','table']]},
-  bal_barre_squat_pulse:{need:[['chair','table']], load:'db', bwOk:1},
-  bal_releve_pointe_prep:{need:[['chair','table']]},
-  bal_tendu_degage:{need:[['chair','table']]},
-  bal_rond_de_jambe:{need:[['chair','table']]},
-  bal_arabesque_lift:{need:[['chair','table']]},
+  // Dance, ballet and barre (anything sturdy to hold: a chair, a table or the end of a bench)
+  bal_barre_plie:{need:[['chair','table','bench']]},
+  bal_barre_squat_pulse:{need:[['chair','table','bench']]},   // a timed pulse: bodyweight only
+  bal_releve_pointe_prep:{need:[['chair','table','bench']]},
+  bal_tendu_degage:{need:[['chair','table','bench']]},
+  bal_rond_de_jambe:{need:[['chair','table','bench']]},
+  bal_arabesque_lift:{need:[['chair','table','bench']]},
   bal_turnout_clamshell:{},
   bal_center_balance:{},
   bal_foot_doming:{},
@@ -7336,10 +7351,12 @@ function sportLoad(p){ p=p||S.prof; return Object.keys(p.sports||{}).length? tra
 /* in season: the day before you play goes easy on what the sport works hardest, so you play fresh, and the rest of the week
    makes those sets up. Playing 3 or more days a week, it only goes a little lighter (or those muscles would never get trained).
    Returns the muscles to spare, how far (as readiness), and the reason; or null. */
-function sportGuard(d){ const tm=dowOf(addD(d,1)), ms=new Set(), why=[]; let lvl=1;
-  for(const x of sportsOn().filter(x=>x.s==='in'&&(x.days||[]).length)){ const S0=SPORT[x.k]; if(!x.days.includes(tm)||!S0.guard.length) continue;
-    const many=x.days.length>=3; lvl=Math.min(lvl,many? .6: .3); for(const g of S0.guard) for(const m of GUARDM(g)) ms.add(m);
-    why.push(many? `${S0.n} tomorrow: today goes a little lighter on ${S0.gn}.`: `${S0.n} tomorrow: today goes easy on ${S0.gn}, so you're fresher when you play. Those sets come later in the week.`); }
+// the day you play and the day before: easier on what the sport works hardest (genDay0 only drops moves where those muscles
+// do the main work; a shoulder guard for tennis doesn't empty an upper-body day)
+function sportGuard(d){ const dw=dowOf(d), tm=dowOf(addD(d,1)), ms=new Set(), why=[]; let lvl=1;
+  for(const x of sportsOn().filter(x=>x.s==='in'&&(x.days||[]).length)){ const S0=SPORT[x.k], today=x.days.includes(dw); if((!today&&!x.days.includes(tm))||!S0.guard.length) continue;
+    const many=x.days.length>=3, when= today? 'today': 'tomorrow'; lvl=Math.min(lvl,many? .6: .3); for(const g of S0.guard) for(const m of GUARDM(g)) ms.add(m);
+    why.push(many? `${S0.n} ${when}: today goes a little lighter on ${S0.gn}.`: `${S0.n} ${when}: today goes easy on ${S0.gn}, so you're fresher when you play. Those sets come later in the week.`); }
   return ms.size? {ms,why,lvl}: null; }
 // the day you play and the day before: what the sport works hardest gets extra stretching
 function sportCare(d){ const dw=dowOf(d), tm=dowOf(addD(d,1)), ms=new Set(), why=[];
@@ -7347,8 +7364,8 @@ function sportCare(d){ const dw=dowOf(d), tm=dowOf(addD(d,1)), ms=new Set(), why
     for(const g of S0.guard) for(const m of GUARDM(g)) ms.add(m); why.push(`${S0.n} ${today?'today':'tomorrow'}: extra stretches for ${S0.gn}.`); }
   return ms.size? {ms,why}: null; }
 // the traits your sports (and sprinkled-in calisthenics) bring, as a list to take turns through
-function traitList(){ const t=[]; for(const x of sportsOn()) for(const tr of SPORT[x.k].tr) if(!t.includes(tr)) t.push(tr);
-  if(dLv('calis')==='some') t.push('calis'); for(const tr of stageTraits()) if(!t.includes(tr)) t.push(tr);
+function traitList(d){ const t=[]; for(const x of sportsOn()) for(const tr of SPORT[x.k].tr) if(!t.includes(tr)) t.push(tr);
+  if(dLv('calis')==='some') t.push('calis'); for(const tr of stageTraits(d)) if(!t.includes(tr)) t.push(tr);
   for(const k of ['yoga','dance','athletic']){ const lv=dLv(k); if(lv==='main'||lv==='some') t.push(k); } return t; }
 // a main-focus discipline's own warm-up moves and stretches (they come first)
 const traitMain=()=>traitList().filter(t=>TRAIT[t]&&TRAIT[t].d&&dLv(t)==='main');
@@ -7451,7 +7468,16 @@ const PREG_MOD=new Set(['yog_downward_dog','yog_tree_pose','bal_center_balance',
   'rot_shadow_swing','rot_step_pivot_drive','rot_db_chop','rot_db_lift','rot_half_kneel_chop','rot_band_chop','rot_band_lift','rot_band_punch','lnd_single_leg_snap']);
 /* a move's own note for you, shown as its cue: pregnant (for the moves above), a sore knee (pad your knees, a shorter stance),
    or a sore lower back (slower, smaller). Moves that are set aside for these never reach a workout, so they get no note. */
-function riskNote(k){ const r=(EX[k]||{}).risk; if(!r) return ''; const T=lifeStage(), L=S.prof.limits||[];
+/* late pregnancy (from 20 weeks): a change for moves that load the belly face down. After birth, once cleared: core moves
+   stay in, with a line on what to watch for. A 2023 trial (Gluppe, J Physiother) found curl-ups 6 to 12 months after birth
+   didn't widen a tummy gap or worsen pelvic floor symptoms; the 2025 Canadian postpartum guideline (Davenport, BJSM) asks for
+   daily pelvic floor training and individual progression. */
+const LATE_CUE={plank:'Hands on a bench or the wall takes load off your belly. Stop if your belly domes or cones down the middle.',
+  mountain_climber:'Hands on a bench or the wall, and step instead of running. Stop if your belly domes or cones down the middle.'};
+const POST_CORE='If you feel pain, leaking or heaviness low in your pelvis, ease off or swap it.';
+function riskNote(k,d){ const T=lifeStage(d), L=S.prof.limits||[], e=EX[k]||{}, r=e.risk||{};
+  if(T&&T.s==='preg'&&T.late&&LATE_CUE[k]) return LATE_CUE[k];
+  if(T&&T.s==='post'&&!T.gentle&&!e.warm&&((e.m||{}).abs>=1||(e.m||{}).obliques>=1)) return POST_CORE;
   if(r.preg&&T&&T.s==='preg'&&PREG_MOD.has(k)) return r.preg;
   if(r.knee&&L.includes('knee')) return r.knee; if(r.back&&L.includes('back')) return r.back; return ''; }
 // where you are, for a day: weeks pregnant or since birth, and which rules apply
@@ -7460,11 +7486,18 @@ function lifeStage(d,p){ p=p||S.prof; d=d||todayISO(); const s=p.stage; if(!LSTA
   if(s==='post'){ const wk= p.born? Math.max(0,daysBetween(p.born,d)/7): null;
     if(wk!=null&&wk>=52) return null;
     const gentle=!p.clear, early=!gentle&&(wk==null||wk<12);
-    return {s, wk, gentle, early, ramp: gentle||wk==null? 1: Math.min(1,.6+.4*Math.max(0,wk-6)/6)}; }
+    return {s, wk, gentle, early, ramp: gentle? 1: wk==null? .6: Math.min(1,.6+.4*Math.max(0,wk-6)/6)}; }   // cleared with no birth date: start at 60%
   return {s}; }
+// pregnant (on day d): no calorie deficit, no fat-loss cardio, no weight-loss projection, whatever "eat less" says
+const pregOn=(p,d)=>{ const T=lifeStage(d||todayISO(),p); return !!(T&&T.s==='preg'); };
+const eatLess=p=>(p||S.prof).eat==='less'&&!pregOn(p||S.prof);
+/* extra calories a day when pregnant, by trimester: none in the first (to 13 weeks), about 340 in the second (14 to 27),
+   about 450 from 28 weeks (Institute of Medicine Dietary Reference Intakes, repeated by ACOG's nutrition guidance).
+   No due date: none, so the targets stay at what you burn. */
+const pregKcal=T=> !T||T.s!=='preg'||T.wk==null||T.wk<14? 0: T.wk<28? 340: 450;
 const wkTxt=w=>w==null? '': `${Math.max(1,Math.round(w))} ${Math.round(w)===1?'week':'weeks'}`;
 // moves set aside for your stage (joins your limits, so swaps and every picker leave them out too)
-function stageLim(p){ const T=lifeStage(todayISO(),p); if(!T) return [];
+function stageLim(p,d){ const T=lifeStage(d||todayISO(),p); if(!T) return [];
   if(T.s==='preg') return [...HEATX,...COLDX,...(T.late? [...SUPINE,...PRONE,...JUMPS]: [])];
   if(T.s==='post') return T.gentle? ['inchworm',...PRONE,...JUMPS,...RUNS]: T.early? [...JUMPS,...RUNS]: [];
   return []; }
@@ -7485,7 +7518,7 @@ function stageWhyLines(p){ const T=lifeStage(todayISO(),p); if(!T) return [];
 // pregnancy warning signs (ACOG): shown with the day's reasons
 const PREG_STOP='Stop and call your doctor or midwife if you have bleeding, fluid leaking, regular painful contractions, dizziness, a headache, chest pain, calf pain or swelling, shortness of breath before you start, or weakness that affects your balance.';
 // traits your stage brings into workouts (with sports' traits): balance and an upper-back move for menopause
-const stageTraits=()=>{ const T=lifeStage(); return T&&T.s==='meno'? ['balance','thext']: []; };
+const stageTraits=d=>{ const T=lifeStage(d); return T&&T.s==='meno'? ['balance','thext']: []; };
 
 /* ---------- the editor: Profile sheet (pd) and setup (su) ---------- */
 const lifeDraft=p=>({cyc:p.cyc?1:0,stage:p.stage||'',due:p.due||'',born:p.born||'',clear:p.clear?1:0});
@@ -7520,6 +7553,8 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 const newId=()=>Math.random().toString(36).slice(2,10);
 const fmt=n=>String(Math.round(n*2)/2);
 const fmtT=s=>{ s=Math.max(0,Math.ceil(s)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); };
+// a length on a stepper: seconds under a minute, then minutes and seconds
+const tLen=s=>{ s=Math.round(+s||0); return s<60? s+'s': fmtT(s); };
 const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
 // minutes spent training: the clock runs from the first set, and a gap of more than 15 minutes between sets
 // (the app left open, a long break) only counts as 15
@@ -7557,6 +7592,12 @@ function morphHTML(el,html){ const t=document.createElement('template'); t.inner
 const cap1=t=>t.charAt(0).toUpperCase()+t.slice(1);
 const KEY='ethan-workout-v1';
 const TMAX=3600;   // the longest timed set or log, in seconds (60 minutes: long cardio, sauna and other recovery)
+/* one tap of + or − on a length of time: 5 seconds under a minute, 15 up to 5 minutes, a minute up to 15, then 5 minutes, so 30
+   to 60 minutes is a few taps away. Steps land on whole marks (from 0:52, + goes to 0:55), and the bands meet cleanly
+   (5:00 − 15 s is 4:45, 15:00 + is 20:00). */
+function tStep(cur,dir,lo,hi){ cur=Math.round(+cur||0); const band=x=> x<60? 5: x<300? 15: x<900? 60: 300;
+  const n= dir>0? (Math.floor(cur/band(cur))+1)*band(cur): (Math.ceil(cur/band(cur-1))-1)*band(cur-1);
+  return Math.max(lo==null?0:lo,Math.min(hi==null?TMAX:hi,n)); }
 const RM=matchMedia('(prefers-reduced-motion: reduce)');
 const IDRE=/^[a-z0-9]{4,12}$/, DATERE=/^\d{4}-\d{2}-\d{2}$/;
 // warm-up, cardio and cool-down moves are named by their part of the session: w-, c-, k-
@@ -7626,12 +7667,12 @@ const pairOnly=exId=>EX[exId]&&EX[exId].eq==='pair';
 const dbPairs=g=>(g&&g.db||[]).filter(w=>!(g.one||[]).some(o=>Math.abs(o-w)<.01));
 function ownW(exId,g){ const ld=(NEED[exId]||{}).load; return ld==='db'? (pairOnly(exId)? dbPairs(g): (g&&g.db||[])).slice().sort((a,b)=>a-b): ladder(ld); }
 const GEAR_PRESETS={
-  home:{name:'Home',icon:'home',has:{db:1,bench:1},db:[10,15,20,25],note:'A few pairs of dumbbells and a bench'},
+  home:{name:'Home',icon:'home',has:{db:1,bench:1,out:1},db:[10,15,20,25],note:'A few pairs of dumbbells and a bench'},
   apt:{name:'Apartment gym',icon:'apt',has:{db:1,bench:1,step:1,cable:1,tread:1,bike:1},db:[5,10,15,20,25,30,35,40,45,50],note:'Dumbbells to 50, a bench and a cable machine'},
   hotel:{name:'Hotel gym',icon:'hotel',has:{db:1,bench:1,tread:1,bike:1},db:[5,10,15,20,25,30,35,40,45,50],note:'Dumbbells to 50 and a bench'},
   gym:{name:'Full gym',icon:'gym',has:{db:1,bench:1,step:1,bb:1,kb:1,cable:1,machines:1,pullup:1,bands:1,tread:1,bike:1,rower:1},db:[5,10,15,20,25,30,35,40,45,50,55,60,70,80,90,100],note:'Everything, including barbells and machines'},
   park:{name:'Park',icon:'park',has:{pullup:1,bench:1,step:1,out:1},db:[],note:'A pull-up bar, a bench, steps and room to run'},
-  bw:{name:'Bodyweight',icon:'bw',has:{chair:1,table:1},db:[],note:'Just you, a sturdy chair and a table'}
+  bw:{name:'Bodyweight',icon:'bw',has:{chair:1,table:1,out:1},db:[],note:'Just you, a sturdy chair and a table'}
 };
 // equipment in plain words: what a move needs, and whether dumbbells are an optional extra
 const EQA={db:'dumbbells',bench:'a bench',chair:'a sturdy chair',table:'a sturdy table or desk',step:'a step or box',bb:'a barbell',kb:'a kettlebell',bands:'a resistance band',pullup:'a pull-up bar',cable:'a cable machine',machines:'a weight machine',out:'somewhere to walk or run',tread:'a treadmill',bike:'an exercise bike',rower:'a rowing machine',rope:'a jump rope',foam:'a foam roller',massageball:'a massage ball',massagegun:'a massage gun',sauna:'a sauna',steam:'a steam room',coldplunge:'a cold plunge or ice bath',tub:'a bathtub',pool:'a pool'};
@@ -7649,13 +7690,13 @@ function avail(id,g){ const n=NEED[id]||{}; if(!g) return 'bw';
   if(LADDER[n.load]) return n.load;
   return 'bw'; }
 const LIMITS={
-  shoulder:{n:'Shoulder',ex:['seated_ohp','bench_dip','db_pullover','oh_tricep_ext','decline_push_up','standing_ohp','pike_push_up','bb_ohp','band_press','upright_row','db_fly','pull_up']},
+  shoulder:{n:'Shoulder',ex:['seated_ohp','bench_dip','db_pullover','oh_tricep_ext','decline_push_up','standing_ohp','pike_push_up','bb_ohp','band_press','upright_row','db_fly','pull_up','ath_db_push_press','yog_downward_dog','yog_warrior_1']},
   elbow:{n:'Elbow',ex:['skull_crusher','oh_tricep_ext','bench_dip','diamond_push_up']},
-  wrist:{n:'Wrist',ex:['push_up','decline_push_up','bench_dip','pike_push_up','diamond_push_up','mountain_climber','bird_dog']},
+  wrist:{n:'Wrist',ex:['push_up','decline_push_up','bench_dip','pike_push_up','diamond_push_up','mountain_climber','bird_dog','inchworm','burpee','yog_downward_dog']},
   back:{n:'Lower back',ex:['db_rdl','single_leg_rdl','superman','lying_leg_raise','bb_deadlift','bb_rdl','bb_row','back_squat','kb_swing','good_morning',
     // newer library: hard landings, legs-up core work and loaded twisting (gentler twists and band work stay, with a note)
     'ply_squat_jump','ply_broad_jump','lnd_step_off_stick','lnd_mini_jump_stick','pil_hundred','rot_db_chop','rot_db_lift','rot_step_pivot_drive','rot_half_kneel_chop']},
-  knee:{n:'Knee',ex:['bulgarian_split_squat','reverse_lunge','step_up','goblet_squat','wall_sit','split_squat','lateral_lunge','back_squat','kb_goblet_squat','sumo_squat','leg_extension',
+  knee:{n:'Knee',ex:['bulgarian_split_squat','reverse_lunge','step_up','goblet_squat','wall_sit','split_squat','lateral_lunge','back_squat','kb_goblet_squat','sumo_squat','leg_extension','ath_lateral_shuffle',
     // newer library: jumps, landings and deep knee bends (gentle kneeling stretches stay, with a "pad your knees" note)
     'ply_squat_jump','ply_broad_jump','ply_lateral_skater','ply_box_jump','ath_pogo_hop','ath_fast_feet','ath_explosive_step_up','lnd_snap_down','lnd_single_leg_snap','lnd_step_off_stick','lnd_mini_jump_stick','lnd_broad_hop_stick','lnd_lateral_hop_stick','lnd_single_leg_hop_stick','lnd_quarter_turn_stick','bal_barre_plie','bal_barre_squat_pulse','mob_worlds_greatest','rot_step_pivot_drive']}
 };
@@ -7713,8 +7754,9 @@ const wkNo=ws=>{ try{ const w=S.pref.wkno; return w&&w.ws===ws? w.ex: []; }catch
 function fbBias(){ let v=0,c=0,n=0,ez=false; const t=todayISO(); try{ for(const d of Object.keys(S.wfb||{}).sort().reverse()){ if(daysBetween(d,t)>42||n++>=6) break;
   const W=S.wfb[d]; for(const x of W.why){ if(x==='hard') v-=1; else if(x==='easy') v+=1; else if(x==='long') v-=.5; else if(x==='cardio'){ if(W.c==='less') c-=1; else if(W.c==='easy') ez=true; } } } }catch(e){}
   return {vol:Math.max(-3,Math.min(2,v)), card:Math.max(-2,Math.min(0,c)), easy:ez}; }
-const limFor=p=>new Set((p.limits||[]).flatMap(l=>LIMITS[l]? LIMITS[l].ex: []).concat(notYet(p),posLim(p),prefNo(),stageLim(p)));
-const limSet=()=>limFor(S.prof);
+// moves set aside: your limits, positions, dislikes and life stage (for day d: weeks pregnant or since birth change by date)
+const limFor=(p,d)=>new Set((p.limits||[]).flatMap(l=>LIMITS[l]? LIMITS[l].ex: []).concat(notYet(p),posLim(p),prefNo(),stageLim(p,d)));
+const limSet=d=>limFor(S.prof,d);
 // a starting rep cap for push-ups and pull-ups from what you can do in a row; your logged sets take over once you have them
 const REPCAP={pull_up:{p:'pull',c:{few:3,some:6}},chin_up:{p:'pull',c:{few:3,some:6}},push_up:{p:'push',c:{lo:5,mid:8}},diamond_push_up:{p:'push',c:{mid:6}},decline_push_up:{p:'push',c:{mid:6}}};
 let BESTR={}, BESTK='';
@@ -7840,7 +7882,7 @@ function sanitize(d){
   if(d.subs&&typeof d.subs==='object') for(const k in d.subs){ if(!DATERE.test(k)||daysBetween(k,today)>60) continue; const o={}; for(const id in d.subs[k]) if(okId(id)&&EX[d.subs[k][id]]) o[id]=d.subs[k][id]; if(Object.keys(o).length) s.subs[k]=o; }
   if(d.mods&&typeof d.mods==='object') for(const k in d.mods){ if(!DATERE.test(k)||daysBetween(k,today)>60) continue; const o={};
     for(const id in d.mods[k]){ const v=d.mods[k][id]; if(!okId(id)||!v||typeof v!=='object') continue;
-      if(v.skip) o[id]={skip:1}; else { const r={}; if(+v.sets) r.sets=Math.min(10,Math.max(1,Math.round(+v.sets))); if(+v.reps) r.reps=Math.min(50,Math.max(1,Math.round(+v.reps))); if(+v.sec) r.sec=Math.min(TMAX,Math.max(5,Math.round(+v.sec))); if(+v.wt>0&&+v.wt<=600) r.wt=String(+v.wt); if(Object.keys(r).length) o[id]=r; } }
+      if(v.skip) o[id]={skip:1}; else { const r={}; if(+v.sets) r.sets=Math.min(10,Math.max(1,Math.round(+v.sets))); if(+v.reps) r.reps=Math.min(50,Math.max(1,Math.round(+v.reps))); if(+v.sec) r.sec=Math.min(TMAX,Math.max(5,Math.round(+v.sec))); if(+v.wt>0&&+v.wt<=600) r.wt=String(+v.wt); else if(v.wt==='bw') r.wt='bw'; if(Object.keys(r).length){ if(MUSCLES[v.damp]) r.damp=v.damp; o[id]=r; } } }
     if(Object.keys(o).length) s.mods[k]=o; }
   // a workout built for a day off (train anyway)
   if(d.bonus&&typeof d.bonus==='object') for(const k in d.bonus){ const B=d.bonus[k]; if(!DATERE.test(k)||!B||daysBetween(k,today)>60) continue;
@@ -8080,11 +8122,16 @@ function planOf(date){ const G=S.gen[date];
   return {lo:L?lo:null, L:L||null, ov:!!o, light: L? (o&&'light' in o? !!o.light: autoLight(date)): false}; }
 // equipment for a day: one picked for that day, else for that week, else the week template's, else your default
 const gearOf=date=>{ const ws=wkStart(date); return S.gear.sets[S.gearDay[date]]||S.gear.sets[S.weekGear[ws]]||S.gear.sets[tplFor(ws).gear]||S.gear.sets[S.gear.def]||Object.values(S.gear.sets)[0]; };
-function swapItem(it,exId){ const ne=EX[exId], o={id:it.id, ex:exId, sets:it.sets, wt:it.wt};
+function swapItem(it,exId,d){ const ne=EX[exId], o={id:it.id, ex:exId, sets:it.sets};
   // a recovery item keeps its own time (a sauna isn't a 30-second hold), and so does whatever replaces one
   if(ne.type==='time') o.sec= exOf(it).type==='time'&&!ne.rec&&!exOf(it).rec? it.sec: ne.def.sec; else o.reps= ne.pw? Math.max(5,Math.min(8,ne.def.reps||6)): exOf(it).type==='reps'? it.reps: ne.def.reps;
-  if(ne.eq==='bw') o.wt='bw'; else if(it.wt==='bw') o.wt=ne.def.wt;
+  // the weight is worked out for the new move (your own history with it, else scaled from related moves you've done; see
+  // moveWt), never carried over from the old move; a move without weights (bodyweight or band) is bodyweight
+  o.wt= (NEED[exId]||{}).load? moveWt(exId,d||todayISO()): 'bw';
   return o; }
+function moveWt(k,d){ const g=gearOf(d), own=ownW(k,g), h=lastExp(k,d), w0=h? Math.max(0,...h.sets.map(x=>x.w||0)): 0;
+  if(w0>0) return String(own.length? snapW(w0,own): w0);
+  return String(guessW(k,d,g,own)); }
 // same effort at a different weight: estimated strength stays put, reps move (Epley's estimate)
 function repsAt(reps,w,w2){ if(!(w>0)||!(w2>0)) return reps; const est=w*(1+reps/30); return Math.max(5,Math.min(30,Math.round(30*(est/w2-1)))); }
 function snapW(w,own){ if(!own.length) return w; if(own.some(v=>Math.abs(v-w)<.01)) return w; const lo=own.filter(v=>v<=w+.01); return lo.length? lo[lo.length-1]: own[0]; }
@@ -8099,28 +8146,29 @@ const topM=k=>{ const e=Object.entries(EX[k].m).sort((a,b)=>b[1]-a[1])[0]; retur
 // moves that can stand in for this one: same main muscle first, then anything very close
 function closeAlts(exId,g,used,n){ const ex=EX[exId], prim=Object.keys(ex.m).filter(k=>ex.m[k]>=1), a=alts(exId,14,used,g);
   return a.filter(([k])=>prim.includes(topM(k))).concat(a.filter(([k,v])=>!prim.includes(topM(k))&&v>=.6)).slice(0,n||4).map(x=>x[0]); }
-function fitGear(x,g,lim,used){
+function fitGear(x,g,lim,used,d){
   let a=avail(x.ex,g);
   if(!a||lim.has(x.ex)){ const from=x.ex, warm=!!EX[from].warm;
     const cs=Object.keys(EX).filter(k=>k!==from&&!used.has(k)&&!lim.has(k)&&!!EX[k].warm===warm&&avail(k,g)&&grpOn(k)&&!(EX[k].nc&&!EX[from].nc)).map(k=>[k,cosSim(EX[from].m,EX[k].m)]).filter(z=>warm||z[1]>.3).sort((p,q)=>q[1]-p[1]);
     // a stand-in has to work the same main muscle (a row stays a back move), or be very close overall
     const prim=Object.keys(EX[from].m).filter(m=>EX[from].m[m]>=1), c= warm? cs[0]: (cs.find(z=>prim.includes(topM(z[0])))||cs.find(z=>z[1]>=.6));
-    if(!c) return null; x=swapItem(x,c[0]); x.auto={from,why:a?'limit':'gear'}; a=avail(x.ex,g); }
+    if(!c) return null; x=swapItem(x,c[0],d); x.auto={from,why:a?'limit':'gear'}; a=avail(x.ex,g); }
   const own=ownW(x.ex,g);
   if(a==='bw'&&x.wt!=='bw'){ x.wtFrom=x.wt; x.wt='bw'; if(exOf(x).type==='reps') x.reps=Math.min(30,Math.max(x.reps+4,15)); }
-  else if(a==='db'||LADDER[a]){ const w= x.wt==='bw'? +exOf(x).def.wt: +x.wt, timed=exOf(x).type!=='reps';
+  // (bodyweight on a move that can be done either way stays bodyweight: you or Spotter chose it)
+  else if((a==='db'||LADDER[a])&&!(x.wt==='bw'&&(NEED[x.ex]||{}).bwOk)){ const w= x.wt==='bw'? +exOf(x).def.wt: +x.wt, timed=exOf(x).type!=='reps';
     const [s,r]= timed||x.wt==='bw'? [snapW(w,own),x.reps]: snapPick(w,x.reps,own);
     if(x.wt==='bw'||Math.abs(s-w)>.01){ if(x.wt!=='bw'){ x.wtFrom=x.wt; if(!timed) x.reps=r; } x.wt=String(s); } }
   return x; }
 function itemsFor(date,full){ const r=planOf(date); if(!r.L) return []; const sub=S.subs[date]||{}, mod=S.mods[date]||{}, g=gearOf(date), P=S.progress[date];
   // a move already logged on this day stays as it was done, even if it has been set aside since (a thumbs down after the workout)
-  const did= P&&P.l? new Set(Object.values(P.l).flatMap(a=>a.map(z=>z.e))): null, lim0=limSet(), lim= did&&did.size&&[...did].some(k=>lim0.has(k))? new Set([...lim0].filter(k=>!did.has(k))): lim0;
-  const list=r.L.items.concat(S.extra[date]||[]).filter(it=>!(mod[it.id]&&mod[it.id].skip)).map(it=>sub[it.id]? swapItem(it,sub[it.id]): Object.assign({},it));
+  const did= P&&P.l? new Set(Object.values(P.l).flatMap(a=>a.map(z=>z.e))): null, lim0=limSet(date), lim= did&&did.size&&[...did].some(k=>lim0.has(k))? new Set([...lim0].filter(k=>!did.has(k))): lim0;
+  const list=r.L.items.concat(S.extra[date]||[]).filter(it=>!(mod[it.id]&&mod[it.id].skip)).map(it=>sub[it.id]? swapItem(it,sub[it.id],date): Object.assign({},it));
   const used=new Set(list.map(x=>x.ex)), out=[];
   for(let x of list){ const md=mod[x.id];
     if(md){ for(const f of ['sets','reps','sec']) if(md[f]&&f in x) x[f]=md[f]; if(md.wt&&x.wt!=='bw'){ x.wtWas=x.wt; x.wt=md.wt; } }
     if(r.light&&!full&&x.sets>2) x.sets=2;
-    x=fitGear(x,g,lim,used); if(!x) continue; repCap(x); used.add(x.ex); out.push(x); }
+    x=fitGear(x,g,lim,used,date); if(!x) continue; repCap(x); used.add(x.ex); out.push(x); }
   // moves folded in from a missed day go before any ab work at the end, so the session still finishes on its finisher
   const f=S.fold&&S.fold[date]; if(f){ const ids=new Set(f.add.filter(a=>!a.bump).map(a=>a.id)), fx=out.filter(x=>ids.has(x.id)), rest=out.filter(x=>!ids.has(x.id));
     let k=rest.length; while(k>0&&topM(rest[k-1].ex)==='abs') k--; return withBlocks(date,rest.slice(0,k).concat(fx,rest.slice(k)),g,r,full); }
@@ -8644,10 +8692,10 @@ function wtOptions(it){ const ex=exOf(it), g=S.gear.sets[S.gear.def], own=ownW(i
   return o; }
 function openEditEx(lo,id){
   const [L,i]=findItem(lo,id); if(!L||i<0) return; const it=L.items[i], ex=exOf(it);
-  const st=(f,lab,d)=>`<div class="f"><span>${lab}</span><span class="stepper"><button data-act="ed" data-lo="${lo}" data-id="${id}" data-f="${f}" data-d="${-d}" aria-label="Less">${PM(-1)}</button><output>${it[f]}</output><button data-act="ed" data-lo="${lo}" data-id="${id}" data-f="${f}" data-d="${d}" aria-label="More">${PM(1)}</button></span></div>`;
+  const st=(f,lab,d)=>`<div class="f"><span>${lab}</span><span class="stepper"><button data-act="ed" data-lo="${lo}" data-id="${id}" data-f="${f}" data-d="${-d}" aria-label="Less">${PM(-1)}</button><output>${f==='sec'? tLen(it[f]): it[f]}</output><button data-act="ed" data-lo="${lo}" data-id="${id}" data-f="${f}" data-d="${d}" aria-label="More">${PM(1)}</button></span></div>`;
   openSheet(`<div class="shh"><h2>${esc(ex.name)}</h2><button class="btn ghost sm" data-act="close">Close</button></div>
     <p class="note">In ${esc(L.name)}. Changes save right away.</p>
-    <div class="ed">${st('sets','Sets',1)}${ex.type==='time'? st('sec','Seconds',5): st('reps',ex.uni?'Reps each side':'Reps',1)}
+    <div class="ed">${st('sets','Sets',1)}${ex.type==='time'? st('sec','Time',5): st('reps',ex.uni?'Reps each side':'Reps',1)}
       ${ex.eq==='bw'?'':`<div class="f"><span>Weight</span><select data-act="wt" data-lo="${lo}" data-id="${id}" aria-label="Weight">${wtOptions(it).map(([v,l])=>`<option value="${v}"${v===it.wt?' selected':''}>${esc(l)}</option>`).join('')}</select></div>`}</div>
     <div class="lrow"><button class="btn sm ghost" data-guide="${it.ex}">How to</button><button class="btn sm ghost" data-act="mv" data-lo="${lo}" data-id="${id}" data-d="-1">Move up</button><button class="btn sm ghost" data-act="mv" data-lo="${lo}" data-id="${id}" data-d="1">Move down</button><button class="btn sm ghost danger" data-act="rm" data-lo="${lo}" data-id="${id}">Remove</button></div>
     ${ex.warm?'':`${similarIn(L.items,it).map(([x])=>`<div class="mgbox"><p><b>${esc(exOf(x).name)}</b> is already in ${esc(L.name)} and works the same muscles. Remove ${esc(ex.name)} and move its sets there: ${esc(mergeTxt(x,mergeInto(it,x)))}</p><button class="btn sm mint" data-act="mergelo" data-lo="${lo}" data-src="${id}" data-dst="${x.id}">Move the sets</button></div>`).join('')}
@@ -8692,7 +8740,7 @@ function RX(pp){ const p=pp||S.prof, b=S.body;
   let rec=1;
   if(p.sleep==='lo'){ rec*=.85; why.push(['moon','Short sleep, so a little less volume','Under 6 hours of sleep slows recovery, so each muscle gets about 15% fewer hard sets a week. More sleep is the cheapest way to grow faster.']); }
   else if(p.sleep==='mid') rec*=.94;
-  if(p.eat==='less'){ rec*=.9; why.push(['flame','Eating less: keep the muscle','In a calorie deficit your body recovers a bit slower, so the plan trims volume slightly and keeps the weights heavy. That tells your body to hold on to muscle while the fat comes off.']); }
+  if(eatLess(p)){ rec*=.9; why.push(['flame','Eating less: keep the muscle','In a calorie deficit your body recovers a bit slower, so the plan trims volume slightly and keeps the weights heavy. That tells your body to hold on to muscle while the fat comes off.']); }
   else if(p.eat==='more') rec*=1.05;
   if(age>=60) rec*=.85; else if(age>=50) rec*=.9; else if(age>=40) rec*=.95;
   // stress and other hard training draw on the same recovery as lifting
@@ -8722,13 +8770,13 @@ function RX(pp){ const p=pp||S.prof, b=S.body;
       : `${v==='hard'?'Moves that need it are swapped for ones you can do now.':'Moves that hold you there the whole set are swapped for supported ones, and the rest use a shorter range.'}${v==='weak'?' Extra sets for the muscles that hold the position, so it gets easier.':` Stretches for your ${st} go into every warm-up and cool-down.`} Spotter asks you to check it again in three weeks.`]); }
   // cardio: more when there's fat to lose or the day is spent sitting, less when you're lean and building
   let wk= fat<.25? 30: fat<.5? 60: fat<.8? 90: 120;
-  if(p.eat==='less') wk+=30; if(p.eat==='more'&&fat<.5) wk=Math.min(wk,30);
+  if(eatLess(p)) wk+=30; if(p.eat==='more'&&fat<.5) wk=Math.min(wk,30);   // (pregnant: no fat-loss boost)
   if(LV<=2) wk+=20; else if(LV>=9) wk-=50; else if(LV>=7) wk-=35; else if(LV>=5) wk-=20;
   { const sl=sportLoad(p); if(sl==='some') wk-=20; else if(sl==='lots') wk-=45; }
   // what you train: cardio, endurance or combat as a main focus means more cardio (cardio you turned off stays off),
   //   and strength only sprinkled in gives its time to them
   const DL=k=>(discOf(p)[k]||''), cMain=DL('cardio')==='main'||DL('endurance')==='main';
-  if(p.cardio!=='off'){ wk= Math.max(wk,cMain? 45: 0); wk*= cMain? 1.5: DL('combat')==='main'? 1.25: DL('endurance')==='some'? 1.15: 1; if(DL('strength')==='some'&&p.kind!=='stretch') wk*=1.25; }
+  if(p.cardio!=='off'){ wk= Math.max(wk,cMain? 45: 0); wk*= cMain? 1.5: DL('combat')==='main'? 1.25: DL('endurance')==='some'? 1.15: 1; if(DL('strength')==='some'&&p.kind!=='stretch'&&(DL('cardio')||DL('endurance')||DL('combat'))) wk*=1.25; }   // (strength sprinkled in gives its time to a cardio-type focus, if there is one)
   wk*={auto:1,more:1.5,less:.5,off:0}[p.cardio||'auto']; wk*=1+.25*fbBias().card; wk=Math.max(0,Math.round(wk/5)*5);
   // low impact: no jumping or jogging; short hard bursts only for those fit enough to recover from them
   const low= lim.includes('knee')||lim.includes('back')||fat>.8||age>=55||B.lb>=260||p.jog==='walk';
@@ -8807,16 +8855,16 @@ const MOB={upper:['arm_circles','rock_back','inchworm'],lower:['leg_swings','hip
 const UPPER=['chest','lats','upper_back','side_delts','rear_delts','biceps','triceps'], LOWER=['quads','hamstrings','glutes','calves'];
 const blkItem=(pre,ex,sets,sec,o)=>Object.assign({id:pre+ex,ex,sets,sec,wt:'bw',blk:pre==='w-'?'warm':pre==='c-'?'cardio':'cool'},o||{});
 // what cardio is doing for you, for anyone asking for less: with fat to lose it's part of the result, so say so
-function cardioWhy(){ const R=RX(), fatJob= R.fat>=.5||S.prof.eat==='less'; return {fatJob, wk:R.cardio.wk, per:R.cardio.per}; }
+function cardioWhy(){ const R=RX(), fatJob= !pregOn(S.prof)&&(R.fat>=.5||eatLess()); return {fatJob, wk:R.cardio.wk, per:R.cardio.per}; }
 // which cardio this day gets: whatever machine you have, else something for the space you're in; for those fit enough,
 // short bursts every other day, taking turns between the burst moves so it isn't the same one every time
 // after a heavy leg workout (o.legs): no running and no jumping; the bike, rower or a walk is easier on tired legs
-function cardioPick(g,R,d,role,o){ const lim=limSet(), legs=!!(o&&o.legs), ok=k=>avail(k,g)&&!lim.has(k)&&!(legs&&['easy_jog','high_knees','jump_rope','burpee'].includes(k)), h=g&&g.has||{};
+function cardioPick(g,R,d,role,o){ const lim=limSet(d), legs=!!(o&&o.legs), ok=k=>avail(k,g)&&!lim.has(k)&&!(legs&&['easy_jog','high_knees','jump_rope','burpee'].includes(k)), h=g&&g.has||{};
   const fav=a=>a.filter(k=>liked(k)).concat(a.filter(k=>!liked(k)));
   const ST=lifeStage(d), meno=!!(ST&&ST.s==='meno'), wb=[(h.tread||h.out)&&'brisk_walk',(h.tread||h.out)&&!R.cardio.low&&'easy_jog'], sit=[h.bike&&'bike_ride',h.rower&&'rowing'];
   // menopause: cardio on your feet first (weight-bearing; the bone work itself comes from lifting and impact)
   const steady=fav((meno? wb.concat(sit): sit.concat(wb)).filter(Boolean));
-  if(role==='warm'&&meno&&!R.cardio.low&&ok('jumping_jacks')) return 'jumping_jacks';
+  if(role==='warm'&&meno&&!R.cardio.low&&S.prof.exp!=='new'&&ok('jumping_jacks')) return 'jumping_jacks';
   if(role==='warm') return steady.find(k=>EX[k].lo&&ok(k))||(R.cardio.low||S.prof.exp==='new'||!ok('jumping_jacks')? 'march_in_place': 'jumping_jacks');
   // you asked for easier cardio: steady and low impact, never bursts
   if(fbBias().easy||(S.dayx[d]||{}).per) return steady.find(k=>ok(k))||['march_in_place','shadow_boxing'].find(ok)||'march_in_place';
@@ -8851,7 +8899,7 @@ function cardioItem(ex,mins,d){ const e=EX[ex], p=S.prof, fit= p.jog==='twenty'?
 // one cool-down item: a hold for most stretches, or slow reps for a moving one (open book, thread the needle)
 const coolItem=(k,hold)=>{ const e=EX[k]; return e.type==='reps'? blkItem('k-',k,1,0,{reps:e.def.reps}): blkItem('k-',k,1,Math.max(e.def.sec,hold)); };
 // build the warm-up, cardio and cool-down around a day's lifting (main may already hold warm-ups saved in the workout)
-function dayBlocks(d,main,g,o){ o=o||{}; const R=RX(), lim=limSet(), have=new Set(main.map(x=>x.ex)), vol=loVol(main.filter(x=>!exOf(x).warm));
+function dayBlocks(d,main,g,o){ o=o||{}; const R=RX(), lim=limSet(d), have=new Set(main.map(x=>x.ex)), vol=loVol(main.filter(x=>!exOf(x).warm));
   // a recovery day built from your recent training (see recoveryPlan): loosening moves, an easy walk, then the stretches it picked
   if(o.plan){ const P=o.plan, w=[], c=[], k=[];
     for(const x of P.mob){ const e=EX[x]; if(!e) continue; w.push(e.type==='reps'? blkItem('w-',x,1,0,{reps:e.def.reps}): blkItem('w-',x,1,e.def.sec)); }
@@ -8863,7 +8911,11 @@ function dayBlocks(d,main,g,o){ o=o||{}; const R=RX(), lim=limSet(), have=new Se
   const X=S.dayx[d]||{}, sp=(S.pref||{}).str||0, M=o.mins||S.prof.mins||30, gen= M<=20? 90: R.warm.gen, mobL= S.prof.kind==='care'? '': dLv('mobility'), mob=(M<=20? 1: M<=40? 2: 3)+(S.prof.kind==='care'||mobL==='main'?1:0), coolN= S.prof.stretch===0? 0: Math.max(1,Math.min(5,(M<=20? 2: M<=40? 3: 4)+sp+(mobL==='main'||mobL==='some'?1:0)));
   const warm=[], cardio=[], cool=[];
   // warm-up: a couple of minutes to raise your heart rate, then moves for the muscles about to work
-  if(any||rec){ const gk=cardioPick(g,R,d,'warm'), ge=EX[gk]; warm.push(ge.kind==='int'? blkItem('w-',gk,1,Math.min(60,gen)): blkItem('w-',gk,1,gen));
+  if(any||rec){ const gk=cardioPick(g,R,d,'warm'), ge=EX[gk];
+    // high-impact warm-ups (jumping jacks) stay short: past their cap, marching in place fills the time and a short burst ends it
+    if(ge.maxSec&&gen>ge.maxSec&&EX.march_in_place&&!lim.has('march_in_place')&&gk!=='march_in_place'){ const b= gen>=120? 45: 30;
+      warm.push(blkItem('w-','march_in_place',1,gen-b)); warm.push(blkItem('w-',gk,1,b)); have.add('march_in_place'); }
+    else warm.push(ge.kind==='int'? blkItem('w-',gk,1,Math.min(60,gen)): blkItem('w-',gk,1,Math.min(gen,ge.maxSec||gen)));
     have.add(gk);
     const stored=main.filter(x=>exOf(x).warm).length;
     // a sport's warm-up move goes first (taking turns day to day when you have more than one)
@@ -8875,10 +8927,14 @@ function dayBlocks(d,main,g,o){ o=o||{}; const R=RX(), lim=limSet(), have=new Se
   // cardio after the lifting, so your strength goes into the weights
   let per= rec? Math.max(15,Math.round(M*.5/5)*5): R.cardio.per? Math.min(R.cardio.per,Math.max(5,Math.floor(M*(R.cardio.sh||.25)/5)*5)): 0; if(M<=20&&!rec) per=0; if(light) per=Math.round(per/2/5)*5;
   // (and after a heavy leg workout, nothing that pounds tired legs: cycling or rowing beats running there)
-  const legs= lo>=10&&lo>up;
+  const legs= lo>=6&&lo>up;
   if(per>0){ const ck=cardioPick(g,R,d,'main',{legs}), ci=cardioItem(ck,per,d); if(legs&&!['easy_jog','high_knees','jump_rope','burpee'].includes(ck)) ci.gr='legs'; cardio.push(ci); }
   // cool-down: stretches for what worked, most-worked first
   const n=(rec? Math.max(3,coolN): light? Math.max(0,coolN-1): coolN)+(X.hard&&coolN>0?1:0);
+  // pregnant or after birth: pelvic floor squeezes every workout day, even with stretching turned off (the 2025 Canadian
+  // postpartum guideline asks for daily pelvic floor training)
+  const STc=lifeStage(d), pfOn= !!(STc&&['preg','post'].includes(STc.s)&&EX.rec_pelvic_floor&&!lim.has('rec_pelvic_floor')&&!have.has('rec_pelvic_floor'));
+  if(pfOn&&n<=0) cool.push(blkItem('k-','rec_pelvic_floor',1,EX.rec_pelvic_floor.def.sec));
   if(n>0){ const sc={}; for(const [m,v] of Object.entries(vol)) for(const k of (STRETCH[m]||[])) sc[k]=(sc[k]||0)+v*(MAIN.includes(m)?1:.5);
     if(S.prof.move==='sit') sc.hip_flexor_stretch=(sc.hip_flexor_stretch||0)+3, sc.chest_stretch=(sc.chest_stretch||0)+1.5;
     for(const [k,v] of Object.entries(lifeStretch(X))) sc[k]=(sc[k]||0)+v;
@@ -8892,7 +8948,7 @@ function dayBlocks(d,main,g,o){ o=o||{}; const R=RX(), lim=limSet(), have=new Se
     if(X.per==='c') for(const k of ['childs_pose','knee_to_chest','cobra_stretch','figure_four_stretch']) sc[k]=(sc[k]||0)+3;
     // recovery you have here takes a stretch's place: rolling or massage for what worked hardest goes first, and slow
     // breathing ends the session for body care, a hard day or a very physical life (heat and cold wait for the Finish screen)
-    const STc=lifeStage(d), pf= n>=2&&STc&&['preg','post'].includes(STc.s)&&EX.rec_pelvic_floor&&!lim.has('rec_pelvic_floor')&&!have.has('rec_pelvic_floor')? 'rec_pelvic_floor': null;
+    const pf= pfOn? 'rec_pelvic_floor': null;
     const tool= n>=2? recTool(vol,g,lim,have,lifeOf(S.prof)): null, calm= n>=3&&!lim.has('rec_breath_downreg')&&(S.prof.kind==='care'||X.hard||lifeOf(S.prof)>=9);
     const pick=Object.entries(sc).filter(([k])=>avail(k,g)&&!lim.has(k)&&!have.has(k)).sort((a,b)=>b[1]-a[1]).slice(0,n-(tool?1:0)-(calm?1:0)-(pf?1:0));
     if(pf) cool.push(blkItem('k-',pf,1,EX[pf].def.sec));
@@ -8910,7 +8966,7 @@ function recTherm(g,lim,turn){ const ok=k=>avail(k,g)&&!lim.has(k), cold=ok('rec
   return cold&&heat&&turn%2? heat: cold||heat; }
 // a day's full session in order: warm-up, the lifting, cardio, cool-down
 function withBlocks(d,out,g,r,full){ const B=dayBlocks(d,out,g,{light:r&&r.light&&!full,recover:r&&r.L&&r.L.rec,mins:r&&r.L&&r.L.mins,plan:r&&r.L&&r.L.rx}), sub=S.subs[d]||{}, mod=S.mods[d]||{};
-  const fix=a=>a.filter(it=>!(mod[it.id]&&mod[it.id].skip)).map(it=>{ let x= sub[it.id]&&EX[sub[it.id]]? swapItem(it,sub[it.id]): it; x=Object.assign({},x,{blk:it.blk});
+  const fix=a=>a.filter(it=>!(mod[it.id]&&mod[it.id].skip)).map(it=>{ let x= sub[it.id]&&EX[sub[it.id]]? swapItem(it,sub[it.id],d): it; x=Object.assign({},x,{blk:it.blk});
     const md=mod[it.id]; if(md) for(const f of ['sets','reps','sec']) if(md[f]&&f in x) x[f]=md[f]; if(it.rs!=null) x.rs=it.rs; return x; });
   // hard cardio in a saved workout goes after the lifting, so your strength goes into the weights; easy cardio can warm you up
   // and stretches or recovery saved in a workout join the cool-down, not the warm-up
@@ -8928,7 +8984,7 @@ function freshness(d,noSore){ const fat={};
   // what you said is sore counts like a hard day for those muscles
   if(!noSore) for(const dt of [d,addD(d,-1)]) for(const m of soreMs(dt)) fat[m]=(fat[m]||0)+(dt===d? 6: 3);
   return fat; }
-function suggestDay(d,mins,seed){ const R=RX(), g=gearOf(d), lim=limSet(), F=R.F, fat=freshness(d), ws=wkStart(d), done=wkDoneVol(ws), plan={}, why=[];
+function suggestDay(d,mins,seed){ const R=RX(), g=gearOf(d), lim=limSet(d), F=R.F, fat=freshness(d), ws=wkStart(d), done=wkDoneVol(ws), plan={}, why=[];
   for(const dt of wkDates(ws)) if(dt>d) for(const it of itemsFor(dt)) addVol(plan,it,1);
   const need={}, ready={}; for(const m of MAIN){ need[m]=Math.max(0,tgt(m)*(F.includes(m)?1.15:1)-(done[m]||0)-(plan[m]||0)); ready[m]=Math.max(0,1-(fat[m]||0)/6); }
   // muscles worth training today: rested, and short for the week (or simply rested when the week is already covered)
@@ -8956,7 +9012,7 @@ function suggestDay(d,mins,seed){ const R=RX(), g=gearOf(d), lim=limSet(), F=R.F
 // minutes the warm-up, cardio and cool-down usually take for a session of this length
 function blockMins(mins,noCardio,R){ R=R||RX(); const age=S.prof.age||0, M=mins||30;
   const mobL= S.prof.kind==='care'? '': dLv('mobility');
-  const gen= M<=20? 90: R.warm.gen, mob=(M<=20? 1: M<=40? 2: 3)+(mobL==='main'?1:0), coolN= S.prof.stretch===0? 0: (M<=20? 2: M<=40? 3: 4)+(mobL==='main'||mobL==='some'?1:0);
+  const gen= M<=20? 90: R.warm.gen, mob=(M<=20? 1: M<=40? 2: 3)+(S.prof.kind==='care'||mobL==='main'?1:0), coolN= S.prof.stretch===0? 0: (M<=20? 2: M<=40? 3: 4)+(mobL==='main'||mobL==='some'?1:0);
   const card= noCardio||M<=20? 0: R.cardio.per? Math.min(R.cardio.per,Math.max(5,Math.floor(M*(R.cardio.sh||.25)/5)*5)): 0;
   return Math.round(gen/60+mob*.75+coolN*(R.cool.hold+20)/60*(age>=40?1.1:1)+card); }
 // a workout's length warm-up to cool-down (saved workouts only hold the lifting)
@@ -8966,7 +9022,7 @@ const fullMins=items=>{ try{ return minsOf(withBlocks(todayISO(),items.map(x=>Ob
    Light movement and stretching on a day off move blood through worked muscles and ease soreness better than sitting
    still; the stretches go to what worked hardest, what you said is sore, and the spots you told us are tight.
    Recovery itself happens in sleep and food, so the plan ends with those. */
-function recoveryPlan(d,o){ o=o||{}; const R=RX(), g=gearOf(d), lim=limSet(), fat=freshness(d,true), sore=soreMs(d), why=[];
+function recoveryPlan(d,o){ o=o||{}; const R=RX(), g=gearOf(d), lim=limSet(d), fat=freshness(d,true), sore=soreMs(d), why=[];
   let tot=MAIN.reduce((a,m)=>a+(fat[m]||0),0), last=null, src='log';
   for(let k=1;k<=3&&!last&&!o.solo;k++){ const dt=addD(d,-k); if(planOf(dt).L) last=dt; }
   // nothing logged lately: the last planned workout stands in for what you did
@@ -9148,8 +9204,11 @@ const soreMs=d=>(S.sore[d]||[]).filter(m=>MUSCLES[m]);
 function readyMap(d){ const fat=freshness(d,true), sore=new Set(soreMs(d)), o={};
   for(const m of MKEYS) o[m]= sore.has(m)? 0: Math.max(0,Math.min(1,1-(fat[m]||0)/7)); return o; }
 // volume already in the bank this week before day d: logged sets for days gone by, the plan for days still to come
+// (today with sets logged: what's logged, plus the sets still to come if the workout isn't finished)
 function doneBefore(ws,d){ const o={}, today=todayISO();
-  for(let x=ws;x<d;x=addD(x,1)){ if(x<today){ const p=S.progress[x]; if(!p) continue; if(!p.v) snapVol(x); for(const [m,v] of Object.entries(S.progress[x].v||{})) o[m]=(o[m]||0)+v; }
+  for(let x=ws;x<d;x=addD(x,1)){ const p=S.progress[x];
+    if(x<today||(x===today&&p&&hasWork(x))){ if(!p) continue; if(!p.v||x===today) snapVol(x); for(const [m,v] of Object.entries(S.progress[x].v||{})) o[m]=(o[m]||0)+v;
+      if(x===today&&!p.fin) for(const it of itemsFor(x)){ const rem=it.sets-doneOf(p,it); if(rem>0) addVol(o,Object.assign({},it,{sets:rem}),1); } }
     else for(const it of itemsFor(x)) addVol(o,it,1); }
   return o; }
 
@@ -9158,7 +9217,11 @@ function doneBefore(ws,d){ const o={}, today=todayISO();
    Within a range, beat the top of it on every set and the weight goes up; land inside it and you aim for one more rep;
    fall well short and the weight comes down a step. How a move felt (easy, right, hard) moves this along faster or slower. */
 function repRange(role,k,phase){ const m=EX[k]? topM(k): ''; let r;
+  // quick power moves stay short and crisp, loaded or not
+  if(EX[k]&&EX[k].pw) return [5,8];
   if(['calves','abs','obliques'].includes(m)) r=[12,20];
+  // one leg at a time (lunges, split squats, step-ups): a big lift's range whatever its place in the workout
+  else if(uniLower(k)) r= phase? [6,8]: [8,12];
   else if(role==='anchor') r= phase? [6,8]: [8,12];
   else if(role==='comp') r= phase? [8,10]: [10,14];
   else r= phase? [10,14]: [12,16];
@@ -9200,18 +9263,39 @@ function presc(k,role,d,g,ctx){ const ex=EX[k], H=lastExp(k,d), a=avail(k,g), [l
         else if(ra<25){ w=have; r=Math.min(25,ra+(H.f==='e'?2:1)); pg=['more',`+${r-ra} ${r-ra===1?'rep':'reps'}`]; }
         else { w=have; r=25; pg=['more','go slow']; } }
       else { w=have; r=Math.min(25,ra+1); pg=['more','+1 rep, heaviest you have']; } }
+    else if(fell&&(av>hi||(dn(have)&&dn(have)/have<.7))&&mn>=lo){
+      // fell short of the target but still did a full range of clean reps: keep the weight and aim a little lower, rather
+      // than dropping to a much lighter dumbbell (a step down from 25 to 12 throws away half the load)
+      w=have; r=Math.max(lo,mn); pg= r<pr0? ['down',`${r} reps`]: ['hold','same weight']; }
     else if(fell){ const w1=dn(have);
       // a step lighter, at reps worked out from your best set; a big drop gets slow reps so it still counts
       if(w1){ const br=Math.max(...top.map(x=>x.r||0)), big=w1/have<.75; w=w1; r=Math.max(lo,Math.min(hi,repsAt(Math.max(1,br),have,w1))); pg=['down',`−${wDisp(have-w1)}${big?', go slow':''}`]; }
       else { w=have; r=Math.max(Math.max(3,lo-3),Math.min(pr0,mn)); pg= r<pr0? ['down',`${r} reps`]: ['hold','same weight']; } }
     else { w=have; r= H.f==='h'||lowE? ra: Math.min(hi,ra+1); pg= r>ra? ['more','+1 rep']: ['hold','same as last time']; } }
-  else { w=guessW(k,d,g,own); r=hi; pg=['new','new']; }
+  else { w=guessW(k,d,g,own); r=lo; pg=['new','new'];
+    // the lightest weight you own would be too much for a first go at this one: bodyweight first
+    if(w==='bw') return {reps:Math.max(lo,ex.def.reps||lo),wt:'bw',pg}; }
   if(ctx.deload){ const w2=own.length? (snapW(w*.9,own)||w): Math.round(w*.9); if(w2<w) w=w2; r=lo; pg=['down','lighter week']; }
   return {wt:String(w),reps:Math.max(1,Math.round(r)),pg}; }
 // a move you've never done: scaled from a related move you have done, else a careful guess for your experience
-function guessW(k,d,g,own){ const def=+EX[k].def.wt||0;
-  for(const pool of Object.values(SLOT)) if(pool.includes(k)) for(const j of pool){ if(j===k) continue; const h=lastExp(j,d), dj=+(EX[j]&&EX[j].def.wt)||0; if(!h||!dj||!def) continue;
-    const wj=Math.max(...h.sets.map(x=>x.w||0)); if(wj>0) return own.length? snapW(wj*def/dj,own): Math.round(wj*def/dj); }
+/* Everything is worked out as the total weight moved (two dumbbells count twice), so a goblet squat with one 25 and a lunge
+   holding two dumbbells compare fairly. Two legs to one (a squat or Romanian deadlift you know to a lunge, split squat,
+   step-up or single-leg deadlift): about 60% of the two-leg total (0.55 to 0.65 is typical), and back the other way. A
+   reference that went badly last time (sets missed, reps two or more short, or rated hard) counts for 15% less. The guess snaps down to a weight you
+   own; if even the lightest is well over it, a move that can be done without weights starts at bodyweight. */
+const TOTW=(k,w)=>(EX[k].eq==='pair'? 2: 1)*w;
+const LOWC=k=>EX[k]&&EX[k].type==='reps'&&!EX[k].warm&&['quads','glutes','hamstrings'].includes(topM(k))&&!!(NEED[k]||{}).load;
+const uniLower=k=>LOWC(k)&&!!EX[k].uni;
+function guessW(k,d,g,own){ const ex=EX[k], def=+ex.def.wt||0, per=ex.eq==='pair'? 2: 1;
+  const fit=T=>{ const w=T/per; if(!own.length) return Math.max(1,Math.round(w));
+    if(own[0]>w*1.15&&(NEED[k]||{}).bwOk) return 'bw'; return snapW(w,own); };
+  const ref=j=>{ const h=lastExp(j,d); if(!h) return 0; const wj=Math.max(0,...h.sets.map(x=>x.w||0)), short=h.sets.some(x=>x.pr&&(x.r||0)<=x.pr-2); return wj>0? TOTW(j,wj)*(h.miss>0||h.f==='h'||short? .85: 1): 0; };
+  // the same slot, same kind (both two-legged or both one-legged): scaled by their usual weights
+  for(const pool of Object.values(SLOT)) if(pool.includes(k)) for(const j of pool){ if(j===k||!EX[j]) continue; const dj=+EX[j].def.wt||0; if(!dj||!def) continue;
+    if(LOWC(k)&&LOWC(j)&&!!EX[k].uni!==!!EX[j].uni) continue; const T=ref(j); if(T>0) return fit(T*TOTW(k,def)/TOTW(j,dj)); }
+  // two legs to one, or one to two, across the squat, hinge and single-leg slots
+  if(LOWC(k)) for(const j of [...new Set([...SLOT.squat,...SLOT.hinge,...SLOT.single])]){ if(j===k||!LOWC(j)||!!EX[j].uni===!!ex.uni) continue;
+    const T=ref(j); if(T>0) return fit(ex.uni? T*.6: T/.6); }
   const p=S.prof, f=(p.exp==='new'?.75:p.exp==='back'?.85:1)*(sexOf(p)==='f'?.65:sexOf(p)==='x'?.8:1)*((p.age||0)>=55?.85:1);
   return own.length? snapW(Math.max(own[0],def*f),own): Math.max(1,Math.round(def*f)); }
 
@@ -9238,10 +9322,10 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
   // stretching only, or the first weeks after birth: those days are stretching and recovery instead
   if(S.prof.kind==='stretch'||stageGentle(d)) return null;
   if(X.type==='rest'||(!on&&!ATYPES[X.type])) return null;
-  const ws=wkStart(d), today=todayISO(), seq=autoSeq(dows.length), R=RX(), g=gearOf(d), lim=new Set([...limSet(),...wkNo(ws)]), T=autoTargets(ws), W=waveOf(ws);
+  const ws=wkStart(d), today=todayISO(), seq=autoSeq(dows.length), R=RX(), g=gearOf(d), lim=new Set([...limSet(d),...wkNo(ws)]), T=autoTargets(ws), W=waveOf(ws);
   const done=doneBefore(ws,d), ready=Object.assign({},readyMap(d)), sore=soreMs(d), why=[], planned= on? seq[dows.indexOf(dw)]: null;
   // in season: the day you play, and the day before, go easy on what the sport works hardest (the rest of the week makes it up)
-  const SG=sportGuard(d); if(SG) for(const m of SG.ms) ready[m]=Math.min(ready[m]==null?1:ready[m],SG.lvl);
+  const ready0=Object.assign({},ready), SG=sportGuard(d); if(SG) for(const m of SG.ms) ready[m]=Math.min(ready[m]==null?1:ready[m],SG.lvl);
   const later=dows.filter(x=>x>dw).map(x=>seq[dows.indexOf(x)]).filter(t=>t);
   const left=m=>later.filter(t=>ATYPES[t].ms.includes(m)).length;
   // starting partway through a week: only the days from your first one count toward its targets
@@ -9259,18 +9343,19 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
         : `${ATYPES[best].n} work fell behind this week, so today catches it up instead of ${ATYPES[type].n.toLowerCase()}.`);
       type=best; } }
   else if(ATYPES[X.type]&&X.type!==planned&&!X.mv) why.push(`${ATYPES[type].n}, as you asked.`);
-  const STg=lifeStage(d), ms=ATYPES[type].ms, cap=S.prof.exp==='new'? 6: 8, en=(X.energy==='lo'? .7: X.energy==='hi'? 1.12: 1)*(STg&&STg.s==='post'? STg.ramp: 1), dose={};
+  const STg=lifeStage(d), ms=ATYPES[type].ms, cap=S.prof.exp==='new'? 6: 8, en=(X.energy==='lo'? .7: X.energy==='hi'? 1.12: 1), dose={};
   // after a hard day on your feet the legs get less (they've already worked); the rest of the week picks it up
   const legE= X.hard===2? .6: X.hard===1? .75: 1;
   // a normal session's share of each muscle's week, even when the week is ahead: what's owed comes on top, up to the cap
   const slotsIn=m=>Math.max(1,dows.filter(x=>ATYPES[seq[dows.indexOf(x)]].ms.includes(m)).length), asked=!!ATYPES[X.type];
   // and never less than a couple of sets for each muscle the day trains: short weeks still cover every main move, and time decides the rest
   for(const m of ms){ const share=(T[m]||0)/(asked? 2: slotsIn(m)), floor=(done[m]||0)>=wk(m)? 0: ['abs','calves'].includes(m)? 1.5: 2; dose[m]=Math.min(cap,Math.max(urg(m),share*.8,floor))*ready[m]*en*(LOWER.includes(m)?legE:1); }
-  const mins=X.mins||S.prof.mins||30, lowE=X.energy==='lo', lift=Math.max(8,(mins-blockMins(mins,false,R))*(lowE?.8:1)*(X.hard===2?.75:X.hard===1?.85:1)*(STg&&STg.s==='post'? STg.ramp: 1)), phase=W.blk%2;
+  const mins=X.mins||S.prof.mins||30, lowE=X.energy==='lo', lift=Math.max(8,(mins-blockMins(mins,false,R))*(lowE?.8:1)*(X.hard===2?.75:X.hard===1?.85:1)*(STg&&STg.s==='post'? STg.ramp: 1)), phase=W.blk%2;   // building back after birth: applied once, here (sets follow time)
   // standing all day already worked your calves: none today
   if(X.hard) dose.calves=0;
   const rem=Object.assign({},dose), used=new Set(), items=[];
-  const loadsTired=k=>Object.entries(EX[k].m).some(([m,w])=>w>=.5&&(ready[m]==null?1:ready[m])<.35);
+  // tired or sore muscles rule out any move they help with; a play-day guard only rules out moves where they do the main work
+  const loadsTired=k=>Object.entries(EX[k].m).some(([m,w])=>(w>=.5&&(ready0[m]==null?1:ready0[m])<.35)||(w>=1&&(ready[m]==null?1:ready[m])<.35));
   const gain=k=>Object.entries(EX[k].m).reduce((a,[m,w])=>a+Math.min(Math.max(0,rem[m]||0),w*3),0);
   // a first pass of a few sets each, so a short session still covers its main moves; time left adds sets after
   const perMove=Math.max(2,Math.min(R.maxSets,Math.floor(lift/2.5/Math.min(4,ATYPES[type].slots.length))));
@@ -9320,7 +9405,7 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
     let tries=0; while(minsOf(items.concat(it))>lift+1&&tries++<4){ const big=[...items].sort((a,b)=>b.sets-a.sets)[0]; if(!big||big.sets<=2) break; big.sets--; }
     if(minsOf(items.concat(it))<=lift+1){ items.push(it); used.add(k); why.push(`${EX[k].name} builds the strength to hold ${P.n.toLowerCase()}.`); } }
   // your sports (and bodyweight skills sprinkled in) add one move of their own, a different one each workout
-  if(!W.deload){ const TL=traitList().filter(t=>TRAIT[t]&&TRAIT[t].lift&&TRAIT[t].ty.includes(type)), n0=daysBetween('2024-01-01',d);
+  if(!W.deload){ const TL=traitList(d).filter(t=>TRAIT[t]&&TRAIT[t].lift&&TRAIT[t].ty.includes(type)), n0=daysBetween('2024-01-01',d);
     // done: a move added, or the trait already in today's moves, or no room. false: nothing of this trait fits today
     const tryT=t=>{ const T0=TRAIT[t];
       if(T0.lift.some(x=>used.has(x))) return true;
@@ -9444,7 +9529,7 @@ function locate(id){ for(const L of Object.values(S.loadouts)){ const it=L.items
 // one muscle across a week: total, days trained, the heaviest session, and which exercises it comes from
 function muscleWeek(m,T){ const per=[], src=new Map();
   for(let i=0;i<7;i++){ let s=0; const L=T.days[i]&&S.loadouts[T.days[i]];
-    for(const it of (L?L.items:[])){ const ex=exOf(it), w=ex.m[m]||0; if(!w||ex.warm) continue; s+=w*it.sets;
+    for(const it of (L?L.items:[])){ const ex=exOf(it), w=ex.m[m]||0; if(!w||ex.warm||ex.nc) continue; s+=w*it.sets;
       let r=src.get(it.id); if(!r){ r={id:it.id,ex:it.ex,w,lo:L.id,item:it,days:[],tot:0}; src.set(it.id,r); }
       r.days.push(DOW[i]); r.tot+=w*it.sets; }
     per.push({d:i,s}); }
@@ -9499,14 +9584,15 @@ const trimWorthy=(m,v)=> MAIN.includes(m)&&(heavyM(v).includes(m)||(v[m]||0)>Mat
 function rebalancePlan(m){
   const P=clone({loadouts:S.loadouts,week:wkTpl().days}), v=weekVol(P), before=clone(v), los=[...new Set(P.week.filter(x=>x&&P.loadouts[x]))];
   if(!los.length) return null;
-  const F=(S.body.focus||[]).flatMap(f=>FOCUS[f]||[]), pri=k=>F.includes(k)||isFocus(k), top=k=>pri(k)?22:LIM.hi, fq=lo=>Math.max(1,freqOf(P,lo));
+  // your own recovery limits (RX): weekly sets for each muscle (more for a focus), and sets for one muscle in one workout
+  const RR=RX(), F=(S.body.focus||[]).flatMap(f=>FOCUS[f]||[]), pri=k=>F.includes(k)||isFocus(k), top=k=>pri(k)? RR.topF: RR.top, fq=lo=>Math.max(1,freqOf(P,lo));
   // keep other muscles from dropping well below the plan's typical muscle
   const mid0=targets()._mid, flo=Math.max(2,mid0*.75), lowK=k=>(v[k]||0)<flo;
   const gd=S.gear.sets[S.gear.def], lim=limSet(), ops=new Map(), m0={}; for(const lo of los) m0[lo]=minsOf(P.loadouts[lo].items);
   const items=()=>los.flatMap(lo=>P.loadouts[lo].items.filter(x=>!exOf(x).warm&&!x._rm).map(it=>({lo,it})));
   const move=(lo,it,d)=>{ for(const [k,w] of Object.entries(exOf(it).m)) v[k]=(v[k]||0)+w*d*fq(lo); };
   const sess=(lo,k)=>P.loadouts[lo].items.filter(x=>!x._rm).reduce((a,x)=>a+(exOf(x).m[k]||0)*x.sets,0);
-  const room=(lo,it,n)=>Object.entries(exOf(it).m).every(([k,w])=>!MAIN.includes(k)||((v[k]||0)+w*n*fq(lo)<=top(k)&&sess(lo,k)+w*n<=LIM.sess));
+  const room=(lo,it,n)=>Object.entries(exOf(it).m).every(([k,w])=>!MAIN.includes(k)||((v[k]||0)+w*n*fq(lo)<=top(k)&&sess(lo,k)+w*n<=RR.sess));
   const rec=(lo,it,kind)=>{ const key=lo+':'+it.id; let o=ops.get(key); if(!o){ o={lo,id:it.id,ex:it.ex,from:it._new?0:it.sets,kind}; ops.set(key,o); } return o; };
   const fin=(o,it)=>{ o.to=it._rm?0:it.sets; if(it._new){ o.kind='new'; o.from=0; } };
   const cut=(lo,it)=>{ const o=rec(lo,it,'cut'); if(it.sets>1){ it.sets--; move(lo,it,-1); } else { move(lo,it,-1); it.sets=0; it._rm=1; } fin(o,it); };
@@ -9651,7 +9737,7 @@ function muscleSheet(m){ const Tw=wkTpl(), v=tplVol(Tw), st=muscleWeek(m,Tw), gd
   const srcRow=r=>{ const it=r.item, ex=EX[r.ex], L=r.lo&&S.loadouts[r.lo], wt= it&&it.wt!=='bw'? fmt(toU(+it.wt)): it&&wtOptions(it).length>1? 'BW': null;
     return `<li class="src" data-anchor="src-${m}-${r.id}"><div class="srh"><span class="athumb sm">${figSVG(r.ex,1)}</span><div><b>${esc(ex.name)}</b>
         <span class="srm">${L?`<span class="wkp k-${LOKIND(L.name)}">${esc(L.name)}</span>`:`<span class="wkp">Extra</span>`}<span>${esc(r.days.join(', '))}</span><span class="cnt">${fmt(r.tot)} a week</span></span>${srcTag(m,r,v)}</div></div>
-      ${it?`<div class="eds">${step('covset',r.id,it.sets,'sets',it.sets<=1?'Remove':'One set less','One set more').replace(`data-d="-1" aria-label="Remove">${PM(-1)}`,`data-d="-1" aria-label="Remove">${PM('x')}`)}${ex.type==='time'? step('covrep',r.id,it.sec,'sec','5 seconds less','5 seconds more'): step('covrep',r.id,it.reps,'reps','One rep less','One rep more')}${wt!=null? step('covwt',r.id,wt,unit(),'Lighter','Heavier'): ''}</div>`:''}</li>`; };
+      ${it?`<div class="eds">${step('covset',r.id,it.sets,'sets',it.sets<=1?'Remove':'One set less','One set more').replace(`data-d="-1" aria-label="Remove">${PM(-1)}`,`data-d="-1" aria-label="Remove">${PM('x')}`)}${ex.type==='time'? step('covrep',r.id,tLen(it.sec),'time','Less time','More time'): step('covrep',r.id,it.reps,'reps','One rep less','One rep more')}${wt!=null? step('covwt',r.id,wt,unit(),'Lighter','Heavier'): ''}</div>`:''}</li>`; };
   const direct=st.src.filter(r=>r.w>=1), helps=st.src.filter(r=>r.w<1);
   const srcs= st.src.length? `${direct.length?`<h4 class="sec"><span class="role r1">Works it directly</span><small>${fmt(direct.reduce((a,r)=>a+r.tot,0))} sets</small></h4><ul class="msrc">${direct.map(srcRow).join('')}</ul>`:''}
       ${helps.length?`<h4 class="sec"><span class="role r2">Also helps</span><small>${fmt(helps.reduce((a,r)=>a+r.tot,0))} sets, counted at half</small></h4><ul class="msrc">${helps.map(srcRow).join('')}</ul>`:''}`
@@ -9742,8 +9828,8 @@ const STYLES={
   bro:{n:'Body-part split',d:'One area a day: chest, back, legs, shoulders, arms.',days:[4,5]},
   daily:{n:'Full body every day',d:'Short sessions most days, each touching a few muscles.',days:[5,6,7]},
   cali:{n:'Calisthenics',d:'Bodyweight moves only, whatever equipment you have.',days:[2,3,4,5,6]},
-  custom:{n:'Pick muscles per day',d:'Choose what each day trains. Spotter fills in the exercises.',days:[1,2,3,4,5,6,7]},
-  yoga:{n:'Yoga and mobility',d:'Guided flows need their own moves. They arrive with the next exercise batch.',soon:1}
+  custom:{n:'Pick muscles per day',d:'Choose what each day trains. Spotter fills in the exercises.',days:[1,2,3,4,5,6,7]}
+  // (yoga isn't a style here: pick it under what you train in Profile, and its moves come into your warm-ups, cool-downs and workouts)
 };
 const weekDays=W=>[0,1,2,3,4,5,6].filter(i=>W[i]);
 const defaultDays=B=>splitFor(B.style,B.days).map(x=>x[1]).sort((a,b)=>a-b);
@@ -9761,7 +9847,7 @@ function styleNote(B,g){ const n=B.days;
     ppl: n===3? 'At 3 days each muscle is trained once a week. The same weekly sets can work, but twice a week tends to build more. At 6 days you run it twice.': n===6? 'Each muscle gets two sessions a week. Plenty of work, so watch your recovery and sleep.': 'Push, pull and legs plus extra days, so most muscles get trained twice.',
     bro:'Each muscle gets one big session a week. Studies lean toward twice a week for the same sets, and one workout can only make good use of about 10 sets per muscle, so this limits how much each muscle can grow. If faster progress is the goal, Upper / Lower or Push / Pull / Legs at 6 days hits everything twice.',
     daily:'Short sessions most days. Total weekly sets matter most, and spreading them thin keeps each day easy to recover from and easy to fit in.',
-    cali:`Bodyweight only. Push-ups, dips, split squats and core work cover most of the body. Back work is limited without pulling moves${g.has.pullup?'; pull-up bar moves arrive with the next exercise batch':''}, so the plan will show your back as short.`,
+    cali:`Bodyweight only. Push-ups, dips, split squats and core work cover most of the body.${g.has.pullup?' Your pull-up bar adds pull-ups and chin-ups for your back and biceps.':' Back work is limited without pulling moves, so the plan will show your back as short.'}`,
     custom:'You choose the muscles; Spotter fills the exercises and checks the week. Giving each muscle two days beats one.'})[B.style]||''; }
 // how often each main muscle gets a real session in a plan
 function freqMap(P){ const f={}; for(const lo of P.week){ const L=lo&&P.loadouts[lo]; if(!L) continue; const s={}; for(const it of L.items){ if(exOf(it).warm) continue; for(const [k,w] of Object.entries(exOf(it).m)) s[k]=(s[k]||0)+w*it.sets; } for(const k in s) if(s[k]>=1) f[k]=(f[k]||0)+1; } return f; }
@@ -9866,7 +9952,7 @@ function calendarCard(){ const today=todayISO(), w0=wkStart(today), seq=S.rot.se
       <div class="chips">${Ws.map(T=>`<button class="chip sm ico" data-act="rotadd" data-w="${T.id}">${ico('plus')}${esc(T.name)}</button>`).join('')}</div>
       ${seq.length>1?`<button class="btn sm ghost" data-act="rotstart">Start the turns from this week</button>`:''}</details>`: '';
   const row=k=>{ const ws=addD(w0,7*k), T=tplFor(ws), src=weekSource(ws), gid=S.weekGear[ws]||T.gear, gn=gid&&gid!==S.gear.def&&S.gear.sets[gid]? S.gear.sets[gid].name: '', light=wkDates(ws).some(d=>planOf(d).light);
-    return `<li><button class="yrow c-${T.c}${k===0?' now':''}" data-act="wkopen" data-ws="${ws}"><span class="yd">${esc(nice(ws,{month:'short',day:'numeric'}))}<small>${k===0?'this week':k===1?'next week':`in ${k} weeks`}</small></span><span class="yt"><i></i>${esc(T.name)}</span><span class="ym">${src==='set'?'<span class="xc set">set</span>':''}${gn?`<span class="xc">${ico('home')}${esc(gn)}</span>`:''}${light?'<span class="xc">light</span>':''}</span></button></li>`; };
+    return `<li><button class="yrow c-${T.c}${k===0?' now':''}" data-act="wkcal" data-ws="${ws}"><span class="yd">${esc(nice(ws,{month:'short',day:'numeric'}))}<small>${k===0?'this week':k===1?'next week':`in ${k} weeks`}</small></span><span class="yt"><i></i>${esc(T.name)}</span><span class="ym">${src==='set'?'<span class="xc set">set</span>':''}${gn?`<span class="xc">${ico('home')}${esc(gn)}</span>`:''}${light?'<span class="xc">light</span>':''}</span></button></li>`; };
   let yr='', lastM=-1;
   for(let k=4;k<52;k++){ const ws=addD(w0,7*k), mo=parseD(ws).getMonth(); if(mo!==lastM){ yr+=`${lastM>-1?'</ul>':''}<h4 class="mon">${MONTHS[mo]} ${parseD(ws).getFullYear()!==parseD(today).getFullYear()?parseD(ws).getFullYear():''}</h4><ul class="yr">`; lastM=mo; } yr+=row(k); }
   return `<section class="card zone">${ttl('clock','Calendar','pull','Which week runs when. Tap any week to change it')}
@@ -9893,13 +9979,17 @@ function dayGroups(v){ const o={}; for(const m in v) if(DAYG[m]){ const [n,g]=DA
 const MSHOW=['chest','front_delts','side_delts','triceps','lats','upper_back','rear_delts','traps','biceps','forearms','glutes','quads','hamstrings','adductors','calves','abs','obliques','lower_back'];
 // this week, every muscle: done, planned, and what counts as enough (its target, or for the smaller ones the low end of a healthy range)
 function wkMus(ws,T,so){ const done=wkDoneVol(ws), all=Object.assign({},done), today=todayISO();
-  if(!so) for(const d of wkDates(ws)) if(d>=today&&!hasWork(d)) for(const it of itemsFor(d)) addVol(all,it,1);
+  if(!so) for(const d of wkDates(ws)){ if(d>=today&&!hasWork(d)) for(const it of itemsFor(d)) addVol(all,it,1);
+    // today's workout under way: the sets still to come count too
+    else if(d===today&&hasWork(d)&&!(S.progress[d]||{}).fin){ const p=S.progress[d]; for(const it of itemsFor(d)){ const rem=it.sets-doneOf(p,it); if(rem>0) addVol(all,Object.assign({},it,{sets:rem}),1); } } }
   const o={}; for(const m of MSHOW){ const tg= T[m]>0? T[m]: MINOR[m]? TARGET[m][0]: 0, v=all[m]||0; o[m]={v,tg,f: tg? Math.min(1.2,v/tg): (mLevel(m,ws)===-2? 0: 1)}; } return o; }
 // stretching this week, by muscle (seconds held) and by tight spot
-function wkStretch(ws){ const m={}, area={}, today=todayISO();
-  for(const d of wkDates(ws)){ if(d<today&&!hasWork(d)) continue; for(const it of itemsFor(d)){ if(phaseOf(it)!=='cool') continue; const e=exOf(it), sec=(it.sec||30)*(it.sets||1)*(e.uni?2:1);
-    for(const k in (e.hm||{})) m[k]=(m[k]||0)+sec*e.hm[k]; for(const t in TIGHT) if(TIGHT[t].str.includes(it.ex)) area[t]=(area[t]||0)+sec; } }
-  return {m,area}; }
+// (tot: every stretch once, whether or not it's on a tight-spot list; area: by tight spot, where one stretch can help two.
+//  Rolling, massage, breathing and pelvic floor work in the cool-down aren't stretches.)
+function wkStretch(ws){ const m={}, area={}, today=todayISO(); let tot=0;
+  for(const d of wkDates(ws)){ if(d<today&&!hasWork(d)) continue; for(const it of itemsFor(d)){ if(phaseOf(it)!=='cool') continue; const e=exOf(it); if(e.rec) continue; const sec=(it.sec||30)*(it.sets||1)*(e.uni?2:1);
+    tot+=sec; for(const k in (e.hm||{})) m[k]=(m[k]||0)+sec*e.hm[k]; for(const t in TIGHT) if(TIGHT[t].str.includes(it.ex)) area[t]=(area[t]||0)+sec; } }
+  return {m,area,tot}; }
 const blueOf=v=>{ v=Math.max(0,Math.min(1,v)); const a=[44,62,120], b=[79,209,232]; return `rgb(${a.map((x,i)=>Math.round(x+(b[i]-x)*v)).join(',')})`; };
 const minsTxt=sec=>{ const n=Math.round(sec/60); return n>=1? `${n} min`: `${Math.round(sec)} sec`; };
 function cardioWeek(ws){ let sec=0; const today=todayISO(); for(const d of wkDates(ws)){ if(d<today&&!hasWork(d)) continue; for(const it of itemsFor(d)) if(phaseOf(it)==='cardio') sec+=(it.sec||0)*it.sets+(it.rs||0)*Math.max(0,it.sets-1)+(it.reps? it.reps*3*it.sets: 0); } return sec; }
@@ -9940,7 +10030,7 @@ function shapeCard(ws,T,dows,seq){ const R=RX(), view=ui.shapeV==='str'? 'str': 
       return `<li class="mrw${lv?' adj':''}${lv===-2?' skip':''}"><button class="mrn" data-act="mus" data-m="${m}"><span class="mn">${esc(mName(m))}${tag?`<em class="${lv===-2?'sk':lv?'up':''}">${tag}</em>`:''}</span><span class="mtr"><i style="width:${pct}%;background:${lv===-2?'transparent':heat(Math.min(1,x.f))}"></i>${x.tg?`<b style="left:${100/1.2}%"></b>`:''}</span><small>${fmt(x.v)}<span>/${fmt(x.tg)}</span></small></button>${lvBtns('mlv',m,mLow(m),minor? lv>0: lv>-2,lv<2)}</li>`; };
     const grp=[['push','Push'],['pull','Pull'],['legs','Legs'],['core','Core']].map(([g,n])=>`<div class="mgp g-${g}"><h4>${n}</h4><ul>${MSHOW.filter(m=>GRP(m)===g).map(row).join('')}</ul></div>`).join('');
     // cardio and stretching, under the muscles
-    const C=cardioWhy(), cw=cardioWeek(ws), cl={off:0,less:1,auto:2,more:3}[S.prof.cardio||'auto'], stw=wkStretch(ws), stTot=Object.values(stw.area).reduce((a,x)=>a+x,0), sl= S.prof.stretch===0? 0: 2+((S.pref||{}).str||0);
+    const C=cardioWhy(), cw=cardioWeek(ws), cl={off:0,less:1,auto:2,more:3}[S.prof.cardio||'auto'], stw=wkStretch(ws), stTot=stw.tot, sl= S.prof.stretch===0? 0: 2+((S.pref||{}).str||0);
     const xtra=`<div class="mgp g-x"><h4>Around the lifting</h4><ul>
       <li class="mrw xr${cl!==2?' adj':''}"><span class="mrn" role="group"><span class="mn"><span class="mnh">${ico('heart','hrt')}Cardio</span><em class="${cl!==2?'up':''}">${['Off','Less','Normal','More'][cl]}${R.cardio.walk>=15?', plus walks on rest days':''}</em></span><span class="mtr">${C.per?`<i style="width:${Math.min(100,cw/60/Math.max(1,C.per*dows.length)*100/1.2)}%;background:#FF7A6B"></i><b style="left:${100/1.2}%"></b>`:''}</span><small>${Math.round(cw/60)}<span> min</span></small></span>${lvBtns('clv','c','cardio',cl>0,cl<3)}</li>
       ${cl<2&&C.fatJob?`<li class="mwarn">${ico('heart')}<span>With fat to lose, less cardio means slower fat loss. Lifting still counts, and easy walks on rest days help.</span></li>`:''}
@@ -9987,9 +10077,11 @@ function howCard(ws,T,W,R,dows,seq){ const p=S.prof, C=cardioWhy(), [a,b]=repRan
    The target comes from your recovery and the time you have; asking for more takes a little from the muscles that are
    ahead, so your sessions keep their length. */
 function musWeek(m){ const ws=wkStart(todayISO()), today=todayISO(), days=[], mv={};
-  for(const d of wkDates(ws)){ const p=S.progress[d], did=hasWork(d), its= did||d>=today? itemsFor(d).filter(x=>!exOf(x).warm&&(exOf(x).m[m]||0)>0): [];
-    let dn=0, pl=0; for(const it of its){ const w=exOf(it).m[m], n= did? doneOf(p,it): it.sets; if(!n) continue; if(did) dn+=n*w; else pl+=n*w;
-      const r=mv[it.ex]=mv[it.ex]||{ex:it.ex,w,done:0,plan:0,days:[]}; if(did) r.done+=n; else r.plan+=n; if(!r.days.includes(d)) r.days.push(d); }
+  for(const d of wkDates(ws)){ const p=S.progress[d], did=hasWork(d), its= did||d>=today? itemsFor(d).filter(x=>!exOf(x).warm&&!exOf(x).nc&&(exOf(x).m[m]||0)>0): [];
+    // (today under way: the sets done count as done, the ones still to come as planned)
+    const open= did&&d===today&&!(p||{}).fin;
+    let dn=0, pl=0; for(const it of its){ const w=exOf(it).m[m], n= did? doneOf(p,it): it.sets, left= open? Math.max(0,it.sets-n): 0; if(!n&&!left) continue; if(did) dn+=n*w; else pl+=n*w; pl+=left*w;
+      const r=mv[it.ex]=mv[it.ex]||{ex:it.ex,w,done:0,plan:0,days:[]}; if(did) r.done+=n; else r.plan+=n; r.plan+=left; if(!r.days.includes(d)) r.days.push(d); }
     days.push({d,dn,pl,today:d===today,past:d<today&&!did}); }
   return {ws,days,moves:Object.values(mv).sort((a,b)=>b.w-a.w||(b.done+b.plan)-(a.done+a.plan)),done:days.reduce((a,x)=>a+x.dn,0),plan:days.reduce((a,x)=>a+x.pl,0)}; }
 function openMus(m){ ui.mus=m; openSheet(musSheet(m)); }
@@ -10494,7 +10586,7 @@ function finCard(it,b,E){ const F=E.fin; if(!F) return ''; const t=b.pr||it.reps
 // after the rest of a set is finished lighter (or that's put off), the rest starts again, as after any set
 function restAfter(d,it){ const items=itemsFor(d), p=prog(d), done=doneOf(p,it), itemDone=done>=it.sets, allDone=work(items).every(x=>doneOf(p,x)>=x.sets);
   const nx=items.slice(items.indexOf(it)+1).find(x=>doneOf(p,x)<x.sets)||items.find(x=>doneOf(p,x)<x.sets);
-  if(!allDone&&S.rest>0&&(nx||!itemDone)) startRest(itemDone? nx: it, itemDone? doneOf(p,nx)+1: done+1, !itemDone); }
+  if(!allDone&&S.rest>0&&(nx||!itemDone)) startRest(itemDone? nx: it, itemDone? doneOf(p,nx)+1: done+1, !itemDone, it); }
 const finOn=(it,d)=> ui.fins&&ui.fins.id===it.id&&ui.fins.d===d? ui.fins: null;
 // what to finish with: a lighter weight you own, and the reps that cover what was left of the set
 function finOf(it,lg,d){ const t=lg.pr||it.reps, left=t-(lg.r||0); if(left<=0||!(lg.w>0)) return null;
@@ -10517,6 +10609,8 @@ function tmState(it,d){ const now=Date.now(), X=exOf(it);
   if(T&&T.date===d&&T.id===it.id&&T.hold) return T.hold.k==='go'? {cls:'tm-lead tm-go', lab:'', dig:'Go', pr:100}: {cls:'tm-work tm-done', lab:'', dig:'Done', pr:100};
   if(T&&T.date===d&&T.id===it.id){ const lead=T.phase==='lead', left= T.paused? T.paused/1000: (T.end-now)/1000, wl= lead? left: tWorkLeft(now);
     return {cls: lead? 'tm-lead': T.sw===1? 'tm-sw': 'tm-work', lab:tLab(), dig: lead? String(Math.max(1,Math.ceil(left))): T.sw===1? String(Math.max(1,Math.ceil(left-wl))): fmtT(wl), pr: linePr(now)}; }
+  if(R&&R.date===d&&!(T&&T.date===d)&&R.up){ const el=Math.max(0,(now-R.st)/1000);
+    return {cls:'tm-up'+(R.mark?' tm-upm':'')+(R.grn?' tm-ready':''), lab:'Rested', dig:fmtT(Math.floor(el)), pr:linePr(now)}; }
   if(R&&R.date===d&&!(T&&T.date===d)){ if(R.go) return {cls:'tm-rest tm-fin tm-go', lab:'', dig:'Go', pr:100};
     const left=Math.max(0,(R.paused||R.end-now)/1000); return {cls: left<=5? 'tm-rest tm-fin': 'tm-rest', lab: R.paused? 'Paused': 'Rest', dig:fmtT(left), pr:linePr(now)}; }
   if(doneOf(S.progress[d]||{d:{}},it)>=it.sets) return TM_END;
@@ -10568,7 +10662,7 @@ function actFor(it,items,p,d){ const ex=exOf(it), done=doneOf(p,it), full=done>=
     if(T.phase==='lead') return ctl('lead two',sm('tcancel','Cancel')+`<button class="btn go s-go" data-act="tskip">Start now</button>`);
     if(T.paused) return ctl('paused',sm('tcancel','Cancel')+`<button class="btn go s-go" data-act="tpause">Resume</button>`+sm('tdone','Finish'));
     return ctl('work',sm('tadj','−15s',' data-d="-15" aria-label="15 seconds less"')+`<button class="btn s-go s-pause" data-act="tpause">Pause</button>`+sm('tadj','+15s',' data-d="15" aria-label="15 seconds more"')); }
-  if(R&&R.date===d&&!(T&&T.date===d)){ const more=sm('radd','+15s',' data-d="15" aria-label="15 seconds more rest"'), nx=items.find(x=>x.id===R.nid);
+  if(R&&R.date===d&&!(T&&T.date===d)&&!R.up){ const more=sm('radd','+15s',' data-d="15" aria-label="15 seconds more rest"'), nx=items.find(x=>x.id===R.nid);
     // the rest pauses (Pause, or Resume to go on); a rest before a timed set has Pause in place of −15s, since that set starts by itself
     if(R.paused) return ctl('rest paused',sm('rskip','Skip',' aria-label="Skip rest"')+`<button class="btn go s-go" data-act="rpause">Resume</button>`+more);
     return ctl('rest'+(R.go?' going':''),(nx&&exOf(nx).type==='time'? sm('rpause','Pause',' aria-label="Pause the rest"'): sm('radd','−15s',' data-d="-15" aria-label="15 seconds less rest"'))+`<button class="btn s-go s-rest" data-act="rskip">Skip rest</button>`+more); }
@@ -10630,8 +10724,8 @@ function setLabel(it,done){ if(exOf(it).type==='time') return `Start set ${done+
 function paneFor(it,items,p,d){
   const ex=exOf(it), timing=T&&T.id===it.id&&T.date===d, pane=ui.pane==='swap'? 'watch': ui.pane||'watch';
   const slow= it.pg&&/slow/.test(it.pg[1]||'')? (it.pg[0]==='down'? 'Much lighter today, so lower it slowly, about 3 seconds down. Slow reps keep it challenging.': 'Lower it slowly, about 3 seconds down. That keeps it hard until the next weight up is in reach.'): '';
-  const st=ex.steps||[], cue= posNote(it.ex)||riskNote(it.ex)||slow||(it.gr==='legs'? `Easy on your legs after today's leg work, so ${ex.name.toLowerCase()} instead of running or jumping.`: '')||(st.length>1? st[1]: st[0]||'');
-  const E=ui.edit&&ui.edit.id===it.id? ui.edit: null, edOpen=!!E&&!E.auto, rest=!!R&&R.date===d&&!R.go&&!(T&&T.date===d)&&(R.paused||R.end-Date.now())>5000;
+  const st=ex.steps||[], cue= posNote(it.ex)||riskNote(it.ex,d)||dampNote(d,it)||slow||(it.gr==='legs'? `Easy on your legs after today's leg work, so ${ex.name.toLowerCase()} instead of running or jumping.`: '')||(st.length>1? st[1]: st[0]||'');
+  const E=ui.edit&&ui.edit.id===it.id? ui.edit: null, edOpen=!!E&&!E.auto, rest=!!R&&R.date===d&&!R.go&&!(T&&T.date===d)&&(R.up||(R.paused||R.end-Date.now())>5000);
   // what takes the figure's place: the set editor, the set just done (while resting), or the list of sets done
   const fins=finOn(it,d), cele=celeOn(it,d), panel= cele||fins? '': edOpen? qEditor(it,p,E): rest&&E&&E.auto? setDone(it,p,E,d): ui.logv===it.id&&doneOf(p,it)? logList(it,p,d): '';
   const tm= fins? null: cele? TM_END: tmState(it,d), v=noPose(it.ex)? 'both': sesView(it.ex), spin= pane==='watch'&&v==='orbit', cur= pane==='steps'? 'steps': spin? 'orbit': 'both';
@@ -10642,7 +10736,7 @@ function paneFor(it,items,p,d){
     : noPose(it.ex)? `<div class="fbox stage rec">${figSVG(it.ex)}<span class="phase">${esc(ex.tempo||'')}</span></div>`
     : `<div class="fbox stage${spin?' orbit':''}" data-anim="${it.ex}"${spin?` data-yaw="${ui.yaw}" data-auto="1"`:''}>${figSVG(it.ex,0,'',v)}<span class="phase"></span>${spin?'<span class="spinhint">Drag to turn</span>':''}</div>`;
   const [cw,ch]=CWH, dd=bdPath(cw,ch,CPW), pr= tm? tm.pr.toFixed(2): 0;
-  return `<div class="sx3${panel?' m-log':''}${tm?' '+tm.cls:''}${timing&&T.paused||!timing&&R&&R.date===d&&R.paused?' paused':''}${cele?' cele'+(ui.cele.lite?' lite':''):''}${fins?' m-fin':''} ph-${phaseOf(it)}">
+  return `<div class="sx3${panel?' m-log':''}${tm?' '+tm.cls:''}${timing&&T.paused||!timing&&R&&R.date===d&&!R.up&&R.paused?' paused':''}${cele?' cele'+(ui.cele.lite?' lite':''):''}${fins?' m-fin':''} ph-${phaseOf(it)}">
   <section class="sxc s-fig"><svg class="tbd" viewBox="0 0 ${cw} ${ch}" preserveAspectRatio="none" aria-hidden="true"><path class="tbd-t" d="${dd}"/><path class="tbd-g" id="tbdg" d="${dd}" pathLength="100" stroke-dasharray="${pr} 100"/><path class="tbd-p" id="tbdp" d="${dd}" pathLength="100" stroke-dasharray="${pr} 100"/></svg>
     <div class="tpill${tm?'':' off'}" role="timer" aria-live="off"><small id="tph">${tm? esc(tm.lab): ''}</small><b class="tdig" id="tdig">${tm? tm.dig: ''}</b></div>
     ${statRow(it,p,d)}
@@ -10650,7 +10744,7 @@ function paneFor(it,items,p,d){
     <div class="sxf">${pane==='steps'? stepCap(it.ex): pane==='watch'? (cue?`<p class="cue">${ico('spark')}<span>${esc(cue)}</span></p>`:'<p class="cue" aria-hidden="true"></p>'):''}${seg}</div></section>
   <div class="s-dock">${pane==='steps'? stepCap(it.ex).replace('class="cue stc"','class="cue stc dk"'): ''}<div class="s-act" data-k="${actKey(it,p,d)}">${actFor(it,items,p,d)}</div></div></div>`;
 }
-const actKey=(it,p,d)=> finOn(it,d)? 'f': celeOn(it,d)? 'g': T&&T.id===it.id&&T.date===d? 't'+T.phase+(T.paused?'p':''): R&&R.date===d? 'r'+(R.paused?'p':''): doneOf(p,it)>=it.sets? 'n': 'g';
+const actKey=(it,p,d)=> finOn(it,d)? 'f': celeOn(it,d)? 'g': T&&T.id===it.id&&T.date===d? 't'+T.phase+(T.paused?'p':''): R&&R.date===d&&!R.up? 'r'+(R.paused?'p':''): doneOf(p,it)>=it.sets? 'n': 'g';
 // why a move was swapped on its own: your equipment, a move you set aside, a position that's out of reach for now, or a limit
 function autoWhy(it){ const f=it.auto.from, n=EX[f].name, no=(S.pref.no||{})[f];
   return it.auto.why==='gear'? `swapped for your equipment (was ${n})`: no? `swapped: you ${no==='hurt'?'said it hurt':'set it aside'} (was ${n})`
@@ -10669,7 +10763,7 @@ function repNote(it,lg,E){ if(E.auto) return 'Logged as planned'; const g=gearOf
 function qEditor(it,p,E){ const lg=logOf(p,it,E.k)||{}, timed=lg.s!=null, ws=wSteps(it,ui.date), hasW=ws.length>1||ws[0]>0, dp=lg.dp||[], rl=exOf(it).uni?'Reps each side':'Reps';
   const row=(lab,f,d,val,more,less,pi)=>{ const pa= pi!=null? ` data-p="${pi}"`: ''; return `<div class="qrow"><span>${lab}</span><span class="stepper"><button data-act="qadj" data-f="${f}" data-d="${-d}"${pa} aria-label="${less}">${PM(-1)}</button><output>${val}</output><button data-act="qadj" data-f="${f}" data-d="${d}"${pa} aria-label="${more}">${PM(1)}</button></span></div>`; };
   const wv=x=> x>0? wDisp(x): 'None', rw=(o,pi)=> row(rl,'r',1,o.r,'One rep more','One rep less',pi)+(hasW? row('Weight','w',1,wv(o.w),'Heavier','Lighter',pi): '');
-  const main= timed? row('Seconds','s',5,lg.s,'5 seconds more','5 seconds less'): rw(lg);
+  const main= timed? row('Time','s',5,tLen(lg.s),'More time','Less time'): rw(lg);
   const parts= timed||!hasW? '': dp.map((x,q)=>`<div class="qpt dp"><p class="qpl"><b>Then, lighter${dp.length>1?` (${q+2})`:''}</b><button class="btn xs ghost" data-act="qpdel" data-p="${q}">Remove</button></p>${rw(x,q)}</div>`).join('')
     + (dp.length<3? `<button class="qadd" data-act="qpadd">${PM(1)}<span>${dp.length?'Switched weights again? Add another part':'Switched weights mid-set? Add the rest of the set'}</span></button>`: '');
   return `<div class="qedit" role="group" aria-label="${it.blk==='cardio'?'Round':'Set'} ${E.k+1}"><div class="qh"><p><b>${it.blk==='cardio'?'Round':'Set'} ${E.k+1}</b><small>${esc(repNote(it,lg,E))}</small></p><button class="btn xs ghost qnd" data-act="qdel">Not done</button></div>
@@ -10741,7 +10835,8 @@ function swapSheet(){ const d=ui.date, W=ui.sw, items=itemsFor(d), it=W&&items.f
   const btns=k=>cust? `<button class="btn sm ghost" data-act="swuse" data-ex="${k}">Today</button><button class="btn sm mint" data-act="swuse" data-ex="${k}" data-al="1">Always</button>`: `<button class="btn sm mint" data-act="swuse" data-ex="${k}">Use this</button>`;
   // a warm-up, cardio or cool-down move swaps for another of its kind
   // (a cool-down move also lists the recovery you have here: rolling, massage, breathing, heat and cold)
-  const lim=limSet(), wl0= ex.warm? Object.keys(EX).filter(k=>k!==it.ex&&!skip.has(k)&&!lim.has(k)&&avail(k,g)&&grpOn(k)&&(it.blk==='cardio'? EX[k].cardio&&EX[k].ph!=='warm'||k==='march_in_place': EX[k].ph===ex.ph)): null;
+  // (low-impact cardio for you, from your knees, back, age or weight: no jumping or jogging in the list either)
+  const lowC=RX().cardio.low, lim=limSet(d), wl0= ex.warm? Object.keys(EX).filter(k=>k!==it.ex&&!skip.has(k)&&!lim.has(k)&&!(lowC&&(JUMPS.includes(k)||RUNS.includes(k)))&&avail(k,g)&&grpOn(k)&&(it.blk==='cardio'? EX[k].cardio&&EX[k].ph!=='warm'||k==='march_in_place': EX[k].ph===ex.ph)): null;
   const wl= wl0&&wl0.filter(k=>!EX[k].rec).slice(0,5), wr= wl0? wl0.filter(k=>EX[k].rec).sort((a,b)=>recOrd(a)-recOrd(b)): [];
   // you picked something cold on a lifting day: say why that's a poor time, what to do today instead, and when it fits
   if(W.cold&&EX[W.cold]) return head+chosen+coldGuard(it,W.cold,d);
@@ -10754,13 +10849,15 @@ function swapSheet(){ const d=ui.date, W=ui.sw, items=itemsFor(d), it=W&&items.f
 function noteSwap(d,from){ if(!from||(!S.progress[d]&&SES!==d)) return; const p=prog(d); p.sw=[...new Set([...(p.sw||[]).filter(k=>k!==from),from])].slice(-12); }
 // make the swap: today's move changes, and whatever the answer taught Spotter is kept
 function doSwap(id,k,always){ const d=ui.date, items=itemsFor(d), it=items.find(x=>x.id===id); if(!it) return; const u=snapshot(), P=swapPlan(it), from=it.ex;
+  // the day's plan is kept as it is first, so a swap made before the first set still fits it after the changes below
+  lockDay(d);
   if(P.mob){ S.prof.mob=Object.assign({},S.prof.mob,{[P.mob[0]]:P.mob[1]}); S.prof.mobAt=todayISO(); }
   if(P.no){ S.pref.no[from]=P.no; delete S.pref.like[from]; } noteSwap(d,from);
   // a warm-up, cardio or cool-down slot is rebuilt once its move is set aside: the pick goes on whatever now fills that slot
   let key=id; if(P.no&&it.blk){ S.updatedAt=Date.now(); genFresh(); const after=itemsFor(d);
     if(!after.some(x=>x.id===id)){ const nw=after.find(x=>x.blk===it.blk&&!items.some(y=>y.id===x.id)); if(nw) key=nw.id; } }
   const L=planOf(d).L, i= always? L.items.findIndex(x=>x.id===id): -1;
-  if(i>=0){ L.items[i]=swapItem(L.items[i],k); if(S.subs[d]) delete S.subs[d][id]; } else (S.subs[d]=S.subs[d]||{})[key]=k; always= i>=0;
+  if(i>=0){ L.items[i]=swapItem(L.items[i],k,d); if(S.subs[d]) delete S.subs[d][id]; } else (S.subs[d]=S.subs[d]||{})[key]=k; always= i>=0;
   ui.sw=null; ui.pane='watch'; if(ui.active===id) ui.active=key; persist(); closeAll(); render();
   toast(`${EX[k].name} ${always?'is now part of this workout':'today'}.${P.mob?' Your plan now fits that position.':P.no?` ${EX[from].name} is set aside.`:''}`,u); }
 
@@ -10771,7 +10868,7 @@ const liftDay=d=> itemsFor(d).some(x=>!exOf(x).warm);
 // the next day cold fits: a rest day, or a day with no lifting
 function nextColdDay(d){ for(let k=1;k<=7;k++){ const dt=addD(d,k); if(!planOf(dt).L||!liftDay(dt)) return dt; } return null; }
 // the guardrail for cold after lifting: what's wrong with now, what to do today instead, when it fits, and your choice
-function coldGuard(it,k,d){ const g=gearOf(d), lim=limSet(), heat=['rec_sauna','rec_steam_room','rec_hot_bath'].find(x=>avail(x,g)&&!lim.has(x)), nd=nextColdDay(d), nm=EX[k].name, lc=s=>s.charAt(0).toLowerCase()+s.slice(1);
+function coldGuard(it,k,d){ const g=gearOf(d), lim=limSet(d), heat=['rec_sauna','rec_steam_room','rec_hot_bath'].find(x=>avail(x,g)&&!lim.has(x)), nd=nextColdDay(d), nm=EX[k].name, lc=s=>s.charAt(0).toLowerCase()+s.slice(1);
   const when= nd? `${cap1(lc(nm))} fits ${nd===addD(d,1)? 'tomorrow': nice(nd,{weekday:'long'})} (${planOf(nd).L? 'no lifting that day': 'your rest day'}). How long to wait after lifting isn't known yet, so a day without lifting is the safe bet.`: `Save it for a day without lifting. How long to wait after lifting isn't known yet.`;
   const today= heat? `For today, ${lc(EX[heat].name)} is fine right after lifting and helps you relax.`: `For today, keep ${lc(exOf(it).name)}.`;
   return `<div class="swnote guard"><span class="gi" aria-hidden="true">${ico('coldplunge')}</span><div><b>Cold right after lifting can blunt muscle growth</b><p>${esc(today)}</p><p>${esc(when)}</p></div></div>
@@ -10798,8 +10895,9 @@ function finPane(items,p,d){ const s=daySummary(d), left=s.total-s.sets, mins=p.
 /* after the workout, if where you trained has a sauna, steam room, bath or cold plunge: what fits now, and what to save.
    Heat is fine right after lifting as far as research shows (drink water after); a cold plunge right after lifting can blunt muscle growth,
    and no study has shown how long a gap is enough, so it waits for a day without lifting. */
-function recAfter(items,d){ const g=gearOf(d), lift=items.some(x=>!exOf(x).warm), have=new Set(items.map(x=>x.ex)), rows=[], lc=s=>s.charAt(0).toLowerCase()+s.slice(1);
-  const heat=['rec_sauna','rec_steam_room','rec_hot_bath'].find(k=>avail(k,g)&&!have.has(k)), cold=avail('rec_ice_bath',g)&&!have.has('rec_ice_bath');
+function recAfter(items,d){ const g=gearOf(d), lim=limSet(d), lift=items.some(x=>!exOf(x).warm), have=new Set(items.map(x=>x.ex)), rows=[], lc=s=>s.charAt(0).toLowerCase()+s.slice(1);
+  // (through your limits for the day: pregnant, no sauna, steam room, hot bath or cold plunge)
+  const heat=['rec_sauna','rec_steam_room','rec_hot_bath'].find(k=>avail(k,g)&&!have.has(k)&&!lim.has(k)), cold=avail('rec_ice_bath',g)&&!have.has('rec_ice_bath')&&!lim.has('rec_ice_bath');
   if(heat) rows.push([EX[heat].tool,`${EX[heat].name}: ${EX[heat].tempo.toLowerCase()}`,'Good after a workout. Drink water after.']);
   if(cold&&lift){ const nd=nextColdDay(d); rows.push(['coldplunge','Save the cold plunge',`Right after lifting it can blunt muscle growth. It fits ${nd? (nd===addD(d,1)?'tomorrow':nice(nd,{weekday:'long'})): 'a rest day'}, a day without lifting.`]); }
   else if(cold) rows.push(['coldplunge',`Cold plunge: ${EX.rec_ice_bath.tempo.toLowerCase()}`,'No lifting today, so it fits.']);
@@ -10843,12 +10941,29 @@ function finFoot(items,p,d){ return p.fin? `<div class="tbtns two"><button class
 const keyMove=(it,items)=>{ const ph=phaseOf(it); return ph==='main'||ph==='cardio'||it===items[items.length-1]; };
 const CELE=1500;
 const celeOn=(it,d)=> !!ui.cele&&ui.cele.id===it.id&&ui.cele.d===d;
+/* tired from a move (reps came up two or more short, you rated it hard, or you moved on with sets left): the lifts still
+   to come today that work the same main muscle come down a step, the next lighter weight you own or two fewer reps.
+   Once each, with a quiet line on the card (damp holds the muscle). */
+function damp(d,src){ if(!src||SES!==d||d!==todayISO()) return 0; const e0=exOf(src); if(e0.warm) return 0;
+  const ms=Object.keys(e0.m).filter(m=>e0.m[m]>=1); if(!ms.length) return 0;
+  const p=S.progress[d], g=gearOf(d), mods=S.mods[d]=S.mods[d]||{}; let n=0;
+  for(const it of itemsFor(d)){ const e=exOf(it), m0=Object.assign({},mods[it.id]||{}), hit=ms.find(m=>(e.m[m]||0)>=1);
+    if(it.id===src.id||e.warm||it.blk||e.type!=='reps'||doneOf(p,it)>0||m0.damp||m0.skip||!hit) continue;
+    const w=+it.wt, lo=w>0? ownW(it.ex,g).filter(v=>v<w-.01).pop(): null;
+    if(lo) m0.wt=String(lo); else if(it.reps>4) m0.reps=it.reps-2; else continue;
+    m0.damp=hit; mods[it.id]=m0; n++; }
+  return n; }
+const dampNote=(d,it)=>{ const m=((S.mods[d]||{})[it.id]||{}).damp; return m&&MUSCLES[m]? `A step lighter than planned: your ${MUSCLES[m].name.toLowerCase()} worked hard on the last move.`: ''; };
 function completeSet(id,secs,quiet){ ui.logv=null;
   lockDay(ui.date); const d=ui.date, items=itemsFor(d), it=items.find(x=>x.id===id); if(!it) return;
   const p=prog(d), now=Date.now(); if(!p.s) p.s=now; delete p.fin;
   // back after a long break: the break beyond 15 minutes doesn't count as training time
   if(p.la&&now-p.la>IDLE) p.s=Math.min(now,p.s+(now-p.la-IDLE)); p.la=now;
   const k=doneOf(p,it), ex=exOf(it);
+  // a two-sided hold is timed for both sides; the log (and its target) is one side's seconds
+  if(secs&&ex.uni&&ex.type==='time') secs=Math.round(secs/2);
+  // moving on with sets left on an earlier lift counts as tired too
+  if(!ex.warm&&!it.blk&&k===0) for(const x of items) if(x.id!==id&&!exOf(x).warm&&!x.blk){ const n=doneOf(p,x); if(n>0&&n<x.sets) damp(d,x); }
   // what was planned goes in too (reps, sets, rounds), so the next session can tell a short set or a stopped move from a full one
   const of= it.blk==='cardio'? {of:it.sets}: {};
   setLog(d,it,k, ex.type==='time'? Object.assign({s:Math.round(secs!=null?secs:it.sec), ps:it.sec},of): Object.assign({r:it.reps, w:it.wt==='bw'?0:+it.wt, pr:it.reps, ns:it.sets},of));
@@ -10861,14 +10976,14 @@ function completeSet(id,secs,quiet){ ui.logv=null;
   // rest after a working set; short bursts of cardio get their own easy rest between rounds (even with the rest timer
   // off: that rest is part of the intervals)
   const rOn= ex.warm? !!(it.rs&&!itemDone): S.rest>0;
-  if(!allDone&&rOn) startRest(itemDone? nx: it, itemDone? doneOf(p,nx)+1: p.d[id]+1, !itemDone); else stopRest(true);
+  if(!allDone&&rOn) startRest(itemDone? nx: it, itemDone? doneOf(p,nx)+1: p.d[id]+1, !itemDone, it); else stopRest(true);
   // a timed move with sets still to go and no rest between them: the next set counts itself in (start once, it runs through)
   const autoT= !allDone&&!rOn&&!itemDone&&ex.type==='time'&&SES===d&&ui.date===d;
   // (a finished warm-up or cool-down move stays on screen with its green Done until you go on with Next exercise or a swipe)
   if(ex.warm){ ui.edit=null; }
   else { ui.edit={id,k,auto:1,adv: itemDone? (nx? nx.id: 'fin'): null}; ui.editScroll=1; }
   // the moment for a key move: the rest waits for it (so no rest time is lost), and it ends by itself
-  if(itemDone&&SES===d&&ui.view==='today'){ const key=keyMove(it,items), ms=RM.matches?600:key?CELE:850; ui.cele={id,d,lite:key?0:1}; if(R) R.end+=ms;
+  if(itemDone&&SES===d&&ui.view==='today'){ const key=keyMove(it,items), ms=RM.matches?600:key?CELE:850; ui.cele={id,d,lite:key?0:1}; if(R){ if(R.up) R.st+=ms; else R.end+=ms; }
     if(key){ sfx('cele'); buzz([40,50,40,50,60,320,140]); } else if(!quiet) sfx('done');
     clearTimeout(ui.celeT); ui.celeT=setTimeout(()=>{ ui.cele=null; render(); },ms); }
   else if(allDone){ if(!quiet) sfx('done'); buzz([80,60,80,60,200]); } else if(!quiet) sfx('set');
@@ -10884,8 +10999,8 @@ function nextUp(){ const E=ui.edit; if(!E||!E.adv||E.adv==='fin') return; const 
 function openEquip(d){ const L=planOf(d).L; if(!L){ toast('Rest day: nothing to adjust.'); return; }
   if(!ui.eq||ui.eq.d!==d){ const T=tmpOn(d); ui.eq={d,g:gearOf(d).id,subs:{},to:T?T.to:d}; } const E2=ui.eq, g=S.gear.sets[E2.g];
   // preview: the day's workout with that equipment and the swaps picked so far
-  const kG=S.gearDay[d], kS=S.subs[d]; S.gearDay[d]=E2.g; S.subs[d]=Object.assign({},kS||{},E2.subs); const out=itemsFor(d);
-  if(kG===undefined) delete S.gearDay[d]; else S.gearDay[d]=kG; if(kS===undefined) delete S.subs[d]; else S.subs[d]=kS;
+  const kG=S.gearDay[d], kS=S.subs[d]; S.gearDay[d]=E2.g; S.subs[d]=Object.assign({},kS||{},E2.subs); GENV++; const out=itemsFor(d);
+  if(kG===undefined) delete S.gearDay[d]; else S.gearDay[d]=kG; if(kS===undefined) delete S.subs[d]; else S.subs[d]=kS; GENV++;
   const used=new Set(out.map(x=>x.ex));
   const rows=L.items.filter(it=>!exOf(it).warm).map(it=>{ const o=out.find(x=>x.id===it.id), al=closeAlts(it.ex,g,new Set([...used].filter(k=>k!==(o&&o.ex))),4).filter(k=>k!==(o&&o.ex));
     const state= !o? 'gone': o.ex!==it.ex? 'swap': 'same';
@@ -10917,13 +11032,14 @@ function ensureTick(){ if(!tick) tick=setInterval(onTick,200); lineRun(); }
 const LEAD=.25;
 function linePr(now){ const pc=(tot,left)=> Math.max(0,Math.min(100,(tot-left)/Math.max(.5,tot-LEAD)*100));
   if(T){ if(T.hold) return 100; if(T.phase==='lead') return pc(T.total, T.paused? T.paused/1000: (T.end-now)/1000); return pc(T.total, Math.max(0,tWorkLeft(now))); }
+  if(R&&R.up) return R.mark? Math.min(100,Math.max(0,(now-R.st)/1000)/R.mark*100): 0;
   if(R){ return R.go? 100: pc(R.total, Math.max(0,(R.paused||R.end-now)/1000)); } return null; }
 // the line is drawn every frame (smooth, and never behind the clock); the clock's own checks still run on the tick
 let LRAF=0;
 function lineRun(){ if(LRAF) return; const f=()=>{ LRAF=0; if(!T&&!R) return; const now=Date.now(), v=linePr(now);
     if(v!=null&&!endShown()) for(const id of ['tbdp','tbdg']){ const e=document.getElementById(id); if(e) e.style.strokeDasharray=`${v.toFixed(2)} 100`; }
     // the moment the clock reaches zero, act on it now rather than at the next tick
-    if((T&&!T.hold&&!T.paused&&T.end<=now)||(R&&!R.go&&!R.paused&&R.end<=now)) onTick();
+    if((T&&!T.hold&&!T.paused&&T.end<=now)||(R&&!R.up&&!R.go&&!R.paused&&R.end<=now)) onTick();
     LRAF=requestAnimationFrame(f); };
   LRAF=requestAnimationFrame(f); }
 function maybeStopTick(){ if(!T&&!R&&tick){ clearInterval(tick); tick=null; } }
@@ -10931,14 +11047,27 @@ function startTimed(id){ lockDay(ui.date); const it=itemsFor(ui.date).find(x=>x.
   T={id,date:ui.date,phase:'lead',end:Date.now()+5000,total:5,paused:0,set:doneOf(S.progress[ui.date],it)+1,last:6}; renderTm(); ensureTick(); wake(); }
 // a timed set runs inside the session: the figure keeps moving above the countdown
 function renderTm(){ if(T&&!itemsFor(T.date).find(x=>x.id===T.id)) T=null; if(T) ui.active=T.id; render(); onTick(); }
-function startRest(nextIt,setN,same){
-  const rs= nextIt&&nextIt.rs!=null? nextIt.rs: restSec(exOf(nextIt)); R={date:ui.date,end:Date.now()+rs*1000,total:rs,paused:0,nid:nextIt.id,next: same? `set ${setN} of ${nextIt.sets}`: exOf(nextIt).name,same:!!same,go:false,last:4};
+/* Between sets of the same move: a countdown, then Go (and a timed set starts by itself). Between one move and the next:
+   a quiet count-up instead (0:00, 0:15, 0:45...), with no Go and nothing starting by itself; you start the next move when
+   you're set up for it. If the next move works the same main muscle as the one just finished, the clock turns green,
+   quietly, once the usual rest for it (60 to 90 seconds) has gone by; otherwise it stays neutral. */
+const UP_NEXT=30, UP_MAX=20*60;   // seconds: when an untouched finished move gives way to the next one; when the count-up gives up
+function startRest(nextIt,setN,same,from){
+  const rs= nextIt&&nextIt.rs!=null? nextIt.rs: restSec(exOf(nextIt));
+  if(!same){ const a=from? exOf(from).m: {}, b=exOf(nextIt).m, shared=Object.keys(a).some(m=>a[m]>=1&&(b[m]||0)>=1);
+    R={date:ui.date,up:1,st:Date.now(),mark: shared? Math.max(60,Math.min(90,rs||60)): 0,grn:0,total:0,paused:0,nid:nextIt.id,next:exOf(nextIt).name,same:false,go:false};
+    ensureTick(); return; }
+  R={date:ui.date,end:Date.now()+rs*1000,total:rs,paused:0,nid:nextIt.id,next:`set ${setN} of ${nextIt.sets}`,same:true,go:false,last:4};
   ensureTick();
 }
 // zero: Go takes the place of the time for about a second, then the next set is up
 function restGo(){ if(!R||R.go) return; R.go=true; R.goAt=Date.now(); R.goEnd=R.goAt+(RM.matches?700:1100); R.last=0; sfx('go'); buzz([120,60,120]); render(); }
 // Skip rest: a timed move still gets its five second count in (that's its lead-in); a set of reps goes straight to Go
-function restSkip(){ if(!R||R.go) return; if(R.paused){ R.end=Date.now()+R.paused; R.paused=0; } const nx=itemsFor(R.date).find(x=>x.id===R.nid), left=(R.end-Date.now())/1000;
+// picking a different move during a countdown: it becomes the count-up between moves, counted from when the rest began
+// (nothing starts by itself)
+function restToUp(nid){ if(!R||R.up) return; const items=itemsFor(R.date), from=items.find(x=>x.id===R.nid), to=items.find(x=>x.id===nid); if(!to) return;
+  const st=Math.min(Date.now(),(R.end||Date.now())-(R.total||0)*1000); startRest(to,0,false,from); R.st=st; }
+function restSkip(){ if(!R||R.go||R.up) return; if(R.paused){ R.end=Date.now()+R.paused; R.paused=0; } const nx=itemsFor(R.date).find(x=>x.id===R.nid), left=(R.end-Date.now())/1000;
   if(nx&&exOf(nx).type==='time'&&left>5.2){ R.end=Date.now()+5000; R.total=Math.max(R.total,5); R.last=4; onTick(); } else restGo(); }
 // the rest is over: on to the next set. A timed one starts its clock at Go (the last five seconds were its lead-in);
 // for reps, the next set is on screen and its button is ready. Anything you're in the middle of changing stays put.
@@ -10974,11 +11103,15 @@ function onTick(){
     else if(!T.paused&&left<=0){
       if(lead){ const it=itemsFor(T.date).find(x=>x.id===T.id), tot=it.sec*(exOf(it).uni?2:1); T={id:T.id,date:T.date,phase:'work',end:now+tot*1000,total:tot,start:now,paused:0,set:T.set,last:4,half:exOf(it).uni?it.sec:0,hold:{k:'go',until:now+(RM.matches?300:750)}}; sfx('go'); buzz(120); renderTm(); onTick(); }
       else { T.hold={k:'done',until:now+(RM.matches?400:950)}; sfx('done'); buzz([150,80,150]); renderTm(); onTick(); } } }
-  if(R&&R.paused&&!R.go) setTm(fmtT(R.paused/1000));
+  if(R&&R.up){ const el=Math.max(0,(now-R.st)/1000); setTm(fmtT(Math.floor(el)));
+    // the usual rest for the same muscle has gone by: green, quietly (no sound, no Go)
+    if(R.mark&&!R.grn&&el>=R.mark){ R.grn=1; render(); }
+    // a move just finished: half a minute on (or at Confirm), the next move comes up, with the count still going
+    const E=ui.edit; if(E&&E.auto&&!E.fin&&E.adv===R.nid&&ui.active===E.id&&SES===R.date&&ui.view==='today'&&ui.date===R.date&&!ui.cele&&el>=UP_NEXT){ nextUp(); return; }
+    if(el>UP_MAX) stopRest(); }
+  else if(R&&R.paused&&!R.go) setTm(fmtT(R.paused/1000));
   else if(R){ const left=(R.end-now)/1000;
-    if(!R.go){
-      // a move just finished: halfway through its rest (or at Confirm) the next move comes up, with the rest still running
-      const E=ui.edit; if(!R.same&&E&&E.auto&&!E.fin&&E.adv===R.nid&&ui.active===E.id&&SES===R.date&&ui.view==='today'&&ui.date===R.date&&!ui.cele&&left>0&&left<=Math.max(10,R.total/2)){ nextUp(); return; } const fin=left<=5;
+    if(!R.go){ const fin=left<=5;
       // five seconds out: the set panel steps aside, the next set comes back, and the border turns slowly from blue to green
       if(fin!==!!R.fin){ R.fin=fin?1:0; if(fin&&left>4) sfx('soon'); render(); }
       setTm(fmtT(Math.max(0,left)),(1-Math.max(0,left)/R.total)*100);
@@ -10996,6 +11129,7 @@ function onTick(){
    Drawn as one SVG so it scales like the figures do, in the card, the swap list and the guide. */
 const REC_TOOLN={foam:'Foam roller',massageball:'Massage ball',massagegun:'Massage gun',sauna:'Sauna',steam:'Steam room',tub:'Warm bath',coldplunge:'Cold plunge'};
 const isRec=id=>!!(EX[id]&&EX[id].rec);
+let RCN=0;
 function recCard(id,cls){ const ex=EX[id], k=ex.rec, pc='var(--pc,#6FDDF0)';
   const icon=(name,x,y,s,col)=>`<g transform="translate(${x},${y}) scale(${s})"><path d="${IC[name]||IC.spark}" fill="none" stroke="${col}" stroke-width="${(1.8/s*2.2).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round"/></g>`;
   const T=(x,y,txt,sz,o)=>`<text x="${x}" y="${y}" font-size="${sz}" ${o||''}>${esc(txt)}</text>`;
@@ -11008,7 +11142,8 @@ function recCard(id,cls){ const ex=EX[id], k=ex.rec, pc='var(--pc,#6FDDF0)';
     body=`${map}${feet}<circle cx="318" cy="92" r="60" fill="color-mix(in srgb, ${pc} 14%, transparent)" stroke="${pc}" stroke-width="3"/>${icon(ex.tool,270,44,4,pc)}
       ${T(318,192,REC_TOOLN[ex.tool]||'',22,'text-anchor="middle" class="rct"')}`; }
   else if(k==='heat'||k==='cold'){
-    const hot=k==='heat', c1= hot? '#FFB067': '#8FE3FF', c2= hot? '#FF6A5C': '#4D8DFF', gid='rg'+id;
+    // (an id of its own each time: the card can be on screen twice, as the move and as the next card's peek)
+    const hot=k==='heat', c1= hot? '#FFB067': '#8FE3FF', c2= hot? '#FF6A5C': '#4D8DFF', gid='rg'+id+'-'+(++RCN);
     const temp= hot? ({sauna:'Hot and dry',steam:'Hot and steamy',tub:'Warm water'}[ex.tool]||'Warm')
       : ex.tool==='coldplunge'? (S.unit==='kg'? '10 to 15°C': '50 to 59°F'): 'Cool to cold';
     body=`<defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs>
@@ -11036,7 +11171,8 @@ function recCard(id,cls){ const ex=EX[id], k=ex.rec, pc='var(--pc,#6FDDF0)';
 const noPose=id=>!!(EX[id]&&(EX[id].rec||(EX[id].anim||{}).np));
 const NX_IC={yoga:'breath',dance:'spark',athletic:'up',landing:'up',trot:'body',rotpow:'body',rotcore:'body'};
 function moveCard(id,cls){ const ex=EX[id], pc='var(--pc,#6FDDF0)', mm=ex.hm||ex.m||{}, gs=nxGroups(id)||[], ic=NX_IC[gs[0]]||'spark';
-  const map=bodySVG(mm,1,null,(m,v)=> v>0? `color-mix(in srgb, ${pc} ${Math.round(45+v*55)}%, #0B1440)`: '')
+  // muscles in warm heat colors, like every other body map in the app
+  const map=bodySVG(mm,1,null,(m,v)=> v>0? heat(Math.min(1,.35+v*.6)): '')
     .replace('<svg viewBox="0 0 410 420" class="bodysvg"','<svg x="0" y="4" width="232" height="212" viewBox="0 0 410 420" class="bodysvg"');
   const top=Object.entries(mm).sort((a,b)=>b[1]-a[1])[0], what= ex.warm&&(ex.wk||[]).length? ex.wk[0]: top&&MUSCLES[top[0]]? mName(top[0]): '';
   const T=(x,y,txt,sz,o)=>`<text x="${x}" y="${y}" font-size="${sz}" ${o||''}>${esc(txt)}</text>`;
@@ -11057,8 +11193,9 @@ function dbSummary(g){ if(!(g.has.db&&g.db.length)) return 'None'; const pr=g.db
 function loIcon(g,cls){ return `<span class="loi${cls?' '+cls:''}">${ico(g.icon||'custom')}</span>`; }
 // what today's workout would look like with loadout g
 function loPreview(g,d){ const r=planOf(d); if(!r.L) return null; const keep=S.gearDay[d], before=itemsFor(d);
-  if(g.id===S.gear.def) delete S.gearDay[d]; else S.gearDay[d]=g.id; const after=itemsFor(d);
-  if(keep) S.gearDay[d]=keep; else delete S.gearDay[d];
+  // (the day is worked out again with that equipment, then put back)
+  if(g.id===S.gear.def) delete S.gearDay[d]; else S.gearDay[d]=g.id; GENV++; const after=itemsFor(d);
+  if(keep) S.gearDay[d]=keep; else delete S.gearDay[d]; GENV++;
   const ch=[]; for(const b of before){ const a=after.find(x=>x.id===b.id);
     if(!a) ch.push(['out',`${EX[b.ex].name} is skipped`,'Nothing here works the same muscles.']);
     else if(a.ex!==b.ex) ch.push(['swap',`${EX[b.ex].name} → ${EX[a.ex].name}`,`Closest match ${a.auto&&a.auto.why==='limit'?'that suits your limits':'this equipment allows'}.`]);
@@ -11165,7 +11302,7 @@ function openGuide(id){
   const chips=Object.entries(ex.m).sort((a,b)=>b[1]-a[1]).map(([m,w])=>`<span class="mchip" style="${mStyle(m)}">${esc(MUSCLES[m].name)} <small>${w>=1?'main':w>=.5?'helps':'minor'}</small></span>`).join('');
   const inToday= r.L&&itemsFor(d).some(x=>x.ex===id);
   const adds= ex.warm? '': `<div class="gadd">${!ok?`<p class="note">Not possible with ${esc(g.name)}. It needs ${esc(listJoin(gearNeed(id)))}.</p>`:''}${lim?'<p class="note">You marked a limit this move can aggravate. Go light, and skip it if it hurts.</p>':''}
-    <div class="lrow">${r.L&&ok?(inToday?'<span class="pill">In today\'s workout</span>':`<button class="btn mint" data-act="addtoday" data-ex="${id}">Add to today</button>`):''}<button class="btn ghost" data-act="addto" data-ex="${id}">Add to a workout</button></div></div>`;
+    <div class="lrow">${r.L&&ok?(inToday?'<span class="pill">In today\'s workout</span>':`<button class="btn mint" data-act="addtoday" data-ex="${id}">Add to today</button>`):''}${AUTO()&&!Object.keys(S.loadouts).length? '': `<button class="btn ghost" data-act="addto" data-ex="${id}">Add to a workout</button>`}</div></div>`;
   openSheet(`<div class="gw f-${libFam(id)}"><div class="shh"><h2>${esc(ex.name)}</h2><button class="btn ghost sm" data-act="close">${sheetStack.length?'Back':'Close'}</button></div>
   ${noPose(id)? `<div class="fbox big rec">${figSVG(id)}</div>`: `<div class="fbox big" data-anim="${id}">${figSVG(id,0,'','both')}<span class="phase"></span><button class="btn sm pp" data-act="pp">Pause</button></div>`}
   <div class="mchips">${chips}</div>
@@ -11524,8 +11661,9 @@ function viewSetup(){ const U=ui.setup, step=SETUP[U.i], d=U.d, n=SETUP.length;
     <div class="subody">${body}</div>
     <div class="sufoot"><button class="btn go" data-act="${last?'sudone':'sunext'}">${U.i===0?"Let's get started":last?'Start training':'Continue'}</button></div></div>`; }
 // the end of setup: your answers tried out for real. The plan, and the first workout, are built with them in place
-function autoPreview(d,g){ const keep={prof:S.prof,gear:S.gear,body:S.body,mode:S.mode};
+function autoPreview(d,g){ const keep={prof:S.prof,gear:S.gear,body:S.body,mode:S.mode};   // (your life stage from this step counts too: d.life2)
   try{ S.prof=Object.assign({},S.prof,{kind:d.kind==='custom'?'full':d.kind,life:d.life,lifeT:(d.lifeT||[]).slice(),exp:d.exp,days:d.days,mins:d.mins,split:d.style,limits:d.limits,sex:d.sex,age:d.age,sleep:d.sleep,move:d.move,eat:d.eat,push:d.push||'',pull:d.pull||'',jog:d.jog||'',stress:d.stress||'mid',sport:trainSport(d),disc:clone(d.disc||discOf({kind:d.kind})),sports:clone(d.sports||{}),tight:(d.tight||[]).slice(),mob:Object.assign({},d.mob),mobAt:Object.keys(d.mob||{}).length?todayISO():S.prof.mobAt,dow:(d.dayset&&d.dayset.length? d.dayset: defaultDays(d)).slice()});
+    if(d.life2&&d.sex!=='m') Object.assign(S.prof,lifeDraft(d.life2));
     S.gear={sets:Object.assign({},S.gear.sets,{[g.id]:g}),def:g.id}; S.body=Object.assign({},S.body,{focus:d.focus||[]}); S.mode='auto'; GENV++;
     const dows=trainDows(), seq=autoSeq(dows.length), t=todayISO(); let first=null; for(let k=0;k<8&&!first;k++){ const x=addD(t,k); if(genDay(x)) first=x; }
     if(d.kind==='stretch'){ let sd=null, sdD=''; for(let k=0;k<8&&!sd;k++){ sdD=addD(t,k); sd=stretchDay(sdD); }
@@ -11549,8 +11687,9 @@ function finishSetup(){ const U=ui.setup, d=U.d, u=snapshot();
   S.body.focus=d.focus; S.body.hIn=U.body.hIn; if(U.bf){ S.body.bfm='pic'; S.body.bf=U.bf; } if(Math.abs(U.body.lb-S.body.lb)>.01){ S.body.lb=U.body.lb; S.body.goal=U.body.lb; }
   const gid=S.gear.sets[U.gear.id]? U.gear.id: newId(); S.gear.sets[gid]=cleanGearSet(gid,U.gear); S.gear.def=gid;
   if(!Object.values(S.gear.sets).some(x=>!x.has.db&&!x.has.bench&&x.id!==gid)&&Object.keys(S.gear.sets).length<8){ const b=cleanGearSet('bwonly',GEAR_PRESETS.bw); if(!S.gear.sets.bwonly) S.gear.sets.bwonly=b; }
-  if(!U.keep) useBuilt(buildPlan(S.prof,S.gear.sets[gid],S.body.focus,{style:d.style,custom:d.custom,dayset:d.dayset}));
+  // the kind of plan first (it sets cardio and stretching), so the plan is built from it
   if(!U.keep) applyKind(d.kind||'full');
+  if(!U.keep) useBuilt(buildPlan(S.prof,S.gear.sets[gid],S.body.focus,{style:d.style,custom:d.custom,dayset:d.dayset}));
   BUILD=calcBuild(S.body,false); ui.setup=null; ui.view='today'; ui.date=todayISO(); ui.active=null; persist(); render(); window.scrollTo(0,0);
   toast(U.keep?'All set. Your plan now fits your equipment.':S.prof.kind==='stretch'&&S.mode==='auto'? 'Your stretching plan is ready.': S.mode==='auto'?"Spotter's plan is ready. Every workout is built fresh for you.":'Your plan is ready.',u); }
 
@@ -11650,7 +11789,7 @@ function projectBody(months){ const b=S.body, p=S.prof, sx=sexOf(p), ad=adherenc
   // typical, not best case: most people don't train and eat perfectly every week
   const R0={m:1.5,f:.75,x:1.1}[sx]*.8, ex={new:1,back:1.15,reg:.45}[p.exp]||1;
   let lb=b.lb, bf=bodyFat(b,p); const out=[{n:0,lb,bf,lean:0,fat:0,gain:{}}], gain={}; for(const r in BREGS) gain[r]=0;
-  const wantLose=p.eat==='less', wantGain=p.eat==='more', lean={m:11,f:20,x:15}[sx], pro={most:1,some:.88,rarely:.72}[p.pro]||.88, slp={lo:.85,mid:.94}[p.sleep]||1;
+  const wantLose=eatLess(p), wantGain=p.eat==='more'&&!pregOn(p), lean={m:11,f:20,x:15}[sx], pro={most:1,some:.88,rarely:.72}[p.pro]||.88, slp={lo:.85,mid:.94}[p.sleep]||1;
   let leanT=0, fatT=0;
   for(let n=1;n<=months;n++){ const B=bodyModel(b,p,{lb,bf}), m=B.m;
     // eating less keeps taking weight off until you're lean, then it levels out; eating more adds a little each month
@@ -11674,14 +11813,24 @@ const LIMIT_FACTS={
 const PAIN_RULE='A little discomfort, up to about 3 out of 10, that settles by the next day is usually fine. Sharp pain, swelling, numbness, or pain that\'s worse the next morning means stop that move and get it checked by a doctor or physical therapist.';
 
 /* ----- 4. coming up ----- */
-function foodTargets(){ const b=S.body, p=S.prof, kg=b.lb*KG, cm=b.hIn*2.54, age=p.age||0, days=S.prof.days||3;
-  const sexAdj= p.sex==='m'? 5: p.sex==='f'? -161: -78, bmr=10*kg+6.25*cm-5*(age||30)+sexAdj;
-  const act= days<=1? 1.3: days<=3? 1.45: days<=5? 1.6: 1.75, maint=bmr*act;
-  const lose=p.eat==='less', gain=p.eat==='more';
-  const cal= lose? maint*.82: gain? maint+300: maint, r=x=>Math.round(x/10)*10;
-  const pro=[Math.round(kg*1.6/5)*5, Math.round(kg*2.2/5)*5], fat=Math.round(cal*.27/9), carb=Math.round((cal-((pro[0]+pro[1])/2)*4-fat*9)/4);
+/* daily targets. What you burn: resting burn (Mifflin-St Jeor) times activity, where activity is your days (1 sitting most
+   of the day, up to 1.7 for hard physical work), plus your training days and any sport. Protein from your lean mass (2.0 to
+   2.4 g per kg of everything but fat), so a heavier frame isn't asked for protein its fat doesn't use. Floors: never under
+   30 calories per kg of lean mass (below that, energy for normal body function runs short), and carbs at least 3 g per kg
+   of lean mass for training (fat gives way first, then calories rise to meet it). */
+function foodTargets(){ const b=S.body, p=S.prof, kg=b.lb*KG, cm=b.hIn*2.54, age=p.age||0, days=trainDows().length;
+  const sexAdj= p.sex==='m'? 5: p.sex==='f'? -161: -78, bmr=10*kg+6.25*cm-5*(age||30)+sexAdj, bf=bodyFat(b,p), ffm=kg*(1-Math.max(5,Math.min(60,bf))/100);
+  const sl=sportLoad(p), act=Math.max(1.2,Math.min(2.2,1.2+(lifeOf(p)-1)*.055+.085*days+(sl==='lots'? .12: sl==='some'? .05: 0))), maint=bmr*act;
+  // pregnant: what you burn plus the trimester's extra, never a deficit (see pregKcal)
+  const T=lifeStage(todayISO(),p), preg=!!(T&&T.s==='preg'), add=preg? pregKcal(T): 0;
+  const lose=eatLess(p), gain=!preg&&p.eat==='more';
+  let cal= Math.max(30*ffm, preg? maint+add: lose? maint*.82: gain? maint+300: maint); const r=x=>Math.round(x/10)*10;
+  const pro=[Math.round(ffm*2.0/5)*5, Math.round(ffm*2.4/5)*5], pm=(pro[0]+pro[1])/2, cMin=3*ffm;
+  let fat=cal*.27/9, carb=(cal-pm*4-fat*9)/4;
+  if(carb<cMin){ fat=Math.max(.6*kg,(cal-pm*4-cMin*4)/9); carb=(cal-pm*4-fat*9)/4; if(carb<cMin){ carb=cMin; cal=pm*4+fat*9+carb*4; } }
+  fat=Math.round(fat); carb=Math.round(carb);
   const water= p.sex==='f'? 2.7: 3.7, fiber=Math.round(cal/1000*14);
-  return {cal:r(cal), maint:r(maint), pro, fat, carb, water, fiber, lose, gain, rough:!age||!p.sex}; }
+  return {cal:r(cal), maint:r(maint), pro, fat, carb, water, fiber, lose, gain, preg, add, rough:!age||!p.sex}; }
 
 /* ----- the page ----- */
 // the timeline at the top of the Body page: you now, and you after 1, 3, 6 or 12 months of this plan
@@ -11736,14 +11885,14 @@ function viewBody(){ const c=trainCtx(), st=stageOf(c), today=todayISO(), ft=foo
         </section>
       ${liftsCard()}</div>
     <div>
-      <section class="card zone">${ttl('leaf','What to eat for it','gold',ft.lose?'Daily targets for losing fat and keeping muscle':ft.gain?'Daily targets for building muscle':'Daily targets for your training')}
-        <div class="food"><div class="fcal"><b>${ft.cal.toLocaleString()}</b><span>calories a day</span><small>${ft.lose?`about ${(ft.maint-ft.cal).toLocaleString()} under what you burn`:ft.gain?'about 300 over what you burn':'about what you burn'}</small></div>
+      <section class="card zone">${ttl('leaf','What to eat for it','gold',ft.preg?'Daily targets for you and your pregnancy':ft.lose?'Daily targets for losing fat and keeping muscle':ft.gain?'Daily targets for building muscle':'Daily targets for your training')}
+        <div class="food"><div class="fcal"><b>${ft.cal.toLocaleString()}</b><span>calories a day</span><small>${ft.preg? (ft.add? `about ${ft.add} over what you burn, for this trimester`: 'about what you burn, no cutting back'): ft.lose?`about ${(ft.maint-ft.cal).toLocaleString()} under what you burn`:ft.gain?'about 300 over what you burn':'about what you burn'}</small></div>
           <ul class="fmac"><li class="p"><b>${ft.pro[0]} to ${ft.pro[1]} g</b><span>protein</span></li><li class="c"><b>${ft.carb} g</b><span>carbs</span></li><li class="f"><b>${ft.fat} g</b><span>fat</span></li></ul></div>
         <ul class="zlist ffl">
           <li class="t-gold"><b>Protein first</b><span>3 or 4 meals of 25 to 40 g: eggs, chicken, Greek yogurt, fish or tofu</span></li>
           <li class="t-push"><b>Carbs fuel the work</b><span>Rice, potatoes, oats, fruit and bread refill your muscles</span></li>
           <li class="t-pull"><b>Fiber and water</b><span>About ${ft.fiber} g of fiber and ${S.unit==='kg'?ft.water+' L':Math.round(ft.water*33.8)+' oz'} of water a day, food and drinks together</span></li>
-          <li class="t-good"><b>Weigh in weekly</b><span>No change after 2 or 3 weeks? Adjust by about 200 calories</span></li></ul>
+          ${ft.preg? '<li class="t-good"><b>Gaining is expected</b><span>Your doctor or midwife will tell you how much is right for you</span></li>': '<li class="t-good"><b>Weigh in weekly</b><span>No change after 2 or 3 weeks? Adjust by about 200 calories</span></li>'}</ul>
         <p class="note">${ft.rough?'Add your age and sex in Profile for a closer estimate. ':''}These are estimates from your height, weight and training days, not a prescription.</p></section>
       <details class="card sup bsrc"><summary>Sources</summary><ul class="src">
         <li>Early strength gains are mainly neural: Škarabot et al. 2021, European Journal of Applied Physiology.</li>
@@ -11848,6 +11997,8 @@ const mvNo=d=>{ const X=dxOf(d); return X&&X.mvno||null; };
 // nothing points at this day any more (its moved workout was taken back out)
 const unmove=d=>{ for(const k in S.missed) if(S.missed[k]===d) delete S.missed[k]; };
 let moveKey='';
+// a workout's main muscles: its type's, or (your own workouts) what its moves work most
+const dayMs=L=> ATYPES[L.type]? new Set(ATYPES[L.type].ms): new Set((L.items||[]).filter(x=>EX[x.ex]&&!EX[x.ex].warm).flatMap(x=>Object.keys(EX[x.ex].m).filter(m=>EX[x.ex].m[m]>=1)));
 function autoMove(){ if(!S||!S.prof.done) return; const today=todayISO(), A=AUTO(), X=dxOf(today);
   // checked again after any change (a new schedule can turn today into a rest day), and only then
   const key=today+'|'+A+'|'+(S.updatedAt||0)+'|'+JSON.stringify(X||0); if(key===moveKey) return; moveKey=key;
@@ -11857,6 +12008,10 @@ function autoMove(){ if(!S||!S.prof.done) return; const today=todayISO(), A=AUTO
   for(let k=1;k<=3;k++){ const d=addD(today,-k); if(d<S.since||hasWork(d)||mvNo(d)) return; const r=planOf(d); if(!r.L) continue;
     if(r.bonus||dayStatus(d)!=='missed') return;
     const from=mvOf(d)||d; if(daysBetween(from,today)>3) return;
+    // tomorrow already trains most of the same main muscles: moving it here would mean two of the same back to back, so
+    // the week spreads those sets instead
+    { const T=planOf(addD(today,1)).L; if(T&&!T.bonus){ const a=dayMs(r.L), b=dayMs(T), both=[...a].filter(m=>b.has(m)).length;
+        if(a.size&&b.size&&both>=Math.min(a.size,b.size)/2) return; } }
     if(A){ if(!ATYPES[r.L.type]) return; S.dayx[today]=Object.assign({},X||{},{type:r.L.type,mv:from}); unlockDay(today); }
     else { if(!r.lo) return; S.overrides[today]={lo:r.lo,mv:from};
       // that day had taken another missed day's moves: they go into this one now
@@ -12170,7 +12325,8 @@ const opVol=op=> op&&op.date? wkPlanVol(wkStart(op.date)): tplVol(wkTpl());
 function toDesigner(){ ui.bview='wiz'; ui.wiz={kind:'weekfresh'}; go('plan'); scrollTo(0,0); }
 // open one of your weeks in Build
 function toWeek(w){ ui.bview='week'; ui.btpl=w; closeAll(); if(ui.view!=='plan') go('plan'); else render(); scrollTo(0,0); }
-function newItem(exId){ const ex=EX[exId], it={id:newId(),ex:exId,sets:ex.def.sets,wt:ex.def.wt}; if(ex.type==='time') it.sec=ex.def.sec; else it.reps=ex.def.reps; return it; }
+// (weight: worked out for you, like a swap; bodyweight and band moves are bodyweight)
+function newItem(exId){ const ex=EX[exId], it={id:newId(),ex:exId,sets:ex.def.sets,wt:(NEED[exId]||{}).load? moveWt(exId,todayISO()): 'bw'}; if(ex.type==='time') it.sec=ex.def.sec; else it.reps=ex.def.reps; return it; }
 function confirmTap(key,fn,rr){ if(ui.confirm===key){ ui.confirm=null; fn(); } else { ui.confirm=key; (rr||render)(); setTimeout(()=>{ if(ui.confirm===key){ ui.confirm=null; (rr||render)(); } },3000); } }
 function setDay(dt,val){ const def=tplFor(wkStart(dt)).days[dowOf(dt)], cur=S.overrides[dt];
   if(cur&&(cur.mv||cur.mvno)){ unmove(dt); moveKey=''; }
@@ -12213,7 +12369,7 @@ document.addEventListener('click',e=>{
         // the timed move stays on screen while its clock runs; in the last seconds of a rest (or the moment after a set)
         // a tap picks the move to go to instead
         if(T&&T.date===ui.date){ toast('The timer is running. Finish or cancel it to change moves.'); break; }
-        if(ui.cele) ui.cele=null; if(R&&R.date===ui.date){ R.nid= id==='fin'? null: id; R.same=false; }
+        if(ui.cele) ui.cele=null; if(R&&R.date===ui.date){ if(id==='fin'){ R.nid=null; R.same=false; } else if(R.up) R.nid=id; else if(id!==R.nid) restToUp(id); }
         if(!showsMove(id)) break; }
       // tapping the title of the move you're on reads its note, if today's version is different
       if(SES&&id===SES_A){ const it=itemsFor(ui.date).find(x=>x.id===id), n=it&&noteFor(it,ui.date); if(n) toast(n.text); break; }
@@ -12238,7 +12394,8 @@ document.addEventListener('click',e=>{
     case 'mlv': case 'mlvset': { const m=t.dataset.m, ws=wkStart(todayISO()), cur=mLevel(m,ws), minor=!MAIN.includes(m), lo=minor?0:-2;
       let v= a==='mlvset'? +t.dataset.v: Math.max(lo,Math.min(2,cur+(+t.dataset.d))); if(v===cur) break; const u=snapshot();
       S.pref.mus=S.pref.mus||{}; S.pref.skip=S.pref.skip||{};
-      if(v===-2){ S.pref.skip[m]=ws; S.pref.mus[m]=-1; } else { delete S.pref.skip[m]; if(v) S.pref.mus[m]=v; else delete S.pref.mus[m]; }
+      // (skipping this week leaves your usual level alone: it comes back next week)
+      if(v===-2){ S.pref.skip[m]=ws; } else { delete S.pref.skip[m]; if(v) S.pref.mus[m]=v; else delete S.pref.mus[m]; }
       persist(); render(); if(!$('#sheet').hidden&&ui.mus===m) reSheet(()=>openMus(m));
       toast(v===-2? `${mName(m)} skipped this week. It catches up next week.`: `${mName(m)}: ${LVN[v].toLowerCase()}${v===0&&minor?', from other moves':''}.`,u); } break;
     case 'clv': { const L=['off','less','auto','more'], i=Math.max(0,Math.min(3,L.indexOf(S.prof.cardio||'auto')+(+t.dataset.d))), u=snapshot(); S.prof.cardio=L[i]; persist(); render(); toast(`Cardio: ${['off','less','normal','more'][i]}.`,u); } break;
@@ -12264,7 +12421,7 @@ document.addEventListener('click',e=>{
     case 'qadj': { const x=editTarget(); if(!x) break; const [E,it]=x, p=prog(ui.date), lg=Object.assign({},logOf(p,it,E.k)), f=t.dataset.f, dd=+t.dataset.d;
       // a part after the first (data-p) is changed the same way as the first part
       const pi=t.dataset.p, o= pi!=null&&lg.dp&&lg.dp[+pi]? (lg.dp=lg.dp.map(y=>Object.assign({},y)))[+pi]: lg;
-      if(f==='r') o.r=Math.max(0,Math.min(100,o.r+dd)); else if(f==='s') o.s=Math.max(0,Math.min(TMAX,o.s+dd));
+      if(f==='r') o.r=Math.max(0,Math.min(100,o.r+dd)); else if(f==='s') o.s=tStep(o.s,dd,0,TMAX);
       else { const ws=wSteps(it,ui.date), w0=o.w; let i=ws.findIndex(w=>Math.abs(w-o.w)<.01); if(i<0) i=ws.filter(w=>w<o.w).length-(dd>0?1:0); o.w=ws[Math.max(0,Math.min(ws.length-1,i+dd))];
         // a lighter (or heavier) weight for the part done after switching: its reps follow, so the work it covers stays the same
         if(pi!=null&&w0>0&&o.w>0&&o.w!==w0) o.r=Math.max(1,Math.min(50,Math.round(o.r*w0/o.w))); }
@@ -12277,6 +12434,7 @@ document.addEventListener('click',e=>{
     // the reps you got, from the chips under a set just done; two or more short with sets to go: offer a lighter weight
     case 'rpick': { const x=editTarget(); if(!x) break; const [E,it]=x, d=ui.date, p=prog(d), r=+t.dataset.r;
       const was=logOf(p,it,E.k)||{}; setLog(d,it,E.k,Object.assign({r,dp:undefined}, r!==(was.pr||it.reps)? {fx:1}: {})); E.picked=1; const lg=logOf(p,it,E.k);
+      if(r<=(was.pr||it.reps)-2) damp(d,it);
       // short of the target: offer to finish the set lighter (only while the set is still a single part)
       E.fin= r<(lg.pr||it.reps)? finOf(it,lg,d): null; snapVol(d); persist(); render(); } break;
     // finish the set lighter: the rest of it goes in as a second part, and the sets still to come move down to that weight
@@ -12354,10 +12512,10 @@ document.addEventListener('click',e=>{
     case 'tcancel': T=null; renderTm(); maybeStopTick(); break;
     case 'tpause': if(T&&!T.hold){ const n=Date.now(); if(T.paused){ T.end=n+T.paused; if(T.sw===1) T.swEnd=n+(T.swP||0); T.paused=0; } else { T.paused=Math.max(0,T.end-n); if(T.sw===1) T.swP=Math.max(0,T.swEnd-n); } renderTm(); } break;
     case 'tdone': if(T){ const i=T.id, sec= T.phase==='work'? Math.max(0,Math.round(T.total-Math.max(0,tWorkLeft(Date.now())))): 0; T=null; renderTm(); completeSet(i,sec); } break;
-    case 'radd': if(R&&!R.go&&R.paused){ R.paused=Math.max(1000,R.paused+(+t.dataset.d)*1000); R.total=Math.max(R.total,R.paused/1000); render(); onTick(); break; }
+    case 'radd': if(R&&R.up) break; if(R&&!R.go&&R.paused){ R.paused=Math.max(1000,R.paused+(+t.dataset.d)*1000); R.total=Math.max(R.total,R.paused/1000); render(); onTick(); break; }
       if(R&&!R.go){ R.end+=(+t.dataset.d)*1000; R.total=Math.max(R.total,(R.end-Date.now())/1000); if(R.end<=Date.now()) R.end=Date.now()+100; R.last=4; onTick(); } break;
     case 'rskip': restSkip(); break;
-    case 'rpause': if(R&&!R.go){ const n=Date.now(); if(R.paused){ R.end=n+R.paused; R.paused=0; R.last=4; } else R.paused=Math.max(1000,R.end-n); render(); onTick(); } break;
+    case 'rpause': if(R&&!R.go&&!R.up){ const n=Date.now(); if(R.paused){ R.end=n+R.paused; R.paused=0; R.last=4; } else R.paused=Math.max(1000,R.end-n); render(); onTick(); } break;
     // the set just done is right: back to the move, or on to the next one if this move is finished
     case 'sdok': { const E=ui.edit; if(!E) break; if(E.adv&&E.adv!=='fin') nextUp(); else closeEdit(false); } break;
     case 'rgo': restDone(); break;
@@ -12387,7 +12545,7 @@ document.addEventListener('click',e=>{
       else { it.sets=Math.max(1,it.sets+dd); for(const d of wkDates(ui.wk)){ const md=S.mods[d]&&S.mods[d][id]; if(md&&md.sets) md.sets=Math.max(1,Math.min(LIM.exCap,md.sets+dd)); } }
       persist(); render(); ui.covPrev=null; const jv=judge(v,tplVol(wkTpl())); if(jv) toast(jv,u); } break;
     case 'covrep': case 'covwt': { const loc=locate(id); if(!loc.item) break; const it=loc.item, ex=exOf(it), dd=+t.dataset.d, u=snapshot();
-      if(a==='covrep'){ if(ex.type==='time'){ it.sec=Math.max(10,Math.min(TMAX,(it.sec||30)+dd*5)); } else { it.reps=Math.max(3,Math.min(30,(it.reps||10)+dd)); }
+      if(a==='covrep'){ if(ex.type==='time'){ it.sec=tStep(it.sec||30,dd,10,TMAX); } else { it.reps=Math.max(3,Math.min(30,(it.reps||10)+dd)); }
         for(const d in S.mods){ const md=S.mods[d][id]; if(md){ delete md.reps; delete md.sec; } } }
       else { const opts=wtOptions(it).map(o=>o[0]), i=opts.indexOf(String(it.wt)), n=opts[Math.max(0,Math.min(opts.length-1,(i<0?0:i)+dd))]; if(n==null||n===String(it.wt)) break;
         it.wt= n==='bw'? 'bw': +n; for(const d in S.mods){ const md=S.mods[d][id]; if(md) delete md.wt; } }
@@ -12424,7 +12582,7 @@ document.addEventListener('click',e=>{
     case 'setpat': { const u=snapshot(), i=+t.dataset.i, T=S.weeks[t.dataset.w]||S.weeks[S.wmain]; freezePast(); T.days[i]= t.dataset.v==='rest'? null: t.dataset.v; persist(); closeAll(); render(); toast(`${DAYS[i]} in ${T.name} is now ${t.dataset.v==='rest'?'a rest day':S.loadouts[t.dataset.v].name}.`,u); } break;
     case 'lotoggle': ui.openLo= ui.openLo===t.dataset.lo? null: t.dataset.lo; render(); break;
     case 'editex': openEditEx(t.dataset.lo,id); break;
-    case 'ed': { const [L,i]=findItem(t.dataset.lo,id); if(!L||i<0) break; const it=L.items[i], f=t.dataset.f, lim={sets:[1,10],reps:[1,50],sec:[5,TMAX]}[f]; it[f]=Math.max(lim[0],Math.min(lim[1],it[f]+(+t.dataset.d))); persist(); render(); reSheet(()=>openEditEx(t.dataset.lo,id)); } break;
+    case 'ed': { const [L,i]=findItem(t.dataset.lo,id); if(!L||i<0) break; const it=L.items[i], f=t.dataset.f, lim={sets:[1,10],reps:[1,50],sec:[5,TMAX]}[f]; it[f]= f==='sec'? tStep(it[f],+t.dataset.d,5,TMAX): Math.max(lim[0],Math.min(lim[1],it[f]+(+t.dataset.d))); persist(); render(); reSheet(()=>openEditEx(t.dataset.lo,id)); } break;
     case 'mv': { const [L,i]=findItem(t.dataset.lo,id), j=i+(+t.dataset.d); if(L&&j>=0&&j<L.items.length){ const x=L.items.splice(i,1)[0]; L.items.splice(j,0,x); persist(); render(); reSheet(()=>openEditEx(t.dataset.lo,id)); } } break;
     case 'rm': { const [L,i]=findItem(t.dataset.lo,id); if(L&&i>-1){ const u=snapshot(), nm=exOf(L.items[i]).name; L.items.splice(i,1); persist(); closeAll(); render(); toast(`Removed ${nm}.`,u); } } break;
     case 'swapperm': { const [L,i]=findItem(t.dataset.lo,id); if(L&&i>-1){ const u=snapshot(); L.items[i]=swapItem(L.items[i],t.dataset.ex); persist(); closeAll(); render(); toast(`Swapped in ${EX[t.dataset.ex].name}.`,u); } } break;
@@ -12488,7 +12646,7 @@ document.addEventListener('click',e=>{
     case 'tadj': ui.adjD=t.dataset.d2||ui.date; openTodayAdj(ui.adjD); break;
     case 'dx': { const d=ui.adjD||ui.date; setDx(d,t.dataset.f,t.dataset.v); render(); reSheet(()=>openTodayAdj(d)); } break;
     case 'dxreset': { const d=t.dataset.d2||ui.adjD||ui.date, u=snapshot(); if(S.dayx[d]&&(S.dayx[d].mv||S.dayx[d].mvno)){ unmove(d); moveKey=''; } delete S.dayx[d]; delete S.sore[d]; delete S.gearDay[d]; unlockDay(d); persist(); render(); reSheet(()=>openTodayAdj(d)); toast("Back to Spotter's plan for this day.",u); } break;
-    case 'effort': { const p=prog(ui.date), e=t.dataset.ex, v=t.dataset.v; p.f=p.f||{}; if(p.f[e]===v) delete p.f[e]; else p.f[e]=v; persist(); render(); } break;
+    case 'effort': { const p=prog(ui.date), e=t.dataset.ex, v=t.dataset.v; p.f=p.f||{}; if(p.f[e]===v) delete p.f[e]; else p.f[e]=v; if(p.f[e]==='h') damp(ui.date,itemsFor(ui.date).find(x=>x.ex===e)); persist(); render(); } break;
     case 'mode': setMode(t.dataset.v==='custom'?'custom':'auto'); break;
     case 'adow': { const i=+t.dataset.v, a2=trainDows(), k=a2.indexOf(i); if(k>-1){ if(a2.length>1) a2.splice(k,1); } else a2.push(i); a2.sort((x,y)=>x-y);
       const u=snapshot(); S.prof.dow=a2; S.prof.days=a2.length; persist(); render(); toast(`Training ${plural(a2.length,'day')} a week.`,u); } break;
@@ -12509,7 +12667,9 @@ document.addEventListener('click',e=>{
     case 'lodb': ui.loDb=!ui.loDb; render(); break;
     case 'loequip': setGearDay(ui.loSel); break;
     case 'lodef': { const u=snapshot(); S.gear.def=ui.loSel; persist(); render(); toast(`${S.gear.sets[ui.loSel].name} is now your usual equipment.`,u); } break;
-    case 'lodel': confirmTap('lodel',()=>{ const id=ui.loSel, g=S.gear.sets[id], u=snapshot(); delete S.gear.sets[id]; if(S.gear.def===id) S.gear.def=Object.keys(S.gear.sets)[0]; for(const k in S.gearDay) if(S.gearDay[k]===id) delete S.gearDay[k]; ui.loSel=gearOf(ui.date).id; persist(); render(); toast(`Deleted ${g.name}.`,u); }); break;
+    case 'lodel': confirmTap('lodel',()=>{ const id=ui.loSel, g=S.gear.sets[id], u=snapshot(); delete S.gear.sets[id]; if(S.gear.def===id) S.gear.def=Object.keys(S.gear.sets)[0]; for(const k in S.gearDay) if(S.gearDay[k]===id) delete S.gearDay[k];
+      // and nothing else points at it: weeks, week templates, or equipment you were using for a while
+      for(const k in S.weekGear) if(S.weekGear[k]===id) delete S.weekGear[k]; for(const w in S.weeks) if(S.weeks[w].gear===id) S.weeks[w].gear=null; if(S.gearTmp&&S.gearTmp.g===id) S.gearTmp=null; GENV++; ui.loSel=gearOf(ui.date).id; persist(); render(); toast(`Deleted ${g.name}.`,u); }); break;
     case 'loback': go(t.dataset.v); break;
     case 'unit': { if(ui.setup) setupRead(); S.unit=t.dataset.v; persist(); render(); } break;
     case 'rest': S.rest=Math.max(0,Math.min(180,S.rest+(+t.dataset.d))); persist(); render(); break;
@@ -12525,7 +12685,7 @@ document.addEventListener('click',e=>{
     case 'wkdset': { const u=snapshot(), T=S.weeks[t.dataset.w]||S.weeks[S.wmain], days=[0,1,2,3,4,5,6].filter(i=>T.days[i]), seq=days.map(i=>T.days[i]), nd=t.dataset.days.split(',').map(Number), W=[null,null,null,null,null,null,null];
       freezePast(); nd.forEach((d,i)=>W[d]=seq[i]); setDays(T.id,W); persist(); render(); toast(`${T.name}: workouts moved to ${nd.map(i=>DOW[i]).join(', ')}.`,u,'Rest days now fall between sessions that share muscles.'); } break;
     /* weeks: open, set, rotate, copy, vary */
-    case 'wkopen': openWeek(t.dataset.ws); break;
+    case 'wkcal': openWeek(t.dataset.ws); break;
     case 'tplopen': toWeek(t.dataset.w); break;
     case 'wkset': { const u=snapshot(), ws=t.dataset.ws, w=t.dataset.w; freezePast(); if(w) S.weekSet[ws]=w; else delete S.weekSet[ws]; persist(); render(); reSheet(()=>openWeek(ws)); toast(`Week of ${nice(ws,{month:'short',day:'numeric'})}: ${tplFor(ws).name}.`,u); } break;
     case 'wkgear': { const u=snapshot(), ws=t.dataset.ws, g=t.dataset.g; if(g) S.weekGear[ws]=g; else delete S.weekGear[ws]; persist(); render(); reSheet(()=>openWeek(ws)); toast(g? `Week of ${nice(ws,{month:'short',day:'numeric'})} uses ${S.gear.sets[g].name}. Workouts adjust to it.`: 'Back to the usual equipment for that week.',u); } break;

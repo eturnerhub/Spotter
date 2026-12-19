@@ -25,10 +25,11 @@ with sync_playwright() as p:
     E(pg,"(()=>{ R.end=Date.now()+5000; onTick(); return 0})()"); pg.wait_for_timeout(2300); pg.screenshot(path=O+'g_fin.png'); print('fin class:', pg.evaluate("()=>document.querySelector('#ses .sx3').className"))
     pg.wait_for_timeout(2900); pg.screenshot(path=O+'h_go.png'); print('go pill:', pg.inner_text('#ses .tpill').replace('\n',' '))
     pg.wait_for_timeout(1400); pg.screenshot(path=O+'i_next.png'); print('after:', pg.evaluate("()=>document.querySelector('#ses .sx3').className"), '| R', E(pg,"String(!!R)"), '| stats', pg.inner_text('#ses .sxs').replace('\n',' '))
-    # last set of the move: the next move comes up in the last five seconds
+    # last set of the move: a count-up between moves, and half a minute on the next move comes up (Batch 1)
     E(pg,"(()=>{ const its=itemsFor(ui.date), p=prog(ui.date), c=curItem(its,p); p.d[c.id]=c.sets-1; persist(); renderSes(); return 0})()"); pg.wait_for_timeout(300)
     was=pg.evaluate(CUR); pg.click('#ses [data-act=set]'); pg.wait_for_timeout(900); pg.screenshot(path=O+'j_lastrest.png')
-    E(pg,"(()=>{ R.end=Date.now()+4000; onTick(); return 0})()"); pg.wait_for_timeout(250); pg.screenshot(path=O+'k_slide.png'); pg.wait_for_timeout(700)
+    print('between moves pill:', pg.inner_text('#ses .pane:not(.peek) .tpill').replace('\n',' '))
+    E(pg,"(()=>{ if(R&&R.up) R.st=Date.now()-31000; onTick(); return 0})()"); pg.wait_for_timeout(250); pg.screenshot(path=O+'k_slide.png'); pg.wait_for_timeout(700)
     print('last of', was, '-> title now', pg.evaluate(CUR), '| sec', pg.inner_text('#ssec').replace('\n',' ')); pg.screenshot(path=O+'l_nextmove.png')
     pg.wait_for_timeout(4800)
     # the sets done so far

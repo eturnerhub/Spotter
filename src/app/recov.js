@@ -6,6 +6,7 @@
    Drawn as one SVG so it scales like the figures do, in the card, the swap list and the guide. */
 const REC_TOOLN={foam:'Foam roller',massageball:'Massage ball',massagegun:'Massage gun',sauna:'Sauna',steam:'Steam room',tub:'Warm bath',coldplunge:'Cold plunge'};
 const isRec=id=>!!(EX[id]&&EX[id].rec);
+let RCN=0;
 function recCard(id,cls){ const ex=EX[id], k=ex.rec, pc='var(--pc,#6FDDF0)';
   const icon=(name,x,y,s,col)=>`<g transform="translate(${x},${y}) scale(${s})"><path d="${IC[name]||IC.spark}" fill="none" stroke="${col}" stroke-width="${(1.8/s*2.2).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round"/></g>`;
   const T=(x,y,txt,sz,o)=>`<text x="${x}" y="${y}" font-size="${sz}" ${o||''}>${esc(txt)}</text>`;
@@ -18,7 +19,8 @@ function recCard(id,cls){ const ex=EX[id], k=ex.rec, pc='var(--pc,#6FDDF0)';
     body=`${map}${feet}<circle cx="318" cy="92" r="60" fill="color-mix(in srgb, ${pc} 14%, transparent)" stroke="${pc}" stroke-width="3"/>${icon(ex.tool,270,44,4,pc)}
       ${T(318,192,REC_TOOLN[ex.tool]||'',22,'text-anchor="middle" class="rct"')}`; }
   else if(k==='heat'||k==='cold'){
-    const hot=k==='heat', c1= hot? '#FFB067': '#8FE3FF', c2= hot? '#FF6A5C': '#4D8DFF', gid='rg'+id;
+    // (an id of its own each time: the card can be on screen twice, as the move and as the next card's peek)
+    const hot=k==='heat', c1= hot? '#FFB067': '#8FE3FF', c2= hot? '#FF6A5C': '#4D8DFF', gid='rg'+id+'-'+(++RCN);
     const temp= hot? ({sauna:'Hot and dry',steam:'Hot and steamy',tub:'Warm water'}[ex.tool]||'Warm')
       : ex.tool==='coldplunge'? (S.unit==='kg'? '10 to 15°C': '50 to 59°F'): 'Cool to cold';
     body=`<defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs>
@@ -46,7 +48,8 @@ function recCard(id,cls){ const ex=EX[id], k=ex.rec, pc='var(--pc,#6FDDF0)';
 const noPose=id=>!!(EX[id]&&(EX[id].rec||(EX[id].anim||{}).np));
 const NX_IC={yoga:'breath',dance:'spark',athletic:'up',landing:'up',trot:'body',rotpow:'body',rotcore:'body'};
 function moveCard(id,cls){ const ex=EX[id], pc='var(--pc,#6FDDF0)', mm=ex.hm||ex.m||{}, gs=nxGroups(id)||[], ic=NX_IC[gs[0]]||'spark';
-  const map=bodySVG(mm,1,null,(m,v)=> v>0? `color-mix(in srgb, ${pc} ${Math.round(45+v*55)}%, #0B1440)`: '')
+  // muscles in warm heat colors, like every other body map in the app
+  const map=bodySVG(mm,1,null,(m,v)=> v>0? heat(Math.min(1,.35+v*.6)): '')
     .replace('<svg viewBox="0 0 410 420" class="bodysvg"','<svg x="0" y="4" width="232" height="212" viewBox="0 0 410 420" class="bodysvg"');
   const top=Object.entries(mm).sort((a,b)=>b[1]-a[1])[0], what= ex.warm&&(ex.wk||[]).length? ex.wk[0]: top&&MUSCLES[top[0]]? mName(top[0]): '';
   const T=(x,y,txt,sz,o)=>`<text x="${x}" y="${y}" font-size="${sz}" ${o||''}>${esc(txt)}</text>`;

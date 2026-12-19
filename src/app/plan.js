@@ -382,10 +382,10 @@ function wtOptions(it){ const ex=exOf(it), g=S.gear.sets[S.gear.def], own=ownW(i
   return o; }
 function openEditEx(lo,id){
   const [L,i]=findItem(lo,id); if(!L||i<0) return; const it=L.items[i], ex=exOf(it);
-  const st=(f,lab,d)=>`<div class="f"><span>${lab}</span><span class="stepper"><button data-act="ed" data-lo="${lo}" data-id="${id}" data-f="${f}" data-d="${-d}" aria-label="Less">${PM(-1)}</button><output>${it[f]}</output><button data-act="ed" data-lo="${lo}" data-id="${id}" data-f="${f}" data-d="${d}" aria-label="More">${PM(1)}</button></span></div>`;
+  const st=(f,lab,d)=>`<div class="f"><span>${lab}</span><span class="stepper"><button data-act="ed" data-lo="${lo}" data-id="${id}" data-f="${f}" data-d="${-d}" aria-label="Less">${PM(-1)}</button><output>${f==='sec'? tLen(it[f]): it[f]}</output><button data-act="ed" data-lo="${lo}" data-id="${id}" data-f="${f}" data-d="${d}" aria-label="More">${PM(1)}</button></span></div>`;
   openSheet(`<div class="shh"><h2>${esc(ex.name)}</h2><button class="btn ghost sm" data-act="close">Close</button></div>
     <p class="note">In ${esc(L.name)}. Changes save right away.</p>
-    <div class="ed">${st('sets','Sets',1)}${ex.type==='time'? st('sec','Seconds',5): st('reps',ex.uni?'Reps each side':'Reps',1)}
+    <div class="ed">${st('sets','Sets',1)}${ex.type==='time'? st('sec','Time',5): st('reps',ex.uni?'Reps each side':'Reps',1)}
       ${ex.eq==='bw'?'':`<div class="f"><span>Weight</span><select data-act="wt" data-lo="${lo}" data-id="${id}" aria-label="Weight">${wtOptions(it).map(([v,l])=>`<option value="${v}"${v===it.wt?' selected':''}>${esc(l)}</option>`).join('')}</select></div>`}</div>
     <div class="lrow"><button class="btn sm ghost" data-guide="${it.ex}">How to</button><button class="btn sm ghost" data-act="mv" data-lo="${lo}" data-id="${id}" data-d="-1">Move up</button><button class="btn sm ghost" data-act="mv" data-lo="${lo}" data-id="${id}" data-d="1">Move down</button><button class="btn sm ghost danger" data-act="rm" data-lo="${lo}" data-id="${id}">Remove</button></div>
     ${ex.warm?'':`${similarIn(L.items,it).map(([x])=>`<div class="mgbox"><p><b>${esc(exOf(x).name)}</b> is already in ${esc(L.name)} and works the same muscles. Remove ${esc(ex.name)} and move its sets there: ${esc(mergeTxt(x,mergeInto(it,x)))}</p><button class="btn sm mint" data-act="mergelo" data-lo="${lo}" data-src="${id}" data-dst="${x.id}">Move the sets</button></div>`).join('')}

@@ -17,7 +17,7 @@ function RX(pp){ const p=pp||S.prof, b=S.body;
   let rec=1;
   if(p.sleep==='lo'){ rec*=.85; why.push(['moon','Short sleep, so a little less volume','Under 6 hours of sleep slows recovery, so each muscle gets about 15% fewer hard sets a week. More sleep is the cheapest way to grow faster.']); }
   else if(p.sleep==='mid') rec*=.94;
-  if(p.eat==='less'){ rec*=.9; why.push(['flame','Eating less: keep the muscle','In a calorie deficit your body recovers a bit slower, so the plan trims volume slightly and keeps the weights heavy. That tells your body to hold on to muscle while the fat comes off.']); }
+  if(eatLess(p)){ rec*=.9; why.push(['flame','Eating less: keep the muscle','In a calorie deficit your body recovers a bit slower, so the plan trims volume slightly and keeps the weights heavy. That tells your body to hold on to muscle while the fat comes off.']); }
   else if(p.eat==='more') rec*=1.05;
   if(age>=60) rec*=.85; else if(age>=50) rec*=.9; else if(age>=40) rec*=.95;
   // stress and other hard training draw on the same recovery as lifting
@@ -47,13 +47,13 @@ function RX(pp){ const p=pp||S.prof, b=S.body;
       : `${v==='hard'?'Moves that need it are swapped for ones you can do now.':'Moves that hold you there the whole set are swapped for supported ones, and the rest use a shorter range.'}${v==='weak'?' Extra sets for the muscles that hold the position, so it gets easier.':` Stretches for your ${st} go into every warm-up and cool-down.`} Spotter asks you to check it again in three weeks.`]); }
   // cardio: more when there's fat to lose or the day is spent sitting, less when you're lean and building
   let wk= fat<.25? 30: fat<.5? 60: fat<.8? 90: 120;
-  if(p.eat==='less') wk+=30; if(p.eat==='more'&&fat<.5) wk=Math.min(wk,30);
+  if(eatLess(p)) wk+=30; if(p.eat==='more'&&fat<.5) wk=Math.min(wk,30);   // (pregnant: no fat-loss boost)
   if(LV<=2) wk+=20; else if(LV>=9) wk-=50; else if(LV>=7) wk-=35; else if(LV>=5) wk-=20;
   { const sl=sportLoad(p); if(sl==='some') wk-=20; else if(sl==='lots') wk-=45; }
   // what you train: cardio, endurance or combat as a main focus means more cardio (cardio you turned off stays off),
   //   and strength only sprinkled in gives its time to them
   const DL=k=>(discOf(p)[k]||''), cMain=DL('cardio')==='main'||DL('endurance')==='main';
-  if(p.cardio!=='off'){ wk= Math.max(wk,cMain? 45: 0); wk*= cMain? 1.5: DL('combat')==='main'? 1.25: DL('endurance')==='some'? 1.15: 1; if(DL('strength')==='some'&&p.kind!=='stretch') wk*=1.25; }
+  if(p.cardio!=='off'){ wk= Math.max(wk,cMain? 45: 0); wk*= cMain? 1.5: DL('combat')==='main'? 1.25: DL('endurance')==='some'? 1.15: 1; if(DL('strength')==='some'&&p.kind!=='stretch'&&(DL('cardio')||DL('endurance')||DL('combat'))) wk*=1.25; }   // (strength sprinkled in gives its time to a cardio-type focus, if there is one)
   wk*={auto:1,more:1.5,less:.5,off:0}[p.cardio||'auto']; wk*=1+.25*fbBias().card; wk=Math.max(0,Math.round(wk/5)*5);
   // low impact: no jumping or jogging; short hard bursts only for those fit enough to recover from them
   const low= lim.includes('knee')||lim.includes('back')||fat>.8||age>=55||B.lb>=260||p.jog==='walk';
@@ -132,16 +132,16 @@ const MOB={upper:['arm_circles','rock_back','inchworm'],lower:['leg_swings','hip
 const UPPER=['chest','lats','upper_back','side_delts','rear_delts','biceps','triceps'], LOWER=['quads','hamstrings','glutes','calves'];
 const blkItem=(pre,ex,sets,sec,o)=>Object.assign({id:pre+ex,ex,sets,sec,wt:'bw',blk:pre==='w-'?'warm':pre==='c-'?'cardio':'cool'},o||{});
 // what cardio is doing for you, for anyone asking for less: with fat to lose it's part of the result, so say so
-function cardioWhy(){ const R=RX(), fatJob= R.fat>=.5||S.prof.eat==='less'; return {fatJob, wk:R.cardio.wk, per:R.cardio.per}; }
+function cardioWhy(){ const R=RX(), fatJob= !pregOn(S.prof)&&(R.fat>=.5||eatLess()); return {fatJob, wk:R.cardio.wk, per:R.cardio.per}; }
 // which cardio this day gets: whatever machine you have, else something for the space you're in; for those fit enough,
 // short bursts every other day, taking turns between the burst moves so it isn't the same one every time
 // after a heavy leg workout (o.legs): no running and no jumping; the bike, rower or a walk is easier on tired legs
-function cardioPick(g,R,d,role,o){ const lim=limSet(), legs=!!(o&&o.legs), ok=k=>avail(k,g)&&!lim.has(k)&&!(legs&&['easy_jog','high_knees','jump_rope','burpee'].includes(k)), h=g&&g.has||{};
+function cardioPick(g,R,d,role,o){ const lim=limSet(d), legs=!!(o&&o.legs), ok=k=>avail(k,g)&&!lim.has(k)&&!(legs&&['easy_jog','high_knees','jump_rope','burpee'].includes(k)), h=g&&g.has||{};
   const fav=a=>a.filter(k=>liked(k)).concat(a.filter(k=>!liked(k)));
   const ST=lifeStage(d), meno=!!(ST&&ST.s==='meno'), wb=[(h.tread||h.out)&&'brisk_walk',(h.tread||h.out)&&!R.cardio.low&&'easy_jog'], sit=[h.bike&&'bike_ride',h.rower&&'rowing'];
   // menopause: cardio on your feet first (weight-bearing; the bone work itself comes from lifting and impact)
   const steady=fav((meno? wb.concat(sit): sit.concat(wb)).filter(Boolean));
-  if(role==='warm'&&meno&&!R.cardio.low&&ok('jumping_jacks')) return 'jumping_jacks';
+  if(role==='warm'&&meno&&!R.cardio.low&&S.prof.exp!=='new'&&ok('jumping_jacks')) return 'jumping_jacks';
   if(role==='warm') return steady.find(k=>EX[k].lo&&ok(k))||(R.cardio.low||S.prof.exp==='new'||!ok('jumping_jacks')? 'march_in_place': 'jumping_jacks');
   // you asked for easier cardio: steady and low impact, never bursts
   if(fbBias().easy||(S.dayx[d]||{}).per) return steady.find(k=>ok(k))||['march_in_place','shadow_boxing'].find(ok)||'march_in_place';
@@ -176,7 +176,7 @@ function cardioItem(ex,mins,d){ const e=EX[ex], p=S.prof, fit= p.jog==='twenty'?
 // one cool-down item: a hold for most stretches, or slow reps for a moving one (open book, thread the needle)
 const coolItem=(k,hold)=>{ const e=EX[k]; return e.type==='reps'? blkItem('k-',k,1,0,{reps:e.def.reps}): blkItem('k-',k,1,Math.max(e.def.sec,hold)); };
 // build the warm-up, cardio and cool-down around a day's lifting (main may already hold warm-ups saved in the workout)
-function dayBlocks(d,main,g,o){ o=o||{}; const R=RX(), lim=limSet(), have=new Set(main.map(x=>x.ex)), vol=loVol(main.filter(x=>!exOf(x).warm));
+function dayBlocks(d,main,g,o){ o=o||{}; const R=RX(), lim=limSet(d), have=new Set(main.map(x=>x.ex)), vol=loVol(main.filter(x=>!exOf(x).warm));
   // a recovery day built from your recent training (see recoveryPlan): loosening moves, an easy walk, then the stretches it picked
   if(o.plan){ const P=o.plan, w=[], c=[], k=[];
     for(const x of P.mob){ const e=EX[x]; if(!e) continue; w.push(e.type==='reps'? blkItem('w-',x,1,0,{reps:e.def.reps}): blkItem('w-',x,1,e.def.sec)); }
@@ -188,7 +188,11 @@ function dayBlocks(d,main,g,o){ o=o||{}; const R=RX(), lim=limSet(), have=new Se
   const X=S.dayx[d]||{}, sp=(S.pref||{}).str||0, M=o.mins||S.prof.mins||30, gen= M<=20? 90: R.warm.gen, mobL= S.prof.kind==='care'? '': dLv('mobility'), mob=(M<=20? 1: M<=40? 2: 3)+(S.prof.kind==='care'||mobL==='main'?1:0), coolN= S.prof.stretch===0? 0: Math.max(1,Math.min(5,(M<=20? 2: M<=40? 3: 4)+sp+(mobL==='main'||mobL==='some'?1:0)));
   const warm=[], cardio=[], cool=[];
   // warm-up: a couple of minutes to raise your heart rate, then moves for the muscles about to work
-  if(any||rec){ const gk=cardioPick(g,R,d,'warm'), ge=EX[gk]; warm.push(ge.kind==='int'? blkItem('w-',gk,1,Math.min(60,gen)): blkItem('w-',gk,1,gen));
+  if(any||rec){ const gk=cardioPick(g,R,d,'warm'), ge=EX[gk];
+    // high-impact warm-ups (jumping jacks) stay short: past their cap, marching in place fills the time and a short burst ends it
+    if(ge.maxSec&&gen>ge.maxSec&&EX.march_in_place&&!lim.has('march_in_place')&&gk!=='march_in_place'){ const b= gen>=120? 45: 30;
+      warm.push(blkItem('w-','march_in_place',1,gen-b)); warm.push(blkItem('w-',gk,1,b)); have.add('march_in_place'); }
+    else warm.push(ge.kind==='int'? blkItem('w-',gk,1,Math.min(60,gen)): blkItem('w-',gk,1,Math.min(gen,ge.maxSec||gen)));
     have.add(gk);
     const stored=main.filter(x=>exOf(x).warm).length;
     // a sport's warm-up move goes first (taking turns day to day when you have more than one)
@@ -200,10 +204,14 @@ function dayBlocks(d,main,g,o){ o=o||{}; const R=RX(), lim=limSet(), have=new Se
   // cardio after the lifting, so your strength goes into the weights
   let per= rec? Math.max(15,Math.round(M*.5/5)*5): R.cardio.per? Math.min(R.cardio.per,Math.max(5,Math.floor(M*(R.cardio.sh||.25)/5)*5)): 0; if(M<=20&&!rec) per=0; if(light) per=Math.round(per/2/5)*5;
   // (and after a heavy leg workout, nothing that pounds tired legs: cycling or rowing beats running there)
-  const legs= lo>=10&&lo>up;
+  const legs= lo>=6&&lo>up;
   if(per>0){ const ck=cardioPick(g,R,d,'main',{legs}), ci=cardioItem(ck,per,d); if(legs&&!['easy_jog','high_knees','jump_rope','burpee'].includes(ck)) ci.gr='legs'; cardio.push(ci); }
   // cool-down: stretches for what worked, most-worked first
   const n=(rec? Math.max(3,coolN): light? Math.max(0,coolN-1): coolN)+(X.hard&&coolN>0?1:0);
+  // pregnant or after birth: pelvic floor squeezes every workout day, even with stretching turned off (the 2025 Canadian
+  // postpartum guideline asks for daily pelvic floor training)
+  const STc=lifeStage(d), pfOn= !!(STc&&['preg','post'].includes(STc.s)&&EX.rec_pelvic_floor&&!lim.has('rec_pelvic_floor')&&!have.has('rec_pelvic_floor'));
+  if(pfOn&&n<=0) cool.push(blkItem('k-','rec_pelvic_floor',1,EX.rec_pelvic_floor.def.sec));
   if(n>0){ const sc={}; for(const [m,v] of Object.entries(vol)) for(const k of (STRETCH[m]||[])) sc[k]=(sc[k]||0)+v*(MAIN.includes(m)?1:.5);
     if(S.prof.move==='sit') sc.hip_flexor_stretch=(sc.hip_flexor_stretch||0)+3, sc.chest_stretch=(sc.chest_stretch||0)+1.5;
     for(const [k,v] of Object.entries(lifeStretch(X))) sc[k]=(sc[k]||0)+v;
@@ -217,7 +225,7 @@ function dayBlocks(d,main,g,o){ o=o||{}; const R=RX(), lim=limSet(), have=new Se
     if(X.per==='c') for(const k of ['childs_pose','knee_to_chest','cobra_stretch','figure_four_stretch']) sc[k]=(sc[k]||0)+3;
     // recovery you have here takes a stretch's place: rolling or massage for what worked hardest goes first, and slow
     // breathing ends the session for body care, a hard day or a very physical life (heat and cold wait for the Finish screen)
-    const STc=lifeStage(d), pf= n>=2&&STc&&['preg','post'].includes(STc.s)&&EX.rec_pelvic_floor&&!lim.has('rec_pelvic_floor')&&!have.has('rec_pelvic_floor')? 'rec_pelvic_floor': null;
+    const pf= pfOn? 'rec_pelvic_floor': null;
     const tool= n>=2? recTool(vol,g,lim,have,lifeOf(S.prof)): null, calm= n>=3&&!lim.has('rec_breath_downreg')&&(S.prof.kind==='care'||X.hard||lifeOf(S.prof)>=9);
     const pick=Object.entries(sc).filter(([k])=>avail(k,g)&&!lim.has(k)&&!have.has(k)).sort((a,b)=>b[1]-a[1]).slice(0,n-(tool?1:0)-(calm?1:0)-(pf?1:0));
     if(pf) cool.push(blkItem('k-',pf,1,EX[pf].def.sec));
@@ -235,7 +243,7 @@ function recTherm(g,lim,turn){ const ok=k=>avail(k,g)&&!lim.has(k), cold=ok('rec
   return cold&&heat&&turn%2? heat: cold||heat; }
 // a day's full session in order: warm-up, the lifting, cardio, cool-down
 function withBlocks(d,out,g,r,full){ const B=dayBlocks(d,out,g,{light:r&&r.light&&!full,recover:r&&r.L&&r.L.rec,mins:r&&r.L&&r.L.mins,plan:r&&r.L&&r.L.rx}), sub=S.subs[d]||{}, mod=S.mods[d]||{};
-  const fix=a=>a.filter(it=>!(mod[it.id]&&mod[it.id].skip)).map(it=>{ let x= sub[it.id]&&EX[sub[it.id]]? swapItem(it,sub[it.id]): it; x=Object.assign({},x,{blk:it.blk});
+  const fix=a=>a.filter(it=>!(mod[it.id]&&mod[it.id].skip)).map(it=>{ let x= sub[it.id]&&EX[sub[it.id]]? swapItem(it,sub[it.id],d): it; x=Object.assign({},x,{blk:it.blk});
     const md=mod[it.id]; if(md) for(const f of ['sets','reps','sec']) if(md[f]&&f in x) x[f]=md[f]; if(it.rs!=null) x.rs=it.rs; return x; });
   // hard cardio in a saved workout goes after the lifting, so your strength goes into the weights; easy cardio can warm you up
   // and stretches or recovery saved in a workout join the cool-down, not the warm-up
@@ -253,7 +261,7 @@ function freshness(d,noSore){ const fat={};
   // what you said is sore counts like a hard day for those muscles
   if(!noSore) for(const dt of [d,addD(d,-1)]) for(const m of soreMs(dt)) fat[m]=(fat[m]||0)+(dt===d? 6: 3);
   return fat; }
-function suggestDay(d,mins,seed){ const R=RX(), g=gearOf(d), lim=limSet(), F=R.F, fat=freshness(d), ws=wkStart(d), done=wkDoneVol(ws), plan={}, why=[];
+function suggestDay(d,mins,seed){ const R=RX(), g=gearOf(d), lim=limSet(d), F=R.F, fat=freshness(d), ws=wkStart(d), done=wkDoneVol(ws), plan={}, why=[];
   for(const dt of wkDates(ws)) if(dt>d) for(const it of itemsFor(dt)) addVol(plan,it,1);
   const need={}, ready={}; for(const m of MAIN){ need[m]=Math.max(0,tgt(m)*(F.includes(m)?1.15:1)-(done[m]||0)-(plan[m]||0)); ready[m]=Math.max(0,1-(fat[m]||0)/6); }
   // muscles worth training today: rested, and short for the week (or simply rested when the week is already covered)
@@ -281,7 +289,7 @@ function suggestDay(d,mins,seed){ const R=RX(), g=gearOf(d), lim=limSet(), F=R.F
 // minutes the warm-up, cardio and cool-down usually take for a session of this length
 function blockMins(mins,noCardio,R){ R=R||RX(); const age=S.prof.age||0, M=mins||30;
   const mobL= S.prof.kind==='care'? '': dLv('mobility');
-  const gen= M<=20? 90: R.warm.gen, mob=(M<=20? 1: M<=40? 2: 3)+(mobL==='main'?1:0), coolN= S.prof.stretch===0? 0: (M<=20? 2: M<=40? 3: 4)+(mobL==='main'||mobL==='some'?1:0);
+  const gen= M<=20? 90: R.warm.gen, mob=(M<=20? 1: M<=40? 2: 3)+(S.prof.kind==='care'||mobL==='main'?1:0), coolN= S.prof.stretch===0? 0: (M<=20? 2: M<=40? 3: 4)+(mobL==='main'||mobL==='some'?1:0);
   const card= noCardio||M<=20? 0: R.cardio.per? Math.min(R.cardio.per,Math.max(5,Math.floor(M*(R.cardio.sh||.25)/5)*5)): 0;
   return Math.round(gen/60+mob*.75+coolN*(R.cool.hold+20)/60*(age>=40?1.1:1)+card); }
 // a workout's length warm-up to cool-down (saved workouts only hold the lifting)
@@ -291,7 +299,7 @@ const fullMins=items=>{ try{ return minsOf(withBlocks(todayISO(),items.map(x=>Ob
    Light movement and stretching on a day off move blood through worked muscles and ease soreness better than sitting
    still; the stretches go to what worked hardest, what you said is sore, and the spots you told us are tight.
    Recovery itself happens in sleep and food, so the plan ends with those. */
-function recoveryPlan(d,o){ o=o||{}; const R=RX(), g=gearOf(d), lim=limSet(), fat=freshness(d,true), sore=soreMs(d), why=[];
+function recoveryPlan(d,o){ o=o||{}; const R=RX(), g=gearOf(d), lim=limSet(d), fat=freshness(d,true), sore=soreMs(d), why=[];
   let tot=MAIN.reduce((a,m)=>a+(fat[m]||0),0), last=null, src='log';
   for(let k=1;k<=3&&!last&&!o.solo;k++){ const dt=addD(d,-k); if(planOf(dt).L) last=dt; }
   // nothing logged lately: the last planned workout stands in for what you did

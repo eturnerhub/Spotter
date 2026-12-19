@@ -88,10 +88,12 @@ function sportLoad(p){ p=p||S.prof; return Object.keys(p.sports||{}).length? tra
 /* in season: the day before you play goes easy on what the sport works hardest, so you play fresh, and the rest of the week
    makes those sets up. Playing 3 or more days a week, it only goes a little lighter (or those muscles would never get trained).
    Returns the muscles to spare, how far (as readiness), and the reason; or null. */
-function sportGuard(d){ const tm=dowOf(addD(d,1)), ms=new Set(), why=[]; let lvl=1;
-  for(const x of sportsOn().filter(x=>x.s==='in'&&(x.days||[]).length)){ const S0=SPORT[x.k]; if(!x.days.includes(tm)||!S0.guard.length) continue;
-    const many=x.days.length>=3; lvl=Math.min(lvl,many? .6: .3); for(const g of S0.guard) for(const m of GUARDM(g)) ms.add(m);
-    why.push(many? `${S0.n} tomorrow: today goes a little lighter on ${S0.gn}.`: `${S0.n} tomorrow: today goes easy on ${S0.gn}, so you're fresher when you play. Those sets come later in the week.`); }
+// the day you play and the day before: easier on what the sport works hardest (genDay0 only drops moves where those muscles
+// do the main work; a shoulder guard for tennis doesn't empty an upper-body day)
+function sportGuard(d){ const dw=dowOf(d), tm=dowOf(addD(d,1)), ms=new Set(), why=[]; let lvl=1;
+  for(const x of sportsOn().filter(x=>x.s==='in'&&(x.days||[]).length)){ const S0=SPORT[x.k], today=x.days.includes(dw); if((!today&&!x.days.includes(tm))||!S0.guard.length) continue;
+    const many=x.days.length>=3, when= today? 'today': 'tomorrow'; lvl=Math.min(lvl,many? .6: .3); for(const g of S0.guard) for(const m of GUARDM(g)) ms.add(m);
+    why.push(many? `${S0.n} ${when}: today goes a little lighter on ${S0.gn}.`: `${S0.n} ${when}: today goes easy on ${S0.gn}, so you're fresher when you play. Those sets come later in the week.`); }
   return ms.size? {ms,why,lvl}: null; }
 // the day you play and the day before: what the sport works hardest gets extra stretching
 function sportCare(d){ const dw=dowOf(d), tm=dowOf(addD(d,1)), ms=new Set(), why=[];
@@ -99,8 +101,8 @@ function sportCare(d){ const dw=dowOf(d), tm=dowOf(addD(d,1)), ms=new Set(), why
     for(const g of S0.guard) for(const m of GUARDM(g)) ms.add(m); why.push(`${S0.n} ${today?'today':'tomorrow'}: extra stretches for ${S0.gn}.`); }
   return ms.size? {ms,why}: null; }
 // the traits your sports (and sprinkled-in calisthenics) bring, as a list to take turns through
-function traitList(){ const t=[]; for(const x of sportsOn()) for(const tr of SPORT[x.k].tr) if(!t.includes(tr)) t.push(tr);
-  if(dLv('calis')==='some') t.push('calis'); for(const tr of stageTraits()) if(!t.includes(tr)) t.push(tr);
+function traitList(d){ const t=[]; for(const x of sportsOn()) for(const tr of SPORT[x.k].tr) if(!t.includes(tr)) t.push(tr);
+  if(dLv('calis')==='some') t.push('calis'); for(const tr of stageTraits(d)) if(!t.includes(tr)) t.push(tr);
   for(const k of ['yoga','dance','athletic']){ const lv=dLv(k); if(lv==='main'||lv==='some') t.push(k); } return t; }
 // a main-focus discipline's own warm-up moves and stretches (they come first)
 const traitMain=()=>traitList().filter(t=>TRAIT[t]&&TRAIT[t].d&&dLv(t)==='main');

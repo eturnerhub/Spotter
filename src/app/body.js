@@ -94,7 +94,7 @@ function projectBody(months){ const b=S.body, p=S.prof, sx=sexOf(p), ad=adherenc
   // typical, not best case: most people don't train and eat perfectly every week
   const R0={m:1.5,f:.75,x:1.1}[sx]*.8, ex={new:1,back:1.15,reg:.45}[p.exp]||1;
   let lb=b.lb, bf=bodyFat(b,p); const out=[{n:0,lb,bf,lean:0,fat:0,gain:{}}], gain={}; for(const r in BREGS) gain[r]=0;
-  const wantLose=p.eat==='less', wantGain=p.eat==='more', lean={m:11,f:20,x:15}[sx], pro={most:1,some:.88,rarely:.72}[p.pro]||.88, slp={lo:.85,mid:.94}[p.sleep]||1;
+  const wantLose=eatLess(p), wantGain=p.eat==='more'&&!pregOn(p), lean={m:11,f:20,x:15}[sx], pro={most:1,some:.88,rarely:.72}[p.pro]||.88, slp={lo:.85,mid:.94}[p.sleep]||1;
   let leanT=0, fatT=0;
   for(let n=1;n<=months;n++){ const B=bodyModel(b,p,{lb,bf}), m=B.m;
     // eating less keeps taking weight off until you're lean, then it levels out; eating more adds a little each month
@@ -118,14 +118,24 @@ const LIMIT_FACTS={
 const PAIN_RULE='A little discomfort, up to about 3 out of 10, that settles by the next day is usually fine. Sharp pain, swelling, numbness, or pain that\'s worse the next morning means stop that move and get it checked by a doctor or physical therapist.';
 
 /* ----- 4. coming up ----- */
-function foodTargets(){ const b=S.body, p=S.prof, kg=b.lb*KG, cm=b.hIn*2.54, age=p.age||0, days=S.prof.days||3;
-  const sexAdj= p.sex==='m'? 5: p.sex==='f'? -161: -78, bmr=10*kg+6.25*cm-5*(age||30)+sexAdj;
-  const act= days<=1? 1.3: days<=3? 1.45: days<=5? 1.6: 1.75, maint=bmr*act;
-  const lose=p.eat==='less', gain=p.eat==='more';
-  const cal= lose? maint*.82: gain? maint+300: maint, r=x=>Math.round(x/10)*10;
-  const pro=[Math.round(kg*1.6/5)*5, Math.round(kg*2.2/5)*5], fat=Math.round(cal*.27/9), carb=Math.round((cal-((pro[0]+pro[1])/2)*4-fat*9)/4);
+/* daily targets. What you burn: resting burn (Mifflin-St Jeor) times activity, where activity is your days (1 sitting most
+   of the day, up to 1.7 for hard physical work), plus your training days and any sport. Protein from your lean mass (2.0 to
+   2.4 g per kg of everything but fat), so a heavier frame isn't asked for protein its fat doesn't use. Floors: never under
+   30 calories per kg of lean mass (below that, energy for normal body function runs short), and carbs at least 3 g per kg
+   of lean mass for training (fat gives way first, then calories rise to meet it). */
+function foodTargets(){ const b=S.body, p=S.prof, kg=b.lb*KG, cm=b.hIn*2.54, age=p.age||0, days=trainDows().length;
+  const sexAdj= p.sex==='m'? 5: p.sex==='f'? -161: -78, bmr=10*kg+6.25*cm-5*(age||30)+sexAdj, bf=bodyFat(b,p), ffm=kg*(1-Math.max(5,Math.min(60,bf))/100);
+  const sl=sportLoad(p), act=Math.max(1.2,Math.min(2.2,1.2+(lifeOf(p)-1)*.055+.085*days+(sl==='lots'? .12: sl==='some'? .05: 0))), maint=bmr*act;
+  // pregnant: what you burn plus the trimester's extra, never a deficit (see pregKcal)
+  const T=lifeStage(todayISO(),p), preg=!!(T&&T.s==='preg'), add=preg? pregKcal(T): 0;
+  const lose=eatLess(p), gain=!preg&&p.eat==='more';
+  let cal= Math.max(30*ffm, preg? maint+add: lose? maint*.82: gain? maint+300: maint); const r=x=>Math.round(x/10)*10;
+  const pro=[Math.round(ffm*2.0/5)*5, Math.round(ffm*2.4/5)*5], pm=(pro[0]+pro[1])/2, cMin=3*ffm;
+  let fat=cal*.27/9, carb=(cal-pm*4-fat*9)/4;
+  if(carb<cMin){ fat=Math.max(.6*kg,(cal-pm*4-cMin*4)/9); carb=(cal-pm*4-fat*9)/4; if(carb<cMin){ carb=cMin; cal=pm*4+fat*9+carb*4; } }
+  fat=Math.round(fat); carb=Math.round(carb);
   const water= p.sex==='f'? 2.7: 3.7, fiber=Math.round(cal/1000*14);
-  return {cal:r(cal), maint:r(maint), pro, fat, carb, water, fiber, lose, gain, rough:!age||!p.sex}; }
+  return {cal:r(cal), maint:r(maint), pro, fat, carb, water, fiber, lose, gain, preg, add, rough:!age||!p.sex}; }
 
 /* ----- the page ----- */
 // the timeline at the top of the Body page: you now, and you after 1, 3, 6 or 12 months of this plan
@@ -180,14 +190,14 @@ function viewBody(){ const c=trainCtx(), st=stageOf(c), today=todayISO(), ft=foo
         </section>
       ${liftsCard()}</div>
     <div>
-      <section class="card zone">${ttl('leaf','What to eat for it','gold',ft.lose?'Daily targets for losing fat and keeping muscle':ft.gain?'Daily targets for building muscle':'Daily targets for your training')}
-        <div class="food"><div class="fcal"><b>${ft.cal.toLocaleString()}</b><span>calories a day</span><small>${ft.lose?`about ${(ft.maint-ft.cal).toLocaleString()} under what you burn`:ft.gain?'about 300 over what you burn':'about what you burn'}</small></div>
+      <section class="card zone">${ttl('leaf','What to eat for it','gold',ft.preg?'Daily targets for you and your pregnancy':ft.lose?'Daily targets for losing fat and keeping muscle':ft.gain?'Daily targets for building muscle':'Daily targets for your training')}
+        <div class="food"><div class="fcal"><b>${ft.cal.toLocaleString()}</b><span>calories a day</span><small>${ft.preg? (ft.add? `about ${ft.add} over what you burn, for this trimester`: 'about what you burn, no cutting back'): ft.lose?`about ${(ft.maint-ft.cal).toLocaleString()} under what you burn`:ft.gain?'about 300 over what you burn':'about what you burn'}</small></div>
           <ul class="fmac"><li class="p"><b>${ft.pro[0]} to ${ft.pro[1]} g</b><span>protein</span></li><li class="c"><b>${ft.carb} g</b><span>carbs</span></li><li class="f"><b>${ft.fat} g</b><span>fat</span></li></ul></div>
         <ul class="zlist ffl">
           <li class="t-gold"><b>Protein first</b><span>3 or 4 meals of 25 to 40 g: eggs, chicken, Greek yogurt, fish or tofu</span></li>
           <li class="t-push"><b>Carbs fuel the work</b><span>Rice, potatoes, oats, fruit and bread refill your muscles</span></li>
           <li class="t-pull"><b>Fiber and water</b><span>About ${ft.fiber} g of fiber and ${S.unit==='kg'?ft.water+' L':Math.round(ft.water*33.8)+' oz'} of water a day, food and drinks together</span></li>
-          <li class="t-good"><b>Weigh in weekly</b><span>No change after 2 or 3 weeks? Adjust by about 200 calories</span></li></ul>
+          ${ft.preg? '<li class="t-good"><b>Gaining is expected</b><span>Your doctor or midwife will tell you how much is right for you</span></li>': '<li class="t-good"><b>Weigh in weekly</b><span>No change after 2 or 3 weeks? Adjust by about 200 calories</span></li>'}</ul>
         <p class="note">${ft.rough?'Add your age and sex in Profile for a closer estimate. ':''}These are estimates from your height, weight and training days, not a prescription.</p></section>
       <details class="card sup bsrc"><summary>Sources</summary><ul class="src">
         <li>Early strength gains are mainly neural: Škarabot et al. 2021, European Journal of Applied Physiology.</li>

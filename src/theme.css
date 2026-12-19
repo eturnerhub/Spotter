@@ -1344,6 +1344,20 @@ body[data-view=loadouts]{--pg:#43DE9A;--pg2:#45C8E8}
 #ses .sx3{--tc:var(--pc)}
 #ses .sx3.tm-fin{--tc:#43DE9A}
 #ses .sx3.tm-go{--tc:#43DE9A}
+/* between moves: a quiet count-up. Neutral, no line, unless the next move works the same main muscle: then a faint line fills
+   toward the usual rest and turns green, slowly, once it's reached */
+#ses .sx3.tm-up{--tc:rgba(255,255,255,.62)}
+#ses .sx3.tm-up .tpill{border-color:rgba(255,255,255,.2)}
+#ses .sx3.tm-up .tpill .tdig{color:#fff}
+#ses .sx3.tm-up .tbd-p,#ses .sx3.tm-up .tbd-g{opacity:0}
+#ses .sx3.tm-upm .tbd-t{stroke:rgba(255,255,255,.07)}
+#ses .sx3.tm-upm .tbd-p{opacity:.5}
+#ses .sx3.tm-up.tm-ready{--tc:#43DE9A}
+#ses .sx3.tm-up.tm-ready .tpill{border-color:var(--tc)}
+#ses .sx3.tm-up.tm-ready .tpill .tdig{color:var(--tc)}
+#ses .sx3.tm-up.tm-ready .tbd-p{opacity:1}
+#ses .sx3.tm-up.tm-ready .tbd-g{opacity:.22}
+#ses .sx3.tm-up .tbd-p,#ses .sx3.tm-up .tbd-g,#ses .sx3.tm-up .tpill,#ses .sx3.tm-up .tpill .tdig{transition:stroke 2.4s ease,opacity 1s ease,border-color 2.4s ease,color 2.4s ease}
 /* the border is the timer: it fills clockwise from the top middle */
 #ses .tbd{position:absolute;left:-1px;top:-1px;width:calc(100% + 2px);height:calc(100% + 2px);pointer-events:none;overflow:visible;z-index:1}
 #ses .tbd path{fill:none;stroke-linecap:round;stroke-linejoin:round}
