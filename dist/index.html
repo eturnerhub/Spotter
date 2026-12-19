@@ -3653,6 +3653,16 @@ body[data-view=loadouts]{--pg:#43DE9A;--pg2:#45C8E8}
 :root .subfx{margin-top:10px;padding:12px;border-radius:16px;background:var(--card2)}
 :root .aboutb h4{margin:12px 0 4px;font-size:15px}
 :root .aboutb p{font-size:14.5px;color:var(--mut);line-height:1.5;margin:0 0 8px}
+/* Phase 2: Primary Focus banner, 7 Universal Pillars, swap trade-off note */
+:root .trfoc{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;margin-bottom:12px}
+:root .trfoc b{display:block;font-size:15px}
+:root .trfoc small{display:block;font-size:12.5px;color:var(--mut);line-height:1.35;margin-top:2px}
+:root .pilgrid{display:flex;flex-direction:column;gap:12px}
+:root .pilcard{margin:0}
+:root .pilsess{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+:root .pilsess .prow{margin:0;width:100%}
+:root .tradenote{display:block;font-size:12px;color:var(--gold);margin-top:3px;line-height:1.35}
+
 
 
 </style>
@@ -7508,13 +7518,27 @@ function traitList(d){ const t=[]; for(const x of sportsOn()) for(const tr of SP
 const traitMain=()=>traitList().filter(t=>TRAIT[t]&&TRAIT[t].d&&dLv(t)==='main');
 const traitWarmMain=()=>[...new Set(traitMain().flatMap(t=>TRAIT[t].warm||[]))];
 const traitCoolMain=()=>[...new Set(traitMain().flatMap(t=>TRAIT[t].cool||[]))];
-/* moves from the newer library (data_next.js) join swaps and alternatives only once one of their groups is part of your week
-   (a sport that brings it, a discipline you picked, even on demand), so nobody else's plans or swaps change */
+/* All safe exercises supported by the user's equipment remain unlocked in search and swaps (no rigid discipline lockouts).
+   Primary Focus ranks top matches first instead of hiding moves. */
 let NXG=null;
 function nxGroups(k){ if(!NXG){ NXG={}; if(typeof EX_NEXT!=='undefined') for(const [t,x] of Object.entries(TRAIT)) for(const id of [...(x.lift||[]),...(x.warm||[]),...(x.cool||[]),...(x.card||[])]) if(EX_NEXT[id]) (NXG[id]=NXG[id]||[]).push(t); }
   return NXG[k]||null; }
-function grpOn(k){ if(typeof EX_NEXT==='undefined'||!EX_NEXT[k]) return true; const gs=nxGroups(k)||[], on=new Set(traitList());
-  return gs.some(t=>on.has(t)||(DISC[t]&&dLv(t)==='demand')); }
+function grpOn(k){ return true; }
+// Primary Focus ranking boost (0..0.18) so search and swaps surface best matches first without locking others out
+function focusBoost(k,p){ const ex=EX[k]; if(!ex) return 0; const pf=pfocusOf(p);
+  if(pf==='strength'){ const big=Object.values(ex.m||{}).filter(v=>v>=.5).length; return (!ex.warm&&!ex.nc&&((NEED[k]||{}).load||big>=2))? .14: (!ex.warm&&!ex.nc)? .06: 0; }
+  if(pf==='health'){ return (ex.ph==='cool'||ex.ph==='warm'||ex.lo||/yog_|pil_|mob_|bal_/.test(k))? .14: .04; }
+  if(pf==='stamina'){ return (ex.cardio||ex.ph==='cardio'||ex.type==='time'||/ath_|ply_/.test(k))? .15: 0; }
+  if(pf==='sports'){ return (ex.pw||/rot_|lnd_|ath_|ply_|mob_/.test(k))? .16: (!ex.warm&&ex.uni)? .08: 0; }
+  return 0; }
+// calm note if a swap trades away muscle-building stimulus (e.g., loaded compound -> bodyweight or uncounted skill move)
+function swapTradeNote(fromId,toId){ const a=EX[fromId], b=EX[toId]; if(!a||!b||a.warm||b.warm) return '';
+  const aLoad=!!(NEED[fromId]||{}).load, bLoad=!!(NEED[toId]||{}).load;
+  const aBig=Object.values(a.m||{}).filter(v=>v>=.5).length, bBig=Object.values(b.m||{}).filter(v=>v>=.5).length;
+  if(b.nc&&!a.nc) return `Skill & power focus — won't count toward weekly muscle sets like ${a.name}.`;
+  if(aLoad&&!bLoad&&b.eq==='bw') return `Bodyweight swap — lighter muscle-building load than ${a.name}, great for joint ease or control.`;
+  if(aBig>=2&&bBig<2&&cosSim(a.m,b.m)<.72) return `Isolates fewer muscles than ${a.name}; Spotter keeps your weekly targets balanced.`;
+  return ''; }
 // whose trait it is, for the reason line
 function traitWho(tr){ if(tr==='calis') return 'bodyweight training'; const x=sportsOn().find(x=>SPORT[x.k].tr.includes(tr)); return x? (x.k==='other'&&S.prof.sportO? S.prof.sportO: SPORT[x.k].n).toLowerCase(): ''; }
 // warm-up moves and cool-down stretches your sports ask for
@@ -7522,59 +7546,122 @@ const traitWarm=()=>[...new Set(traitList().flatMap(t=>(TRAIT[t]&&TRAIT[t].warm)
 const traitCool=()=>[...new Set(traitList().flatMap(t=>(TRAIT[t]&&TRAIT[t].cool)||[]))];
 // pure bodyweight moves (nothing to load them with): what calisthenics as a main focus leans toward
 const isBwMove=k=>{ const n=NEED[k]||{}; return !n.load&&!(n.need||[]).some(g=>g.some(x=>['cable','machines','bb','kb','bands'].includes(x))); };
-/* ---------- the editor: the same in setup (su, answers kept in ui.setup.d) and on the Profile page (pd, saved as you tap) ---------- */
-// what a sport changes, in a line
+
+/* ---------- Focus & Variety + Sports editor (used in Setup and Drawer) ---------- */
 function sportFx(k,v){ const x=SPORT[k], tr=x.tr.filter(traitLive).map(t=>TRAIT[t].n.toLowerCase()), soon=x.tr.filter(t=>!traitLive(t)).map(t=>TRAIT[t].n.toLowerCase());
-  if(k==='other') return 'Spotter keeps it in mind. Moves for it come later.';
+  if(k==='other') return 'Spotter keeps it in mind.';
   if(v.s==='pause') return 'Kept for later. Nothing changes until you set it back in season.';
   const adds= tr.length? `Workouts add ${listJoin(tr)}.`: '', later= soon.length? ` Work for ${listJoin(soon)} comes later.`: '';
   if(v.s==='off') return `${adds}${later}`.trim()||'Spotter keeps it in mind.';
   if(!(v.days||[]).length) return 'Pick the days you play, so Spotter keeps you fresh for them.';
   return `${(v.days||[]).length>=3? 'The day before you play goes a little lighter on': 'The day before you play goes easy on'} ${x.gn}. ${adds}${later}`.trim(); }
-function trainEd(T,P,o){ const lifts=o.kind!=='stretch', dsc=T.disc, sp=T.sports;
-  const rows=Object.entries(DISC).filter(([k])=>!(k==='strength'&&!lifts)).map(([k,x])=>{ const lv=dsc[k]||'', on=!!lv, fixed=k==='strength';
-    const lvs= fixed? ['main','some']: ['main','some','demand'];
-    const off= on&&lv!=='demand'&&['cardio','endurance','combat'].includes(k)&&o.cardOff? `<p class="tfx warn">${ico('heart')}${esc(o.cardOff)}</p>`: '';
-    return `<div class="trow${on?' on':''}" data-anchor="tr-${k}">
-      <button class="tro" data-act="${P}dsc" data-k="${k}" aria-pressed="${on}"${fixed?' aria-disabled="true"':''}><span class="tic">${ico(x.ic)}</span><span class="trt"><b>${esc(x.n)}</b><small>${esc(x.s)}</small>${x.live||k==='other'?'':'<em class="soon">Moves coming later</em>'}</span><i class="tck" aria-hidden="true">${ico('check')}</i></button>
-      ${on?`<div class="seg sm tlv" role="group" aria-label="${esc(x.n)}: how much">${lvs.map(v=>`<button data-act="${P}dlv" data-k="${k}" data-v="${v}" aria-pressed="${lv===v}">${DLV[v]}</button>`).join('')}</div>
-      ${k==='other'?`<label class="field trin">What is it?<input id="${P}discO" data-tro="${P}" data-f="discO" maxlength="30" value="${esc(T.discO||'')}" placeholder="Rucking, rowing, anything"></label>`:''}
-      ${x.live&&x.fx&&!(fixed&&lv==='main')?`<p class="tfx">${esc(x.fx[lv])}</p>`:''}${off}`:''}</div>`; }).join('');
+function trainEd(T,P,o){ const sp=T.sports||{}, pf=T.pfocus||'strength', vr=T.variety||'balanced';
+  const pfCards=Object.entries(PFOCUS).map(([k,x])=>`<button class="bopt${pf===k?' on':''}" data-act="${P}pfc" data-v="${k}" aria-pressed="${pf===k}"><b>${esc(x.n)}</b><small>${esc(x.s)}</small></button>`).join('');
+  const vrSeg=`<div class="seg sm wrap" role="group" aria-label="Variety dial">${Object.entries(VARIETY).map(([k,x])=>`<button data-act="${P}var" data-v="${k}" aria-pressed="${vr===k}">${esc(x.n)}</button>`).join('')}</div>
+    <p class="note sm">${esc(VARIETY[vr].s)}</p>`;
   const sps=Object.keys(SPORT).filter(k=>sp[k]).map(k=>{ const v=sp[k], x=SPORT[k];
     return `<div class="sprow" data-anchor="sp-${k}"><b>${esc(k==='other'? (T.sportO||'Something else'): x.n)}</b>
       ${k==='other'?`<label class="field trin">What is it?<input id="${P}sportO" data-tro="${P}" data-f="sportO" maxlength="30" value="${esc(T.sportO||'')}" placeholder="Volleyball, rowing, anything"></label>`:''}
       <div class="seg sm" role="group" aria-label="Season">${Object.entries(SEAS).filter(([s])=>!(x.noSeason&&s==='off')).map(([s,n])=>`<button data-act="${P}sse" data-k="${k}" data-v="${s}" aria-pressed="${v.s===s}">${x.noSeason&&s==='in'?'Playing':n}</button>`).join('')}</div>
       ${v.s==='in'?`<div class="chips sm dpk" role="group" aria-label="Days you play">${DOW.map((n,i)=>`<button class="chip" data-act="${P}sdy" data-k="${k}" data-v="${i}" aria-pressed="${(v.days||[]).includes(i)}">${n}</button>`).join('')}</div>`:''}
       <p class="tfx">${esc(sportFx(k,v))}</p></div>`; }).join('');
-  return `<div class="trn">${rows}</div>
-    <p class="lbl">Sports and hobbies<small>Pick any you play</small></p>
+  return `<p class="lbl">Primary focus</p><div class="bigopts">${pfCards}</div>
+    <p class="lbl">Variety dial</p>${vrSeg}
+    <p class="lbl">Sports and hobbies<small>Optional — Spotter protects play days</small></p>
     <div class="chips sm spk" data-anchor="spk">${Object.entries(SPORT).map(([k,x])=>`<button class="chip" data-act="${P}spt" data-k="${k}" aria-pressed="${!!sp[k]}">${esc(x.n)}</button>`).join('')}</div>${sps}`; }
 // your picks as the editor works on them
-const trainOf=p=>({disc:clone(discOf(p)),sports:clone(p.sports||{}),discO:p.discO||'',sportO:p.sportO||''});
+const trainOf=p=>({pfocus:pfocusOf(p),variety:varietyOf(p),disc:clone(discOf(p)),sports:clone(p.sports||{}),discO:p.discO||'',sportO:p.sportO||''});
 // one tap in the editor
 function trainTap(T,f,t,lifts){ const k=t.dataset.k, v=t.dataset.v;
-  if(f==='dsc'){ if(k==='strength') return false; if(T.disc[k]) delete T.disc[k]; else T.disc[k]= DISC[k].live&&!Object.values(T.disc).includes('main')? 'main': 'some'; }
+  if(f==='pfc'){ if(!PFOCUS[v]) return false; T.pfocus=v; }
+  else if(f==='var'){ if(!VARIETY[v]) return false; T.variety=v; }
+  else if(f==='dsc'){ if(k==='strength') return false; if(T.disc[k]) delete T.disc[k]; else T.disc[k]= DISC[k].live&&!Object.values(T.disc).includes('main')? 'main': 'some'; }
   else if(f==='dlv'){ if(!DLV[v]||(k==='strength'&&v==='demand')) return false; T.disc[k]=v; }
   else if(f==='spt'){ if(T.sports[k]) delete T.sports[k]; else T.sports[k]={s:'in',days:[]}; }
   else if(f==='sse'){ if(!T.sports[k]||!SEAS[v]) return false; T.sports[k].s=v; }
   else if(f==='sdy'){ const x=T.sports[k]; if(!x) return false; const i=+v; x.days= x.days.includes(i)? x.days.filter(y=>y!==i): x.days.concat(i).sort((a,b)=>a-b); }
   else return false;
-  if(lifts&&!T.disc.strength) T.disc.strength='main';
+  if(lifts&&T.disc&&!T.disc.strength) T.disc.strength='main';
   return true; }
 // the old other-sports answer, now worked out from your in-season play days
 function trainSport(T){ const on=Object.values(T.sports||{}).filter(x=>x.s==='in'), n=new Set(on.flatMap(x=>x.days||[])).size; return n>=3? 'lots': n? 'some': 'none'; }
 function openTrain(){ ui.pq='train'; const T=trainOf(S.prof);
-  openSheet(`<div class="shh"><h2>What you train</h2><button class="btn ghost sm" data-act="close">Done</button></div>
-    <p class="note">Your main focus shapes your plan. Sprinkle in works it into your week, and On demand is there when you ask for it.</p>
-    ${!Object.keys(S.prof.sports||{}).length&&S.prof.sport&&S.prof.sport!=='none'?`<p class="note">You said you play other sports ${esc(SPORTS[S.prof.sport].toLowerCase())}. Pick them below so Spotter can plan around the days you play.</p>`:''}
-    ${trainEd(T,'pd',{kind:kindOf(),cardOff:S.prof.cardio==='off'? 'Cardio is off in your plan right now. Turn it back on from the Plan page and this comes in.': ''})}`); }
-// a change from the Profile page: saved now, and workouts already logged stay as they were
+  openSheet(`<div class="shh"><h2>Focus &amp; Variety</h2><button class="btn ghost sm" data-act="close">Done</button></div>
+    <p class="note">Every safe move for your equipment stays open. Your focus puts the best matches first, and the variety dial sets how much sessions rotate.</p>
+    ${trainEd(T,'pd',{kind:kindOf(),cardOff:S.prof.cardio==='off'? 'Cardio is off in your plan right now. Turn it back on from Train and this comes in.': ''})}`); }
+// a change from Focus & Variety: saved now, and workouts already logged stay as they were
 function trainSave(T){ const today=todayISO(); for(const d in S.progress) if(d<=today&&logCount(S.progress[d])) lockDay(d,true);
-  Object.assign(S.prof,{disc:T.disc,sports:T.sports,discO:T.discO,sportO:T.sportO,sport:trainSport(T)}); GENV++; persist(); }
-// one line for the Profile page
-function trainLine(p){ p=p||S.prof; const D=discOf(p), mains=Object.keys(D).filter(k=>D[k]==='main').map(k=>k==='other'&&p.discO? p.discO: DISC[k].n);
+  Object.assign(S.prof,{pfocus:T.pfocus||pfocusOf(),variety:T.variety||varietyOf(),disc:T.disc,sports:T.sports,discO:T.discO,sportO:T.sportO,sport:trainSport(T)}); GENV++; persist(); }
+// one line for Drawer / Profile
+function trainLine(p){ p=p||S.prof; const pf=PFOCUS[pfocusOf(p)].n, vr=VARIETY[varietyOf(p)].n;
   const sp=sportsOn(p).map(x=>x.k==='other'&&p.sportO? p.sportO: SPORT[x.k].n);
-  return [mains.length? mains.join(', '): '', sp.length? sp.join(', '): ''].filter(Boolean).join(', ')||'Strength and muscle'; }
+  return [pf, vr, sp.length? sp.join(', '): ''].filter(Boolean).join(' · '); }
+
+/* ---------- 7 Universal Pillars ("Switch It Up / Try a Session" on Train Tab) ---------- */
+const PILLARS=[
+  {id:'strength', n:'1. Strength & Muscle', ic:'db', tone:'push', s:'Classic progressive lifting sessions that build muscle and strength.',
+    sessions:[
+      {id:'str_upper', n:'Upper Body Pump', mins:30, type:'upper', note:'Chest, back, shoulders, and arms in 30 minutes.', moves:['db_bench_press','one_arm_row','seated_ohp','lateral_raise','db_curl','oh_tricep_ext']},
+      {id:'str_lower', n:'Lower Body Strength', mins:35, type:'lower', note:'Quads, glutes, hamstrings, and calves.', moves:['goblet_squat','db_rdl','reverse_lunge','hip_thrust','single_leg_calf_raise','plank']},
+      {id:'str_full', n:'Full-Body Express', mins:25, type:'full', note:'Big compound lifts covering the whole body fast.', moves:['goblet_squat','db_bench_press','one_arm_row','db_rdl','plank']}]},
+  {id:'bodyweight', n:'2. Bodyweight & Skills', ic:'bw', tone:'pull', s:'Zero-weight calisthenics and body-control strength.',
+    sessions:[
+      {id:'bw_flow', n:'Calisthenics Full Body', mins:25, type:'full', note:'Push-ups, rows or pull-ups, split squats, and hollow core.', moves:['push_up','pull_up','inverted_row','bulgarian_split_squat','glute_bridge','hollow_hold']},
+      {id:'bw_pushcore', n:'Push & Core Skill Builder', mins:20, type:'upper', note:'Crisp pressing control and deep trunk stability.', moves:['push_up','pike_push_up','diamond_push_up','dead_bug','plank','hollow_hold']}]},
+  {id:'cardio', n:'3. Cardio & Endurance', ic:'heart', tone:'push', s:'Steady aerobic base or crisp interval blocks — no lifting fatigue.',
+    sessions:[
+      {id:'car_z2', n:'Steady Zone-2 Engine', mins:30, rec:1, cardioMin:20, note:'Easy talk-through pace to build heart health and recovery.', moves:['arm_circles','leg_swings','brisk_walk','hip_flexor_stretch','calf_stretch']},
+      {id:'car_int', n:'Heart-Rate Intervals', mins:20, rec:1, cardioMin:12, note:'Short crisp bursts with full recovery between rounds.', moves:['march_in_place','arm_circles','shadow_boxing','high_knees','childs_pose','hamstring_stretch']}]},
+  {id:'conditioning', n:'4. Conditioning & Circuits', ic:'flame', tone:'gold', s:'Fast-paced work blocks pairing full-body stamina and core.',
+    sessions:[
+      {id:'con_ath', n:'Athletic Conditioning Circuit', mins:25, type:'full', cardioMin:10, note:'Quick feet, total-body strength, and a steady sweat.', moves:['bodyweight_squat','push_up','mountain_climber','ath_fast_feet','ath_lateral_shuffle','plank']},
+      {id:'con_box', n:'Shadow-Box & Core Burn', mins:20, rec:1, cardioMin:12, note:'Boxing rounds paired with trunk endurance.', moves:['arm_circles','shadow_boxing','dead_bug','plank','chest_stretch','childs_pose']}]},
+  {id:'mobility', n:'5. Mobility & Recovery', ic:'leaf', tone:'good', s:'Joint resets, decompression, and slow breathing — counts as active recovery.',
+    sessions:[
+      {id:'mob_full', n:'Full-Body Joint Reset', mins:20, rec:1, note:'Opens hips, thoracic spine, hamstrings, and shoulders.', moves:['hip_circles','mob_thoracic_open_book','mob_worlds_greatest','hip_flexor_stretch','hamstring_stretch','figure_four_stretch','rec_breath_downreg']},
+      {id:'mob_desk', n:'Desk & Back Decompression', mins:15, rec:1, note:'Unwinds tight hips, rounded upper back, and stiff calves.', moves:['arm_circles','rock_back','chest_stretch','childs_pose','knee_to_chest','calf_stretch','rec_breath_downreg']}]},
+  {id:'mindbody', n:'6. Mind-Body & Low-Impact', ic:'breath', tone:'legs', s:'Yoga, mat Pilates, and barre for control, balance, and quiet strength.',
+    sessions:[
+      {id:'mb_yoga', n:'Yoga & Mat Pilates Flow', mins:25, type:'full', note:'Breath-led mobility with mat Pilates core and hip control.', moves:['yog_cat_cow','yog_downward_dog','yog_warrior_2','pil_hundred','pil_side_lying_leg','pil_heel_slides','yog_supine_twist']},
+      {id:'mb_barre', n:'Barre Strength & Balance', mins:25, type:'lower', note:'Turnout, glute-hip endurance, and single-leg stability.', moves:['bal_tendu_degage','bal_center_balance','bal_barre_plie','bal_arabesque_lift','bal_turnout_clamshell','bal_releve_pointe_prep','figure_four_stretch']}]},
+  {id:'athletic', n:'7. Sports & Athletic Prep', ic:'up', tone:'ac', s:'Crisp power, rotation, and soft landings that transfer to the field or court.',
+    sessions:[
+      {id:'ath_rot', n:'Golf & Tennis Rotation Prep', mins:25, type:'full', note:'Upper-back turn, rotational power, and anti-rotation core.', moves:['mob_golf_hip_tspine','rot_shadow_swing','rot_band_chop','rot_half_kneel_chop','rot_band_archer','one_arm_row','dead_bug']},
+      {id:'ath_court', n:'Court Agility & Soft Landings', mins:20, type:'lower', note:'Quiet deceleration, lateral control, and single-leg strength.', moves:['lnd_snap_down','lnd_mini_jump_stick','lnd_lateral_hop_stick','ply_lateral_skater','ath_lateral_shuffle','single_leg_rdl','calf_stretch']}]}
+];
+function findTrySession(sid){ for(const p of PILLARS){ const s=p.sessions.find(x=>x.id===sid); if(s) return {pillar:p, sess:s}; } return null; }
+function buildTryItems(sess,d){ const g=gearOf(d), lim=limSet(d), used=new Set(), items=[], low=RX().cardio.low;
+  for(const k0 of sess.moves){ if(!EX[k0]) continue; let k=k0;
+    if(low&&(JUMPS.includes(k)||RUNS.includes(k))) k= EX[k].ph==='cardio'? 'brisk_walk': 'bodyweight_squat';
+    const ex=EX[k]; if(!ex) continue;
+    if(lim.has(k)||!avail(k,g)){
+      if(ex.warm){ const alt=Object.keys(EX).find(x=>x!==k&&EX[x].warm&&EX[x].ph===ex.ph&&!used.has(x)&&!lim.has(x)&&avail(x,g)&&!(low&&(JUMPS.includes(x)||RUNS.includes(x)))); if(!alt) continue; k=alt; }
+      else { const alt=alts(k,5,used,g).find(([x])=>!lim.has(x)); if(!alt) continue; k=alt[0]; } }
+    if(used.has(k)) continue; used.add(k);
+    const e=EX[k], it={id:gid(items.length,k), ex:k, sets: e.warm? 1: (e.pw? 2: 3), wt:(NEED[k]||{}).load&&avail(k,g)!=='bw'? moveWt(k,d): 'bw'};
+    if(e.type==='time') it.sec= e.ph==='cardio'&&sess.cardioMin? Math.min(TMAX,sess.cardioMin*60): (e.def.sec||40);
+    else it.reps= e.pw? Math.max(5,Math.min(8,e.def.reps||6)): (e.def.reps||10);
+    if(e.warm) it.blk= e.ph==='cardio'? 'cardio': e.ph==='cool'? 'cool': 'warm';
+    items.push(it); }
+  return items; }
+function trySessionPlanObj(sess,d){ const items=buildTryItems(sess,d), liftItems=items.filter(x=>!exOf(x).warm);
+  const rx= sess.rec||!liftItems.length? {walk:sess.cardioMin||0, mob:items.filter(x=>phaseOf(x)==='warm').map(x=>x.ex), str:items.filter(x=>phaseOf(x)==='cool').map(x=>x.ex), hold:40}: null;
+  return {name:sess.n.slice(0,24), type:sess.type||'full', mins:sess.mins||25, items:liftItems.length? liftItems: items, rec:sess.rec||!liftItems.length? 1: 0, rx, why:[`Switch-it-up session: ${sess.note} Remaining days this week rebalance automatically to protect your weekly muscle targets.`]}; }
+function viewTrySession(){ const pf=PFOCUS[pfocusOf()], vr=VARIETY[varietyOf()];
+  return `<header class="phd mast m-lib">${pageHead('spark','Switch it up','Try a session','gold')}<p class="meta">Pick anything across all 7 pillars. Spotter previews how it fits your living week and rebalances remaining days so weekly targets stay protected.</p></header>
+    <section class="card trfoc"><div><b>${esc(pf.n)} · ${esc(vr.n)} variety</b><small>Every safe move for your equipment is open. Tap to change your default focus or variety.</small></div><button class="btn sm ghost" data-act="trainopen">Adjust</button></section>
+    <div class="pilgrid">${PILLARS.map(p=>`<section class="card pilcard">${ttl(p.ic,p.n,p.tone,p.s)}
+      <div class="pilsess">${p.sessions.map(s=>`<button class="zrow prow" data-act="tryopen" data-sid="${s.id}"><span class="zi"><b>${esc(s.n)}</b><small>${s.mins} min · ${esc(s.note)}</small></span><i class="chev" aria-hidden="true">›</i></button>`).join('')}</div></section>`).join('')}</div>`; }
+function openTryPreview(sid){ const hit=findTrySession(sid); if(!hit) return; const d=todayISO(), {pillar,sess}=hit, obj=trySessionPlanObj(sess,d);
+  const P=preview(d,()=>{ S.gen[d]={name:obj.name,type:obj.type,mins:obj.mins,light:0,dl:0,items:obj.items.map(x=>mkItem(x)),pg:{},why:obj.why,...(obj.rec&&obj.rx?{rec:1,rx:obj.rx,sd:1}:{})}; });
+  const cNote= sess.cardioMin? `Adds ~${sess.cardioMin} min of cardio to this week.` : obj.rec? 'Active recovery — zero heavy lifting fatigue, keeps your week fresh.' : 'Counts every hard set into your living week and rebalances the remaining days.';
+  openSheet(`<div class="shh"><h2>${esc(sess.n)}</h2><button class="btn ghost sm" data-act="close">Close</button></div>
+    <p class="note">${esc(pillar.n)} · ~${sess.mins} min · ${esc(cNote)}</p>
+    ${tcard({ic:pillar.ic, h:`Use "${sess.n}" today`, why:sess.note, P, applyAct:`data-act="tryapply" data-sid="${sess.id}"`, applyTxt:'Use this session today', keepAct:'data-act="close"', keepTxt:'Keep original'})}`); }
+function applyTrySession(sid){ const hit=findTrySession(sid); if(!hit) return; const d=todayISO(), u=snapshot(), {sess}=hit, obj=trySessionPlanObj(sess,d);
+  S.gen[d]={name:obj.name,type:obj.type,mins:obj.mins,light:0,dl:0,items:obj.items.map(x=>mkItem(x)),pg:{},why:obj.why,...(obj.rec&&obj.rx?{rec:1,rx:obj.rx,sd:1}:{})};
+  GENV++; persist(); closeAll(); goDate(d); go('today');
+  toast(`${sess.n} is set for today.`,u,'Remaining days this week rebalance automatically.'); }
 
 /* ---------- cycle and life stage (v2 spec 1.3) ----------
    All optional, and nothing here is cycle-syncing: research finds the phase of the cycle makes a trivial difference to most
@@ -8451,13 +8538,13 @@ function hideToast(){ const el=$('#toast'); clearTimeout(toast.t); toast.undo=nu
 function snapshot(){ const b=clone({dayx:S.dayx,gearTmp:S.gearTmp||null,mode:S.mode,loadouts:S.loadouts,weeks:S.weeks,wmain:S.wmain,rot:S.rot,weekSet:S.weekSet,weekGear:S.weekGear,overrides:S.overrides,subs:S.subs,mods:S.mods,extra:S.extra,missed:S.missed,fold:S.fold,focus:S.focus,light:S.light,gearDay:S.gearDay,gear:S.gear,progress:S.progress,prof:S.prof,body:S.body,pref:S.pref,wfb:S.wfb,gen:S.gen,bonus:S.bonus,sore:S.sore}); return ()=>{ Object.assign(S,b); S.week=S.weeks[S.wmain].days; BUILD=calcBuild(S.body,false); persist(); render(); }; }
 
 /* ---------- alternatives ---------- */
-function alts(exId,n,skip,g){ const cur=EX[exId], lim=limSet(); return Object.keys(EX).filter(k=>k!==exId&&!EX[k].warm&&!(skip&&skip.has(k))&&!lim.has(k)&&(!g||avail(k,g))&&grpOn(k)&&!(EX[k].nc&&!cur.nc)).map(k=>[k,cosSim(cur.m,EX[k].m)]).filter(x=>x[1]>.3).sort((a,b)=>b[1]-a[1]).slice(0,n||5); }
+function alts(exId,n,skip,g){ const cur=EX[exId], lim=limSet(); return Object.keys(EX).filter(k=>k!==exId&&!EX[k].warm&&!(skip&&skip.has(k))&&!lim.has(k)&&(!g||avail(k,g))&&grpOn(k)&&!(EX[k].nc&&!cur.nc)).map(k=>[k,cosSim(cur.m,EX[k].m)]).filter(x=>x[1]>.3).sort((a,b)=>(b[1]+focusBoost(b[0]))-(a[1]+focusBoost(a[0]))).slice(0,n||5); }
 function diffTxt(fromId,toId){ const a=EX[fromId].m, b=EX[toId].m, more=[], less=[];
   for(const m of MKEYS){ const d=(b[m]||0)-(a[m]||0); if(d>=.5) more.push(mLow(m)); else if(d<=-.5) less.push(mLow(m)); }
   if(!more.length&&!less.length) return 'Works the same muscles';
   return cap1([less.length?`less ${listJoin(less)}`:'', more.length?`more ${listJoin(more)}`:''].filter(Boolean).join(', ')); }
 function altList(fromId,btns,skip,g){ const a=alts(fromId,5,skip,g); if(!a.length) return '<p class="note">Nothing else your equipment allows works these muscles.</p>';
-  return `<ul class="alist">${a.map(([k,sim])=>`<li><span class="athumb">${figSVG(k,1)}</span><div><b>${esc(EX[k].name)}</b><small>${Math.round(sim*100)}% match · ${esc(diffTxt(fromId,k))}</small></div><div class="ab"><button class="btn sm ghost" data-guide="${k}">How</button>${btns(k)}</div></li>`).join('')}</ul>`; }
+  return `<ul class="alist">${a.map(([k,sim])=>{ const tn=swapTradeNote(fromId,k); return `<li><span class="athumb">${figSVG(k,1)}</span><div><b>${esc(EX[k].name)}</b><small>${Math.round(sim*100)}% match · ${esc(diffTxt(fromId,k))}</small>${tn?`<small class="tradenote">${esc(tn)}</small>`:''}</div><div class="ab"><button class="btn sm ghost" data-guide="${k}">How</button>${btns(k)}</div></li>`; }).join('')}</ul>`; }
 
 /* ---------- starter plan builder ----------
    Picks a split from days a week, fills each workout slot with the best exercise your gear and limits allow,
@@ -8875,7 +8962,7 @@ const weekSource=ws=> S.weekSet[ws]&&S.weeks[S.weekSet[ws]]? 'set': S.rot.seq.fi
 const REG_FOCUS={arms:'arms',sh:'shoulders',chest:'chest',back:'back',core:'core',glutes:'legs',legs:'legs',calves:'legs'};
 let RXK='', RXV=null;
 function RX(pp){ const p=pp||S.prof, b=S.body;
-  const k=JSON.stringify([p.disc,p.sports,p.cyc,lifeStage(todayISO(),p),p.kind,p.life,p.lifeT,p.exp,p.age,p.sex,p.sleep,p.move,p.eat,p.pro,p.cardio,p.stretch,p.limits,p.mins,p.days,p.push,p.pull,p.jog,p.stress,p.sport,p.tight,p.mob,fbBias(),prefNo().length,(S.pref||{}).mus,b.lb,b.hIn,b.bf,b.bfm,b.fat,b.tune,b.focus,b.waistIn,b.dist]);
+  const k=JSON.stringify([p.pfocus,p.variety,p.disc,p.sports,p.cyc,lifeStage(todayISO(),p),p.kind,p.life,p.lifeT,p.exp,p.age,p.sex,p.sleep,p.move,p.eat,p.pro,p.cardio,p.stretch,p.limits,p.mins,p.days,p.push,p.pull,p.jog,p.stress,p.sport,p.tight,p.mob,fbBias(),prefNo().length,(S.pref||{}).mus,b.lb,b.hIn,b.bf,b.bfm,b.fat,b.tune,b.focus,b.waistIn,b.dist]);
   if(k===RXK&&RXV) return RXV; RXK=k;
   const B=bodyModel(b,p), age=p.age||0, why=[], fat=B.fat, lim=p.limits||[];
   // recovery
@@ -8915,10 +9002,9 @@ function RX(pp){ const p=pp||S.prof, b=S.body;
   if(eatLess(p)) wk+=30; if(p.eat==='more'&&fat<.5) wk=Math.min(wk,30);   // (pregnant: no fat-loss boost)
   if(LV<=2) wk+=20; else if(LV>=9) wk-=50; else if(LV>=7) wk-=35; else if(LV>=5) wk-=20;
   { const sl=sportLoad(p); if(sl==='some') wk-=20; else if(sl==='lots') wk-=45; }
-  // what you train: cardio, endurance or combat as a main focus means more cardio (cardio you turned off stays off),
-  //   and strength only sprinkled in gives its time to them
-  const DL=k=>(discOf(p)[k]||''), cMain=DL('cardio')==='main'||DL('endurance')==='main';
-  if(p.cardio!=='off'){ wk= Math.max(wk,cMain? 45: 0); wk*= cMain? 1.5: DL('combat')==='main'? 1.25: DL('endurance')==='some'? 1.15: 1; if(DL('strength')==='some'&&p.kind!=='stretch'&&(DL('cardio')||DL('endurance')||DL('combat'))) wk*=1.25; }   // (strength sprinkled in gives its time to a cardio-type focus, if there is one)
+  // Primary Focus and any saved discipline picks shape cardio (cardio you turned off stays off)
+  const DL=k=>(discOf(p)[k]||''), pf=pfocusOf(p), cMain=DL('cardio')==='main'||DL('endurance')==='main'||pf==='stamina';
+  if(p.cardio!=='off'){ wk= Math.max(wk,cMain? 45: 0); wk*= (DL('cardio')==='main'||DL('endurance')==='main')? 1.5: pf==='stamina'? 1.35: DL('combat')==='main'? 1.25: DL('endurance')==='some'? 1.15: 1; if(DL('strength')==='some'&&p.kind!=='stretch'&&(DL('cardio')||DL('endurance')||DL('combat'))) wk*=1.25; }
   wk*={auto:1,more:1.5,less:.5,off:0}[p.cardio||'auto']; wk*=1+.25*fbBias().card; wk=Math.max(0,Math.round(wk/5)*5);
   // low impact: no jumping or jogging; short hard bursts only for those fit enough to recover from them
   const low= lim.includes('knee')||lim.includes('back')||fat>.8||age>=55||B.lb>=260||p.jog==='walk';
@@ -8935,8 +9021,8 @@ function RX(pp){ const p=pp||S.prof, b=S.body;
   if(p.pull==='none') why.push(['up','Working toward your first pull-up','Rows build the same back muscles for now. Once you can do one pull-up, change your answer in Profile and they join your plan.']);
   const days=Math.max(1,p.days||3), mins=p.mins||30;
   // at most about a quarter of a workout goes to cardio, so the lifting keeps its time; the rest is walking on days off
-  // how much of a session cardio can take: a quarter, more when cardio, endurance or combat is a main focus or lifting is only sprinkled in
-  const csh=Math.min(.5,(cMain? .4: DL('combat')==='main'? .33: .25)+(DL('strength')==='some'&&p.kind!=='stretch'? .1: 0)), ccap= cMain||csh>.3? 30: 20;
+  // how much of a session cardio can take: a quarter, more when cardio, endurance, stamina, or combat is a main focus
+  const csh=Math.min(.5,((DL('cardio')==='main'||DL('endurance')==='main')? .4: pf==='stamina'? .35: DL('combat')==='main'? .33: .25)+(DL('strength')==='some'&&p.kind!=='stretch'? .1: 0)), ccap= cMain||csh>.3? 30: 20;
   let per= wk? Math.max(5,Math.min(ccap,Math.round(wk/days/5)*5,Math.max(5,Math.floor(mins*csh/5)*5))): 0; if(mins<=20) per=Math.min(per,5); if(mins<=15) per=0;
   const walk=Math.max(0,wk-per*days);
   if(wk>0) why.push(['heart',`About ${wk} minutes of cardio a week`, `${fat>=.5?'Cardio helps burn off fat and keeps your heart healthy.':'You\'re lean, so cardio stays short: enough for heart health without eating into the energy you need to build muscle.'}${per?` Up to ${per} minutes go at the end of a workout${ints?' (short bursts take less)':''}`:''}${walk>=15?`, and an easy walk on rest days covers the rest.`:'.'}${low?' It sticks to low-impact options, easy on knees and back.':''}`]);
@@ -8952,6 +9038,9 @@ function RX(pp){ const p=pp||S.prof, b=S.body;
   // what you train, in a line each: these lead the reasons, since they're your own picks
   const tw=[];
   if(p.kind!=='stretch'){
+    if(pf==='health') tw.push(['leaf','Whole-body health focus','Balanced lifting paired with extra mobility in warm-ups and cool-downs.']);
+    else if(pf==='stamina'&&p.cardio!=='off') tw.push(['heart','Stamina & conditioning focus','More weekly cardio and conditioning finishers alongside supportive strength work.']);
+    else if(pf==='sports') tw.push(['up','Sports & athletic prep','Crisp power and rotational primers before lifting, with weekly strength targets protected.']);
     if(p.cardio!=='off'&&DL('cardio')==='main') tw.push(['heart','Cardio is a main focus','More cardio each week, with short hard bursts on the days you\'re fresh for them.']);
     if(p.cardio!=='off'&&DL('endurance')==='main') tw.push(['out','Endurance is a main focus','More easy, steady cardio that builds your base. Leg strength stays in your week to keep your stride strong.']);
     if(p.cardio!=='off'&&DL('combat')==='main') tw.push(['flame','Combat training','Shadow boxing is your cardio, with a little more of it each week.']);
@@ -8961,7 +9050,7 @@ function RX(pp){ const p=pp||S.prof, b=S.body;
   for(const x of sportsOn(p)){ const S0=SPORT[x.k], nm=x.k==='other'&&p.sportO? p.sportO: S0.n, tr=S0.tr.filter(traitLive).map(t=>TRAIT[t].n.toLowerCase());
     if(x.k==='other') continue;
     tw.push(['out', x.s==='in'? `${nm}, in season`: `${nm}, off season`,
-      (tr.length? `Workouts add ${listJoin(tr)}. `: '')+(x.s==='in'&&(x.days||[]).length? (x.days.length>=3? `The day before you play goes a little lighter on ${S0.gn}.`: `The day before you play goes easy on ${S0.gn}, and the rest of the week makes up those sets.`): x.s==='in'? 'Pick the days you play in Profile, so Spotter can keep you fresh for them.': 'No rest days around play while it\'s off season.')]); }
+      (tr.length? `Workouts add ${listJoin(tr)}. `: '')+(x.s==='in'&&(x.days||[]).length? (x.days.length>=3? `The day before you play goes a little lighter on ${S0.gn}.`: `The day before you play goes easy on ${S0.gn}, and the rest of the week makes up those sets.`): x.s==='in'? 'Pick the days you play in Focus & Variety, so Spotter can keep you fresh for them.': 'No rest days around play while it\'s off season.')]); }
   why.unshift(...stageWhyLines(p),...tw);
   RXV={rec,top,topF,sess,spare,life:LV,maxSets:p.exp==='new'?3:5,F,autoF,cardio:{wk,per,low,ints,walk,sh:csh},warm:{gen,mob},cool:{n:coolN,hold},why,fat,B};
   return RXV; }
@@ -9050,7 +9139,7 @@ function dayBlocks(d,main,g,o){ o=o||{}; const R=RX(), lim=limSet(d), have=new S
     return {warm:w,cardio:c,cool:k}; }
   const up=UPPER.reduce((a,k)=>a+(vol[k]||0),0), lo=LOWER.reduce((a,k)=>a+(vol[k]||0),0), core=(vol.abs||0)+(vol.lower_back||0), any=up+lo+core>0, light=!!o.light, rec=!!o.recover;
   // a bonus workout has its own length; everything else follows your usual minutes
-  const X=S.dayx[d]||{}, sp=(S.pref||{}).str||0, M=o.mins||S.prof.mins||30, gen= M<=20? 90: R.warm.gen, mobL= S.prof.kind==='care'? '': dLv('mobility'), mob=(M<=20? 1: M<=40? 2: 3)+(S.prof.kind==='care'||mobL==='main'?1:0), coolN= S.prof.stretch===0? 0: Math.max(1,Math.min(5,(M<=20? 2: M<=40? 3: 4)+sp+(mobL==='main'||mobL==='some'?1:0)));
+  const X=S.dayx[d]||{}, sp=(S.pref||{}).str||0, M=o.mins||S.prof.mins||30, gen= M<=20? 90: R.warm.gen, mobL= S.prof.kind==='care'? '': (dLv('mobility')||(pfocusOf()==='health'?'main':'')), mob=(M<=20? 1: M<=40? 2: 3)+(S.prof.kind==='care'||mobL==='main'?1:0), coolN= S.prof.stretch===0? 0: Math.max(1,Math.min(5,(M<=20? 2: M<=40? 3: 4)+sp+(mobL==='main'||mobL==='some'?1:0)));
   const warm=[], cardio=[], cool=[];
   // warm-up: a couple of minutes to raise your heart rate, then moves for the muscles about to work
   if(any||rec){ const gk=cardioPick(g,R,d,'warm'), ge=EX[gk];
@@ -9111,9 +9200,10 @@ function withBlocks(d,out,g,r,full){ const B=dayBlocks(d,out,g,{light:r&&r.light
   const fix=a=>a.filter(it=>!(mod[it.id]&&mod[it.id].skip)).map(it=>{ let x= sub[it.id]&&EX[sub[it.id]]? swapItem(it,sub[it.id],d): it; x=Object.assign({},x,{blk:it.blk});
     const md=mod[it.id]; if(md) for(const f of ['sets','reps','sec']) if(md[f]&&f in x) x[f]=md[f]; if(it.rs!=null) x.rs=it.rs; return x; });
   // hard cardio in a saved workout goes after the lifting, so your strength goes into the weights; easy cardio can warm you up
-  // and stretches or recovery saved in a workout join the cool-down, not the warm-up
-  const hardC=x=>exOf(x).ph==='cardio'&&!exOf(x).lo, coolC=x=>exOf(x).ph==='cool', sw=out.filter(x=>exOf(x).warm&&!hardC(x)&&!coolC(x)), sc=out.filter(x=>exOf(x).warm&&hardC(x)), sk=out.filter(x=>exOf(x).warm&&coolC(x)), lift=out.filter(x=>!exOf(x).warm);
-  return fix(B.warm.slice(0,1)).concat(sw,fix(B.warm.slice(1)),lift,sc,fix(B.cardio),sk,fix(B.cool)); }
+  // crisp athletic/skill primers (pw & nc) go right after warm-up and before heavy lifting (80/20 ordering); stretches/recovery join cool-down
+  const hardC=x=>exOf(x).ph==='cardio'&&!exOf(x).lo, coolC=x=>exOf(x).ph==='cool', isPr=x=>!!(x.primer||(exOf(x).pw&&exOf(x).nc));
+  const sw=out.filter(x=>exOf(x).warm&&!hardC(x)&&!coolC(x)), sc=out.filter(x=>exOf(x).warm&&hardC(x)), sk=out.filter(x=>exOf(x).warm&&coolC(x)), pr=out.filter(x=>!exOf(x).warm&&isPr(x)), lift=out.filter(x=>!exOf(x).warm&&!isPr(x));
+  return fix(B.warm.slice(0,1)).concat(sw,fix(B.warm.slice(1)),pr,lift,sc,fix(B.cardio),sk,fix(B.cool)); }
 // what part of the session an item belongs to
 const phaseOf=it=>{ const ex=exOf(it); return it.blk||(ex.warm? (ex.ph||'warm'): 'main'); };
 const PHN={warm:'Warm-up',main:'Workout',cardio:'Cardio',cool:'Cool-down'};
@@ -9445,10 +9535,13 @@ function guessW(k,d,g,own){ const ex=EX[k], def=+ex.def.wt||0, per=ex.eq==='pair
    The big lifts stay the same for a whole 4-week block so they can progress, unless one stalls; the next block
    brings a fresh variation. Smaller moves rotate between the best two or three for your equipment each session. */
 function blockStart(W){ return addD(S.light.start||wkStart(S.since),W.blk*28); }
-function pickAnchor(c,slot,type,d,W){ const H=exHist(), bs=blockStart(W), easy=k=>{ const h=lastExp(k,d); return h&&!h.sets.some(x=>x.w>0)&&avgOf(h.sets.map(xReps))>=20; };
+function pickAnchor(c,slot,type,d,W){ const H=exHist(), vr=varietyOf(), bs= vr==='explorer'? addD(d,-14): blockStart(W), easy=k=>{ const h=lastExp(k,d); return h&&!h.sets.some(x=>x.w>0)&&avgOf(h.sets.map(xReps))>=20; };
+  const ok=c.filter(k=>!stalled(k,d)&&!easy(k)), pool=ok.length? ok: c;
+  if(vr==='focused'){ const keep=c.filter(k=>(H[k]||[]).length&&!stalled(k,d)&&!easy(k)); return keep.length? keep[0]: pool[0]; }
   const keep=c.filter(k=>(H[k]||[]).some(h=>h.d<d&&h.d>=bs)&&!stalled(k,d)&&!easy(k));
   if(keep.length) return keep.sort((a,b)=>{ const x=lastExp(a,d).d, y=lastExp(b,d).d; return x<y? 1: x>y? -1: c.indexOf(a)-c.indexOf(b); })[0];
-  const ok=c.filter(k=>!stalled(k,d)&&!easy(k)), L=(ok.length?ok:c).slice(0,2);
+  const L=pool.slice(0,vr==='explorer'? 3: 2);
+  if(vr==='explorer'){ const sr=L.map(k=>[k,lastSeen(k,d)]).sort((a,b)=>a[1]<b[1]?-1:a[1]>b[1]?1:0); return sr[0][0]; }
   return L[W.blk%L.length]; }
 // one-side-at-a-time moves take twice as long, so a short session rotates through the two-sided ones
 /* when a move was last done, or is already planned on an earlier day from today on: so the days ahead take turns too,
@@ -9456,7 +9549,10 @@ function pickAnchor(c,slot,type,d,W){ const H=exHist(), bs=blockStart(W), easy=k
 function lastSeen(k,d){ let t=(lastExp(k,d)||{}).d||''; const today=todayISO();
   for(let x=addD(d,-1); x>=today&&x>t&&x>=addD(d,-7); x=addD(x,-1)) if(!logCount(S.progress[x]||{})&&itemsFor(x).some(i=>i.ex===k)){ t=x; break; }
   return t; }
-function pickRot(c,d,short){ const two=c.filter(k=>!EX[k].uni); if(short&&two.length) c=two; const top=c.slice(0,3).map(k=>[k,lastSeen(k,d)]); top.sort((a,b)=>a[1]<b[1]?-1:a[1]>b[1]?1:0); return top[0][0]; }
+function pickRot(c,d,short){ const vr=varietyOf(), two=c.filter(k=>!EX[k].uni); if(short&&two.length) c=two;
+  if(vr==='focused'){ const ok=c.find(k=>!stalled(k,d)); return ok||c[0]; }
+  const span= vr==='explorer'? 5: 3, top=c.slice(0,span).map(k=>[k,lastSeen(k,d)]);
+  top.sort((a,b)=>a[1]<b[1]?-1:a[1]>b[1]?1:0); return top[0][0]; }
 
 /* ----- one day ----- */
 function genDay(d){ genFresh(); if(d in GENC) return GENC[d]; GENC[d]=null; let A=null; try{ A=genDay0(d); }catch(e){ console.error(e); } return GENC[d]=A; }
@@ -9570,8 +9666,20 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
     let tries=0; while(minsOf(items.concat(it))>lift+1&&tries++<4){ const big=[...items].sort((a,b)=>b.sets-a.sets)[0]; if(!big||big.sets<=2) break; big.sets--; }
     if(minsOf(items.concat(it))<=lift+1){ items.push(it); used.add(k); why.push(`${EX[k].name} works your ${mLow(m)} directly, as you asked.`); } }
   guard=0; while(minsOf(items)>lift+1&&items.length>1&&guard++<40){ const c=[...items].reverse().find(x=>x.sets>2); if(c) c.sets--; else items.pop(); }
-  // core work goes last
-  items.sort((a,b)=>(topM(a.ex)==='abs')-(topM(b.ex)==='abs'));
+  // 80/20 Variety Dial: crisp, low-fatigue athletic/skill primer before lifting (nc:1 so it never inflates hypertrophy sets)
+  { const vr=varietyOf(), pf=pfocusOf(), n0=daysBetween('2024-01-01',d);
+    const wantPr= !W.deload&&!X.hard&&!R.cardio.low&&lift>=22&&items.length>=2&&!items.some(x=>x.primer||(EX[x.ex]&&EX[x.ex].pw&&EX[x.ex].nc))
+      &&(pf==='sports'||vr==='explorer'||(vr==='balanced'&&n0%2===0));
+    if(wantPr&&['full','lower','legs'].includes(type)){
+      const PR=['lnd_step_off_stick','lnd_mini_jump_stick','lnd_lateral_hop_stick','ply_lateral_skater','ath_pogo_hop','ply_broad_jump'];
+      const rot=PR.slice(n0%PR.length).concat(PR.slice(0,n0%PR.length));
+      const pk=rot.find(x=>EX[x]&&EX[x].nc&&!used.has(x)&&!lim.has(x)&&avail(x,g)&&!loadsTired(x));
+      if(pk){ const Pz=presc(pk,'iso',d,g,{phase,deload:false,energy:X.energy});
+        const it={id:gid(items.length,pk),ex:pk,sets:2,wt:'bw',role:'iso',primer:1,pg:Pz.pg,reps:Pz.reps||6,pr:Pz.reps||6};
+        items.unshift(it); used.add(pk);
+        why.push(`${EX[pk].name} opens before lifting: crisp low-fatigue primer that stays separate from your weekly muscle sets.`); } } }
+  // primers stay first, core work goes last
+  items.sort((a,b)=>((b.primer?1:0)-(a.primer?1:0))||((topM(a.ex)==='abs')-(topM(b.ex)==='abs')));
   if(!items.length) return {type,name:ATYPES[type].n,items:[],why:[`Nothing for ${ATYPES[type].n.toLowerCase()} works with ${g.name} today.`],W,planned};
   // why it looks like this
   const missed=dows.filter(x=>x<dw).map(x=>addD(ws,x)).filter(x=>x<today&&x>=S.since&&!hasWork(x)&&!(S.dayx[x]&&S.dayx[x].type==='rest'))
@@ -12693,8 +12801,8 @@ document.addEventListener('click',e=>{
   const a=t.dataset.act; if(!a) return; const id=t.dataset.id, inSheet=!$('#sheet').hidden;
   // remember where the tapped row sits on screen, so a re-render keeps it right under your finger
   const an= t.closest(inSheet? '#sheet [data-anchor]': '#main [data-anchor]'); ANCHOR= an? {id:an.dataset.anchor, top:an.getBoundingClientRect().top, sheet:inSheet}: null;
-  // disciplines and sports: the same editor in setup (su) and on the Profile page (pd)
-  { const m=/^(su|pd)(dsc|dlv|spt|sse|sdy)$/.exec(a); if(m){ if(m[1]==='su'){ const d=ui.setup.d; d.disc=d.disc||clone(discOf({kind:d.kind==='custom'?'full':d.kind})); if(trainTap(d,m[2],t,d.kind!=='stretch')) render(); }
+  // Focus, variety and sports: the same editor in setup (su) and on the Drawer / Profile sheet (pd)
+  { const m=/^(su|pd)(pfc|var|dsc|dlv|spt|sse|sdy)$/.exec(a); if(m){ if(m[1]==='su'){ const d=ui.setup.d; d.disc=d.disc||clone(discOf({kind:d.kind==='custom'?'full':d.kind})); if(trainTap(d,m[2],t,d.kind!=='stretch')) render(); }
       else { const T=trainOf(S.prof); if(trainTap(T,m[2],t,kindOf()!=='stretch')){ trainSave(T); render(); reSheet(openTrain); } } return; } }
   // cycle and life stage: the same editor in setup (su) and on Profile (pd)
   { const m=/^(su|pd)(cyc|clr|stg)$/.exec(a); if(m){ if(m[1]==='su'){ const d=ui.setup.d; setupRead(); if(lifeTap(d.life2||(d.life2=lifeDraft(S.prof)),m[2],t)) render(); }
@@ -13106,6 +13214,8 @@ document.addEventListener('click',e=>{
     case 'traintab': ui.trainTab=t.dataset.v||'plan'; render(); window.scrollTo(0,0); break;
     case 'trainstart': { const d=todayISO(); goDate(d); ui.view='today'; closeAll(); lockDay(d); sesFrom(t); ui.live=d; ui.ovr=null; unlockAudio(); sfx('start'); wake(); render(); } break;
     case 'gohealthbuild': ui.bmode='build'; closeAll(); go('progress'); break;
+    case 'tryopen': openTryPreview(t.dataset.sid); break;
+    case 'tryapply': applyTrySession(t.dataset.sid); break;
     case 'actopen': if(typeof openActivityLogger==='function') openActivityLogger(t.dataset.d2||ui.date); else toast('Activity logger opens here.'); break;
     case 'sunext': setupRead(); suStep(ui.setup,1); render(); window.scrollTo(0,0); break;
     case 'suback': setupRead(); suStep(ui.setup,-1); render(); window.scrollTo(0,0); break;

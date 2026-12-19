@@ -199,10 +199,13 @@ function guessW(k,d,g,own){ const ex=EX[k], def=+ex.def.wt||0, per=ex.eq==='pair
    The big lifts stay the same for a whole 4-week block so they can progress, unless one stalls; the next block
    brings a fresh variation. Smaller moves rotate between the best two or three for your equipment each session. */
 function blockStart(W){ return addD(S.light.start||wkStart(S.since),W.blk*28); }
-function pickAnchor(c,slot,type,d,W){ const H=exHist(), bs=blockStart(W), easy=k=>{ const h=lastExp(k,d); return h&&!h.sets.some(x=>x.w>0)&&avgOf(h.sets.map(xReps))>=20; };
+function pickAnchor(c,slot,type,d,W){ const H=exHist(), vr=varietyOf(), bs= vr==='explorer'? addD(d,-14): blockStart(W), easy=k=>{ const h=lastExp(k,d); return h&&!h.sets.some(x=>x.w>0)&&avgOf(h.sets.map(xReps))>=20; };
+  const ok=c.filter(k=>!stalled(k,d)&&!easy(k)), pool=ok.length? ok: c;
+  if(vr==='focused'){ const keep=c.filter(k=>(H[k]||[]).length&&!stalled(k,d)&&!easy(k)); return keep.length? keep[0]: pool[0]; }
   const keep=c.filter(k=>(H[k]||[]).some(h=>h.d<d&&h.d>=bs)&&!stalled(k,d)&&!easy(k));
   if(keep.length) return keep.sort((a,b)=>{ const x=lastExp(a,d).d, y=lastExp(b,d).d; return x<y? 1: x>y? -1: c.indexOf(a)-c.indexOf(b); })[0];
-  const ok=c.filter(k=>!stalled(k,d)&&!easy(k)), L=(ok.length?ok:c).slice(0,2);
+  const L=pool.slice(0,vr==='explorer'? 3: 2);
+  if(vr==='explorer'){ const sr=L.map(k=>[k,lastSeen(k,d)]).sort((a,b)=>a[1]<b[1]?-1:a[1]>b[1]?1:0); return sr[0][0]; }
   return L[W.blk%L.length]; }
 // one-side-at-a-time moves take twice as long, so a short session rotates through the two-sided ones
 /* when a move was last done, or is already planned on an earlier day from today on: so the days ahead take turns too,
@@ -210,7 +213,10 @@ function pickAnchor(c,slot,type,d,W){ const H=exHist(), bs=blockStart(W), easy=k
 function lastSeen(k,d){ let t=(lastExp(k,d)||{}).d||''; const today=todayISO();
   for(let x=addD(d,-1); x>=today&&x>t&&x>=addD(d,-7); x=addD(x,-1)) if(!logCount(S.progress[x]||{})&&itemsFor(x).some(i=>i.ex===k)){ t=x; break; }
   return t; }
-function pickRot(c,d,short){ const two=c.filter(k=>!EX[k].uni); if(short&&two.length) c=two; const top=c.slice(0,3).map(k=>[k,lastSeen(k,d)]); top.sort((a,b)=>a[1]<b[1]?-1:a[1]>b[1]?1:0); return top[0][0]; }
+function pickRot(c,d,short){ const vr=varietyOf(), two=c.filter(k=>!EX[k].uni); if(short&&two.length) c=two;
+  if(vr==='focused'){ const ok=c.find(k=>!stalled(k,d)); return ok||c[0]; }
+  const span= vr==='explorer'? 5: 3, top=c.slice(0,span).map(k=>[k,lastSeen(k,d)]);
+  top.sort((a,b)=>a[1]<b[1]?-1:a[1]>b[1]?1:0); return top[0][0]; }
 
 /* ----- one day ----- */
 function genDay(d){ genFresh(); if(d in GENC) return GENC[d]; GENC[d]=null; let A=null; try{ A=genDay0(d); }catch(e){ console.error(e); } return GENC[d]=A; }
@@ -324,8 +330,20 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
     let tries=0; while(minsOf(items.concat(it))>lift+1&&tries++<4){ const big=[...items].sort((a,b)=>b.sets-a.sets)[0]; if(!big||big.sets<=2) break; big.sets--; }
     if(minsOf(items.concat(it))<=lift+1){ items.push(it); used.add(k); why.push(`${EX[k].name} works your ${mLow(m)} directly, as you asked.`); } }
   guard=0; while(minsOf(items)>lift+1&&items.length>1&&guard++<40){ const c=[...items].reverse().find(x=>x.sets>2); if(c) c.sets--; else items.pop(); }
-  // core work goes last
-  items.sort((a,b)=>(topM(a.ex)==='abs')-(topM(b.ex)==='abs'));
+  // 80/20 Variety Dial: crisp, low-fatigue athletic/skill primer before lifting (nc:1 so it never inflates hypertrophy sets)
+  { const vr=varietyOf(), pf=pfocusOf(), n0=daysBetween('2024-01-01',d);
+    const wantPr= !W.deload&&!X.hard&&!R.cardio.low&&lift>=22&&items.length>=2&&!items.some(x=>x.primer||(EX[x.ex]&&EX[x.ex].pw&&EX[x.ex].nc))
+      &&(pf==='sports'||vr==='explorer'||(vr==='balanced'&&n0%2===0));
+    if(wantPr&&['full','lower','legs'].includes(type)){
+      const PR=['lnd_step_off_stick','lnd_mini_jump_stick','lnd_lateral_hop_stick','ply_lateral_skater','ath_pogo_hop','ply_broad_jump'];
+      const rot=PR.slice(n0%PR.length).concat(PR.slice(0,n0%PR.length));
+      const pk=rot.find(x=>EX[x]&&EX[x].nc&&!used.has(x)&&!lim.has(x)&&avail(x,g)&&!loadsTired(x));
+      if(pk){ const Pz=presc(pk,'iso',d,g,{phase,deload:false,energy:X.energy});
+        const it={id:gid(items.length,pk),ex:pk,sets:2,wt:'bw',role:'iso',primer:1,pg:Pz.pg,reps:Pz.reps||6,pr:Pz.reps||6};
+        items.unshift(it); used.add(pk);
+        why.push(`${EX[pk].name} opens before lifting: crisp low-fatigue primer that stays separate from your weekly muscle sets.`); } } }
+  // primers stay first, core work goes last
+  items.sort((a,b)=>((b.primer?1:0)-(a.primer?1:0))||((topM(a.ex)==='abs')-(topM(b.ex)==='abs')));
   if(!items.length) return {type,name:ATYPES[type].n,items:[],why:[`Nothing for ${ATYPES[type].n.toLowerCase()} works with ${g.name} today.`],W,planned};
   // why it looks like this
   const missed=dows.filter(x=>x<dw).map(x=>addD(ws,x)).filter(x=>x<today&&x>=S.since&&!hasWork(x)&&!(S.dayx[x]&&S.dayx[x].type==='rest'))

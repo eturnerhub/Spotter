@@ -1,11 +1,11 @@
 /* ---------- alternatives ---------- */
-function alts(exId,n,skip,g){ const cur=EX[exId], lim=limSet(); return Object.keys(EX).filter(k=>k!==exId&&!EX[k].warm&&!(skip&&skip.has(k))&&!lim.has(k)&&(!g||avail(k,g))&&grpOn(k)&&!(EX[k].nc&&!cur.nc)).map(k=>[k,cosSim(cur.m,EX[k].m)]).filter(x=>x[1]>.3).sort((a,b)=>b[1]-a[1]).slice(0,n||5); }
+function alts(exId,n,skip,g){ const cur=EX[exId], lim=limSet(); return Object.keys(EX).filter(k=>k!==exId&&!EX[k].warm&&!(skip&&skip.has(k))&&!lim.has(k)&&(!g||avail(k,g))&&grpOn(k)&&!(EX[k].nc&&!cur.nc)).map(k=>[k,cosSim(cur.m,EX[k].m)]).filter(x=>x[1]>.3).sort((a,b)=>(b[1]+focusBoost(b[0]))-(a[1]+focusBoost(a[0]))).slice(0,n||5); }
 function diffTxt(fromId,toId){ const a=EX[fromId].m, b=EX[toId].m, more=[], less=[];
   for(const m of MKEYS){ const d=(b[m]||0)-(a[m]||0); if(d>=.5) more.push(mLow(m)); else if(d<=-.5) less.push(mLow(m)); }
   if(!more.length&&!less.length) return 'Works the same muscles';
   return cap1([less.length?`less ${listJoin(less)}`:'', more.length?`more ${listJoin(more)}`:''].filter(Boolean).join(', ')); }
 function altList(fromId,btns,skip,g){ const a=alts(fromId,5,skip,g); if(!a.length) return '<p class="note">Nothing else your equipment allows works these muscles.</p>';
-  return `<ul class="alist">${a.map(([k,sim])=>`<li><span class="athumb">${figSVG(k,1)}</span><div><b>${esc(EX[k].name)}</b><small>${Math.round(sim*100)}% match · ${esc(diffTxt(fromId,k))}</small></div><div class="ab"><button class="btn sm ghost" data-guide="${k}">How</button>${btns(k)}</div></li>`).join('')}</ul>`; }
+  return `<ul class="alist">${a.map(([k,sim])=>{ const tn=swapTradeNote(fromId,k); return `<li><span class="athumb">${figSVG(k,1)}</span><div><b>${esc(EX[k].name)}</b><small>${Math.round(sim*100)}% match · ${esc(diffTxt(fromId,k))}</small>${tn?`<small class="tradenote">${esc(tn)}</small>`:''}</div><div class="ab"><button class="btn sm ghost" data-guide="${k}">How</button>${btns(k)}</div></li>`; }).join('')}</ul>`; }
 
 /* ---------- starter plan builder ----------
    Picks a split from days a week, fills each workout slot with the best exercise your gear and limits allow,

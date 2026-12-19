@@ -10,7 +10,7 @@
 const REG_FOCUS={arms:'arms',sh:'shoulders',chest:'chest',back:'back',core:'core',glutes:'legs',legs:'legs',calves:'legs'};
 let RXK='', RXV=null;
 function RX(pp){ const p=pp||S.prof, b=S.body;
-  const k=JSON.stringify([p.disc,p.sports,p.cyc,lifeStage(todayISO(),p),p.kind,p.life,p.lifeT,p.exp,p.age,p.sex,p.sleep,p.move,p.eat,p.pro,p.cardio,p.stretch,p.limits,p.mins,p.days,p.push,p.pull,p.jog,p.stress,p.sport,p.tight,p.mob,fbBias(),prefNo().length,(S.pref||{}).mus,b.lb,b.hIn,b.bf,b.bfm,b.fat,b.tune,b.focus,b.waistIn,b.dist]);
+  const k=JSON.stringify([p.pfocus,p.variety,p.disc,p.sports,p.cyc,lifeStage(todayISO(),p),p.kind,p.life,p.lifeT,p.exp,p.age,p.sex,p.sleep,p.move,p.eat,p.pro,p.cardio,p.stretch,p.limits,p.mins,p.days,p.push,p.pull,p.jog,p.stress,p.sport,p.tight,p.mob,fbBias(),prefNo().length,(S.pref||{}).mus,b.lb,b.hIn,b.bf,b.bfm,b.fat,b.tune,b.focus,b.waistIn,b.dist]);
   if(k===RXK&&RXV) return RXV; RXK=k;
   const B=bodyModel(b,p), age=p.age||0, why=[], fat=B.fat, lim=p.limits||[];
   // recovery
@@ -50,10 +50,9 @@ function RX(pp){ const p=pp||S.prof, b=S.body;
   if(eatLess(p)) wk+=30; if(p.eat==='more'&&fat<.5) wk=Math.min(wk,30);   // (pregnant: no fat-loss boost)
   if(LV<=2) wk+=20; else if(LV>=9) wk-=50; else if(LV>=7) wk-=35; else if(LV>=5) wk-=20;
   { const sl=sportLoad(p); if(sl==='some') wk-=20; else if(sl==='lots') wk-=45; }
-  // what you train: cardio, endurance or combat as a main focus means more cardio (cardio you turned off stays off),
-  //   and strength only sprinkled in gives its time to them
-  const DL=k=>(discOf(p)[k]||''), cMain=DL('cardio')==='main'||DL('endurance')==='main';
-  if(p.cardio!=='off'){ wk= Math.max(wk,cMain? 45: 0); wk*= cMain? 1.5: DL('combat')==='main'? 1.25: DL('endurance')==='some'? 1.15: 1; if(DL('strength')==='some'&&p.kind!=='stretch'&&(DL('cardio')||DL('endurance')||DL('combat'))) wk*=1.25; }   // (strength sprinkled in gives its time to a cardio-type focus, if there is one)
+  // Primary Focus and any saved discipline picks shape cardio (cardio you turned off stays off)
+  const DL=k=>(discOf(p)[k]||''), pf=pfocusOf(p), cMain=DL('cardio')==='main'||DL('endurance')==='main'||pf==='stamina';
+  if(p.cardio!=='off'){ wk= Math.max(wk,cMain? 45: 0); wk*= (DL('cardio')==='main'||DL('endurance')==='main')? 1.5: pf==='stamina'? 1.35: DL('combat')==='main'? 1.25: DL('endurance')==='some'? 1.15: 1; if(DL('strength')==='some'&&p.kind!=='stretch'&&(DL('cardio')||DL('endurance')||DL('combat'))) wk*=1.25; }
   wk*={auto:1,more:1.5,less:.5,off:0}[p.cardio||'auto']; wk*=1+.25*fbBias().card; wk=Math.max(0,Math.round(wk/5)*5);
   // low impact: no jumping or jogging; short hard bursts only for those fit enough to recover from them
   const low= lim.includes('knee')||lim.includes('back')||fat>.8||age>=55||B.lb>=260||p.jog==='walk';
@@ -70,8 +69,8 @@ function RX(pp){ const p=pp||S.prof, b=S.body;
   if(p.pull==='none') why.push(['up','Working toward your first pull-up','Rows build the same back muscles for now. Once you can do one pull-up, change your answer in Profile and they join your plan.']);
   const days=Math.max(1,p.days||3), mins=p.mins||30;
   // at most about a quarter of a workout goes to cardio, so the lifting keeps its time; the rest is walking on days off
-  // how much of a session cardio can take: a quarter, more when cardio, endurance or combat is a main focus or lifting is only sprinkled in
-  const csh=Math.min(.5,(cMain? .4: DL('combat')==='main'? .33: .25)+(DL('strength')==='some'&&p.kind!=='stretch'? .1: 0)), ccap= cMain||csh>.3? 30: 20;
+  // how much of a session cardio can take: a quarter, more when cardio, endurance, stamina, or combat is a main focus
+  const csh=Math.min(.5,((DL('cardio')==='main'||DL('endurance')==='main')? .4: pf==='stamina'? .35: DL('combat')==='main'? .33: .25)+(DL('strength')==='some'&&p.kind!=='stretch'? .1: 0)), ccap= cMain||csh>.3? 30: 20;
   let per= wk? Math.max(5,Math.min(ccap,Math.round(wk/days/5)*5,Math.max(5,Math.floor(mins*csh/5)*5))): 0; if(mins<=20) per=Math.min(per,5); if(mins<=15) per=0;
   const walk=Math.max(0,wk-per*days);
   if(wk>0) why.push(['heart',`About ${wk} minutes of cardio a week`, `${fat>=.5?'Cardio helps burn off fat and keeps your heart healthy.':'You\'re lean, so cardio stays short: enough for heart health without eating into the energy you need to build muscle.'}${per?` Up to ${per} minutes go at the end of a workout${ints?' (short bursts take less)':''}`:''}${walk>=15?`, and an easy walk on rest days covers the rest.`:'.'}${low?' It sticks to low-impact options, easy on knees and back.':''}`]);
@@ -87,6 +86,9 @@ function RX(pp){ const p=pp||S.prof, b=S.body;
   // what you train, in a line each: these lead the reasons, since they're your own picks
   const tw=[];
   if(p.kind!=='stretch'){
+    if(pf==='health') tw.push(['leaf','Whole-body health focus','Balanced lifting paired with extra mobility in warm-ups and cool-downs.']);
+    else if(pf==='stamina'&&p.cardio!=='off') tw.push(['heart','Stamina & conditioning focus','More weekly cardio and conditioning finishers alongside supportive strength work.']);
+    else if(pf==='sports') tw.push(['up','Sports & athletic prep','Crisp power and rotational primers before lifting, with weekly strength targets protected.']);
     if(p.cardio!=='off'&&DL('cardio')==='main') tw.push(['heart','Cardio is a main focus','More cardio each week, with short hard bursts on the days you\'re fresh for them.']);
     if(p.cardio!=='off'&&DL('endurance')==='main') tw.push(['out','Endurance is a main focus','More easy, steady cardio that builds your base. Leg strength stays in your week to keep your stride strong.']);
     if(p.cardio!=='off'&&DL('combat')==='main') tw.push(['flame','Combat training','Shadow boxing is your cardio, with a little more of it each week.']);
@@ -96,7 +98,7 @@ function RX(pp){ const p=pp||S.prof, b=S.body;
   for(const x of sportsOn(p)){ const S0=SPORT[x.k], nm=x.k==='other'&&p.sportO? p.sportO: S0.n, tr=S0.tr.filter(traitLive).map(t=>TRAIT[t].n.toLowerCase());
     if(x.k==='other') continue;
     tw.push(['out', x.s==='in'? `${nm}, in season`: `${nm}, off season`,
-      (tr.length? `Workouts add ${listJoin(tr)}. `: '')+(x.s==='in'&&(x.days||[]).length? (x.days.length>=3? `The day before you play goes a little lighter on ${S0.gn}.`: `The day before you play goes easy on ${S0.gn}, and the rest of the week makes up those sets.`): x.s==='in'? 'Pick the days you play in Profile, so Spotter can keep you fresh for them.': 'No rest days around play while it\'s off season.')]); }
+      (tr.length? `Workouts add ${listJoin(tr)}. `: '')+(x.s==='in'&&(x.days||[]).length? (x.days.length>=3? `The day before you play goes a little lighter on ${S0.gn}.`: `The day before you play goes easy on ${S0.gn}, and the rest of the week makes up those sets.`): x.s==='in'? 'Pick the days you play in Focus & Variety, so Spotter can keep you fresh for them.': 'No rest days around play while it\'s off season.')]); }
   why.unshift(...stageWhyLines(p),...tw);
   RXV={rec,top,topF,sess,spare,life:LV,maxSets:p.exp==='new'?3:5,F,autoF,cardio:{wk,per,low,ints,walk,sh:csh},warm:{gen,mob},cool:{n:coolN,hold},why,fat,B};
   return RXV; }
@@ -185,7 +187,7 @@ function dayBlocks(d,main,g,o){ o=o||{}; const R=RX(), lim=limSet(d), have=new S
     return {warm:w,cardio:c,cool:k}; }
   const up=UPPER.reduce((a,k)=>a+(vol[k]||0),0), lo=LOWER.reduce((a,k)=>a+(vol[k]||0),0), core=(vol.abs||0)+(vol.lower_back||0), any=up+lo+core>0, light=!!o.light, rec=!!o.recover;
   // a bonus workout has its own length; everything else follows your usual minutes
-  const X=S.dayx[d]||{}, sp=(S.pref||{}).str||0, M=o.mins||S.prof.mins||30, gen= M<=20? 90: R.warm.gen, mobL= S.prof.kind==='care'? '': dLv('mobility'), mob=(M<=20? 1: M<=40? 2: 3)+(S.prof.kind==='care'||mobL==='main'?1:0), coolN= S.prof.stretch===0? 0: Math.max(1,Math.min(5,(M<=20? 2: M<=40? 3: 4)+sp+(mobL==='main'||mobL==='some'?1:0)));
+  const X=S.dayx[d]||{}, sp=(S.pref||{}).str||0, M=o.mins||S.prof.mins||30, gen= M<=20? 90: R.warm.gen, mobL= S.prof.kind==='care'? '': (dLv('mobility')||(pfocusOf()==='health'?'main':'')), mob=(M<=20? 1: M<=40? 2: 3)+(S.prof.kind==='care'||mobL==='main'?1:0), coolN= S.prof.stretch===0? 0: Math.max(1,Math.min(5,(M<=20? 2: M<=40? 3: 4)+sp+(mobL==='main'||mobL==='some'?1:0)));
   const warm=[], cardio=[], cool=[];
   // warm-up: a couple of minutes to raise your heart rate, then moves for the muscles about to work
   if(any||rec){ const gk=cardioPick(g,R,d,'warm'), ge=EX[gk];
@@ -246,9 +248,10 @@ function withBlocks(d,out,g,r,full){ const B=dayBlocks(d,out,g,{light:r&&r.light
   const fix=a=>a.filter(it=>!(mod[it.id]&&mod[it.id].skip)).map(it=>{ let x= sub[it.id]&&EX[sub[it.id]]? swapItem(it,sub[it.id],d): it; x=Object.assign({},x,{blk:it.blk});
     const md=mod[it.id]; if(md) for(const f of ['sets','reps','sec']) if(md[f]&&f in x) x[f]=md[f]; if(it.rs!=null) x.rs=it.rs; return x; });
   // hard cardio in a saved workout goes after the lifting, so your strength goes into the weights; easy cardio can warm you up
-  // and stretches or recovery saved in a workout join the cool-down, not the warm-up
-  const hardC=x=>exOf(x).ph==='cardio'&&!exOf(x).lo, coolC=x=>exOf(x).ph==='cool', sw=out.filter(x=>exOf(x).warm&&!hardC(x)&&!coolC(x)), sc=out.filter(x=>exOf(x).warm&&hardC(x)), sk=out.filter(x=>exOf(x).warm&&coolC(x)), lift=out.filter(x=>!exOf(x).warm);
-  return fix(B.warm.slice(0,1)).concat(sw,fix(B.warm.slice(1)),lift,sc,fix(B.cardio),sk,fix(B.cool)); }
+  // crisp athletic/skill primers (pw & nc) go right after warm-up and before heavy lifting (80/20 ordering); stretches/recovery join cool-down
+  const hardC=x=>exOf(x).ph==='cardio'&&!exOf(x).lo, coolC=x=>exOf(x).ph==='cool', isPr=x=>!!(x.primer||(exOf(x).pw&&exOf(x).nc));
+  const sw=out.filter(x=>exOf(x).warm&&!hardC(x)&&!coolC(x)), sc=out.filter(x=>exOf(x).warm&&hardC(x)), sk=out.filter(x=>exOf(x).warm&&coolC(x)), pr=out.filter(x=>!exOf(x).warm&&isPr(x)), lift=out.filter(x=>!exOf(x).warm&&!isPr(x));
+  return fix(B.warm.slice(0,1)).concat(sw,fix(B.warm.slice(1)),pr,lift,sc,fix(B.cardio),sk,fix(B.cool)); }
 // what part of the session an item belongs to
 const phaseOf=it=>{ const ex=exOf(it); return it.blk||(ex.warm? (ex.ph||'warm'): 'main'); };
 const PHN={warm:'Warm-up',main:'Workout',cardio:'Cardio',cool:'Cool-down'};

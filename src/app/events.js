@@ -214,8 +214,8 @@ document.addEventListener('click',e=>{
   const a=t.dataset.act; if(!a) return; const id=t.dataset.id, inSheet=!$('#sheet').hidden;
   // remember where the tapped row sits on screen, so a re-render keeps it right under your finger
   const an= t.closest(inSheet? '#sheet [data-anchor]': '#main [data-anchor]'); ANCHOR= an? {id:an.dataset.anchor, top:an.getBoundingClientRect().top, sheet:inSheet}: null;
-  // disciplines and sports: the same editor in setup (su) and on the Profile page (pd)
-  { const m=/^(su|pd)(dsc|dlv|spt|sse|sdy)$/.exec(a); if(m){ if(m[1]==='su'){ const d=ui.setup.d; d.disc=d.disc||clone(discOf({kind:d.kind==='custom'?'full':d.kind})); if(trainTap(d,m[2],t,d.kind!=='stretch')) render(); }
+  // Focus, variety and sports: the same editor in setup (su) and on the Drawer / Profile sheet (pd)
+  { const m=/^(su|pd)(pfc|var|dsc|dlv|spt|sse|sdy)$/.exec(a); if(m){ if(m[1]==='su'){ const d=ui.setup.d; d.disc=d.disc||clone(discOf({kind:d.kind==='custom'?'full':d.kind})); if(trainTap(d,m[2],t,d.kind!=='stretch')) render(); }
       else { const T=trainOf(S.prof); if(trainTap(T,m[2],t,kindOf()!=='stretch')){ trainSave(T); render(); reSheet(openTrain); } } return; } }
   // cycle and life stage: the same editor in setup (su) and on Profile (pd)
   { const m=/^(su|pd)(cyc|clr|stg)$/.exec(a); if(m){ if(m[1]==='su'){ const d=ui.setup.d; setupRead(); if(lifeTap(d.life2||(d.life2=lifeDraft(S.prof)),m[2],t)) render(); }
@@ -627,6 +627,8 @@ document.addEventListener('click',e=>{
     case 'traintab': ui.trainTab=t.dataset.v||'plan'; render(); window.scrollTo(0,0); break;
     case 'trainstart': { const d=todayISO(); goDate(d); ui.view='today'; closeAll(); lockDay(d); sesFrom(t); ui.live=d; ui.ovr=null; unlockAudio(); sfx('start'); wake(); render(); } break;
     case 'gohealthbuild': ui.bmode='build'; closeAll(); go('progress'); break;
+    case 'tryopen': openTryPreview(t.dataset.sid); break;
+    case 'tryapply': applyTrySession(t.dataset.sid); break;
     case 'actopen': if(typeof openActivityLogger==='function') openActivityLogger(t.dataset.d2||ui.date); else toast('Activity logger opens here.'); break;
     case 'sunext': setupRead(); suStep(ui.setup,1); render(); window.scrollTo(0,0); break;
     case 'suback': setupRead(); suStep(ui.setup,-1); render(); window.scrollTo(0,0); break;
