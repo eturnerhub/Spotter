@@ -189,11 +189,6 @@ function flowOf(it,d,p){ if(!it) return 'fin';
   if(doneOf(p,it)>=it.sets) return 'done';
   if(ui.work&&ui.work.id===it.id&&ui.work.d===d) return 'work';
   return 'ready'; }
-/* session heat, 0 to 1: the working sets done (lifting and cardio) out of those planned, nudged up a little for each move
-   rated hard. Back to 0 once the last working set is in (the cool-down and finish are calm). */
-function sesHeat(items,p){ const W=items.filter(x=>['main','cardio'].includes(phaseOf(x))), tot=W.reduce((a,x)=>a+x.sets,0); if(!tot) return 0;
-  const done=W.reduce((a,x)=>a+Math.min(x.sets,doneOf(p,x)),0); if(done>=tot) return 0;
-  const hard=Object.keys(p.f||{}).filter(k=>p.f[k]==='h'&&W.some(x=>x.ex===k)).length; return Math.min(1,done/tot+.06*hard); }
 function sesCur(d,items,p){ if(T&&T.date===d) return items.find(x=>x.id===T.id)||curItem(items,p);
   if(ui.cele&&ui.cele.d===d){ const c=items.find(x=>x.id===ui.cele.id); if(c) return c; }
   if(R&&R.date===d&&!(ui.edit&&!ui.edit.auto)&&(R.go||R.end-Date.now()<=5000)){ const nx=items.find(x=>x.id===R.nid); if(nx) return nx; } return curItem(items,p); }
@@ -208,10 +203,10 @@ function renderSes(){ const el=$('#ses'); if(!el) return; const d= ui.view==='to
   if(had) morphHTML(el,sessionView(d)); else el.innerHTML=sessionView(d);
   if(moved){ void el.offsetWidth; requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.remove('notr'))); }
   const st=$('.s-tt',el); el.dataset.sec= st? st.dataset.sec: 'main';
-  // the flow state of the move on screen (ready, work, rest, done or fin) and how far into the session's hard work you are
-  // (--heat): the theme turns them into the calm or warm look of the screen
+  // the flow state of the move on screen (ready, work, rest, done or fin): the theme turns it into the calm or locked-in
+  // look of the screen
   if(cur&&!had&&flowOf(cur,d,p)==='ready'&&!(ui.rdy&&ui.rdy.id===cur.id)) ui.rdy={id:cur.id,d,at:Date.now()};
-  el.dataset.state= cur? flowOf(cur,d,p): 'fin'; el.style.setProperty('--heat',sesHeat(items,p).toFixed(3));
+  el.dataset.state= cur? flowOf(cur,d,p): 'fin';
   el.hidden=false; document.body.classList.add('ses-on'); SES_A=aid;
   const pn=$('.pane',el), rm=RM.matches;
   // a new figure is drawn straight away, not a frame later
@@ -358,7 +353,8 @@ function tmState(it,d){ const now=Date.now(), X=exOf(it);
   if(fl==='ready'){ const at=ui.rdy&&ui.rdy.id===it.id&&ui.rdy.d===d? ui.rdy.at: 0, pd=now-at, pop=!!at&&pd<RDY_MS&&!RM.matches;
     return {cls:'tm-rdy'+(pop?' tm-pop':''), lab:'', dig:RDY, pr:100, pd: pop? pd: 0, btn:1}; }
   return null; }
-const RDY_MS=1800, RDY='<svg class="rdy-ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.6l4.3 4.3L19.2 7" pathLength="1"/></svg>Ready';
+// (yellow, with a play mark: still to do. Green and a check are for done.)
+const RDY_MS=1800, RDY='<svg class="rdy-ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.8v12.4L18.2 12z" pathLength="1"/></svg>Ready';
 // every set of the move done: the pill says Done and the line runs all the way round, both green, and they stay
 const TM_END={cls:'tm-done tm-end', lab:'', dig:'Done', pr:100};
 // the top of the card: which set (tap to see or fix the ones you've done) on the left, the target on the right

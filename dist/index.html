@@ -1513,8 +1513,8 @@ h1,.hero h1,.pht h1,.tt h1,.fin h2,.bhd .tname,.lohd h1{font-family:var(--disp);
 .ses{position:fixed;left:0;right:0;top:0;height:100vh;height:100dvh;z-index:45;display:grid;grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1fr);overflow:hidden;isolation:isolate;
   background:radial-gradient(140% 60% at 50% 0%,color-mix(in srgb,var(--navy) 10%,transparent),transparent 70%),var(--bg)}
 .ses[hidden]{display:none}
-/* session heat behind everything: a warm glow rising from the bottom of the screen (amber, then ember) */
-.ses::before,.ses::after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0}
+/* locked in: a warm glow rising from the bottom of the screen while a set is under way */
+.ses::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0}
 body.ses-on{overflow:hidden}
 body.ses-on .tabbar{visibility:hidden}
 .s-band{position:relative;overflow:hidden;color:#fff;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) 10px env(safe-area-inset-left,0px);
@@ -3155,19 +3155,20 @@ body[data-view=loadouts]{--pg:#43DE9A;--pg2:#45C8E8}
 #ses .sx3.tm-upm .tbd-t{stroke:rgba(255,255,255,.07)}
 #ses .sx3.tm-upm .tbd-p{opacity:.5}
 #ses .sx3.tm-up .tbd-p,#ses .sx3.tm-up .tbd-g,#ses .sx3.tm-up .tpill,#ses .sx3.tm-up .tpill .tdig{transition:stroke 2.4s ease,opacity 1s ease,border-color 2.4s ease,color 2.4s ease}
-/* the Ready bar: a new move's card, set up and waiting for you. It lands once (tm-pop): the pill pops, a check draws itself,
+/* the Ready bar: a new move's card, set up and waiting for you. Yellow, since it's still to do (green means done). It
+   lands once (tm-pop): the pill pops, a play mark draws itself,
    a ring ripples out, the line runs full and a bright stroke goes once round the card. Then it breathes, slowly, until you
    tap it or log the set: no counting, no sound. (--pd: how far into the landing a card drawn part way through it is, so a
    redraw carries on rather than starting over.) */
 #ses .sx3{--pd0:var(--pd,0ms)}
-#ses .sx3.tm-rdy{--tc:#43DE9A}
-#ses .sx3.tm-rdy .tpill{border-color:var(--tc);background:color-mix(in srgb,#43DE9A 15%,#0E1130);box-shadow:0 8px 20px rgba(0,0,0,.35),0 0 22px -6px var(--tc)}
+#ses .sx3.tm-rdy{--tc:#FFD23F}
+#ses .sx3.tm-rdy .tpill{border-color:var(--tc);background:color-mix(in srgb,#FFD23F 14%,#0E1130);box-shadow:0 8px 20px rgba(0,0,0,.35),0 0 22px -6px var(--tc)}
 #ses .sx3.tm-rdy .tpill .tdig{display:inline-flex;align-items:center;gap:7px;font-size:26px;color:var(--tc)}
-#ses .tdig .rdy-ck{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+#ses .tdig .rdy-ck{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 #ses .sx3.tm-rdy .tbd-p,#ses .sx3.tm-rdy .tbd-g{opacity:0}
 #ses .sx3.tm-rdy .tpill::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:0 0 26px 3px var(--tc);opacity:.15;animation:rdyBreath 2.8s ease-in-out infinite}
 #ses .sx3.tm-rdy.tm-pop .tpill::before{animation-delay:calc(var(--pd0) + 1.3s)}
-#ses .tbd-s{fill:none;stroke:#C4FFE2;stroke-width:7;stroke-linecap:round;stroke-dasharray:12 88;opacity:0}
+#ses .tbd-s{fill:none;stroke:#FFF1B8;stroke-width:7;stroke-linecap:round;stroke-dasharray:12 88;opacity:0}
 #ses .sx3.tm-pop .tpill{animation:rdyPop .75s cubic-bezier(.2,1.5,.35,1) both;animation-delay:var(--pd0)}
 #ses .sx3.tm-pop .tpill::after{content:'';position:absolute;inset:-3px;border-radius:inherit;border:2.5px solid var(--tc);pointer-events:none;animation:rdyRing 1.1s ease-out both;animation-delay:calc(var(--pd0) + 120ms)}
 #ses .sx3.tm-pop .rdy-ck path{stroke-dasharray:1;animation:rdyCk .45s cubic-bezier(.4,0,.2,1) both;animation-delay:calc(var(--pd0) + 180ms)}
@@ -3187,31 +3188,23 @@ body[data-view=loadouts]{--pg:#43DE9A;--pg2:#45C8E8}
 #ses button.tpill:focus-visible{outline:3px solid #fff;outline-offset:3px}
 @media (prefers-reduced-motion:reduce){#ses .sx3.tm-pop .tpill,#ses .sx3.tm-pop .tpill::after,#ses .sx3.tm-pop .rdy-ck path,#ses .sx3.tm-pop .tbd-p,#ses .sx3.tm-pop .tbd-g,#ses .sx3.tm-pop .tbd-s{animation:none!important}
   #ses .sx3.tm-rdy .tpill::before{animation:none;opacity:.4}}
-/* ---------- the workout's three states (data-state on the session) and session heat (--heat, 0 to 1) ----------
-   ready: everything in view, the Ready bar waiting. work: a set under way; the header, tabs and Swap step back, the set's
-   numbers sharpen and the card glows warm, more as the session goes on (amber early, ember late). rest: an exhale; the
-   glow all but goes, the screen settles. The finish (and the cool-down) are calm. Only opacity moves, so it stays smooth;
-   no bars, just the glow around and under the card. */
-#ses{--k:0;--hk:calc(var(--k)*(.3 + .7*var(--heat,0)))}
-#ses[data-state=ready]{--k:.22}
+/* ---------- the workout's three states (data-state on the session) ----------
+   ready: everything in view, the Ready bar waiting. work: a set under way, locked in; the header, tabs and Swap step back,
+   the set's numbers sharpen and a steady warm glow sits around and under the card (the same all session: it doesn't build).
+   rest: an exhale; the glow goes and the screen settles. The cool-down and the finish are calm. Only opacity moves, so it
+   stays smooth. The glow has no edge line of its own, so a timer line on the card's border is the only line there. */
+#ses{--k:0}
 #ses[data-state=work]{--k:1}
-#ses[data-state=rest]{--k:.12}
-#ses[data-state=done]{--k:.1}
-#ses[data-sec=cool],#ses[data-sec=warm]{--k:0}
-#ses[data-sec=warm][data-state=work]{--k:.45}
-#ses::before{background:radial-gradient(130% 55% at 50% 108%,rgba(255,170,70,.2),transparent 70%);opacity:calc(var(--hk)*(1 - var(--heat,0)));transition:opacity 1.2s ease}
-#ses::after{background:radial-gradient(130% 55% at 50% 108%,rgba(255,84,38,.24),transparent 70%);opacity:calc(var(--hk)*var(--heat,0));transition:opacity 1.2s ease}
+#ses[data-sec=warm][data-state=work]{--k:.5}
+#ses[data-sec=cool]{--k:0}
+#ses::before{background:radial-gradient(130% 55% at 50% 108%,rgba(255,160,70,.2),transparent 70%);opacity:var(--k);transition:opacity 1.2s ease}
 #ses .sx3>.sxc{isolation:isolate}
-#ses .sxh{position:absolute;inset:-1px;z-index:-1;border-radius:inherit;pointer-events:none}
-#ses .sxh::before,#ses .sxh::after{content:'';position:absolute;inset:0;border-radius:inherit;opacity:0;transition:opacity 1.2s ease}
-#ses .sxh::before{box-shadow:inset 0 0 0 1.5px rgba(255,181,71,.75),inset 0 0 40px -10px rgba(255,170,70,.55),0 0 26px -8px rgba(255,170,70,.6);
-  background:radial-gradient(110% 70% at 50% 100%,rgba(255,170,70,.12),transparent 70%);opacity:calc(var(--hk)*(1 - var(--heat,0)))}
-#ses .sxh::after{box-shadow:inset 0 0 0 1.5px rgba(255,96,48,.8),inset 0 0 46px -10px rgba(255,84,38,.6),0 0 30px -8px rgba(255,84,38,.65);
-  background:radial-gradient(110% 70% at 50% 100%,rgba(255,84,38,.14),transparent 70%);opacity:calc(var(--hk)*var(--heat,0))}
+#ses .sxh{position:absolute;inset:-1px;z-index:-1;border-radius:inherit;pointer-events:none;opacity:var(--k);transition:opacity 1.2s ease;
+  box-shadow:0 0 30px -6px rgba(255,150,60,.55),inset 0 0 60px -18px rgba(255,150,60,.4);background:radial-gradient(110% 70% at 50% 100%,rgba(255,150,60,.12),transparent 70%)}
 #ses .pane.peek .sxh{display:none}
 /* into work: quicker; into rest: a slow exhale */
-#ses[data-state=work]::before,#ses[data-state=work]::after,#ses[data-state=work] .sxh::before,#ses[data-state=work] .sxh::after{transition-duration:.7s}
-#ses[data-state=rest]::before,#ses[data-state=rest]::after,#ses[data-state=rest] .sxh::before,#ses[data-state=rest] .sxh::after{transition-duration:1.6s}
+#ses[data-state=work]::before,#ses[data-state=work] .sxh{transition-duration:.7s}
+#ses[data-state=rest]::before,#ses[data-state=rest] .sxh{transition-duration:1.6s}
 #ses .s-band,#ses .xcar,#ses .xsub,#ses .xtags,#ses .vseg{transition:opacity .6s ease}
 #ses[data-state=work] :is(.s-band,.xcar,.xsub,.xtags,.vseg){opacity:.5}
 #ses .sxt>small{transition:color .5s ease}
@@ -10534,11 +10527,6 @@ function flowOf(it,d,p){ if(!it) return 'fin';
   if(doneOf(p,it)>=it.sets) return 'done';
   if(ui.work&&ui.work.id===it.id&&ui.work.d===d) return 'work';
   return 'ready'; }
-/* session heat, 0 to 1: the working sets done (lifting and cardio) out of those planned, nudged up a little for each move
-   rated hard. Back to 0 once the last working set is in (the cool-down and finish are calm). */
-function sesHeat(items,p){ const W=items.filter(x=>['main','cardio'].includes(phaseOf(x))), tot=W.reduce((a,x)=>a+x.sets,0); if(!tot) return 0;
-  const done=W.reduce((a,x)=>a+Math.min(x.sets,doneOf(p,x)),0); if(done>=tot) return 0;
-  const hard=Object.keys(p.f||{}).filter(k=>p.f[k]==='h'&&W.some(x=>x.ex===k)).length; return Math.min(1,done/tot+.06*hard); }
 function sesCur(d,items,p){ if(T&&T.date===d) return items.find(x=>x.id===T.id)||curItem(items,p);
   if(ui.cele&&ui.cele.d===d){ const c=items.find(x=>x.id===ui.cele.id); if(c) return c; }
   if(R&&R.date===d&&!(ui.edit&&!ui.edit.auto)&&(R.go||R.end-Date.now()<=5000)){ const nx=items.find(x=>x.id===R.nid); if(nx) return nx; } return curItem(items,p); }
@@ -10553,10 +10541,10 @@ function renderSes(){ const el=$('#ses'); if(!el) return; const d= ui.view==='to
   if(had) morphHTML(el,sessionView(d)); else el.innerHTML=sessionView(d);
   if(moved){ void el.offsetWidth; requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.remove('notr'))); }
   const st=$('.s-tt',el); el.dataset.sec= st? st.dataset.sec: 'main';
-  // the flow state of the move on screen (ready, work, rest, done or fin) and how far into the session's hard work you are
-  // (--heat): the theme turns them into the calm or warm look of the screen
+  // the flow state of the move on screen (ready, work, rest, done or fin): the theme turns it into the calm or locked-in
+  // look of the screen
   if(cur&&!had&&flowOf(cur,d,p)==='ready'&&!(ui.rdy&&ui.rdy.id===cur.id)) ui.rdy={id:cur.id,d,at:Date.now()};
-  el.dataset.state= cur? flowOf(cur,d,p): 'fin'; el.style.setProperty('--heat',sesHeat(items,p).toFixed(3));
+  el.dataset.state= cur? flowOf(cur,d,p): 'fin';
   el.hidden=false; document.body.classList.add('ses-on'); SES_A=aid;
   const pn=$('.pane',el), rm=RM.matches;
   // a new figure is drawn straight away, not a frame later
@@ -10703,7 +10691,8 @@ function tmState(it,d){ const now=Date.now(), X=exOf(it);
   if(fl==='ready'){ const at=ui.rdy&&ui.rdy.id===it.id&&ui.rdy.d===d? ui.rdy.at: 0, pd=now-at, pop=!!at&&pd<RDY_MS&&!RM.matches;
     return {cls:'tm-rdy'+(pop?' tm-pop':''), lab:'', dig:RDY, pr:100, pd: pop? pd: 0, btn:1}; }
   return null; }
-const RDY_MS=1800, RDY='<svg class="rdy-ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.6l4.3 4.3L19.2 7" pathLength="1"/></svg>Ready';
+// (yellow, with a play mark: still to do. Green and a check are for done.)
+const RDY_MS=1800, RDY='<svg class="rdy-ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.8v12.4L18.2 12z" pathLength="1"/></svg>Ready';
 // every set of the move done: the pill says Done and the line runs all the way round, both green, and they stay
 const TM_END={cls:'tm-done tm-end', lab:'', dig:'Done', pr:100};
 // the top of the card: which set (tap to see or fix the ones you've done) on the left, the target on the right

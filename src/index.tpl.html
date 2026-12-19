@@ -1513,8 +1513,8 @@ h1,.hero h1,.pht h1,.tt h1,.fin h2,.bhd .tname,.lohd h1{font-family:var(--disp);
 .ses{position:fixed;left:0;right:0;top:0;height:100vh;height:100dvh;z-index:45;display:grid;grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1fr);overflow:hidden;isolation:isolate;
   background:radial-gradient(140% 60% at 50% 0%,color-mix(in srgb,var(--navy) 10%,transparent),transparent 70%),var(--bg)}
 .ses[hidden]{display:none}
-/* session heat behind everything: a warm glow rising from the bottom of the screen (amber, then ember) */
-.ses::before,.ses::after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0}
+/* locked in: a warm glow rising from the bottom of the screen while a set is under way */
+.ses::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0}
 body.ses-on{overflow:hidden}
 body.ses-on .tabbar{visibility:hidden}
 .s-band{position:relative;overflow:hidden;color:#fff;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) 10px env(safe-area-inset-left,0px);
