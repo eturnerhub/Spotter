@@ -1783,3 +1783,72 @@ body[data-view=loadouts]{--pg:#43DE9A;--pg2:#45C8E8}
 :root .loadfail{margin:10px 0 14px;border:1.5px solid var(--coral)}
 :root .loadfail h3{margin:0 0 6px;font-size:17px}
 :root .loadfail p{margin:0 0 10px;font-size:14px;line-height:1.4;color:var(--mut)}
+
+/* ---------- Batch 2: 3-tab layout, side drawer, Home & Train hubs ---------- */
+:root .top .wrap{gap:12px}
+:root .menub{width:40px;height:40px;border-radius:12px;background:var(--card2);color:var(--ink);display:grid;place-items:center;flex:none}
+:root .menub .ic{width:21px;height:21px}
+@media(max-width:899px){
+  :root .tabbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+  :root .tab{justify-content:center;min-width:0}
+}
+:root .drawer{position:fixed;inset:0;z-index:80;background:rgba(6,8,22,.64);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:flex;justify-content:flex-start}
+:root .drawer[hidden]{display:none}
+:root .drpan{width:min(340px,88vw);max-width:100%;height:100%;background:var(--bg);border-right:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 16px 40px rgba(0,0,0,.45)}
+:root .drhd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);flex:none}
+:root .drhd .brand{margin-right:0}
+:root .drbody{flex:1;min-height:0;overflow-y:auto;padding:12px 12px calc(20px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px}
+:root .drgrp{display:flex;flex-direction:column;gap:6px}
+:root .drgrp h4{margin:2px 8px 2px;font-size:12.5px;font-weight:700;color:var(--mut);letter-spacing:.04em;text-transform:uppercase}
+:root .drow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:11px 12px;color:var(--ink)}
+:root .drow:hover{background:var(--card2)}
+:root .drow>.ic{width:20px;height:20px;color:var(--mint2);flex:none}
+:root .drow>span{flex:1;min-width:0}
+:root .drow b{display:block;font-size:15px;line-height:1.25}
+:root .drow small{display:block;font-size:12.5px;color:var(--mut);line-height:1.3;margin-top:2px;overflow-wrap:anywhere}
+/* Home quick bar: Check-in + Log Activity */
+:root .hquick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+:root .hqb{display:flex;align-items:center;gap:10px;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:18px;padding:11px 12px;color:var(--ink);min-width:0}
+:root .hqb:hover{background:var(--card2)}
+:root .hqb>.ic{width:20px;height:20px;color:var(--mint2);flex:none}
+:root .hqb.act>.ic{color:var(--good)}
+:root .hqb>span{flex:1;min-width:0}
+:root .hqb b{display:block;font-size:14px;line-height:1.2}
+:root .hqb small{display:block;font-size:12px;color:var(--mut);line-height:1.25;margin-top:2px}
+@media(max-width:340px){:root .hquick{grid-template-columns:1fr}}
+/* Home optional Diet strip */
+:root .hdiet{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:12px 15px;border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);margin:0}
+:root .hdiet:hover{background:var(--card2)}
+:root .hd-t{display:flex;align-items:center;gap:8px;min-width:0}
+:root .hd-t .ic{width:18px;height:18px;color:var(--good);flex:none}
+:root .hd-t b{font-size:14.5px}
+:root .hd-t small{font-size:12.5px;color:var(--mut);margin-left:4px}
+:root .hd-m{display:flex;flex-wrap:wrap;gap:12px;align-items:baseline}
+:root .hd-m span{display:flex;align-items:baseline;gap:4px}
+:root .hd-m b{font-family:var(--disp);font-size:17px;color:var(--volt)}
+:root .hd-m small{font-size:12px;color:var(--mut)}
+/* Home living-week summary */
+:root .hweek{padding:16px;margin-bottom:0}
+:root .hwh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+:root .hwh h3{margin:0;font-size:18px}
+:root .hwh small{display:block;font-size:13px;color:var(--mut);margin-top:2px}
+:root .hwgs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+:root .hwg span{display:flex;justify-content:space-between;align-items:baseline;font-size:13.5px;margin-bottom:4px}
+:root .hwg small{color:var(--mut);font-size:12.5px}
+:root .hwb{display:block;height:7px;border-radius:999px;background:var(--well);overflow:hidden}
+:root .hwb b{display:block;height:100%;border-radius:999px;background:var(--gc,var(--mint))}
+:root .hwg.g-push{--gc:var(--g-push)}:root .hwg.g-pull{--gc:var(--g-pull)}:root .hwg.g-legs{--gc:var(--g-legs)}:root .hwg.g-core{--gc:var(--g-core)}
+:root .hwc{display:flex;align-items:center;gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:13.5px;color:var(--mut)}
+:root .hwc .ic{width:17px;height:17px;color:#FF7A6B;flex:none}
+:root .hwc b{color:var(--ink)}
+/* Train tab quick bar and sub-navigation */
+:root .trbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;margin-bottom:12px;border-radius:20px}
+:root .trbar b{display:block;font-size:15.5px}
+:root .trbar small{display:block;font-size:13px;color:var(--mut);margin-top:2px}
+:root .trnav{margin:0 0 14px}
+:root .trnav .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
+:root .trnav .seg button{min-width:0;padding:8px 6px;font-size:14px;white-space:nowrap}
+:root .subfx{margin-top:10px;padding:12px;border-radius:16px;background:var(--card2)}
+:root .aboutb h4{margin:12px 0 4px;font-size:15px}
+:root .aboutb p{font-size:14.5px;color:var(--mut);line-height:1.5;margin:0 0 8px}
+

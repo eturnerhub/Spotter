@@ -269,7 +269,7 @@ const TIGHT={hips:{n:'Hips',str:['hip_flexor_stretch','figure_four_stretch'],mob
 // what feels sore today, and the muscles behind each answer
 const SORE={chest:{n:'Chest',m:['chest','front_delts']},back:{n:'Back',m:['lats','upper_back','traps','lower_back']},shoulders:{n:'Shoulders',m:['side_delts','rear_delts','front_delts']},
   arms:{n:'Arms',m:['biceps','triceps','forearms']},legs:{n:'Legs',m:['quads','hamstrings','adductors','calves']},glutes:{n:'Glutes',m:['glutes']},core:{n:'Core',m:['abs','obliques']}};
-const DEF_PROF={done:0, disc:{}, sports:{}, discO:'', sportO:'', cyc:0, stage:'', due:'', born:'', clear:0, kind:'full', life:0, lifeT:[], exp:'back', days:3, mins:30, limits:[], sex:'', age:0, name:'', split:'auto', sleep:'ok', move:'mix', eat:'same', pro:'some', cardio:'auto', stretch:1, push:'', pull:'', jog:'', stress:'mid', sport:'none', tight:[], dow:[], mob:{}, mobAt:''};
+const DEF_PROF={done:0, disc:{}, sports:{}, discO:'', sportO:'', pfocus:'strength', variety:'balanced', dietMode:'off', dietHome:1, cyc:0, stage:'', due:'', born:'', clear:0, kind:'full', life:0, lifeT:[], exp:'back', days:3, mins:30, limits:[], sex:'', age:0, name:'', split:'auto', sleep:'ok', move:'mix', eat:'same', pro:'some', cardio:'auto', stretch:1, push:'', pull:'', jog:'', stress:'mid', sport:'none', tight:[], dow:[], mob:{}, mobAt:''};
 const BREGS={arms:['biceps','triceps'], sh:['side_delts','rear_delts'], chest:['chest'], back:['lats','upper_back'], core:['abs'], glutes:['glutes'], legs:['quads','hamstrings'], calves:['calves']};
 const DEF_BODY={hIn:69, lb:170, goal:170, fat:'avg', goalName:'', goalDate:'', focus:[], bfm:'est', bf:0, waistIn:0, shF:0, hpF:0, dist:'', tune:{}};
 
@@ -405,6 +405,11 @@ function sanitize(d){
       disc:Object.fromEntries(Object.entries(p.disc&&typeof p.disc==='object'? p.disc: {}).filter(([k,v])=>DISC[k]&&DLV[v])),
       sports:Object.fromEntries(Object.entries(p.sports&&typeof p.sports==='object'? p.sports: {}).filter(([k,v])=>SPORT[k]&&v&&SEAS[v.s]).map(([k,v])=>[k,{s:v.s,days:[...new Set((Array.isArray(v.days)?v.days:[]).map(Number).filter(x=>Number.isInteger(x)&&x>=0&&x<=6))].sort((a,b)=>a-b)}])),
       discO:String(p.discO||'').trim().slice(0,30), sportO:String(p.sportO||'').trim().slice(0,30),
+      // primary focus, variety dial and diet strip preferences (migrated smoothly from existing profiles)
+      pfocus:['strength','health','stamina','sports'].includes(p.pfocus)? p.pfocus: (p.kind==='care'||p.kind==='stretch'? 'health': (p.disc&&(p.disc.cardio==='main'||p.disc.endurance==='main'))? 'stamina': (p.disc&&p.disc.athletic==='main')? 'sports': 'strength'),
+      variety:['focused','balanced','explorer'].includes(p.variety)? p.variety: 'balanced',
+      dietMode:['off','simple','full'].includes(p.dietMode)? p.dietMode: 'off',
+      dietHome:p.dietHome===0? 0: 1,
       // cycle and life stage, all optional
       cyc:p.cyc?1:0, stage:LSTAGE[p.stage]? p.stage: '', due:DATERE.test(p.due||'')? p.due: '', born:DATERE.test(p.born||'')? p.born: '', clear:p.clear?1:0}; if(s.prof.dow.length) s.prof.days=s.prof.dow.length; if(p.legacy&&!p.done) s.prof.legacy=1; }
   else { // a saved plan from before profiles: keep it, and fill what we can from it
@@ -505,10 +510,10 @@ function bodyModel(b,p,o){ o=o||{}; p=p||S.prof; const sx=sexOf(p), lb=o.lb!=nul
     bf:Math.round(bf*10)/10, ffmi:Math.round(ffmi*10)/10, m, lb, lean:lb*(1-bf/100), key:''}; }
 // a short key that changes whenever the shape does (figures are cached by it)
 const bodyKey=B=> B? [B.bw,B.fat,B.shF,B.hpF,B.belly,B.f,...Object.values(B.mus||{})].map(x=>(+x||0).toFixed(3)).join(','): '';
-function bodyChanged(prevOnly){ BUILD=calcBuild(S.body,false); persist(); if(ui.view==='profile'&&document.querySelector('.bbuild')) refreshBuild(prevOnly); else render(); }
+function bodyChanged(prevOnly){ BUILD=calcBuild(S.body,false); persist(); if((ui.view==='profile'||ui.view==='progress')&&document.querySelector('.bbuild')) refreshBuild(prevOnly); else render(); }
 function calcBuild(b,useGoal){ const B=bodyModel(b,S&&S.prof,useGoal? {lb:b.goal}: null); B.key=bodyKey(B); return B; }
 BUILD=calcBuild(S.body,false);
-const ui={live:null, ovr:null, loSel:null, loFrom:'profile', loDb:false, covOpen:null, covPrev:null, wkT:null, dayT:null, view:'today', date:todayISO(), active:null, pane:'watch', step:0, spin:false, yaw:40, month:todayISO(), wk:wkStart(todayISO()), planTab:'week', statMode:'plan',
+const ui={live:null, ovr:null, loSel:null, loFrom:'today', loDb:false, covOpen:null, covPrev:null, wkT:null, dayT:null, view:'today', trainTab:'plan', drawer:false, date:todayISO(), active:null, pane:'watch', step:0, spin:false, yaw:40, month:todayISO(), wk:wkStart(todayISO()), planTab:'week', statMode:'plan',
   adjT:null, focusPick:null, libQ:'', libG:'', libAll:false, pickLo:null, confirm:null, openLo:null, edit:null, setup:null};
 
 /* ---------- persistence ---------- */

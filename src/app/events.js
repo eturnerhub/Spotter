@@ -16,17 +16,17 @@ function reSheet(fn){ const sh=$('#sheet'), st=sh.hidden?0:$('.shin',sh).scrollT
 /* ---------- render ---------- */
 const LOGO='<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="11" width="4" height="10" rx="1.6"/><rect x="25" y="11" width="4" height="10" rx="1.6"/><rect x="7.5" y="8" width="4" height="16" rx="1.6"/><rect x="20.5" y="8" width="4" height="16" rx="1.6"/><rect x="11" y="14.6" width="10" height="2.8" rx="1.2"/></svg>';
 let ANCHOR=null;
-const VIEWS={today:viewToday, plan:viewBuild, exercises:viewExercises, progress:viewBody, profile:viewProfile, loadouts:viewLoadouts, builder:viewBuilder};
+const VIEWS={today:viewToday, plan:viewTrain, exercises:viewExercises, progress:viewHealth, profile:viewProfile, loadouts:viewLoadouts, builder:viewBuilder};
 let LASTV='';
 function render(){
   const setup=!!ui.setup; if(!setup){ autoMove(); autoFold(); } document.body.dataset.view= setup? 'setup': ui.view;
-  const tv= ui.view==='loadouts'? (ui.loFrom||'profile'): ui.view==='builder'? 'plan': ui.view;
+  const tv= ui.view==='loadouts'? (ui.loFrom==='plan'||ui.loFrom==='progress'?ui.loFrom:'today'): (ui.view==='builder'||ui.view==='exercises')? 'plan': ui.view==='profile'? 'progress': ui.view;
   $$('.tab').forEach(b=>b.setAttribute('aria-current', !setup&&b.dataset.go===tv?'page':'false'));
   const kx={}; for(const el of $$('[data-keepx]')) kx[el.dataset.keepx]=el.scrollLeft;
   const sesUp=!setup&&ui.view==='today'&&SES&&SES===ui.date&&!$('#ses').hidden&&!$('#ses').classList.contains('leave')&&sesLive(SES);
   // the same page again: change only what changed, so nothing blinks, pictures keep moving and the scroll stays put.
   // A different page is drawn fresh.
-  if(!sesUp){ const m=$('#main'), key= setup? 'setup:'+(ui.setup.i||0): ui.view, html= setup? viewSetup(): VIEWS[ui.view]();
+  if(!sesUp){ const m=$('#main'), key= setup? 'setup:'+(ui.setup.i||0): ui.view+(ui.view==='plan'?':'+(ui.trainTab||'plan'):''), html= setup? viewSetup(): VIEWS[ui.view]();
     if(key===LASTV&&m.firstChild) morphHTML(m,html); else { m.innerHTML=html; LASTV=key; } }
   renderSes();
   // an open muscle sheet is redrawn in place, so its numbers follow every change
@@ -191,7 +191,8 @@ function setDay(dt,val){ const def=tplFor(wkStart(dt)).days[dowOf(dt)], cur=S.ov
   if(val===''){ delete S.overrides[dt]; return; }
   const lo= val==='rest'? null: val; const o={lo}; if(cur&&'light' in cur&&lo) o.light=cur.light;
   if(lo===def&&!('light' in o)) delete S.overrides[dt]; else S.overrides[dt]=o; }
-const go=v=>{ ui.view=v; closeAll(); if(location.hash.slice(1)!==v) history.replaceState(null,'','#'+v); render(); window.scrollTo(0,0); };
+const VIEW_ALIAS={home:'today',train:'plan',health:'progress'};
+const go=v=>{ v=VIEW_ALIAS[v]||v; ui.view=VIEWS[v]? v: 'today'; closeDrawer(); closeAll(); if(location.hash.slice(1)!==ui.view) history.replaceState(null,'','#'+ui.view); render(); window.scrollTo(0,0); };
 // where the session grows from: the button that opened it
 const sesFrom=t=>{ const r=t.getBoundingClientRect(); ui.sesFrom=[r.left+r.width/2,r.top+r.height/2]; ui.sesIn=1; };
 const goDate=d=>{ ui.date=d; ui.active=null; ui.pane='watch'; ui.step=0; ui.edit=null; ui.ovr=null; };
@@ -200,7 +201,7 @@ function editTarget(){ const E=ui.edit; if(!E) return null; const it=itemsFor(ui
 
 /* ---------- events ---------- */
 document.addEventListener('pointerdown',unlockAudio);
-document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!$('#sheet').hidden) closeSheet(); else if(e.key==='Escape'&&SES&&!$('#ses').hidden) leaveSes(()=>{ ui.ovr=ui.date; ui.live=null; ui.edit=null; render(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&$('#drawer')&&!$('#drawer').hidden) closeDrawer(); else if(e.key==='Escape'&&!$('#sheet').hidden) closeSheet(); else if(e.key==='Escape'&&SES&&!$('#ses').hidden) leaveSes(()=>{ ui.ovr=ui.date; ui.live=null; ui.edit=null; render(); });
   const t=e.target; if((e.key==='ArrowRight'||e.key==='ArrowLeft')&&t.classList&&t.classList.contains('xt')){ const n=e.key==='ArrowRight'? t.nextElementSibling: t.previousElementSibling; if(n){ e.preventDefault(); n.click(); requestAnimationFrame(()=>{ const o=$('.xt.on'); o&&o.focus(); }); } } });
 document.addEventListener('click',e=>{
   // a tap anywhere else puts the note away (but not the tap that made it)
@@ -214,7 +215,7 @@ document.addEventListener('click',e=>{
   // remember where the tapped row sits on screen, so a re-render keeps it right under your finger
   const an= t.closest(inSheet? '#sheet [data-anchor]': '#main [data-anchor]'); ANCHOR= an? {id:an.dataset.anchor, top:an.getBoundingClientRect().top, sheet:inSheet}: null;
   // disciplines and sports: the same editor in setup (su) and on the Profile page (pd)
-  { const m=/^(su|pd)(dsc|dlv|spt|sse|sdy)$/.exec(a); if(m){ if(m[1]==='su'){ const d=ui.setup.d; if(trainTap(d,m[2],t,d.kind!=='stretch')) render(); }
+  { const m=/^(su|pd)(dsc|dlv|spt|sse|sdy)$/.exec(a); if(m){ if(m[1]==='su'){ const d=ui.setup.d; d.disc=d.disc||clone(discOf({kind:d.kind==='custom'?'full':d.kind})); if(trainTap(d,m[2],t,d.kind!=='stretch')) render(); }
       else { const T=trainOf(S.prof); if(trainTap(T,m[2],t,kindOf()!=='stretch')){ trainSave(T); render(); reSheet(openTrain); } } return; } }
   // cycle and life stage: the same editor in setup (su) and on Profile (pd)
   { const m=/^(su|pd)(cyc|clr|stg)$/.exec(a); if(m){ if(m[1]==='su'){ const d=ui.setup.d; setupRead(); if(lifeTap(d.life2||(d.life2=lifeDraft(S.prof)),m[2],t)) render(); }
@@ -508,10 +509,10 @@ document.addEventListener('click',e=>{
     case 'dx': { const d=ui.adjD||ui.date; setDx(d,t.dataset.f,t.dataset.v); render(); reSheet(()=>openTodayAdj(d)); } break;
     case 'dxreset': { const d=t.dataset.d2||ui.adjD||ui.date, u=snapshot(); if(S.dayx[d]&&(S.dayx[d].mv||S.dayx[d].mvno)){ unmove(d); moveKey=''; } delete S.dayx[d]; delete S.sore[d]; delete S.gearDay[d]; unlockDay(d); persist(); render(); reSheet(()=>openTodayAdj(d)); toast("Back to Spotter's plan for this day.",u); } break;
     case 'effort': { const p=prog(ui.date), e=t.dataset.ex, v=t.dataset.v; p.f=p.f||{}; if(p.f[e]===v) delete p.f[e]; else p.f[e]=v; if(p.f[e]==='h') damp(ui.date,itemsFor(ui.date).find(x=>x.ex===e)); persist(); render(); } break;
-    case 'mode': setMode(t.dataset.v==='custom'?'custom':'auto'); break;
+    case 'mode': setMode(t.dataset.v==='custom'?'custom':'auto'); if(inSheet&&$('#sheet h2')&&/Schedule/.test($('#sheet h2').textContent)) reSheet(openSchedSheet); break;
     case 'adow': { const i=+t.dataset.v, a2=trainDows(), k=a2.indexOf(i); if(k>-1){ if(a2.length>1) a2.splice(k,1); } else a2.push(i); a2.sort((x,y)=>x-y);
-      const u=snapshot(); S.prof.dow=a2; S.prof.days=a2.length; persist(); render(); toast(`Training ${plural(a2.length,'day')} a week.`,u); } break;
-    case 'asplit': { const u=snapshot(); S.prof.split=t.dataset.v; persist(); render(); toast('Your week is reshaped.',u); } break;
+      const u=snapshot(); S.prof.dow=a2; S.prof.days=a2.length; persist(); render(); if(inSheet&&$('#sheet h2')&&/Schedule/.test($('#sheet h2').textContent)) reSheet(openSchedSheet); toast(`Training ${plural(a2.length,'day')} a week.`,u); } break;
+    case 'asplit': { const u=snapshot(); S.prof.split=t.dataset.v; persist(); render(); if(inSheet&&$('#sheet h2')&&/Schedule/.test($('#sheet h2').textContent)) reSheet(openSchedSheet); toast('Your week is reshaped.',u); } break;
     case 'recstart': startRecovery(ui.date,t); break;
     case 'ptight': { const a2=S.prof.tight||(S.prof.tight=[]), i=a2.indexOf(t.dataset.v); if(i>-1) a2.splice(i,1); else a2.push(t.dataset.v); persist(); render(); if(ui.pq==='tight'&&!$('#sheet').hidden) reSheet(()=>openPQ('tight')); } break;
     case 'sutight': { const a2=ui.setup.d.tight||(ui.setup.d.tight=[]), i=a2.indexOf(t.dataset.v); if(i>-1) a2.splice(i,1); else a2.push(t.dataset.v); render(); } break;
@@ -532,9 +533,9 @@ document.addEventListener('click',e=>{
       // and nothing else points at it: weeks, week templates, or equipment you were using for a while
       for(const k in S.weekGear) if(S.weekGear[k]===id) delete S.weekGear[k]; for(const w in S.weeks) if(S.weeks[w].gear===id) S.weeks[w].gear=null; if(S.gearTmp&&S.gearTmp.g===id) S.gearTmp=null; GENV++; ui.loSel=gearOf(ui.date).id; persist(); render(); toast(`Deleted ${g.name}.`,u); }); break;
     case 'loback': go(t.dataset.v); break;
-    case 'unit': { if(ui.setup) setupRead(); S.unit=t.dataset.v; persist(); render(); } break;
-    case 'rest': S.rest=Math.max(0,Math.min(180,S.rest+(+t.dataset.d))); persist(); render(); break;
-    case 'resetup': startSetup(); window.scrollTo(0,0); break;
+    case 'unit': { if(ui.setup) setupRead(); S.unit=t.dataset.v; persist(); render(); if(inSheet&&$('#sheet h2')&&/Display/.test($('#sheet h2').textContent)) reSheet(openDisplayPrefs); } break;
+    case 'rest': S.rest=Math.max(0,Math.min(180,S.rest+(+t.dataset.d))); persist(); render(); if(inSheet&&$('#sheet h2')&&/Display/.test($('#sheet h2').textContent)) reSheet(openDisplayPrefs); break;
+    case 'resetup': closeAll(); closeDrawer(); startSetup(); window.scrollTo(0,0); break;
 
     /* first run */
     case 'sumob': { const m=ui.setup.d.mob=ui.setup.d.mob||{}, k=t.dataset.k; if(m[k]===t.dataset.v) delete m[k]; else m[k]=t.dataset.v; render(); } break;
@@ -618,7 +619,15 @@ document.addEventListener('click',e=>{
     case 'sutog': case 'suwt': case 'suwadd': case 'suwclr': { const nm=$('#sugname'); if(nm) ui.setup.gear.name=nm.value; slotEdit(ui.setup.gear,a.slice(2),t); render(); } break;
     case 'sudb': ui.setup.dbOpen=!ui.setup.dbOpen; render(); break;
     case 'sukeep': ui.setup.keep=t.dataset.v==='1'; render(); break;
-    case 'subf': ui.setup.bf= ui.setup.bf===+t.dataset.v? 0: +t.dataset.v; render(); break;
+    case 'subf': ui.setup.bfMode='pic'; ui.setup.bf= ui.setup.bf===+t.dataset.v? 0: +t.dataset.v; render(); break;
+    case 'suexpbf': setupRead(); ui.setup.bfOpen=!ui.setup.bfOpen; render(); break;
+    case 'drawer': openDrawer(); break;
+    case 'drawer-close': closeDrawer(); break;
+    case 'drgo': openDrawerRoute(t.dataset.r); break;
+    case 'traintab': ui.trainTab=t.dataset.v||'plan'; render(); window.scrollTo(0,0); break;
+    case 'trainstart': { const d=todayISO(); goDate(d); ui.view='today'; closeAll(); lockDay(d); sesFrom(t); ui.live=d; ui.ovr=null; unlockAudio(); sfx('start'); wake(); render(); } break;
+    case 'gohealthbuild': ui.bmode='build'; closeAll(); go('progress'); break;
+    case 'actopen': if(typeof openActivityLogger==='function') openActivityLogger(t.dataset.d2||ui.date); else toast('Activity logger opens here.'); break;
     case 'sunext': setupRead(); suStep(ui.setup,1); render(); window.scrollTo(0,0); break;
     case 'suback': setupRead(); suStep(ui.setup,-1); render(); window.scrollTo(0,0); break;
     case 'sudone': setupRead(); finishSetup(); break;
@@ -641,7 +650,7 @@ document.addEventListener('change',e=>{
   const t=e.target, a=t.dataset.act;
   if(t.dataset&&t.dataset.life){ const v=+t.value, P=t.dataset.life;
     if(P==='su'&&ui.setup){ ui.setup.d.life=v; ui.setup.d.move=moveOfLife(v); render(); }
-    else if(P==='pl'){ const u=snapshot(); S.prof.life=v; S.prof.move=moveOfLife(v); if(v<5) S.prof.lifeT=[]; persist(); render(); reSheet(openLife); toast(`Your days: ${lifeBand(v).n.toLowerCase()}.`,u,lifeBand(v).a); }
+    else if(P==='pl'){ const u=snapshot(); S.prof.life=v; S.prof.move=moveOfLife(v); if(v<5) S.prof.lifeT=[]; persist(); render(); if($('#sheet h2')&&/Schedule/.test($('#sheet h2').textContent)) reSheet(openSchedSheet); else reSheet(openLife); toast(`Your days: ${lifeBand(v).n.toLowerCase()}.`,u,lifeBand(v).a); }
     return; }
   if(t.dataset&&t.dataset.range){ const v=+t.value, k=t.dataset.range;
     if(k==='bld'&&ui.bld){ ui.bld.mins=v; fixBld(); render(); }
@@ -674,7 +683,8 @@ document.addEventListener('input',e=>{ const t=e.target;
   else if(t.id==='lq'){ ui.libQ=t.value; $('#lres').innerHTML=libResults(); } });
 document.addEventListener('submit',e=>{ if(e.target.id==='rnf'){ e.preventDefault(); const L=S.loadouts[e.target.dataset.lo], v=$('#rnv').value.trim().slice(0,24); if(L&&v){ L.name=v; persist(); } closeAll(); render(); } });
 $('#sheet').addEventListener('click',e=>{ if(e.target.id==='sheet') closeAll(); });
-function route(){ let h=location.hash.slice(1); h={workout:'today',week:'plan',stats:'plan',month:'progress',settings:'profile'}[h]||h; ui.view= VIEWS[h]? h: 'today'; closeAll(); render(); window.scrollTo(0,0); }
+if($('#drawer')) $('#drawer').addEventListener('click',e=>{ if(e.target.id==='drawer') closeDrawer(); });
+function route(){ let h=location.hash.slice(1); h={home:'today',train:'plan',health:'progress',workout:'today',week:'plan',stats:'plan',month:'progress',settings:'profile'}[h]||h; ui.view= VIEWS[h]? h: 'today'; closeDrawer(); closeAll(); render(); window.scrollTo(0,0); }
 window.addEventListener('hashchange',route);
 // a save from before Spotter's plan: keep every day already trained exactly as it was, take your training days from your
 // main week, then switch to Spotter's plan (your own workouts stay, one tap away on the Plan page)

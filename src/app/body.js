@@ -174,13 +174,26 @@ function liftsCard(){ const L=liftRows(); if(!L.length) return '';
     <ul class="zlist lifts">${L.map(x=>{ const g= x.wt? Math.round(x.rel*100): xReps(x.b)-xReps(x.a), tx= x.wt? `${g>0?'+':''}${g}%`: `${g>0?'+':''}${plural(g,'rep')}`;
       return `<li><span class="zi"><b>${esc(EX[x.k].name)}</b><small>${esc(setTxtS(x.a))} at the start, ${esc(setTxtS(x.b))} now</small></span><em class="trend ${g>0?'up':g<0?'dn':''}">${g===0?'Same':esc(tx)}</em></li>`; }).join('')}</ul>
     <p class="note">For weighted lifts the percent folds weight and reps into one strength number, so 20 lb × 6 and 15 lb × 12 compare fairly.</p></section>`; }
+function healthStageCard(){ const T=lifeStage(todayISO()), cyc=!!S.prof.cyc;
+  const sub= T? lifeLine(): cyc? 'Period check-ins on': 'Optional · cycle, pregnancy, postpartum & menopause';
+  return `<section class="card zone">${ttl('heart',"Women's health & life stage",'push',sub)}
+    <p class="note">${T? (T.s==='preg'?'Pregnancy defaults active: safe positions, talk-through cardio, and no heat/cold extremes.': T.s==='post'?(T.gentle?'Gentle postpartum recovery active until cleared.':'Postpartum return ramp active.'): 'Menopause bone and balance support active.'): 'All optional and kept on this device. Adjusts training, impact, and fueling around your stage.'}</p>
+    <div class="lrow"><button class="btn ghost sm" data-act="stageopen">Manage life stage &amp; check-ins</button></div></section>`; }
+function healthRecoveryCard(){ const ws=wkStart(todayISO()), st=wkStretch(ws), lv=lifeOf(), b=lifeBand(lv);
+  const tight=(S.prof.tight||[]).map(k=>TIGHT[k]?TIGHT[k].n:k), lims=(S.prof.limits||[]).map(k=>LIMITS[k]?LIMITS[k].n:k);
+  const posDone=Object.keys(POS).filter(k=>mobOf(null,k)).length;
+  return `<section class="card zone">${ttl('leaf','Recovery & mobility','pull','How your body is holding up this week')}
+    <ul class="bstats"><li><b>${Math.round(st.tot/60)}</b><span>min stretching</span></li><li><b>${lv}/10</b><span>daily life load</span></li><li><b>${posDone}/3</b><span>move checks</span></li></ul>
+    <p class="note sm">${esc(b.n)}: ${esc(b.a)}${tight.length? ` Tight spots: ${esc(listJoin(tight))}.`:''}${lims.length? ` Protecting: ${esc(listJoin(lims))}.`:''}</p>
+    <div class="lrow"><button class="btn ghost sm" data-act="lifeopen">Daily life</button><button class="btn ghost sm" data-act="mobopen">Movement checks</button><button class="btn ghost sm" data-act="pq" data-q="tight">Tight spots</button></div></section>`; }
 function viewBody(){ const c=trainCtx(), st=stageOf(c), today=todayISO(), ft=foodTargets();
   const pos=stagePos(c.weeks);
   const stageBar=`<div class="stg"><i class="stgf" style="width:${pos}%"></i>${STAGE_MARKS.map(([w,l],i)=>`<span style="left:${STAGE_AT[i]}%"><b></b><small>${l}</small></span>`).join('')}<em style="left:${pos}%"></em></div>`;
   const stats= c.n? `<ul class="bstats"><li><b>${c.n}</b><span>${c.n===1?'workout':'workouts'}</span></li>${c.mins?`<li><b>${hmTxt(c.mins)}</b><span>training</span></li>`:`<li><b>${plural(Math.max(1,Math.ceil(c.weeks)),'week')}</b><span>training</span></li>`}<li><b>${c.strength!=null&&c.strength>.005?'+'+Math.round(c.strength*100)+'%':c.tr.length?'Steady':'–'}</b><span>${c.tr.length?'average lift strength':'strength trend'}</span></li></ul>`: '';
-  return `<header class="phd mast m-body">${pageHead('body','Your body','What your training is doing','good')}</header>
+  return `<header class="phd mast m-body">${pageHead('body','Health','Body & wellness','good')}</header>
     <div class="cols"><div>
       ${ui.bmode==='build'? buildCard(): bodyHero(c)}
+      ${healthRecoveryCard()}
       <section class="card">${ttl('chart','Your progress','good',c.n?'Your training so far, and what to expect at this stage':'Before your first workout')}
         ${stats}
         <div class="bstage"><p class="eyebrow">${c.n?`Week ${Math.max(1,Math.ceil(c.weeks))} · ${plural(c.recent,'workout')} in the last 4 weeks`:'Before your first workout'}</p><h2>${esc(st.h)}</h2><p>${esc(st.t)}</p>
@@ -190,7 +203,7 @@ function viewBody(){ const c=trainCtx(), st=stageOf(c), today=todayISO(), ft=foo
         </section>
       ${liftsCard()}</div>
     <div>
-      <section class="card zone">${ttl('leaf','What to eat for it','gold',ft.preg?'Daily targets for you and your pregnancy':ft.lose?'Daily targets for losing fat and keeping muscle':ft.gain?'Daily targets for building muscle':'Daily targets for your training')}
+      <section class="card zone">${ttl('leaf','Diet & fueling','gold',ft.preg?'Daily targets for you and your pregnancy':ft.lose?'Daily targets for losing fat and keeping muscle':ft.gain?'Daily targets for building muscle':'Daily targets for your training')}
         <div class="food"><div class="fcal"><b>${ft.cal.toLocaleString()}</b><span>calories a day</span><small>${ft.preg? (ft.add? `about ${ft.add} over what you burn, for this trimester`: 'about what you burn, no cutting back'): ft.lose?`about ${(ft.maint-ft.cal).toLocaleString()} under what you burn`:ft.gain?'about 300 over what you burn':'about what you burn'}</small></div>
           <ul class="fmac"><li class="p"><b>${ft.pro[0]} to ${ft.pro[1]} g</b><span>protein</span></li><li class="c"><b>${ft.carb} g</b><span>carbs</span></li><li class="f"><b>${ft.fat} g</b><span>fat</span></li></ul></div>
         <ul class="zlist ffl">
@@ -198,7 +211,8 @@ function viewBody(){ const c=trainCtx(), st=stageOf(c), today=todayISO(), ft=foo
           <li class="t-push"><b>Carbs fuel the work</b><span>Rice, potatoes, oats, fruit and bread refill your muscles</span></li>
           <li class="t-pull"><b>Fiber and water</b><span>About ${ft.fiber} g of fiber and ${S.unit==='kg'?ft.water+' L':Math.round(ft.water*33.8)+' oz'} of water a day, food and drinks together</span></li>
           ${ft.preg? '<li class="t-good"><b>Gaining is expected</b><span>Your doctor or midwife will tell you how much is right for you</span></li>': '<li class="t-good"><b>Weigh in weekly</b><span>No change after 2 or 3 weeks? Adjust by about 200 calories</span></li>'}</ul>
-        <p class="note">${ft.rough?'Add your age and sex in Profile for a closer estimate. ':''}These are estimates from your height, weight and training days, not a prescription.</p></section>
+        <p class="note">${ft.rough?'Add your age and sex in Body & Measurements for a closer estimate. ':''}These are estimates from your height, weight and training days, not a prescription.</p></section>
+      ${S.prof.sex==='m'?'':healthStageCard()}
       <details class="card sup bsrc"><summary>Sources</summary><ul class="src">
         <li>Early strength gains are mainly neural: Škarabot et al. 2021, European Journal of Applied Physiology.</li>
         <li>Muscle growth measurable within weeks: Damas et al. 2016, Journal of Physiology.</li>
@@ -208,3 +222,4 @@ function viewBody(){ const c=trainCtx(), st=stageOf(c), today=todayISO(), ft=foo
         <li>Calories: Mifflin et al. 1990, American Journal of Clinical Nutrition.</li>
         <li>Protein 1.6 to 2.2 g per kg: Morton et al. 2018, British Journal of Sports Medicine.</li>
         <li>Water and fiber: National Academies Dietary Reference Intakes, 2005.</li></ul></details></div></div>`; }
+const viewHealth=viewBody;

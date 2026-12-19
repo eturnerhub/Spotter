@@ -2,6 +2,21 @@
    Home lists your weeks, your workouts and the calendar. Each week and workout has its own page.
    "Build a week" and "Build a workout" each offer three ways: a Spotter variation, a fresh one from Spotter, or blank. */
 const bBack=`<button class="backb" data-act="bhome">${ico('back')}<span>Build</span></button>`;
+function trainTodayBar(){ const d=todayISO(), r=planOf(d), p=S.progress[d]||{d:{}};
+  if(!r.L) return `<section class="card trbar"><div><b>Rest day today</b><small>Want to move anyway? Try a session below or pick from your plan.</small></div><button class="btn sm ghost" data-act="traintab" data-v="try">Switch it up</button></section>`;
+  const items=itemsFor(d), total=setsOf(work(items)), done=work(items).reduce((a,it)=>a+doneOf(p,it),0);
+  if(p.fin) return `<section class="card trbar done"><div><b>${esc(dayTitle(d))}, done</b><small>${done} sets logged today</small></div><button class="btn sm ghost" data-date="${d}">View summary</button></section>`;
+  return `<section class="card trbar"><div><b>Today: ${esc(dayTitle(d))}</b><small>${done>0?`${done} of ${total} sets done`:`${plural(work(items).length,'move')} · about ${minsOf(items)} min`}</small></div><button class="btn sm mint" data-act="trainstart">${done>0?'Continue':'Start'}</button></section>`; }
+function viewTrain(){ const bv=ui.bview||'home';
+  if(bv!=='home') return viewBuild();
+  const tab=ui.trainTab||'plan';
+  const nav=`<div class="trnav"><div class="seg sm wrap" role="tablist" aria-label="Train sections">
+    <button role="tab" data-act="traintab" data-v="plan" aria-selected="${tab==='plan'}" aria-pressed="${tab==='plan'}">Weekly plan</button>
+    <button role="tab" data-act="traintab" data-v="try" aria-selected="${tab==='try'}" aria-pressed="${tab==='try'}">Switch it up</button>
+    <button role="tab" data-act="traintab" data-v="lib" aria-selected="${tab==='lib'}" aria-pressed="${tab==='lib'}">Exercises</button>
+  </div></div>`;
+  const body= tab==='lib'? viewExercises(): tab==='try'? (typeof viewTrySession==='function'? viewTrySession(): `<section class="card">${ttl('spark','Switch it up','gold','Try a one-off session without breaking your week')}<p class="note">Pick any style of session here. Spotter previews how it fits your living week.</p></section>`): viewBuild();
+  return `${trainTodayBar()}${nav}${body}`; }
 function viewBuild(){ const v=ui.bview||'home';
   if(v==='week'&&S.weeks[ui.btpl]) return buildWeek(S.weeks[ui.btpl]);
   if(v==='workout'&&S.loadouts[ui.bwo]) return buildWorkout(S.loadouts[ui.bwo]);

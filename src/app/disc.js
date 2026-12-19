@@ -17,6 +17,18 @@ const DISC={
   athletic:{n:'Athletic power and agility',s:'Jumps, landings, quick feet and explosive moves',ic:'up',live:1,fx:{main:'Jumps and quick feet in every workout, in short, crisp sets',some:'A jump or quick-feet drill worked into your week',demand:'Power moves when you swap or add them'}},
   other:{n:'Something else',s:'Name it and Spotter keeps it in mind',ic:'custom',live:0}};
 const DLV={main:'Main focus',some:'Sprinkle in',demand:'On demand'};
+// Primary Focus + 3-step Variety Dial (replaces rigid discipline lockouts with smart ranking & structured rotation)
+const PFOCUS={
+  strength:{n:'Build Muscle & Strength',s:'Progressive lifting with protected core lifts and clear muscle targets.',ic:'db'},
+  health:{n:'Whole-Body Health',s:'Balanced strength, mobility, and easy cardio to feel good and stay resilient.',ic:'leaf'},
+  stamina:{n:'Stamina & Conditioning',s:'More aerobic and conditioning work paired with strength that supports it.',ic:'heart'},
+  sports:{n:'Sports & Athletic Prep',s:'Explosive primers, rotational control, and strength built around play days.',ic:'up'}};
+const VARIETY={
+  focused:{n:'Focused',s:'Repeatable core lifts, minimal surprises.'},
+  balanced:{n:'Balanced',s:'~80% protected core lifts + 1 rotated athletic primer or mobility/conditioning finisher.'},
+  explorer:{n:'Explorer',s:'Actively rotates variations, primers, and finishers while guarding weekly muscle targets.'}};
+const pfocusOf=p=>PFOCUS[(p||S.prof).pfocus]? (p||S.prof).pfocus: 'strength';
+const varietyOf=p=>VARIETY[(p||S.prof).variety]? (p||S.prof).variety: 'balanced';
 // what each sport asks of your body. tr: its traits; guard: the muscles it works hardest, rested before and on play days
 const SPORT={
   golf:{n:'Golf',tr:['trot','hiprot','antirot','onearm'],guard:['lower_back','forearms'],gn:'your lower back and grip'},

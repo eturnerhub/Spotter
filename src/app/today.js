@@ -57,8 +57,32 @@ function checkIns(d){ const today=todayISO(), p=S.progress[d], rows=[]; if(d!==t
   if(S.prof.done&&!Object.keys(S.prof.mob||{}).length) rows.push(['body','Tell Spotter how you move','Three quick checks','data-act="mobopen"']);
   else if(mobDue()){ const k=Object.keys(POS).find(x=>['tight','weak','hard'].includes(mobOf(null,x))); rows.push(['body',`Recheck ${POS[k].n.toLowerCase()}`,'Three weeks in. Easier now?',`data-act="pq" data-q="${k}"`]); }
   const T=tmpOn(d); if(T) rows.push([S.gear.sets[T.g].icon||'custom',`${S.gear.sets[T.g].name} ${T.to===d?'today':'through '+nice(T.to,{weekday:'long'})}`,`Then back to ${S.gear.sets[S.gear.def].name}. Tap to change or end it`,'data-act="gearpick"']);
-  const L=planOf(d).L; if(AUTO()&&L&&!L.rec){ const r=roughOf(d); rows.push(['body', r? `Today: ${ROUGH[r].n.toLowerCase()}`: 'Hard day?', r? 'Lighter plan in place. Tap to change it': S.prof.cyc&&S.prof.stage!=='preg'? 'Low energy, a long shift or period symptoms? See a lighter version first': 'Long shift or low energy? See a lighter version first','data-act="rough"']); }
   return rows.map(([ic,h,t,go])=>`<button class="ckin" ${go}>${ico(ic)}<span><b>${esc(h)}</b><small>${esc(t)}</small></span><i class="chev" aria-hidden="true">›</i></button>`).join(''); }
+// Home daily check-in + Log Activity bar (always accessible on workout and rest days)
+function homeQuickBar(d){ const r=roughOf(d), acts= typeof actsFor==='function'? actsFor(d): [];
+  const cLabel= r? `Today: ${ROUGH[r].n}`: "How's today going?";
+  const cSub= r? 'Lighter plan active · tap to change': 'Energy, hard shift, or symptoms';
+  const aSub= acts.length? `${plural(acts.length,'activity')} logged`: 'Golf, hike, sport, chores';
+  return `<div class="hquick"><button class="hqb" data-act="rough">${ico('body')}<span><b>${esc(cLabel)}</b><small>${esc(cSub)}</small></span></button><button class="hqb act" data-act="actopen" data-d2="${d}">${ico('out')}<span><b>Log activity</b><small>${esc(aSub)}</small></span></button></div>`; }
+// optional compact Diet/Fueling strip on Home (shown only when Diet mode is enabled)
+function homeDietStrip(d){ const dm=S.prof.dietMode||'off'; if(dm==='off'||S.prof.dietHome===0) return '';
+  const ft=foodTargets(d), extra=ft.actKcal? ` (+${ft.actKcal} activity)`: '';
+  return `<button class="card hdiet" data-go="progress"><span class="hd-t">${ico('leaf')}<b>Daily fueling</b><small>${esc(extra|| (ft.lact?'Lactation buffer on':ft.preg?'Pregnancy target':ft.lose?'Fat-loss target':'Training target'))}</small></span>
+    <span class="hd-m"><span><b>${ft.cal.toLocaleString()}</b><small>kcal</small></span><span><b>${ft.pro[0]}–${ft.pro[1]}g</b><small>protein</small></span>${dm==='full'?`<span><b>${ft.carb}g</b><small>carbs</small></span><span><b>${ft.fat}g</b><small>fat</small></span>`:''}</span></button>`; }
+// compact living-week muscle & cardio summary on Home
+function homeWeekSummary(d){ const ws=wkStart(d), today=todayISO(), ds=wkDates(ws);
+  const doneN=ds.filter(x=>hasWork(x)).length, planN=ds.filter(x=>planOf(x).L||hasWork(x)).length;
+  const T= AUTO()? autoTargets(ws): targets(), doneV=wkDoneVol(ws);
+  const grps=[['push','Push'],['pull','Pull'],['legs','Legs'],['core','Core']].map(([g,n])=>{
+    const ms=MAIN.filter(m=>GRP(m)===g), v=ms.reduce((a,m)=>a+(doneV[m]||0),0), tg=ms.reduce((a,m)=>a+(T[m]||0),0)||1;
+    const pct=Math.min(100,Math.round(v/tg*100));
+    return `<div class="hwg g-${g}"><span><b>${n}</b><small>${Math.round(v)}/${Math.round(tg)}</small></span><i class="hwb"><b style="width:${pct}%"></b></i></div>`; }).join('');
+  const cSec=cardioWeek(ws), cMin=Math.round(cSec/60), cTgt=RX().cardio.wk||0;
+  const actMin= typeof weekActCardio==='function'? weekActCardio(ws): 0;
+  const totCardio=cMin+actMin;
+  return `<section class="card hweek"><div class="hwh"><div><h3>This week</h3><small>${doneN} of ${plural(planN,'workout')} done · ${totCardio}${cTgt?` / ${cTgt}`:''} min cardio</small></div><button class="btn xs ghost" data-go="plan">Open Train</button></div>
+    <div class="hwgs">${grps}</div>
+    <div class="hwc">${ico('heart','hrt')}<span>Cardio: <b>${totCardio} min</b>${actMin? ` (${actMin} min logged outside the gym)`: ''}</span></div></section>`; }
 function notesCard(rows,title){
   return `<section class="card cnotes">${ttl('spark',title||'Coach notes','ac')}<ul class="crows">${rows.map(x=>{ const body=`${x.tag?`<span class="ctag c-${x.tone}">${esc(x.tag)}</span>`:''}<b>${esc(x.h)}</b>${x.viz||''}${x.t?`<p>${esc(x.t)}</p>`:''}`;
     return `<li class="crow k-${x.tone}">${x.go? `<button class="crowb" ${x.go}><span>${body}</span><i class="chev" aria-hidden="true">›</i></button>`: body+(x.btn||'')}</li>`; }).join('')}</ul></section>`; }
@@ -68,20 +92,23 @@ function viewToday(){
   const d=ui.date, r=planOf(d), items=itemsFor(d), p=S.progress[d]||{d:{}}, today=todayISO(), g=gearOf(d);
   const total=setsOf(work(items)), done=work(items).reduce((a,it)=>a+doneOf(p,it),0), ws=wkStart(d);
   const strip=`<header class="thd">${weekStrip(d)}</header>`+loadFailCard();
+  const actBanner= typeof actDayBanner==='function'? actDayBanner(d): '';
   // rest day
   if(!r.L){ let nx=null; for(let k=1;k<8;k++){ const dt=addD(d,k); if(planOf(dt).L){ nx=dt; break; } }
-    return strip+`<div class="tview"><section class="hero rest">${scene('night')}<p class="eyebrow">${greet(d)}</p><h1>Rest day</h1><p class="meta">${nx?`Next up: ${esc(dayTitle(nx))}, ${esc(nice(nx,{weekday:'long'}))}`:'Nothing planned this week'}</p>${restKept(d)}</section>
+    return strip+`<div class="tview">${homeQuickBar(d)}${homeDietStrip(d)}${actBanner}<section class="hero rest">${scene('night')}<p class="eyebrow">${greet(d)}</p><h1>Rest day</h1><p class="meta">${nx?`Next up: ${esc(dayTitle(nx))}, ${esc(nice(nx,{weekday:'long'}))}`:'Nothing planned this week'}</p>${restKept(d)}</section>
+      ${homeWeekSummary(d)}
       ${recoveryCard(d)}
       ${coachPanel(d)}
       <div class="lrow">${nx?`<button class="btn ghost" data-date="${nx}">See ${esc(nice(nx,{weekday:'long'}))}'s workout</button>`:''}${AUTO()? `<button class="btn ghost" data-act="tadj" data-d2="${d}">${ico('spark')}Train today</button>`: `<button class="btn ghost" data-act="sugopen">${ico('spark')}Train anyway</button>`}</div></div>`; }
-  if(!items.length) return strip+`<div class="tview"><section class="hero">${scene()}<p class="eyebrow">${greet(d)}</p><h1>${esc(r.L.name)}</h1><p class="meta">Nothing in this workout works with ${esc(g.name)}.</p>${gearPill(g)}</section><div class="lrow"><button class="btn mint" data-act="gearpick">Change equipment</button><button class="btn ghost" data-act="goplan">Adjust day</button></div></div>`;
+  if(!items.length) return strip+`<div class="tview">${homeQuickBar(d)}${homeDietStrip(d)}<section class="hero">${scene()}<p class="eyebrow">${greet(d)}</p><h1>${esc(r.L.name)}</h1><p class="meta">Nothing in this workout works with ${esc(g.name)}.</p>${gearPill(g)}</section><div class="lrow"><button class="btn mint" data-act="gearpick">Change equipment</button><button class="btn ghost" data-act="goplan">Adjust day</button></div></div>`;
   if(p.n&&d<today&&!p.fin&&!items.some(x=>p.l&&p.l[x.id]&&p.l[x.id].length)) return strip+`<div class="tview">${loggedCard(d)}</div>`;
   const live=sesLive(d,done,p);
   SES= live? d: null;   // the workout itself opens on its own layer (sessionView) over this page
   // finished: a calm summary
   if(p.fin){ const s=daySummary(d), mins=p.s? Math.max(1,workMins(p)): null;
     const line= s.bests.length? `New best on ${listJoin(s.bests.slice(0,2).map(b=>exOf(b.it).name))}. That's real progress.`: s.sets>=s.total? 'Every set done. Recovery starts now: eat well and sleep.': `${s.sets} of ${s.total} sets. Showing up is the part that counts most.`;
-    return strip+`<div class="tview"><section class="hero done">${scene('done')}<p class="eyebrow">Logged</p><h1>${esc(dayTitle(d))}, done</h1><p class="meta">${s.sets} sets · ${s.reps} reps${s.lbs?` · ${Math.round(toU(s.lbs)).toLocaleString()} ${unit()} lifted`:''}${mins?` · ${mins} min`:''}</p></section>
+    return strip+`<div class="tview">${homeQuickBar(d)}${homeDietStrip(d)}${actBanner}<section class="hero done">${scene('done')}<p class="eyebrow">Logged</p><h1>${esc(dayTitle(d))}, done</h1><p class="meta">${s.sets} sets · ${s.reps} reps${s.lbs?` · ${Math.round(toU(s.lbs)).toLocaleString()} ${unit()} lifted`:''}${mins?` · ${mins} min`:''}</p></section>
+      ${homeWeekSummary(d)}
       ${notesCard([Object.assign({tag:'Today', tone:'good'},splitNote(line))])}
       ${(x=>x?`<section class="card">${x}</section>`:'')(rateCard(itemsFor(d),p,d))}
       <section class="card">${ttl('check','What you did','good')}<ul class="flog">${s.rows.map(x=>`<li><b>${esc(EX[x.logs[0].e].name)}</b><span>${esc(logTxt(null,x.logs))}</span></li>`).join('')}</ul>
@@ -90,7 +117,7 @@ function viewToday(){
   { const v=loVol(items), top=Object.entries(v).filter(([m])=>MAIN.includes(m)).sort((a,b)=>b[1]-a[1]).slice(0,4);
     const gv=wkPlanVol(ws);
     const rec=!!r.L.rec, nEx=items.filter(x=>!exOf(x).warm).length, gs=[...new Set(top.map(([m])=>GRP(m)))], ga=rec?'good':gs[0]||'pull', gb=rec?'pull':gs[1]||(ga==='pull'?'push':'pull');
-    return strip+`<div class="tview"><section class="hero lit" style="--ga:var(--g-${ga});--gb:var(--g-${gb})">
+    return strip+`<div class="tview">${homeQuickBar(d)}${homeDietStrip(d)}${actBanner}<section class="hero lit" style="--ga:var(--g-${ga});--gb:var(--g-${gb})">
         <p class="eyebrow">${greet(d)}${!AUTO()&&Object.keys(S.weeks).length>1?`, ${esc(tplFor(ws).name)}`:''}${r.light||(r.L.A&&r.L.A.W&&r.L.A.W.deload)?', lighter week':''}</p>
         <h1>${esc(dayTitle(d))}</h1>
         ${movedHere(d)}
@@ -100,6 +127,7 @@ function viewToday(){
         <button class="btn go" data-act="start">${rec?(r.L.id==='auto'||r.L.sd?'Start stretching':'Start recovery'):done>0?`Continue workout, ${done} of ${total} sets`:'Start workout'}</button>
         <div class="hacts"><button class="hbtn" data-act="gearpick" aria-label="Equipment: ${esc(g.name)}. Tap to change">${ico(g.icon||'custom')}<span>${esc(g.name)}<small>Equipment</small></span></button>${r.bonus? `<button class="hbtn" data-act="bonusdel">${ico('x')}<span>Not today<small>Remove this workout</small></span></button>`: `<button class="hbtn" data-act="wday" data-d2="${d}">${ico('edit')}<span>${AUTO()?(d===today?'Adjust today':'Adjust this day'):'Adjust day'}<small>${AUTO()?'Time, soreness, focus':'Time or workout'}</small></span></button>`}</div></section>
       ${checkIns(d)}
+      ${homeWeekSummary(d)}
       ${coachPanel(d)}
       ${planList(d,items)}</div>`; }
 }
@@ -451,9 +479,9 @@ function sesAnim(el,kind,after){ const r=ui.sesFrom, rm=RM.matches;
       requestAnimationFrame(step); } }
   // done when every animation in it has finished (with a timer as a backstop)
   let fired=false; const end=()=>{ if(fired) return; fired=true; clearTimeout(sesAnim.t); el.classList.remove(kind); if(burst) burst.remove(); if(after) after(); };
-  clearTimeout(sesAnim.t); sesAnim.t=setTimeout(end,(rm? 160: kind==='enter'? 3000: 400)*3);
-  // (endless ones, like the Ready bar's slow breathing, are left out: they never finish)
-  const an= (el.getAnimations? el.getAnimations({subtree:true}).concat(burst? burst.getAnimations({subtree:true}): []): []).filter(a=>!a.effect||a.effect.getComputedTiming().endTime!==Infinity); if(an.length) Promise.all(an.map(a=>a.finished.catch(()=>{}))).then(end); else setTimeout(end,rm?160:400); }
+  clearTimeout(sesAnim.t); sesAnim.t=setTimeout(end, rm? 180: kind==='enter'? 3600: 460);
+  // (endless ones, like the Ready bar's slow breathing, are left out: they never finish; leaving only waits on #ses itself)
+  const an= (el.getAnimations? el.getAnimations(kind==='leave'? undefined: {subtree:true}).concat(burst? burst.getAnimations({subtree:true}): []): []).filter(a=>!a.effect||a.effect.getComputedTiming().endTime!==Infinity); if(an.length) Promise.all(an.map(a=>a.finished.catch(()=>{}))).then(end); else setTimeout(end,rm?160:400); }
 function leaveSes(after){ const el=$('#ses'); if(!el||el.hidden){ after(); return; } sesAnim(el,'leave',()=>{ after(); renderSes(); }); }
 function loggedCard(d){ const x=dayLog(d), p=S.progress[d], rows=[]; for(const id in (p.l||{})){ const l=p.l[id]; if(l.length) rows.push(`<li><b>${esc(EX[l[0].e].name)}</b><span>${esc(logTxt(null,l))}</span></li>`); }
   return `<section class="card"><h2>Logged: ${esc(p.n)}</h2><p class="note">${x?`${x.done} sets${x.mins?` · ${x.mins} min`:''}. `:''}Your plan has changed since, so this shows what you did that day.</p><ul class="flog">${rows.join('')}</ul></section>`; }

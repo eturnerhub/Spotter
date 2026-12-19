@@ -320,9 +320,10 @@ function readyLine(v,d){ const g=gapsOf(v), s=weekSummary(v,d.days,d.mins), z=g.
   return `<div class="ins good">${ico('check')}<div><b>${esc(s.head)}</b><span>${esc(s.tline)}${d.exp==='new'?' Newer lifters grow well on fewer sets, so this is a great start.':''}</span></div></div>
     ${z.length?`<div class="ins">${ico('spark')}<div><b>${esc(listJoin(z.map(x=>mName(x.m))))}: no work yet</b><span>${(d.limits||[]).length?'Your equipment or limits leave no option for now.':'More time or another day would make room.'}</span></div></div>`:''}
     ${lo.length?`<div class="ins">${ico('spark')}<div><b>${esc(listJoin(lo.map(x=>mName(x.m))))}: below target</b><span>Build can even this out any time.</span></div></div>`:''}`; }
-const SETUP=['welcome','kind','train','exp','start','move','life','split','days','gear','limits','body','build','ready'];
-// steps a starting point doesn't need: stretching only has no lifting questions, and building your own picks its own split
-const suHidden=(st,d)=> (d.kind==='stretch'&&['exp','start','split'].includes(st))||(d.kind==='custom'&&st==='split');
+// 7-screen streamlined onboarding: welcome, focus & variety, capability, schedule, gear, body & safety, ready
+const SETUP=['welcome','train','start','days','gear','body','ready'];
+// steps a starting point doesn't need: stretching only skips lifting capability checks
+const suHidden=(st,d)=> d.kind==='stretch'&&st==='start';
 function suStep(U,dir){ let i=U.i+dir; while(i>0&&i<SETUP.length-1&&suHidden(SETUP[i],U.d)) i+=dir; U.i=Math.max(0,Math.min(SETUP.length-1,i)); }
 /* the parts of every session each starting point turns on: warm-up, workout, cardio, cool-down */
 const KPARTS={full:['on','on','on','on'],lift:['on','on','off','short'],care:['plus','on','short','plus'],stretch:['on','off','walk','plus'],custom:['you','you','you','you']};
@@ -338,78 +339,82 @@ function lifeSlider(P,v,tags){ v=+v||4; const b=lifeBand(v);
     ${v>=5?`<p class="lbl">Any of these?<small>Pick any that fit</small></p><div class="chips">${Object.entries(LIFE_T).map(([k,n])=>`<button class="chip" data-act="${P}lt" data-v="${k}" aria-pressed="${(tags||[]).includes(k)}">${esc(n)}</button>`).join('')}</div>`:''}</div>`; }
 function openKind(){ ui.pq='kind';
   openSheet(`<div class="shh"><h2>How hands-on Spotter is</h2><button class="btn ghost sm" data-act="close">Close</button></div>
-    <p class="note">Each one sets the parts around your workouts. You can still change any of them on the Plan page.</p>${kindOpts(kindOf(),'kindset',cardioWhy().fatJob)}`); }
+    <p class="note">Each one sets the parts around your workouts. You can still change any of them on Train.</p>${kindOpts(kindOf(),'kindset',cardioWhy().fatJob)}`); }
 function openLife(){ ui.pq='life';
   openSheet(`<div class="shh"><h2>Your daily life</h2><button class="btn ghost sm" data-act="close">Done</button></div>
-    <p class="note">How hard your body works before you train. One rough day? Use the check-in on Today instead.</p>${lifeSlider('pl',lifeOf(),S.prof.lifeT)}`); }
+    <p class="note">How hard your body works before you train. One rough day? Use the check-in on Home instead.</p>${lifeSlider('pl',lifeOf(),S.prof.lifeT)}`); }
 function startSetup(){ const p=S.prof, g=S.gear.sets[S.gear.def];
   ui.setup={i:0, legacy:!!p.legacy&&Object.keys(S.loadouts).length>0, keep:!!p.legacy&&Object.keys(S.loadouts).length>0,
-    d:{kind:kindOf(),life:lifeOf(p),lifeT:(p.lifeT||[]).slice(),sleep:p.sleep||'ok',move:p.move||'mix',eat:p.eat||'same',push:p.push||'',pull:p.pull||'',jog:p.jog||'',stress:p.stress||'mid',sport:p.sport||'none',tight:(p.tight||[]).slice(),mob:Object.assign({},p.mob),exp:p.exp,days:p.days,mins:p.mins,style:p.split&&p.split!=='custom'?p.split:'auto',custom:null,dayset:null,limits:p.limits.slice(),sex:p.sex,age:p.age,name:p.name||'',focus:(S.body.focus||[]).slice(),
+    d:{kind:kindOf(),pfocus:pfocusOf(p),variety:varietyOf(p),life:lifeOf(p),lifeT:(p.lifeT||[]).slice(),sleep:p.sleep||'ok',move:p.move||'mix',eat:p.eat||'same',push:p.push||'',pull:p.pull||'',jog:p.jog||'',stress:p.stress||'mid',sport:p.sport||'none',tight:(p.tight||[]).slice(),mob:Object.assign({},p.mob),exp:p.exp,days:p.days,mins:p.mins,style:p.split&&p.split!=='custom'?p.split:'auto',custom:null,dayset:null,limits:p.limits.slice(),sex:p.sex,age:p.age,name:p.name||'',focus:(S.body.focus||[]).slice(),
       disc:p.disc&&Object.keys(p.disc).length? clone(p.disc): null, sports:clone(p.sports||{}), discO:p.discO||'', sportO:p.sportO||''},
-    gear:Object.assign(clone(g),{id:g.id}), tpl: S.prof.done||S.prof.legacy? 'mine': '', dbOpen:false, body:{hIn:S.body.hIn,lb:S.body.lb}}; render(); }
-function viewSetup(){ const U=ui.setup, step=SETUP[U.i], d=U.d, n=SETUP.length;
+    gear:Object.assign(clone(g),{id:g.id}), tpl: S.prof.done||S.prof.legacy? 'mine': '', dbOpen:false, bfOpen:false, bfMode:'pic', bf:S.body.bf||0, waistIn:S.body.waistIn||0, body:{hIn:S.body.hIn,lb:S.body.lb}}; render(); }
+function viewSetup(){ const U=ui.setup, step=SETUP[U.i]||'start', d=U.d, n=SETUP.length;
   const pick=(f,map,sub)=>`<div class="bigopts">${Object.entries(map).map(([k,v])=>`<button class="bopt${d[f]===k?' on':''}" data-act="su" data-f="${f}" data-v="${k}"><b>${esc(v)}</b>${sub&&sub[k]?`<small>${esc(sub[k])}</small>`:''}</button>`).join('')}</div>`;
+  const ch=(f,map)=>`<div class="chips big" role="group">${Object.entries(map).map(([k,v])=>`<button class="chip" data-act="su" data-f="${f}" data-v="${k}" aria-pressed="${d[f]===k}">${esc(v)}</button>`).join('')}</div>`;
   let body='';
   if(step==='welcome') body=loadFailCard()+`<div class="hello"><div class="hart">${scene()}<span class="mark" aria-hidden="true">${LOGO}</span></div><h1>Welcome to Spotter</h1>
-    <p>Tell Spotter where you train and how much time you've got. It builds the workouts, then coaches you through every rep: how to do it, where you should feel it, and when you've done enough.</p>
-    ${U.legacy?'<p class="note">Your plan and every workout you\'ve logged are safe. A few quick questions help Spotter fit them to where you train.</p>':'<p class="note">A few quick questions, about a minute. You can change your answers any time.</p><button class="btn ghost sm bkin" data-act="bkopen">Moving from another device? Restore a backup</button>'}</div>`;
-  else if(step==='kind') body=`<h2>How hands-on should Spotter be?</h2><p class="note">Pick a starting point. You can change it, or any part of it, later.</p>${kindOpts(d.kind,'sukind',false)}
-    ${S.prof.done||U.legacy?'':'<button class="btn ghost sm suq" data-act="suquick">Skip the questions and start with the full experience</button>'}`;
-  else if(step==='train'){ if(!d.disc) d.disc=clone(discOf({kind:d.kind==='custom'?'full':d.kind})); if(d.kind!=='stretch'&&!d.disc.strength) d.disc.strength='main';
-    body=`<h2>What do you do, or want to try?</h2><p class="note">Pick everything that's part of your week, or that you'd like to start. No experience needed. Your main focus shapes the plan, and Spotter works the rest in.</p>
-      ${trainEd(d,'su',{kind:d.kind,cardOff:d.kind==='lift'? 'Your starting point turns cardio off. Pick the full experience on the last step to bring it in.': ''})}`; }
-  else if(step==='life'){ const ch=(f,map)=>`<div class="chips big" role="group">${Object.entries(map).map(([k,v])=>`<button class="chip" data-act="su" data-f="${f}" data-v="${k}" aria-pressed="${d[f]===k}">${esc(v)}</button>`).join('')}</div>`;
-    body=`<h2>A bit about your days</h2><p class="note">These decide how much training you can recover from, and how much cardio is worth fitting in. No goals to pick: Spotter works out the rest from your body.</p>
-      <p class="lbl">How physical are your days?</p>${lifeSlider('su',d.life,d.lifeT)}<p class="lbl">Sleep on most nights</p>${ch('sleep',SLEEPS)}<p class="lbl">Stress lately</p>${ch('stress',STRESS)}
-      <p class="lbl">Eating right now</p>${ch('eat',EATS)}`; }
-  else if(step==='start'){ const ch=(f,map)=>`<div class="chips big" role="group">${Object.entries(map).map(([k,v])=>`<button class="chip" data-act="su" data-f="${f}" data-v="${k}" aria-pressed="${d[f]===k}">${esc(v)}</button>`).join('')}</div>`;
-    body=`<h2>Where are you starting from?</h2><p class="note">Your best guess is fine. These pick which version of each move you get and where the reps start, so the first workouts feel right.</p>
-      <p class="lbl">Push-ups in a row, good form</p>${ch('push',PUSHES)}<p class="lbl">Pull-ups in a row, from a dead hang</p>${ch('pull',PULLS)}<p class="lbl">How long can you jog without stopping?</p>${ch('jog',JOGS)}`; }
-  else if(step==='move') body=`<h2>How does your body move?</h2><p class="note">Try each one for a second if you can. Spotter picks moves you can get into today, and adds the stretches or strength work that make the rest easier. Skip any you're not sure about.</p>
-    ${Object.entries(POS).map(([k,P])=>`<p class="lbl lq">${esc(P.n)}<small>${esc(P.q)}</small></p><div class="chips big stack" role="group">${Object.entries(P.opt).map(([v,n])=>`<button class="chip" data-act="sumob" data-k="${k}" data-v="${v}" aria-pressed="${(d.mob||{})[k]===v}">${esc(n)}</button>`).join('')}</div>`).join('')}`;
-  else if(step==='exp') body=`<h2>How much lifting have you done?</h2><p class="note">If you're newer, the plan starts with fewer sets. You'll still grow, and recovery is easier.</p>${pick('exp',EXPS,{new:'Little or none so far',back:"I've lifted before and I'm getting back into it",reg:'Steadily, for six months or more'})}`;
-  else if(step==='split') body=`<h2>How do you like to split your week?</h2><p class="note">Not sure? Let Spotter choose; it picks what fits your days. You can change this any time in Build.</p>
-    <div class="stiles su">${styleTiles(d,'sust')}</div>`;
-  else if(step==='days') body=`<h2>${d.style==='custom'?'Pick your days':d.kind==='stretch'?'Which days do you want to stretch?':'How often can you train?'}</h2>
-    <p class="lbl">${d.style==='custom'?'Tap a day to train it, then pick its muscles':'Tap the days you want to train'}</p>${daysPicker(d,'su')}
+    <p>Tell Spotter your focus, where you train, and how much time you've got. It builds each session fresh and coaches you through every rep.</p>
+    ${U.legacy?'<p class="note">Your plan and every workout you\'ve logged are safe. A few quick questions help Spotter fit them to where you train.</p>':'<p class="note">About a minute, completely offline on this device. Change any answer later.</p><div class="lrow"><button class="btn ghost sm" data-act="suquick">Quick start with defaults</button><button class="btn ghost sm" data-act="bkopen">Restore a backup</button></div>'}</div>`;
+  else if(step==='train'){
+    body=`<h2>What's your main focus?</h2><p class="note">All safe moves for your equipment stay open. Your focus simply puts the best matches first.</p>
+      <div class="bigopts">${Object.entries(PFOCUS).map(([k,x])=>`<button class="bopt${d.pfocus===k?' on':''}" data-act="su" data-f="pfocus" data-v="${k}" aria-pressed="${d.pfocus===k}"><b>${esc(x.n)}</b><small>${esc(x.s)}</small></button>`).join('')}</div>
+      <p class="lbl">Session variety</p>
+      <div class="seg sm wrap" role="group" aria-label="Variety dial">${Object.entries(VARIETY).map(([k,x])=>`<button data-act="su" data-f="variety" data-v="${k}" aria-pressed="${d.variety===k}">${esc(x.n)}</button>`).join('')}</div>
+      <p class="note sm">${esc(VARIETY[d.variety||'balanced'].s)}</p>
+      <details class="more"><summary>Play any sports or prefer stretching-only?</summary>
+        <p class="lbl">Sports &amp; hobbies<small>Optional</small></p>
+        <div class="chips sm spk">${Object.entries(SPORT).map(([k,x])=>`<button class="chip" data-act="suspt" data-k="${k}" aria-pressed="${!!(d.sports||{})[k]}">${esc(x.n)}</button>`).join('')}</div>
+        <p class="lbl">Plan style</p>${kindOpts(d.kind,'sukind',false)}</details>`; }
+  else if(step==='start'){
+    body=`<h2>Where are you starting from?</h2><p class="note">Your best guess is fine. These set safe starting weights, reps, and cardio pace so the first week feels right.</p>
+      <p class="lbl">Lifting experience</p>${ch('exp',EXPS)}
+      <p class="lbl">Push-ups in a row, good form</p>${ch('push',PUSHES)}
+      <p class="lbl">Pull-ups in a row, from a dead hang</p>${ch('pull',PULLS)}
+      <p class="lbl">How long can you jog without stopping?</p>${ch('jog',JOGS)}
+      <details class="more"><summary>Optional: quick movement check (hinge, squat, overhead)</summary>
+        ${Object.entries(POS).map(([k,P])=>`<p class="lbl lq">${esc(P.n)}<small>${esc(P.q)}</small></p><div class="chips stack" role="group">${Object.entries(P.opt).map(([v,n])=>`<button class="chip" data-act="sumob" data-k="${k}" data-v="${v}" aria-pressed="${(d.mob||{})[k]===v}">${esc(n)}</button>`).join('')}</div>`).join('')}</details>`; }
+  else if(step==='days') body=`<h2>Your weekly rhythm</h2>
+    <p class="lbl">Tap the days you want to train</p>${daysPicker(d,'su')}
     <p class="note">${esc(styleNote(d,U.gear))}</p>${d.style==='custom'?'':restNote(buildPlan(Object.assign({},S.prof,d),cleanGearSet(U.gear.id,U.gear),d.focus,{style:d.style,dayset:d.dayset}),'sudset')}
     <p class="lbl">Minutes per workout</p>${minsSlider('su',d.mins)}
-    <p class="note">${d.kind==='stretch'?'An easy walk, mobility moves and stretches. Spotter picks the ones your body needs most that day.':"That's the whole session: warm-up, lifting, cardio and cool-down. Spotter fits the most useful sets into the time left, spread evenly across your body."}</p>`;
-  else if(step==='gear'){ const g=U.gear; body=`<h2>Where will you train most?</h2><p class="note">This becomes your usual equipment. You can add other sets later, like a hotel gym, and switch between them any day.</p>
+    <p class="lbl">How physical are your days?</p>${lifeSlider('su',d.life,d.lifeT)}`;
+  else if(step==='gear'){ const g=U.gear; body=`<h2>Where will you train most?</h2><p class="note">This becomes your usual equipment. Add other places (like a hotel or park) any time from the menu.</p>
     <div class="tpls">${Object.entries(GEAR_PRESETS).map(([k,x])=>`<button class="tpl${U.tpl===k?' on':''}" data-act="supre" data-v="${k}">${loIcon(x)}<span><b>${esc(x.name)}</b><small>${esc(x.note)}</small></span></button>`).join('')}</div>
     ${U.tpl?`<h3 class="h3">What's in it</h3><p class="note">Tap anything that isn't right.</p><label class="field">Name<input id="sugname" maxlength="24" value="${esc(g.name)}"></label>${slotsHTML(g,'su',U.dbOpen,false)}`:''}`; }
-  else if(step==='limits') body=`<h2>Anything we should go easy on?</h2><p class="note">Spotter skips moves that load these, or swaps in gentler ones. If nothing bothers you, just continue.</p>
-    <div class="chips big">${Object.entries(LIMITS).map(([k,l])=>`<button class="chip" data-act="sulim" data-v="${k}" aria-pressed="${d.limits.includes(k)}">${l.n}</button>`).join('')}</div>
-    <p class="lbl">Want extra work anywhere?</p><div class="chips">${Object.keys(FOCUS).map(f=>`<button class="chip" data-act="sufoc" data-v="${f}" aria-pressed="${d.focus.includes(f)}">${FOCUS_N[f]}</button>`).join('')}</div>
-    <p class="lbl">Anything feel tight?</p><div class="chips">${Object.entries(TIGHT).map(([k,x])=>`<button class="chip" data-act="sutight" data-v="${k}" aria-pressed="${(d.tight||[]).includes(k)}">${esc(x.n)}</button>`).join('')}</div>
-    <p class="note">Spotter isn't medical advice. If something hurts sharply, or the pain sticks around, check with a doctor or physical therapist.</p>`;
-  else if(step==='body') body=`<h2>A little about you</h2><p class="note">All optional. It helps with protein targets and realistic progress estimates.</p>
+  else if(step==='body'){ const bb=Object.assign({},S.body,{hIn:U.body.hIn,lb:U.body.lb,bfm:'est',bf:0}), pp=Object.assign({},S.prof,{sex:d.sex,age:d.age,exp:d.exp}), ps=picChoices(bb,pp), wU=S.unit==='kg'?'cm':'in';
+    const wVal= U.waistIn? (S.unit==='kg'? Math.round(U.waistIn*2.54): U.waistIn): '';
+    body=`<h2>About you &amp; your build</h2><p class="note">Helps size fueling targets, figures, and joint protection. Everything stays on this device.</p>
     <div class="bgrid sub">
-      <label class="wide">First name<input id="suname" maxlength="20" autocomplete="given-name" value="${esc(d.name||'')}" placeholder="So the coach can greet you"></label>
+      <label class="wide">First name<input id="suname" maxlength="20" autocomplete="given-name" value="${esc(d.name||'')}" placeholder="Optional, so the coach can greet you"></label>
       <label>Height${S.unit==='kg'? `<input id="subcm" type="number" inputmode="numeric" value="${Math.round(U.body.hIn*2.54)}">`:`<span class="two"><select id="suft" aria-label="Feet">${[4,5,6,7].map(n=>`<option${n===Math.floor(U.body.hIn/12)?' selected':''}>${n}</option>`).join('')}</select>ft<select id="suin" aria-label="Inches">${[...Array(12).keys()].map(n=>`<option${n===U.body.hIn%12?' selected':''}>${n}</option>`).join('')}</select>in</span>`}</label>
       <label>Weight (${unit()})<input id="sulb" type="number" inputmode="decimal" value="${fmt(toU(U.body.lb))}"></label>
       <label>Sex<select id="susex"><option value="">Rather not say</option><option value="m"${d.sex==='m'?' selected':''}>Male</option><option value="f"${d.sex==='f'?' selected':''}>Female</option><option value="x"${d.sex==='x'?' selected':''}>Another</option></select></label>
       <label>Age<input id="suage" type="number" inputmode="numeric" value="${d.age||''}" placeholder="Optional"></label></div>
-    ${d.sex==='m'?'':`<h3 class="h3">Cycle and life stage</h3>${lifeEd(d.life2||(d.life2=lifeDraft(S.prof)),'su')}`}
-    <div class="setl"><span>Units</span><div class="seg sm" role="group" aria-label="Units"><button data-act="unit" data-v="lb" aria-pressed="${S.unit==='lb'}">lb</button><button data-act="unit" data-v="kg" aria-pressed="${S.unit==='kg'}">kg</button></div></div>`;
-  else if(step==='build'){ const bb=Object.assign({},S.body,{hIn:U.body.hIn,lb:U.body.lb,bfm:'est',bf:0}), pp=Object.assign({},S.prof,{sex:d.sex,age:d.age,exp:d.exp}), ps=picChoices(bb,pp);
-    body=`<h2>Which looks most like you?</h2><p class="note">These are all at your height and weight. The leaner the body, the more of that weight is muscle. It helps the figures and your progress estimates look like you.</p>
-      <div class="bpics su">${ps.map(v=>fatPic(bb,pp,v,U.bf===v,'subf')).join('')}</div>
-      <p class="note">Not sure? Skip it and Spotter estimates from your height and weight. You can fine-tune your build any time on the Body page.</p>`; }
+    <div class="setl"><span>Units</span><div class="seg sm" role="group" aria-label="Units"><button data-act="unit" data-v="lb" aria-pressed="${S.unit==='lb'}">lb</button><button data-act="unit" data-v="kg" aria-pressed="${S.unit==='kg'}">kg</button></div></div>
+    <p class="lbl">Which looks most like you?<small>Visual silhouette, no tools needed</small></p>
+    <div class="bpics su">${ps.map(v=>fatPic(bb,pp,v,U.bfMode==='pic'&&U.bf===v,'subf')).join('')}</div>
+    <button class="btn ghost sm" data-act="suexpbf">${U.bfOpen?'Hide waist &amp; manual %':'Prefer Waist measurement or manual %?'}</button>
+    ${U.bfOpen? `<div class="subfx"><p class="note sm">Measure at belly-button level after a normal breath out—don't use your jeans tag.</p>
+      <div class="bgrid"><label>Waist (${wU})<input id="suwaist" type="number" inputmode="decimal" step=".5" value="${wVal}" placeholder="${S.unit==='kg'?'86':'34'}"></label>
+      <label>Or Body Fat %<input id="subfpct" type="number" inputmode="decimal" min="3" max="60" step=".5" value="${U.bfMode==='pct'&&U.bf?U.bf:''}" placeholder="Optional"></label></div></div>`:''}
+    <p class="lbl">Anything to go easy on?<small>Optional</small></p>
+    <div class="chips">${Object.entries(LIMITS).map(([k,l])=>`<button class="chip" data-act="sulim" data-v="${k}" aria-pressed="${d.limits.includes(k)}">${l.n}</button>`).join('')}</div>
+    ${d.sex==='m'?'':`<details class="more"><summary>Cycle and life stage (optional)</summary>${lifeEd(d.life2||(d.life2=lifeDraft(S.prof)),'su')}</details>`}`; }
   else if(step==='ready'){ const g=cleanGearSet(U.gear.id,U.gear), P=buildPlan(Object.assign({},S.prof,d),g,d.focus,{style:d.style,custom:d.custom,dayset:d.dayset}), los=[...new Set(P.week.filter(Boolean))], v=weekVol(U.keep? S: P);
     ui.rebuilt=P;
     body=`<h2>${U.keep?'Your plan, fitted to your equipment':"Here's your plan"}</h2>
+    <p class="note"><b>${esc(PFOCUS[d.pfocus||'strength'].n)}</b> · ${esc(VARIETY[d.variety||'balanced'].n)} variety</p>
     ${U.legacy?`<div class="bigopts two"><button class="bopt${U.keep?' on':''}" data-act="sukeep" data-v="1"><b>Keep my current plan</b><small>${esc(Object.values(S.loadouts).map(L=>L.name).join(', '))}, with weights fitted to your equipment</small></button><button class="bopt${U.keep?'':' on'}" data-act="sukeep" data-v="0"><b>Build me a new one</b><small>${esc(los.map(id=>P.loadouts[id].name).join(', '))}, based on your answers</small></button></div>`:''}
     ${U.keep?'':d.style!=='custom'? autoPreview(d,g): `<div class="pat sm">${DOW.map((n,i)=>`<div class="pchip${P.week[i]?' on':''}"><b>${n}</b><span>${esc(P.week[i]?P.loadouts[P.week[i]].name:'Rest')}</span></div>`).join('')}</div>
     ${d.style!=='custom'?'':los.map(id=>{ const L=P.loadouts[id], k=LOKIND(L.name); return `<details class="lod k-${k}"><summary><span class="kb">${esc(initials(L.name))}</span><b>${esc(L.name)}</b><span class="lom"><span class="xc">${plural(L.items.length,'exercise')}</span><span class="xc">${fullMins(L.items)} min</span></span><i class="chev" aria-hidden="true">›</i></summary>${exList(L.items)}</details>`; }).join('')}`}
     ${d.kind==='stretch'?'':(()=>{ const k=TGTO; TGTO=targetsFor(P,d.focus); try{ return readyLine(v,d); } finally{ TGTO=k; } })()}${coachCard(["I'll check in before each workout with what matters that day, and react to your sets as you log them."],1)}`; }
-  const last=U.i===n-1, vis=SETUP.filter(s=>!suHidden(s,d)), vi=vis.indexOf(step);
-  return `<div class="setup"><div class="sutop">${U.i?`<button class="btn ghost sm" data-act="suback">Back</button>`:'<span></span>'}<span class="sustep">${U.i?`${vi} of ${vis.length-1}`:''}</span>${S.prof.done||U.legacy?'<button class="btn ghost sm" data-act="suskip">Skip</button>':'<span></span>'}</div>
+  const last=U.i===n-1, vis=SETUP.filter(s=>!suHidden(s,d)), vi=Math.max(0,vis.indexOf(step));
+  return `<div class="setup"><div class="sutop">${U.i>0?`<button class="btn ghost sm" data-act="suback">Back</button>`:'<span></span>'}<span class="sustep">${U.i>0?`${vi} of ${vis.length-1}`:''}</span>${S.prof.done||U.legacy?'<button class="btn ghost sm" data-act="suskip">Skip</button>':'<span></span>'}</div>
     <div class="subody">${body}</div>
     <div class="sufoot"><button class="btn go" data-act="${last?'sudone':'sunext'}">${U.i===0?"Let's get started":last?'Start training':'Continue'}</button></div></div>`; }
 // the end of setup: your answers tried out for real. The plan, and the first workout, are built with them in place
 function autoPreview(d,g){ const keep={prof:S.prof,gear:S.gear,body:S.body,mode:S.mode};   // (your life stage from this step counts too: d.life2)
-  try{ S.prof=Object.assign({},S.prof,{kind:d.kind==='custom'?'full':d.kind,life:d.life,lifeT:(d.lifeT||[]).slice(),exp:d.exp,days:d.days,mins:d.mins,split:d.style,limits:d.limits,sex:d.sex,age:d.age,sleep:d.sleep,move:d.move,eat:d.eat,push:d.push||'',pull:d.pull||'',jog:d.jog||'',stress:d.stress||'mid',sport:trainSport(d),disc:clone(d.disc||discOf({kind:d.kind})),sports:clone(d.sports||{}),tight:(d.tight||[]).slice(),mob:Object.assign({},d.mob),mobAt:Object.keys(d.mob||{}).length?todayISO():S.prof.mobAt,dow:(d.dayset&&d.dayset.length? d.dayset: defaultDays(d)).slice()});
+  try{ S.prof=Object.assign({},S.prof,{kind:d.kind==='custom'?'full':d.kind,pfocus:d.pfocus||'strength',variety:d.variety||'balanced',life:d.life,lifeT:(d.lifeT||[]).slice(),exp:d.exp,days:d.days,mins:d.mins,split:d.style,limits:d.limits,sex:d.sex,age:d.age,sleep:d.sleep,move:d.move,eat:d.eat,push:d.push||'',pull:d.pull||'',jog:d.jog||'',stress:d.stress||'mid',sport:trainSport(d),disc:clone(d.disc||discOf({kind:d.kind})),sports:clone(d.sports||{}),tight:(d.tight||[]).slice(),mob:Object.assign({},d.mob),mobAt:Object.keys(d.mob||{}).length?todayISO():S.prof.mobAt,dow:(d.dayset&&d.dayset.length? d.dayset: defaultDays(d)).slice()});
     if(d.life2&&d.sex!=='m') Object.assign(S.prof,lifeDraft(d.life2));
     S.gear={sets:Object.assign({},S.gear.sets,{[g.id]:g}),def:g.id}; S.body=Object.assign({},S.body,{focus:d.focus||[]}); S.mode='auto'; GENV++;
     const dows=trainDows(), seq=autoSeq(dows.length), t=todayISO(); let first=null; for(let k=0;k<8&&!first;k++){ const x=addD(t,k); if(genDay(x)) first=x; }
@@ -427,11 +432,17 @@ function setupRead(){ const U=ui.setup; if(!U) return; const g=id=>$('#'+id);
   if(g('sugname')) U.gear.name=g('sugname').value.slice(0,24);
   if(g('sulb')){ const lb=fromU(parseFloat(g('sulb').value)); if(lb>=80&&lb<=450) U.body.lb=Math.round(lb*10)/10;
     if(g('subcm')){ const cm=+g('subcm').value; if(cm>=137&&cm<=229) U.body.hIn=Math.round(cm/2.54); } else U.body.hIn=(+g('suft').value)*12+(+g('suin').value);
-    U.d.name=(g('suname')?g('suname').value:'').trim().slice(0,20); U.d.sex=g('susex').value; const a=Math.round(+g('suage').value); U.d.age= a>=13&&a<=100? a: 0; } }
+    U.d.name=(g('suname')?g('suname').value:'').trim().slice(0,20); U.d.sex=g('susex').value; const a=Math.round(+g('suage').value); U.d.age= a>=13&&a<=100? a: 0; }
+  if(g('suwaist')){ let w=parseFloat(g('suwaist').value); if(S.unit==='kg') w/=2.54; if(w>=20&&w<=70){ U.waistIn=Math.round(w*4)/4; U.bfMode='waist'; } }
+  if(g('subfpct')){ const p=parseFloat(g('subfpct').value); if(p>=3&&p<=60){ U.bf=Math.round(p*10)/10; U.bfMode='pct'; } } }
 function finishSetup(){ const U=ui.setup, d=U.d, u=snapshot();
-  S.prof=Object.assign({},S.prof,{life:d.life,lifeT:(d.lifeT||[]).slice(),sleep:d.sleep,move:moveOfLife(d.life||lifeOf(d)),eat:d.eat,push:d.push||'',pull:d.pull||'',jog:d.jog||'',stress:d.stress||'mid',sport:trainSport(d),disc:clone(d.disc||discOf({kind:d.kind})),sports:clone(d.sports||{}),discO:(d.discO||'').trim(),sportO:(d.sportO||'').trim(),...(d.life2&&d.sex!=='m'? lifeDraft(d.life2): {}),tight:(d.tight||[]).slice(),mob:Object.assign({},d.mob),mobAt:Object.keys(d.mob||{}).length?todayISO():S.prof.mobAt,exp:d.exp,days:d.days,mins:d.mins,split:d.style,limits:d.limits,sex:d.sex,age:d.age,name:d.name||'',done:1,
+  S.prof=Object.assign({},S.prof,{pfocus:d.pfocus||'strength',variety:d.variety||'balanced',life:d.life,lifeT:(d.lifeT||[]).slice(),sleep:d.sleep,move:moveOfLife(d.life||lifeOf(d)),eat:d.eat,push:d.push||'',pull:d.pull||'',jog:d.jog||'',stress:d.stress||'mid',sport:trainSport(d),disc:clone(d.disc||discOf({kind:d.kind})),sports:clone(d.sports||{}),discO:(d.discO||'').trim(),sportO:(d.sportO||'').trim(),...(d.life2&&d.sex!=='m'? lifeDraft(d.life2): {}),tight:(d.tight||[]).slice(),mob:Object.assign({},d.mob),mobAt:Object.keys(d.mob||{}).length?todayISO():S.prof.mobAt,exp:d.exp,days:d.days,mins:d.mins,split:d.style,limits:d.limits,sex:d.sex,age:d.age,name:d.name||'',done:1,
     dow:(d.dayset&&d.dayset.length? d.dayset: defaultDays(d)).slice()}); delete S.prof.legacy; S.mode= d.style==='custom'||U.keep? 'custom': 'auto';
-  S.body.focus=d.focus; S.body.hIn=U.body.hIn; if(U.bf){ S.body.bfm='pic'; S.body.bf=U.bf; } if(Math.abs(U.body.lb-S.body.lb)>.01){ S.body.lb=U.body.lb; S.body.goal=U.body.lb; }
+  S.body.focus=d.focus; S.body.hIn=U.body.hIn;
+  if(U.bfMode==='waist'&&U.waistIn){ S.body.bfm='waist'; S.body.waistIn=U.waistIn; }
+  else if(U.bfMode==='pct'&&U.bf){ S.body.bfm='pct'; S.body.bf=U.bf; }
+  else if(U.bf){ S.body.bfm='pic'; S.body.bf=U.bf; }
+  if(Math.abs(U.body.lb-S.body.lb)>.01){ S.body.lb=U.body.lb; S.body.goal=U.body.lb; }
   const gid=S.gear.sets[U.gear.id]? U.gear.id: newId(); S.gear.sets[gid]=cleanGearSet(gid,U.gear); S.gear.def=gid;
   if(!Object.values(S.gear.sets).some(x=>!x.has.db&&!x.has.bench&&x.id!==gid)&&Object.keys(S.gear.sets).length<8){ const b=cleanGearSet('bwonly',GEAR_PRESETS.bw); if(!S.gear.sets.bwonly) S.gear.sets.bwonly=b; }
   // the kind of plan first (it sets cardio and stretching), so the plan is built from it
@@ -439,3 +450,97 @@ function finishSetup(){ const U=ui.setup, d=U.d, u=snapshot();
   if(!U.keep) useBuilt(buildPlan(S.prof,S.gear.sets[gid],S.body.focus,{style:d.style,custom:d.custom,dayset:d.dayset}));
   BUILD=calcBuild(S.body,false); ui.setup=null; ui.view='today'; ui.date=todayISO(); ui.active=null; persist(); render(); window.scrollTo(0,0);
   toast(U.keep?'All set. Your plan now fits your equipment.':S.prof.kind==='stretch'&&S.mode==='auto'? 'Your stretching plan is ready.': S.mode==='auto'?"Spotter's plan is ready. Every workout is built fresh for you.":'Your plan is ready.',u); }
+
+/* ---------- Top-Left Side Drawer (8 rows in 3 groups) ---------- */
+function drawerHTML(){ const g=gearOf(todayISO()), pf=PFOCUS[pfocusOf()], vr=VARIETY[varietyOf()], dows=trainDows();
+  const row=(r,ic,title,sub)=>`<button class="drow" data-act="drgo" data-r="${r}">${ico(ic)}<span><b>${esc(title)}</b><small>${esc(sub)}</small></span><i class="chev" aria-hidden="true">›</i></button>`;
+  return `<div class="drpan" role="dialog" aria-modal="true" aria-label="Menu">
+    <div class="drhd"><div class="brand">${LOGO}Spotter</div><button class="iconb sm" data-act="drawer-close" aria-label="Close menu">${ico('x')}</button></div>
+    <div class="drbody">
+      <section class="drgrp"><h4>Training Setup</h4>
+        ${row('gear','home','Equipment & Loadouts',`${g.name} · ${plural(Object.keys(S.gear.sets).length,'setup')}`)}
+        ${row('focus','spark','Focus & Variety',`${pf.n} · ${vr.n}`)}
+        ${row('sched','cal','Weekly Schedule & Mode',`${plural(dows.length,'day')} · ${S.prof.mins||30} min · ${AUTO()?"Spotter's plan":'Build my own'}`)}
+      </section>
+      <section class="drgrp"><h4>Body &amp; Safety</h4>
+        ${row('body','body','Body & Measurements',`${hTxt(S.body.hIn)} · ${fmt(toU(S.body.lb))} ${unit()}`)}
+        ${row('safety','heart','Joint Limits & Life Stage',`${(S.prof.limits||[]).length? plural(S.prof.limits.length,'limit'): 'No joint limits'} · ${lifeLine()}`)}
+      </section>
+      <section class="drgrp"><h4>App Settings</h4>
+        ${row('prefs','gear','Display & Coaching Preferences',`${S.unit} · Rest ${restLab().toLowerCase()}`)}
+        ${row('data','list','Data, Backups & Restore','Stored locally on this device')}
+        ${row('about','leaf','About & Wellness Disclaimer','Offline-first · General wellness')}
+      </section>
+    </div></div>`; }
+function openDrawer(){ const el=$('#drawer'); if(!el) return; ui.drawer=true; el.innerHTML=drawerHTML(); el.hidden=false; document.body.style.overflow='hidden'; const b=$('.menub'); if(b) b.setAttribute('aria-expanded','true'); const c=$('[data-act=drawer-close]',el); c&&c.focus({preventScroll:true}); }
+function closeDrawer(){ const el=$('#drawer'); ui.drawer=false; if(!el||el.hidden) return; el.hidden=true; el.innerHTML=''; if($('#sheet').hidden) document.body.style.overflow=''; const b=$('.menub'); if(b) b.setAttribute('aria-expanded','false'); }
+function openDrawerRoute(r){ closeDrawer();
+  if(r==='gear'){ ui.loSel=gearOf(ui.date).id; ui.loFrom=ui.view==='loadouts'?ui.loFrom:ui.view; ui.loDb=false; go('loadouts'); }
+  else if(r==='focus'){ openTrain(); }
+  else if(r==='sched'){ openSchedSheet(); }
+  else if(r==='body'){ openBodySheet(); }
+  else if(r==='safety'){ openSafetySheet(); }
+  else if(r==='prefs'){ openDisplayPrefs(); }
+  else if(r==='data'){ openDataSheet(); }
+  else if(r==='about'){ openAboutSheet(); } }
+function openSchedSheet(){ const dows=trainDows(), sp=S.prof.split in SPLITN? S.prof.split: 'auto';
+  openSheet(`<div class="shh"><h2>Weekly Schedule &amp; Mode</h2><button class="btn ghost sm" data-act="close">Done</button></div>
+    <p class="lbl">Plan mode</p>
+    <div class="seg sm wrap" role="group" aria-label="Plan mode"><button data-act="mode" data-v="auto" aria-pressed="${AUTO()}">Spotter's plan</button><button data-act="mode" data-v="custom" aria-pressed="${!AUTO()}">Build my own</button></div>
+    <p class="note sm">${AUTO()?'Spotter builds each session fresh from your recovery, logs, and time.':'You build named workouts and place them on days of the week.'}</p>
+    <p class="lbl">Training days</p>
+    <div class="dowpick sm" role="group" aria-label="Training days">${DOW.map((n,i)=>`<button data-act="adow" data-v="${i}" aria-pressed="${dows.includes(i)}">${n.slice(0,2)}</button>`).join('')}</div>
+    <p class="lbl">Minutes per workout</p>${minsSlider('amins',S.prof.mins||30)}
+    <p class="lbl">How to split the week</p>
+    <div class="chips sm" role="group" aria-label="Split">${Object.entries(SPLITN).map(([k,n])=>`<button class="chip" data-act="asplit" data-v="${k}" aria-pressed="${sp===k}">${n}</button>`).join('')}</div>
+    <label class="tgl"><input type="checkbox" data-act="l4"${S.light.every4?' checked':''}><span><b>Every 4th week lighter</b><small>3 building weeks, then 1 recovery week</small></span></label>
+    <p class="lbl">Your daily life</p>${lifeSlider('pl',lifeOf(),S.prof.lifeT)}`); }
+function openBodySheet(){ const p=S.prof, b=S.body;
+  openSheet(`<div class="shh"><h2>Body &amp; Measurements</h2><button class="btn ghost sm" data-act="close">Done</button></div>
+    <p class="note">Sets your figures, fueling targets, and progress estimates. Everything stays on this device.</p>
+    <div class="zrows buildc pfields">
+      <label class="zrow pf"><b>First name</b><input id="bname" maxlength="20" autocomplete="given-name" value="${esc(p.name||'')}" placeholder="So the coach can greet you"></label>
+      <label class="zrow pf"><b>Height</b>${S.unit==='kg'? `<span class="two"><input id="bcm" type="number" inputmode="numeric" min="137" max="229" value="${Math.round(b.hIn*2.54)}">cm</span>`:
+        `<span class="two"><select id="bft" aria-label="Feet">${[4,5,6,7].map(n=>`<option${n===Math.floor(b.hIn/12)?' selected':''}>${n}</option>`).join('')}</select>ft<select id="bin" aria-label="Inches">${[...Array(12).keys()].map(n=>`<option${n===b.hIn%12?' selected':''}>${n}</option>`).join('')}</select>in</span>`}</label>
+      <label class="zrow pf"><b>Weight</b><span class="two"><input id="blb" type="number" inputmode="decimal" value="${fmt(toU(b.lb))}">${unit()}</span></label>
+      <label class="zrow pf"><b>Sex</b><select id="bsex"><option value="">Rather not say</option><option value="m"${p.sex==='m'?' selected':''}>Male</option><option value="f"${p.sex==='f'?' selected':''}>Female</option><option value="x"${p.sex==='x'?' selected':''}>Another</option></select></label>
+      <label class="zrow pf"><b>Age</b><input id="bage" type="number" inputmode="numeric" min="13" max="100" value="${p.age||''}" placeholder="Optional"></label></div>
+    <div class="lrow"><button class="btn mint" data-act="gohealthbuild">Edit body fat &amp; build on Health</button></div>`); }
+function openSafetySheet(){
+  openSheet(`<div class="shh"><h2>Joint Limits &amp; Life Stage</h2><button class="btn ghost sm" data-act="close">Done</button></div>
+    <p class="note">Tell Spotter what to protect. Safe swaps happen automatically.</p>
+    <div class="zrows">
+      ${pqRow('limits')}
+      ${pqRow('tight')}
+      <button class="zrow prow" data-act="mobopen"><span class="zi"><b>How you move</b><small>Hinge, squat and overhead checks</small></span><i class="chev" aria-hidden="true">›</i></button>
+      <button class="zrow prow" data-act="stageopen"><span class="zi"><b>Women's health &amp; life stage</b><small>${esc(lifeLine())}</small></span><i class="chev" aria-hidden="true">›</i></button>
+    </div>
+    <p class="note sm">${esc(PAIN_RULE)}</p>`); }
+function openDisplayPrefs(){
+  openSheet(`<div class="shh"><h2>Display &amp; Coaching Preferences</h2><button class="btn ghost sm" data-act="close">Done</button></div>
+    <div class="setl"><span>Units</span><div class="seg sm" role="group" aria-label="Units"><button data-act="unit" data-v="lb" aria-pressed="${S.unit==='lb'}">lb</button><button data-act="unit" data-v="kg" aria-pressed="${S.unit==='kg'}">kg</button></div></div>
+    <div class="setl"><span>Rest between sets<small>Big lifts ~${restSec({m:{quads:1,glutes:1},type:'reps'})}s, smaller moves ~${restSec({m:{biceps:1},type:'reps'})}s</small></span><span class="stepper"><button data-act="rest" data-d="-15" aria-label="Less rest">${PM(-1)}</button><output>${restLab()}</output><button data-act="rest" data-d="15" aria-label="More rest">${PM(1)}</button></span></div>
+    <label class="tgl"><input type="checkbox" data-act="sound"${S.sound?' checked':''}><span><b>Sounds</b><small>Countdowns, rest, side changes and moving between moves</small></span></label>
+    <div class="zrows">
+      <button class="zrow prow" data-act="kindopen"><span class="zi"><b>Coaching style</b><small>${esc(KINDS[kindOf()].n)}</small></span><i class="chev" aria-hidden="true">›</i></button>
+      ${pqRow('exp')}${pqRow('push')}${pqRow('pull')}${pqRow('jog')}
+      ${pqRow('sleep')}${pqRow('stress')}${pqRow('eat')}${pqRow('pro')}
+      <button class="zrow prow" data-act="prefs" data-k="like"><span class="zi"><b>Favorite moves</b><small>${(n=>n?plural(n,'move'):'None yet')(Object.keys(S.pref.like).length)}</small></span><i class="chev" aria-hidden="true">›</i></button>
+      <button class="zrow prow" data-act="prefs" data-k="no"><span class="zi"><b>Moves set aside</b><small>${(n=>n?plural(n,'move'):'None')(Object.keys(S.pref.no).length)}</small></span><i class="chev" aria-hidden="true">›</i></button>
+    </div>
+    <div class="lrow"><button class="btn ghost" data-act="resetup">Run setup again</button></div>`); }
+function openDataSheet(){ const n=Object.keys(S.progress).filter(d=>logCount(S.progress[d])).length;
+  openSheet(`<div class="shh"><h2>Data, Backups &amp; Restore</h2><button class="btn ghost sm" data-act="close">Done</button></div>
+    <p class="note">${esc(syncMsg)} You have ${plural(n,'logged workout')} saved on this device.</p>
+    <p class="note sm">Spotter has no server and no account. Download a backup file before clearing browser storage or moving to a new phone.</p>
+    <div class="lrow"><button class="btn mint" data-act="bkdown">Download a backup</button><button class="btn ghost" data-act="bkopen">Restore a backup</button></div>`); }
+function openAboutSheet(){
+  openSheet(`<div class="shh"><h2>About &amp; Wellness Disclaimer</h2><button class="btn ghost sm" data-act="close">Close</button></div>
+    <div class="aboutb">
+      <h4>100% local &amp; offline</h4>
+      <p>Everything you log in Spotter stays in your browser on this device. There is no server, no account, and no tracking. It works completely offline once loaded.</p>
+      <h4>General wellness, not medical advice</h4>
+      <p>Spotter offers general fitness coaching and nutrition estimates based on published exercise science. It is not medical advice, diagnosis, or physical therapy.</p>
+      <p>${esc(PAIN_RULE)}</p>
+      <p>If you are pregnant, recovering after birth, managing bone loss, or have a medical condition, check with your doctor, midwife, or physical therapist before changing how you train.</p>
+    </div>`); }
