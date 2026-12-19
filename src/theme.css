@@ -1712,7 +1712,8 @@ body[data-view=loadouts]{--pg:#43DE9A;--pg2:#45C8E8}
 .swnote.guard p{margin:.35em 0 0;color:var(--mut)}
 .lrow.gch{flex-wrap:wrap}
 .alist li.later small{color:#8FE3FF}
-.alist .athumb.rc .reccard{width:100%;height:100%}
+.alist .athumb{width:76px;height:64px;display:block;overflow:hidden;border-radius:10px}
+.alist .athumb .reccard,.athumb.rc .reccard{width:100%;height:100%;overflow:hidden}
 /* the Finish screen's after-workout note: heat that fits now, cold that waits */
 .recaft{margin:14px 0 4px;padding:12px 14px;border-radius:18px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
 .recaft h4{margin:0 0 8px;font-size:13px;color:var(--mut);font-weight:700}
