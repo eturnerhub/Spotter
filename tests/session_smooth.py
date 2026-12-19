@@ -7,7 +7,7 @@ from gl import page
 from playwright.sync_api import sync_playwright
 setup=open(_os.path.join(_T,'setup_line.txt')).read().strip(); setup=setup[setup.index('"')+1:setup.rindex('"')]
 FF="""ms=>{ if(T){ T.end-=ms; if(T.start) T.start-=ms; if(T.swEnd) T.swEnd-=ms; if(T.hold) T.hold.until-=ms; }
-  if(R){ if(R.up) R.st-=ms; else R.end-=ms; if(R.goEnd) R.goEnd-=ms; if(R.goAt) R.goAt-=ms; } if(ui.celeT&&ui.cele){ clearTimeout(ui.celeT); ui.cele=null; render(); } onTick(); return 1; }"""
+  if(R){ if(R.up) R.st-=ms; else R.end-=ms; if(R.goEnd) R.goEnd-=ms; if(R.goAt) R.goAt-=ms; } if(ui.celeT&&ui.cele){ clearTimeout(ui.celeT); const f=ui.celeF; ui.cele=null; ui.celeF=null; if(f) f(); render(); } onTick(); return 1; }"""
 ST="""(()=>{ const items=itemsFor(ui.date), cur=items.find(x=>x.id===ui.active); const pn=document.querySelector('#ses .pane:not(.peek)');
  return JSON.stringify({T:T?{id:T.id,ph:T.phase,set:T.set,hold:T.hold&&T.hold.k,paused:!!T.paused}:null,R:R?{nid:R.nid,next:R.next,left:Math.round((R.end-Date.now())/1000),go:R.go,up:!!R.up,el:R.up?Math.round((Date.now()-R.st)/1000):null,mark:R.mark||0,grn:!!R.grn}:null,
   active:ui.active,edit:ui.edit&&{id:ui.edit.id,k:ui.edit.k,auto:ui.edit.auto,adv:ui.edit.adv},done:cur?doneOf(S.progress[ui.date],cur)+'/'+cur.sets:null,
@@ -70,22 +70,18 @@ with sync_playwright() as p:
         E(pg,"restSkip(),1"); ff(pg,1500); ff(pg,1500)
         pg.click('#ses .pane:not(.peek) [data-act=set]'); pg.wait_for_timeout(400); ff(pg,3000)
     s=st(pg); print(s)
-    ok(s['R'] and s['edit'] and s['edit']['adv'] and 'Next up' in (s['panel'] or ''), 'last set: Next up shows')
+    nx=E(pg,f"(()=>{{ const its=itemsFor(ui.date); const i=its.findIndex(x=>x.id==='{a[0]}'); return (its.slice(i+1).find(x=>doneOf(S.progress[ui.date],x)<x.sets)||{{}}).id; }})()")
+    ok(s['active']==nx and not s['edit'] and 'Next up' not in (s['panel'] or ''), f"last set: straight after its moment the next move is up, no Next up panel {s['active']} {s['edit']}")
     pg.wait_for_timeout(900); pg.screenshot(path=_os.path.join(_T,'out',f'smooth_nextup_{W}.png'))
-    ok(s['R']['up'] and s['pill'].startswith('Rested'), f"between moves: a count-up, not a countdown {s['pill']}")
-    ok('Skip rest' not in (s['btns'] or ''), f"no rest buttons on the count-up {s['btns']}")
-    ff(pg,max(0,(24-s['R']['el']))*1000); s2=st(pg); ok(s2['active']==a[0] and s2['R']['el']>=20, f'still on the move before half a minute {s2["R"]}')
-    ff(pg,8000); s3=st(pg); print(s3)
-    ok(s3['active']==s['edit']['adv'] and s3['R'] and s3['R']['up'] and not s3['R']['go'], 'half a minute on: the next move comes up, the count still going')
-    mk_=s3['R']['mark']; el=s3['R']['el']
-    if mk_:
-        ff(pg,(mk_-el+1)*1000); s4=st(pg)
-        ok(s4['R'] and s4['R']['grn'] and s4['pill'].startswith('Ready') and not s4['T'], f"same main muscle: green Ready at the usual rest, nothing started {s4['pill']}")
-        ff(pg,6000); s5=st(pg)
+    ok('Skip rest' not in (s['btns'] or ''), f"no rest buttons between moves {s['btns']}")
+    if s['R']:
+        ok(s['R']['up'] and s['pill'].startswith('Rested'), f"same main muscle: the Ready bar counts the rest first {s['pill']}")
+        ff(pg,(s['R']['mark']-s['R']['el']+1)*1000); s4=st(pg)
+        ok(not s4['R'] and s4['pill'].startswith('Ready') and not s4['T'], f"at the usual rest: Ready, the count stops, nothing started {s4['pill']}")
     else:
-        ff(pg,(60-el-3)*1000); s4=st(pg); ok(s4['R'] and not s4['R']['grn'], 'a different muscle: still counting, neutral, before a minute')
-        ff(pg,5000); s5=st(pg)
-    ok(not s5['R'] and not s5['T'], f"then the clock steps aside: it doesn't count on into your set {s5['R']} {s5['pill']}")
+        ok(s['pill'].startswith('Ready'), f"a different main muscle: Ready straight away, no clock {s['pill']}")
+    ff(pg,240000); s5=st(pg)
+    ok(not s5['R'] and not s5['T'] and s5['active']==nx and s5['pill'].startswith('Ready'), f"minutes later: still Ready on that move, nothing counting or started {s5['R']} {s5['pill']}")
     pg.wait_for_timeout(900); pg.screenshot(path=_os.path.join(_T,'out',f'smooth_switched_{W}.png'))
     print('errs',errs[:5])
     b.close()

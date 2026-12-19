@@ -227,7 +227,7 @@ document.addEventListener('click',e=>{
         // the timed move stays on screen while its clock runs; in the last seconds of a rest (or the moment after a set)
         // a tap picks the move to go to instead
         if(T&&T.date===ui.date){ toast('The timer is running. Finish or cancel it to change moves.'); break; }
-        if(ui.cele) ui.cele=null; if(R&&R.date===ui.date){ if(id==='fin'){ R.nid=null; R.same=false; } else if(R.up) R.nid=id; else if(id!==R.nid) restToUp(id); }
+        if(ui.cele) ui.cele=null; if(R&&R.date===ui.date){ if(id==='fin'){ R.nid=null; R.same=false; } else if(R.up){ if(id!==R.nid) stopRest(true); } else if(id!==R.nid) restToUp(id); }
         if(!showsMove(id)) break; }
       // tapping the title of the move you're on reads its note, if today's version is different
       if(SES&&id===SES_A){ const it=itemsFor(ui.date).find(x=>x.id===id), n=it&&noteFor(it,ui.date); if(n) toast(n.text); break; }
@@ -373,6 +373,9 @@ document.addEventListener('click',e=>{
     case 'radd': if(R&&R.up) break; if(R&&!R.go&&R.paused){ R.paused=Math.max(1000,R.paused+(+t.dataset.d)*1000); R.total=Math.max(R.total,R.paused/1000); render(); onTick(); break; }
       if(R&&!R.go){ R.end+=(+t.dataset.d)*1000; R.total=Math.max(R.total,(R.end-Date.now())/1000); if(R.end<=Date.now()) R.end=Date.now()+100; R.last=4; onTick(); } break;
     case 'rskip': restSkip(); break;
+    // the Ready bar (or the count-up before it): you're starting the set. A timed one starts its timer; for reps, the set is under way
+    case 'rdy': { const it=itemsFor(ui.date).find(x=>x.id===id); if(!it) break; if(R&&R.up) stopRest(true); ui.rdy=null; ui.active=id;
+      if(exOf(it).type==='time') startTimed(id); else { ui.work={id,d:ui.date}; buzz(30); render(); } } break;
     case 'rpause': if(R&&!R.go&&!R.up){ const n=Date.now(); if(R.paused){ R.end=n+R.paused; R.paused=0; R.last=4; } else R.paused=Math.max(1000,R.end-n); render(); onTick(); } break;
     // the set just done is right: back to the move, or on to the next one if this move is finished
     case 'sdok': { const E=ui.edit; if(!E) break; if(E.adv&&E.adv!=='fin') nextUp(); else closeEdit(false); } break;

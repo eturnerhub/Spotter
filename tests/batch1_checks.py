@@ -1,11 +1,11 @@
-"""Batch 1 checks: engine stability, safety fixes and the count-up transition clock (GEMINI.md item 12).
+"""Batch 1 checks: engine stability, safety fixes and the move-to-move Ready bar (GEMINI.md items 12 and 14).
 Usage: python3 tests/batch1_checks.py   (PASS or FAIL lines, then BAD [...])"""
 import os as _os, pathlib as _pl, sys, json; _T=_os.path.dirname(_os.path.abspath(__file__)); _R=_os.path.dirname(_T); _U=_pl.Path(_R,'dist','index.html').as_uri(); sys.path.insert(0,_T)
 from gl import page
 from playwright.sync_api import sync_playwright
 setup=open(_os.path.join(_T,'setup_line.txt')).read().strip(); setup=setup[setup.index('"')+1:setup.rindex('"')]
 FF="""ms=>{ if(T){ T.end-=ms; if(T.start) T.start-=ms; if(T.swEnd) T.swEnd-=ms; if(T.hold) T.hold.until-=ms; }
-  if(R){ if(R.up) R.st-=ms; else R.end-=ms; if(R.goEnd) R.goEnd-=ms; if(R.goAt) R.goAt-=ms; } if(ui.celeT&&ui.cele){ clearTimeout(ui.celeT); ui.cele=null; render(); } onTick(); return 1; }"""
+  if(R){ if(R.up) R.st-=ms; else R.end-=ms; if(R.goEnd) R.goEnd-=ms; if(R.goAt) R.goAt-=ms; } if(ui.celeT&&ui.cele){ clearTimeout(ui.celeT); const f=ui.celeF; ui.cele=null; ui.celeF=null; if(f) f(); render(); } onTick(); return 1; }"""
 ST="""(()=>{ const items=itemsFor(ui.date), cur=items.find(x=>x.id===ui.active); const pn=document.querySelector('#ses .pane:not(.peek)');
  return JSON.stringify({T:T?{id:T.id,ph:T.phase,set:T.set,hold:T.hold&&T.hold.k,paused:!!T.paused}:null,R:R?{nid:R.nid,next:R.next,left:Math.round((R.end-Date.now())/1000),go:R.go,up:!!R.up,el:R.up?Math.round((Date.now()-R.st)/1000):null,mark:R.mark||0,grn:!!R.grn}:null,
   active:ui.active,edit:ui.edit&&{id:ui.edit.id,k:ui.edit.k,auto:ui.edit.auto,adv:ui.edit.adv},done:cur?doneOf(S.progress[ui.date],cur)+'/'+cur.sets:null,
@@ -105,7 +105,7 @@ with sync_playwright() as p:
     ok(E(pg,"!Object.values(EX).some(e=>(e.steps||[]).some(s=>/Switch sides halfway/.test(s)))"), 'no stretch says switch sides halfway')
     print('   errs', errs[:3]); b.close()
 
-    # ---------- the count-up between moves: green for the same muscle, nothing starts by itself ----------
+    # ---------- between moves: the next move straight away, a count-up first for the same muscle, then Ready; nothing starts by itself ----------
     # (a bonus workout today, so the checks don't depend on the weekday: goblet squat, then a timed wall sit for the same
     #  main muscle, then two more lifts)
     b,pg,errs=mk(p); d=E(pg,"todayISO()")
@@ -119,13 +119,17 @@ with sync_playwright() as p:
     E(pg,f"(()=>{{ ui.active='{r['a']}'; render(); for(let i=0;i<{r['sets']}-1;i++){{ setLog(ui.date,itemsFor(ui.date).find(x=>x.id==='{r['a']}'),i,{{r:10,w:0,pr:10}}); prog(ui.date).d['{r['a']}']=i+1; }} persist(); render(); return 1; }})()")
     pg.wait_for_timeout(300); pg.click('#ses .pane:not(.peek) [data-act=set]'); pg.wait_for_timeout(500); ff(pg,1500)
     s=st(pg); ok(s['R'] and s['R']['up'] and s['R']['mark']>=60 and s['R']['mark']<=90, f"next move shares a main muscle: count-up with a 60 to 90 second mark {s['R']}")
-    ff(pg,40000); s=st(pg); ok(s['active']==r['b'] and s['pill'].startswith('Rested') and not s['R']['grn'], f"30 seconds on: the timed move is up, still counting, not green yet {s['pill']}")
+    ok(s['active']==r['b'] and s['pill'].startswith('Rested'), f"straight after the moment the next move is up, its Ready bar counting the rest first {s['active']} {s['pill']}")
+    ok(E(pg,"(document.querySelector('#ses .pane:not(.peek) .tpill')||{}).tagName")=='BUTTON', 'the count-up is the Ready bar: a button, tap to start now')
     ok('Start' in (s['btns'] or ''), f"its own Start button, no rest buttons {s['btns']}")
+    ff(pg,30000); s=st(pg); ok(s['active']==r['b'] and s['pill'].startswith('Rested') and not s['T'], f"half a minute on: still counting, nothing started {s['pill']}")
     pg.wait_for_timeout(500); pg.screenshot(path=_os.path.join(_T,'out','b1_countup.png'))
-    ff(pg,(s['R']['mark']-s['R']['el']+1)*1000); s=st(pg); ok(s['R'] and s['R']['grn'] and s['pill'].startswith('Ready') and not s['T'], f"at the mark: green Ready, the count stops, the timed move still waits for Start {s['R']} {s['T']}")
-    cls=E(pg,"(document.querySelector('#ses .pane:not(.peek) .sx3')||{}).className||''"); ok('tm-ready' in cls, f'the pill and line turn green {cls}')
+    ff(pg,(s['R']['mark']-s['R']['el']+1)*1000); s=st(pg); ok(not s['R'] and s['pill'].startswith('Ready') and not s['T'], f"at the mark: Ready lands, the count stops, the timed move still waits for you {s['R']} {s['T']} {s['pill']}")
+    cls=E(pg,"(document.querySelector('#ses .pane:not(.peek) .sx3')||{}).className||''"); ok('tm-rdy' in cls and 'tm-pop' in cls, f'the Ready bar lands green {cls}')
     pg.wait_for_timeout(1200); pg.screenshot(path=_os.path.join(_T,'out','b1_countup_green.png'))
-    ff(pg,6000); s=st(pg); ok(not s['R'] and not s['T'], f"a few seconds later the clock steps aside, and nothing has started {s['R']} {s['T']}")
+    ff(pg,180000); s=st(pg); ok(not s['R'] and not s['T'] and s['active']==r['b'] and s['pill'].startswith('Ready'), f"minutes later: still Ready, nothing started or moved on {s['R']} {s['T']} {s['active']}")
+    tap(pg,'#ses .pane:not(.peek) .tpill.rdyb'); s=st(pg); ok(s['T'] and s['T']['ph']=='lead', f"tap Ready on a timed move: its timer counts in {s['T']}")
+    E(pg,"(()=>{ stopTimed&&stopTimed(); return 1; })()") if E(pg,"typeof stopTimed==='function'") else None
     # a two-sided hold logs one side's seconds
     k2=E(pg,"Object.keys(EX).find(k=>EX[k].type==='time'&&EX[k].uni&&!EX[k].warm&&avail(k,gearOf(ui.date)))")
     if k2:
