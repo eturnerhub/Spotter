@@ -77,9 +77,15 @@ with sync_playwright() as p:
     ff(pg,max(0,(24-s['R']['el']))*1000); s2=st(pg); ok(s2['active']==a[0] and s2['R']['el']>=20, f'still on the move before half a minute {s2["R"]}')
     ff(pg,8000); s3=st(pg); print(s3)
     ok(s3['active']==s['edit']['adv'] and s3['R'] and s3['R']['up'] and not s3['R']['go'], 'half a minute on: the next move comes up, the count still going')
-    ff(pg,150000); s4=st(pg)
-    ok(s4['R'] and s4['R']['up'] and not s4['T'] and not s4['R']['go'], f'no Go and nothing starts by itself {s4["R"]} {s4["T"]}')
-    ok(s4['R']['grn']==bool(s4['R']['mark']), f"green only when the next move shares a main muscle (mark {s4['R']['mark']})")
+    mk_=s3['R']['mark']; el=s3['R']['el']
+    if mk_:
+        ff(pg,(mk_-el+1)*1000); s4=st(pg)
+        ok(s4['R'] and s4['R']['grn'] and s4['pill'].startswith('Ready') and not s4['T'], f"same main muscle: green Ready at the usual rest, nothing started {s4['pill']}")
+        ff(pg,6000); s5=st(pg)
+    else:
+        ff(pg,(60-el-3)*1000); s4=st(pg); ok(s4['R'] and not s4['R']['grn'], 'a different muscle: still counting, neutral, before a minute')
+        ff(pg,5000); s5=st(pg)
+    ok(not s5['R'] and not s5['T'], f"then the clock steps aside: it doesn't count on into your set {s5['R']} {s5['pill']}")
     pg.wait_for_timeout(900); pg.screenshot(path=_os.path.join(_T,'out',f'smooth_switched_{W}.png'))
     print('errs',errs[:5])
     b.close()

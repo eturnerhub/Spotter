@@ -106,8 +106,11 @@ with sync_playwright() as p:
     print('   errs', errs[:3]); b.close()
 
     # ---------- the count-up between moves: green for the same muscle, nothing starts by itself ----------
-    b,pg,errs=mk(p)
-    d=E(pg,"todayISO()"); start_day(pg,d)
+    # (a bonus workout today, so the checks don't depend on the weekday: goblet squat, then a timed wall sit for the same
+    #  main muscle, then two more lifts)
+    b,pg,errs=mk(p); d=E(pg,"todayISO()")
+    E(pg,"""(()=>{ const d=todayISO(); S.bonus[d]={name:'Test',rec:0,mins:40,items:[{id:'bx1',ex:'goblet_squat',sets:3,reps:10,wt:'25'},{id:'bx2',ex:'wall_sit',sets:2,sec:30,wt:'bw'},{id:'bx3',ex:'db_rdl',sets:3,reps:10,wt:'25'},{id:'bx4',ex:'reverse_lunge',sets:2,reps:10,wt:'12'}]}; GENV++; persist(); return 0; })()""")
+    print('   bonus today', E(pg,"JSON.stringify(itemsFor(todayISO()).filter(x=>!exOf(x).warm&&!x.blk).map(x=>x.ex))")); start_day(pg,d)
     r=J(pg,"""JSON.stringify((()=>{ const items=itemsFor(ui.date).filter(x=>!exOf(x).warm&&!x.blk); const a=items[0];
       const shared=(x,y)=>Object.keys(exOf(x).m).some(m=>exOf(x).m[m]>=1&&(exOf(y).m[m]||0)>=1);
       const k=Object.keys(EX).find(k=>!EX[k].warm&&EX[k].type==='time'&&!EX[k].uni&&avail(k,gearOf(ui.date))&&Object.keys(EX[k].m).some(m=>EX[k].m[m]>=1&&(exOf(a).m[m]||0)>=1));
@@ -119,9 +122,10 @@ with sync_playwright() as p:
     ff(pg,40000); s=st(pg); ok(s['active']==r['b'] and s['pill'].startswith('Rested') and not s['R']['grn'], f"30 seconds on: the timed move is up, still counting, not green yet {s['pill']}")
     ok('Start' in (s['btns'] or ''), f"its own Start button, no rest buttons {s['btns']}")
     pg.wait_for_timeout(500); pg.screenshot(path=_os.path.join(_T,'out','b1_countup.png'))
-    ff(pg,60000); s=st(pg); ok(s['R'] and s['R']['grn'] and not s['T'], f"past the mark: green, and the timed move still waits for Start {s['R']} {s['T']}")
-    pg.wait_for_timeout(2600); pg.screenshot(path=_os.path.join(_T,'out','b1_countup_green.png'))
+    ff(pg,(s['R']['mark']-s['R']['el']+1)*1000); s=st(pg); ok(s['R'] and s['R']['grn'] and s['pill'].startswith('Ready') and not s['T'], f"at the mark: green Ready, the count stops, the timed move still waits for Start {s['R']} {s['T']}")
     cls=E(pg,"(document.querySelector('#ses .pane:not(.peek) .sx3')||{}).className||''"); ok('tm-ready' in cls, f'the pill and line turn green {cls}')
+    pg.wait_for_timeout(1200); pg.screenshot(path=_os.path.join(_T,'out','b1_countup_green.png'))
+    ff(pg,6000); s=st(pg); ok(not s['R'] and not s['T'], f"a few seconds later the clock steps aside, and nothing has started {s['R']} {s['T']}")
     # a two-sided hold logs one side's seconds
     k2=E(pg,"Object.keys(EX).find(k=>EX[k].type==='time'&&EX[k].uni&&!EX[k].warm&&avail(k,gearOf(ui.date)))")
     if k2:

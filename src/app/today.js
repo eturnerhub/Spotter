@@ -326,7 +326,8 @@ function tmState(it,d){ const now=Date.now(), X=exOf(it);
   if(T&&T.date===d&&T.id===it.id){ const lead=T.phase==='lead', left= T.paused? T.paused/1000: (T.end-now)/1000, wl= lead? left: tWorkLeft(now);
     return {cls: lead? 'tm-lead': T.sw===1? 'tm-sw': 'tm-work', lab:tLab(), dig: lead? String(Math.max(1,Math.ceil(left))): T.sw===1? String(Math.max(1,Math.ceil(left-wl))): fmtT(wl), pr: linePr(now)}; }
   if(R&&R.date===d&&!(T&&T.date===d)&&R.up){ const el=Math.max(0,(now-R.st)/1000);
-    return {cls:'tm-up'+(R.mark?' tm-upm':'')+(R.grn?' tm-ready':''), lab:'Rested', dig:fmtT(Math.floor(el)), pr:linePr(now)}; }
+    if(R.grn) return {cls:'tm-up tm-upm tm-ready', lab:'', dig:'Ready', pr:100};
+    return {cls:'tm-up'+(R.mark?' tm-upm':''), lab:'Rested', dig:fmtT(Math.floor(el)), pr:linePr(now)}; }
   if(R&&R.date===d&&!(T&&T.date===d)){ if(R.go) return {cls:'tm-rest tm-fin tm-go', lab:'', dig:'Go', pr:100};
     const left=Math.max(0,(R.paused||R.end-now)/1000); return {cls: left<=5? 'tm-rest tm-fin': 'tm-rest', lab: R.paused? 'Paused': 'Rest', dig:fmtT(left), pr:linePr(now)}; }
   if(doneOf(S.progress[d]||{d:{}},it)>=it.sets) return TM_END;
@@ -766,8 +767,11 @@ function renderTm(){ if(T&&!itemsFor(T.date).find(x=>x.id===T.id)) T=null; if(T)
 /* Between sets of the same move: a countdown, then Go (and a timed set starts by itself). Between one move and the next:
    a quiet count-up instead (0:00, 0:15, 0:45...), with no Go and nothing starting by itself; you start the next move when
    you're set up for it. If the next move works the same main muscle as the one just finished, the clock turns green,
-   quietly, once the usual rest for it (60 to 90 seconds) has gone by; otherwise it stays neutral. */
-const UP_NEXT=30, UP_MAX=20*60;   // seconds: when an untouched finished move gives way to the next one; when the count-up gives up
+   quietly, once the usual rest for it (60 to 90 seconds) has gone by; otherwise it stays neutral.
+   A set of reps has no start tap (Spotter hears from you when it's done), so the count-up stops by itself once you'd be
+   starting: green "Ready" for a few seconds at the usual rest for the same muscle, or after a minute of setting up for a
+   different one, then the card is back to normal. It never counts on into your set. */
+const UP_NEXT=30, UP_SETUP=60, UP_READY=5;   // seconds: an untouched finished move gives way to the next; set-up time for a different muscle; how long Ready shows
 function startRest(nextIt,setN,same,from){
   const rs= nextIt&&nextIt.rs!=null? nextIt.rs: restSec(exOf(nextIt));
   if(!same){ const a=from? exOf(from).m: {}, b=exOf(nextIt).m, shared=Object.keys(a).some(m=>a[m]>=1&&(b[m]||0)>=1);
@@ -819,12 +823,16 @@ function onTick(){
     else if(!T.paused&&left<=0){
       if(lead){ const it=itemsFor(T.date).find(x=>x.id===T.id), tot=it.sec*(exOf(it).uni?2:1); T={id:T.id,date:T.date,phase:'work',end:now+tot*1000,total:tot,start:now,paused:0,set:T.set,last:4,half:exOf(it).uni?it.sec:0,hold:{k:'go',until:now+(RM.matches?300:750)}}; sfx('go'); buzz(120); renderTm(); onTick(); }
       else { T.hold={k:'done',until:now+(RM.matches?400:950)}; sfx('done'); buzz([150,80,150]); renderTm(); onTick(); } } }
-  if(R&&R.up){ const el=Math.max(0,(now-R.st)/1000); setTm(fmtT(Math.floor(el)));
-    // the usual rest for the same muscle has gone by: green, quietly (no sound, no Go)
-    if(R.mark&&!R.grn&&el>=R.mark){ R.grn=1; render(); }
+  if(R&&R.up){ const el=Math.max(0,(now-R.st)/1000);
     // a move just finished: half a minute on (or at Confirm), the next move comes up, with the count still going
     const E=ui.edit; if(E&&E.auto&&!E.fin&&E.adv===R.nid&&ui.active===E.id&&SES===R.date&&ui.view==='today'&&ui.date===R.date&&!ui.cele&&el>=UP_NEXT){ nextUp(); return; }
-    if(el>UP_MAX) stopRest(); }
+    // Ready has shown for a few seconds: the clock is done
+    if(R.grn){ if(el>=R.mark+UP_READY) stopRest(); return; }
+    setTm(fmtT(Math.floor(el)));
+    // the usual rest for the same muscle has gone by: green Ready, quietly (no sound, no Go), and the count stops
+    if(R.mark&&el>=R.mark){ R.grn=1; render(); }
+    // a different muscle: a minute to set up, then the clock steps aside
+    else if(!R.mark&&el>=UP_SETUP) stopRest(); }
   else if(R&&R.paused&&!R.go) setTm(fmtT(R.paused/1000));
   else if(R){ const left=(R.end-now)/1000;
     if(!R.go){ const fin=left<=5;
