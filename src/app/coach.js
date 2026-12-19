@@ -8,9 +8,21 @@
      for the muscles that just worked. */
 // focus areas from the build: the body regions that map onto each
 const REG_FOCUS={arms:'arms',sh:'shoulders',chest:'chest',back:'back',core:'core',glutes:'legs',legs:'legs',calves:'legs'};
+/* Capability-First Joint Cushion (replaces standalone BMI/weight cutoff):
+   (a) Capability & experience is the primary gate — experienced/capable lifters are never downgraded by weight alone.
+   (b) Body fat % / RFM drives health & fueling math.
+   (c) Higher body weight combined with beginner/returning or non-jogger status quietly defaults to low-impact options
+       (respectful, no stigmatizing labels, always overrideable via S.prof.impactOv). */
+function jointCushion(p,B){ p=p||S.prof; B=B||bodyModel(S.body,p);
+  if(p.impactOv) return false;
+  const capable = p.exp==='reg' || p.jog==='twenty' || (p.jog==='ten' && ['mid','hi','top'].includes(p.push) && p.pull!=='none');
+  if(capable) return false;
+  const higherWt = (B.lb>=220) || (B.fat>.85);
+  const uncond = (p.exp!=='reg') || (p.jog==='walk') || !p.jog;
+  return !!(higherWt && uncond); }
 let RXK='', RXV=null;
 function RX(pp){ const p=pp||S.prof, b=S.body;
-  const k=JSON.stringify([p.pfocus,p.variety,p.disc,p.sports,p.cyc,lifeStage(todayISO(),p),p.kind,p.life,p.lifeT,p.exp,p.age,p.sex,p.sleep,p.move,p.eat,p.pro,p.cardio,p.stretch,p.limits,p.mins,p.days,p.push,p.pull,p.jog,p.stress,p.sport,p.tight,p.mob,fbBias(),prefNo().length,(S.pref||{}).mus,b.lb,b.hIn,b.bf,b.bfm,b.fat,b.tune,b.focus,b.waistIn,b.dist]);
+  const k=JSON.stringify([p.pfocus,p.variety,p.disc,p.sports,p.cyc,p.cycCtx,p.lact,p.bone,p.rti,p.impactOv,lifeStage(todayISO(),p),p.kind,p.life,p.lifeT,p.exp,p.age,p.sex,p.sleep,p.move,p.eat,p.pro,p.cardio,p.stretch,p.limits,p.mins,p.days,p.push,p.pull,p.jog,p.stress,p.sport,p.tight,p.mob,fbBias(),prefNo().length,(S.pref||{}).mus,b.lb,b.hIn,b.bf,b.bfm,b.fat,b.tune,b.focus,b.waistIn,b.neckIn,b.hipIn,b.dist]);
   if(k===RXK&&RXV) return RXV; RXK=k;
   const B=bodyModel(b,p), age=p.age||0, why=[], fat=B.fat, lim=p.limits||[];
   // recovery
@@ -54,12 +66,14 @@ function RX(pp){ const p=pp||S.prof, b=S.body;
   const DL=k=>(discOf(p)[k]||''), pf=pfocusOf(p), cMain=DL('cardio')==='main'||DL('endurance')==='main'||pf==='stamina';
   if(p.cardio!=='off'){ wk= Math.max(wk,cMain? 45: 0); wk*= (DL('cardio')==='main'||DL('endurance')==='main')? 1.5: pf==='stamina'? 1.35: DL('combat')==='main'? 1.25: DL('endurance')==='some'? 1.15: 1; if(DL('strength')==='some'&&p.kind!=='stretch'&&(DL('cardio')||DL('endurance')||DL('combat'))) wk*=1.25; }
   wk*={auto:1,more:1.5,less:.5,off:0}[p.cardio||'auto']; wk*=1+.25*fbBias().card; wk=Math.max(0,Math.round(wk/5)*5);
-  // low impact: no jumping or jogging; short hard bursts only for those fit enough to recover from them
-  const low= lim.includes('knee')||lim.includes('back')||fat>.8||age>=55||B.lb>=260||p.jog==='walk';
+  // low impact: capability-first joint cushion (never a standalone weight/BMI cutoff) + explicit joint/bone/age/walk signals
+  const cushion=jointCushion(p,B);
+  const low= lim.includes('knee')||lim.includes('back')||!!p.bone||age>=55||p.jog==='walk'||cushion;
+  if(cushion) why.push(['heart','Joint-friendly impact default','Starting with low-impact cardio and supported strength moves to keep joints comfortable while building a base. You can adjust impact anytime in Body & Safety.']);
   // (endurance as your main focus keeps it steady: long easy cardio builds the base distance needs)
   // (pregnant: a pace you can talk through, so no bursts)
   const ST=lifeStage(todayISO(),p);
-  const ints= ST&&ST.s==='preg'? false: DL('endurance')==='main'&&DL('cardio')!=='main'? false: p.jog==='twenty'? !low&&age<60: p.exp!=='new'&&!low&&age<50&&fat<.8;
+  const ints= ST&&ST.s==='preg'? false: DL('endurance')==='main'&&DL('cardio')!=='main'? false: p.jog==='twenty'? !low&&age<60: p.exp!=='new'&&!low&&age<50&&!cushion;
   if(p.jog==='walk') why.push(['heart','Cardio you can talk through','Walking now builds the base for more later. Brisk walks and marching count fully toward your weekly cardio.']);
   { const fb=fbBias(), no=prefNo().length;
     if(fb.vol<0) why.push(['spark','A little less work for now','Your recent ratings said workouts were too hard or too long, so each muscle gets a few fewer sets a week. It eases back as new ratings come in.']);

@@ -3685,6 +3685,20 @@ body[data-view=loadouts]{--pg:#43DE9A;--pg2:#45C8E8}
 @media(max-width:360px){:root .actmeta{grid-template-columns:repeat(2,minmax(0,1fr))}}
 :root .actempty{padding:12px 0;text-align:center}
 :root .actnote{margin:8px 0 0;font-size:12.5px;color:var(--mut);line-height:1.4}
+/* Phase 4: Body-Fat Ladder, Diet & Weekly Weigh-Ins, Return-to-Impact box */
+:root .bmeas{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+:root .dmodes{margin:6px 0 12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
+:root .dmodes button{min-width:0;padding:7px 4px;font-size:13.5px}
+:root .wbox{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+:root .wrow{display:flex;align-items:center;gap:8px;margin:6px 0 8px}
+:root .wrow input{width:96px;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--well);color:var(--ink);font:600 15px var(--body)}
+:root .wrow span{font-size:14px;color:var(--mut)}
+:root .wlist{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+:root .wlist li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:12px;background:var(--well);font-size:13.5px}
+:root .wlist li span{color:var(--mut)}
+:root .wlist li b{flex:1;text-align:right;margin-right:4px}
+:root .rtibox{margin-top:10px;padding:10px 12px;border-radius:14px;background:var(--well)}
+
 
 
 
@@ -7687,42 +7701,37 @@ function applyTrySession(sid){ const hit=findTrySession(sid); if(!hit) return; c
   GENV++; persist(); closeAll(); goDate(d); go('today');
   toast(`${sess.n} is set for today.`,u,'Remaining days this week rebalance automatically.'); }
 
-/* ---------- cycle and life stage (v2 spec 1.3) ----------
-   All optional, and nothing here is cycle-syncing: research finds the phase of the cycle makes a trivial difference to most
-   people's training (McNulty 2020), so there is no calendar. Instead:
-   - Period check-ins: two extra choices in "How's today going?" (low energy, cramps), shown with the same explain-first card.
-   - Pregnant: Spotter's cautious defaults, not rules the guidelines set. ACOG 804 advises avoiding prolonged lying on your back
-     after about 20 weeks and avoiding overheating; the 2019 Canadian guideline suggests changing position if lying on your back
-     makes you lightheaded, and both allow people who trained hard before pregnancy to keep doing more. Spotter swaps moves on
-     your back or stomach and jumping from 20 weeks, holds weights steady, keeps cardio at a talk-through pace, and leaves out high
-     heat and cold plunges (heat: overheating early in pregnancy is linked to birth defects; cold: there is little research).
-     Warning signs (ACOG 804) are shown on workout days.
-   - Had a baby: gentle days (walking, stretching, daily pelvic floor work, as the 2025 Canadian postpartum guideline advises)
-     until you say your doctor or midwife has cleared you; then workouts build back over the weeks to 12 after birth (Spotter's
-     own ramp). No running or jumping before 12 weeks: Goom, Donnelly and Brockwell 2019 (expert consensus) suggest 3 to 6
-     months at the earliest, and only once there's no leaking, heaviness or pain, so 12 weeks is a floor, not a green light.
-   - Perimenopause or menopause: lifting heavy enough that the last reps are hard, plus impact, is what helps bone (LIFTMOR;
-     Strong, Steady and Straight 2022). A balance move and an upper-back move rotate in, warm-ups start with a little impact,
-     and cardio puts walking first; walking on its own does little for bone, so it isn't described as bone work. */
-const LSTAGE={preg:{n:'Pregnant',s:'Due date sets the weeks'},post:{n:'Had a baby this past year',s:'Birth date and your clearance set the pace'},meno:{n:'Perimenopause or menopause',s:'Lifting and impact for strong bones'}};
+/* ---------- cycle and life stage (v2 spec 1.3 + Batch 2 Health upgrades) ----------
+   All optional, and nothing here is rigid cycle-syncing: research finds the phase of the cycle makes a trivial difference
+   to most people's training (McNulty 2020), so optional phase/symptom context gently adjusts session effort expectations
+   without rigid lockouts.
+   - Period check-ins & optional phase/symptom context: low energy, cramps, or phase notes.
+   - Pregnant: cautious defaults (ACOG 804 / 2019 Canadian guideline), warning signs on workout days, no calorie deficit.
+   - Postpartum: gentle recovery until cleared, gradual ramp, plus Return-to-Impact symptom-free checklist before
+     re-enabling running/jumping after clearance (Goom, Donnelly & Brockwell 2019).
+   - Lactation fueling toggle: adds ~+350 kcal energy & hydration buffer and suppresses aggressive deficits.
+   - Perimenopause / menopause + Bone-Caution (Osteopenia) toggle: biases toward progressive resistance training; when
+     Bone-Caution is enabled, filters loaded end-range spinal flexion/twisting and high-impact jolts. */
+const LSTAGE={preg:{n:'Pregnant',s:'Due date sets the weeks'},post:{n:'Had a baby this past year',s:'Birth date, clearance, and return-to-impact readiness'},meno:{n:'Perimenopause or menopause',s:'Progressive resistance, balance, and optional bone-caution'}};
+const CYC_CTX={'':'None / normal',foll:'Follicular (steady energy)',lut:'Luteal (slightly warmer / higher effort)',per:'Period (cramps or lower energy)'};
 // moves done lying on your back, or on your stomach
 const SUPINE=['yog_supine_twist','pil_hundred','pil_heel_slides','db_bench_press','bb_bench_press','db_floor_press','db_fly','db_pullover','skull_crusher','glute_bridge','single_leg_glute_bridge','lying_leg_raise','dead_bug','crunch','hollow_hold','figure_four_stretch','knee_to_chest','rec_foam_upper_back'];
 const PRONE=['superman','prone_y_raise','leg_curl','cobra_stretch','rec_foam_quads'];
 const HEATX=['rec_sauna','rec_steam_room','rec_hot_bath','rec_contrast_cycle'], COLDX=['rec_ice_bath'];
 const JUMPS=['jump_rope','burpee','high_knees','jumping_jacks','ply_squat_jump','ply_broad_jump','ply_lateral_skater','ply_box_jump','ath_pogo_hop','ath_fast_feet',
   'lnd_step_off_stick','lnd_mini_jump_stick','lnd_broad_hop_stick','lnd_lateral_hop_stick','lnd_single_leg_hop_stick','lnd_quarter_turn_stick'], RUNS=['easy_jog'];
+// loaded end-range spinal flexion/twisting filtered when Bone-Caution / Osteopenia is toggled on
+const BONE_FLEX=['crunch','lying_leg_raise','pil_hundred','rot_db_chop','rot_db_lift','rot_step_pivot_drive','rot_half_kneel_chop','yog_supine_twist','good_morning','bb_deadlift'];
 // newer moves that stay in pregnancy with a gentler pace or a change (their risk.preg line says how)
 const PREG_MOD=new Set(['yog_downward_dog','yog_tree_pose','bal_center_balance','ath_lateral_shuffle','ath_explosive_step_up','ath_db_push_press','mob_worlds_greatest',
   'rot_shadow_swing','rot_step_pivot_drive','rot_db_chop','rot_db_lift','rot_half_kneel_chop','rot_band_chop','rot_band_lift','rot_band_punch','lnd_single_leg_snap']);
-/* a move's own note for you, shown as its cue: pregnant (for the moves above), a sore knee (pad your knees, a shorter stance),
-   or a sore lower back (slower, smaller). Moves that are set aside for these never reach a workout, so they get no note. */
-/* late pregnancy (from 20 weeks): a change for moves that load the belly face down. After birth, once cleared: core moves
-   stay in, with a line on what to watch for. A 2023 trial (Gluppe, J Physiother) found curl-ups 6 to 12 months after birth
-   didn't widen a tummy gap or worsen pelvic floor symptoms; the 2025 Canadian postpartum guideline (Davenport, BJSM) asks for
-   daily pelvic floor training and individual progression. */
 const LATE_CUE={plank:'Hands on a bench or the wall takes load off your belly. Stop if your belly domes or cones down the middle.',
   mountain_climber:'Hands on a bench or the wall, and step instead of running. Stop if your belly domes or cones down the middle.'};
 const POST_CORE='If you feel pain, leaking or heaviness low in your pelvis, ease off or swap it.';
+const RTI_ITEMS=[['leak','No leaking (urine or bowel) when coughing, lifting, or hopping'],
+  ['heavy','No pelvic heaviness, dragging, or pressure during activity'],
+  ['pain','No pelvic, hip, or lower-back pain during brisk walking']];
+const rtiReady=p=>{ const r=(p||S.prof).rti||{}; return !!(r.leak&&r.heavy&&r.pain); };
 function riskNote(k,d){ const T=lifeStage(d), L=S.prof.limits||[], e=EX[k]||{}, r=e.risk||{};
   if(T&&T.s==='preg'&&T.late&&LATE_CUE[k]) return LATE_CUE[k];
   if(T&&T.s==='post'&&!T.gentle&&!e.warm&&((e.m||{}).abs>=1||(e.m||{}).obliques>=1)) return POST_CORE;
@@ -7733,46 +7742,63 @@ function lifeStage(d,p){ p=p||S.prof; d=d||todayISO(); const s=p.stage; if(!LSTA
   if(s==='preg'){ const wk= p.due? 40-daysBetween(d,p.due)/7: null; return {s, wk: wk==null? null: Math.max(0,wk), late: wk==null||wk>=20}; }
   if(s==='post'){ const wk= p.born? Math.max(0,daysBetween(p.born,d)/7): null;
     if(wk!=null&&wk>=52) return null;
-    const gentle=!p.clear, early=!gentle&&(wk==null||wk<12);
-    return {s, wk, gentle, early, ramp: gentle? 1: wk==null? .6: Math.min(1,.6+.4*Math.max(0,wk-6)/6)}; }   // cleared with no birth date: start at 60%
-  return {s}; }
-// pregnant (on day d): no calorie deficit, no fat-loss cardio, no weight-loss projection, whatever "eat less" says
+    const gentle=!p.clear, early=!gentle&&(wk==null||wk<12), rti=!gentle&&!early&&rtiReady(p);
+    return {s, wk, gentle, early, rti, ramp: gentle? 1: wk==null? .6: Math.min(1,.6+.4*Math.max(0,wk-6)/6)}; }   // cleared with no birth date: start at 60%
+  return {s, bone:!!p.bone}; }
+// pregnant or lactating: no calorie deficit, no fat-loss cardio, no weight-loss projection
 const pregOn=(p,d)=>{ const T=lifeStage(d||todayISO(),p); return !!(T&&T.s==='preg'); };
-const eatLess=p=>(p||S.prof).eat==='less'&&!pregOn(p||S.prof);
+const lactOn=p=>!!(p||S.prof).lact;
+const eatLess=p=>(p||S.prof).eat==='less'&&!pregOn(p||S.prof)&&!lactOn(p||S.prof);
 /* extra calories a day when pregnant, by trimester: none in the first (to 13 weeks), about 340 in the second (14 to 27),
-   about 450 from 28 weeks (Institute of Medicine Dietary Reference Intakes, repeated by ACOG's nutrition guidance).
-   No due date: none, so the targets stay at what you burn. */
+   about 450 from 28 weeks (Institute of Medicine Dietary Reference Intakes, repeated by ACOG's nutrition guidance). */
 const pregKcal=T=> !T||T.s!=='preg'||T.wk==null||T.wk<14? 0: T.wk<28? 340: 450;
 const wkTxt=w=>w==null? '': `${Math.max(1,Math.round(w))} ${Math.round(w)===1?'week':'weeks'}`;
-// moves set aside for your stage (joins your limits, so swaps and every picker leave them out too)
-function stageLim(p,d){ const T=lifeStage(d||todayISO(),p); if(!T) return [];
-  if(T.s==='preg') return [...HEATX,...COLDX,...(T.late? [...SUPINE,...PRONE,...JUMPS]: [])];
-  if(T.s==='post') return T.gentle? ['inchworm',...PRONE,...JUMPS,...RUNS]: T.early? [...JUMPS,...RUNS]: [];
-  return []; }
+// moves set aside for your stage or Bone-Caution toggle (joins limits, so swaps and every picker leave them out too)
+function stageLim(p,d){ p=p||S.prof; const T=lifeStage(d||todayISO(),p), out=[];
+  if(T&&T.s==='preg') out.push(...HEATX,...COLDX,...(T.late? [...SUPINE,...PRONE,...JUMPS]: []));
+  else if(T&&T.s==='post'){
+    if(T.gentle) out.push('inchworm',...PRONE,...JUMPS,...RUNS);
+    else if(T.early||!T.rti) out.push(...JUMPS,...RUNS); }
+  if(p.bone) out.push(...BONE_FLEX,...JUMPS);
+  return out; }
 // the first weeks after birth: gentle days instead of workouts
 const stageGentle=d=>{ const T=lifeStage(d); return !!(T&&T.gentle); };
 // pregnant from 20 weeks: weights stay where they are
 const stageHold=d=>{ const T=lifeStage(d); return !!(T&&T.s==='preg'&&T.late); };
 // the reasons, for the plan and the day
-function stageWhyLines(p){ const T=lifeStage(todayISO(),p); if(!T) return [];
-  if(T.s==='preg') return [['body', `Pregnant${T.wk!=null?`: about ${wkTxt(T.wk)}`:''}`, 'Spotter plays it safe: cardio at a pace you can talk through, no saunas, steam rooms, hot baths or cold plunges, and pelvic floor squeezes in your cool-downs.'
+function stageWhyLines(p){ p=p||S.prof; const T=lifeStage(todayISO(),p), out=[];
+  if(T&&T.s==='preg') out.push(['body', `Pregnant${T.wk!=null?`: about ${wkTxt(T.wk)}`:''}`, 'Spotter plays it safe: cardio at a pace you can talk through, no saunas, steam rooms, hot baths or cold plunges, and pelvic floor squeezes in your cool-downs.'
     +(T.late? ' From 20 weeks, moves on your back or stomach are swapped (lying flat for long can make you lightheaded), there is no jumping, and weights stay where they are.': ' From 20 weeks, moves on your back or stomach and jumping are swapped out.')
-    +' If you trained hard before pregnancy, your provider may clear you for more.']];
-  if(T.s==='post') return T.gentle? [['body','Recovering after birth','Walking, gentle stretching and pelvic floor squeezes. Workouts come back once your doctor or midwife says you\'re ready.']]
-    : T.early? [['body','Building back after birth',`Workouts build back to your usual sets by 12 weeks after birth${T.ramp<1?` (about ${Math.round(T.ramp*100)}% now)`:''}. No running or jumping before then.`]]
-    : [['body','After birth','Running and jumping are back. Start small, and if you have leaking, heaviness or pain, stop and see a pelvic health physical therapist first.']];
-  if(T.s==='meno') return [['up','Strong bones','Lifting heavy enough that the last reps are hard, plus impact, is what helps bone, so warm-ups start with a little impact. A balance move and an upper-back move rotate in to keep you steady and upright.']];
-  return []; }
+    +' If you trained hard before pregnancy, your provider may clear you for more.']);
+  else if(T&&T.s==='post'){
+    if(T.gentle) out.push(['body','Recovering after birth','Walking, gentle stretching and pelvic floor squeezes. Workouts come back once your doctor or midwife says you\'re ready.']);
+    else if(T.early) out.push(['body','Building back after birth',`Workouts build back to your usual sets by 12 weeks after birth${T.ramp<1?` (about ${Math.round(T.ramp*100)}% now)`:''}. No running or jumping before then.`]);
+    else if(!T.rti) out.push(['body','Postpartum return-to-impact check','Running and jumping stay paused until you confirm you\'re symptom-free (no leaking, heaviness, or pain) in Health → Life Stage.']);
+    else out.push(['body','After birth','Symptom-free check passed — running and jumping are back. Start small and ease off if symptoms appear.']); }
+  else if(T&&T.s==='meno'){
+    out.push(p.bone
+      ? ['up','Menopause with bone-caution','Progressive strength training and balance work lead your plan, while loaded spinal flexion/twisting and high-impact jolts are filtered out.']
+      : ['up','Strong bones','Progressive lifting plus safe impact helps keep bones strong, and a balance move and upper-back move rotate in to keep you steady and upright.']); }
+  else if(p.bone) out.push(['up','Bone-caution active','Loaded end-range spinal flexion, twisting, and high-impact jolts are filtered out while progressive resistance keeps bones supported.']);
+  if(p.lact) out.push(['leaf','Lactation fueling buffer','Adds ~350 kcal and extra hydration to daily fueling targets and turns off calorie-deficit cutting.']);
+  if(p.cyc&&p.cycCtx&&!(T&&T.s==='preg')) out.push(['heart',`Cycle context: ${CYC_CTX[p.cycCtx]||''}`,'Effort expectations adjust gently — nothing is locked out, so train by how you feel today.']);
+  return out; }
 // pregnancy warning signs (ACOG): shown with the day's reasons
 const PREG_STOP='Stop and call your doctor or midwife if you have bleeding, fluid leaking, regular painful contractions, dizziness, a headache, chest pain, calf pain or swelling, shortness of breath before you start, or weakness that affects your balance.';
 // traits your stage brings into workouts (with sports' traits): balance and an upper-back move for menopause
 const stageTraits=d=>{ const T=lifeStage(d); return T&&T.s==='meno'? ['balance','thext']: []; };
 
-/* ---------- the editor: Profile sheet (pd) and setup (su) ---------- */
-const lifeDraft=p=>({cyc:p.cyc?1:0,stage:p.stage||'',due:p.due||'',born:p.born||'',clear:p.clear?1:0});
+/* ---------- the editor: Health / Drawer sheet (pd) and setup (su) ---------- */
+const lifeDraft=p=>({cyc:p.cyc?1:0, cycCtx:CYC_CTX[p.cycCtx]? p.cycCtx: '', stage:p.stage||'', due:p.due||'', born:p.born||'', clear:p.clear?1:0,
+  lact:p.lact?1:0, bone:p.bone?1:0, rti:{leak:p.rti&&p.rti.leak?1:0, heavy:p.rti&&p.rti.heavy?1:0, pain:p.rti&&p.rti.pain?1:0}});
 function lifeEd(L,P){ const T=lifeStage(todayISO(),L), on=(k,v)=>`aria-pressed="${L[k]===v}"`;
-  return `<p class="lbl">Period check-ins</p><div class="seg sm cyseg" role="group" aria-label="Period check-ins"><button data-act="${P}cyc" data-v="0" ${on('cyc',0)}>Off</button><button data-act="${P}cyc" data-v="1" ${on('cyc',1)}>On</button></div>
-    <p class="note sm">${L.cyc? 'Low energy and cramps are now choices in “How\'s today going?” on Today. No calendar to keep.': 'Adds low energy and cramps to “How\'s today going?” on Today. No calendar: the phase of your cycle makes little difference to training for most people.'}</p>
+  const rtiBox= L.stage==='post'&&L.clear? `<div class="rtibox"><p class="lbl">Return-to-Impact readiness check</p>
+    <p class="note sm">Confirm all three symptom-free checks before Spotter re-enables running and jumping:</p>
+    ${RTI_ITEMS.map(([k,txt])=>`<label class="tgl"><input type="checkbox" data-act="${P}rti" data-k="${k}"${L.rti&&L.rti[k]?' checked':''}><span><b>${esc(txt)}</b></span></label>`).join('')}
+    <p class="tfx">${rtiReady(L)? 'Symptom-free check passed — running and jumping are open (after 12 weeks).': 'Running and jumping stay paused until all three checks are symptom-free.'}</p></div>`: '';
+  return `<p class="lbl">Menstrual cycle check-in</p><div class="seg sm cyseg" role="group" aria-label="Period check-ins"><button data-act="${P}cyc" data-v="0" ${on('cyc',0)}>Off</button><button data-act="${P}cyc" data-v="1" ${on('cyc',1)}>On</button></div>
+    <p class="note sm">${L.cyc? 'Adds low energy and cramps to “How\'s today going?” on Home, plus optional phase context below — never rigid lockouts.': 'Optional phase and symptom context that gently adjusts session effort expectations without rigid lockouts.'}</p>
+    ${L.cyc&&L.stage!=='preg'?`<p class="lbl">Current phase / symptom context<small>Optional</small></p><div class="chips sm" role="group">${Object.entries(CYC_CTX).map(([k,n])=>`<button class="chip" data-act="${P}cctx" data-v="${k}" aria-pressed="${(L.cycCtx||'')===k}">${esc(n)}</button>`).join('')}</div>`:''}
     <p class="lbl">Life stage<small>Optional</small></p>
     <div class="bigopts lstg">${Object.entries(LSTAGE).map(([k,x])=>`<button class="bopt${L.stage===k?' on':''}" data-act="${P}stg" data-v="${k}" aria-pressed="${L.stage===k}"><b>${esc(x.n)}</b><small>${esc(x.s)}</small></button>`).join('')}</div>
     ${L.stage==='preg'?`<label class="field trin">Due date<input type="date" id="${P}due" data-lfo="${P}" data-f="due" value="${esc(L.due)}"></label>
@@ -7780,19 +7806,32 @@ function lifeEd(L,P){ const T=lifeStage(todayISO(),L), on=(k,v)=>`aria-pressed="
       <p class="tfx warn">${ico('heart')}${esc(PREG_STOP)}</p>`:''}
     ${L.stage==='post'?`<label class="field trin">Your baby's birth date<input type="date" id="${P}born" data-lfo="${P}" data-f="born" value="${esc(L.born)}"></label>
       <p class="lbl">Cleared for exercise by your doctor or midwife?</p><div class="seg sm cyseg" role="group" aria-label="Cleared for exercise"><button data-act="${P}clr" data-v="0" ${on('clear',0)}>Not yet</button><button data-act="${P}clr" data-v="1" ${on('clear',1)}>Yes</button></div>
-      <p class="tfx">${!T? '': T.gentle? 'Gentle days for now: walking, stretching and pelvic floor squeezes.': T.early? 'Workouts build back up, with no running or jumping before 12 weeks after birth.': 'Back to your usual plan. Start running and jumping small.'} Leaking, heaviness or pain? A pelvic health physical therapist can help.</p>`:''}
-    ${L.stage==='meno'?`<p class="tfx">Lifting heavy enough to be hard, plus impact, helps keep bones strong, and balance work helps prevent falls. Walking is great for your heart but does little for bone on its own. If you've had a fracture from a minor fall, ask your doctor which impact is right for you.</p>`:''}
-    ${L.stage?`<div class="lrow"><button class="btn ghost sm" data-act="${P}stg" data-v="">None of these</button></div>`:''}`; }
+      <p class="tfx">${!T? '': T.gentle? 'Gentle days for now: walking, stretching and pelvic floor squeezes.': T.early? 'Workouts build back up, with no running or jumping before 12 weeks after birth.': T.rti? 'Back to your usual plan. Start running and jumping small.': 'Workouts are back; confirm the Return-to-Impact check below to re-enable running and jumping.'}</p>${rtiBox}`:''}
+    ${L.stage==='meno'?`<p class="tfx">Progressive resistance training and balance work lead your plan to support bone density and strength.</p>`:''}
+    ${L.stage?`<div class="lrow"><button class="btn ghost sm" data-act="${P}stg" data-v="">None of these</button></div>`:''}
+    <p class="lbl">Fueling &amp; bone protection</p>
+    <label class="tgl"><input type="checkbox" data-act="${P}lact"${L.lact?' checked':''}><span><b>Breastfeeding / Lactation fueling buffer</b><small>Adds +350 kcal and extra hydration daily, and pauses calorie-deficit cutting</small></span></label>
+    <label class="tgl"><input type="checkbox" data-act="${P}bone"${L.bone?' checked':''}><span><b>Bone-Caution / Osteopenia mode</b><small>Filters out loaded end-range spinal flexion, twisting, and high-impact jolts</small></span></label>`; }
 function lifeTap(L,f,t){ const v=t.dataset.v;
-  if(f==='cyc') L.cyc=+v?1:0; else if(f==='clr') L.clear=+v?1:0; else if(f==='stg') L.stage= LSTAGE[v]? (L.stage===v? '': v): ''; else return false; return true; }
+  if(f==='cyc') L.cyc=+v?1:0;
+  else if(f==='cctx') L.cycCtx=CYC_CTX[v]? v: '';
+  else if(f==='clr') L.clear=+v?1:0;
+  else if(f==='stg') L.stage= LSTAGE[v]? (L.stage===v? '': v): '';
+  else if(f==='lact') L.lact= t.checked!=null? (t.checked?1:0): (L.lact?0:1);
+  else if(f==='bone') L.bone= t.checked!=null? (t.checked?1:0): (L.bone?0:1);
+  else if(f==='rti'){ const k=t.dataset.k; if(!['leak','heavy','pain'].includes(k)) return false; L.rti=Object.assign({leak:0,heavy:0,pain:0},L.rti||{}); L.rti[k]= t.checked!=null? (t.checked?1:0): (L.rti[k]?0:1); }
+  else return false; return true; }
 function openLifeStage(){ ui.pq='stage'; const L=lifeDraft(S.prof);
-  openSheet(`<div class="shh"><h2>Cycle and life stage</h2><button class="btn ghost sm" data-act="close">Done</button></div>
+  openSheet(`<div class="shh"><h2>Women's health &amp; life stage</h2><button class="btn ghost sm" data-act="close">Done</button></div>
     <p class="note">All optional, and it stays on this device. Spotter isn't medical advice.</p>${lifeEd(L,'pd')}`); }
 function lifeSave(L){ const today=todayISO(); for(const d in S.progress) if(d<=today&&logCount(S.progress[d])) lockDay(d,true);
   Object.assign(S.prof,lifeDraft(L)); GENV++; persist(); }
 function lifeLine(p){ p=p||S.prof; const T=lifeStage(todayISO(),p), a=[];
   if(T) a.push(T.s==='preg'&&T.wk!=null? `Pregnant, about ${wkTxt(T.wk)}`: T.s==='post'&&T.wk!=null? `${wkTxt(T.wk)} after birth`: LSTAGE[T.s].n);
-  if(p.cyc&&!(T&&T.s==='preg')) a.push('Period check-ins on'); return a.join(', ')||'Off'; }
+  if(p.lact) a.push('Lactation buffer');
+  if(p.bone) a.push('Bone-caution');
+  if(p.cyc&&!(T&&T.s==='preg')) a.push('Cycle check-ins on');
+  return a.join(' · ')||'Off'; }
 
 /* ---------- helpers ---------- */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -8065,9 +8104,9 @@ const TIGHT={hips:{n:'Hips',str:['hip_flexor_stretch','figure_four_stretch'],mob
 // what feels sore today, and the muscles behind each answer
 const SORE={chest:{n:'Chest',m:['chest','front_delts']},back:{n:'Back',m:['lats','upper_back','traps','lower_back']},shoulders:{n:'Shoulders',m:['side_delts','rear_delts','front_delts']},
   arms:{n:'Arms',m:['biceps','triceps','forearms']},legs:{n:'Legs',m:['quads','hamstrings','adductors','calves']},glutes:{n:'Glutes',m:['glutes']},core:{n:'Core',m:['abs','obliques']}};
-const DEF_PROF={done:0, disc:{}, sports:{}, discO:'', sportO:'', pfocus:'strength', variety:'balanced', dietMode:'off', dietHome:1, cyc:0, stage:'', due:'', born:'', clear:0, kind:'full', life:0, lifeT:[], exp:'back', days:3, mins:30, limits:[], sex:'', age:0, name:'', split:'auto', sleep:'ok', move:'mix', eat:'same', pro:'some', cardio:'auto', stretch:1, push:'', pull:'', jog:'', stress:'mid', sport:'none', tight:[], dow:[], mob:{}, mobAt:''};
+const DEF_PROF={done:0, disc:{}, sports:{}, discO:'', sportO:'', pfocus:'strength', variety:'balanced', dietMode:'off', dietHome:1, cyc:0, cycCtx:'', stage:'', due:'', born:'', clear:0, lact:0, bone:0, rti:{leak:0,heavy:0,pain:0}, impactOv:0, kind:'full', life:0, lifeT:[], exp:'back', days:3, mins:30, limits:[], sex:'', age:0, name:'', split:'auto', sleep:'ok', move:'mix', eat:'same', pro:'some', cardio:'auto', stretch:1, push:'', pull:'', jog:'', stress:'mid', sport:'none', tight:[], dow:[], mob:{}, mobAt:''};
 const BREGS={arms:['biceps','triceps'], sh:['side_delts','rear_delts'], chest:['chest'], back:['lats','upper_back'], core:['abs'], glutes:['glutes'], legs:['quads','hamstrings'], calves:['calves']};
-const DEF_BODY={hIn:69, lb:170, goal:170, fat:'avg', goalName:'', goalDate:'', focus:[], bfm:'est', bf:0, waistIn:0, shF:0, hpF:0, dist:'', tune:{}};
+const DEF_BODY={hIn:69, lb:170, goal:170, fat:'avg', goalName:'', goalDate:'', focus:[], bfm:'pic', bf:0, waistIn:0, neckIn:0, hipIn:0, shF:0, hpF:0, dist:'', tune:{}};
 
 /* ---------- state ---------- */
 function mkItem(it){
@@ -8116,7 +8155,7 @@ function sanitize(d){
   const today=todayISO(), fresh=!d||!d.loadouts;
   const s={v:4, loadouts:{}, week:[null,null,null,null,null,null,null], overrides:{}, subs:{}, mods:{}, extra:{}, bonus:{}, focus:null, progress:{}, pref:{no:{},like:{},vol:0,card:0,mus:{},skip:{},str:0}, wfb:{},
     body:clone(DEF_BODY), prof:clone(DEF_PROF), gear:{sets:{},def:''}, gearDay:{}, weeks:{}, wmain:'', rot:{seq:[],start:''}, weekSet:{}, weekGear:{}, unit:'lb',
-    light:{goal:true, every4:false, start:''}, rest:60, sound:true, since:today, missed:{}, fold:{}, sore:{}, acts:{}, mode:'auto', gen:{}, dayx:{}, updatedAt:+(d&&d.updatedAt)||0};
+    light:{goal:true, every4:false, start:''}, rest:60, sound:true, since:today, missed:{}, fold:{}, sore:{}, acts:{}, weighIns:[], mode:'auto', gen:{}, dayx:{}, updatedAt:+(d&&d.updatedAt)||0};
   if(fresh){ s.mode='auto'; s.light.start=wkStart(today); const g=cleanGearSet('home01',GEAR_PRESETS.home); s.gear={sets:{[g.id]:g},def:g.id}; const id=newId(); s.weeks[id]={id,name:'Week A',days:s.week,gear:null,c:'ac'}; s.wmain=id; s.rot={seq:[id],start:wkStart(today)}; return s; }
   for(const k in d.loadouts){ const L=d.loadouts[k]; if(!IDRE.test(k)||!L) continue; s.loadouts[k]={id:k, name:String(L.name||'Workout').slice(0,24), items:normItems(L.items)}; if(Object.keys(s.loadouts).length>=60) break; }
   if(Array.isArray(d.week)) for(let i=0;i<7;i++){ const v=d.week[i]; s.week[i]= v&&s.loadouts[v]? v: null; }
@@ -8197,12 +8236,19 @@ function sanitize(d){
     s.body={hIn:Math.min(90,Math.max(54,+b.hIn||69)), lb:Math.min(450,Math.max(80,+b.lb||170)), goal:Math.min(450,Math.max(80,+b.goal||+b.lb||170)),
       fat:['lean','avg','soft'].includes(b.fat)? b.fat:'avg', focus:Array.isArray(b.focus)? b.focus.filter(f=>FOCUS[f]).slice(0,6): [],
       goalName:'', goalDate:'',
-      bfm:['est','pic','pct','waist'].includes(b.bfm)? b.bfm: 'est', bf:+b.bf>=3&&+b.bf<=60? Math.round(+b.bf*10)/10: 0, waistIn:+b.waistIn>=20&&+b.waistIn<=70? Math.round(+b.waistIn*4)/4: 0,
+      bfm:['est','pic','pct','waist','navy'].includes(b.bfm)? b.bfm: 'pic', bf:+b.bf>=3&&+b.bf<=60? Math.round(+b.bf*10)/10: 0,
+      waistIn:+b.waistIn>=20&&+b.waistIn<=70? Math.round(+b.waistIn*4)/4: 0,
+      neckIn:+b.neckIn>=9&&+b.neckIn<=30? Math.round(+b.neckIn*4)/4: 0,
+      hipIn:+b.hipIn>=24&&+b.hipIn<=75? Math.round(+b.hipIn*4)/4: 0,
       shF:[-1,0,1].includes(+b.shF)? +b.shF: 0, hpF:[-1,0,1].includes(+b.hpF)? +b.hpF: 0, dist:['belly','even','hips'].includes(b.dist)? b.dist: '',
       tune:Object.fromEntries(Object.keys(BREGS).map(r=>[r,Math.max(-2,Math.min(2,Math.round(+((b.tune||{})[r])||0)))]))}; }
+  if(Array.isArray(d.weighIns)){ const seen={};
+    for(const w of d.weighIns){ if(!w||!DATERE.test(w.d||'')||!(+w.lb>=60&&+w.lb<=450)) continue; seen[w.d]=Math.round(+w.lb*10)/10; }
+    s.weighIns=Object.entries(seen).sort((a,b)=>a[0]<b[0]?-1:1).slice(-104).map(([dt,lb])=>({d:dt,lb})); }
   if(d.prof&&typeof d.prof==='object'){ const p=d.prof;
     // eating used to come from a goal and a goal weight; carry that over once
     const oldEat= p.goal==='fat'||(d.body&&+d.body.goal&&+d.body.goal<+d.body.lb-.5)? 'less': d.body&&+d.body.goal>+d.body.lb+.5? 'more': 'same';
+    const rti0=p.rti&&typeof p.rti==='object'? p.rti: {};
     s.prof={done:p.done?1:0, kind:KINDS[p.kind]&&p.kind!=='custom'? p.kind: 'full', life:Math.round(+p.life)>=1&&Math.round(+p.life)<=10? Math.round(+p.life): 0,
       lifeT:Array.isArray(p.lifeT)? [...new Set(p.lifeT.filter(t=>LIFE_T[t]))]: [], exp:EXPS[p.exp]? p.exp: 'back', days:Math.min(7,Math.max(1,Math.round(+p.days)||3)),
       sleep:SLEEPS[p.sleep]? p.sleep: 'ok', move:MOVES[p.move]? p.move: 'mix', eat:EATS[p.eat]? p.eat: oldEat, pro:PROS[p.pro]? p.pro: 'some', cardio:CARDS[p.cardio]? p.cardio: 'auto', stretch:p.stretch===0? 0: 1,
@@ -8220,8 +8266,9 @@ function sanitize(d){
       variety:['focused','balanced','explorer'].includes(p.variety)? p.variety: 'balanced',
       dietMode:['off','simple','full'].includes(p.dietMode)? p.dietMode: 'off',
       dietHome:p.dietHome===0? 0: 1,
-      // cycle and life stage, all optional
-      cyc:p.cyc?1:0, stage:LSTAGE[p.stage]? p.stage: '', due:DATERE.test(p.due||'')? p.due: '', born:DATERE.test(p.born||'')? p.born: '', clear:p.clear?1:0}; if(s.prof.dow.length) s.prof.days=s.prof.dow.length; if(p.legacy&&!p.done) s.prof.legacy=1; }
+      // cycle, life stage, lactation, bone-caution, return-to-impact checklist, and impact override
+      cyc:p.cyc?1:0, cycCtx:['','foll','lut','per'].includes(p.cycCtx)? p.cycCtx: '', stage:LSTAGE[p.stage]? p.stage: '', due:DATERE.test(p.due||'')? p.due: '', born:DATERE.test(p.born||'')? p.born: '', clear:p.clear?1:0,
+      lact:p.lact?1:0, bone:p.bone?1:0, rti:{leak:rti0.leak?1:0, heavy:rti0.heavy?1:0, pain:rti0.pain?1:0}, impactOv:p.impactOv?1:0}; if(s.prof.dow.length) s.prof.days=s.prof.dow.length; if(p.legacy&&!p.done) s.prof.legacy=1; }
   else { // a saved plan from before profiles: keep it, and fill what we can from it
     const days=s.week.filter(x=>x&&s.loadouts[x]).length; s.prof.days=Math.min(6,Math.max(2,days||3));
     const avg=days? s.week.filter(x=>x&&s.loadouts[x]).reduce((a,x)=>a+minsOfRaw(s.loadouts[x].items,+d.rest||60),0)/days: 30;
@@ -8300,9 +8347,17 @@ function bfGuess(b,p){ const bmi=703*b.lb/(b.hIn*b.hIn), age=(p&&p.age)||30, sx=
   return Math.max(BF_MIN[sx]+1,Math.min(50,bf)); }
 // body fat from height and waist (relative fat mass, Woolcott and Bergman 2018)
 const bfFromWaist=(hIn,wIn,sx)=> Math.max(BF_MIN[sx]+1,Math.min(55,(sx==='f'?76:sx==='m'?64:70)-20*hIn/wIn));
+// US Navy circumference method (Hodgdon & Beckett 1984): Waist + Neck (+ Hips for women)
+function bfFromNavy(hIn,wIn,nIn,hpIn,sx){ if(!(hIn>0&&wIn>0&&nIn>0)) return 0;
+  const lo=BF_MIN[sx||'m']+1, mDiff=wIn-nIn, fSum=wIn+(hpIn||0)-nIn;
+  const male= mDiff>1? 86.010*Math.log10(mDiff)-70.041*Math.log10(hIn)+36.76: 0;
+  const fem= (hpIn>0&&fSum>1)? 163.205*Math.log10(fSum)-97.684*Math.log10(hIn)-78.387: 0;
+  const raw= sx==='f'? (fem||bfFromWaist(hIn,wIn,'f')): sx==='m'? (male||bfFromWaist(hIn,wIn,'m')): (male&&fem? (male+fem)/2: male||fem||bfFromWaist(hIn,wIn,'x'));
+  return Math.max(lo,Math.min(55,raw)); }
 function bodyFat(b,p){ const sx=sexOf(p);
   if((b.bfm==='pct'||b.bfm==='pic')&&b.bf) return b.bf;
-  if(b.bfm==='waist'&&b.waistIn) return bfFromWaist(b.hIn,b.waistIn,sx);
+  if(b.bfm==='navy'&&b.waistIn&&b.neckIn) return bfFromNavy(b.hIn,b.waistIn,b.neckIn,b.hipIn,sx);
+  if((b.bfm==='waist'||b.bfm==='navy')&&b.waistIn) return bfFromWaist(b.hIn,b.waistIn,sx);
   return bfGuess(b,p); }
 // the most muscle a body of this height could plausibly carry at a given body fat, so a picture never shows something impossible
 const ffmiOf=(lb,bf,hIn,sx)=>{ const h=hIn*.0254, lean=lb*(1-bf/100)/2.2046; return lean/(h*h)+6.1*(HREF[sx||'m']-h); };
@@ -8573,7 +8628,7 @@ function toast(msg,undo,more){ const el=$('#toast');
   el.classList.toggle('two',!!more); el.hidden=false; toast.undo=undo||null; toast.at=performance.now(); clearTimeout(toast.t);
   toast.t=setTimeout(hideToast,(undo?4500:2600)+(more?1500:0)); }
 function hideToast(){ const el=$('#toast'); clearTimeout(toast.t); toast.undo=null; if(!el||el.hidden) return; el.hidden=true; }
-function snapshot(){ const b=clone({dayx:S.dayx,gearTmp:S.gearTmp||null,mode:S.mode,loadouts:S.loadouts,weeks:S.weeks,wmain:S.wmain,rot:S.rot,weekSet:S.weekSet,weekGear:S.weekGear,overrides:S.overrides,subs:S.subs,mods:S.mods,extra:S.extra,missed:S.missed,fold:S.fold,focus:S.focus,light:S.light,gearDay:S.gearDay,gear:S.gear,progress:S.progress,prof:S.prof,body:S.body,pref:S.pref,wfb:S.wfb,gen:S.gen,bonus:S.bonus,sore:S.sore,acts:S.acts}); return ()=>{ Object.assign(S,b); S.week=S.weeks[S.wmain].days; BUILD=calcBuild(S.body,false); persist(); render(); }; }
+function snapshot(){ const b=clone({dayx:S.dayx,gearTmp:S.gearTmp||null,mode:S.mode,loadouts:S.loadouts,weeks:S.weeks,wmain:S.wmain,rot:S.rot,weekSet:S.weekSet,weekGear:S.weekGear,overrides:S.overrides,subs:S.subs,mods:S.mods,extra:S.extra,missed:S.missed,fold:S.fold,focus:S.focus,light:S.light,gearDay:S.gearDay,gear:S.gear,progress:S.progress,prof:S.prof,body:S.body,pref:S.pref,wfb:S.wfb,gen:S.gen,bonus:S.bonus,sore:S.sore,acts:S.acts,weighIns:S.weighIns}); return ()=>{ Object.assign(S,b); S.week=S.weeks[S.wmain].days; BUILD=calcBuild(S.body,false); persist(); render(); }; }
 
 /* ---------- alternatives ---------- */
 function alts(exId,n,skip,g){ const cur=EX[exId], lim=limSet(); return Object.keys(EX).filter(k=>k!==exId&&!EX[k].warm&&!(skip&&skip.has(k))&&!lim.has(k)&&(!g||avail(k,g))&&grpOn(k)&&!(EX[k].nc&&!cur.nc)).map(k=>[k,cosSim(cur.m,EX[k].m)]).filter(x=>x[1]>.3).sort((a,b)=>(b[1]+focusBoost(b[0]))-(a[1]+focusBoost(a[0]))).slice(0,n||5); }
@@ -8998,9 +9053,21 @@ const weekSource=ws=> S.weekSet[ws]&&S.weeks[S.weekSet[ws]]? 'set': S.rot.seq.fi
      for the muscles that just worked. */
 // focus areas from the build: the body regions that map onto each
 const REG_FOCUS={arms:'arms',sh:'shoulders',chest:'chest',back:'back',core:'core',glutes:'legs',legs:'legs',calves:'legs'};
+/* Capability-First Joint Cushion (replaces standalone BMI/weight cutoff):
+   (a) Capability & experience is the primary gate — experienced/capable lifters are never downgraded by weight alone.
+   (b) Body fat % / RFM drives health & fueling math.
+   (c) Higher body weight combined with beginner/returning or non-jogger status quietly defaults to low-impact options
+       (respectful, no stigmatizing labels, always overrideable via S.prof.impactOv). */
+function jointCushion(p,B){ p=p||S.prof; B=B||bodyModel(S.body,p);
+  if(p.impactOv) return false;
+  const capable = p.exp==='reg' || p.jog==='twenty' || (p.jog==='ten' && ['mid','hi','top'].includes(p.push) && p.pull!=='none');
+  if(capable) return false;
+  const higherWt = (B.lb>=220) || (B.fat>.85);
+  const uncond = (p.exp!=='reg') || (p.jog==='walk') || !p.jog;
+  return !!(higherWt && uncond); }
 let RXK='', RXV=null;
 function RX(pp){ const p=pp||S.prof, b=S.body;
-  const k=JSON.stringify([p.pfocus,p.variety,p.disc,p.sports,p.cyc,lifeStage(todayISO(),p),p.kind,p.life,p.lifeT,p.exp,p.age,p.sex,p.sleep,p.move,p.eat,p.pro,p.cardio,p.stretch,p.limits,p.mins,p.days,p.push,p.pull,p.jog,p.stress,p.sport,p.tight,p.mob,fbBias(),prefNo().length,(S.pref||{}).mus,b.lb,b.hIn,b.bf,b.bfm,b.fat,b.tune,b.focus,b.waistIn,b.dist]);
+  const k=JSON.stringify([p.pfocus,p.variety,p.disc,p.sports,p.cyc,p.cycCtx,p.lact,p.bone,p.rti,p.impactOv,lifeStage(todayISO(),p),p.kind,p.life,p.lifeT,p.exp,p.age,p.sex,p.sleep,p.move,p.eat,p.pro,p.cardio,p.stretch,p.limits,p.mins,p.days,p.push,p.pull,p.jog,p.stress,p.sport,p.tight,p.mob,fbBias(),prefNo().length,(S.pref||{}).mus,b.lb,b.hIn,b.bf,b.bfm,b.fat,b.tune,b.focus,b.waistIn,b.neckIn,b.hipIn,b.dist]);
   if(k===RXK&&RXV) return RXV; RXK=k;
   const B=bodyModel(b,p), age=p.age||0, why=[], fat=B.fat, lim=p.limits||[];
   // recovery
@@ -9044,12 +9111,14 @@ function RX(pp){ const p=pp||S.prof, b=S.body;
   const DL=k=>(discOf(p)[k]||''), pf=pfocusOf(p), cMain=DL('cardio')==='main'||DL('endurance')==='main'||pf==='stamina';
   if(p.cardio!=='off'){ wk= Math.max(wk,cMain? 45: 0); wk*= (DL('cardio')==='main'||DL('endurance')==='main')? 1.5: pf==='stamina'? 1.35: DL('combat')==='main'? 1.25: DL('endurance')==='some'? 1.15: 1; if(DL('strength')==='some'&&p.kind!=='stretch'&&(DL('cardio')||DL('endurance')||DL('combat'))) wk*=1.25; }
   wk*={auto:1,more:1.5,less:.5,off:0}[p.cardio||'auto']; wk*=1+.25*fbBias().card; wk=Math.max(0,Math.round(wk/5)*5);
-  // low impact: no jumping or jogging; short hard bursts only for those fit enough to recover from them
-  const low= lim.includes('knee')||lim.includes('back')||fat>.8||age>=55||B.lb>=260||p.jog==='walk';
+  // low impact: capability-first joint cushion (never a standalone weight/BMI cutoff) + explicit joint/bone/age/walk signals
+  const cushion=jointCushion(p,B);
+  const low= lim.includes('knee')||lim.includes('back')||!!p.bone||age>=55||p.jog==='walk'||cushion;
+  if(cushion) why.push(['heart','Joint-friendly impact default','Starting with low-impact cardio and supported strength moves to keep joints comfortable while building a base. You can adjust impact anytime in Body & Safety.']);
   // (endurance as your main focus keeps it steady: long easy cardio builds the base distance needs)
   // (pregnant: a pace you can talk through, so no bursts)
   const ST=lifeStage(todayISO(),p);
-  const ints= ST&&ST.s==='preg'? false: DL('endurance')==='main'&&DL('cardio')!=='main'? false: p.jog==='twenty'? !low&&age<60: p.exp!=='new'&&!low&&age<50&&fat<.8;
+  const ints= ST&&ST.s==='preg'? false: DL('endurance')==='main'&&DL('cardio')!=='main'? false: p.jog==='twenty'? !low&&age<60: p.exp!=='new'&&!low&&age<50&&!cushion;
   if(p.jog==='walk') why.push(['heart','Cardio you can talk through','Walking now builds the base for more later. Brisk walks and marching count fully toward your weekly cardio.']);
   { const fb=fbBias(), no=prefNo().length;
     if(fb.vol<0) why.push(['spark','A little less work for now','Your recent ratings said workouts were too hard or too long, so each muscle gets a few fewer sets a week. It eases back as new ratings come in.']);
@@ -12143,6 +12212,7 @@ function openSafetySheet(){
       <button class="zrow prow" data-act="mobopen"><span class="zi"><b>How you move</b><small>Hinge, squat and overhead checks</small></span><i class="chev" aria-hidden="true">›</i></button>
       <button class="zrow prow" data-act="stageopen"><span class="zi"><b>Women's health &amp; life stage</b><small>${esc(lifeLine())}</small></span><i class="chev" aria-hidden="true">›</i></button>
     </div>
+    <label class="tgl"><input type="checkbox" data-act="impactov"${S.prof.impactOv?' checked':''}><span><b>Allow higher-impact cardio &amp; jumps</b><small>Overrides the automatic joint-friendly low-impact default (respects knee/back limits and Bone-Caution)</small></span></label>
     <p class="note sm">${esc(PAIN_RULE)}</p>`); }
 function openDisplayPrefs(){
   openSheet(`<div class="shh"><h2>Display &amp; Coaching Preferences</h2><button class="btn ghost sm" data-act="close">Done</button></div>
@@ -12202,19 +12272,25 @@ function buildPrev(){ const b=S.body, p=S.prof, B=calcBuild(b,false), bf=bodyFat
   const hot= tab==='muscle'&&ui.bsel? Object.fromEntries((BHEAT[ui.bsel]||[]).filter(k=>MUSCLES[k]).map(k=>[k,1])): null;
   return `<div class="bprev"><figure>${standSVG(B,hot)}<figcaption>Front</figcaption></figure><figure>${standSVG(B,hot,'side')}<figcaption>Side</figcaption></figure>
       <ul class="bnums"><li><b>about ${Math.round(bf)}%</b><span>body fat</span></li><li><b>${esc(MUS_W(B.m))}</b><span>muscle for height</span></li><li><b>${fmt(toU(b.lb*(1-bf/100)))} ${unit()}</b><span>lean weight</span></li></ul></div>`; }
-function buildCard(){ const b=S.body, p=S.prof, m=b.bfm||'est', bf=bodyFat(b,p), sx=sexOf(p), tab=ui.btab||'fat', ti=BTABS.findIndex(x=>x[0]===tab);
+function buildCard(){ const b=S.body, p=S.prof, m=b.bfm||'pic', bf=bodyFat(b,p), sx=sexOf(p), tab=ui.btab||'fat', ti=BTABS.findIndex(x=>x[0]===tab);
   const seg=(act,cur,map,cls)=>`<div class="seg sm wrap${cls?' '+cls:''}" role="group">${Object.entries(map).map(([k,n])=>`<button data-act="${act}" data-v="${k}" aria-pressed="${cur===k}">${esc(n)}</button>`).join('')}</div>`;
   const chips=(f,cur,list)=>`<div class="seg sm wrap" role="group">${list.map(([k,n])=>`<button data-act="bshape" data-f="${f}" data-v="${k}" aria-pressed="${String(cur)===String(k)}">${esc(n)}</button>`).join('')}</div>`;
   let panel='';
   if(tab==='fat'){ const pics=picChoices(b,p), near=pics.reduce((x,y)=>Math.abs(y-bf)<Math.abs(x-bf)?y:x);
-    const wU= S.unit==='kg'? 'cm': 'in', wVal= b.waistIn? (S.unit==='kg'? Math.round(b.waistIn*2.54): b.waistIn): '';
-    const how={est:`Worked out from your height, weight, age and sex. Pick a picture or measure your waist to make it closer.`,
-      pic:`All five are at your height and weight. The leaner the body, the more of that weight is muscle. Tap the one closest to you.`,
-      pct:`From a body fat scale, a DEXA scan or calipers. The figure changes as you type.`, waist:`Measure around your stomach at the belly button, standing relaxed, after you breathe out. Spotter works out body fat from your waist and height (a method called relative fat mass).`}[m];
-    panel=`${seg('bfm',m,{est:'Estimate',pic:'Pick a picture',pct:'I know it',waist:'Measure waist'},'four')}<p class="psub">${esc(how)}</p>
-      ${m==='pic'?`<div class="bpics">${pics.map(v=>fatPic(b,p,v,b.bfm==='pic'&&Math.round(b.bf)===v||(!b.bf&&v===near),'bfpic')).join('')}</div>`:''}
-      ${m==='pct'?`<label class="bin">Body fat<span class="unitin"><input id="bfpct" type="number" inputmode="decimal" min="3" max="60" step=".5" value="${b.bf||Math.round(bf)}"><i>%</i></span></label>`:''}
-      ${m==='waist'?`<label class="bin">Waist<span class="unitin"><input id="bwaist" type="number" inputmode="decimal" min="${S.unit==='kg'?50:20}" max="${S.unit==='kg'?178:70}" step=".5" value="${wVal}" placeholder="${S.unit==='kg'?'86':'34'}"><i>${wU}</i></span></label>`:''}
+    const tier= (m==='waist'||m==='navy')? 't2': m==='pct'? 't3': 't1';
+    const wU= S.unit==='kg'? 'cm': 'in', conv=v=> v? (S.unit==='kg'? Math.round(v*2.54*2)/2: v): '';
+    const wVal=conv(b.waistIn), nVal=conv(b.neckIn), hVal=conv(b.hipIn);
+    const how={
+      t1:'Tier 1 (zero tools): All five figures match your height and weight. Tap the silhouette closest to you.',
+      t2:'Tier 2 (tape measure): Measure at belly-button level after a normal breath out—don\'t use your jeans tag.',
+      t3:'Tier 3 (pro): Enter a DEXA, caliper, or manual estimate. Note: bathroom smart scales can swing 4–8% with hydration.'}[tier];
+    panel=`${seg('bfm',tier==='t1'?'pic':tier==='t2'?(m==='navy'?'navy':'waist'):'pct',{pic:'1. Visual',waist:'2. Waist / Navy',pct:'3. Manual %'})}<p class="psub">${esc(how)}</p>
+      ${tier==='t1'?`<div class="bpics">${pics.map(v=>fatPic(b,p,v,(b.bfm==='pic'&&Math.round(b.bf)===v)||(!b.bf&&v===near),'bfpic')).join('')}</div>`:''}
+      ${tier==='t2'?`<div class="seg sm" role="group" aria-label="Tape method"><button data-act="bfm" data-v="waist" aria-pressed="${m!=='navy'}">Waist only (RFM)</button><button data-act="bfm" data-v="navy" aria-pressed="${m==='navy'}">Navy method</button></div>
+        <div class="bmeas"><label class="bin">Waist (belly button)<span class="unitin"><input id="bwaist" type="number" inputmode="decimal" min="${S.unit==='kg'?50:20}" max="${S.unit==='kg'?178:70}" step=".5" value="${wVal}" placeholder="${S.unit==='kg'?'86':'34'}"><i>${wU}</i></span></label>
+        ${m==='navy'?`<label class="bin">Neck<span class="unitin"><input id="bneck" type="number" inputmode="decimal" min="${S.unit==='kg'?23:9}" max="${S.unit==='kg'?76:30}" step=".25" value="${nVal}" placeholder="${S.unit==='kg'?'38':'15'}"><i>${wU}</i></span></label>
+        ${sx!=='m'?`<label class="bin">Hips (widest point)<span class="unitin"><input id="bhip" type="number" inputmode="decimal" min="${S.unit==='kg'?60:24}" max="${S.unit==='kg'?190:75}" step=".5" value="${hVal}" placeholder="${S.unit==='kg'?'99':'39'}"><i>${wU}</i></span></label>`:''}`:''}</div>`:''}
+      ${tier==='t3'?`<label class="bin">Body fat %<span class="unitin"><input id="bfpct" type="number" inputmode="decimal" min="3" max="60" step=".5" value="${b.bf||Math.round(bf)}"><i>%</i></span></label>`:''}
       <p class="note">Lean weight is everything that isn't fat: muscle, bone, organs and water. Compared with your height, it shows how much muscle you carry.</p>`; }
   else if(tab==='frame') panel=`<p class="psub">Your bone structure: how wide you're built at the shoulders and hips. It doesn't change with training.</p>
       <div class="frow"><span>Shoulders</span>${chips('shF',b.shF||0,[[-1,'Narrow'],[0,'Average'],[1,'Broad']])}</div>
@@ -12298,20 +12374,42 @@ const PAIN_RULE='A little discomfort, up to about 3 out of 10, that settles by t
    2.4 g per kg of everything but fat), so a heavier frame isn't asked for protein its fat doesn't use. Floors: never under
    30 calories per kg of lean mass (below that, energy for normal body function runs short), and carbs at least 3 g per kg
    of lean mass for training (fat gives way first, then calories rise to meet it). */
+// weekly weigh-in trend & gentle calorie nudge after 2+ weeks of data (NEVER overrides pregnancy or lactation)
+function weighTrend(){ const W=Array.isArray(S&&S.weighIns)? S.weighIns: []; if(W.length<2) return null;
+  const recent=W.slice(-8), first=recent[0], last=recent[recent.length-1], days=daysBetween(first.d,last.d);
+  if(days<14) return {days, n:W.length, ready:false, first, last, perWk:0};
+  const perWk=(last.lb-first.lb)/(days/7);
+  return {days, n:W.length, ready:true, first, last, perWk:Math.round(perWk*100)/100}; }
+function weighNudge(p){ p=p||S.prof; if(pregOn(p)||lactOn(p)) return 0;
+  const tr=weighTrend(); if(!tr||!tr.ready) return 0;
+  const lb=tr.last.lb||S.body.lb||170, pctWk=tr.perWk/lb;
+  if(eatLess(p)){
+    if(pctWk>=-0.0015) return -150;        // stalled or creeping up while trying to lose fat
+    if(pctWk<-0.012) return 150; }         // dropping faster than ~1.2%/wk -> ease back slightly
+  else if(p.eat==='more'){
+    if(pctWk<=0.0005) return 150;          // stalled while trying to gain
+    if(pctWk>0.006) return -150; }         // gaining faster than target
+  return 0; }
+function logWeighIn(lb){ lb=Math.round(lb*10)/10; if(!(lb>=60&&lb<=450)) return false;
+  const d=todayISO(), u=snapshot(); S.weighIns=Array.isArray(S.weighIns)? S.weighIns.filter(x=>x.d!==d): [];
+  S.weighIns.push({d,lb}); S.weighIns.sort((a,b)=>a.d<b.d?-1:1); S.weighIns=S.weighIns.slice(-104);
+  S.body.lb=lb; BUILD=calcBuild(S.body,false); persist(); render();
+  toast(`Weigh-in saved: ${fmt(toU(lb))} ${unit()}.`, u); return true; }
 function foodTargets(d){ const b=S.body, p=S.prof, kg=b.lb*KG, cm=b.hIn*2.54, age=p.age||0, days=trainDows().length;
   const sexAdj= p.sex==='m'? 5: p.sex==='f'? -161: -78, bmr=10*kg+6.25*cm-5*(age||30)+sexAdj, bf=bodyFat(b,p), ffm=kg*(1-Math.max(5,Math.min(60,bf))/100);
   const sl=sportLoad(p), act=Math.max(1.2,Math.min(2.2,1.2+(lifeOf(p)-1)*.055+.085*days+(sl==='lots'? .12: sl==='some'? .05: 0))), maint=bmr*act;
   const AF= typeof actFuel==='function'? actFuel(d||todayISO()): {kcal:0,carb:0,waterL:0,waterOz:0};
-  // pregnant: what you burn plus the trimester's extra, never a deficit (see pregKcal)
-  const T=lifeStage(d||todayISO(),p), preg=!!(T&&T.s==='preg'), add=preg? pregKcal(T): 0;
-  const lose=eatLess(p), gain=!preg&&p.eat==='more';
-  let cal= Math.max(30*ffm, preg? maint+add: lose? maint*.82: gain? maint+300: maint) + AF.kcal; const r=x=>Math.round(x/10)*10;
+  // pregnant or lactating: safety fueling buffer, never an aggressive deficit
+  const T=lifeStage(d||todayISO(),p), preg=!!(T&&T.s==='preg'), lact=lactOn(p), add=preg? pregKcal(T): 0, lactAdd=lact? 350: 0;
+  const lose=eatLess(p), gain=!preg&&!lact&&p.eat==='more', wiNudge=weighNudge(p);
+  const baseCal= preg? maint+add+lactAdd: lact? maint+lactAdd: lose? maint*.82: gain? maint+300: maint;
+  let cal= Math.max(30*ffm, baseCal + wiNudge) + AF.kcal; const r=x=>Math.round(x/10)*10;
   const pro=[Math.round(ffm*2.0/5)*5, Math.round(ffm*2.4/5)*5], pm=(pro[0]+pro[1])/2, cMin=3*ffm;
   let fat=(cal-AF.kcal)*.27/9, carb=(cal-pm*4-fat*9)/4;
   if(carb<cMin){ fat=Math.max(.6*kg,(cal-pm*4-cMin*4)/9); carb=(cal-pm*4-fat*9)/4; if(carb<cMin){ carb=cMin; cal=pm*4+fat*9+carb*4; } }
   fat=Math.round(fat); carb=Math.round(carb);
-  const water= Math.round(((p.sex==='f'? 2.7: 3.7) + AF.waterL)*10)/10, fiber=Math.round(cal/1000*14);
-  return {cal:r(cal), maint:r(maint), pro, fat, carb, water, fiber, lose, gain, preg, add, actKcal:AF.kcal, actCarb:AF.carb, actWaterOz:AF.waterOz, rough:!age||!p.sex}; }
+  const water= Math.round(((p.sex==='f'? 2.7: 3.7) + (lact? .7: 0) + AF.waterL)*10)/10, fiber=Math.round(cal/1000*14);
+  return {cal:r(cal), maint:r(maint), pro, fat, carb, water, fiber, lose, gain, preg, lact, add, lactAdd, wiNudge, actKcal:AF.kcal, actCarb:AF.carb, actWaterOz:AF.waterOz, rough:!age||!p.sex}; }
 
 /* ----- the page ----- */
 // the timeline at the top of the Body page: you now, and you after 1, 3, 6 or 12 months of this plan
@@ -12350,11 +12448,12 @@ function liftsCard(){ const L=liftRows(); if(!L.length) return '';
     <ul class="zlist lifts">${L.map(x=>{ const g= x.wt? Math.round(x.rel*100): xReps(x.b)-xReps(x.a), tx= x.wt? `${g>0?'+':''}${g}%`: `${g>0?'+':''}${plural(g,'rep')}`;
       return `<li><span class="zi"><b>${esc(EX[x.k].name)}</b><small>${esc(setTxtS(x.a))} at the start, ${esc(setTxtS(x.b))} now</small></span><em class="trend ${g>0?'up':g<0?'dn':''}">${g===0?'Same':esc(tx)}</em></li>`; }).join('')}</ul>
     <p class="note">For weighted lifts the percent folds weight and reps into one strength number, so 20 lb × 6 and 15 lb × 12 compare fairly.</p></section>`; }
-function healthStageCard(){ const T=lifeStage(todayISO()), cyc=!!S.prof.cyc;
-  const sub= T? lifeLine(): cyc? 'Period check-ins on': 'Optional · cycle, pregnancy, postpartum & menopause';
-  return `<section class="card zone">${ttl('heart',"Women's health & life stage",'push',sub)}
-    <p class="note">${T? (T.s==='preg'?'Pregnancy defaults active: safe positions, talk-through cardio, and no heat/cold extremes.': T.s==='post'?(T.gentle?'Gentle postpartum recovery active until cleared.':'Postpartum return ramp active.'): 'Menopause bone and balance support active.'): 'All optional and kept on this device. Adjusts training, impact, and fueling around your stage.'}</p>
-    <div class="lrow"><button class="btn ghost sm" data-act="stageopen">Manage life stage &amp; check-ins</button></div></section>`; }
+function healthStageCard(){ const T=lifeStage(todayISO()), p=S.prof, sub=lifeLine();
+  const flags=[p.cyc&&!(T&&T.s==='preg')?'Cycle check-ins':'', p.lact?'Lactation (+350 kcal)':'', p.bone?'Bone-caution filter':'', T&&T.s==='post'&&T.clear&&!T.rti?'Return-to-impact check pending':''].filter(Boolean);
+  return `<section class="card zone">${ttl('heart',"Women's health & life stage",'push',sub==='Off'?'Optional · cycle, pregnancy, postpartum, lactation & menopause':sub)}
+    <p class="note">${T? (T.s==='preg'?'Pregnancy defaults active: safe positions, talk-through cardio, and no heat/cold extremes.': T.s==='post'?(T.gentle?'Gentle postpartum recovery active until cleared.':T.rti?'Postpartum return-to-impact confirmed.':'Postpartum return active; complete symptom-free check to unlock impact.'): (p.bone?'Menopause + Bone-Caution active: progressive strength & balance, loaded spinal flexion/twisting & jolts filtered.':'Menopause progressive strength and balance support active.')): 'All optional and saved only on this device. Adjusts training, impact, and fueling around your stage.'}</p>
+    ${flags.length?`<div class="chips sm">${flags.map(f=>`<span class="chip" aria-pressed="true">${esc(f)}</span>`).join('')}</div>`:''}
+    <div class="lrow"><button class="btn ghost sm" data-act="stageopen">Manage life stage &amp; toggles</button></div></section>`; }
 function healthRecoveryCard(){ const ws=wkStart(todayISO()), st=wkStretch(ws), lv=lifeOf(), b=lifeBand(lv);
   const tight=(S.prof.tight||[]).map(k=>TIGHT[k]?TIGHT[k].n:k), lims=(S.prof.limits||[]).map(k=>LIMITS[k]?LIMITS[k].n:k);
   const posDone=Object.keys(POS).filter(k=>mobOf(null,k)).length;
@@ -12362,7 +12461,32 @@ function healthRecoveryCard(){ const ws=wkStart(todayISO()), st=wkStretch(ws), l
     <ul class="bstats"><li><b>${Math.round(st.tot/60)}</b><span>min stretching</span></li><li><b>${lv}/10</b><span>daily life load</span></li><li><b>${posDone}/3</b><span>move checks</span></li></ul>
     <p class="note sm">${esc(b.n)}: ${esc(b.a)}${tight.length? ` Tight spots: ${esc(listJoin(tight))}.`:''}${lims.length? ` Protecting: ${esc(listJoin(lims))}.`:''}</p>
     <div class="lrow"><button class="btn ghost sm" data-act="lifeopen">Daily life</button><button class="btn ghost sm" data-act="mobopen">Movement checks</button><button class="btn ghost sm" data-act="pq" data-q="tight">Tight spots</button></div></section>`; }
-function viewBody(){ const c=trainCtx(), st=stageOf(c), today=todayISO(), ft=foodTargets();
+function dietAndWeighCard(ft){ const dm=S.prof.dietMode||'off', W=Array.isArray(S.weighIns)? S.weighIns: [], tr=weighTrend();
+  const modeSeg=`<div class="seg sm dmodes" role="group" aria-label="Diet mode">${[['off','Off'],['simple','Simple'],['full','Full macros']].map(([k,n])=>`<button data-act="dietmode" data-v="${k}" aria-pressed="${dm===k}">${n}</button>`).join('')}</div>`;
+  const calSub= ft.preg? (ft.add? `about +${ft.add} kcal for this trimester`: 'maintenance, no cutting back')
+    : ft.lact? `includes +${ft.lactAdd} kcal lactation buffer (no deficit)`
+    : ft.lose? `about ${Math.max(0,ft.maint-ft.cal+ft.actKcal).toLocaleString()} under maintenance`
+    : ft.gain? 'about +300 kcal for building': 'around maintenance';
+  const extras=[ft.actKcal? `+${ft.actKcal} kcal logged activity`: '', ft.wiNudge? `${ft.wiNudge>0?'+':''}${ft.wiNudge} kcal weigh-in trend nudge`: ''].filter(Boolean).join(' · ');
+  const targetsHTML= dm==='off'? `<p class="note">Diet tracking is off. Switch to Simple (Calories &amp; Protein) or Full Macros anytime.</p>`
+    : `<div class="food"><div class="fcal"><b>${ft.cal.toLocaleString()}</b><span>calories a day</span><small>${esc(calSub)}${extras?` · ${esc(extras)}`:''}</small></div>
+        <ul class="fmac"><li class="p"><b>${ft.pro[0]}–${ft.pro[1]} g</b><span>protein</span></li>${dm==='full'?`<li class="c"><b>${ft.carb} g</b><span>carbs</span></li><li class="f"><b>${ft.fat} g</b><span>fat</span></li>`:`<li class="c"><b>${S.unit==='kg'?ft.water+' L':Math.round(ft.water*33.8)+' oz'}</b><span>water</span></li><li class="f"><b>${ft.fiber} g</b><span>fiber</span></li>`}</ul></div>
+      <label class="tgl"><input type="checkbox" data-act="diethome"${S.prof.dietHome!==0?' checked':''}><span><b>Show compact fueling strip on Home</b><small>One quiet line at the top of Home</small></span></label>
+      <ul class="zlist ffl">
+        <li class="t-gold"><b>Protein first</b><span>3 or 4 meals of 25 to 40 g: eggs, chicken, Greek yogurt, fish or tofu</span></li>
+        ${dm==='full'?'<li class="t-push"><b>Carbs fuel the work</b><span>Rice, potatoes, oats, fruit and bread refill your muscles</span></li>':''}
+        <li class="t-pull"><b>Fiber and water</b><span>About ${ft.fiber} g of fiber and ${S.unit==='kg'?ft.water+' L':Math.round(ft.water*33.8)+' oz'} of water a day</span></li></ul>`;
+  const wTrendTxt= !W.length? 'Log once a week on the same morning. After 2+ weeks, Spotter gently nudges daily calories if your trend stalls (never overriding pregnancy or lactation).'
+    : !tr||!tr.ready? `${plural(W.length,'weigh-in')} logged. Add another after 2 weeks to unlock gentle calorie trend nudges.`
+    : `Trend: ${tr.perWk>0?'+':''}${fmt(toU(tr.perWk))} ${unit()}/week over ${Math.round(tr.days/7)} weeks.${ft.wiNudge?` Target nudged ${ft.wiNudge>0?'+':''}${ft.wiNudge} kcal.`:''}`;
+  const wiHTML=`<div class="wbox"><p class="lbl">Weekly weigh-in<small>Optional</small></p>
+    <div class="wrow"><input id="winp" type="number" inputmode="decimal" step=".2" value="${fmt(toU(S.body.lb))}" aria-label="Weight in ${unit()}"><span>${unit()}</span><button class="btn sm mint" data-act="wlog">Log today</button></div>
+    <p class="note sm">${esc(wTrendTxt)}</p>
+    ${W.length?`<ul class="wlist">${W.slice(-4).reverse().map(x=>`<li><span>${esc(nice(x.d,{month:'short',day:'numeric'}))}</span><b>${fmt(toU(x.lb))} ${unit()}</b><button class="btn xs ghost" data-act="wdel" data-d2="${x.d}" aria-label="Remove">×</button></li>`).join('')}</ul>`:''}</div>`;
+  return `<section class="card zone">${ttl('leaf','Diet & weekly weigh-ins','gold',ft.preg?'Daily targets for pregnancy':ft.lact?'Lactation fueling active':dm==='off'?'Off — tap Simple or Full macros to turn on':'Daily fueling & weight trend')}
+    ${modeSeg}${targetsHTML}${wiHTML}
+    <p class="note sm">${ft.rough?'Add your age and sex in Body & Measurements for a closer estimate. ':''}Estimates from your height, weight, and training — not medical advice.</p></section>`; }
+function viewBody(){ const c=trainCtx(), st=stageOf(c), today=todayISO(), ft=foodTargets(today);
   const pos=stagePos(c.weeks);
   const stageBar=`<div class="stg"><i class="stgf" style="width:${pos}%"></i>${STAGE_MARKS.map(([w,l],i)=>`<span style="left:${STAGE_AT[i]}%"><b></b><small>${l}</small></span>`).join('')}<em style="left:${pos}%"></em></div>`;
   const stats= c.n? `<ul class="bstats"><li><b>${c.n}</b><span>${c.n===1?'workout':'workouts'}</span></li>${c.mins?`<li><b>${hmTxt(c.mins)}</b><span>training</span></li>`:`<li><b>${plural(Math.max(1,Math.ceil(c.weeks)),'week')}</b><span>training</span></li>`}<li><b>${c.strength!=null&&c.strength>.005?'+'+Math.round(c.strength*100)+'%':c.tr.length?'Steady':'–'}</b><span>${c.tr.length?'average lift strength':'strength trend'}</span></li></ul>`: '';
@@ -12379,23 +12503,15 @@ function viewBody(){ const c=trainCtx(), st=stageOf(c), today=todayISO(), ft=foo
         </section>
       ${liftsCard()}</div>
     <div>
-      <section class="card zone">${ttl('leaf','Diet & fueling','gold',ft.preg?'Daily targets for you and your pregnancy':ft.lose?'Daily targets for losing fat and keeping muscle':ft.gain?'Daily targets for building muscle':'Daily targets for your training')}
-        <div class="food"><div class="fcal"><b>${ft.cal.toLocaleString()}</b><span>calories a day</span><small>${ft.preg? (ft.add? `about ${ft.add} over what you burn, for this trimester`: 'about what you burn, no cutting back'): ft.lose?`about ${(ft.maint-ft.cal).toLocaleString()} under what you burn`:ft.gain?'about 300 over what you burn':'about what you burn'}</small></div>
-          <ul class="fmac"><li class="p"><b>${ft.pro[0]} to ${ft.pro[1]} g</b><span>protein</span></li><li class="c"><b>${ft.carb} g</b><span>carbs</span></li><li class="f"><b>${ft.fat} g</b><span>fat</span></li></ul></div>
-        <ul class="zlist ffl">
-          <li class="t-gold"><b>Protein first</b><span>3 or 4 meals of 25 to 40 g: eggs, chicken, Greek yogurt, fish or tofu</span></li>
-          <li class="t-push"><b>Carbs fuel the work</b><span>Rice, potatoes, oats, fruit and bread refill your muscles</span></li>
-          <li class="t-pull"><b>Fiber and water</b><span>About ${ft.fiber} g of fiber and ${S.unit==='kg'?ft.water+' L':Math.round(ft.water*33.8)+' oz'} of water a day, food and drinks together</span></li>
-          ${ft.preg? '<li class="t-good"><b>Gaining is expected</b><span>Your doctor or midwife will tell you how much is right for you</span></li>': '<li class="t-good"><b>Weigh in weekly</b><span>No change after 2 or 3 weeks? Adjust by about 200 calories</span></li>'}</ul>
-        <p class="note">${ft.rough?'Add your age and sex in Body & Measurements for a closer estimate. ':''}These are estimates from your height, weight and training days, not a prescription.</p></section>
-      ${S.prof.sex==='m'?'':healthStageCard()}
+      ${dietAndWeighCard(ft)}
+      ${healthStageCard()}
       <details class="card sup bsrc"><summary>Sources</summary><ul class="src">
         <li>Early strength gains are mainly neural: Škarabot et al. 2021, European Journal of Applied Physiology.</li>
         <li>Muscle growth measurable within weeks: Damas et al. 2016, Journal of Physiology.</li>
         <li>Soreness and the repeated bout effect: Hyldahl et al. 2017, Frontiers in Physiology.</li>
         <li>0.5 to 2 lb of muscle a month for newer lifters: American Council on Exercise.</li>
         <li>Muscle memory and retained myonuclei: Psilander et al. 2019, Journal of Applied Physiology.</li>
-        <li>Calories: Mifflin et al. 1990, American Journal of Clinical Nutrition.</li>
+        <li>Calories: Mifflin et al. 1990, American Journal of Clinical Nutrition; Lactation +330–400 kcal: IOM DRI.</li>
         <li>Protein 1.6 to 2.2 g per kg: Morton et al. 2018, British Journal of Sports Medicine.</li>
         <li>Water and fiber: National Academies Dietary Reference Intakes, 2005.</li></ul></details></div></div>`; }
 const viewHealth=viewBody;
@@ -13174,8 +13290,8 @@ document.addEventListener('click',e=>{
   // Focus, variety and sports: the same editor in setup (su) and on the Drawer / Profile sheet (pd)
   { const m=/^(su|pd)(pfc|var|dsc|dlv|spt|sse|sdy)$/.exec(a); if(m){ if(m[1]==='su'){ const d=ui.setup.d; d.disc=d.disc||clone(discOf({kind:d.kind==='custom'?'full':d.kind})); if(trainTap(d,m[2],t,d.kind!=='stretch')) render(); }
       else { const T=trainOf(S.prof); if(trainTap(T,m[2],t,kindOf()!=='stretch')){ trainSave(T); render(); reSheet(openTrain); } } return; } }
-  // cycle and life stage: the same editor in setup (su) and on Profile (pd)
-  { const m=/^(su|pd)(cyc|clr|stg)$/.exec(a); if(m){ if(m[1]==='su'){ const d=ui.setup.d; setupRead(); if(lifeTap(d.life2||(d.life2=lifeDraft(S.prof)),m[2],t)) render(); }
+  // cycle and life stage: buttons in setup (su) and on Health / Drawer sheet (pd); checkboxes handled in change listener
+  { const m=/^(su|pd)(cyc|cctx|clr|stg)$/.exec(a); if(m){ if(m[1]==='su'){ const d=ui.setup.d; setupRead(); if(lifeTap(d.life2||(d.life2=lifeDraft(S.prof)),m[2],t)) render(); }
       else { const L=lifeDraft(S.prof); if(lifeTap(L,m[2],t)){ lifeSave(L); render(); reSheet(openLifeStage); } } return; } }
   switch(a){
     /* doing the workout */
@@ -13597,6 +13713,9 @@ document.addEventListener('click',e=>{
     case 'actcprev': if(ui.act){ const inp=$('#actcn'); if(inp) ui.act.custName=inp.value; ui.act.k='custom'; ui.act.effort='normal'; ui.act.step='preview'; openActivityLogger(ui.act.d); } break;
     case 'actapply': applyActivity(t.dataset.mode==='1'); break;
     case 'actdel': removeActivity(t.dataset.d2||ui.date,t.dataset.aid); break;
+    case 'dietmode': { const v=t.dataset.v; if(['off','simple','full'].includes(v)){ const u=snapshot(); S.prof.dietMode=v; persist(); render(); toast(`Diet mode: ${v==='off'?'off':v==='simple'?'simple (calories & protein)':'full macros'}.`,u); } } break;
+    case 'wlog': { const inp=$('#winp'); const raw=inp? parseFloat(inp.value): NaN; if(!isNaN(raw)) logWeighIn(fromU(raw)); } break;
+    case 'wdel': { const dt=t.dataset.d2; if(dt&&Array.isArray(S.weighIns)){ const u=snapshot(); S.weighIns=S.weighIns.filter(x=>x.d!==dt); persist(); render(); toast('Weigh-in removed.',u); } } break;
     case 'sunext': setupRead(); suStep(ui.setup,1); render(); window.scrollTo(0,0); break;
     case 'suback': setupRead(); suStep(ui.setup,-1); render(); window.scrollTo(0,0); break;
     case 'sudone': setupRead(); finishSetup(); break;
@@ -13617,6 +13736,9 @@ document.addEventListener('input',e=>{ const r=e.target; if(!r.dataset||!r.datas
 document.addEventListener('input',e=>{ const r=e.target; if(!r.dataset||!r.dataset.range) return; const v=+r.value, w=r.closest('.tsl'); r.style.setProperty('--p',minsPct(v)+'%'); $('output',w).textContent=v; $('small',w).textContent=minsHint(v); });
 document.addEventListener('change',e=>{
   const t=e.target, a=t.dataset.act;
+  if(a){ const lm=/^(su|pd)(lact|bone|rti)$/.exec(a); if(lm){
+      if(lm[1]==='su'&&ui.setup){ const d=ui.setup.d; setupRead(); if(lifeTap(d.life2||(d.life2=lifeDraft(S.prof)),lm[2],t)) render(); }
+      else { const L=lifeDraft(S.prof); if(lifeTap(L,lm[2],t)){ lifeSave(L); render(); reSheet(openLifeStage); } } return; } }
   if(t.dataset&&t.dataset.life){ const v=+t.value, P=t.dataset.life;
     if(P==='su'&&ui.setup){ ui.setup.d.life=v; ui.setup.d.move=moveOfLife(v); render(); }
     else if(P==='pl'){ const u=snapshot(); S.prof.life=v; S.prof.move=moveOfLife(v); if(v<5) S.prof.lifeT=[]; persist(); render(); if($('#sheet h2')&&/Schedule/.test($('#sheet h2').textContent)) reSheet(openSchedSheet); else reSheet(openLife); toast(`Your days: ${lifeBand(v).n.toLowerCase()}.`,u,lifeBand(v).a); }
@@ -13631,6 +13753,8 @@ document.addEventListener('change',e=>{
     return; }
   if(a==='wt'){ const [L,i]=findItem(t.dataset.lo,t.dataset.id); if(L&&i>-1){ L.items[i].wt=t.value; persist(); render(); } }
   else if(a==='sound'){ S.sound=t.checked; persist(); if(S.sound){ unlockAudio(); sfx('go'); } }
+  else if(a==='diethome'){ S.prof.dietHome=t.checked?1:0; persist(); render(); }
+  else if(a==='impactov'){ S.prof.impactOv=t.checked?1:0; GENV++; persist(); render(); }
   else if(a==='lgoal'){ S.light.goal=t.checked; persist(); render(); }
   else if(a==='l4'){ S.light.every4=t.checked; if(t.checked&&!AUTO()) S.light.start=wkStart(todayISO()); persist(); render(); }
   else if(a==='libfit'){ ui.libAll=!t.checked; render(); }
@@ -13639,15 +13763,18 @@ document.addEventListener('change',e=>{
   else if(a==='tplname'){ const T=S.weeks[t.dataset.w]; if(T){ T.name=(t.value.trim()||T.name).slice(0,24); persist(); render(); } }
   else if(a==='daylight'){ const dt=t.dataset.d2, r=planOf(dt), u=snapshot(); S.overrides[dt]={lo:r.lo, light:t.checked?1:0}; persist(); render(); reSheet(()=>openDay(dt)); toast(`${nice(dt)} ${t.checked?'is a light day':'is back to full sets'}.`,u); }
   else if(t.id==='loname'){ const v=t.value.trim().slice(0,24); if(v){ loEdit(g=>{ g.name=v; if(g.icon==='custom') g.icon=guessIcon(v); }); } }
-  else if(t.id==='bfpct'||t.id==='bwaist') buildInput(t);
+  else if(t.id==='bfpct'||t.id==='bwaist'||t.id==='bneck'||t.id==='bhip') buildInput(t);
   else if(a==='bkfile'&&t.files&&t.files[0]){ t.files[0].text().then(restoreBackup); }
   else if(t.closest('.buildc')) saveBody();
 });
-// typing a body fat % or waist: the figure follows as you type (just the figure, so the box keeps focus)
-function buildInput(t){ if(t.id==='bfpct'){ const v=parseFloat(t.value); if(v>=3&&v<=60){ S.body.bf=Math.round(v*10)/10; S.body.bfm='pct'; bodyChanged(true); } }
-  else { let v=parseFloat(t.value); if(S.unit==='kg') v/=2.54; if(v>=20&&v<=70){ S.body.waistIn=Math.round(v*4)/4; S.body.bfm='waist'; bodyChanged(true); } } }
+// typing a body fat % or tape measurement (waist, neck, hip): the figure follows as you type
+function buildInput(t){ if(t.id==='bfpct'){ const v=parseFloat(t.value); if(v>=3&&v<=60){ S.body.bf=Math.round(v*10)/10; S.body.bfm='pct'; bodyChanged(true); } return; }
+  let v=parseFloat(t.value); if(S.unit==='kg') v/=2.54;
+  if(t.id==='bwaist'&&v>=20&&v<=70){ S.body.waistIn=Math.round(v*4)/4; if(S.body.bfm!=='navy') S.body.bfm='waist'; bodyChanged(true); }
+  else if(t.id==='bneck'&&v>=9&&v<=30){ S.body.neckIn=Math.round(v*4)/4; S.body.bfm='navy'; bodyChanged(true); }
+  else if(t.id==='bhip'&&v>=24&&v<=75){ S.body.hipIn=Math.round(v*4)/4; S.body.bfm='navy'; bodyChanged(true); } }
 document.addEventListener('input',e=>{ const t=e.target;
-  if(t.id==='bfpct'||t.id==='bwaist'){ clearTimeout(buildInput.t); buildInput.t=setTimeout(()=>buildInput(t),250); return; }
+  if(t.id==='bfpct'||t.id==='bwaist'||t.id==='bneck'||t.id==='bhip'){ clearTimeout(buildInput.t); buildInput.t=setTimeout(()=>buildInput(t),250); return; }
   if(t.id==='actq'&&ui.act){ ui.act.q=t.value; const el=$('#actlist'); if(el) el.innerHTML=actGridHTML(ui.act.d,ui.act.q); return; }
   if(t.id==='actcn'&&ui.act){ ui.act.custName=t.value; return; }
   if(t.id==='pq'){ ui.libQ=t.value; $('#plist').innerHTML=pickList(); }

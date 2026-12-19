@@ -515,6 +515,7 @@ function openSafetySheet(){
       <button class="zrow prow" data-act="mobopen"><span class="zi"><b>How you move</b><small>Hinge, squat and overhead checks</small></span><i class="chev" aria-hidden="true">›</i></button>
       <button class="zrow prow" data-act="stageopen"><span class="zi"><b>Women's health &amp; life stage</b><small>${esc(lifeLine())}</small></span><i class="chev" aria-hidden="true">›</i></button>
     </div>
+    <label class="tgl"><input type="checkbox" data-act="impactov"${S.prof.impactOv?' checked':''}><span><b>Allow higher-impact cardio &amp; jumps</b><small>Overrides the automatic joint-friendly low-impact default (respects knee/back limits and Bone-Caution)</small></span></label>
     <p class="note sm">${esc(PAIN_RULE)}</p>`); }
 function openDisplayPrefs(){
   openSheet(`<div class="shh"><h2>Display &amp; Coaching Preferences</h2><button class="btn ghost sm" data-act="close">Done</button></div>

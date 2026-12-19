@@ -1883,6 +1883,20 @@ body[data-view=loadouts]{--pg:#43DE9A;--pg2:#45C8E8}
 @media(max-width:360px){:root .actmeta{grid-template-columns:repeat(2,minmax(0,1fr))}}
 :root .actempty{padding:12px 0;text-align:center}
 :root .actnote{margin:8px 0 0;font-size:12.5px;color:var(--mut);line-height:1.4}
+/* Phase 4: Body-Fat Ladder, Diet & Weekly Weigh-Ins, Return-to-Impact box */
+:root .bmeas{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+:root .dmodes{margin:6px 0 12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
+:root .dmodes button{min-width:0;padding:7px 4px;font-size:13.5px}
+:root .wbox{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+:root .wrow{display:flex;align-items:center;gap:8px;margin:6px 0 8px}
+:root .wrow input{width:96px;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--well);color:var(--ink);font:600 15px var(--body)}
+:root .wrow span{font-size:14px;color:var(--mut)}
+:root .wlist{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+:root .wlist li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:12px;background:var(--well);font-size:13.5px}
+:root .wlist li span{color:var(--mut)}
+:root .wlist li b{flex:1;text-align:right;margin-right:4px}
+:root .rtibox{margin-top:10px;padding:10px 12px;border-radius:14px;background:var(--well)}
+
 
 
 

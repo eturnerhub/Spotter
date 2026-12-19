@@ -27,19 +27,25 @@ function buildPrev(){ const b=S.body, p=S.prof, B=calcBuild(b,false), bf=bodyFat
   const hot= tab==='muscle'&&ui.bsel? Object.fromEntries((BHEAT[ui.bsel]||[]).filter(k=>MUSCLES[k]).map(k=>[k,1])): null;
   return `<div class="bprev"><figure>${standSVG(B,hot)}<figcaption>Front</figcaption></figure><figure>${standSVG(B,hot,'side')}<figcaption>Side</figcaption></figure>
       <ul class="bnums"><li><b>about ${Math.round(bf)}%</b><span>body fat</span></li><li><b>${esc(MUS_W(B.m))}</b><span>muscle for height</span></li><li><b>${fmt(toU(b.lb*(1-bf/100)))} ${unit()}</b><span>lean weight</span></li></ul></div>`; }
-function buildCard(){ const b=S.body, p=S.prof, m=b.bfm||'est', bf=bodyFat(b,p), sx=sexOf(p), tab=ui.btab||'fat', ti=BTABS.findIndex(x=>x[0]===tab);
+function buildCard(){ const b=S.body, p=S.prof, m=b.bfm||'pic', bf=bodyFat(b,p), sx=sexOf(p), tab=ui.btab||'fat', ti=BTABS.findIndex(x=>x[0]===tab);
   const seg=(act,cur,map,cls)=>`<div class="seg sm wrap${cls?' '+cls:''}" role="group">${Object.entries(map).map(([k,n])=>`<button data-act="${act}" data-v="${k}" aria-pressed="${cur===k}">${esc(n)}</button>`).join('')}</div>`;
   const chips=(f,cur,list)=>`<div class="seg sm wrap" role="group">${list.map(([k,n])=>`<button data-act="bshape" data-f="${f}" data-v="${k}" aria-pressed="${String(cur)===String(k)}">${esc(n)}</button>`).join('')}</div>`;
   let panel='';
   if(tab==='fat'){ const pics=picChoices(b,p), near=pics.reduce((x,y)=>Math.abs(y-bf)<Math.abs(x-bf)?y:x);
-    const wU= S.unit==='kg'? 'cm': 'in', wVal= b.waistIn? (S.unit==='kg'? Math.round(b.waistIn*2.54): b.waistIn): '';
-    const how={est:`Worked out from your height, weight, age and sex. Pick a picture or measure your waist to make it closer.`,
-      pic:`All five are at your height and weight. The leaner the body, the more of that weight is muscle. Tap the one closest to you.`,
-      pct:`From a body fat scale, a DEXA scan or calipers. The figure changes as you type.`, waist:`Measure around your stomach at the belly button, standing relaxed, after you breathe out. Spotter works out body fat from your waist and height (a method called relative fat mass).`}[m];
-    panel=`${seg('bfm',m,{est:'Estimate',pic:'Pick a picture',pct:'I know it',waist:'Measure waist'},'four')}<p class="psub">${esc(how)}</p>
-      ${m==='pic'?`<div class="bpics">${pics.map(v=>fatPic(b,p,v,b.bfm==='pic'&&Math.round(b.bf)===v||(!b.bf&&v===near),'bfpic')).join('')}</div>`:''}
-      ${m==='pct'?`<label class="bin">Body fat<span class="unitin"><input id="bfpct" type="number" inputmode="decimal" min="3" max="60" step=".5" value="${b.bf||Math.round(bf)}"><i>%</i></span></label>`:''}
-      ${m==='waist'?`<label class="bin">Waist<span class="unitin"><input id="bwaist" type="number" inputmode="decimal" min="${S.unit==='kg'?50:20}" max="${S.unit==='kg'?178:70}" step=".5" value="${wVal}" placeholder="${S.unit==='kg'?'86':'34'}"><i>${wU}</i></span></label>`:''}
+    const tier= (m==='waist'||m==='navy')? 't2': m==='pct'? 't3': 't1';
+    const wU= S.unit==='kg'? 'cm': 'in', conv=v=> v? (S.unit==='kg'? Math.round(v*2.54*2)/2: v): '';
+    const wVal=conv(b.waistIn), nVal=conv(b.neckIn), hVal=conv(b.hipIn);
+    const how={
+      t1:'Tier 1 (zero tools): All five figures match your height and weight. Tap the silhouette closest to you.',
+      t2:'Tier 2 (tape measure): Measure at belly-button level after a normal breath out—don\'t use your jeans tag.',
+      t3:'Tier 3 (pro): Enter a DEXA, caliper, or manual estimate. Note: bathroom smart scales can swing 4–8% with hydration.'}[tier];
+    panel=`${seg('bfm',tier==='t1'?'pic':tier==='t2'?(m==='navy'?'navy':'waist'):'pct',{pic:'1. Visual',waist:'2. Waist / Navy',pct:'3. Manual %'})}<p class="psub">${esc(how)}</p>
+      ${tier==='t1'?`<div class="bpics">${pics.map(v=>fatPic(b,p,v,(b.bfm==='pic'&&Math.round(b.bf)===v)||(!b.bf&&v===near),'bfpic')).join('')}</div>`:''}
+      ${tier==='t2'?`<div class="seg sm" role="group" aria-label="Tape method"><button data-act="bfm" data-v="waist" aria-pressed="${m!=='navy'}">Waist only (RFM)</button><button data-act="bfm" data-v="navy" aria-pressed="${m==='navy'}">Navy method</button></div>
+        <div class="bmeas"><label class="bin">Waist (belly button)<span class="unitin"><input id="bwaist" type="number" inputmode="decimal" min="${S.unit==='kg'?50:20}" max="${S.unit==='kg'?178:70}" step=".5" value="${wVal}" placeholder="${S.unit==='kg'?'86':'34'}"><i>${wU}</i></span></label>
+        ${m==='navy'?`<label class="bin">Neck<span class="unitin"><input id="bneck" type="number" inputmode="decimal" min="${S.unit==='kg'?23:9}" max="${S.unit==='kg'?76:30}" step=".25" value="${nVal}" placeholder="${S.unit==='kg'?'38':'15'}"><i>${wU}</i></span></label>
+        ${sx!=='m'?`<label class="bin">Hips (widest point)<span class="unitin"><input id="bhip" type="number" inputmode="decimal" min="${S.unit==='kg'?60:24}" max="${S.unit==='kg'?190:75}" step=".5" value="${hVal}" placeholder="${S.unit==='kg'?'99':'39'}"><i>${wU}</i></span></label>`:''}`:''}</div>`:''}
+      ${tier==='t3'?`<label class="bin">Body fat %<span class="unitin"><input id="bfpct" type="number" inputmode="decimal" min="3" max="60" step=".5" value="${b.bf||Math.round(bf)}"><i>%</i></span></label>`:''}
       <p class="note">Lean weight is everything that isn't fat: muscle, bone, organs and water. Compared with your height, it shows how much muscle you carry.</p>`; }
   else if(tab==='frame') panel=`<p class="psub">Your bone structure: how wide you're built at the shoulders and hips. It doesn't change with training.</p>
       <div class="frow"><span>Shoulders</span>${chips('shF',b.shF||0,[[-1,'Narrow'],[0,'Average'],[1,'Broad']])}</div>
@@ -123,20 +129,42 @@ const PAIN_RULE='A little discomfort, up to about 3 out of 10, that settles by t
    2.4 g per kg of everything but fat), so a heavier frame isn't asked for protein its fat doesn't use. Floors: never under
    30 calories per kg of lean mass (below that, energy for normal body function runs short), and carbs at least 3 g per kg
    of lean mass for training (fat gives way first, then calories rise to meet it). */
+// weekly weigh-in trend & gentle calorie nudge after 2+ weeks of data (NEVER overrides pregnancy or lactation)
+function weighTrend(){ const W=Array.isArray(S&&S.weighIns)? S.weighIns: []; if(W.length<2) return null;
+  const recent=W.slice(-8), first=recent[0], last=recent[recent.length-1], days=daysBetween(first.d,last.d);
+  if(days<14) return {days, n:W.length, ready:false, first, last, perWk:0};
+  const perWk=(last.lb-first.lb)/(days/7);
+  return {days, n:W.length, ready:true, first, last, perWk:Math.round(perWk*100)/100}; }
+function weighNudge(p){ p=p||S.prof; if(pregOn(p)||lactOn(p)) return 0;
+  const tr=weighTrend(); if(!tr||!tr.ready) return 0;
+  const lb=tr.last.lb||S.body.lb||170, pctWk=tr.perWk/lb;
+  if(eatLess(p)){
+    if(pctWk>=-0.0015) return -150;        // stalled or creeping up while trying to lose fat
+    if(pctWk<-0.012) return 150; }         // dropping faster than ~1.2%/wk -> ease back slightly
+  else if(p.eat==='more'){
+    if(pctWk<=0.0005) return 150;          // stalled while trying to gain
+    if(pctWk>0.006) return -150; }         // gaining faster than target
+  return 0; }
+function logWeighIn(lb){ lb=Math.round(lb*10)/10; if(!(lb>=60&&lb<=450)) return false;
+  const d=todayISO(), u=snapshot(); S.weighIns=Array.isArray(S.weighIns)? S.weighIns.filter(x=>x.d!==d): [];
+  S.weighIns.push({d,lb}); S.weighIns.sort((a,b)=>a.d<b.d?-1:1); S.weighIns=S.weighIns.slice(-104);
+  S.body.lb=lb; BUILD=calcBuild(S.body,false); persist(); render();
+  toast(`Weigh-in saved: ${fmt(toU(lb))} ${unit()}.`, u); return true; }
 function foodTargets(d){ const b=S.body, p=S.prof, kg=b.lb*KG, cm=b.hIn*2.54, age=p.age||0, days=trainDows().length;
   const sexAdj= p.sex==='m'? 5: p.sex==='f'? -161: -78, bmr=10*kg+6.25*cm-5*(age||30)+sexAdj, bf=bodyFat(b,p), ffm=kg*(1-Math.max(5,Math.min(60,bf))/100);
   const sl=sportLoad(p), act=Math.max(1.2,Math.min(2.2,1.2+(lifeOf(p)-1)*.055+.085*days+(sl==='lots'? .12: sl==='some'? .05: 0))), maint=bmr*act;
   const AF= typeof actFuel==='function'? actFuel(d||todayISO()): {kcal:0,carb:0,waterL:0,waterOz:0};
-  // pregnant: what you burn plus the trimester's extra, never a deficit (see pregKcal)
-  const T=lifeStage(d||todayISO(),p), preg=!!(T&&T.s==='preg'), add=preg? pregKcal(T): 0;
-  const lose=eatLess(p), gain=!preg&&p.eat==='more';
-  let cal= Math.max(30*ffm, preg? maint+add: lose? maint*.82: gain? maint+300: maint) + AF.kcal; const r=x=>Math.round(x/10)*10;
+  // pregnant or lactating: safety fueling buffer, never an aggressive deficit
+  const T=lifeStage(d||todayISO(),p), preg=!!(T&&T.s==='preg'), lact=lactOn(p), add=preg? pregKcal(T): 0, lactAdd=lact? 350: 0;
+  const lose=eatLess(p), gain=!preg&&!lact&&p.eat==='more', wiNudge=weighNudge(p);
+  const baseCal= preg? maint+add+lactAdd: lact? maint+lactAdd: lose? maint*.82: gain? maint+300: maint;
+  let cal= Math.max(30*ffm, baseCal + wiNudge) + AF.kcal; const r=x=>Math.round(x/10)*10;
   const pro=[Math.round(ffm*2.0/5)*5, Math.round(ffm*2.4/5)*5], pm=(pro[0]+pro[1])/2, cMin=3*ffm;
   let fat=(cal-AF.kcal)*.27/9, carb=(cal-pm*4-fat*9)/4;
   if(carb<cMin){ fat=Math.max(.6*kg,(cal-pm*4-cMin*4)/9); carb=(cal-pm*4-fat*9)/4; if(carb<cMin){ carb=cMin; cal=pm*4+fat*9+carb*4; } }
   fat=Math.round(fat); carb=Math.round(carb);
-  const water= Math.round(((p.sex==='f'? 2.7: 3.7) + AF.waterL)*10)/10, fiber=Math.round(cal/1000*14);
-  return {cal:r(cal), maint:r(maint), pro, fat, carb, water, fiber, lose, gain, preg, add, actKcal:AF.kcal, actCarb:AF.carb, actWaterOz:AF.waterOz, rough:!age||!p.sex}; }
+  const water= Math.round(((p.sex==='f'? 2.7: 3.7) + (lact? .7: 0) + AF.waterL)*10)/10, fiber=Math.round(cal/1000*14);
+  return {cal:r(cal), maint:r(maint), pro, fat, carb, water, fiber, lose, gain, preg, lact, add, lactAdd, wiNudge, actKcal:AF.kcal, actCarb:AF.carb, actWaterOz:AF.waterOz, rough:!age||!p.sex}; }
 
 /* ----- the page ----- */
 // the timeline at the top of the Body page: you now, and you after 1, 3, 6 or 12 months of this plan
@@ -175,11 +203,12 @@ function liftsCard(){ const L=liftRows(); if(!L.length) return '';
     <ul class="zlist lifts">${L.map(x=>{ const g= x.wt? Math.round(x.rel*100): xReps(x.b)-xReps(x.a), tx= x.wt? `${g>0?'+':''}${g}%`: `${g>0?'+':''}${plural(g,'rep')}`;
       return `<li><span class="zi"><b>${esc(EX[x.k].name)}</b><small>${esc(setTxtS(x.a))} at the start, ${esc(setTxtS(x.b))} now</small></span><em class="trend ${g>0?'up':g<0?'dn':''}">${g===0?'Same':esc(tx)}</em></li>`; }).join('')}</ul>
     <p class="note">For weighted lifts the percent folds weight and reps into one strength number, so 20 lb × 6 and 15 lb × 12 compare fairly.</p></section>`; }
-function healthStageCard(){ const T=lifeStage(todayISO()), cyc=!!S.prof.cyc;
-  const sub= T? lifeLine(): cyc? 'Period check-ins on': 'Optional · cycle, pregnancy, postpartum & menopause';
-  return `<section class="card zone">${ttl('heart',"Women's health & life stage",'push',sub)}
-    <p class="note">${T? (T.s==='preg'?'Pregnancy defaults active: safe positions, talk-through cardio, and no heat/cold extremes.': T.s==='post'?(T.gentle?'Gentle postpartum recovery active until cleared.':'Postpartum return ramp active.'): 'Menopause bone and balance support active.'): 'All optional and kept on this device. Adjusts training, impact, and fueling around your stage.'}</p>
-    <div class="lrow"><button class="btn ghost sm" data-act="stageopen">Manage life stage &amp; check-ins</button></div></section>`; }
+function healthStageCard(){ const T=lifeStage(todayISO()), p=S.prof, sub=lifeLine();
+  const flags=[p.cyc&&!(T&&T.s==='preg')?'Cycle check-ins':'', p.lact?'Lactation (+350 kcal)':'', p.bone?'Bone-caution filter':'', T&&T.s==='post'&&T.clear&&!T.rti?'Return-to-impact check pending':''].filter(Boolean);
+  return `<section class="card zone">${ttl('heart',"Women's health & life stage",'push',sub==='Off'?'Optional · cycle, pregnancy, postpartum, lactation & menopause':sub)}
+    <p class="note">${T? (T.s==='preg'?'Pregnancy defaults active: safe positions, talk-through cardio, and no heat/cold extremes.': T.s==='post'?(T.gentle?'Gentle postpartum recovery active until cleared.':T.rti?'Postpartum return-to-impact confirmed.':'Postpartum return active; complete symptom-free check to unlock impact.'): (p.bone?'Menopause + Bone-Caution active: progressive strength & balance, loaded spinal flexion/twisting & jolts filtered.':'Menopause progressive strength and balance support active.')): 'All optional and saved only on this device. Adjusts training, impact, and fueling around your stage.'}</p>
+    ${flags.length?`<div class="chips sm">${flags.map(f=>`<span class="chip" aria-pressed="true">${esc(f)}</span>`).join('')}</div>`:''}
+    <div class="lrow"><button class="btn ghost sm" data-act="stageopen">Manage life stage &amp; toggles</button></div></section>`; }
 function healthRecoveryCard(){ const ws=wkStart(todayISO()), st=wkStretch(ws), lv=lifeOf(), b=lifeBand(lv);
   const tight=(S.prof.tight||[]).map(k=>TIGHT[k]?TIGHT[k].n:k), lims=(S.prof.limits||[]).map(k=>LIMITS[k]?LIMITS[k].n:k);
   const posDone=Object.keys(POS).filter(k=>mobOf(null,k)).length;
@@ -187,7 +216,32 @@ function healthRecoveryCard(){ const ws=wkStart(todayISO()), st=wkStretch(ws), l
     <ul class="bstats"><li><b>${Math.round(st.tot/60)}</b><span>min stretching</span></li><li><b>${lv}/10</b><span>daily life load</span></li><li><b>${posDone}/3</b><span>move checks</span></li></ul>
     <p class="note sm">${esc(b.n)}: ${esc(b.a)}${tight.length? ` Tight spots: ${esc(listJoin(tight))}.`:''}${lims.length? ` Protecting: ${esc(listJoin(lims))}.`:''}</p>
     <div class="lrow"><button class="btn ghost sm" data-act="lifeopen">Daily life</button><button class="btn ghost sm" data-act="mobopen">Movement checks</button><button class="btn ghost sm" data-act="pq" data-q="tight">Tight spots</button></div></section>`; }
-function viewBody(){ const c=trainCtx(), st=stageOf(c), today=todayISO(), ft=foodTargets();
+function dietAndWeighCard(ft){ const dm=S.prof.dietMode||'off', W=Array.isArray(S.weighIns)? S.weighIns: [], tr=weighTrend();
+  const modeSeg=`<div class="seg sm dmodes" role="group" aria-label="Diet mode">${[['off','Off'],['simple','Simple'],['full','Full macros']].map(([k,n])=>`<button data-act="dietmode" data-v="${k}" aria-pressed="${dm===k}">${n}</button>`).join('')}</div>`;
+  const calSub= ft.preg? (ft.add? `about +${ft.add} kcal for this trimester`: 'maintenance, no cutting back')
+    : ft.lact? `includes +${ft.lactAdd} kcal lactation buffer (no deficit)`
+    : ft.lose? `about ${Math.max(0,ft.maint-ft.cal+ft.actKcal).toLocaleString()} under maintenance`
+    : ft.gain? 'about +300 kcal for building': 'around maintenance';
+  const extras=[ft.actKcal? `+${ft.actKcal} kcal logged activity`: '', ft.wiNudge? `${ft.wiNudge>0?'+':''}${ft.wiNudge} kcal weigh-in trend nudge`: ''].filter(Boolean).join(' · ');
+  const targetsHTML= dm==='off'? `<p class="note">Diet tracking is off. Switch to Simple (Calories &amp; Protein) or Full Macros anytime.</p>`
+    : `<div class="food"><div class="fcal"><b>${ft.cal.toLocaleString()}</b><span>calories a day</span><small>${esc(calSub)}${extras?` · ${esc(extras)}`:''}</small></div>
+        <ul class="fmac"><li class="p"><b>${ft.pro[0]}–${ft.pro[1]} g</b><span>protein</span></li>${dm==='full'?`<li class="c"><b>${ft.carb} g</b><span>carbs</span></li><li class="f"><b>${ft.fat} g</b><span>fat</span></li>`:`<li class="c"><b>${S.unit==='kg'?ft.water+' L':Math.round(ft.water*33.8)+' oz'}</b><span>water</span></li><li class="f"><b>${ft.fiber} g</b><span>fiber</span></li>`}</ul></div>
+      <label class="tgl"><input type="checkbox" data-act="diethome"${S.prof.dietHome!==0?' checked':''}><span><b>Show compact fueling strip on Home</b><small>One quiet line at the top of Home</small></span></label>
+      <ul class="zlist ffl">
+        <li class="t-gold"><b>Protein first</b><span>3 or 4 meals of 25 to 40 g: eggs, chicken, Greek yogurt, fish or tofu</span></li>
+        ${dm==='full'?'<li class="t-push"><b>Carbs fuel the work</b><span>Rice, potatoes, oats, fruit and bread refill your muscles</span></li>':''}
+        <li class="t-pull"><b>Fiber and water</b><span>About ${ft.fiber} g of fiber and ${S.unit==='kg'?ft.water+' L':Math.round(ft.water*33.8)+' oz'} of water a day</span></li></ul>`;
+  const wTrendTxt= !W.length? 'Log once a week on the same morning. After 2+ weeks, Spotter gently nudges daily calories if your trend stalls (never overriding pregnancy or lactation).'
+    : !tr||!tr.ready? `${plural(W.length,'weigh-in')} logged. Add another after 2 weeks to unlock gentle calorie trend nudges.`
+    : `Trend: ${tr.perWk>0?'+':''}${fmt(toU(tr.perWk))} ${unit()}/week over ${Math.round(tr.days/7)} weeks.${ft.wiNudge?` Target nudged ${ft.wiNudge>0?'+':''}${ft.wiNudge} kcal.`:''}`;
+  const wiHTML=`<div class="wbox"><p class="lbl">Weekly weigh-in<small>Optional</small></p>
+    <div class="wrow"><input id="winp" type="number" inputmode="decimal" step=".2" value="${fmt(toU(S.body.lb))}" aria-label="Weight in ${unit()}"><span>${unit()}</span><button class="btn sm mint" data-act="wlog">Log today</button></div>
+    <p class="note sm">${esc(wTrendTxt)}</p>
+    ${W.length?`<ul class="wlist">${W.slice(-4).reverse().map(x=>`<li><span>${esc(nice(x.d,{month:'short',day:'numeric'}))}</span><b>${fmt(toU(x.lb))} ${unit()}</b><button class="btn xs ghost" data-act="wdel" data-d2="${x.d}" aria-label="Remove">×</button></li>`).join('')}</ul>`:''}</div>`;
+  return `<section class="card zone">${ttl('leaf','Diet & weekly weigh-ins','gold',ft.preg?'Daily targets for pregnancy':ft.lact?'Lactation fueling active':dm==='off'?'Off — tap Simple or Full macros to turn on':'Daily fueling & weight trend')}
+    ${modeSeg}${targetsHTML}${wiHTML}
+    <p class="note sm">${ft.rough?'Add your age and sex in Body & Measurements for a closer estimate. ':''}Estimates from your height, weight, and training — not medical advice.</p></section>`; }
+function viewBody(){ const c=trainCtx(), st=stageOf(c), today=todayISO(), ft=foodTargets(today);
   const pos=stagePos(c.weeks);
   const stageBar=`<div class="stg"><i class="stgf" style="width:${pos}%"></i>${STAGE_MARKS.map(([w,l],i)=>`<span style="left:${STAGE_AT[i]}%"><b></b><small>${l}</small></span>`).join('')}<em style="left:${pos}%"></em></div>`;
   const stats= c.n? `<ul class="bstats"><li><b>${c.n}</b><span>${c.n===1?'workout':'workouts'}</span></li>${c.mins?`<li><b>${hmTxt(c.mins)}</b><span>training</span></li>`:`<li><b>${plural(Math.max(1,Math.ceil(c.weeks)),'week')}</b><span>training</span></li>`}<li><b>${c.strength!=null&&c.strength>.005?'+'+Math.round(c.strength*100)+'%':c.tr.length?'Steady':'–'}</b><span>${c.tr.length?'average lift strength':'strength trend'}</span></li></ul>`: '';
@@ -204,23 +258,15 @@ function viewBody(){ const c=trainCtx(), st=stageOf(c), today=todayISO(), ft=foo
         </section>
       ${liftsCard()}</div>
     <div>
-      <section class="card zone">${ttl('leaf','Diet & fueling','gold',ft.preg?'Daily targets for you and your pregnancy':ft.lose?'Daily targets for losing fat and keeping muscle':ft.gain?'Daily targets for building muscle':'Daily targets for your training')}
-        <div class="food"><div class="fcal"><b>${ft.cal.toLocaleString()}</b><span>calories a day</span><small>${ft.preg? (ft.add? `about ${ft.add} over what you burn, for this trimester`: 'about what you burn, no cutting back'): ft.lose?`about ${(ft.maint-ft.cal).toLocaleString()} under what you burn`:ft.gain?'about 300 over what you burn':'about what you burn'}</small></div>
-          <ul class="fmac"><li class="p"><b>${ft.pro[0]} to ${ft.pro[1]} g</b><span>protein</span></li><li class="c"><b>${ft.carb} g</b><span>carbs</span></li><li class="f"><b>${ft.fat} g</b><span>fat</span></li></ul></div>
-        <ul class="zlist ffl">
-          <li class="t-gold"><b>Protein first</b><span>3 or 4 meals of 25 to 40 g: eggs, chicken, Greek yogurt, fish or tofu</span></li>
-          <li class="t-push"><b>Carbs fuel the work</b><span>Rice, potatoes, oats, fruit and bread refill your muscles</span></li>
-          <li class="t-pull"><b>Fiber and water</b><span>About ${ft.fiber} g of fiber and ${S.unit==='kg'?ft.water+' L':Math.round(ft.water*33.8)+' oz'} of water a day, food and drinks together</span></li>
-          ${ft.preg? '<li class="t-good"><b>Gaining is expected</b><span>Your doctor or midwife will tell you how much is right for you</span></li>': '<li class="t-good"><b>Weigh in weekly</b><span>No change after 2 or 3 weeks? Adjust by about 200 calories</span></li>'}</ul>
-        <p class="note">${ft.rough?'Add your age and sex in Body & Measurements for a closer estimate. ':''}These are estimates from your height, weight and training days, not a prescription.</p></section>
-      ${S.prof.sex==='m'?'':healthStageCard()}
+      ${dietAndWeighCard(ft)}
+      ${healthStageCard()}
       <details class="card sup bsrc"><summary>Sources</summary><ul class="src">
         <li>Early strength gains are mainly neural: Škarabot et al. 2021, European Journal of Applied Physiology.</li>
         <li>Muscle growth measurable within weeks: Damas et al. 2016, Journal of Physiology.</li>
         <li>Soreness and the repeated bout effect: Hyldahl et al. 2017, Frontiers in Physiology.</li>
         <li>0.5 to 2 lb of muscle a month for newer lifters: American Council on Exercise.</li>
         <li>Muscle memory and retained myonuclei: Psilander et al. 2019, Journal of Applied Physiology.</li>
-        <li>Calories: Mifflin et al. 1990, American Journal of Clinical Nutrition.</li>
+        <li>Calories: Mifflin et al. 1990, American Journal of Clinical Nutrition; Lactation +330–400 kcal: IOM DRI.</li>
         <li>Protein 1.6 to 2.2 g per kg: Morton et al. 2018, British Journal of Sports Medicine.</li>
         <li>Water and fiber: National Academies Dietary Reference Intakes, 2005.</li></ul></details></div></div>`; }
 const viewHealth=viewBody;

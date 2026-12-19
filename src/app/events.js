@@ -217,8 +217,8 @@ document.addEventListener('click',e=>{
   // Focus, variety and sports: the same editor in setup (su) and on the Drawer / Profile sheet (pd)
   { const m=/^(su|pd)(pfc|var|dsc|dlv|spt|sse|sdy)$/.exec(a); if(m){ if(m[1]==='su'){ const d=ui.setup.d; d.disc=d.disc||clone(discOf({kind:d.kind==='custom'?'full':d.kind})); if(trainTap(d,m[2],t,d.kind!=='stretch')) render(); }
       else { const T=trainOf(S.prof); if(trainTap(T,m[2],t,kindOf()!=='stretch')){ trainSave(T); render(); reSheet(openTrain); } } return; } }
-  // cycle and life stage: the same editor in setup (su) and on Profile (pd)
-  { const m=/^(su|pd)(cyc|clr|stg)$/.exec(a); if(m){ if(m[1]==='su'){ const d=ui.setup.d; setupRead(); if(lifeTap(d.life2||(d.life2=lifeDraft(S.prof)),m[2],t)) render(); }
+  // cycle and life stage: buttons in setup (su) and on Health / Drawer sheet (pd); checkboxes handled in change listener
+  { const m=/^(su|pd)(cyc|cctx|clr|stg)$/.exec(a); if(m){ if(m[1]==='su'){ const d=ui.setup.d; setupRead(); if(lifeTap(d.life2||(d.life2=lifeDraft(S.prof)),m[2],t)) render(); }
       else { const L=lifeDraft(S.prof); if(lifeTap(L,m[2],t)){ lifeSave(L); render(); reSheet(openLifeStage); } } return; } }
   switch(a){
     /* doing the workout */
@@ -640,6 +640,9 @@ document.addEventListener('click',e=>{
     case 'actcprev': if(ui.act){ const inp=$('#actcn'); if(inp) ui.act.custName=inp.value; ui.act.k='custom'; ui.act.effort='normal'; ui.act.step='preview'; openActivityLogger(ui.act.d); } break;
     case 'actapply': applyActivity(t.dataset.mode==='1'); break;
     case 'actdel': removeActivity(t.dataset.d2||ui.date,t.dataset.aid); break;
+    case 'dietmode': { const v=t.dataset.v; if(['off','simple','full'].includes(v)){ const u=snapshot(); S.prof.dietMode=v; persist(); render(); toast(`Diet mode: ${v==='off'?'off':v==='simple'?'simple (calories & protein)':'full macros'}.`,u); } } break;
+    case 'wlog': { const inp=$('#winp'); const raw=inp? parseFloat(inp.value): NaN; if(!isNaN(raw)) logWeighIn(fromU(raw)); } break;
+    case 'wdel': { const dt=t.dataset.d2; if(dt&&Array.isArray(S.weighIns)){ const u=snapshot(); S.weighIns=S.weighIns.filter(x=>x.d!==dt); persist(); render(); toast('Weigh-in removed.',u); } } break;
     case 'sunext': setupRead(); suStep(ui.setup,1); render(); window.scrollTo(0,0); break;
     case 'suback': setupRead(); suStep(ui.setup,-1); render(); window.scrollTo(0,0); break;
     case 'sudone': setupRead(); finishSetup(); break;
@@ -660,6 +663,9 @@ document.addEventListener('input',e=>{ const r=e.target; if(!r.dataset||!r.datas
 document.addEventListener('input',e=>{ const r=e.target; if(!r.dataset||!r.dataset.range) return; const v=+r.value, w=r.closest('.tsl'); r.style.setProperty('--p',minsPct(v)+'%'); $('output',w).textContent=v; $('small',w).textContent=minsHint(v); });
 document.addEventListener('change',e=>{
   const t=e.target, a=t.dataset.act;
+  if(a){ const lm=/^(su|pd)(lact|bone|rti)$/.exec(a); if(lm){
+      if(lm[1]==='su'&&ui.setup){ const d=ui.setup.d; setupRead(); if(lifeTap(d.life2||(d.life2=lifeDraft(S.prof)),lm[2],t)) render(); }
+      else { const L=lifeDraft(S.prof); if(lifeTap(L,lm[2],t)){ lifeSave(L); render(); reSheet(openLifeStage); } } return; } }
   if(t.dataset&&t.dataset.life){ const v=+t.value, P=t.dataset.life;
     if(P==='su'&&ui.setup){ ui.setup.d.life=v; ui.setup.d.move=moveOfLife(v); render(); }
     else if(P==='pl'){ const u=snapshot(); S.prof.life=v; S.prof.move=moveOfLife(v); if(v<5) S.prof.lifeT=[]; persist(); render(); if($('#sheet h2')&&/Schedule/.test($('#sheet h2').textContent)) reSheet(openSchedSheet); else reSheet(openLife); toast(`Your days: ${lifeBand(v).n.toLowerCase()}.`,u,lifeBand(v).a); }
@@ -674,6 +680,8 @@ document.addEventListener('change',e=>{
     return; }
   if(a==='wt'){ const [L,i]=findItem(t.dataset.lo,t.dataset.id); if(L&&i>-1){ L.items[i].wt=t.value; persist(); render(); } }
   else if(a==='sound'){ S.sound=t.checked; persist(); if(S.sound){ unlockAudio(); sfx('go'); } }
+  else if(a==='diethome'){ S.prof.dietHome=t.checked?1:0; persist(); render(); }
+  else if(a==='impactov'){ S.prof.impactOv=t.checked?1:0; GENV++; persist(); render(); }
   else if(a==='lgoal'){ S.light.goal=t.checked; persist(); render(); }
   else if(a==='l4'){ S.light.every4=t.checked; if(t.checked&&!AUTO()) S.light.start=wkStart(todayISO()); persist(); render(); }
   else if(a==='libfit'){ ui.libAll=!t.checked; render(); }
@@ -682,15 +690,18 @@ document.addEventListener('change',e=>{
   else if(a==='tplname'){ const T=S.weeks[t.dataset.w]; if(T){ T.name=(t.value.trim()||T.name).slice(0,24); persist(); render(); } }
   else if(a==='daylight'){ const dt=t.dataset.d2, r=planOf(dt), u=snapshot(); S.overrides[dt]={lo:r.lo, light:t.checked?1:0}; persist(); render(); reSheet(()=>openDay(dt)); toast(`${nice(dt)} ${t.checked?'is a light day':'is back to full sets'}.`,u); }
   else if(t.id==='loname'){ const v=t.value.trim().slice(0,24); if(v){ loEdit(g=>{ g.name=v; if(g.icon==='custom') g.icon=guessIcon(v); }); } }
-  else if(t.id==='bfpct'||t.id==='bwaist') buildInput(t);
+  else if(t.id==='bfpct'||t.id==='bwaist'||t.id==='bneck'||t.id==='bhip') buildInput(t);
   else if(a==='bkfile'&&t.files&&t.files[0]){ t.files[0].text().then(restoreBackup); }
   else if(t.closest('.buildc')) saveBody();
 });
-// typing a body fat % or waist: the figure follows as you type (just the figure, so the box keeps focus)
-function buildInput(t){ if(t.id==='bfpct'){ const v=parseFloat(t.value); if(v>=3&&v<=60){ S.body.bf=Math.round(v*10)/10; S.body.bfm='pct'; bodyChanged(true); } }
-  else { let v=parseFloat(t.value); if(S.unit==='kg') v/=2.54; if(v>=20&&v<=70){ S.body.waistIn=Math.round(v*4)/4; S.body.bfm='waist'; bodyChanged(true); } } }
+// typing a body fat % or tape measurement (waist, neck, hip): the figure follows as you type
+function buildInput(t){ if(t.id==='bfpct'){ const v=parseFloat(t.value); if(v>=3&&v<=60){ S.body.bf=Math.round(v*10)/10; S.body.bfm='pct'; bodyChanged(true); } return; }
+  let v=parseFloat(t.value); if(S.unit==='kg') v/=2.54;
+  if(t.id==='bwaist'&&v>=20&&v<=70){ S.body.waistIn=Math.round(v*4)/4; if(S.body.bfm!=='navy') S.body.bfm='waist'; bodyChanged(true); }
+  else if(t.id==='bneck'&&v>=9&&v<=30){ S.body.neckIn=Math.round(v*4)/4; S.body.bfm='navy'; bodyChanged(true); }
+  else if(t.id==='bhip'&&v>=24&&v<=75){ S.body.hipIn=Math.round(v*4)/4; S.body.bfm='navy'; bodyChanged(true); } }
 document.addEventListener('input',e=>{ const t=e.target;
-  if(t.id==='bfpct'||t.id==='bwaist'){ clearTimeout(buildInput.t); buildInput.t=setTimeout(()=>buildInput(t),250); return; }
+  if(t.id==='bfpct'||t.id==='bwaist'||t.id==='bneck'||t.id==='bhip'){ clearTimeout(buildInput.t); buildInput.t=setTimeout(()=>buildInput(t),250); return; }
   if(t.id==='actq'&&ui.act){ ui.act.q=t.value; const el=$('#actlist'); if(el) el.innerHTML=actGridHTML(ui.act.d,ui.act.q); return; }
   if(t.id==='actcn'&&ui.act){ ui.act.custName=t.value; return; }
   if(t.id==='pq'){ ui.libQ=t.value; $('#plist').innerHTML=pickList(); }

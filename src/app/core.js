@@ -269,9 +269,9 @@ const TIGHT={hips:{n:'Hips',str:['hip_flexor_stretch','figure_four_stretch'],mob
 // what feels sore today, and the muscles behind each answer
 const SORE={chest:{n:'Chest',m:['chest','front_delts']},back:{n:'Back',m:['lats','upper_back','traps','lower_back']},shoulders:{n:'Shoulders',m:['side_delts','rear_delts','front_delts']},
   arms:{n:'Arms',m:['biceps','triceps','forearms']},legs:{n:'Legs',m:['quads','hamstrings','adductors','calves']},glutes:{n:'Glutes',m:['glutes']},core:{n:'Core',m:['abs','obliques']}};
-const DEF_PROF={done:0, disc:{}, sports:{}, discO:'', sportO:'', pfocus:'strength', variety:'balanced', dietMode:'off', dietHome:1, cyc:0, stage:'', due:'', born:'', clear:0, kind:'full', life:0, lifeT:[], exp:'back', days:3, mins:30, limits:[], sex:'', age:0, name:'', split:'auto', sleep:'ok', move:'mix', eat:'same', pro:'some', cardio:'auto', stretch:1, push:'', pull:'', jog:'', stress:'mid', sport:'none', tight:[], dow:[], mob:{}, mobAt:''};
+const DEF_PROF={done:0, disc:{}, sports:{}, discO:'', sportO:'', pfocus:'strength', variety:'balanced', dietMode:'off', dietHome:1, cyc:0, cycCtx:'', stage:'', due:'', born:'', clear:0, lact:0, bone:0, rti:{leak:0,heavy:0,pain:0}, impactOv:0, kind:'full', life:0, lifeT:[], exp:'back', days:3, mins:30, limits:[], sex:'', age:0, name:'', split:'auto', sleep:'ok', move:'mix', eat:'same', pro:'some', cardio:'auto', stretch:1, push:'', pull:'', jog:'', stress:'mid', sport:'none', tight:[], dow:[], mob:{}, mobAt:''};
 const BREGS={arms:['biceps','triceps'], sh:['side_delts','rear_delts'], chest:['chest'], back:['lats','upper_back'], core:['abs'], glutes:['glutes'], legs:['quads','hamstrings'], calves:['calves']};
-const DEF_BODY={hIn:69, lb:170, goal:170, fat:'avg', goalName:'', goalDate:'', focus:[], bfm:'est', bf:0, waistIn:0, shF:0, hpF:0, dist:'', tune:{}};
+const DEF_BODY={hIn:69, lb:170, goal:170, fat:'avg', goalName:'', goalDate:'', focus:[], bfm:'pic', bf:0, waistIn:0, neckIn:0, hipIn:0, shF:0, hpF:0, dist:'', tune:{}};
 
 /* ---------- state ---------- */
 function mkItem(it){
@@ -320,7 +320,7 @@ function sanitize(d){
   const today=todayISO(), fresh=!d||!d.loadouts;
   const s={v:4, loadouts:{}, week:[null,null,null,null,null,null,null], overrides:{}, subs:{}, mods:{}, extra:{}, bonus:{}, focus:null, progress:{}, pref:{no:{},like:{},vol:0,card:0,mus:{},skip:{},str:0}, wfb:{},
     body:clone(DEF_BODY), prof:clone(DEF_PROF), gear:{sets:{},def:''}, gearDay:{}, weeks:{}, wmain:'', rot:{seq:[],start:''}, weekSet:{}, weekGear:{}, unit:'lb',
-    light:{goal:true, every4:false, start:''}, rest:60, sound:true, since:today, missed:{}, fold:{}, sore:{}, acts:{}, mode:'auto', gen:{}, dayx:{}, updatedAt:+(d&&d.updatedAt)||0};
+    light:{goal:true, every4:false, start:''}, rest:60, sound:true, since:today, missed:{}, fold:{}, sore:{}, acts:{}, weighIns:[], mode:'auto', gen:{}, dayx:{}, updatedAt:+(d&&d.updatedAt)||0};
   if(fresh){ s.mode='auto'; s.light.start=wkStart(today); const g=cleanGearSet('home01',GEAR_PRESETS.home); s.gear={sets:{[g.id]:g},def:g.id}; const id=newId(); s.weeks[id]={id,name:'Week A',days:s.week,gear:null,c:'ac'}; s.wmain=id; s.rot={seq:[id],start:wkStart(today)}; return s; }
   for(const k in d.loadouts){ const L=d.loadouts[k]; if(!IDRE.test(k)||!L) continue; s.loadouts[k]={id:k, name:String(L.name||'Workout').slice(0,24), items:normItems(L.items)}; if(Object.keys(s.loadouts).length>=60) break; }
   if(Array.isArray(d.week)) for(let i=0;i<7;i++){ const v=d.week[i]; s.week[i]= v&&s.loadouts[v]? v: null; }
@@ -401,12 +401,19 @@ function sanitize(d){
     s.body={hIn:Math.min(90,Math.max(54,+b.hIn||69)), lb:Math.min(450,Math.max(80,+b.lb||170)), goal:Math.min(450,Math.max(80,+b.goal||+b.lb||170)),
       fat:['lean','avg','soft'].includes(b.fat)? b.fat:'avg', focus:Array.isArray(b.focus)? b.focus.filter(f=>FOCUS[f]).slice(0,6): [],
       goalName:'', goalDate:'',
-      bfm:['est','pic','pct','waist'].includes(b.bfm)? b.bfm: 'est', bf:+b.bf>=3&&+b.bf<=60? Math.round(+b.bf*10)/10: 0, waistIn:+b.waistIn>=20&&+b.waistIn<=70? Math.round(+b.waistIn*4)/4: 0,
+      bfm:['est','pic','pct','waist','navy'].includes(b.bfm)? b.bfm: 'pic', bf:+b.bf>=3&&+b.bf<=60? Math.round(+b.bf*10)/10: 0,
+      waistIn:+b.waistIn>=20&&+b.waistIn<=70? Math.round(+b.waistIn*4)/4: 0,
+      neckIn:+b.neckIn>=9&&+b.neckIn<=30? Math.round(+b.neckIn*4)/4: 0,
+      hipIn:+b.hipIn>=24&&+b.hipIn<=75? Math.round(+b.hipIn*4)/4: 0,
       shF:[-1,0,1].includes(+b.shF)? +b.shF: 0, hpF:[-1,0,1].includes(+b.hpF)? +b.hpF: 0, dist:['belly','even','hips'].includes(b.dist)? b.dist: '',
       tune:Object.fromEntries(Object.keys(BREGS).map(r=>[r,Math.max(-2,Math.min(2,Math.round(+((b.tune||{})[r])||0)))]))}; }
+  if(Array.isArray(d.weighIns)){ const seen={};
+    for(const w of d.weighIns){ if(!w||!DATERE.test(w.d||'')||!(+w.lb>=60&&+w.lb<=450)) continue; seen[w.d]=Math.round(+w.lb*10)/10; }
+    s.weighIns=Object.entries(seen).sort((a,b)=>a[0]<b[0]?-1:1).slice(-104).map(([dt,lb])=>({d:dt,lb})); }
   if(d.prof&&typeof d.prof==='object'){ const p=d.prof;
     // eating used to come from a goal and a goal weight; carry that over once
     const oldEat= p.goal==='fat'||(d.body&&+d.body.goal&&+d.body.goal<+d.body.lb-.5)? 'less': d.body&&+d.body.goal>+d.body.lb+.5? 'more': 'same';
+    const rti0=p.rti&&typeof p.rti==='object'? p.rti: {};
     s.prof={done:p.done?1:0, kind:KINDS[p.kind]&&p.kind!=='custom'? p.kind: 'full', life:Math.round(+p.life)>=1&&Math.round(+p.life)<=10? Math.round(+p.life): 0,
       lifeT:Array.isArray(p.lifeT)? [...new Set(p.lifeT.filter(t=>LIFE_T[t]))]: [], exp:EXPS[p.exp]? p.exp: 'back', days:Math.min(7,Math.max(1,Math.round(+p.days)||3)),
       sleep:SLEEPS[p.sleep]? p.sleep: 'ok', move:MOVES[p.move]? p.move: 'mix', eat:EATS[p.eat]? p.eat: oldEat, pro:PROS[p.pro]? p.pro: 'some', cardio:CARDS[p.cardio]? p.cardio: 'auto', stretch:p.stretch===0? 0: 1,
@@ -424,8 +431,9 @@ function sanitize(d){
       variety:['focused','balanced','explorer'].includes(p.variety)? p.variety: 'balanced',
       dietMode:['off','simple','full'].includes(p.dietMode)? p.dietMode: 'off',
       dietHome:p.dietHome===0? 0: 1,
-      // cycle and life stage, all optional
-      cyc:p.cyc?1:0, stage:LSTAGE[p.stage]? p.stage: '', due:DATERE.test(p.due||'')? p.due: '', born:DATERE.test(p.born||'')? p.born: '', clear:p.clear?1:0}; if(s.prof.dow.length) s.prof.days=s.prof.dow.length; if(p.legacy&&!p.done) s.prof.legacy=1; }
+      // cycle, life stage, lactation, bone-caution, return-to-impact checklist, and impact override
+      cyc:p.cyc?1:0, cycCtx:['','foll','lut','per'].includes(p.cycCtx)? p.cycCtx: '', stage:LSTAGE[p.stage]? p.stage: '', due:DATERE.test(p.due||'')? p.due: '', born:DATERE.test(p.born||'')? p.born: '', clear:p.clear?1:0,
+      lact:p.lact?1:0, bone:p.bone?1:0, rti:{leak:rti0.leak?1:0, heavy:rti0.heavy?1:0, pain:rti0.pain?1:0}, impactOv:p.impactOv?1:0}; if(s.prof.dow.length) s.prof.days=s.prof.dow.length; if(p.legacy&&!p.done) s.prof.legacy=1; }
   else { // a saved plan from before profiles: keep it, and fill what we can from it
     const days=s.week.filter(x=>x&&s.loadouts[x]).length; s.prof.days=Math.min(6,Math.max(2,days||3));
     const avg=days? s.week.filter(x=>x&&s.loadouts[x]).reduce((a,x)=>a+minsOfRaw(s.loadouts[x].items,+d.rest||60),0)/days: 30;
@@ -504,9 +512,17 @@ function bfGuess(b,p){ const bmi=703*b.lb/(b.hIn*b.hIn), age=(p&&p.age)||30, sx=
   return Math.max(BF_MIN[sx]+1,Math.min(50,bf)); }
 // body fat from height and waist (relative fat mass, Woolcott and Bergman 2018)
 const bfFromWaist=(hIn,wIn,sx)=> Math.max(BF_MIN[sx]+1,Math.min(55,(sx==='f'?76:sx==='m'?64:70)-20*hIn/wIn));
+// US Navy circumference method (Hodgdon & Beckett 1984): Waist + Neck (+ Hips for women)
+function bfFromNavy(hIn,wIn,nIn,hpIn,sx){ if(!(hIn>0&&wIn>0&&nIn>0)) return 0;
+  const lo=BF_MIN[sx||'m']+1, mDiff=wIn-nIn, fSum=wIn+(hpIn||0)-nIn;
+  const male= mDiff>1? 86.010*Math.log10(mDiff)-70.041*Math.log10(hIn)+36.76: 0;
+  const fem= (hpIn>0&&fSum>1)? 163.205*Math.log10(fSum)-97.684*Math.log10(hIn)-78.387: 0;
+  const raw= sx==='f'? (fem||bfFromWaist(hIn,wIn,'f')): sx==='m'? (male||bfFromWaist(hIn,wIn,'m')): (male&&fem? (male+fem)/2: male||fem||bfFromWaist(hIn,wIn,'x'));
+  return Math.max(lo,Math.min(55,raw)); }
 function bodyFat(b,p){ const sx=sexOf(p);
   if((b.bfm==='pct'||b.bfm==='pic')&&b.bf) return b.bf;
-  if(b.bfm==='waist'&&b.waistIn) return bfFromWaist(b.hIn,b.waistIn,sx);
+  if(b.bfm==='navy'&&b.waistIn&&b.neckIn) return bfFromNavy(b.hIn,b.waistIn,b.neckIn,b.hipIn,sx);
+  if((b.bfm==='waist'||b.bfm==='navy')&&b.waistIn) return bfFromWaist(b.hIn,b.waistIn,sx);
   return bfGuess(b,p); }
 // the most muscle a body of this height could plausibly carry at a given body fat, so a picture never shows something impossible
 const ffmiOf=(lb,bf,hIn,sx)=>{ const h=hIn*.0254, lean=lb*(1-bf/100)/2.2046; return lean/(h*h)+6.1*(HREF[sx||'m']-h); };
@@ -777,4 +793,4 @@ function toast(msg,undo,more){ const el=$('#toast');
   el.classList.toggle('two',!!more); el.hidden=false; toast.undo=undo||null; toast.at=performance.now(); clearTimeout(toast.t);
   toast.t=setTimeout(hideToast,(undo?4500:2600)+(more?1500:0)); }
 function hideToast(){ const el=$('#toast'); clearTimeout(toast.t); toast.undo=null; if(!el||el.hidden) return; el.hidden=true; }
-function snapshot(){ const b=clone({dayx:S.dayx,gearTmp:S.gearTmp||null,mode:S.mode,loadouts:S.loadouts,weeks:S.weeks,wmain:S.wmain,rot:S.rot,weekSet:S.weekSet,weekGear:S.weekGear,overrides:S.overrides,subs:S.subs,mods:S.mods,extra:S.extra,missed:S.missed,fold:S.fold,focus:S.focus,light:S.light,gearDay:S.gearDay,gear:S.gear,progress:S.progress,prof:S.prof,body:S.body,pref:S.pref,wfb:S.wfb,gen:S.gen,bonus:S.bonus,sore:S.sore,acts:S.acts}); return ()=>{ Object.assign(S,b); S.week=S.weeks[S.wmain].days; BUILD=calcBuild(S.body,false); persist(); render(); }; }
+function snapshot(){ const b=clone({dayx:S.dayx,gearTmp:S.gearTmp||null,mode:S.mode,loadouts:S.loadouts,weeks:S.weeks,wmain:S.wmain,rot:S.rot,weekSet:S.weekSet,weekGear:S.weekGear,overrides:S.overrides,subs:S.subs,mods:S.mods,extra:S.extra,missed:S.missed,fold:S.fold,focus:S.focus,light:S.light,gearDay:S.gearDay,gear:S.gear,progress:S.progress,prof:S.prof,body:S.body,pref:S.pref,wfb:S.wfb,gen:S.gen,bonus:S.bonus,sore:S.sore,acts:S.acts,weighIns:S.weighIns}); return ()=>{ Object.assign(S,b); S.week=S.weeks[S.wmain].days; BUILD=calcBuild(S.body,false); persist(); render(); }; }
