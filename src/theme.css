@@ -1352,12 +1352,32 @@ body[data-view=loadouts]{--pg:#43DE9A;--pg2:#45C8E8}
 #ses .sx3.tm-up .tbd-p,#ses .sx3.tm-up .tbd-g{opacity:0}
 #ses .sx3.tm-upm .tbd-t{stroke:rgba(255,255,255,.07)}
 #ses .sx3.tm-upm .tbd-p{opacity:.5}
-#ses .sx3.tm-up.tm-ready{--tc:#43DE9A}
-#ses .sx3.tm-up.tm-ready .tpill{border-color:var(--tc)}
-#ses .sx3.tm-up.tm-ready .tpill .tdig{color:var(--tc)}
-#ses .sx3.tm-up.tm-ready .tbd-p{opacity:1}
-#ses .sx3.tm-up.tm-ready .tbd-g{opacity:.22}
 #ses .sx3.tm-up .tbd-p,#ses .sx3.tm-up .tbd-g,#ses .sx3.tm-up .tpill,#ses .sx3.tm-up .tpill .tdig{transition:stroke 2.4s ease,opacity 1s ease,border-color 2.4s ease,color 2.4s ease}
+/* Ready: the rest is up and the next move is yours whenever you like. It lands once (tm-pop): the pill pops, a check draws
+   itself, a ring ripples out, the line runs full and a bright stroke goes once round the card. Then it settles to a calm
+   green Ready with no line and waits, no counting and no sound, until you start or log. (--pd: how far into the landing a
+   card drawn part way through it is, so a redraw carries on rather than starting over.) */
+#ses .sx3{--pd0:var(--pd,0ms)}
+#ses .sx3.tm-up.tm-ready{--tc:#43DE9A}
+#ses .sx3.tm-up.tm-ready .tpill{border-color:var(--tc);background:color-mix(in srgb,#43DE9A 15%,#0E1130);box-shadow:0 8px 20px rgba(0,0,0,.35),0 0 22px -6px var(--tc)}
+#ses .sx3.tm-up.tm-ready .tpill .tdig{display:inline-flex;align-items:center;gap:7px;font-size:26px;color:var(--tc)}
+#ses .tdig .rdy-ck{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+#ses .sx3.tm-up.tm-ready .tbd-p,#ses .sx3.tm-up.tm-ready .tbd-g{opacity:0}
+#ses .sx3.tm-up.tm-ready .tpill,#ses .sx3.tm-up.tm-ready .tpill .tdig,#ses .sx3.tm-up.tm-ready .tbd path{transition:color .2s ease,border-color .2s ease,stroke .2s ease,background-color .2s ease,opacity .3s ease}
+#ses .tbd-s{fill:none;stroke:#C4FFE2;stroke-width:7;stroke-linecap:round;stroke-dasharray:12 88;opacity:0}
+#ses .sx3.tm-pop .tpill{animation:rdyPop .75s cubic-bezier(.2,1.5,.35,1) both;animation-delay:var(--pd0)}
+#ses .sx3.tm-pop .tpill::after{content:'';position:absolute;inset:-3px;border-radius:inherit;border:2.5px solid var(--tc);pointer-events:none;animation:rdyRing 1.1s ease-out both;animation-delay:calc(var(--pd0) + 120ms)}
+#ses .sx3.tm-pop .rdy-ck path{stroke-dasharray:1;animation:rdyCk .45s cubic-bezier(.4,0,.2,1) both;animation-delay:calc(var(--pd0) + 180ms)}
+#ses .sx3.tm-pop .tbd-p{animation:rdyLine 1.6s ease both;animation-delay:var(--pd0)}
+#ses .sx3.tm-pop .tbd-g{animation:rdyGlow 1.6s ease both;animation-delay:var(--pd0)}
+#ses .sx3.tm-pop .tbd-s{animation:rdySweep 1.3s cubic-bezier(.45,.05,.25,1) both;animation-delay:calc(var(--pd0) + 280ms)}
+@keyframes rdyPop{0%{scale:.86}45%{scale:1.14}100%{scale:1}}
+@keyframes rdyRing{0%{opacity:.9;scale:1}100%{opacity:0;scale:1.6}}
+@keyframes rdyCk{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes rdyLine{0%,14%{opacity:1}42%,100%{opacity:0}}
+@keyframes rdyGlow{0%{opacity:.55}14%{opacity:.4}42%,100%{opacity:0}}
+@keyframes rdySweep{0%{stroke-dashoffset:0;opacity:0}12%,85%{opacity:1}100%{stroke-dashoffset:-100;opacity:0}}
+@media (prefers-reduced-motion:reduce){#ses .sx3.tm-pop .tpill,#ses .sx3.tm-pop .tpill::after,#ses .sx3.tm-pop .rdy-ck path,#ses .sx3.tm-pop .tbd-p,#ses .sx3.tm-pop .tbd-g,#ses .sx3.tm-pop .tbd-s{animation:none!important}}
 /* the border is the timer: it fills clockwise from the top middle */
 #ses .tbd{position:absolute;left:-1px;top:-1px;width:calc(100% + 2px);height:calc(100% + 2px);pointer-events:none;overflow:visible;z-index:1}
 #ses .tbd path{fill:none;stroke-linecap:round;stroke-linejoin:round}

@@ -5,7 +5,7 @@ from gl import page
 from playwright.sync_api import sync_playwright
 setup=open(_os.path.join(_T,'setup_line.txt')).read().strip(); setup=setup[setup.index('"')+1:setup.rindex('"')]
 FF="""ms=>{ if(T){ T.end-=ms; if(T.start) T.start-=ms; if(T.swEnd) T.swEnd-=ms; if(T.hold) T.hold.until-=ms; }
-  if(R){ if(R.up) R.st-=ms; else R.end-=ms; if(R.goEnd) R.goEnd-=ms; if(R.goAt) R.goAt-=ms; } if(ui.celeT&&ui.cele){ clearTimeout(ui.celeT); ui.cele=null; render(); } onTick(); return 1; }"""
+  if(R){ if(R.up){ R.st-=ms; if(R.rdy) R.rdy-=ms; } else R.end-=ms; if(R.goEnd) R.goEnd-=ms; if(R.goAt) R.goAt-=ms; } if(ui.celeT&&ui.cele){ clearTimeout(ui.celeT); ui.cele=null; render(); } onTick(); return 1; }"""
 ST="""(()=>{ const items=itemsFor(ui.date), cur=items.find(x=>x.id===ui.active); const pn=document.querySelector('#ses .pane:not(.peek)');
  return JSON.stringify({T:T?{id:T.id,ph:T.phase,set:T.set,hold:T.hold&&T.hold.k,paused:!!T.paused}:null,R:R?{nid:R.nid,next:R.next,left:Math.round((R.end-Date.now())/1000),go:R.go,up:!!R.up,el:R.up?Math.round((Date.now()-R.st)/1000):null,mark:R.mark||0,grn:!!R.grn}:null,
   active:ui.active,edit:ui.edit&&{id:ui.edit.id,k:ui.edit.k,auto:ui.edit.auto,adv:ui.edit.adv},done:cur?doneOf(S.progress[ui.date],cur)+'/'+cur.sets:null,
@@ -125,7 +125,10 @@ with sync_playwright() as p:
     ff(pg,(s['R']['mark']-s['R']['el']+1)*1000); s=st(pg); ok(s['R'] and s['R']['grn'] and s['pill'].startswith('Ready') and not s['T'], f"at the mark: green Ready, the count stops, the timed move still waits for Start {s['R']} {s['T']}")
     cls=E(pg,"(document.querySelector('#ses .pane:not(.peek) .sx3')||{}).className||''"); ok('tm-ready' in cls, f'the pill and line turn green {cls}')
     pg.wait_for_timeout(1200); pg.screenshot(path=_os.path.join(_T,'out','b1_countup_green.png'))
-    ff(pg,6000); s=st(pg); ok(not s['R'] and not s['T'], f"a few seconds later the clock steps aside, and nothing has started {s['R']} {s['T']}")
+    ff(pg,60000); s=st(pg); ok(s['R'] and s['R']['grn'] and not s['T'] and s['pill'].strip().endswith('Ready'), f"Ready waits for you, no counting, nothing started {s['R']} {s['T']}")
+    pg.click('#ses .pane:not(.peek) [data-act=timed]'); pg.wait_for_timeout(300); s=st(pg)
+    ok(not s['R'] and s['T'], f"Start clears it and the timer begins {s['R']} {s['T']}")
+    E(pg,"(()=>{ T=null; render(); return 1; })()")
     # a two-sided hold logs one side's seconds
     k2=E(pg,"Object.keys(EX).find(k=>EX[k].type==='time'&&EX[k].uni&&!EX[k].warm&&avail(k,gearOf(ui.date)))")
     if k2:

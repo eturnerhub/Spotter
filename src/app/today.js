@@ -326,7 +326,7 @@ function tmState(it,d){ const now=Date.now(), X=exOf(it);
   if(T&&T.date===d&&T.id===it.id){ const lead=T.phase==='lead', left= T.paused? T.paused/1000: (T.end-now)/1000, wl= lead? left: tWorkLeft(now);
     return {cls: lead? 'tm-lead': T.sw===1? 'tm-sw': 'tm-work', lab:tLab(), dig: lead? String(Math.max(1,Math.ceil(left))): T.sw===1? String(Math.max(1,Math.ceil(left-wl))): fmtT(wl), pr: linePr(now)}; }
   if(R&&R.date===d&&!(T&&T.date===d)&&R.up){ const el=Math.max(0,(now-R.st)/1000);
-    if(R.grn) return {cls:'tm-up tm-upm tm-ready', lab:'', dig:'Ready', pr:100};
+    if(R.grn){ const pd=now-(R.rdy||0), pop=pd<RDY_MS&&!RM.matches; return {cls:'tm-up tm-ready'+(pop?' tm-pop':''), lab:'', dig:RDY, pr:100, pd: pop? pd: 0}; }
     return {cls:'tm-up'+(R.mark?' tm-upm':''), lab:'Rested', dig:fmtT(Math.floor(el)), pr:linePr(now)}; }
   if(R&&R.date===d&&!(T&&T.date===d)){ if(R.go) return {cls:'tm-rest tm-fin tm-go', lab:'', dig:'Go', pr:100};
     const left=Math.max(0,(R.paused||R.end-now)/1000); return {cls: left<=5? 'tm-rest tm-fin': 'tm-rest', lab: R.paused? 'Paused': 'Rest', dig:fmtT(left), pr:linePr(now)}; }
@@ -456,8 +456,8 @@ function paneFor(it,items,p,d){
   // which running clock this card shows (T a timed set, R a rest or the count-up between moves), so every card showing it
   // ticks, the ones on either side too: a card swiped in never shows a stale time
   const clk= !tm||cele||tm===TM_END? '': T&&T.date===d&&T.id===it.id? 'T': R&&R.date===d&&!(T&&T.date===d)? 'R': '';
-  return `<div class="sx3${panel?' m-log':''}${tm?' '+tm.cls:''}${timing&&T.paused||!timing&&R&&R.date===d&&!R.up&&R.paused?' paused':''}${cele?' cele'+(ui.cele.lite?' lite':''):''}${fins?' m-fin':''} ph-${phaseOf(it)}">
-  <section class="sxc s-fig"><svg class="tbd" viewBox="0 0 ${cw} ${ch}" preserveAspectRatio="none" aria-hidden="true"><path class="tbd-t" d="${dd}"/><path class="tbd-g" data-clk="${clk}" d="${dd}" pathLength="100" stroke-dasharray="${pr} 100"/><path class="tbd-p" data-clk="${clk}" d="${dd}" pathLength="100" stroke-dasharray="${pr} 100"/></svg>
+  return `<div${tm&&tm.pd? ` style="--pd:-${Math.round(tm.pd)}ms"`: ''} class="sx3${panel?' m-log':''}${tm?' '+tm.cls:''}${timing&&T.paused||!timing&&R&&R.date===d&&!R.up&&R.paused?' paused':''}${cele?' cele'+(ui.cele.lite?' lite':''):''}${fins?' m-fin':''} ph-${phaseOf(it)}">
+  <section class="sxc s-fig"><svg class="tbd" viewBox="0 0 ${cw} ${ch}" preserveAspectRatio="none" aria-hidden="true"><path class="tbd-t" d="${dd}"/><path class="tbd-g" data-clk="${clk}" d="${dd}" pathLength="100" stroke-dasharray="${pr} 100"/><path class="tbd-p" data-clk="${clk}" d="${dd}" pathLength="100" stroke-dasharray="${pr} 100"/>${tm&&/tm-ready/.test(tm.cls)? `<path class="tbd-s" d="${dd}" pathLength="100"/>`: ''}</svg>
     <div class="tpill${tm?'':' off'}" role="timer" aria-live="off"><small>${tm? esc(tm.lab): ''}</small><b class="tdig" data-clk="${clk}">${tm? tm.dig: ''}</b></div>
     ${statRow(it,p,d)}
     <div class="sxl"><div class="sxl-f">${fig}</div><div class="sxl-p">${panel}</div></div>
@@ -752,7 +752,7 @@ function ensureTick(){ if(!tick) tick=setInterval(onTick,200); lineRun(); }
 const LEAD=.25;
 function linePr(now){ const pc=(tot,left)=> Math.max(0,Math.min(100,(tot-left)/Math.max(.5,tot-LEAD)*100));
   if(T){ if(T.hold) return 100; if(T.phase==='lead') return pc(T.total, T.paused? T.paused/1000: (T.end-now)/1000); return pc(T.total, Math.max(0,tWorkLeft(now))); }
-  if(R&&R.up) return R.mark? Math.min(100,Math.max(0,(now-R.st)/1000)/R.mark*100): 0;
+  if(R&&R.up) return R.grn? 100: R.mark? Math.min(100,Math.max(0,(now-R.st)/1000)/R.mark*100): 0;
   if(R){ return R.go? 100: pc(R.total, Math.max(0,(R.paused||R.end-now)/1000)); } return null; }
 // the line is drawn every frame (smooth, and never behind the clock); the clock's own checks still run on the tick
 let LRAF=0;
@@ -772,9 +772,11 @@ function renderTm(){ if(T&&!itemsFor(T.date).find(x=>x.id===T.id)) T=null; if(T)
    you're set up for it. If the next move works the same main muscle as the one just finished, the clock turns green,
    quietly, once the usual rest for it (60 to 90 seconds) has gone by; otherwise it stays neutral.
    A set of reps has no start tap (Spotter hears from you when it's done), so the count-up stops by itself once you'd be
-   starting: green "Ready" for a few seconds at the usual rest for the same muscle, or after a minute of setting up for a
-   different one, then the card is back to normal. It never counts on into your set. */
-const UP_NEXT=30, UP_SETUP=60, UP_READY=5;   // seconds: an untouched finished move gives way to the next; set-up time for a different muscle; how long Ready shows
+   starting: at the usual rest for the same muscle, or after a minute of setting up for a different one. That moment lands
+   with an animation (see tm-pop in the theme), then a calm green Ready waits, without counting, until you start or log.
+   It never counts on into your set. */
+const UP_NEXT=30, UP_SETUP=60, UP_MAX=15*60;   // seconds: an untouched finished move gives way to the next; set-up time for a different muscle; how long Ready waits
+const RDY_MS=1800, RDY='<svg class="rdy-ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.6l4.3 4.3L19.2 7" pathLength="1"/></svg>Ready';
 function startRest(nextIt,setN,same,from){
   const rs= nextIt&&nextIt.rs!=null? nextIt.rs: restSec(exOf(nextIt));
   if(!same){ const a=from? exOf(from).m: {}, b=exOf(nextIt).m, shared=Object.keys(a).some(m=>a[m]>=1&&(b[m]||0)>=1);
@@ -829,13 +831,12 @@ function onTick(){
   if(R&&R.up){ const el=Math.max(0,(now-R.st)/1000);
     // a move just finished: half a minute on (or at Confirm), the next move comes up, with the count still going
     const E=ui.edit; if(E&&E.auto&&!E.fin&&E.adv===R.nid&&ui.active===E.id&&SES===R.date&&ui.view==='today'&&ui.date===R.date&&!ui.cele&&el>=UP_NEXT){ nextUp(); return; }
-    // Ready has shown for a few seconds: the clock is done
-    if(R.grn){ if(el>=R.mark+UP_READY) stopRest(); return; }
+    // Ready waits for you (no counting); after a long while away it lets go
+    if(R.grn){ if(el>=(R.mark||UP_SETUP)+UP_MAX) stopRest(); return; }
     setTm(fmtT(Math.floor(el)),'R');
-    // the usual rest for the same muscle has gone by: green Ready, quietly (no sound, no Go), and the count stops
-    if(R.mark&&el>=R.mark){ R.grn=1; render(); }
-    // a different muscle: a minute to set up, then the clock steps aside
-    else if(!R.mark&&el>=UP_SETUP) stopRest(); }
+    // the usual rest for the same muscle has gone by, or a minute of setting up for a different one: Ready lands, quietly
+    // (no sound, no Go), and the count stops
+    if(el>=(R.mark||UP_SETUP)){ R.grn=1; R.rdy=now; render(); const lv=$('#live'); if(lv) lv.textContent='Ready for your next move.'; } }
   else if(R&&R.paused&&!R.go) setTm(fmtT(R.paused/1000),'R');
   else if(R){ const left=(R.end-now)/1000;
     if(!R.go){ const fin=left<=5;
