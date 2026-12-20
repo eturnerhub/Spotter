@@ -6214,6 +6214,1021 @@ for(const x of Object.values(EX_NEXT)) if(!x.anim) x.anim={np:1, db:'none', prop
 if(typeof EX!=='undefined') Object.assign(EX, EX_NEXT);
 if(typeof NEED_MORE!=='undefined') Object.assign(NEED_MORE, NEED_NEXT);
 
+/* ---------- Pack A: Commercial Gym Exercise Catalog & Unified Schema ----------
+   ~98 biomechanically vetted commercial gym exercises (80 new + 18 existing upgraded in place; zero duplicates).
+   Intentionally excludes higher-risk moves: bench dips, barbell upright rows, behind-the-neck presses/pulldowns.
+
+   Unified Spotter Exercise Schema (tagged once per exercise for the full roadmap):
+   - Core fields: name, cat, eq, type, def, m, slot, tempo, setup[], cues[], feel, avoid[], why, steps[]
+   - 7-Pillar category: pillar ('strength'|'bodyweight'|'cardio'|'conditioning'|'mobility'|'mindbody'|'sports')
+   - Safety & Life-Stage flags: safety:{limits, supine_late_preg, prone_preg, high_impact, bone_caution}
+   - Batch 3 Inclusive metadata: inc:{seated_ok, one_arm_ok, one_leg_ok, senior_ok, teen_ok} (+ optional tree/tier/prereq)
+   - No-animation fallback: anim:{np:1,...} renders Spotter's warm muscle-heat map + cues cleanly. */
+
+const _gs=(limits=[],o={})=>({limits,supine_late_preg:o.sup?1:0,prone_preg:o.prn?1:0,high_impact:o.imp?1:0,bone_caution:o.bone?1:0});
+const _gi=(s=0,oa=0,ol=0,sen=1,teen=1)=>({seated_ok:s?1:0,one_arm_ok:oa?1:0,one_leg_ok:ol?1:0,senior_ok:sen?1:0,teen_ok:teen?1:0});
+
+const EX_GYM = {
+
+/* ==================== 1. CHEST (12 new + bb_bench_press upgraded = 13) ==================== */
+
+bb_incline_bench:{name:'Incline barbell bench press', cat:'Push', eq:'bb', slot:'hpush', pillar:'strength', type:'reps', def:{sets:3,reps:8,wt:'85'},
+  m:{chest:1, front_delts:.75, triceps:.5}, tempo:'2 sec down, 1 sec press',
+  setup:['Set an incline bench to 30° inside a rack and plant your feet flat.','Grip the bar just outside shoulder width and pull your shoulder blades back.'],
+  cues:['Unrack over your upper chest with arms locked.','Lower the bar under control to your upper chest, elbows tucked about 45°.','Press straight back up without lifting your hips off the bench.'],
+  feel:'Your upper chest and front shoulders working together.',
+  avoid:['Setting the bench too steep (over 45° turns it into a shoulder press).','Bouncing the bar off your chest.'],
+  why:'Builds upper chest thickness and overhead pressing stability.',
+  steps:['Bench at 30°, grip just outside shoulder width.','Lower to upper chest with elbows angled 45°, then press up smoothly.'],
+  safety:_gs(['shoulder'],{sup:0}), inc:_gi(1,0,0,1,1)},
+
+smith_incline_press:{name:'Smith machine incline press', cat:'Push', eq:'smith', slot:'hpush', pillar:'strength', type:'reps', def:{sets:3,reps:10,wt:'75'},
+  m:{chest:1, front_delts:.75, triceps:.5}, tempo:'2 sec down, 1 sec press',
+  setup:['Place an incline bench at 30° under the Smith bar so the bar tracks to your upper chest.','Unlatch the bar with wrists stacked straight over elbows.'],
+  cues:['Lower smoothly to your upper chest with shoulder blades pinned back.','Press up along the fixed path and stop just shy of harsh elbow lock.'],
+  feel:'Steady tension across your upper chest with minimal shoulder wobble.',
+  avoid:['Bench set too far forward so the bar drifts toward your neck.','Flaring elbows straight out to 90°.'],
+  why:'The guided track lets you push your upper chest hard without fighting bar balance.',
+  steps:['Incline bench at 30° lined up with your upper chest.','Lower steadily to chest height, then press smoothly up.'],
+  safety:_gs([],{}), inc:_gi(1,0,0,1,1)},
+
+mach_chest_press:{name:'Machine chest press', cat:'Push', eq:'mach', slot:'hpush', pillar:'strength', type:'reps', def:{sets:3,reps:10,wt:'70'},
+  m:{chest:1, front_delts:.5, triceps:.5}, tempo:'2 sec back, 1 sec press',
+  setup:['Adjust the seat so the handles sit at mid-chest level.','Plant your feet and keep your back and shoulder blades resting on the pad.'],
+  cues:['Press the handles forward smoothly until your arms are nearly straight.','Control the handles back until you feel a comfortable stretch across your chest.'],
+  feel:'Even work across the middle of your chest without stressing your lower back.',
+  avoid:['Letting your shoulders roll forward off the pad at the top.','Dropping the weight stack fast between reps.'],
+  why:'Joint-friendly, stable chest pressing that works for beginners and heavy sets alike.',
+  steps:['Handles at mid-chest, shoulder blades on the pad.','Press forward smoothly, then return slowly with control.'],
+  safety:_gs([],{}), inc:_gi(1,1,0,1,1)},
+
+plate_incline_press:{name:'Plate-loaded incline press', cat:'Push', eq:'mach', slot:'hpush', pillar:'strength', type:'reps', def:{sets:3,reps:10,wt:'70'},
+  m:{chest:1, front_delts:.75, triceps:.5}, tempo:'2 sec down, 1 sec press',
+  setup:['Set the seat height so the handles start right at upper-chest level.','Brace your feet into the floor and pin your shoulder blades to the pad.'],
+  cues:['Press both arms up and slightly inward along the converging arc.','Lower slowly until you feel a clean upper-chest stretch without shrugging.'],
+  feel:'Deep upper-chest contraction from the converging press path.',
+  avoid:['Lifting your hips or rounding your shoulders forward.','Letting one arm lag far behind the other.'],
+  why:'Combines the converging feel of dumbbells with the stability of a machine.',
+  steps:['Seat set so handles align with upper chest.','Press along the arc, then lower slowly under control.'],
+  safety:_gs([],{}), inc:_gi(1,1,0,1,1)},
+
+pec_deck_fly:{name:'Pec deck fly', cat:'Push', eq:'mach', slot:'hpush', pillar:'strength', type:'reps', def:{sets:3,reps:12,wt:'60'},
+  m:{chest:1, front_delts:.25}, tempo:'1 sec squeeze, 2 sec open',
+  setup:['Set the seat so the handles line up with your mid-chest.','Grip lightly with a soft bend in your elbows and chest tall.'],
+  cues:['Bring the handles together in a smooth hug until they nearly touch.','Pause a beat to squeeze your chest, then open slowly without over-stretching the front of your shoulders.'],
+  feel:'Pure chest isolation from stretch to full squeeze.',
+  avoid:['Swinging your torso forward to close heavy weight.','Letting the arms pull way past your shoulder line.'],
+  why:'Isolates the chest cleanly with zero triceps fatigue or wrist strain.',
+  steps:['Handles at chest height, elbows softly bent.','Hug handles together, squeeze, then open slowly with control.'],
+  safety:_gs(['shoulder'],{}), inc:_gi(1,1,0,1,1)},
+
+cable_fly_mid:{name:'Seated cable fly (mid)', cat:'Push', eq:'cable', slot:'hpush', pillar:'strength', type:'reps', def:{sets:3,reps:12,wt:'20'},
+  m:{chest:1, front_delts:.25}, tempo:'1 sec squeeze, 2 sec open',
+  setup:['Set an upright bench between two chest-height cables and sit tall against the pad.','Grab both handles with a slight bend in your elbows.'],
+  cues:['Sweep your hands together in front of your chest in a wide arc.','Keep the same elbow bend throughout and control the cables back to a gentle stretch.'],
+  feel:'Constant cable tension across your mid-chest through the full rep.',
+  avoid:['Bending your elbows into a press.','Letting the pulleys yank your shoulders back past neutral.'],
+  why:'Back support removes body sway so cables stay locked on your chest.',
+  steps:['Sit tall between chest-height pulleys, elbows soft.','Sweep hands together in front of your chest, then open slowly.'],
+  safety:_gs(['shoulder'],{}), inc:_gi(1,1,0,1,1)},
+
+cable_fly_high_low:{name:'High-to-low cable fly', cat:'Push', eq:'cable', slot:'hpush', pillar:'strength', type:'reps', def:{sets:3,reps:12,wt:'20'},
+  m:{chest:1, front_delts:.25}, tempo:'1 sec squeeze, 2 sec open',
+  setup:['Set both pulleys above head height and take one small step forward in a staggered stance.','Lean forward slightly with your chest proud and elbows softly bent.'],
+  cues:['Draw your hands down and together in front of your lower ribs.','Squeeze your lower chest for a beat, then let your arms rise back under control.'],
+  feel:'Your lower and inner chest contracting cleanly.',
+  avoid:['Shrugging your shoulders up toward your ears.','Bending your elbows to push the weight down.'],
+  why:'Targets the lower chest fibers with steady cable resistance.',
+  steps:['High pulleys, staggered stance, slight forward lean.','Arc hands down and together in front of your hips, then return slowly.'],
+  safety:_gs(['shoulder'],{}), inc:_gi(0,1,0,1,1)},
+
+cable_fly_low_high:{name:'Low-to-high cable fly', cat:'Push', eq:'cable', slot:'hpush', pillar:'strength', type:'reps', def:{sets:3,reps:12,wt:'15'},
+  m:{chest:1, front_delts:.5}, tempo:'1 sec lift, 2 sec lower',
+  setup:['Set both pulleys near the floor and step slightly forward with palms facing ahead.','Keep a soft bend in your elbows and ribs stacked over hips.'],
+  cues:['Scoop your hands up and inward until they meet at upper-chest height.','Pause briefly, then lower smoothly back down to your sides.'],
+  feel:'Your upper chest working along its natural upward fiber line.',
+  avoid:['Swinging your lower back to heave the handles up.','Lifting hands above eye level.'],
+  why:'Highlights the upper chest with smooth, joint-friendly cable tension.',
+  steps:['Low pulleys, palms forward, soft elbows.','Scoop hands up and together to upper-chest height, then lower slowly.'],
+  safety:_gs([],{}), inc:_gi(0,1,0,1,1)},
+
+assisted_chest_dip:{name:'Assisted chest dip', cat:'Push', eq:'mach', slot:'hpush', pillar:'strength', type:'reps', def:{sets:3,reps:10,wt:'50'},
+  m:{chest:1, triceps:.75, front_delts:.5}, tempo:'2 sec down, 1 sec press',
+  setup:['Select a counterweight on the assisted dip station and grip the parallel bars.','Kneel or stand on the pad and lean your torso slightly forward.'],
+  cues:['Lower yourself smoothly until your upper arms reach parallel to the floor.','Press back up smoothly, keeping your shoulders down away from your ears.'],
+  feel:'Strong chest and triceps stretch and drive without overloading your shoulders.',
+  avoid:['Dropping deeper than your shoulder comfort allows.','Shrugging your shoulders at the bottom.'],
+  why:'Lets you build clean chest-dip strength at any body weight using machine assistance.',
+  steps:['Grip dip bars, lean slightly forward on the assist pad.','Lower to parallel upper arms, then press back up steadily.'],
+  safety:_gs(['shoulder','wrist'],{}), inc:_gi(0,0,0,0,1)},
+
+weighted_chest_dip:{name:'Weighted chest dip', cat:'Push', eq:'one', slot:'hpush', pillar:'strength', type:'reps', def:{sets:3,reps:8,wt:'15'},
+  m:{chest:1, triceps:.75, front_delts:.5}, tempo:'2 sec down, 1 sec press',
+  setup:['Secure a light dumbbell with a dip belt or between your legs and grip parallel bars.','Start with arms straight, shoulders depressed, and torso angled slightly forward.'],
+  cues:['Lower smoothly until upper arms are roughly parallel with the floor.','Drive cleanly back up while maintaining the forward lean.'],
+  feel:'Deep lower-chest and triceps strength under heavy control.',
+  avoid:['Bouncing out of the bottom or letting shoulders roll forward.','Adding weight before bodyweight dips feel smooth.'],
+  why:'High-leverage compound press for lower chest and triceps growth.',
+  steps:['Lean slightly forward on parallel bars with light added weight.','Lower smoothly to parallel, then press back to the top.'],
+  safety:_gs(['shoulder','wrist','elbow'],{}), inc:_gi(0,0,0,0,1)},
+
+db_decline_press:{name:'Decline dumbbell press', cat:'Push', eq:'pair', slot:'hpush', pillar:'strength', type:'reps', def:{sets:3,reps:10,wt:'25'},
+  m:{chest:1, triceps:.5, front_delts:.25}, tempo:'2 sec down, 1 sec press',
+  setup:['Lock your legs securely on a slight decline bench (15–20°) with dumbbells resting on thighs.','Lie back carefully and press the dumbbells over your lower chest.'],
+  cues:['Lower the dumbbells to the sides of your lower chest with elbows at ~45°.','Press back up smoothly without clanging the weights together.'],
+  feel:'Strong lower and mid-chest activation with less front-shoulder stress.',
+  avoid:['Steep decline angles that strain your head or neck.','Dropping weights straight back behind your head.'],
+  why:'Gentle on the front of the shoulders while loading the mid and lower chest.',
+  steps:['Slight decline bench, legs secured, dumbbells over lower chest.','Lower with elbows tucked 45°, then press smoothly back up.'],
+  safety:_gs([],{sup:1}), inc:_gi(0,1,0,1,1)},
+
+landmine_chest_press:{name:'Landmine chest press', cat:'Push', eq:'bb', slot:'hpush', pillar:'strength', type:'reps', def:{sets:3,reps:10,wt:'45'},
+  m:{chest:1, front_delts:.75, triceps:.5, abs:.25}, tempo:'1 sec press, 2 sec return',
+  setup:['Stand in a staggered stance holding the sleeve of a landmine barbell at upper-chest height with both hands.','Brace your core and lean slightly into the bar.'],
+  cues:['Press the bar up and forward along its natural arc until your arms are straight.','Lower slowly back to your upper chest while keeping your ribs stacked.'],
+  feel:'Upper chest and front shoulders working smoothly with very friendly shoulder mechanics.',
+  avoid:['Arching your lower back as you press up.','Letting your elbows flare straight out wide.'],
+  why:'The angled arc is one of the most shoulder-friendly barbell presses in the gym.',
+  steps:['Hold the landmine bar end at your chest in a staggered stance.','Press up and forward along the arc, then lower slowly.'],
+  safety:_gs([],{}), inc:_gi(1,1,0,1,1)},
+
+/* ==================== 2. BACK & LATS (13 new + 6 existing upgraded = 19) ==================== */
+
+lat_pulldown_neutral:{name:'Neutral-grip lat pulldown', cat:'Pull', eq:'cable', slot:'vpull', pillar:'strength', type:'reps', def:{sets:3,reps:10,wt:'75'},
+  m:{lats:1, upper_back:.5, biceps:.5}, tempo:'1 sec pull, 2 sec return',
+  setup:['Attach a medium-width neutral (palms facing each other) handle and lock your thighs under the pad.','Sit tall with a slight lean back and chest lifted.'],
+  cues:['Drive your elbows down toward your front pockets until the handle reaches upper chest.','Pause briefly, then let your arms reach all the way up for a clean lat stretch.'],
+  feel:'A long, smooth stretch and squeeze right down the sides of your back.',
+  avoid:['Swinging way back to heave the stack down.','Cutting the stretch short at the top.'],
+  why:'Neutral palms align naturally with the lats and feel great on sensitive shoulders.',
+  steps:['Palms facing each other, thighs locked under the pad.','Pull elbows down toward your hips, then reach slowly back up.'],
+  safety:_gs([],{}), inc:_gi(1,0,0,1,1)},
+
+cable_pulldown_sa:{name:'Single-arm kneeling cable pulldown', cat:'Pull', eq:'cable', slot:'vpull', pillar:'strength', type:'reps', def:{sets:3,reps:10,wt:'35'},
+  uni:1, m:{lats:1, biceps:.5, abs:.25}, tempo:'1 sec pull, 2 sec return',
+  setup:['Attach a single handle to a high pulley and kneel on a folded mat facing the stack.','Reach up with one arm to get a full lat stretch while keeping your torso upright.'],
+  cues:['Pull your elbow down toward your side hip, rotating your palm slightly inward as you pull.','Control the cable slowly back overhead without letting your torso twist.'],
+  feel:'Deep one-sided lat stretch and strong side-back contraction.',
+  avoid:['Leaning far sideways to pull heavier weight.','Shrugging your shoulder up during the pull.'],
+  why:'Evens out left-to-right lat strength and lets your shoulder move on its natural path.',
+  steps:['Kneel on a mat facing a high pulley, one arm extended up.','Pull elbow down to your side hip, then control back up. Then the other side.'],
+  safety:_gs(['knee_pad'],{}), inc:_gi(1,1,0,1,1)},
+
+straight_arm_pulldown:{name:'Straight-arm cable pulldown', cat:'Pull', eq:'cable', slot:'vpull', pillar:'strength', type:'reps', def:{sets:3,reps:12,wt:'35'},
+  m:{lats:1, triceps:.25, abs:.25}, tempo:'1 sec pull, 2 sec return',
+  setup:['Attach a rope or straight bar to a high pulley and step back with a slight hip hinge.','Reach your arms forward and slightly up with a soft, locked-in bend in your elbows.'],
+  cues:['Sweep the handle down in a wide arc until your hands reach your thighs.','Squeeze your lats hard at the bottom, then control the handle back overhead.'],
+  feel:'Pure lat work without your biceps taking over.',
+  avoid:['Bending your elbows into a triceps pushdown.','Rounding your upper back at the bottom.'],
+  why:'Isolates the lats directly with zero elbow or bicep fatigue.',
+  steps:['High pulley, slight hinge, arms long with soft elbows.','Sweep handle down to your thighs, squeeze lats, then return slowly.'],
+  safety:_gs([],{}), inc:_gi(1,1,0,1,1)},
+
+assisted_pull_up:{name:'Assisted pull-up', cat:'Pull', eq:'mach', slot:'vpull', pillar:'strength', type:'reps', def:{sets:3,reps:8,wt:'60'},
+  m:{lats:1, upper_back:.5, biceps:.75}, tempo:'1 sec pull, 2 sec lower',
+  setup:['Set the counterweight pad on the assisted pull-up machine and grip the handles slightly wider than shoulders.','Kneel or stand on the pad and hang with arms straight.'],
+  cues:['Pull your chest toward the bar by driving your elbows down and slightly back.','Lower smoothly all the way back to straight arms without letting the pad slam.'],
+  feel:'Your lats and upper back doing clean vertical pulling from top to bottom.',
+  avoid:['Kipping or swinging on the pad.','Half-reps that skip the bottom stretch.'],
+  why:'Builds true pull-up mechanics cleanly while scaling the load to your level.',
+  steps:['Grip handles on the assist machine, hang smoothly.','Drive elbows down to lift chest, then lower all the way with control.'],
+  safety:_gs([],{}), inc:_gi(0,0,0,1,1)},
+
+weighted_pull_up:{name:'Weighted pull-up', cat:'Pull', eq:'one', slot:'vpull', pillar:'strength', type:'reps', def:{sets:3,reps:6,wt:'15'},
+  m:{lats:1, upper_back:.75, biceps:.75, forearms:.5}, tempo:'1 sec pull, 2 sec lower',
+  setup:['Attach a light weight via dip belt or hold a dumbbell securely between your feet.','Grip the pull-up bar slightly outside shoulder width and hang under control.'],
+  cues:['Pull your chest toward the bar by driving your elbows down toward your ribs.','Lower slowly to a full controlled hang between every rep.'],
+  feel:'Heavy lat, upper-back, and grip tension through a full vertical pull.',
+  avoid:['Swinging your legs or craning your chin over the bar.','Adding load before bodyweight pull-ups are crisp.'],
+  why:'One of the highest-return vertical pulls for back width and grip strength.',
+  steps:['Secure light weight, hang from bar with shoulders set.','Pull chest toward the bar, then lower slowly to straight arms.'],
+  safety:_gs(['shoulder'],{}), inc:_gi(0,0,0,0,1)},
+
+cable_row_wide:{name:'Wide-grip cable row', cat:'Pull', eq:'cable', slot:'hpull', pillar:'strength', type:'reps', def:{sets:3,reps:10,wt:'70'},
+  m:{upper_back:1, rear_delts:.75, lats:.5, biceps:.5}, tempo:'1 sec pull, 2 sec return',
+  setup:['Attach a wide bar or dual handles to a seated cable row and brace your feet with knees softly bent.','Sit tall with your chest lifted and grip wider than shoulder width.'],
+  cues:['Pull the bar toward your lower chest with elbows flared around 45–60°.','Squeeze your shoulder blades together for a beat, then extend smoothly forward.'],
+  feel:'Your mid-traps, rhomboids, and rear delts filling up with work.',
+  avoid:['Rocking way backward to start each pull.','Shrugging your shoulders up toward your ears.'],
+  why:'Shifts horizontal rowing emphasis straight onto the upper back and rear delts.',
+  steps:['Wide grip, tall chest, knees soft.','Pull toward lower chest, squeeze shoulder blades, then return slowly.'],
+  safety:_gs([],{}), inc:_gi(1,0,0,1,1)},
+
+mach_chest_row:{name:'Chest-supported machine row', cat:'Pull', eq:'mach', slot:'hpull', pillar:'strength', type:'reps', def:{sets:3,reps:10,wt:'70'},
+  m:{upper_back:1, lats:.75, rear_delts:.5, biceps:.5}, tempo:'1 sec pull, 2 sec return',
+  setup:['Adjust the seat and chest pad so you can reach the handles cleanly while keeping your sternum on the pad.','Choose neutral handles for lats or wider handles for upper back.'],
+  cues:['Pull your elbows back smoothly, squeezing your shoulder blades together.','Lower under full control until your shoulders stretch forward without lifting off the pad.'],
+  feel:'Focused upper-back and lat work with zero lower-back strain.',
+  avoid:['Peeling your chest off the pad to yank heavy weight.','Shrugging upward as you pull.'],
+  why:'Removes lower-back fatigue completely so you can train your upper back hard safely.',
+  steps:['Chest braced against the pad, grab handles.','Drive elbows back, squeeze shoulder blades, then extend slowly.'],
+  safety:_gs([],{}), inc:_gi(1,1,0,1,1)},
+
+tbar_chest_row:{name:'Chest-supported T-bar row', cat:'Pull', eq:'mach', slot:'hpull', pillar:'strength', type:'reps', def:{sets:3,reps:10,wt:'55'},
+  m:{upper_back:1, lats:.75, rear_delts:.5, biceps:.5}, tempo:'1 sec pull, 2 sec lower',
+  setup:['Lie chest-down on the angled T-bar pad with feet planted on the footplates.','Grip the neutral or wide handles and lift off the catch.'],
+  cues:['Pull your elbows back past your torso and squeeze your mid-back at the top.','Lower slowly until your shoulder blades open fully at the bottom.'],
+  feel:'Thick mid-back and lat tension without taxing your lower back.',
+  avoid:['Lifting your chest off the pad on heavy reps.','Dropping the weight fast into the bottom.'],
+  why:'Heavy chest-supported rowing that builds upper-back thickness cleanly.',
+  steps:['Chest pinned on the angled pad, feet planted.','Pull handles back, squeeze mid-back, then lower smoothly.'],
+  safety:_gs([],{prn:1}), inc:_gi(0,0,0,1,1)},
+
+bb_pendlay_row:{name:'Pendlay row', cat:'Pull', eq:'bb', slot:'hpull', pillar:'strength', type:'reps', def:{sets:3,reps:8,wt:'85'},
+  m:{upper_back:1, lats:.75, rear_delts:.5, lower_back:.5, biceps:.5}, tempo:'Crisp pull, 1 sec lower',
+  setup:['Set a barbell on the floor over midfoot and hinge until your torso is nearly parallel to the ground.','Grip just outside shoulder width with a flat, braced back.'],
+  cues:['Pull the bar crisply from the floor straight to your lower chest.','Lower the bar all the way back to a brief dead stop on the floor before the next rep.'],
+  feel:'Explosive upper-back and lat drive with a braced posterior chain.',
+  avoid:['Rounding your lower back to pull the bar up.','Standing more upright as the set gets harder.'],
+  why:'Dead-stop barbell rows build strict back power without momentum.',
+  steps:['Torso nearly parallel, bar resting on the floor.','Row crisply to lower chest, then set back to a brief dead stop.'],
+  safety:_gs(['back'],{}), inc:_gi(0,0,0,0,1)},
+
+cable_row_sa:{name:'Single-arm cable row', cat:'Pull', eq:'cable', slot:'hpull', pillar:'strength', type:'reps', def:{sets:3,reps:10,wt:'35'},
+  uni:1, m:{lats:1, upper_back:.75, biceps:.5, obliques:.25}, tempo:'1 sec pull, 2 sec return',
+  setup:['Set a pulley to mid-torso height and stand staggered or sit facing the stack with one handle.','Start with your working arm extended and torso steady.'],
+  cues:['Pull your elbow straight back past your ribs, keeping your shoulder down.','Resist twisting your torso as you extend slowly forward into a stretch.'],
+  feel:'Your lat and mid-back working cleanly one side at a time.',
+  avoid:['Twisting your lower back to yank the handle.','Letting your shoulder roll up toward your ear.'],
+  why:'Balances left-to-right pulling strength and adds gentle anti-rotation core work.',
+  steps:['Mid pulley, one handle, tall steady torso.','Pull elbow back past your ribs, then extend slowly. Then the other side.'],
+  safety:_gs([],{}), inc:_gi(1,1,0,1,1)},
+
+landmine_meadows_row:{name:'Landmine Meadows row', cat:'Pull', eq:'bb', slot:'hpull', pillar:'strength', type:'reps', def:{sets:3,reps:10,wt:'45'},
+  uni:1, m:{lats:1, upper_back:.75, rear_delts:.5, forearms:.5}, tempo:'1 sec pull, 2 sec lower',
+  setup:['Stand perpendicular to the sleeve of a landmine barbell in a staggered stance.','Rest your front forearm on your front thigh and grip the thick bar end overhand with your back hand.'],
+  cues:['Drive your elbow up and slightly back to lift the bar along its arc.','Lower under control into a deep lat stretch at the bottom.'],
+  feel:'A huge stretch and squeeze across your upper lats and mid-back.',
+  avoid:['Twisting your spine or jerking the weight off the floor.','Using plates so large they limit the bottom stretch (use 25s or smaller).'],
+  why:'The landmine arc loads the lats and upper back from a uniquely joint-friendly angle.',
+  steps:['Stand sideways to the landmine bar, front forearm on thigh.','Pull elbow up and back, then lower slowly. Then the other side.'],
+  safety:_gs(['back'],{}), inc:_gi(0,1,0,1,1)},
+
+reverse_pec_deck:{name:'Reverse pec deck fly', cat:'Pull', eq:'mach', slot:'rear', pillar:'strength', type:'reps', def:{sets:3,reps:14,wt:'45'},
+  m:{rear_delts:1, upper_back:.75}, tempo:'1 sec open, 2 sec return',
+  setup:['Sit facing the pec deck pad with your chest resting lightly against it.','Grip the handles at shoulder height with palms facing each other or down and elbows soft.'],
+  cues:['Sweep your arms out wide until they line up with your torso.','Pause briefly, then return slowly without letting the weight stack slam.'],
+  feel:'The backs of your shoulders lighting up smoothly.',
+  avoid:['Shrugging your traps up or pinching way past your torso line.','Leaning back off the chest pad.'],
+  why:'Isolates rear delts and posture muscles with smooth machine support.',
+  steps:['Face the pad, handles at shoulder height, elbows soft.','Sweep arms wide to torso line, pause, then return slowly.'],
+  safety:_gs([],{}), inc:_gi(1,1,0,1,1)},
+
+back_ext_45:{name:'45-degree back extension', cat:'Pull', eq:'one', slot:'hinge', pillar:'strength', type:'reps', def:{sets:3,reps:12,wt:'bw'},
+  m:{glutes:1, hamstrings:.75, lower_back:.75}, tempo:'2 sec down, 1 sec lift',
+  setup:['Adjust the 45° pad so its top edge sits right below your hip crease, letting your hips hinge freely.','Cross your arms at your chest (or hug a light plate/dumbbell once bodyweight feels easy).'],
+  cues:['Hinge smoothly forward at your hips with a neutral spine until you feel a hamstring stretch.','Squeeze your glutes to lift back up until your body forms a straight line—no higher.'],
+  feel:'Your glutes, hamstrings, and lower back working smoothly as a unit.',
+  avoid:['Hyperextending your lower back past a straight body line at the top.','Setting the pad too high on your waist.'],
+  why:'Builds resilient glute, hamstring, and spinal-erector endurance with controlled loading.',
+  steps:['Pad just below your hip crease, spine neutral.','Hinge forward smoothly, then squeeze glutes to a straight line.'],
+  safety:_gs([],{prn:1}), inc:_gi(0,0,0,1,1)},
+
+/* ==================== 3. SHOULDERS (10 new + bb_ohp & db_shrug upgraded = 12) ==================== */
+
+bb_seated_ohp:{name:'Seated barbell shoulder press', cat:'Push', eq:'bb', slot:'vpush', pillar:'strength', type:'reps', def:{sets:3,reps:8,wt:'65'},
+  m:{front_delts:1, side_delts:.75, triceps:.5}, tempo:'1 sec press, 2 sec lower',
+  setup:['Set an upright bench (80–85°) inside a rack and plant your feet flat.','Grip the bar just outside shoulder width with wrists stacked directly over elbows.'],
+  cues:['Unrack and lower the bar smoothly to chin/collarbone height.','Press straight up overhead without arching your lower back off the pad.'],
+  feel:'Strong overhead power through your front and side shoulders.',
+  avoid:['Flaring elbows straight out behind you or arching hard off the bench.','Lowering behind your neck.'],
+  why:'Back support lets you focus cleanly on strict barbell overhead pressing.',
+  steps:['Seated upright in rack, grip just outside shoulders.','Lower to chin height, then press smoothly overhead.'],
+  safety:_gs(['shoulder'],{}), inc:_gi(1,0,0,1,1)},
+
+mach_shoulder_press:{name:'Machine shoulder press', cat:'Push', eq:'mach', slot:'vpush', pillar:'strength', type:'reps', def:{sets:3,reps:10,wt:'50'},
+  m:{front_delts:1, side_delts:.75, triceps:.5}, tempo:'1 sec press, 2 sec lower',
+  setup:['Adjust the seat so the handles start right around ear or chin level.','Keep your back flat against the pad and choose neutral handles if your shoulders prefer them.'],
+  cues:['Press smoothly overhead without shrugging your neck.','Lower under control back to start height without letting the stack bang.'],
+  feel:'Controlled shoulder pressing with zero lower-back arch or balance wobble.',
+  avoid:['Lifting your lower back away from the pad.','Locking your elbows sharply at the top.'],
+  why:'Great shoulder builder with guided stability and a neutral-grip option.',
+  steps:['Handles at ear level, back flat on pad.','Press overhead smoothly, then lower with control.'],
+  safety:_gs([],{}), inc:_gi(1,1,0,1,1)},
+
+smith_ohp:{name:'Smith machine overhead press', cat:'Push', eq:'smith', slot:'vpush', pillar:'strength', type:'reps', def:{sets:3,reps:10,wt:'55'},
+  m:{front_delts:1, side_delts:.75, triceps:.5}, tempo:'1 sec press, 2 sec lower',
+  setup:['Place an upright bench (80–85°) so the Smith bar lowers cleanly in front of your chin.','Grip just outside shoulder width and unlatch with elbows slightly forward.'],
+  cues:['Lower smoothly to chin height with ribs braced down.','Press straight up along the track and control the descent.'],
+  feel:'Steady tension across your shoulders and triceps on a locked-in path.',
+  avoid:['Sitting too far forward so you have to crane your neck back.','Pressing behind your head.'],
+  why:'Fixed vertical track lets you push overhead sets close to effort safely.',
+  steps:['Upright bench aligned so bar clears your chin cleanly.','Lower to chin height, then press smoothly overhead.'],
+  safety:_gs(['shoulder'],{}), inc:_gi(1,0,0,1,1)},
+
+cable_lat_raise_btb:{name:'Behind-the-back cable lateral raise', cat:'Push', eq:'cable', slot:'lateral', pillar:'strength', type:'reps', def:{sets:3,reps:14,wt:'10'},
+  uni:1, m:{side_delts:1, traps:.25}, tempo:'1 sec lift, 2 sec lower',
+  setup:['Set a single pulley around wrist or hip height and stand sideways with the cable passing behind your hips.','Hold the post lightly with your free hand and keep a soft bend in your working elbow.'],
+  cues:['Raise your working arm out to the side to shoulder height, leading slightly with your pinky-down edge.','Pause briefly, then lower smoothly back behind your hip under tension.'],
+  feel:'Smooth, continuous tension on your side delt right from the bottom.',
+  avoid:['Swinging your torso or shrugging your neck up.','Lifting way past shoulder height.'],
+  why:'Cables load the stretched bottom of the lateral raise where dumbbells go slack.',
+  steps:['Pulley low, cable crossing behind your hips.','Raise arm smoothly to shoulder height, then lower slowly. Then the other side.'],
+  safety:_gs([],{}), inc:_gi(1,1,0,1,1)},
+
+mach_lat_raise:{name:'Machine lateral raise', cat:'Push', eq:'mach', slot:'lateral', pillar:'strength', type:'reps', def:{sets:3,reps:14,wt:'30'},
+  m:{side_delts:1, traps:.25}, tempo:'1 sec lift, 2 sec lower',
+  setup:['Adjust the seat so your shoulder joints line up directly with the machine pivot points.','Rest your forearms/elbows comfortably against the pads with shoulders relaxed down.'],
+  cues:['Drive your elbows out and up until your upper arms reach parallel with the floor.','Pause a beat at the top, then lower slowly without letting the stack clank.'],
+  feel:'Clean side-delt burn without grip or wrist fatigue.',
+  avoid:['Shrugging your shoulders up toward your ears.','Swinging your chest forward to start the rep.'],
+  why:'Locks your posture in place so your side delts do 100% of the work.',
+  steps:['Align shoulders with pivot, forearms on pads.','Lift elbows to shoulder height, pause, then lower slowly.'],
+  safety:_gs([],{}), inc:_gi(1,1,0,1,1)},
+
+db_leaning_lat_raise:{name:'Leaning dumbbell lateral raise', cat:'Push', eq:'one', slot:'lateral', pillar:'strength', type:'reps', def:{sets:3,reps:14,wt:'12'},
+  uni:1, m:{side_delts:1, traps:.25}, tempo:'1 sec lift, 2 sec lower',
+  setup:['Hold a sturdy rack upright with one hand, plant your feet close to its base, and lean smoothly away.','Hold a light dumbbell in your free hand resting in front of your thigh.'],
+  cues:['Raise your arm out to the side until it is parallel with the floor.','Lower slowly back to your thigh without swinging.'],
+  feel:'Strong side-delt tension through a longer, smoother arc than standing upright.',
+  avoid:['Using momentum from your hips or shrugging your trap.','Grabbing a weight so heavy your elbow bends past 30°.'],
+  why:'Leaning away shifts peak tension earlier in the range of motion.',
+  steps:['Hold a rack upright and lean away smoothly.','Raise dumbbell to shoulder height, then lower slowly. Then the other side.'],
+  safety:_gs([],{}), inc:_gi(0,1,0,1,1)},
+
+cable_y_raise:{name:'Cable Y-raise', cat:'Push', eq:'cable', slot:'lateral', pillar:'strength', type:'reps', def:{sets:3,reps:14,wt:'10'},
+  m:{side_delts:1, rear_delts:.75, upper_back:.5}, tempo:'1 sec lift, 2 sec lower',
+  setup:['Set two low pulleys, cross the handles in front of your thighs (left hand holds right cable), and step back slightly.','Stand tall with shoulders relaxed down.'],
+  cues:['Sweep both arms up and outward in a smooth Y shape to slightly above shoulder height.','Control back down to the crossed starting position without shrugging.'],
+  feel:'Side delts, rear delts, and lower traps working cleanly together.',
+  avoid:['Arching your lower back as your arms rise.','Pulling with bent elbows.'],
+  why:'Matches the scapular plane for shoulder health and clean deltoid growth.',
+  steps:['Cross low cables in front of thighs, stand tall.','Sweep arms up and wide into a Y, then return slowly.'],
+  safety:_gs([],{}), inc:_gi(1,1,0,1,1)},
+
+cable_rear_delt_fly:{name:'Cross-cable rear delt fly', cat:'Pull', eq:'cable', slot:'rear', pillar:'strength', type:'reps', def:{sets:3,reps:15,wt:'10'},
+  m:{rear_delts:1, upper_back:.5}, tempo:'1 sec open, 2 sec return',
+  setup:['Set two pulleys around eye height and cross your hands to grab the opposite bare cable balls or handles.','Step back into a steady stance with soft elbows.'],
+  cues:['Pull your arms back and slightly down in a wide diagonal sweep until hands align with your shoulders.','Return slowly under control without letting your shoulders round forward.'],
+  feel:'Crisp rear-delt focus without your traps taking over.',
+  avoid:['Pulling with momentum or arching your lower back.','Pinching your shoulder blades too hard before your arms move.'],
+  why:'Crossed cables keep tension right on the rear delts across the full sweep.',
+  steps:['Eye-height cables crossed in front of you.','Sweep arms wide to shoulder line, then return slowly.'],
+  safety:_gs([],{}), inc:_gi(1,1,0,1,1)},
+
+landmine_press_sa:{name:'Single-arm landmine press', cat:'Push', eq:'bb', slot:'vpush', pillar:'strength', type:'reps', def:{sets:3,reps:10,wt:'45'},
+  uni:1, m:{front_delts:1, side_delts:.5, triceps:.5, chest:.5, abs:.25}, tempo:'1 sec press, 2 sec lower',
+  setup:['Stand tall or half-kneeling holding the landmine bar end in one hand right in front of your shoulder.','Brace your abs so your ribs stay stacked over your pelvis.'],
+  cues:['Press the bar smoothly up and forward along its arc, letting your shoulder blade glide naturally.','Lower back to shoulder height with your elbow tucked comfortably.'],
+  feel:'Front shoulder, upper chest, and core stability with smooth overhead comfort.',
+  avoid:['Leaning back or twisting your ribs as you press.','Flaring your elbow straight out to the side.'],
+  why:'An ideal overhead pressing alternative when strict vertical pressing bothers your shoulders.',
+  steps:['Hold landmine bar end at one shoulder, core braced.','Press up along the arc, then lower slowly. Then the other side.'],
+  safety:_gs([],{}), inc:_gi(1,1,0,1,1)},
+
+bb_shrug:{name:'Barbell shrug', cat:'Pull', eq:'bb', slot:'traps', pillar:'strength', type:'reps', def:{sets:3,reps:12,wt:'115'},
+  m:{traps:1, forearms:.5}, tempo:'1 sec lift, pause, 2 sec lower',
+  setup:['Hold a barbell at arm\'s length in front of your thighs, grip just outside hip width.','Stand tall with chest up and neck neutral.'],
+  cues:['Lift your shoulders straight up toward your ears and hold a clear 1-second squeeze.','Lower all the way down into a relaxed stretch between reps.'],
+  feel:'Your upper traps working steadily along the top of your shoulders.',
+  avoid:['Rolling your shoulders in circles.','Jutting your head forward on heavy reps.'],
+  why:'Direct upper-trap and grip loading with easy progressive overload.',
+  steps:['Bar at thighs, arms straight, neck neutral.','Shrug straight up, pause a beat, then lower all the way down.'],
+  safety:_gs([],{}), inc:_gi(0,0,0,1,1)},
+
+/* ==================== 4. QUADS & GLUTES (11 new + 4 existing upgraded = 15) ==================== */
+
+bb_front_squat:{name:'Barbell front squat', cat:'Legs', eq:'bb', slot:'squat', pillar:'strength', type:'reps', def:{sets:3,reps:8,wt:'85'},
+  m:{quads:1, glutes:.75, upper_back:.5, abs:.5}, tempo:'2 sec down, 1 sec drive',
+  setup:['Rest the bar across the front of your shoulders in a clean rack or cross-arm grip inside a squat rack.','Keep your elbows lifted high and feet about shoulder width.'],
+  cues:['Sit straight down between your hips while keeping your chest upright and elbows high.','Drive smoothly through your full foot to stand back up.'],
+  feel:'Strong quad drive and upright upper-back bracing with less lower-back shear.',
+  avoid:['Letting your elbows drop so the bar rolls forward.','Heels lifting off the floor.'],
+  why:'Emphasizes quads and upright torso strength while keeping lower-back load modest.',
+  steps:['Bar racked across front shoulders, elbows high.','Squat straight down with torso tall, then drive back up.'],
+  safety:_gs(['knee','wrist'],{}), inc:_gi(0,0,0,0,1)},
+
+hack_squat:{name:'Hack squat machine', cat:'Legs', eq:'mach', slot:'squat', pillar:'strength', type:'reps', def:{sets:3,reps:10,wt:'90'},
+  m:{quads:1, glutes:.75}, tempo:'2 sec down, 1 sec drive',
+  setup:['Step onto the sled with shoulders under the pads and lower back flat against the backrest.','Place feet mid-to-low on the platform, shoulder width, toes turned out slightly.'],
+  cues:['Release the safeties and bend your knees smoothly as deep as your heels stay planted.','Push through your full foot to straighten your legs just shy of hard lockout.'],
+  feel:'Deep, stable quad work with your spine fully supported.',
+  avoid:['Letting your heels peel off the platform or hips curl off the pad.','Slamming your knees into full hyperextension at the top.'],
+  why:'Maximum quad stimulus with zero balance limit or spinal fatigue.',
+  steps:['Back flat on pad, feet steady on sled.','Lower smoothly with heels down, then drive back up.'],
+  safety:_gs(['knee'],{}), inc:_gi(0,0,0,1,1)},
+
+leg_press_45:{name:'45-degree leg press', cat:'Legs', eq:'mach', slot:'squat', pillar:'strength', type:'reps', def:{sets:3,reps:10,wt:'140'},
+  m:{quads:1, glutes:.75, hamstrings:.25}, tempo:'2 sec down, 1 sec press',
+  setup:['Sit with your hips and lower back pressed snugly into the seat pad.','Place feet shoulder width near the center of the sled, toes slightly out.'],
+  cues:['Release the safeties and lower the sled smoothly until knees reach ~90–100° without your lower back lifting.','Press through your mid-foot and heels to extend smoothly, stopping just shy of locking your knees.'],
+  feel:'Heavy quad and glute drive without loading your spine.',
+  avoid:['Letting your tailbone curl up off the seat at the bottom.','Locking your knees straight under heavy weight.'],
+  why:'Back-friendly lower-body staple that scales cleanly for every experience level.',
+  steps:['Hips pinned to seat, feet shoulder width on sled.','Lower with control until ~90°, then press smoothly without locking knees.'],
+  safety:_gs([],{}), inc:_gi(0,0,1,1,1)},
+
+smith_squat:{name:'Smith machine squat', cat:'Legs', eq:'smith', slot:'squat', pillar:'strength', type:'reps', def:{sets:3,reps:10,wt:'85'},
+  m:{quads:1, glutes:.75}, tempo:'2 sec down, 1 sec stand',
+  setup:['Set the bar across your upper back and step your feet slightly forward of the bar line.','Unlatch smoothly with feet shoulder width and torso tall.'],
+  cues:['Sit down smoothly until thighs reach about parallel while keeping heels flat.','Drive evenly through both feet back to standing.'],
+  feel:'Stable quad and glute tension without fighting bar balance.',
+  avoid:['Feet planted straight under the bar so your knees jam forward or back rounds.','Bouncing quickly out of the bottom.'],
+  why:'Lets you dial in a quad-focused squat stance safely with built-in rail stops.',
+  steps:['Bar on upper back, feet stepped slightly forward.','Squat smoothly to parallel with heels flat, then drive up.'],
+  safety:_gs([],{}), inc:_gi(0,0,0,1,1)},
+
+heel_elev_squat:{name:'Heel-elevated squat', cat:'Legs', eq:'one', slot:'squat', pillar:'strength', type:'reps', def:{sets:3,reps:10,wt:'25'},
+  m:{quads:1, glutes:.75}, tempo:'2 sec down, 1 sec stand',
+  setup:['Stand with your heels elevated 1–2 inches on small plates or a wedge, holding a dumbbell or kettlebell at chest height.','Keep your feet about hip-to-shoulder width and chest proud.'],
+  cues:['Sit straight down between your heels, keeping your torso upright.','Drive back up smoothly through your whole foot.'],
+  feel:'Strong quad focus even if your ankles are stiff.',
+  avoid:['Tipping onto your toes or letting knees collapse inward.','Rushing the bottom of the squat.'],
+  why:'Elevating the heels opens smooth squat depth and puts extra emphasis on the quads.',
+  steps:['Heels on low wedge/plates, weight held at chest.','Squat tall and deep with control, then drive back up.'],
+  safety:_gs(['knee'],{}), inc:_gi(0,0,0,1,1)},
+
+mach_hip_thrust:{name:'Machine hip thrust', cat:'Legs', eq:'mach', slot:'glutes', pillar:'strength', type:'reps', def:{sets:3,reps:12,wt:'90'},
+  m:{glutes:1, hamstrings:.5, quads:.25}, tempo:'1 sec lift, pause, 2 sec lower',
+  setup:['Sit with your upper back against the pivot pad, fasten the belt/pad comfortably across your hips, and plant feet shoulder width.','Adjust foot distance so shins are vertical at the top.'],
+  cues:['Drive through your heels to lift your hips until thighs and torso form a flat tabletop.','Squeeze your glutes for a full second at the top, keeping ribs tucked down, then lower slowly.'],
+  feel:'Direct, concentrated glute work with zero barbell setup hassle.',
+  avoid:['Overarching your lower back at the top instead of squeezing your glutes.','Pushing through your toes so your heels lift.'],
+  why:'Fast, comfortable, knee- and back-friendly way to load your glutes heavily.',
+  steps:['Belt secure across hips, shins vertical at top.','Drive hips to a flat tabletop, squeeze glutes, then lower slowly.'],
+  safety:_gs([],{}), inc:_gi(0,0,1,1,1)},
+
+smith_bss:{name:'Smith machine Bulgarian split squat', cat:'Legs', eq:'smith', slot:'single', pillar:'strength', type:'reps', def:{sets:3,reps:8,wt:'55'},
+  uni:1, m:{quads:1, glutes:1, adductors:.25}, tempo:'2 sec down, 1 sec drive',
+  setup:['Place a bench behind the Smith bar, rest your back foot lightly on it, and step your front foot forward.','Unlatch the bar resting comfortably across your upper back.'],
+  cues:['Lower straight down until your back knee nears the floor, front knee tracking over toes.','Drive through your front foot back to standing without bouncing.'],
+  feel:'Deep glute and quad work on your front leg without fighting side-to-side wobble.',
+  avoid:['Standing too close to the bench so your front heel lifts.','Pushing hard with your back foot.'],
+  why:'Removes balance frustration from split squats so you can focus on leg strength.',
+  steps:['Back foot on bench, front foot steady under Smith bar.','Lower straight down, then drive through front foot. Then the other side.'],
+  safety:_gs(['knee'],{}), inc:_gi(0,0,1,0,1)},
+
+cable_pull_through:{name:'Cable pull-through', cat:'Legs', eq:'cable', slot:'glutes', pillar:'strength', type:'reps', def:{sets:3,reps:12,wt:'45'},
+  m:{glutes:1, hamstrings:.75, lower_back:.25}, tempo:'2 sec hinge, 1 sec drive',
+  setup:['Attach a rope to a low pulley, face away from the stack, and step forward with the rope between your legs.','Stand feet shoulder width with knees soft and arms straight.'],
+  cues:['Push your hips straight back until your torso is angled and hamstrings feel a smooth stretch.','Snap your hips forward by squeezing your glutes to stand tall—keep arms relaxed as straps.'],
+  feel:'Clean glute and hamstring hinge power with almost zero spinal compression.',
+  avoid:['Pulling the rope with your arms or rounding your lower back.','Hyperextending backward at the top.'],
+  why:'One of the most back-friendly hip hinges for building strong glutes and hamstrings.',
+  steps:['Face away from low pulley, rope held between legs.','Hinge hips back cleanly, then squeeze glutes to stand tall.'],
+  safety:_gs([],{}), inc:_gi(0,0,0,1,1)},
+
+cable_glute_kickback:{name:'Cable glute kickback', cat:'Legs', eq:'cable', slot:'glutes', pillar:'strength', type:'reps', def:{sets:3,reps:14,wt:'15'},
+  uni:1, m:{glutes:1, hamstrings:.25}, tempo:'1 sec kick, 2 sec return',
+  setup:['Clip an ankle strap onto a low pulley and face the machine, holding the frame lightly for balance.','Stand tall with a slight forward lean and soft standing knee.'],
+  cues:['Extend your working leg smoothly back and slightly outward until your glute squeezes fully.','Control the cable slowly back without swinging your lower back.'],
+  feel:'Focused glute isolation without knee or lower-back stress.',
+  avoid:['Arching your lower back to kick your foot higher.','Swinging your leg fast with momentum.'],
+  why:'Direct, joint-friendly glute isolation that pairs well with any lower-body day.',
+  steps:['Ankle strap on low pulley, hold frame lightly.','Drive heel smoothly back and squeeze glute, then return slowly. Then the other side.'],
+  safety:_gs([],{}), inc:_gi(0,0,1,1,1)},
+
+mach_hip_abduction:{name:'Machine hip abduction', cat:'Legs', eq:'mach', slot:'glutes', pillar:'strength', type:'reps', def:{sets:3,reps:15,wt:'60'},
+  m:{glutes:1}, tempo:'1 sec open, 2 sec return',
+  setup:['Sit in the hip abduction machine with the pads resting against the outsides of your knees.','Sit upright (or lean slightly forward for extra outer-glute feel) and hold the side handles.'],
+  cues:['Press your knees smoothly apart until you feel a strong squeeze in your outer glutes.','Pause briefly, then control the pads slowly back together.'],
+  feel:'Your upper and outer glutes burning steadily.',
+  avoid:['Bouncing the weight stack at the bottom.','Rocking your torso back and forth.'],
+  why:'Builds outer-glute strength and hip stability with zero knee or back strain.',
+  steps:['Pads on outsides of knees, torso steady.','Press knees wide, pause, then return slowly under control.'],
+  safety:_gs([],{}), inc:_gi(1,0,0,1,1)},
+
+mach_hip_adduction:{name:'Machine hip adduction', cat:'Legs', eq:'mach', slot:'glutes', pillar:'strength', type:'reps', def:{sets:3,reps:15,wt:'60'},
+  m:{adductors:1, glutes:.25}, tempo:'1 sec close, 2 sec open',
+  setup:['Set the starting width to a comfortable inner-thigh stretch and place the pads against the insides of your knees.','Sit tall with your back against the pad.'],
+  cues:['Squeeze your knees smoothly together until the pads meet gently.','Control the pads slowly back out to a comfortable stretch.'],
+  feel:'Your inner thighs working smoothly from stretch to full squeeze.',
+  avoid:['Setting the starting width so wide it pinches your groin.','Letting the pads fly open fast.'],
+  why:'Strengthens inner thighs to support heavy squats, hip health, and lateral movement.',
+  steps:['Pads on insides of knees at a comfortable starting width.','Squeeze knees together smoothly, then open slowly.'],
+  safety:_gs([],{}), inc:_gi(1,0,0,1,1)},
+
+/* ==================== 5. HAMSTRINGS & CALVES (8 new + 3 existing upgraded = 11) ==================== */
+
+trap_bar_deadlift:{name:'Trap bar deadlift', cat:'Legs', eq:'bb', slot:'hinge', pillar:'strength', type:'reps', def:{sets:3,reps:6,wt:'135'},
+  m:{glutes:1, quads:.75, hamstrings:.75, upper_back:.5, lower_back:.5, forearms:.5}, tempo:'1 sec stand, 2 sec lower',
+  setup:['Step inside the hex bar with feet hip-to-shoulder width and grip the center of the neutral handles.','Drop your hips slightly, brace your abs, and pull the slack out of the bar so your back is flat.'],
+  cues:['Push the floor away smoothly through your whole foot until you stand tall.','Hinge your hips back and bend your knees to lower the plates gently to the floor.'],
+  feel:'Full-body leg and hip power with a more upright, comfortable back angle.',
+  avoid:['Rounding your lower back off the floor.','Yanking the bar without bracing first.'],
+  why:'Centered neutral grip makes heavy deadlifting easier on the lower back than a straight bar.',
+  steps:['Step inside hex bar, neutral handles, back flat.','Drive the floor away to stand tall, then lower with control.'],
+  safety:_gs([],{}), inc:_gi(0,0,0,1,1)},
+
+seated_leg_curl:{name:'Seated leg curl', cat:'Legs', eq:'mach', slot:'hinge', pillar:'strength', type:'reps', def:{sets:3,reps:12,wt:'65'},
+  m:{hamstrings:1, calves:.25}, tempo:'1 sec curl, 2 sec return',
+  setup:['Align your knees with the machine pivot, place the ankle roller above your heels, and lock the lap pad snugly over your thighs.','Sit tall with your back against the pad.'],
+  cues:['Pull your heels smoothly down and under the seat as far as they go comfortably.','Pause a beat, then extend slowly back to straight legs under tension.'],
+  feel:'A deep, strong stretch and squeeze along the backs of your thighs.',
+  avoid:['Letting your hips lift off the seat during heavy reps.','Releasing the lever fast so the stack slams.'],
+  why:'Research shows seated curls train the hamstrings at a longer muscle length for great growth—and with zero back strain.',
+  steps:['Lap pad locked snugly over thighs, knees aligned with pivot.','Curl heels under the seat, pause, then extend slowly.'],
+  safety:_gs([],{}), inc:_gi(1,0,1,1,1)},
+
+standing_leg_curl:{name:'Standing single-leg curl', cat:'Legs', eq:'mach', slot:'hinge', pillar:'strength', type:'reps', def:{sets:3,reps:12,wt:'25'},
+  uni:1, m:{hamstrings:1}, tempo:'1 sec curl, 2 sec lower',
+  setup:['Stand squarely in the machine with your working thigh pressed against the front pad and roller just above your heel.','Brace your hands on the handles with hips neutral.'],
+  cues:['Curl your heel smoothly up toward your glute while keeping your thigh glued to the pad.','Lower slowly back to a soft knee stretch.'],
+  feel:'Focused one-leg hamstring contraction with no lower-back arch.',
+  avoid:['Arching your lower back or lifting your thigh off the pad.','Swinging the weight up fast.'],
+  why:'Fixes left-to-right hamstring imbalances cleanly.',
+  steps:['Working thigh against pad, roller above heel.','Curl heel toward glute, then lower slowly. Then the other side.'],
+  safety:_gs([],{}), inc:_gi(0,0,1,1,1)},
+
+assisted_nordic_curl:{name:'Assisted Nordic hamstring curl', cat:'Legs', eq:'bw', slot:'hinge', pillar:'strength', type:'reps', def:{sets:3,reps:6,wt:'bw'},
+  m:{hamstrings:1, glutes:.5}, tempo:'3 sec lower, 1 sec assist up',
+  setup:['Kneel on a thick mat with ankles hooked under a secure pad (such as a lat-pulldown knee pad) and loop a sturdy resistance band around your chest.','Keep your body straight from knees to shoulders.'],
+  cues:['Lower your torso slowly forward over 3 seconds by braking hard with your hamstrings.','Catch yourself softly if needed and pull back up smoothly with band assistance.'],
+  feel:'Intense eccentric lengthening tension down the backs of your thighs.',
+  avoid:['Bending sharply at the hips instead of staying straight from knees to head.','Dropping straight down without control.'],
+  why:'Proven eccentric hamstring builder that boosts knee and sprint resilience.',
+  steps:['Ankles anchored, knees padded, band looped for assistance.','Lower torso slowly over 3 seconds, keeping hips straight, then return up.'],
+  safety:_gs(['knee','knee_pad'],{}), inc:_gi(0,0,0,0,0)},
+
+bb_good_morning:{name:'Barbell good morning', cat:'Legs', eq:'bb', slot:'hinge', pillar:'strength', type:'reps', def:{sets:3,reps:8,wt:'65'},
+  m:{hamstrings:1, glutes:.75, lower_back:.75}, tempo:'2 sec hinge, 1 sec stand',
+  setup:['Rest a light barbell securely across your upper back inside a squat rack with safety pins set just below hinge depth.','Stand feet hip-to-shoulder width with a soft bend in your knees.'],
+  cues:['Push your hips straight back with a flat, braced back until you feel a clear hamstring stretch.','Drive your hips forward to stand tall without losing rib tension.'],
+  feel:'Deep hamstring stretch and strong spinal-erector bracing.',
+  avoid:['Rounding your upper or lower back to bend deeper.','Starting heavy before your hinge feels effortless.'],
+  why:'Builds powerful posterior-chain hinge control for squats and deadlifts.',
+  steps:['Light bar on upper back, knees soft, rack safeties set.','Hinge hips back with flat spine, then drive hips forward to stand.'],
+  safety:_gs(['back'],{bone:1}), inc:_gi(0,0,0,0,0)},
+
+mach_standing_calf:{name:'Standing calf raise machine', cat:'Legs', eq:'mach', slot:'calves', pillar:'strength', type:'reps', def:{sets:3,reps:15,wt:'80'},
+  m:{calves:1}, tempo:'1 sec rise, pause, 2 sec stretch',
+  setup:['Position your shoulders comfortably under the pads and place the balls of your feet on the platform edge.','Keep your knees straight (not painfully locked) and core tall.'],
+  cues:['Lower your heels slowly into a deep calf stretch and pause a brief beat at the bottom.','Press cleanly up onto your big toes and squeeze at the top.'],
+  feel:'Full-range burn across the upper gastrocnemius calves.',
+  avoid:['Bouncing fast out of the bottom stretch.','Bending your knees to help lift heavy weight.'],
+  why:'Straight-knee loading targets the largest calf muscle through its full stretch.',
+  steps:['Balls of feet on edge, knees straight.','Lower into a full stretch, pause, then press high onto toes.'],
+  safety:_gs([],{}), inc:_gi(0,0,1,1,1)},
+
+mach_seated_calf:{name:'Seated calf raise machine', cat:'Legs', eq:'mach', slot:'calves', pillar:'strength', type:'reps', def:{sets:3,reps:15,wt:'50'},
+  m:{calves:1}, tempo:'1 sec rise, pause, 2 sec stretch',
+  setup:['Sit tall with the balls of your feet on the footplate and lower the knee pad snugly over your lower thighs.','Unlatch the safety handle with feet steady.'],
+  cues:['Lower your heels slowly into a deep stretch at the bottom.','Drive up smoothly onto the balls of your feet and squeeze for a beat.'],
+  feel:'Deep lower-calf (soleus) work with zero spinal or knee load.',
+  avoid:['Bouncing quickly at the bottom.','Letting your ankles roll outward onto your pinky toes.'],
+  why:'Bent-knee calf raises isolate the deeper soleus muscle for fuller lower legs and ankle stability.',
+  steps:['Knee pad snug, balls of feet on plate.','Sink heels slowly into a stretch, then press up high.'],
+  safety:_gs([],{}), inc:_gi(1,0,1,1,1)},
+
+leg_press_calf:{name:'Leg press calf press', cat:'Legs', eq:'mach', slot:'calves', pillar:'strength', type:'reps', def:{sets:3,reps:15,wt:'120'},
+  m:{calves:1}, tempo:'1 sec press, pause, 2 sec stretch',
+  setup:['Sit in a 45° leg press with the safety stops engaged and place the balls of your feet near the bottom edge of the sled.','Keep a tiny, soft unlock in your knees—never hard-locked.'],
+  cues:['Let your toes drift back smoothly toward your shins for a full calf stretch.','Press the sled forward through your big toes and pause a beat at full extension.'],
+  feel:'Heavy, back-free calf stretch and contraction.',
+  avoid:['Locking your knees straight under load or letting feet slip off the bottom edge.','Rushing past the stretched bottom.'],
+  why:'Trains straight-leg calves heavily without any shoulder or spinal compression.',
+  steps:['Balls of feet securely on lower sled edge, knees softly unlocked.','Stretch heels back slowly, then press through toes.'],
+  safety:_gs([],{}), inc:_gi(1,0,1,1,1)},
+
+/* ==================== 6. BICEPS & FOREARMS (9 new + bb_curl & cable_curl upgraded = 11) ==================== */
+
+ez_bar_curl:{name:'EZ-bar curl', cat:'Pull', eq:'ez', slot:'biceps', pillar:'strength', type:'reps', def:{sets:3,reps:10,wt:'45'},
+  m:{biceps:1, forearms:.5}, tempo:'1 sec curl, 2 sec lower',
+  setup:['Stand tall holding an EZ-bar on the angled inner or outer grips, elbows tucked gently by your ribs.','Keep your chest lifted and shoulders relaxed down.'],
+  cues:['Curl the bar smoothly toward your shoulders without swinging your torso.','Lower all the way down under control until your arms are nearly straight.'],
+  feel:'Full biceps tension with comfortable, natural wrist angles.',
+  avoid:['Swinging your lower back to launch the bar.','Letting elbows shoot way forward at the top.'],
+  why:'The cambered grip takes twist off the wrists while letting you load heavy curls cleanly.',
+  steps:['Hold EZ-bar on angled grips, elbows by your sides.','Curl smoothly up, squeeze, then lower all the way with control.'],
+  safety:_gs([],{}), inc:_gi(1,0,0,1,1)},
+
+preacher_curl:{name:'Preacher curl', cat:'Pull', eq:'ez', slot:'biceps', pillar:'strength', type:'reps', def:{sets:3,reps:10,wt:'40'},
+  m:{biceps:1, forearms:.25}, tempo:'1 sec curl, 2 sec lower',
+  setup:['Adjust the seat so your armpits rest snugly over the top of the preacher pad and upper arms lie flat.','Grip an EZ-bar or machine handle underhand.'],
+  cues:['Curl smoothly up toward your shoulders while keeping your upper arms glued to the pad.','Lower slowly almost to full extension—stop just shy of snapping your elbows straight.'],
+  feel:'Strict lower-biceps tension with zero momentum.',
+  avoid:['Lifting your elbows off the pad or leaning back to heave weight up.','Dropping fast into locked elbows at the bottom.'],
+  why:'Locks out body swing completely so your biceps do every ounce of work.',
+  steps:['Upper arms flat on preacher pad, grip EZ-bar or handles.','Curl smoothly up, then lower slowly under full control.'],
+  safety:_gs(['elbow'],{}), inc:_gi(1,1,0,1,1)},
+
+incline_db_curl:{name:'Incline dumbbell curl', cat:'Pull', eq:'pair', slot:'biceps', pillar:'strength', type:'reps', def:{sets:3,reps:10,wt:'15'},
+  m:{biceps:1, forearms:.25}, tempo:'1 sec curl, 2 sec lower',
+  setup:['Set a bench to 45–60° incline, lie back with shoulder blades settled, and let dumbbells hang straight down behind your torso.','Turn palms forward.'],
+  cues:['Curl the dumbbells up while keeping your elbows pointing toward the floor.','Lower slowly all the way back into a smooth biceps stretch.'],
+  feel:'A noticeable stretch across the front of your upper arms right from the start.',
+  avoid:['Swinging your elbows forward as soon as the rep gets tough.','Setting the bench too flat if the front of your shoulders feels tight.'],
+  why:'Places the biceps in a lengthened position for high hypertrophy stimulus.',
+  steps:['Incline bench 45–60°, arms hanging straight down.','Curl up with elbows steady, then lower slowly into a full stretch.'],
+  safety:_gs(['shoulder'],{}), inc:_gi(1,1,0,1,1)},
+
+bayesian_cable_curl:{name:'Behind-the-back Bayesian cable curl', cat:'Pull', eq:'cable', slot:'biceps', pillar:'strength', type:'reps', def:{sets:3,reps:12,wt:'15'},
+  uni:1, m:{biceps:1, forearms:.25}, tempo:'1 sec curl, 2 sec lower',
+  setup:['Set a single pulley to wrist height, face away from the stack, and take a small step forward so your arm is drawn slightly behind your hip.','Stand tall with your palm facing forward.'],
+  cues:['Curl your hand smoothly toward your shoulder while keeping your upper arm steady behind your torso.','Lower slowly back into the stretched starting position.'],
+  feel:'Deep, steady tension through the stretched long head of your biceps.',
+  avoid:['Pulling your shoulder forward or twisting your torso to finish the rep.','Standing so far forward the front of your shoulder feels pinched.'],
+  why:'Pairs stretched-position biceps training with smooth, constant cable resistance.',
+  steps:['Face away from low pulley, working arm slightly behind hip.','Curl smoothly up with elbow steady, then lower slowly. Then the other side.'],
+  safety:_gs(['shoulder'],{}), inc:_gi(1,1,0,1,1)},
+
+cable_rope_hammer_curl:{name:'Cable rope hammer curl', cat:'Pull', eq:'cable', slot:'biceps', pillar:'strength', type:'reps', def:{sets:3,reps:12,wt:'30'},
+  m:{biceps:1, forearms:.75}, tempo:'1 sec curl, 2 sec lower',
+  setup:['Attach a rope to a low pulley and grip the ends with palms facing each other (thumbs up).','Stand tall with elbows tucked gently at your sides.'],
+  cues:['Curl your thumbs smoothly toward your shoulders, keeping wrists neutral.','Pause briefly, then lower all the way down against cable tension.'],
+  feel:'Outer upper arms and forearms working smoothly with zero wrist strain.',
+  avoid:['Swinging your hips or flaring elbows wide.','Cutting the bottom stretch short.'],
+  why:'Targets the brachialis and forearms with wrist-friendly neutral cable tension.',
+  steps:['Low rope, thumbs pointing up, elbows at sides.','Curl smoothly toward shoulders, then lower slowly.'],
+  safety:_gs([],{}), inc:_gi(1,1,0,1,1)},
+
+high_cable_double_curl:{name:'High cable double biceps curl', cat:'Pull', eq:'cable', slot:'biceps', pillar:'strength', type:'reps', def:{sets:3,reps:12,wt:'15'},
+  m:{biceps:1, forearms:.25}, tempo:'1 sec curl, 2 sec open',
+  setup:['Stand centered between two shoulder-height pulleys holding a single handle in each hand, arms out wide and palms up.','Keep your elbows high and level with your shoulders.'],
+  cues:['Curl both hands smoothly in toward your ears/temples while keeping your upper arms still.','Squeeze your biceps hard, then extend smoothly back out to straight arms.'],
+  feel:'Strong peak biceps squeeze with zero lower-back load.',
+  avoid:['Dropping your elbows toward your ribs as you curl.','Leaning back to yank heavy weight.'],
+  why:'Trains the biceps in a shortened peak-contraction position to complement stretched curls.',
+  steps:['Arms out wide between high pulleys, palms up.','Curl hands toward your ears with elbows level, then extend slowly.'],
+  safety:_gs([],{}), inc:_gi(1,1,0,1,1)},
+
+reverse_ez_curl:{name:'Reverse EZ-bar curl', cat:'Pull', eq:'ez', slot:'biceps', pillar:'strength', type:'reps', def:{sets:3,reps:12,wt:'35'},
+  m:{forearms:1, biceps:.75}, tempo:'1 sec curl, 2 sec lower',
+  setup:['Hold an EZ-bar with an overhand (palms down) grip on the comfortable inner angles.','Stand tall with elbows resting by your sides.'],
+  cues:['Curl the bar smoothly up while keeping your wrists flat and strong—not bent back.','Lower slowly back to straight arms.'],
+  feel:'Your upper forearms and outer biceps working steadily.',
+  avoid:['Letting your wrists droop or swinging your torso.','Using so much weight your elbows drift forward.'],
+  why:'Builds forearm thickness, elbow resilience, and grip strength.',
+  steps:['Overhand grip on EZ-bar, wrists flat, elbows at sides.','Curl smoothly up, then lower slowly under control.'],
+  safety:_gs([],{}), inc:_gi(1,0,0,1,1)},
+
+concentration_curl:{name:'Concentration curl', cat:'Pull', eq:'one', slot:'biceps', pillar:'strength', type:'reps', def:{sets:3,reps:12,wt:'15'},
+  uni:1, m:{biceps:1, forearms:.25}, tempo:'1 sec curl, 2 sec lower',
+  setup:['Sit on the edge of a bench with knees wide and brace the back of your working upper arm snugly against your inner thigh.','Let the dumbbell hang straight down, palm forward.'],
+  cues:['Curl the dumbbell cleanly toward your shoulder without letting your upper arm lift off your thigh.','Squeeze at the top, then lower slowly to a full controlled stretch.'],
+  feel:'Pure, isolated biceps peak contraction.',
+  avoid:['Rocking your shoulder upward to finish the rep.','Dropping the weight fast at the bottom.'],
+  why:'Simple seated curl that eliminates momentum and builds clean mind-muscle focus.',
+  steps:['Seated, working elbow braced against inner thigh.','Curl smoothly to shoulder, pause, then lower slowly. Then the other side.'],
+  safety:_gs([],{}), inc:_gi(1,1,0,1,1)},
+
+farmers_carry:{name:"Heavy farmer's carry", cat:'Core', eq:'pair', slot:'traps', pillar:'strength', type:'time', def:{sets:3,sec:40,wt:'40'},
+  m:{forearms:1, traps:.75, abs:.5, obliques:.5, upper_back:.5}, tempo:'Tall posture, brisk controlled steps',
+  setup:['Pick up a heavy pair of dumbbells or kettlebells with a flat back and stand tall.','Pull your shoulder blades gently back and down with ribs stacked over hips.'],
+  cues:['Walk steadily with short, controlled steps, keeping your shoulders level and weights off your thighs.','Breathe steadily behind a braced core until the timer finishes, then set weights down cleanly.'],
+  feel:'Grip, forearms, upper traps, and whole-body bracing working together.',
+  avoid:['Shrugging shoulders up or waddling side to side.','Letting your head jut forward.'],
+  why:'Builds real-world grip strength, upper-back stability, and core stiffness with zero spinal flexion.',
+  steps:['Hold heavy weights at your sides, stand tall.','Walk steadily with shoulders level and core braced for the full time.'],
+  safety:_gs([],{}), inc:_gi(0,0,0,1,1)},
+
+/* ==================== 7. TRICEPS (9 new + triceps_pushdown upgraded = 10) ==================== */
+
+cable_oh_rope_ext:{name:'Overhead cable rope extension', cat:'Push', eq:'cable', slot:'triceps', pillar:'strength', type:'reps', def:{sets:3,reps:12,wt:'30'},
+  m:{triceps:1}, tempo:'1 sec extend, 2 sec stretch',
+  setup:['Set a rope pulley around waist height, face away from the stack, and step forward into a staggered stance with hands behind your head.','Point your elbows forward and slightly up, ribs braced down.'],
+  cues:['Extend your forearms forward and slightly up until arms are straight, splitting the rope ends gently.','Return slowly behind your head until you feel a deep stretch along the backs of your arms.'],
+  feel:'A long, deep stretch and contraction through the long head of your triceps.',
+  avoid:['Arching your lower back or letting your elbows flare wide.','Bouncing quickly out of the bottom stretch.'],
+  why:'Overhead cable tension trains the triceps at long muscle length for top-tier arm growth.',
+  steps:['Face away from cable, elbows forward, hands behind head.','Extend arms smoothly, then bend slowly into a full stretch.'],
+  safety:_gs(['elbow'],{}), inc:_gi(1,1,0,1,1)},
+
+cable_cross_tricep_ext:{name:'Single-arm cross-body cable extension', cat:'Push', eq:'cable', slot:'triceps', pillar:'strength', type:'reps', def:{sets:3,reps:12,wt:'15'},
+  uni:1, m:{triceps:1}, tempo:'1 sec extend, 2 sec return',
+  setup:['Set a pulley to chest or shoulder height with no attachment (hold the cable ball) or a single cuff/handle.','Stand sideways and bring your working hand across your chest so the cable aligns with your forearm.'],
+  cues:['Extend your elbow smoothly out and slightly down along the cable\'s natural line.','Control back across your chest without letting your upper arm drift.'],
+  feel:'Smooth, elbow-friendly triceps isolation from start to finish.',
+  avoid:['Twisting your torso or flaring your shoulder upward.','Snapping your elbow into hard lockout.'],
+  why:'Lines up the cable directly with your elbow joint for pain-free single-arm triceps work.',
+  steps:['Shoulder-height pulley, hold cable end across chest.','Extend arm smoothly along the cable line, then return slowly. Then the other side.'],
+  safety:_gs([],{}), inc:_gi(1,1,0,1,1)},
+
+cable_rope_pushdown:{name:'Cable rope pushdown', cat:'Push', eq:'cable', slot:'triceps', pillar:'strength', type:'reps', def:{sets:3,reps:12,wt:'35'},
+  m:{triceps:1}, tempo:'1 sec press, 2 sec return',
+  setup:['Attach a rope to a high pulley, stand tall with a slight lean forward, and pin your elbows comfortably by your ribs.','Start with forearms slightly above parallel.'],
+  cues:['Press your hands down and gently apart around your thighs until your arms straighten.','Pause briefly, then let your forearms rise slowly while keeping your elbows still.'],
+  feel:'Smooth, even burn down the backs of your arms with friendly wrist angles.',
+  avoid:['Shrugging shoulders forward over the rope.','Letting elbows swing forward and backward.'],
+  why:'Classic elbow- and shoulder-friendly triceps finisher.',
+  steps:['High rope, elbows tucked at ribs.','Press hands down and apart to full extension, then raise slowly.'],
+  safety:_gs([],{}), inc:_gi(1,1,0,1,1)},
+
+ez_skullcrusher:{name:'EZ-bar skullcrusher', cat:'Push', eq:'ez', slot:'triceps', pillar:'strength', type:'reps', def:{sets:3,reps:10,wt:'40'},
+  m:{triceps:1}, tempo:'2 sec lower, 1 sec extend',
+  setup:['Lie on a flat bench holding an EZ-bar on the inner angled grips straight over your shoulders.','Angle your upper arms slightly back behind vertical to keep tension on the triceps.'],
+  cues:['Bend only at the elbows to lower the bar smoothly behind your forehead or toward the top of your head.','Extend back up smoothly while keeping your elbows pointing the same way.'],
+  feel:'Strong triceps stretch and lockout without straining your wrists.',
+  avoid:['Flaring your elbows wide out to the sides.','Lowering too fast near your forehead.'],
+  why:'The EZ-bar angle relieves wrist stress while loading the triceps heavily.',
+  steps:['On bench, upper arms angled slightly back.','Lower EZ-bar behind forehead with elbows steady, then extend smoothly.'],
+  safety:_gs(['elbow'],{sup:1}), inc:_gi(0,0,0,1,1)},
+
+incline_ez_oh_ext:{name:'Incline EZ-bar overhead extension', cat:'Push', eq:'ez', slot:'triceps', pillar:'strength', type:'reps', def:{sets:3,reps:10,wt:'35'},
+  m:{triceps:1}, tempo:'2 sec lower, 1 sec extend',
+  setup:['Sit back on a 45–60° incline bench holding an EZ-bar overhead on the inner angled grips.','Keep your upper arms angled slightly back and ribs braced down.'],
+  cues:['Lower the bar slowly behind your head until you feel a deep triceps stretch.','Extend smoothly back up without letting your elbows flare wide.'],
+  feel:'Deep stretch along the entire back of your upper arms.',
+  avoid:['Arching your lower back off the bench.','Using weight that pulls your elbows apart.'],
+  why:'Combines incline back support with overhead long-head triceps loading.',
+  steps:['Incline bench, EZ-bar held overhead.','Lower slowly behind your head, then extend smoothly back up.'],
+  safety:_gs(['elbow','shoulder'],{}), inc:_gi(1,0,0,1,1)},
+
+bb_close_grip_bench:{name:'Close-grip barbell bench press', cat:'Push', eq:'bb', slot:'triceps', pillar:'strength', type:'reps', def:{sets:3,reps:8,wt:'85'},
+  m:{triceps:1, chest:.75, front_delts:.5}, tempo:'2 sec down, 1 sec press',
+  setup:['Lie on a flat bench inside a rack and grip the barbell at shoulder width (no narrower—keep wrists comfortable).','Plant your feet and pull your shoulder blades gently together.'],
+  cues:['Lower the bar cleanly to your lower chest with elbows tucked closer to your ribs.','Press straight back up, locking out smoothly through your triceps.'],
+  feel:'Heavy triceps and inner-chest pressing power.',
+  avoid:['Gripping hands only inches apart (strains wrists and elbows).','Bouncing off your sternum.'],
+  why:'Top compound lift for heavy triceps strength that carries straight over to pressing.',
+  steps:['Shoulder-width grip on barbell, elbows tucked near ribs.','Lower cleanly to lower chest, then press smoothly back up.'],
+  safety:_gs([],{sup:1}), inc:_gi(0,0,0,1,1)},
+
+mach_tricep_dip:{name:'Machine triceps dip', cat:'Push', eq:'mach', slot:'triceps', pillar:'strength', type:'reps', def:{sets:3,reps:10,wt:'70'},
+  m:{triceps:1, chest:.5, front_delts:.25}, tempo:'1 sec press, 2 sec return',
+  setup:['Sit tall in the seated dip machine, fasten the lap belt if available, and grip the neutral handles with elbows close to your sides.','Keep your shoulders relaxed down away from your ears.'],
+  cues:['Press the handles smoothly down until your arms straighten completely.','Control the handles back up until your elbows bend to ~90°—no higher if your shoulders shrug.'],
+  feel:'Focused, heavy triceps pressing with zero wrist or shoulder pinch.',
+  avoid:['Leaning way forward or letting shoulders hike up at the top.','Bouncing off the weight stack.'],
+  why:'Much safer and more joint-friendly than bench dips while loading triceps heavily.',
+  steps:['Sit tall, shoulders down, neutral handles.','Press straight down to lockout, then rise slowly to 90°.'],
+  safety:_gs([],{}), inc:_gi(1,1,0,1,1)},
+
+jm_press:{name:'Smith / barbell JM press', cat:'Push', eq:'smith', slot:'triceps', pillar:'strength', type:'reps', def:{sets:3,reps:8,wt:'65'},
+  m:{triceps:1, chest:.5}, tempo:'2 sec lower, 1 sec press',
+  setup:['Lie on a flat bench under a Smith bar (or barbell in a rack) with a shoulder-width grip.','Start with arms straight over your shoulders and wrists stacked neutrally.'],
+  cues:['Lower the bar in a controlled hybrid of a close-grip press and skullcrusher toward your upper chest/chin while keeping elbows forward.','Pause smoothly just above your chest, then drive back up through your triceps.'],
+  feel:'Intense, controlled triceps tension through the midrange.',
+  avoid:['Dropping weight fast onto your elbows or letting elbows flare wide.','Going heavy before learning the groove with a light bar.'],
+  why:'Hybrid press-extension that builds serious triceps lockout strength.',
+  steps:['Shoulder-width grip on Smith or barbell.','Lower steadily toward upper chest with elbows forward, then press up.'],
+  safety:_gs(['elbow'],{sup:1}), inc:_gi(0,0,0,0,1)},
+
+assisted_tricep_dip:{name:'Assisted triceps dip', cat:'Push', eq:'mach', slot:'triceps', pillar:'strength', type:'reps', def:{sets:3,reps:10,wt:'50'},
+  m:{triceps:1, chest:.5, front_delts:.5}, tempo:'2 sec lower, 1 sec press',
+  setup:['Set the counterweight on the assisted dip station and grip the narrower parallel handles with torso upright.','Keep your elbows tucked close behind you.'],
+  cues:['Lower yourself smoothly until elbows reach about 90°, keeping torso upright.','Press straight back up through your triceps without shrugging.'],
+  feel:'Clean vertical triceps work scaled cleanly to your strength.',
+  avoid:['Dropping shoulders forward at the bottom.','Swinging on the knee pad.'],
+  why:'Upright assisted dips build strict triceps strength with full load control.',
+  steps:['Narrow dip handles, torso upright on assist pad.','Lower to ~90° elbow bend, then press straight up.'],
+  safety:_gs(['shoulder','wrist'],{}), inc:_gi(0,0,0,0,1)},
+
+/* ==================== 8. CORE & BRACING (8 new) ==================== */
+
+cable_rope_crunch:{name:'Cable rope crunch', cat:'Core', eq:'cable', slot:'core', pillar:'strength', type:'reps', def:{sets:3,reps:14,wt:'45'},
+  m:{abs:1, obliques:.25}, tempo:'1 sec curl, 2 sec return',
+  setup:['Attach a rope to a high pulley, kneel on a padded mat a step back, and hold the rope ends beside your temples.','Lock your hips upright over your knees—your hips stay still the whole set.'],
+  cues:['Exhale and curl your ribs down toward your pelvis, rounding your upper back smoothly.','Pause a beat with your abs squeezed, then uncurl slowly back up without sitting back on your heels.'],
+  feel:'Strong, loadable contraction right down the front of your abs.',
+  avoid:['Hinging back and forth at the hips instead of flexing your trunk.','Pulling the rope down with your arms.'],
+  why:'One of the best ways to progressively overload abdominal strength.',
+  steps:['Kneel on mat, rope held beside temples, hips still.','Curl ribs down toward pelvis, squeeze abs, then uncurl slowly.'],
+  safety:_gs(['back','knee_pad'],{bone:1}), inc:_gi(1,0,0,0,1)},
+
+hanging_leg_raise:{name:'Hanging leg raise', cat:'Core', eq:'bw', slot:'core', pillar:'strength', type:'reps', def:{sets:3,reps:10,wt:'bw'},
+  m:{abs:1, obliques:.5, forearms:.5}, tempo:'1 sec lift, 2 sec lower',
+  setup:['Hang cleanly from a pull-up bar with shoulders gently engaged and legs together.','Stop any swing before starting the first rep.'],
+  cues:['Exhale and curl your pelvis up as you raise your straight (or softly bent) legs toward hip height or higher.','Lower slowly back to a quiet hang without swinging.'],
+  feel:'Deep lower and full-ab tension plus solid grip endurance.',
+  avoid:['Kipping or swinging your legs up with momentum.','Only hinging your hips without curling your pelvis.'],
+  why:'High-demand hanging core lift that builds strong abs and grip together.',
+  steps:['Quiet hang from bar, shoulders set.','Curl pelvis and lift legs smoothly, then lower slowly without swinging.'],
+  safety:_gs(['shoulder','back'],{}), inc:_gi(0,0,0,0,1)},
+
+captains_chair_raise:{name:"Captain's chair knee / leg raise", cat:'Core', eq:'bw', slot:'core', pillar:'strength', type:'reps', def:{sets:3,reps:12,wt:'bw'},
+  m:{abs:1, obliques:.5}, tempo:'1 sec lift, 2 sec lower',
+  setup:['Rest your forearms firmly on the captain\'s chair pads, press your lower back flat against the backrest, and push shoulders down away from your ears.','Start with legs hanging straight.'],
+  cues:['Exhale and curl your pelvis upward as you bring knees (or straight legs) up past hip level.','Lower slowly under control so your lower back stays calm against the pad.'],
+  feel:'Focused abdominal curling without grip fatigue limiting your set.',
+  avoid:['Slumping your shoulders up toward your ears.','Swinging your legs rapidly down and up.'],
+  why:'Backrest support eliminates swinging so your abs stay locked on the work.',
+  steps:['Forearms braced on pads, back against pad, shoulders down.','Curl knees or legs up smoothly, then lower slowly.'],
+  safety:_gs(['back'],{}), inc:_gi(0,0,0,1,1)},
+
+ab_wheel_rollout:{name:'Ab wheel rollout', cat:'Core', eq:'bw', slot:'core2', pillar:'strength', type:'reps', def:{sets:3,reps:10,wt:'bw'},
+  m:{abs:1, lats:.5, obliques:.5}, tempo:'2 sec roll out, 1 sec pull back',
+  setup:['Kneel on a folded mat holding an ab wheel (or loaded barbell) directly under your shoulders.','Tuck your tailbone slightly so your abs brace before you move.'],
+  cues:['Roll smoothly forward as far as you can while keeping your ribs down and lower back flat—never sagging.','Pull back smoothly through your abs and lats to the start.'],
+  feel:'Intense anti-extension tension across your entire front core.',
+  avoid:['Letting your lower back sag toward the floor.','Rolling out farther than your core can hold neutrally.'],
+  why:'Elite anti-extension core exercise that protects the spine under heavy lifting.',
+  steps:['Kneel on mat, tailbone slightly tucked, hands under shoulders.','Roll out only as far as your back stays flat, then pull back smoothly.'],
+  safety:_gs(['back','shoulder','wrist','knee_pad'],{prn:1}), inc:_gi(0,0,0,0,1)},
+
+cable_pallof_press:{name:'Cable Pallof press', cat:'Core', eq:'cable', slot:'core2', pillar:'strength', type:'reps', def:{sets:3,reps:10,wt:'20'},
+  uni:1, m:{abs:1, obliques:1}, tempo:'1 sec press, 2 sec hold, 1 sec return',
+  setup:['Set a single handle at chest height, stand sideways to the stack, and step out until the cable has steady tension.','Hold the handle with both hands centered at your sternum, knees soft.'],
+  cues:['Press your hands straight out in front of your chest, fighting the cable from twisting you sideways.','Hold cleanly for 1–2 seconds with hips and shoulders square, then draw back to your chest.'],
+  feel:'Deep, steady bracing along your side abs and obliques with zero spinal twisting.',
+  avoid:['Letting the cable pull your hands or ribs back toward the stack.','Shrugging your shoulders up.'],
+  why:'Gold-standard anti-rotation core drill—safe for lower backs, pregnancy, and bone-caution.',
+  steps:['Stand sideways to chest-height pulley, handle at sternum.','Press straight out without twisting, pause, then return. Then the other side.'],
+  safety:_gs([],{}), inc:_gi(1,0,0,1,1)},
+
+cable_chop_high_low:{name:'Cable woodchopper (high-to-low)', cat:'Core', eq:'cable', slot:'core', pillar:'sports', type:'reps', def:{sets:3,reps:10,wt:'25'},
+  uni:1, m:{obliques:1, abs:.75, front_delts:.25}, tempo:'1 sec chop, 2 sec return',
+  setup:['Set a single handle or rope on a high pulley and stand sideways with feet wider than shoulder width.','Grip with both hands, arms extended up toward the pulley.'],
+  cues:['Draw the handle diagonally across your body down toward your outside hip, pivoting your back foot gently.','Control the cable smoothly back up without letting it yank your torso.'],
+  feel:'Your obliques and hips driving clean diagonal power.',
+  avoid:['Twisting hard from your lower back while your feet stay glued.','Bending elbows into an arm pull.'],
+  why:'Builds loaded rotational core strength for sports and everyday lifting.',
+  steps:['High pulley, stand sideways, arms long.','Rotate smoothly diagonally toward opposite hip, then return slowly. Then the other side.'],
+  safety:_gs(['back'],{bone:1}), inc:_gi(1,0,0,0,1)},
+
+cable_chop_low_high:{name:'Cable woodchopper (low-to-high)', cat:'Core', eq:'cable', slot:'core', pillar:'sports', type:'reps', def:{sets:3,reps:10,wt:'20'},
+  uni:1, m:{obliques:1, abs:.75, side_delts:.25}, tempo:'1 sec lift, 2 sec return',
+  setup:['Set a single handle or rope on a low pulley and stand sideways in an athletic stance.','Hold the handle down near your inside hip with arms long.'],
+  cues:['Rotate smoothly through your hips and upper back to lift the handle diagonally up past your opposite shoulder.','Lower under control back down to the starting hip.'],
+  feel:'Upward rotational power through your obliques and hips.',
+  avoid:['Jerking with your lower back or shrugging your shoulders.','Keeping your back foot planted rigidly while twisting.'],
+  why:'Balances downward chops with upward diagonal core strength.',
+  steps:['Low pulley, stand sideways, handle near inside hip.','Pivot and lift diagonally up past opposite shoulder, then control back. Then the other side.'],
+  safety:_gs(['back'],{bone:1}), inc:_gi(1,0,0,0,1)},
+
+heavy_suitcase_carry:{name:'Heavy suitcase carry', cat:'Core', eq:'one', slot:'core2', pillar:'strength', type:'time', def:{sets:3,sec:35,wt:'35'},
+  uni:1, m:{obliques:1, abs:.75, forearms:.75, glutes:.25}, tempo:'Tall posture, steady steps',
+  setup:['Pick up one heavy dumbbell or kettlebell in one hand and stand tall with shoulders completely level.','Keep your free arm relaxed out slightly for balance.'],
+  cues:['Walk steadily without leaning away from or dipping toward the weighted side.','Keep your ribs stacked over your hips and switch hands cleanly after the half-time cue.'],
+  feel:'The opposite side of your waist and obliques bracing hard to keep you upright.',
+  avoid:['Tilting sideways like a teapot to counterbalance the weight.','Rushing your steps.'],
+  why:'Builds rock-solid lateral core stability and grip with zero spinal flexion or twisting.',
+  steps:['Hold one heavy weight at your side, shoulders level.','Walk tall without leaning for the timer, then switch hands.'],
+  safety:_gs([],{}), inc:_gi(0,1,0,1,1)}
+};
+
+/* ---------- Equipment requirements for every Pack A Commercial Gym move ---------- */
+const NEED_GYM = {
+  // Chest
+  bb_incline_bench:{need:[['barbell'],['bench'],['rack']],load:'bb'},
+  smith_incline_press:{need:[['smith'],['bench']],load:'smith'},
+  mach_chest_press:{need:[['chest_mach']],load:'mach'},
+  plate_incline_press:{need:[['chest_mach']],load:'mach'},
+  pec_deck_fly:{need:[['chest_mach']],load:'mach'},
+  cable_fly_mid:{need:[['cable'],['bench']],load:'stack'},
+  cable_fly_high_low:{need:[['cable']],load:'stack'},
+  cable_fly_low_high:{need:[['cable']],load:'stack'},
+  assisted_chest_dip:{need:[['dip_bar']],load:'mach',bwOk:1},
+  weighted_chest_dip:{need:[['dip_bar']],load:'db',bwOk:1},
+  db_decline_press:{need:[['bench']],load:'db'},
+  landmine_chest_press:{need:[['landmine'],['barbell']],load:'bb'},
+  // Back & Lats
+  lat_pulldown_neutral:{need:[['lat_pull','cable']],load:'stack'},
+  cable_pulldown_sa:{need:[['cable','lat_pull']],load:'stack'},
+  straight_arm_pulldown:{need:[['cable','lat_pull']],load:'stack'},
+  assisted_pull_up:{need:[['pullup','machines']],load:'mach',bwOk:1},
+  weighted_pull_up:{need:[['pullup']],load:'db',bwOk:1},
+  cable_row_wide:{need:[['cable']],load:'stack'},
+  mach_chest_row:{need:[['row_mach']],load:'mach'},
+  tbar_chest_row:{need:[['row_mach','landmine']],load:'mach'},
+  bb_pendlay_row:{need:[['barbell']],load:'bb'},
+  cable_row_sa:{need:[['cable']],load:'stack'},
+  landmine_meadows_row:{need:[['landmine'],['barbell']],load:'bb'},
+  reverse_pec_deck:{need:[['chest_mach','row_mach']],load:'mach'},
+  back_ext_45:{need:[['back_ext']],load:'db',bwOk:1},
+  // Shoulders
+  bb_seated_ohp:{need:[['barbell'],['bench'],['rack']],load:'bb'},
+  mach_shoulder_press:{need:[['shoulder_mach']],load:'mach'},
+  smith_ohp:{need:[['smith'],['bench']],load:'smith'},
+  cable_lat_raise_btb:{need:[['cable']],load:'stack'},
+  mach_lat_raise:{need:[['shoulder_mach']],load:'mach'},
+  db_leaning_lat_raise:{load:'db'},
+  cable_y_raise:{need:[['cable']],load:'stack'},
+  cable_rear_delt_fly:{need:[['cable']],load:'stack'},
+  landmine_press_sa:{need:[['landmine'],['barbell']],load:'bb'},
+  bb_shrug:{need:[['barbell']],load:'bb'},
+  // Quads & Glutes
+  bb_front_squat:{need:[['barbell'],['rack']],load:'bb'},
+  hack_squat:{need:[['leg_press']],load:'mach'},
+  leg_press_45:{need:[['leg_press']],load:'mach'},
+  smith_squat:{need:[['smith']],load:'smith'},
+  heel_elev_squat:{need:[['step','bench']],load:'db',bwOk:1},
+  mach_hip_thrust:{need:[['leg_press','hip_abd']],load:'mach'},
+  smith_bss:{need:[['smith'],['bench']],load:'smith'},
+  cable_pull_through:{need:[['cable']],load:'stack'},
+  cable_glute_kickback:{need:[['cable']],load:'stack'},
+  mach_hip_abduction:{need:[['hip_abd']],load:'mach'},
+  mach_hip_adduction:{need:[['hip_abd']],load:'mach'},
+  // Hamstrings & Calves
+  trap_bar_deadlift:{need:[['barbell']],load:'bb'},
+  seated_leg_curl:{need:[['leg_ext_curl']],load:'mach'},
+  standing_leg_curl:{need:[['leg_ext_curl']],load:'mach'},
+  assisted_nordic_curl:{need:[['bands','lat_pull']]},
+  bb_good_morning:{need:[['barbell'],['rack']],load:'bb'},
+  mach_standing_calf:{need:[['calf_mach']],load:'mach'},
+  mach_seated_calf:{need:[['calf_mach']],load:'mach'},
+  leg_press_calf:{need:[['leg_press']],load:'mach'},
+  // Biceps & Forearms
+  ez_bar_curl:{need:[['ez_bar']],load:'ez'},
+  preacher_curl:{need:[['ez_bar','machines']],load:'ez'},
+  incline_db_curl:{need:[['bench']],load:'db'},
+  bayesian_cable_curl:{need:[['cable']],load:'stack'},
+  cable_rope_hammer_curl:{need:[['cable']],load:'stack'},
+  high_cable_double_curl:{need:[['cable']],load:'stack'},
+  reverse_ez_curl:{need:[['ez_bar']],load:'ez'},
+  concentration_curl:{need:[['bench','chair']],load:'db'},
+  farmers_carry:{load:'db'},
+  // Triceps
+  cable_oh_rope_ext:{need:[['cable']],load:'stack'},
+  cable_cross_tricep_ext:{need:[['cable']],load:'stack'},
+  cable_rope_pushdown:{need:[['cable']],load:'stack'},
+  ez_skullcrusher:{need:[['ez_bar'],['bench']],load:'ez'},
+  incline_ez_oh_ext:{need:[['ez_bar'],['bench']],load:'ez'},
+  bb_close_grip_bench:{need:[['barbell'],['bench']],load:'bb'},
+  mach_tricep_dip:{need:[['chest_mach','machines']],load:'mach'},
+  jm_press:{need:[['smith','barbell'],['bench']],load:'smith'},
+  assisted_tricep_dip:{need:[['dip_bar']],load:'mach',bwOk:1},
+  // Core & Bracing
+  cable_rope_crunch:{need:[['cable']],load:'stack'},
+  hanging_leg_raise:{need:[['pullup']]},
+  captains_chair_raise:{need:[['dip_bar']]},
+  ab_wheel_rollout:{},
+  cable_pallof_press:{need:[['cable']],load:'stack'},
+  cable_chop_high_low:{need:[['cable']],load:'stack'},
+  cable_chop_low_high:{need:[['cable']],load:'stack'},
+  heavy_suitcase_carry:{load:'db'}
+};
+
+/* ---------- Upgrade existing gym IDs in place (zero duplicate IDs!) ---------- */
+const EX_UPGRADES = {
+  bb_bench_press:{slot:'hpush', pillar:'strength', safety:_gs([],{sup:1}), inc:_gi(0,0,0,1,1)},
+  lat_pulldown:{slot:'vpull', pillar:'strength', safety:_gs([],{}), inc:_gi(1,0,0,1,1)},
+  pull_up:{slot:'vpull', pillar:'bodyweight', safety:_gs(['shoulder'],{}), inc:_gi(0,0,0,0,1)},
+  chin_up:{slot:'vpull', pillar:'bodyweight', safety:_gs([],{}), inc:_gi(0,0,0,0,1)},
+  cable_row:{slot:'hpull', pillar:'strength', safety:_gs([],{}), inc:_gi(1,0,0,1,1)},
+  bb_row:{slot:'hpull', pillar:'strength', safety:_gs(['back'],{}), inc:_gi(0,0,0,0,1)},
+  face_pull:{slot:'rear', pillar:'strength', safety:_gs([],{}), inc:_gi(1,0,0,1,1)},
+  bb_ohp:{slot:'vpush', pillar:'strength', safety:_gs(['shoulder'],{}), inc:_gi(0,0,0,1,1)},
+  db_shrug:{slot:'traps', pillar:'strength', safety:_gs([],{}), inc:_gi(1,1,0,1,1)},
+  back_squat:{slot:'squat', pillar:'strength', safety:_gs(['knee','back'],{}), inc:_gi(0,0,0,0,1)},
+  leg_extension:{slot:'single', pillar:'strength', safety:_gs(['knee'],{}), inc:_gi(1,0,1,1,1)},
+  bb_hip_thrust:{slot:'glutes', pillar:'strength', safety:_gs([],{}), inc:_gi(0,0,0,1,1)},
+  step_up:{slot:'single', pillar:'strength', safety:_gs(['knee'],{}), inc:_gi(0,0,1,1,1)},
+  bb_deadlift:{slot:'hinge', pillar:'strength', safety:_gs(['back'],{bone:1}), inc:_gi(0,0,0,0,1)},
+  bb_rdl:{slot:'hinge', pillar:'strength', safety:_gs(['back'],{}), inc:_gi(0,0,0,1,1)},
+  leg_curl:{slot:'hinge', pillar:'strength', safety:_gs([],{prn:1}), inc:_gi(0,0,1,1,1)},
+  bb_curl:{slot:'biceps', pillar:'strength', safety:_gs([],{}), inc:_gi(0,0,0,1,1)},
+  cable_curl:{slot:'biceps', pillar:'strength', safety:_gs([],{}), inc:_gi(1,1,0,1,1)},
+  triceps_pushdown:{slot:'triceps', pillar:'strength', safety:_gs([],{}), inc:_gi(1,0,0,1,1)},
+  standing_calf_raise:{slot:'calves', pillar:'strength', safety:_gs([],{}), inc:_gi(0,0,1,1,1)},
+  seated_calf_raise:{slot:'calves', pillar:'strength', safety:_gs([],{}), inc:_gi(1,0,1,1,1)}
+};
+// Keep legacy keys alongside canonical gym keys so existing saved loadouts stay 100% compatible
+const NEED_UPGRADES = {
+  lat_pulldown:{need:[['lat_pull','cable','machines']],load:'stack'},
+  leg_extension:{need:[['leg_ext_curl','machines']],load:'mach'},
+  leg_curl:{need:[['leg_ext_curl','machines']],load:'mach'}
+};
+
+/* ---------- Slot pools & family dedup groups merged into SLOT (plan.js) and FAM (auto.js) ---------- */
+const SLOT_GYM = {
+  hpush:['bb_incline_bench','mach_chest_press','smith_incline_press','plate_incline_press','landmine_chest_press','pec_deck_fly','cable_fly_mid','cable_fly_high_low','cable_fly_low_high','assisted_chest_dip','weighted_chest_dip','db_decline_press'],
+  vpull:['lat_pulldown_neutral','assisted_pull_up','weighted_pull_up','cable_pulldown_sa','straight_arm_pulldown'],
+  hpull:['mach_chest_row','cable_row_wide','tbar_chest_row','bb_pendlay_row','cable_row_sa','landmine_meadows_row'],
+  vpush:['mach_shoulder_press','bb_seated_ohp','smith_ohp','landmine_press_sa'],
+  lateral:['cable_lat_raise_btb','mach_lat_raise','db_leaning_lat_raise','cable_y_raise'],
+  rear:['reverse_pec_deck','cable_rear_delt_fly'],
+  traps:['bb_shrug','farmers_carry'],
+  squat:['leg_press_45','hack_squat','bb_front_squat','smith_squat','heel_elev_squat'],
+  hinge:['seated_leg_curl','trap_bar_deadlift','back_ext_45','standing_leg_curl','assisted_nordic_curl','bb_good_morning'],
+  single:['smith_bss'],
+  glutes:['mach_hip_thrust','cable_pull_through','cable_glute_kickback','mach_hip_abduction','mach_hip_adduction'],
+  calves:['mach_standing_calf','mach_seated_calf','leg_press_calf'],
+  biceps:['ez_bar_curl','preacher_curl','incline_db_curl','bayesian_cable_curl','cable_rope_hammer_curl','high_cable_double_curl','reverse_ez_curl','concentration_curl'],
+  triceps:['cable_rope_pushdown','cable_oh_rope_ext','mach_tricep_dip','ez_skullcrusher','bb_close_grip_bench','cable_cross_tricep_ext','incline_ez_oh_ext','jm_press','assisted_tricep_dip'],
+  core:['cable_pallof_press','cable_rope_crunch','captains_chair_raise','hanging_leg_raise','cable_chop_high_low','cable_chop_low_high'],
+  core2:['cable_pallof_press','heavy_suitcase_carry','ab_wheel_rollout','captains_chair_raise']
+};
+
+const FAM_GYM = {
+  mach_chest_press:'flat', db_decline_press:'flat',
+  bb_incline_bench:'incl', smith_incline_press:'incl', plate_incline_press:'incl', landmine_chest_press:'incl',
+  pec_deck_fly:'fly', cable_fly_mid:'fly', cable_fly_high_low:'fly', cable_fly_low_high:'fly', db_fly:'fly',
+  assisted_chest_dip:'dip', weighted_chest_dip:'dip', assisted_tricep_dip:'dip', mach_tricep_dip:'dip',
+  lat_pulldown:'pulldn', lat_pulldown_neutral:'pulldn', cable_pulldown_sa:'pulldn',
+  pull_up:'pullup', assisted_pull_up:'pullup', weighted_pull_up:'pullup', chin_up:'pullup',
+  mach_chest_row:'csrow', tbar_chest_row:'csrow',
+  cable_row:'crow', cable_row_wide:'crow', cable_row_sa:'crow',
+  bb_row:'bbrow', bb_pendlay_row:'bbrow',
+  bb_seated_ohp:'ohp', mach_shoulder_press:'ohp', smith_ohp:'ohp', landmine_press_sa:'ohp',
+  lateral_raise:'latr', cable_lat_raise_btb:'latr', mach_lat_raise:'latr', db_leaning_lat_raise:'latr',
+  rear_delt_fly:'rdelt', reverse_pec_deck:'rdelt', cable_rear_delt_fly:'rdelt',
+  bb_front_squat:'sq', smith_squat:'sq', heel_elev_squat:'sq',
+  hack_squat:'lpress', leg_press_45:'lpress',
+  bb_deadlift:'dead', trap_bar_deadlift:'dead',
+  leg_curl:'lcurl', seated_leg_curl:'lcurl', standing_leg_curl:'lcurl',
+  mach_hip_thrust:'thr',
+  bulgarian_split_squat:'bss', smith_bss:'bss',
+  mach_standing_calf:'calf', standing_calf_raise:'calf', leg_press_calf:'calf', mach_seated_calf:'scalf', seated_calf_raise:'scalf',
+  ez_bar_curl:'curl', preacher_curl:'curl',
+  bayesian_cable_curl:'scurl', incline_db_curl:'scurl',
+  hammer_curl:'hcurl', cable_rope_hammer_curl:'hcurl',
+  triceps_pushdown:'pushdn', cable_rope_pushdown:'pushdn',
+  cable_oh_rope_ext:'ext', ez_skullcrusher:'ext', incline_ez_oh_ext:'ext',
+  cable_chop_high_low:'chop', cable_chop_low_high:'chop',
+  hanging_leg_raise:'hleg', captains_chair_raise:'hleg', hanging_knee_raise:'hleg'
+};
+
+/* Safe auto-merge into EX and NEED_MORE before core.js normalizes the catalog */
+if(typeof EX!=='undefined'){
+  for(const [k,u] of Object.entries(EX_UPGRADES)) if(EX[k]) Object.assign(EX[k], u);
+  Object.assign(EX, EX_GYM);
+}
+if(typeof NEED_MORE!=='undefined'){
+  for(const [k,u] of Object.entries(NEED_UPGRADES)) NEED_MORE[k]=Object.assign({}, NEED_MORE[k]||{}, u);
+  Object.assign(NEED_MORE, NEED_GYM);
+}
+
 /* ---------- 3D form figure engine ----------
    World: X forward (the way the figure faces in the side view), Y down, Z sideways.
    Near limbs (aN, lN) sit on the -Z side, far limbs (aF, lF) on +Z.
@@ -7887,7 +8902,9 @@ function riskNote(k,d){ const T=lifeStage(d), L=S.prof.limits||[], e=EX[k]||{}, 
   if(T&&T.s==='preg'&&T.late&&LATE_CUE[k]) return LATE_CUE[k];
   if(T&&T.s==='post'&&!T.gentle&&!e.warm&&((e.m||{}).abs>=1||(e.m||{}).obliques>=1)) return POST_CORE;
   if(r.preg&&T&&T.s==='preg'&&PREG_MOD.has(k)) return r.preg;
-  if(r.knee&&L.includes('knee')) return r.knee; if(r.back&&L.includes('back')) return r.back; return ''; }
+  if(r.knee&&L.includes('knee')) return r.knee;
+  if(L.includes('knee')&&e.safety&&Array.isArray(e.safety.limits)&&e.safety.limits.includes('knee_pad')) return 'Pad your knee with a folded mat or towel if kneeling bothers it.';
+  if(r.back&&L.includes('back')) return r.back; return ''; }
 // where you are, for a day: weeks pregnant or since birth, and which rules apply
 function lifeStage(d,p){ p=p||S.prof; d=d||todayISO(); const s=p.stage; if(!LSTAGE[s]) return null;
   if(s==='preg'){ const wk= p.due? 40-daysBetween(d,p.due)/7: null; return {s, wk: wk==null? null: Math.max(0,wk), late: wk==null||wk>=20}; }
@@ -8072,13 +9089,24 @@ const vb=(ms,one,many)=> isPl(ms)? many: one;
 /* ---------- gear ----------
    A gear set is what you can use in one place. Every exercise lists what it needs:
    need = groups where any one item will do; load = what adds weight; bwOk = still works with no weight. */
-const EQUIP=[['db','Dumbbells'],['bench','Bench'],['chair','Sturdy chair'],['step','Step or box'],['bb','Barbell'],['kb','Kettlebells'],['bands','Resistance bands'],['pullup','Pull-up bar'],['table','Sturdy table or desk'],['cable','Cable machine'],['machines','Weight machines'],
-  ['out','Room to walk or run'],['tread','Treadmill'],['bike','Exercise bike'],['rower','Rowing machine'],['rope','Jump rope'],
+const EQUIP=[['db','Dumbbells'],['bench','Bench'],['chair','Sturdy chair'],['step','Step or box'],
+  ['barbell','Barbell'],['bb','Barbell'],['ez_bar','EZ-bar'],['rack','Squat rack'],['smith','Smith machine'],
+  ['kettlebell','Kettlebells'],['kb','Kettlebells'],['bands','Resistance bands'],['pullup','Pull-up bar'],['dip_bar','Dip station'],['landmine','Landmine'],['table','Sturdy table or desk'],
+  ['cable','Cable machine'],['lat_pull','Lat pulldown'],['chest_mach','Chest & pec deck'],['shoulder_mach','Shoulder machine'],['row_mach','Row machine'],
+  ['leg_press','Leg press / hack squat'],['leg_ext_curl','Leg extension & curl'],['calf_mach','Calf machine'],['hip_abd','Hip abductor / adductor'],['back_ext','Back extension bench'],['machines','Weight machines'],
+  ['out','Room to walk or run'],['treadmill','Treadmill'],['tread','Treadmill'],['stair_climber','Stair climber'],['elliptical','Elliptical'],['bike','Exercise bike'],['rower','Rowing machine'],['skierg','SkiErg'],['sled','Sled / turf'],['ropes','Battle ropes'],['rope','Jump rope'],
   // recovery tools, and the extras some places have: none of these add moves to a workout, they shape the cool-down and rest days
-  ['foam','Foam roller'],['massageball','Massage ball'],['massagegun','Massage gun'],
+  ['foam_roller','Foam roller'],['foam','Foam roller'],['massageball','Massage ball'],['massagegun','Massage gun'],
   ['sauna','Sauna'],['steam','Steam room'],['coldplunge','Cold plunge or ice bath'],['tub','Bathtub'],['pool','Pool']];
+// bidirectional alias pairs between canonical Commercial Gym keys and legacy short keys (keeps all old saves working)
+const EQ_ALIAS=[['barbell','bb'],['kettlebell','kb'],['treadmill','tread'],['foam_roller','foam']];
+const MACH_KEYS=['lat_pull','chest_mach','shoulder_mach','row_mach','leg_press','leg_ext_curl','calf_mach','hip_abd','back_ext'];
+// reuse existing icon glyphs for new equipment keys (no icon redesigns)
+const EQ_IC={barbell:'bb',ez_bar:'bb',rack:'pullup',smith:'machines',kettlebell:'kb',dip_bar:'pullup',landmine:'bb',
+  lat_pull:'cable',chest_mach:'machines',shoulder_mach:'machines',row_mach:'machines',leg_press:'machines',leg_ext_curl:'machines',calf_mach:'machines',hip_abd:'machines',back_ext:'bench',
+  treadmill:'tread',stair_climber:'step',elliptical:'tread',skierg:'rower',sled:'out',ropes:'rope',foam_roller:'foam'};
 // which of those are recovery tools and extras (the cool-down and rest days use them; they don't make a place a gym)
-const REC_GEAR=['foam','massageball','massagegun','sauna','steam','coldplunge','tub','pool'];
+const REC_GEAR=['foam','foam_roller','massageball','massagegun','sauna','steam','coldplunge','tub','pool'];
 const EQN=Object.fromEntries(EQUIP);
 const NEED={
   db_bench_press:{need:[['bench']],load:'db'}, push_up:{}, decline_push_up:{need:[['bench','chair','step']]},
@@ -8091,39 +9119,63 @@ const NEED={
   wall_sit:{}, lying_leg_raise:{need:[['bench']]}, plank:{}, dead_bug:{}, superman:{}, arm_circles:{}, leg_swings:{}, bodyweight_squat:{}
 };
 Object.assign(NEED,NEED_MORE);
-const DB_LB=[5,8,10,12,15,20,25,30,35,40,45,50,55,60,70,80,90,100], DB_KG=[2,3,4,5,6,8,10,12,14,16,18,20,22,24,26,28,30,35,40];
-// weights for gear we don't list piece by piece: a loaded barbell, kettlebells, a cable or machine stack (stored in lb)
+const DB_LB=[5,8,10,12,15,20,25,30,35,40,45,50,55,60,70,80,90,100,110,120], DB_KG=[2,3,4,5,6,8,10,12,14,16,18,20,22,24,26,28,30,35,40,45,50];
+// weights for gear we don't list piece by piece: barbells (45 lb min, 5 lb steps), EZ-bar & Smith (25 lb min, 5 lb steps), kettlebells, cables & machines
 const rng=(a,b,st)=>{ const o=[]; for(let v=a;v<=b+1e-9;v+=st) o.push(Math.round(v*10)/10); return o; };
+const BAR_MIN={bb:45, ez:25, smith:25};
 const LADDER={
-  bb:{lb:[45,55,65,75,85,95,105,115,125,135,145,155,165,175,185,195,205,215,225,245,265,285,315,335,365,405], kg:[20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95,100,110,120,130,140,160,180]},
+  bb:{lb:rng(45,405,5), kg:rng(20,180,2.5)},
+  ez:{lb:rng(25,205,5), kg:rng(10,90,2.5)},
+  smith:{lb:rng(25,365,5), kg:rng(10,165,2.5)},
   kb:{lb:[10,15,20,25,30,35,40,45,50,53,60,70,80], kg:[4,6,8,10,12,14,16,20,24,28,32,36]},
-  stack:{lb:rng(5,100,5).concat(rng(110,300,10)), kg:rng(2.5,50,2.5).concat(rng(55,140,5))}};
+  stack:{lb:rng(5,100,5).concat(rng(110,300,10)), kg:rng(2.5,50,2.5).concat(rng(55,140,5))},
+  mach:{lb:rng(10,100,5).concat(rng(110,500,10)), kg:rng(5,50,2.5).concat(rng(55,230,5))}};
 const ladder=ld=>{ const L=LADDER[ld]; if(!L) return []; return S.unit==='kg'? L.kg.map(v=>Math.round(v/KG*100)/100): L.lb.slice(); };
-// the weights this person can pick for an exercise: their own dumbbells, or the standard steps for a barbell, kettlebells or a stack
-// the dumbbells a move can use: a move that takes two at once only gets the weights you have a pair of
+// the weights this person can pick for an exercise: their own dumbbells, or the standard steps for a barbell, EZ-bar, Smith, kettlebells, cable or machine
 const pairOnly=exId=>EX[exId]&&EX[exId].eq==='pair';
 const dbPairs=g=>(g&&g.db||[]).filter(w=>!(g.one||[]).some(o=>Math.abs(o-w)<.01));
 function ownW(exId,g){ const ld=(NEED[exId]||{}).load; return ld==='db'? (pairOnly(exId)? dbPairs(g): (g&&g.db||[])).slice().sort((a,b)=>a-b): ladder(ld); }
 const GEAR_PRESETS={
   home:{name:'Home',icon:'home',has:{db:1,bench:1,out:1},db:[10,15,20,25],note:'A few pairs of dumbbells and a bench'},
-  apt:{name:'Apartment gym',icon:'apt',has:{db:1,bench:1,step:1,cable:1,tread:1,bike:1},db:[5,10,15,20,25,30,35,40,45,50],note:'Dumbbells to 50, a bench and a cable machine'},
-  hotel:{name:'Hotel gym',icon:'hotel',has:{db:1,bench:1,tread:1,bike:1},db:[5,10,15,20,25,30,35,40,45,50],note:'Dumbbells to 50 and a bench'},
-  gym:{name:'Full gym',icon:'gym',has:{db:1,bench:1,step:1,bb:1,kb:1,cable:1,machines:1,pullup:1,bands:1,tread:1,bike:1,rower:1},db:[5,10,15,20,25,30,35,40,45,50,55,60,70,80,90,100],note:'Everything, including barbells and machines'},
+  apt:{name:'Apartment gym',icon:'apt',has:{db:1,bench:1,step:1,cable:1,treadmill:1,tread:1,bike:1},db:[5,10,15,20,25,30,35,40,45,50],note:'Dumbbells to 50, a bench and a cable machine'},
+  hotel:{name:'Hotel gym',icon:'hotel',has:{db:1,bench:1,treadmill:1,tread:1,bike:1},db:[5,10,15,20,25,30,35,40,45,50],note:'Dumbbells to 50 and a bench'},
+  gym:{name:'Commercial Gym',icon:'gym',
+    has:{db:1,bench:1,step:1,barbell:1,bb:1,ez_bar:1,rack:1,smith:1,kettlebell:1,kb:1,pullup:1,dip_bar:1,landmine:1,bands:1,
+      cable:1,lat_pull:1,chest_mach:1,shoulder_mach:1,row_mach:1,leg_press:1,leg_ext_curl:1,calf_mach:1,hip_abd:1,back_ext:1,machines:1,
+      treadmill:1,tread:1,stair_climber:1,elliptical:1,bike:1,rower:1,skierg:1,sled:1,ropes:1,foam_roller:1,foam:1},
+    db:[5,10,15,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95,100,110,120],
+    note:'Full dumbbells 5–120 lb, barbells/rack, EZ-bar, Smith, cables, machines, pull-up/dip & cardio'},
   park:{name:'Park',icon:'park',has:{pullup:1,bench:1,step:1,out:1},db:[],note:'A pull-up bar, a bench, steps and room to run'},
   bw:{name:'Bodyweight',icon:'bw',has:{chair:1,table:1,out:1},db:[],note:'Just you, a sturdy chair and a table'}
 };
 // equipment in plain words: what a move needs, and whether dumbbells are an optional extra
-const EQA={db:'dumbbells',bench:'a bench',chair:'a sturdy chair',table:'a sturdy table or desk',step:'a step or box',bb:'a barbell',kb:'a kettlebell',bands:'a resistance band',pullup:'a pull-up bar',cable:'a cable machine',machines:'a weight machine',out:'somewhere to walk or run',tread:'a treadmill',bike:'an exercise bike',rower:'a rowing machine',rope:'a jump rope',foam:'a foam roller',massageball:'a massage ball',massagegun:'a massage gun',sauna:'a sauna',steam:'a steam room',coldplunge:'a cold plunge or ice bath',tub:'a bathtub',pool:'a pool'};
+const EQA={db:'dumbbells',bench:'a bench',chair:'a sturdy chair',table:'a sturdy table or desk',step:'a step or box',
+  barbell:'a barbell',bb:'a barbell',ez_bar:'an EZ-bar',rack:'a squat rack',smith:'a Smith machine',kettlebell:'a kettlebell',kb:'a kettlebell',
+  bands:'a resistance band',pullup:'a pull-up bar',dip_bar:'a dip station',landmine:'a landmine attachment',
+  cable:'a cable machine',lat_pull:'a lat pulldown machine',chest_mach:'a chest press or pec deck machine',shoulder_mach:'a shoulder press machine',
+  row_mach:'a chest-supported row machine',leg_press:'a leg press or hack squat',leg_ext_curl:'a leg extension or curl machine',
+  calf_mach:'a calf raise machine',hip_abd:'a hip abductor/adductor machine',back_ext:'a 45° back extension bench',machines:'a weight machine',
+  out:'somewhere to walk or run',treadmill:'a treadmill',tread:'a treadmill',stair_climber:'a stair climber',elliptical:'an elliptical',
+  bike:'an exercise bike',rower:'a rowing machine',skierg:'a SkiErg',sled:'a turf sled',ropes:'battle ropes',rope:'a jump rope',
+  foam_roller:'a foam roller',foam:'a foam roller',massageball:'a massage ball',massagegun:'a massage gun',
+  sauna:'a sauna',steam:'a steam room',coldplunge:'a cold plunge or ice bath',tub:'a bathtub',pool:'a pool'};
 const orList=a=> a.length<2? a[0]: a.slice(0,-1).join(', ')+' or '+a[a.length-1];
-function gearNeed(id){ const n=NEED[id]||{}, parts=(n.need||[]).map(g=>orList(g.map(k=>EQA[k]))); if(n.load==='db'&&!n.bwOk) parts.unshift('dumbbells'); return parts; }
+function gearNeed(id){ const n=NEED[id]||{}, parts=(n.need||[]).map(g=>orList([...new Set(g.map(k=>EQA[k]||k))])); if(n.load==='db'&&!n.bwOk) parts.unshift('dumbbells'); return parts; }
 const gearOpt=id=>{ const n=NEED[id]||{}; return n.load==='db'&&!!n.bwOk; };
 function gearText(id){ const p=gearNeed(id); return p.length? cap1(listJoin(p)): 'No equipment'; }
 // figures leave the dumbbells out when the day's equipment has none and the move works without them
 function figMap(id){ const ex=EX[id], n=NEED[id]; if(!ex||!n||!gearOpt(id)||!ex.anim||!ex.anim.db||ex.anim.db==='none') return id;
   let g=null; try{ g=gearOf((typeof ui!=='undefined'&&ui.date)||todayISO()); }catch(e){ return id; } return g&&avail(id,g)==='bw'? bwVar(id): id; }
-// what this gear set can do with an exercise: 'db' (weighted), 'bw' (bodyweight) or false
+// check whether gear set g satisfies equipment key k (handles legacy aliases & umbrella `machines`)
+function hasEq(g,k){ if(!g||!g.has) return false; if(g.has[k]) return true;
+  for(const [a,b] of EQ_ALIAS) if((k===a&&g.has[b])||(k===b&&g.has[a])) return true;
+  if(k==='machines'&&MACH_KEYS.some(m=>g.has[m])) return true;
+  // legacy gym profiles saved with `machines:1` before granular machine keys existed still unlock machine moves
+  if(MACH_KEYS.includes(k)&&g.has.machines&&!MACH_KEYS.some(m=>g.has[m])) return true;
+  return false; }
+// what this gear set can do with an exercise: 'db', 'bb', 'ez', 'smith', 'kb', 'stack', 'mach', 'bw' or false
 function avail(id,g){ const n=NEED[id]||{}; if(!g) return 'bw';
-  for(const grp of (n.need||[])) if(!grp.some(k=>g.has[k])) return false;
+  for(const grp of (n.need||[])) if(!grp.some(k=>hasEq(g,k))) return false;
   if(n.load==='db'){ if(g.has.db&&(pairOnly(id)? dbPairs(g): (g.db||[])).length) return 'db'; return n.bwOk? 'bw': false; }
   if(LADDER[n.load]) return n.load;
   return 'bw'; }
@@ -8138,6 +9190,62 @@ const LIMITS={
     // newer library: jumps, landings and deep knee bends (gentle kneeling stretches stay, with a "pad your knees" note)
     'ply_squat_jump','ply_broad_jump','ply_lateral_skater','ply_box_jump','ath_pogo_hop','ath_fast_feet','ath_explosive_step_up','lnd_snap_down','lnd_single_leg_snap','lnd_step_off_stick','lnd_mini_jump_stick','lnd_broad_hop_stick','lnd_lateral_hop_stick','lnd_single_leg_hop_stick','lnd_quarter_turn_stick','bal_barre_plie','bal_barre_squat_pulse','mob_worlds_greatest','rot_step_pivot_drive']}
 };
+/* ---------- unified exercise catalog normalizer ----------
+   Standardizes every exercise in EX across all data packs with:
+   - pillar: one of the 7 Batch 2 Universal Pillars
+   - safety: {limits, supine_late_preg, prone_preg, high_impact, bone_caution}
+   - inc:    {seated_ok, one_arm_ok, one_leg_ok, senior_ok, teen_ok} (Batch 3 ready)
+   - anim:   safe timing-only stub {np:1,...} when no 3D pose exists yet
+   And dynamically merges explicit safety flags into LIMITS, SUPINE, PRONE, JUMPS and BONE_FLEX. */
+const PILLAR_IDS=['strength','bodyweight','cardio','conditioning','mobility','mindbody','sports'];
+(function normCatalog(){
+  const addU=(arr,k)=>{ if(Array.isArray(arr)&&!arr.includes(k)) arr.push(k); };
+  const hasAny=(arr,k)=>Array.isArray(arr)&&arr.includes(k);
+  const inferPillar=(k,ex)=>{
+    if(PILLAR_IDS.includes(ex.pillar)) return ex.pillar;
+    if(ex.rec||ex.ph==='cool'||ex.cat==='Stretch') return 'mobility';
+    if(ex.ph==='cardio'||ex.cardio) return ex.kind==='int'? 'conditioning': 'cardio';
+    if(/^(yog_|pil_|bal_)/.test(k)) return 'mindbody';
+    if(/^(ply_|ath_|lnd_|rot_)/.test(k)||ex.pw) return 'sports';
+    if(/^(mob_)/.test(k)||ex.ph==='warm') return 'mobility';
+    const n=NEED[k]||{};
+    if(!n.load&&!(n.need||[]).some(g=>g.some(x=>['barbell','bb','ez_bar','smith','cable','machines','kettlebell','kb',...MACH_KEYS].includes(x)))) return 'bodyweight';
+    return 'strength';
+  };
+  for(const [k,ex] of Object.entries(EX)){
+    ex.pillar=inferPillar(k,ex);
+    // safety flags: merge existing table membership with explicit ex.safety tags
+    const s=ex.safety&&typeof ex.safety==='object'? ex.safety: {};
+    const lims=new Set(Array.isArray(s.limits)? s.limits: []);
+    for(const [lk,lo] of Object.entries(LIMITS)) if(lo.ex.includes(k)) lims.add(lk);
+    const sup= s.supine_late_preg!=null? (s.supine_late_preg?1:0): (hasAny(SUPINE,k)?1:0);
+    const prn= s.prone_preg!=null? (s.prone_preg?1:0): (hasAny(PRONE,k)?1:0);
+    const imp= s.high_impact!=null? (s.high_impact?1:0): (hasAny(JUMPS,k)?1:0);
+    const bone= s.bone_caution!=null? (s.bone_caution?1:0): (hasAny(BONE_FLEX,k)?1:0);
+    ex.safety={limits:[...lims], supine_late_preg:sup, prone_preg:prn, high_impact:imp, bone_caution:bone};
+    // push back into runtime limit tables so every filter/swap respects single-source tagging
+    for(const lk of ex.safety.limits) if(LIMITS[lk]) addU(LIMITS[lk].ex, k);
+    if(sup) addU(SUPINE, k);
+    if(prn) addU(PRONE, k);
+    if(imp) addU(JUMPS, k);
+    if(bone) addU(BONE_FLEX, k);
+    // Batch 3 inclusive metadata defaults (preserved if explicitly tagged)
+    const inc=ex.inc&&typeof ex.inc==='object'? ex.inc: {};
+    const upperOnly=!ex.warm&&Object.keys(ex.m||{}).length>0&&Object.keys(ex.m).every(m=>!['quads','hamstrings','glutes','calves','adductors'].includes(m));
+    ex.inc={
+      seated_ok: inc.seated_ok!=null? (inc.seated_ok?1:0): (upperOnly&&!imp&&!/pull_up|chin_up|push_up|dip|plank|burpee|mountain|inchworm|barbell_row|bb_row|pendlay/.test(k)? 1: 0),
+      one_arm_ok: inc.one_arm_ok!=null? (inc.one_arm_ok?1:0): ((upperOnly&&(ex.uni||ex.eq==='one'||ex.eq==='pair'||ex.eq==='cable'))? 1: 0),
+      one_leg_ok: inc.one_leg_ok!=null? (inc.one_leg_ok?1:0): ((!upperOnly&&!ex.warm&&!!ex.uni)? 1: 0),
+      senior_ok: inc.senior_ok!=null? (inc.senior_ok?1:0): (!imp&&!bone&&!ex.pw? 1: 0),
+      teen_ok: inc.teen_ok!=null? (inc.teen_ok?1:0): (!/good_morning|nordic/.test(k)? 1: 0)
+    };
+    if(inc.tree) ex.inc.tree=inc.tree;
+    if(inc.tier!=null) ex.inc.tier=inc.tier;
+    if(inc.prereq) ex.inc.prereq=inc.prereq;
+    // guaranteed clean no-animation fallback stub for any pose-less exercise
+    if(!ex.anim&&!ex.rec) ex.anim={np:1, db:'none', props:[], tAB:ex.pw?.6:1.2, tBA:ex.pw?1.4:1.6, stepU:(ex.steps||[]).map((_,i)=>i)};
+  }
+})();
 // moves that wait until you're ready: no pull-ups before your first one, no harder push-ups before 5 in a row
 const notYet=p=>[...(p.pull==='none'? ['pull_up','chin_up']: []),...(p.push==='lo'? ['decline_push_up','pike_push_up','diamond_push_up']: [])];
 /* positions a move asks your body to get into and hold. Your answer for each (Profile, or a swap mid-workout) decides
@@ -8292,6 +9400,7 @@ function migrateV1(d){
 const S_BW=s=>Object.values(s.gear.sets).some(g=>!g.has.db&&!g.has.bench);
 const guessIcon=n=>{ n=String(n||'').toLowerCase(); return /hotel/.test(n)?'hotel': /apart|condo/.test(n)?'apt': /park|outdoor/.test(n)?'park': /gym/.test(n)?'gym': /body|travel|no equip/.test(n)?'bw': /home|house|garage|office/.test(n)?'home':'custom'; };
 function cleanGearSet(id,g){ const has={}; for(const [k] of EQUIP) if(g&&g.has&&g.has[k]) has[k]=1;
+  for(const [a,b] of EQ_ALIAS) if(has[a]||has[b]){ has[a]=1; has[b]=1; }
   const db=[...new Set((Array.isArray(g&&g.db)? g.db: []).map(Number).filter(v=>v>0&&v<=300).map(v=>Math.round(v*100)/100))].sort((a,b)=>a-b).slice(0,40);
   if(!db.length) delete has.db; else has.db=1;
   // weights you have just one of (the rest are pairs)
@@ -8824,6 +9933,7 @@ const TPL={
   dayC:{name:'Daily C',warm:['arm_circles'],slots:['single','hpush','hpull','triceps','core2','glutes']}
 };
 SLOT.traps=['db_shrug','upright_row'];
+if(typeof SLOT_GYM!=='undefined') for(const [sk,arr] of Object.entries(SLOT_GYM)){ SLOT[sk]=SLOT[sk]||[]; for(const k of arr) if(EX[k]&&!SLOT[sk].includes(k)) SLOT[sk].push(k); }
 const SPLIT={2:[['fullA',0],['fullB',3]],3:[['fullA',0],['fullB',2],['fullA',4]],4:[['upA',0],['loA',1],['upB',3],['loB',4]],
   5:[['upA',0],['loA',1],['upB',3],['loB',4],['fullA',5]],6:[['upA',0],['loA',1],['upB',2],['loB',3],['upA',4],['loA',5]]};
 const DAYMAP={1:[0],2:[0,3],3:[0,2,4],4:[0,1,3,4],5:[0,1,2,3,4],6:[0,1,2,3,4,5],7:[0,1,2,3,4,5,6]};
@@ -9616,6 +10726,7 @@ const ANCH_SLOTS=new Set(['squat','hinge','hpush','vpull','hpull','vpush']);
 // near-twins: one of each family a session, so a second chest or leg move brings a new angle
 const FAM={bb_bench_press:'flat',db_bench_press:'flat',db_floor_press:'flat',bb_ohp:'ohp',seated_ohp:'ohp',standing_ohp:'ohp',back_squat:'sq',goblet_squat:'sq',kb_goblet_squat:'sq',
   bb_rdl:'rdl',db_rdl:'rdl',kb_deadlift:'rdl',bb_hip_thrust:'thr',hip_thrust:'thr',glute_bridge:'thr',oh_tricep_ext:'ext',skull_crusher:'ext',db_curl:'curl',bb_curl:'curl',cable_curl:'curl'};
+if(typeof FAM_GYM!=='undefined') Object.assign(FAM,FAM_GYM);
 const hsh=s=>{ let h=7; for(const c of String(s)) h=(h*31+c.charCodeAt(0))>>>0; return h; };
 const gid=(i,k)=>'g'+i.toString(36)+(hsh(k)%1679616).toString(36).padStart(4,'0');
 
@@ -9728,7 +10839,8 @@ function presc(k,role,d,g,ctx){ const ex=EX[k], H=lastExp(k,d), a=avail(k,g), [l
       else if(b>=ps&&!lowE&&!H.miss){ s=Math.min(Math.max(90,ex.def.sec*2),ps+5); pg=['up','+5 sec']; }
       else { s=ps; pg=['hold','same time']; } }
     if(ctx.deload){ s=Math.max(10,Math.round(s*.8/5)*5); pg=['down','lighter week']; }
-    return {sec:s,wt:'bw',pg}; }
+    const ld0=(NEED[k]||{}).load, tw= ld0&&(a==='db'||LADDER[a])? String(guessW(k,d,g,ownW(k,g))): 'bw';
+    return {sec:s,wt:tw,pg}; }
   const ld=(NEED[k]||{}).load, weighted= ld&&(a==='db'||LADDER[a]);
   if(!weighted){ // bodyweight: more reps each time, and a harder version once 20 come easily (see pickAnchor)
     let r, pg;
@@ -9767,28 +10879,55 @@ function presc(k,role,d,g,ctx){ const ex=EX[k], H=lastExp(k,d), a=avail(k,g), [l
     // the lightest weight you own would be too much for a first go at this one: bodyweight first
     if(w==='bw') return {reps:Math.max(lo,ex.def.reps||lo),wt:'bw',pg}; }
   if(ctx.deload){ const w2=own.length? (snapW(w*.9,own)||w): Math.round(w*.9); if(w2<w) w=w2; r=lo; pg=['down','lighter week']; }
-  return {wt:String(w),reps:Math.max(1,Math.round(r)),pg}; }
+  const cal=(!H&&(ld==='stack'||ld==='mach'))? 1: 0;
+  return {wt:String(w),reps:Math.max(1,Math.round(r)),pg,cal}; }
 // a move you've never done: scaled from a related move you have done, else a careful guess for your experience
 /* Everything is worked out as the total weight moved (two dumbbells count twice), so a goblet squat with one 25 and a lunge
-   holding two dumbbells compare fairly. Two legs to one (a squat or Romanian deadlift you know to a lunge, split squat,
-   step-up or single-leg deadlift): about 60% of the two-leg total (0.55 to 0.65 is typical), and back the other way. A
-   reference that went badly last time (sets missed, reps two or more short, or rated hard) counts for 15% less. The guess snaps down to a weight you
-   own; if even the lightest is well over it, a move that can be done without weights starts at bodyweight. */
+   holding two dumbbells compare fairly.
+   - Barbells, EZ-bars and Smith bars enforce realistic minimums (45 lb barbell, 25 lb EZ-bar/Smith) and snap to 5 lb steps.
+     Converting from dumbbell logs to a first-time barbell/EZ/Smith compound scales conservatively (~1.15–1.22× total DB load)
+     bounded safely for first exposure, starting at the low end of the rep range.
+   - Cables and machines vary widely by gym (1:1 vs 2:1 pulley ratios, sled/cam leverage), so unlogged cable/machine moves
+     never extrapolate extreme starting loads from dumbbell logs; they start conservatively and calibrate after Set 1. */
 const TOTW=(k,w)=>(EX[k].eq==='pair'? 2: 1)*w;
 const LOWC=k=>EX[k]&&EX[k].type==='reps'&&!EX[k].warm&&['quads','glutes','hamstrings'].includes(topM(k))&&!!(NEED[k]||{}).load;
 const uniLower=k=>LOWC(k)&&!!EX[k].uni;
-function guessW(k,d,g,own){ const ex=EX[k], def=+ex.def.wt||0, per=ex.eq==='pair'? 2: 1;
-  const fit=T=>{ const w=T/per; if(!own.length) return Math.max(1,Math.round(w));
-    if(own[0]>w*1.15&&(NEED[k]||{}).bwOk) return 'bw'; return snapW(w,own); };
+const snapBar=(w,ld)=>{ const mn=BAR_MIN[ld]||45; return Math.max(mn, Math.round(w/5)*5); };
+function guessW(k,d,g,own){ const ex=EX[k], nd=NEED[k]||{}, ld=nd.load||'', def=+ex.def.wt||0, per=ex.eq==='pair'? 2: 1;
+  const isBar=ld==='bb'||ld==='ez'||ld==='smith', isStackMach=ld==='stack'||ld==='mach';
+  const p=S.prof, expF=(p.exp==='new'?.75:p.exp==='back'?.85:1)*(sexOf(p)==='f'?.65:sexOf(p)==='x'?.8:1)*((p.age||0)>=55?.85:1);
+  const fit=T=>{
+    if(isBar){ const b=snapBar(T,ld); return own.length? Math.max(BAR_MIN[ld], snapW(b,own)): b; }
+    const w=T/per; if(!own.length) return Math.max(isStackMach? 10: 1, Math.round(w/5)*5||Math.round(w));
+    if(own[0]>w*1.15&&nd.bwOk) return 'bw'; return snapW(w,own); };
   const ref=j=>{ const h=lastExp(j,d); if(!h) return 0; const wj=Math.max(0,...h.sets.map(x=>x.w||0)), short=h.sets.some(x=>x.pr&&(x.r||0)<=x.pr-2); return wj>0? TOTW(j,wj)*(h.miss>0||h.f==='h'||short? .85: 1): 0; };
+  // cables & machines: start conservatively without extrapolating wildly from small DB/BB logs (pulley & leverage ratios vary by gym)
+  if(isStackMach){
+    const base=Math.max(ld==='mach'? 15: 10, Math.round((def||40)*expF/5)*5);
+    for(const pool of Object.values(SLOT)) if(pool.includes(k)) for(const j of pool){ if(j===k||!EX[j]) continue;
+      if((NEED[j]||{}).load!==ld) continue; const dj=+EX[j].def.wt||0; if(!dj||!def) continue;
+      const T=ref(j); if(T>0){ const est=T*def/dj; const loB=Math.max(ld==='mach'? 10: 5, def*.5), hiB=Math.max(loB, def*1.15);
+        return fit(Math.max(loB, Math.min(hiB, est))); } }
+    return fit(base); }
   // the same slot, same kind (both two-legged or both one-legged): scaled by their usual weights
   for(const pool of Object.values(SLOT)) if(pool.includes(k)) for(const j of pool){ if(j===k||!EX[j]) continue; const dj=+EX[j].def.wt||0; if(!dj||!def) continue;
-    if(LOWC(k)&&LOWC(j)&&!!EX[k].uni!==!!EX[j].uni) continue; const T=ref(j); if(T>0) return fit(T*TOTW(k,def)/TOTW(j,dj)); }
+    if(LOWC(k)&&LOWC(j)&&!!EX[k].uni!==!!EX[j].uni) continue;
+    const T=ref(j); if(T<=0) continue;
+    const jld=(NEED[j]||{}).load||'';
+    // conservative DB -> Barbell / EZ-bar / Smith first-exposure scaling (~1.15–1.20x total DB weight, safely capped)
+    if(isBar&&jld==='db'){
+      const mult= ld==='ez'||ex.slot==='vpush'||ex.slot==='hpull'||ex.slot==='biceps'||ex.slot==='triceps'? 1.15: 1.2;
+      const cap=Math.max(BAR_MIN[ld], Math.round((def||BAR_MIN[ld])*1.35/5)*5);
+      return fit(Math.min(cap, T*mult)); }
+    return fit(T*TOTW(k,def)/TOTW(j,dj)); }
   // two legs to one, or one to two, across the squat, hinge and single-leg slots
   if(LOWC(k)) for(const j of [...new Set([...SLOT.squat,...SLOT.hinge,...SLOT.single])]){ if(j===k||!LOWC(j)||!!EX[j].uni===!!ex.uni) continue;
-    const T=ref(j); if(T>0) return fit(ex.uni? T*.6: T/.6); }
-  const p=S.prof, f=(p.exp==='new'?.75:p.exp==='back'?.85:1)*(sexOf(p)==='f'?.65:sexOf(p)==='x'?.8:1)*((p.age||0)>=55?.85:1);
-  return own.length? snapW(Math.max(own[0],def*f),own): Math.max(1,Math.round(def*f)); }
+    const T=ref(j); if(T<=0) continue;
+    const est= ex.uni? T*.6: T/.6;
+    if(isBar&&(NEED[j]||{}).load==='db'){ const cap=Math.max(BAR_MIN[ld], Math.round((def||BAR_MIN[ld])*1.35/5)*5); return fit(Math.min(cap, est)); }
+    return fit(est); }
+  if(isBar) return fit(Math.max(BAR_MIN[ld], (def||BAR_MIN[ld])*expF));
+  return own.length? snapW(Math.max(own[0],def*expF),own): Math.max(1,Math.round(def*expF)); }
 
 /* ----- picking moves -----
    The big lifts stay the same for a whole 4-week block so they can progress, unless one stalls; the next block
@@ -9859,7 +10998,7 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
   // a first pass of a few sets each, so a short session still covers its main moves; time left adds sets after
   const perMove=Math.max(2,Math.min(R.maxSets,Math.floor(lift/2.5/Math.min(4,ATYPES[type].slots.length))));
   const fams=()=>new Set(items.map(x=>FAM[x.ex]).filter(Boolean));
-  const HINGE_SPINE=new Set(['bb_rdl','db_rdl','bb_deadlift','kb_deadlift','single_leg_rdl','good_morning','kb_swing','bb_row','db_bent_row']);
+  const HINGE_SPINE=new Set(['bb_rdl','db_rdl','bb_deadlift','kb_deadlift','single_leg_rdl','good_morning','bb_good_morning','kb_swing','bb_row','bb_pendlay_row','db_bent_row']);
   const add=(slot,force)=>{ const fm=fams(), pool=(SLOT[slot]||[]).filter(k=>EX[k]&&!EX[k].warm&&!used.has(k)&&!(FAM[k]&&fm.has(FAM[k]))&&!lim.has(k)&&avail(k,g)&&!loadsTired(k)&&mLevel(topM(k),ws)!==-2);
     let c=pool.filter(k=>Object.entries(EX[k].m).some(([m,w])=>w>=.5&&(rem[m]||0)>=(force?1.5:1))&&gain(k)>=1.5); if(!c.length) return false;
     const spareK=k=>((R.spare||X.hard===2||(SG&&SG.ms.has('lower_back')&&SG.lvl<.5)||(AG&&AG.hingeSwap))&&(EX[k].m.lower_back||0)>=.5)||(AG&&AG.hingeSwap&&HINGE_SPINE.has(k));
@@ -10813,9 +11952,10 @@ function openCompare(a,b){ const A=S.weeks[a], others=Object.values(S.weeks).fil
     ${compareCard(tplVol(A),tplVol(B),A.name,B.name)}`); }
 
 /* ---------- Today ---------- */
-function gearSum(g){ const eq=EQUIP.filter(([k])=>g.has[k]&&k!=='db').map(([,n])=>n.toLowerCase());
-  const db=g.has.db&&g.db.length? `dumbbells ${dbSummary(g)}`: '';
-  const all=[db,...eq].filter(Boolean); return all.length? cap1(all.join(' · ')): 'No equipment'; }
+function gearSum(g){ const eq=[...new Set(EQUIP.filter(([k])=>g.has[k]&&k!=='db'&&k!=='machines').map(([,n])=>n.toLowerCase()))];
+  const db=g.has.db&&g.db.length? `dumbbells ${g.db.length>6? `${fmt(toU(g.db[0]))}–${fmt(toU(g.db[g.db.length-1]))} ${unit()}`: dbSummary(g)}`: '';
+  const shown=eq.slice(0,5), extra=eq.length-shown.length;
+  const all=[db,...shown,extra>0?`+${extra} more`:''].filter(Boolean); return all.length? cap1(all.join(' · ')): 'No equipment'; }
 function greet(d){ if(d!==todayISO()) return esc(nice(d,{weekday:'long',month:'long',day:'numeric'}));
   const h=new Date().getHours(), w= h<5? 'Up late': h<12? 'Good morning': h<17? 'Good afternoon': 'Good evening';
   return esc(w+(S.prof.name? ', '+S.prof.name: '')); }
@@ -11363,10 +12503,13 @@ function curItem(items,p){ if(ui.active==='fin') return null; let it=items.find(
 function setLabel(it,done){ if(exOf(it).type==='time') return `Start set ${done+1} · ${it.sec} sec`; return it.sets>1? `Set ${done+1} of ${it.sets} done`: 'Done'; }
 /* one exercise fills the screen without scrolling: what to do at the top, the stage in the middle (the moving figure,
    or a big timer while a timed set or a rest runs, or the set editor), and the sets with the main button at the bottom */
+const CAL_CUE='Machine and cable weights vary by gym — pick a weight that leaves ~2 reps in reserve; Spotter locks onto your number after Set 1.';
+function calNote(it,p,d){ const ld=(NEED[it.ex]||{}).load; if(ld!=='stack'&&ld!=='mach') return '';
+  if(doneOf(p,it)>0) return ''; return lastExp(it.ex,d)? '': CAL_CUE; }
 function paneFor(it,items,p,d){
   const ex=exOf(it), timing=T&&T.id===it.id&&T.date===d, pane=ui.pane==='swap'? 'watch': ui.pane||'watch';
   const slow= it.pg&&/slow/.test(it.pg[1]||'')? (it.pg[0]==='down'? 'Much lighter today, so lower it slowly, about 3 seconds down. Slow reps keep it challenging.': 'Lower it slowly, about 3 seconds down. That keeps it hard until the next weight up is in reach.'): '';
-  const st=ex.steps||[], cue= posNote(it.ex)||riskNote(it.ex,d)||dampNote(d,it)||slow||(it.gr==='legs'? `Easy on your legs after today's leg work, so ${ex.name.toLowerCase()} instead of running or jumping.`: '')||(st.length>1? st[1]: st[0]||'');
+  const st=ex.steps||[], cue= posNote(it.ex)||riskNote(it.ex,d)||dampNote(d,it)||calNote(it,p,d)||slow||(it.gr==='legs'? `Easy on your legs after today's leg work, so ${ex.name.toLowerCase()} instead of running or jumping.`: '')||(st.length>1? st[1]: st[0]||'');
   const E=ui.edit&&ui.edit.id===it.id? ui.edit: null, edOpen=!!E&&!E.auto, rest=!!R&&R.date===d&&!R.go&&!(T&&T.date===d)&&(R.up||(R.paused||R.end-Date.now())>5000);
   // what takes the figure's place: the set editor, the set just done (while resting), or the list of sets done
   const fins=finOn(it,d), cele=celeOn(it,d), panel= cele||fins? '': edOpen? qEditor(it,p,E): rest&&E&&E.auto? setDone(it,p,E,d): ui.logv===it.id&&doneOf(p,it)? logList(it,p,d): '';
@@ -11656,8 +12799,9 @@ function openEquip(d){ const L=planOf(d).L; if(!L){ toast('Rest day: nothing to 
     return `<li class="eq ${state}"><div class="vl1"><span class="gd g-${exGroup(it.ex)}"></span>${state==='swap'?`<s>${esc(EX[it.ex].name)}</s>${ico('fwd')}<b>${esc(EX[o.ex].name)}</b>`: state==='gone'?`<s>${esc(EX[it.ex].name)}</s><small>nothing here works the same muscles</small>`:`<b>${esc(EX[it.ex].name)}</b><small>${o.wt!==it.wt?`${it.wt==='bw'?'bodyweight':wDisp(+it.wt)} → ${o.wt==='bw'?'bodyweight':wDisp(+o.wt)}`:'no change'}</small>`}</div>
       ${state!=='same'&&al.length?`<div class="chips">${al.map(k=>`<button class="chip sm" data-act="eqalt" data-id="${it.id}" data-v="${k}">${esc(EX[k].name)}</button>`).join('')}</div>`:''}</li>`; }).join('');
   const nsw=L.items.filter(it=>{ const o=out.find(x=>x.id===it.id); return !exOf(it).warm&&(!o||o.ex!==it.ex); }).length;
+  const hasComm=Object.values(S.gear.sets).some(x=>hasEq(x,'barbell')&&hasEq(x,'cable')&&hasEq(x,'leg_press'));
   openSheet(`<div class="shh"><h2>Equipment ${d===todayISO()?'today':'on '+esc(nice(d,{weekday:'long'}))}</h2><button class="btn ghost sm" data-act="close">Close</button></div>
-    <div class="eqopts">${Object.values(S.gear.sets).map(x=>`<button class="eqo${x.id===E2.g?' on':''}" data-act="eqpick" data-g="${x.id}">${loIcon(x,'sm')}<span><b>${esc(x.name)}</b><small>${esc(gearSum(x))}</small></span></button>`).join('')}</div>
+    <div class="eqopts">${Object.values(S.gear.sets).map(x=>`<button class="eqo${x.id===E2.g?' on':''}" data-act="eqpick" data-g="${x.id}">${loIcon(x,'sm')}<span><b>${esc(x.name)}</b><small>${esc(gearSum(x))}</small></span></button>`).join('')}${!hasComm&&Object.keys(S.gear.sets).length<8?`<button class="eqo" data-act="eqgym">${loIcon(GEAR_PRESETS.gym,'sm')}<span><b>+ Commercial Gym</b><small>1-tap full gym preset (barbells, cables &amp; machines)</small></span></button>`:''}</div>
     <div class="ins ${nsw?'':'good'}">${ico(nsw?'spark':'check')}<div><b>${nsw? `${plural(nsw,'exercise')} ${nsw===1?'changes':'change'} with ${esc(g.name)}`: `Everything works with ${esc(g.name)}`}</b><span>${nsw?'Spotter picked the closest match for the same muscles. Tap another option to use it instead.':'Weights round to what this equipment has.'}</span></div></div>
     <ul class="vlist eqlist">${rows}</ul>
     ${(()=>{ const away=E2.g!==S.gear.def&&d>=todayISO(), R=tmpRange(d), to= away&&E2.to? E2.to: d, more= away&&to>d? tmpDays(g,addD(d,1),to): [], T=S.gearTmp&&S.gear.sets[S.gearTmp.g]? S.gearTmp: null;
@@ -11820,7 +12964,13 @@ function recCard(id,cls){ const ex=EX[id], k=ex.rec, pc='var(--pc,#6FDDF0)';
    The body map with the muscles it works lit up, its group's icon, what it works and its pace. Same size as a recovery card. */
 const noPose=id=>!!(EX[id]&&(EX[id].rec||(EX[id].anim||{}).np));
 const NX_IC={yoga:'breath',dance:'spark',athletic:'up',landing:'up',trot:'body',rotpow:'body',rotcore:'body'};
-function moveCard(id,cls){ const ex=EX[id], pc='var(--pc,#6FDDF0)', mm=ex.hm||ex.m||{}, gs=nxGroups(id)||[], ic=NX_IC[gs[0]]||'spark';
+function moveCard(id,cls){ const ex=EX[id], pc='var(--pc,#6FDDF0)', mm=ex.hm||ex.m||{}, gs=nxGroups(id)||[];
+  const ld=(NEED[id]||{}).load, nd=((NEED[id]||{}).need||[]).flat();
+  const gymIc= ld==='bb'||ld==='ez'||nd.includes('barbell')||nd.includes('ez_bar')||nd.includes('landmine')? 'bb'
+    : ld==='stack'||nd.includes('cable')||nd.includes('lat_pull')? 'cable'
+    : ld==='mach'||ld==='smith'||nd.some(x=>MACH_KEYS.includes(x)||x==='smith')? 'machines'
+    : ld==='db'? 'db' : ld==='kb'? 'kb' : nd.includes('pullup')||nd.includes('dip_bar')? 'pullup' : 'body';
+  const ic=NX_IC[gs[0]]||gymIc;
   // muscles in warm heat colors, like every other body map in the app
   const map=bodySVG(mm,1,null,(m,v)=> v>0? heat(Math.min(1,.35+v*.6)): '')
     .replace('<svg viewBox="0 0 410 420" class="bodysvg"','<svg x="0" y="4" width="232" height="212" viewBox="0 0 410 420" class="bodysvg"');
@@ -11834,9 +12984,15 @@ function moveCard(id,cls){ const ex=EX[id], pc='var(--pc,#6FDDF0)', mm=ex.hm||ex
 /* ---------- Loadouts: like custom classes. Pick one from the list, see what's in it, change it, equip it. ---------- */
 const WORK_IDS=()=>Object.keys(EX).filter(k=>!EX[k].warm||EX[k].ph==='cardio');
 const unlocks=g=>WORK_IDS().filter(k=>avail(k,g)).length;
-const SLOT_GROUPS=[['Weights',['db','kb','bb','bands']],['Benches and supports',['bench','chair','table','step']],['Bars and machines',['pullup','cable','machines']],['For cardio',['out','tread','bike','rower','rope']],['Recovery tools',['foam','massageball','massagegun']],['Spa and pool',['sauna','steam','coldplunge','tub','pool']]];
-// pieces with no moves yet (swimming waits until Spotter can log distance)
-const SOON=new Set(['pool']);
+const SLOT_GROUPS=[
+  ['Free weights & bars',['db','barbell','ez_bar','kettlebell','bands']],
+  ['Racks, benches & stations',['bench','rack','smith','pullup','dip_bar','landmine','chair','table','step']],
+  ['Cables & machines',['cable','lat_pull','chest_mach','shoulder_mach','row_mach','leg_press','leg_ext_curl','calf_mach','hip_abd','back_ext']],
+  ['Cardio & turf',['out','treadmill','stair_climber','elliptical','bike','rower','skierg','sled','ropes','rope']],
+  ['Recovery tools',['foam_roller','massageball','massagegun']],
+  ['Spa and pool',['sauna','steam','coldplunge','tub','pool']]];
+// pieces prepped for future packs (cardio/turf Pack D & swim distance logging)
+const SOON=new Set(['pool','stair_climber','elliptical','skierg','sled','ropes']);
 const isOne=(g,w)=>(g.one||[]).some(o=>Math.abs(o-w)<.01);
 function dbSummary(g){ if(!(g.has.db&&g.db.length)) return 'None'; const pr=g.db.filter(w=>!isOne(g,w)), on=g.db.filter(w=>isOne(g,w));
   return [pr.length? `${pr.map(w=>fmt(toU(w))).join(', ')} ${unit()} pairs`: '', on.length? `just one ${on.map(w=>fmt(toU(w))).join(', ')} ${unit()}`: ''].filter(Boolean).join(', '); }
@@ -11853,8 +13009,8 @@ function loPreview(g,d){ const r=planOf(d); if(!r.L) return null; const keep=S.g
   return {name:r.L.name,ch}; }
 // the pieces of a loadout as tiles; P is the action prefix ('lo' for a saved loadout, 'su' during setup)
 function slotsHTML(g,P,dbOpen,cards){
-  const slot=k=>{ const on=!!g.has[k], isDb=k==='db';
-    return `<button class="slot${on?' on':''}${isDb&&dbOpen?' open':''}" data-act="${P}${isDb?'db':'tog'}" data-v="${k}" aria-pressed="${on}"${isDb?` aria-expanded="${!!dbOpen}"`:''}>${ico(k)}<span><b>${esc(EQN[k])}</b><small>${isDb? esc(dbSummary(g)): on? (SOON.has(k)?'Have it · moves coming soon':'Have it'): 'Not here'}</small></span>${isDb?'<i class="chev" aria-hidden="true">›</i>':`<i class="tick" aria-hidden="true">${on?ico('check'):''}</i>`}</button>`; };
+  const slot=k=>{ const on=hasEq(g,k), isDb=k==='db';
+    return `<button class="slot${on?' on':''}${isDb&&dbOpen?' open':''}" data-act="${P}${isDb?'db':'tog'}" data-v="${k}" aria-pressed="${on}"${isDb?` aria-expanded="${!!dbOpen}"`:''}>${ico(EQ_IC[k]||k)}<span><b>${esc(EQN[k])}</b><small>${isDb? esc(dbSummary(g)): on? (SOON.has(k)?'Have it · moves coming soon':'Have it'): 'Not here'}</small></span>${isDb?'<i class="chev" aria-hidden="true">›</i>':`<i class="tick" aria-hidden="true">${on?ico('check'):''}</i>`}</button>`; };
   const list=S.unit==='kg'? DB_KG: DB_LB, own=g.db.map(w=>toU(w)), oneU=(g.one||[]).map(w=>toU(w));
   // each weight: tap once for a pair, again if you have just one, again to take it off
   const st=w=> !own.some(o=>Math.abs(o-w)<.01)? 0: oneU.some(o=>Math.abs(o-w)<.01)? 1: 2;
@@ -11866,7 +13022,15 @@ function slotsHTML(g,P,dbOpen,cards){
     : `<p class="lbl">${h}</p><div class="slots">${ks.map(slot).join('')}</div>${ks.includes('db')?dbEdit:''}`).join(''); }
 // toggling a piece or a weight on a loadout object
 function slotEdit(g,a,t){ const v=t.dataset.v;
-  if(a==='tog'){ if(g.has[v]) delete g.has[v]; else g.has[v]=1; }
+  if(a==='tog'){
+    const on=!hasEq(g,v);
+    if(on) g.has[v]=1; else delete g.has[v];
+    for(const [k1,k2] of EQ_ALIAS) if(v===k1||v===k2){ if(on){ g.has[k1]=1; g.has[k2]=1; } else { delete g.has[k1]; delete g.has[k2]; } }
+    if(MACH_KEYS.includes(v)){
+      if(on) g.has.machines=1;
+      else { if(g.has.machines&&!MACH_KEYS.some(m=>g.has[m])){ for(const m of MACH_KEYS) if(m!==v) g.has[m]=1; } if(!MACH_KEYS.some(m=>g.has[m])) delete g.has.machines; }
+    }
+  }
   else if(a==='wt'){ const lb=Math.round(fromU(+v)*100)/100, i=g.db.findIndex(w=>Math.abs(toU(w)-(+v))<.01); g.one=g.one||[]; const j=g.one.findIndex(w=>Math.abs(toU(w)-(+v))<.01);
     // not owned → a pair → just one → not owned
     if(i<0){ g.db.push(lb); g.db.sort((x,y)=>x-y); } else if(j<0) g.one.push(g.db[i]); else { g.db.splice(i,1); g.one.splice(j,1); } }
@@ -14030,6 +15194,8 @@ document.addEventListener('click',e=>{
     case 'bcmp': openCompare(t.dataset.w,t.dataset.v); break;
     case 'gearpick': openEquip(ui.date); break;
     case 'eqpick': ui.eq={d:ui.eq.d,g:t.dataset.g,subs:{},to:ui.eq.to||ui.eq.d}; reSheet(()=>openEquip(ui.eq.d)); break;
+    case 'eqgym': { const u=snapshot(), id='gym'+newId().slice(0,5); S.gear.sets[id]=cleanGearSet(id,GEAR_PRESETS.gym); persist();
+      ui.eq={d:(ui.eq&&ui.eq.d)||ui.date,g:id,subs:{},to:(ui.eq&&ui.eq.to)||ui.date}; reSheet(()=>openEquip(ui.eq.d)); toast('Commercial Gym loadout added.',u); } break;
     case 'eqto': ui.eq.to=t.dataset.v; reSheet(()=>openEquip(ui.eq.d)); break;
     case 'gtend': { const u=snapshot(), T=S.gearTmp, n=T&&S.gear.sets[T.g]? S.gear.sets[T.g].name: ''; tmpEnd(); ui.eq=null; persist(); closeAll(); render(); toast(`${n||'That equipment'} ended. Back to ${S.gear.sets[S.gear.def].name}.`,u); } break;
     case 'eqalt': ui.eq.subs[t.dataset.id]=t.dataset.v; reSheet(()=>openEquip(ui.eq.d)); break;
