@@ -6,7 +6,9 @@ APP=['icons','disc','stage','core','plan','coach','auto','planner','builder','bu
 # stage.js, so those must come first; events.js starts the app, so it comes last. (December 2026: core loaded before stage
 # and every open failed to read saved data.)
 assert APP.index('disc')<APP.index('core') and APP.index('stage')<APP.index('core') and APP[-1]=='events', 'app load order'
-parts={'DATA':open('src/data.js').read()+'\n'+open('src/data_more.js').read()+'\n'+open('src/data_flow.js').read()+'\n'+open('src/data_rec.js').read()+'\n'+open('src/data_next.js').read(),
+DATA_FILES=['data.js','data_more.js','data_flow.js','data_rec.js','data_next.js','data_gym.js']
+assert DATA_FILES[0]=='data.js' and DATA_FILES.index('data_more.js')<DATA_FILES.index('data_gym.js'), 'data load order'
+parts={'DATA':'\n'.join(open('src/'+f).read() for f in DATA_FILES),
        'FIG':'\n'.join(open('src/'+f).read() for f in ('fig3d.js','heatmap.js','figgl.js')),
        'APP':'\n'.join(open('src/app/%s.js'%f).read() for f in APP),
        'THEME':open('src/theme.css').read()}

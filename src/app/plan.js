@@ -45,6 +45,7 @@ const TPL={
   dayC:{name:'Daily C',warm:['arm_circles'],slots:['single','hpush','hpull','triceps','core2','glutes']}
 };
 SLOT.traps=['db_shrug','upright_row'];
+if(typeof SLOT_GYM!=='undefined') for(const [sk,arr] of Object.entries(SLOT_GYM)){ SLOT[sk]=SLOT[sk]||[]; for(const k of arr) if(EX[k]&&!SLOT[sk].includes(k)) SLOT[sk].push(k); }
 const SPLIT={2:[['fullA',0],['fullB',3]],3:[['fullA',0],['fullB',2],['fullA',4]],4:[['upA',0],['loA',1],['upB',3],['loB',4]],
   5:[['upA',0],['loA',1],['upB',3],['loB',4],['fullA',5]],6:[['upA',0],['loA',1],['upB',2],['loB',3],['upA',4],['loA',5]]};
 const DAYMAP={1:[0],2:[0,3],3:[0,2,4],4:[0,1,3,4],5:[0,1,2,3,4],6:[0,1,2,3,4,5],7:[0,1,2,3,4,5,6]};

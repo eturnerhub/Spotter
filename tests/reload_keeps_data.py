@@ -77,23 +77,24 @@ with sync_playwright() as p:
 
     # 4. 30-minute timed sets: log, item lengths in your own workouts, today's changes and bonus workouts survive a reload
     b,pg,errs=fresh(p)
-    tid=E(pg,"""(()=>{ const d=todayISO(); const k=Object.keys(EX).find(k=>EX[k].type==='time'&&EX[k].warm&&!EX[k].uni);
+    td, tid = json.loads(E(pg,"""JSON.stringify((()=>{ const d=[0,1,2,3,4,5,6].map(i=>addD(todayISO(),i)).find(x=>itemsFor(x).length)||todayISO();
+      const k=Object.keys(EX).find(k=>EX[k].type==='time'&&EX[k].warm&&!EX[k].uni);
       const it=itemsFor(d).find(x=>exOf(x).type==='time')||itemsFor(d)[0];
       S.progress[d]=S.progress[d]||{d:{}}; S.progress[d].l=S.progress[d].l||{}; S.progress[d].l[it.id]=[{e:it.ex,s:1800,ps:1800}];
       (S.mods[d]=S.mods[d]||{})[it.id]={sec:1800};
       S.bonus[addD(d,1)]={name:'Long cardio',items:[{id:'b1',ex:k,sets:1,wt:'bw',sec:1800}],rec:0,mins:40};
       const L=Object.values(S.loadouts)[0]; if(L) L.items.push({id:'lng1',ex:k,sets:1,wt:'bw',sec:1800});
-      persist(); return it.id; })()""")
+      persist(); return [d, it.id]; })())"""))
     pg.reload(); pg.wait_for_timeout(1500)
-    got=json.loads(E(pg,"""JSON.stringify((()=>{ const d=todayISO(), id='"""+tid+"""', L=Object.values(S.loadouts)[0];
+    got=json.loads(E(pg,"""JSON.stringify((()=>{ const d='"""+td+"""', id='"""+tid+"""', L=Object.values(S.loadouts)[0];
       return {log:(S.progress[d].l[id]||[])[0], mod:(S.mods[d]||{})[id], bonus:(S.bonus[addD(d,1)]||{items:[{}]}).items[0].sec, lo:L&&(L.items.find(x=>x.id==='lng1')||{}).sec}; })())"""))
     print('   30-minute values after reload', got)
     chk(got['log'] and got['log'].get('s')==1800 and got['log'].get('ps')==1800, '30-minute timed log (s, ps) kept')
     chk((got['mod'] or {}).get('sec')==1800, "30-minute change to today's move kept")
     chk(got['bonus']==1800, '30-minute bonus workout move kept')
     chk(got['lo'] in (1800,None), '30-minute move in your own workout kept')
-    E(pg,f"(()=>{{ const d=todayISO(); S.progress[d].l['{tid}'][0].s=3700; persist(); return 0; }})()"); pg.reload(); pg.wait_for_timeout(1500)
-    chk(E(pg,f"S.progress[todayISO()].l['{tid}']? S.progress[todayISO()].l['{tid}'][0].s: -1")==3600, 'over 60 minutes is held to 60')
+    E(pg,f"(()=>{{ const d='{td}'; S.progress[d].l['{tid}'][0].s=3700; persist(); return 0; }})()"); pg.reload(); pg.wait_for_timeout(1500)
+    chk(E(pg,f"S.progress['{td}'].l['{tid}']? S.progress['{td}'].l['{tid}'][0].s: -1")==3600, 'over 60 minutes is held to 60')
     print('   errs', errs[:2]); b.close()
 
     # 5. Undo covers bonus workouts and soreness

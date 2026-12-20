@@ -86,13 +86,24 @@ const vb=(ms,one,many)=> isPl(ms)? many: one;
 /* ---------- gear ----------
    A gear set is what you can use in one place. Every exercise lists what it needs:
    need = groups where any one item will do; load = what adds weight; bwOk = still works with no weight. */
-const EQUIP=[['db','Dumbbells'],['bench','Bench'],['chair','Sturdy chair'],['step','Step or box'],['bb','Barbell'],['kb','Kettlebells'],['bands','Resistance bands'],['pullup','Pull-up bar'],['table','Sturdy table or desk'],['cable','Cable machine'],['machines','Weight machines'],
-  ['out','Room to walk or run'],['tread','Treadmill'],['bike','Exercise bike'],['rower','Rowing machine'],['rope','Jump rope'],
+const EQUIP=[['db','Dumbbells'],['bench','Bench'],['chair','Sturdy chair'],['step','Step or box'],
+  ['barbell','Barbell'],['bb','Barbell'],['ez_bar','EZ-bar'],['rack','Squat rack'],['smith','Smith machine'],
+  ['kettlebell','Kettlebells'],['kb','Kettlebells'],['bands','Resistance bands'],['pullup','Pull-up bar'],['dip_bar','Dip station'],['landmine','Landmine'],['table','Sturdy table or desk'],
+  ['cable','Cable machine'],['lat_pull','Lat pulldown'],['chest_mach','Chest & pec deck'],['shoulder_mach','Shoulder machine'],['row_mach','Row machine'],
+  ['leg_press','Leg press / hack squat'],['leg_ext_curl','Leg extension & curl'],['calf_mach','Calf machine'],['hip_abd','Hip abductor / adductor'],['back_ext','Back extension bench'],['machines','Weight machines'],
+  ['out','Room to walk or run'],['treadmill','Treadmill'],['tread','Treadmill'],['stair_climber','Stair climber'],['elliptical','Elliptical'],['bike','Exercise bike'],['rower','Rowing machine'],['skierg','SkiErg'],['sled','Sled / turf'],['ropes','Battle ropes'],['rope','Jump rope'],
   // recovery tools, and the extras some places have: none of these add moves to a workout, they shape the cool-down and rest days
-  ['foam','Foam roller'],['massageball','Massage ball'],['massagegun','Massage gun'],
+  ['foam_roller','Foam roller'],['foam','Foam roller'],['massageball','Massage ball'],['massagegun','Massage gun'],
   ['sauna','Sauna'],['steam','Steam room'],['coldplunge','Cold plunge or ice bath'],['tub','Bathtub'],['pool','Pool']];
+// bidirectional alias pairs between canonical Commercial Gym keys and legacy short keys (keeps all old saves working)
+const EQ_ALIAS=[['barbell','bb'],['kettlebell','kb'],['treadmill','tread'],['foam_roller','foam']];
+const MACH_KEYS=['lat_pull','chest_mach','shoulder_mach','row_mach','leg_press','leg_ext_curl','calf_mach','hip_abd','back_ext'];
+// reuse existing icon glyphs for new equipment keys (no icon redesigns)
+const EQ_IC={barbell:'bb',ez_bar:'bb',rack:'pullup',smith:'machines',kettlebell:'kb',dip_bar:'pullup',landmine:'bb',
+  lat_pull:'cable',chest_mach:'machines',shoulder_mach:'machines',row_mach:'machines',leg_press:'machines',leg_ext_curl:'machines',calf_mach:'machines',hip_abd:'machines',back_ext:'bench',
+  treadmill:'tread',stair_climber:'step',elliptical:'tread',skierg:'rower',sled:'out',ropes:'rope',foam_roller:'foam'};
 // which of those are recovery tools and extras (the cool-down and rest days use them; they don't make a place a gym)
-const REC_GEAR=['foam','massageball','massagegun','sauna','steam','coldplunge','tub','pool'];
+const REC_GEAR=['foam','foam_roller','massageball','massagegun','sauna','steam','coldplunge','tub','pool'];
 const EQN=Object.fromEntries(EQUIP);
 const NEED={
   db_bench_press:{need:[['bench']],load:'db'}, push_up:{}, decline_push_up:{need:[['bench','chair','step']]},
@@ -105,39 +116,63 @@ const NEED={
   wall_sit:{}, lying_leg_raise:{need:[['bench']]}, plank:{}, dead_bug:{}, superman:{}, arm_circles:{}, leg_swings:{}, bodyweight_squat:{}
 };
 Object.assign(NEED,NEED_MORE);
-const DB_LB=[5,8,10,12,15,20,25,30,35,40,45,50,55,60,70,80,90,100], DB_KG=[2,3,4,5,6,8,10,12,14,16,18,20,22,24,26,28,30,35,40];
-// weights for gear we don't list piece by piece: a loaded barbell, kettlebells, a cable or machine stack (stored in lb)
+const DB_LB=[5,8,10,12,15,20,25,30,35,40,45,50,55,60,70,80,90,100,110,120], DB_KG=[2,3,4,5,6,8,10,12,14,16,18,20,22,24,26,28,30,35,40,45,50];
+// weights for gear we don't list piece by piece: barbells (45 lb min, 5 lb steps), EZ-bar & Smith (25 lb min, 5 lb steps), kettlebells, cables & machines
 const rng=(a,b,st)=>{ const o=[]; for(let v=a;v<=b+1e-9;v+=st) o.push(Math.round(v*10)/10); return o; };
+const BAR_MIN={bb:45, ez:25, smith:25};
 const LADDER={
-  bb:{lb:[45,55,65,75,85,95,105,115,125,135,145,155,165,175,185,195,205,215,225,245,265,285,315,335,365,405], kg:[20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95,100,110,120,130,140,160,180]},
+  bb:{lb:rng(45,405,5), kg:rng(20,180,2.5)},
+  ez:{lb:rng(25,205,5), kg:rng(10,90,2.5)},
+  smith:{lb:rng(25,365,5), kg:rng(10,165,2.5)},
   kb:{lb:[10,15,20,25,30,35,40,45,50,53,60,70,80], kg:[4,6,8,10,12,14,16,20,24,28,32,36]},
-  stack:{lb:rng(5,100,5).concat(rng(110,300,10)), kg:rng(2.5,50,2.5).concat(rng(55,140,5))}};
+  stack:{lb:rng(5,100,5).concat(rng(110,300,10)), kg:rng(2.5,50,2.5).concat(rng(55,140,5))},
+  mach:{lb:rng(10,100,5).concat(rng(110,500,10)), kg:rng(5,50,2.5).concat(rng(55,230,5))}};
 const ladder=ld=>{ const L=LADDER[ld]; if(!L) return []; return S.unit==='kg'? L.kg.map(v=>Math.round(v/KG*100)/100): L.lb.slice(); };
-// the weights this person can pick for an exercise: their own dumbbells, or the standard steps for a barbell, kettlebells or a stack
-// the dumbbells a move can use: a move that takes two at once only gets the weights you have a pair of
+// the weights this person can pick for an exercise: their own dumbbells, or the standard steps for a barbell, EZ-bar, Smith, kettlebells, cable or machine
 const pairOnly=exId=>EX[exId]&&EX[exId].eq==='pair';
 const dbPairs=g=>(g&&g.db||[]).filter(w=>!(g.one||[]).some(o=>Math.abs(o-w)<.01));
 function ownW(exId,g){ const ld=(NEED[exId]||{}).load; return ld==='db'? (pairOnly(exId)? dbPairs(g): (g&&g.db||[])).slice().sort((a,b)=>a-b): ladder(ld); }
 const GEAR_PRESETS={
   home:{name:'Home',icon:'home',has:{db:1,bench:1,out:1},db:[10,15,20,25],note:'A few pairs of dumbbells and a bench'},
-  apt:{name:'Apartment gym',icon:'apt',has:{db:1,bench:1,step:1,cable:1,tread:1,bike:1},db:[5,10,15,20,25,30,35,40,45,50],note:'Dumbbells to 50, a bench and a cable machine'},
-  hotel:{name:'Hotel gym',icon:'hotel',has:{db:1,bench:1,tread:1,bike:1},db:[5,10,15,20,25,30,35,40,45,50],note:'Dumbbells to 50 and a bench'},
-  gym:{name:'Full gym',icon:'gym',has:{db:1,bench:1,step:1,bb:1,kb:1,cable:1,machines:1,pullup:1,bands:1,tread:1,bike:1,rower:1},db:[5,10,15,20,25,30,35,40,45,50,55,60,70,80,90,100],note:'Everything, including barbells and machines'},
+  apt:{name:'Apartment gym',icon:'apt',has:{db:1,bench:1,step:1,cable:1,treadmill:1,tread:1,bike:1},db:[5,10,15,20,25,30,35,40,45,50],note:'Dumbbells to 50, a bench and a cable machine'},
+  hotel:{name:'Hotel gym',icon:'hotel',has:{db:1,bench:1,treadmill:1,tread:1,bike:1},db:[5,10,15,20,25,30,35,40,45,50],note:'Dumbbells to 50 and a bench'},
+  gym:{name:'Commercial Gym',icon:'gym',
+    has:{db:1,bench:1,step:1,barbell:1,bb:1,ez_bar:1,rack:1,smith:1,kettlebell:1,kb:1,pullup:1,dip_bar:1,landmine:1,bands:1,
+      cable:1,lat_pull:1,chest_mach:1,shoulder_mach:1,row_mach:1,leg_press:1,leg_ext_curl:1,calf_mach:1,hip_abd:1,back_ext:1,machines:1,
+      treadmill:1,tread:1,stair_climber:1,elliptical:1,bike:1,rower:1,skierg:1,sled:1,ropes:1,foam_roller:1,foam:1},
+    db:[5,10,15,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95,100,110,120],
+    note:'Full dumbbells 5–120 lb, barbells/rack, EZ-bar, Smith, cables, machines, pull-up/dip & cardio'},
   park:{name:'Park',icon:'park',has:{pullup:1,bench:1,step:1,out:1},db:[],note:'A pull-up bar, a bench, steps and room to run'},
   bw:{name:'Bodyweight',icon:'bw',has:{chair:1,table:1,out:1},db:[],note:'Just you, a sturdy chair and a table'}
 };
 // equipment in plain words: what a move needs, and whether dumbbells are an optional extra
-const EQA={db:'dumbbells',bench:'a bench',chair:'a sturdy chair',table:'a sturdy table or desk',step:'a step or box',bb:'a barbell',kb:'a kettlebell',bands:'a resistance band',pullup:'a pull-up bar',cable:'a cable machine',machines:'a weight machine',out:'somewhere to walk or run',tread:'a treadmill',bike:'an exercise bike',rower:'a rowing machine',rope:'a jump rope',foam:'a foam roller',massageball:'a massage ball',massagegun:'a massage gun',sauna:'a sauna',steam:'a steam room',coldplunge:'a cold plunge or ice bath',tub:'a bathtub',pool:'a pool'};
+const EQA={db:'dumbbells',bench:'a bench',chair:'a sturdy chair',table:'a sturdy table or desk',step:'a step or box',
+  barbell:'a barbell',bb:'a barbell',ez_bar:'an EZ-bar',rack:'a squat rack',smith:'a Smith machine',kettlebell:'a kettlebell',kb:'a kettlebell',
+  bands:'a resistance band',pullup:'a pull-up bar',dip_bar:'a dip station',landmine:'a landmine attachment',
+  cable:'a cable machine',lat_pull:'a lat pulldown machine',chest_mach:'a chest press or pec deck machine',shoulder_mach:'a shoulder press machine',
+  row_mach:'a chest-supported row machine',leg_press:'a leg press or hack squat',leg_ext_curl:'a leg extension or curl machine',
+  calf_mach:'a calf raise machine',hip_abd:'a hip abductor/adductor machine',back_ext:'a 45° back extension bench',machines:'a weight machine',
+  out:'somewhere to walk or run',treadmill:'a treadmill',tread:'a treadmill',stair_climber:'a stair climber',elliptical:'an elliptical',
+  bike:'an exercise bike',rower:'a rowing machine',skierg:'a SkiErg',sled:'a turf sled',ropes:'battle ropes',rope:'a jump rope',
+  foam_roller:'a foam roller',foam:'a foam roller',massageball:'a massage ball',massagegun:'a massage gun',
+  sauna:'a sauna',steam:'a steam room',coldplunge:'a cold plunge or ice bath',tub:'a bathtub',pool:'a pool'};
 const orList=a=> a.length<2? a[0]: a.slice(0,-1).join(', ')+' or '+a[a.length-1];
-function gearNeed(id){ const n=NEED[id]||{}, parts=(n.need||[]).map(g=>orList(g.map(k=>EQA[k]))); if(n.load==='db'&&!n.bwOk) parts.unshift('dumbbells'); return parts; }
+function gearNeed(id){ const n=NEED[id]||{}, parts=(n.need||[]).map(g=>orList([...new Set(g.map(k=>EQA[k]||k))])); if(n.load==='db'&&!n.bwOk) parts.unshift('dumbbells'); return parts; }
 const gearOpt=id=>{ const n=NEED[id]||{}; return n.load==='db'&&!!n.bwOk; };
 function gearText(id){ const p=gearNeed(id); return p.length? cap1(listJoin(p)): 'No equipment'; }
 // figures leave the dumbbells out when the day's equipment has none and the move works without them
 function figMap(id){ const ex=EX[id], n=NEED[id]; if(!ex||!n||!gearOpt(id)||!ex.anim||!ex.anim.db||ex.anim.db==='none') return id;
   let g=null; try{ g=gearOf((typeof ui!=='undefined'&&ui.date)||todayISO()); }catch(e){ return id; } return g&&avail(id,g)==='bw'? bwVar(id): id; }
-// what this gear set can do with an exercise: 'db' (weighted), 'bw' (bodyweight) or false
+// check whether gear set g satisfies equipment key k (handles legacy aliases & umbrella `machines`)
+function hasEq(g,k){ if(!g||!g.has) return false; if(g.has[k]) return true;
+  for(const [a,b] of EQ_ALIAS) if((k===a&&g.has[b])||(k===b&&g.has[a])) return true;
+  if(k==='machines'&&MACH_KEYS.some(m=>g.has[m])) return true;
+  // legacy gym profiles saved with `machines:1` before granular machine keys existed still unlock machine moves
+  if(MACH_KEYS.includes(k)&&g.has.machines&&!MACH_KEYS.some(m=>g.has[m])) return true;
+  return false; }
+// what this gear set can do with an exercise: 'db', 'bb', 'ez', 'smith', 'kb', 'stack', 'mach', 'bw' or false
 function avail(id,g){ const n=NEED[id]||{}; if(!g) return 'bw';
-  for(const grp of (n.need||[])) if(!grp.some(k=>g.has[k])) return false;
+  for(const grp of (n.need||[])) if(!grp.some(k=>hasEq(g,k))) return false;
   if(n.load==='db'){ if(g.has.db&&(pairOnly(id)? dbPairs(g): (g.db||[])).length) return 'db'; return n.bwOk? 'bw': false; }
   if(LADDER[n.load]) return n.load;
   return 'bw'; }
@@ -152,6 +187,62 @@ const LIMITS={
     // newer library: jumps, landings and deep knee bends (gentle kneeling stretches stay, with a "pad your knees" note)
     'ply_squat_jump','ply_broad_jump','ply_lateral_skater','ply_box_jump','ath_pogo_hop','ath_fast_feet','ath_explosive_step_up','lnd_snap_down','lnd_single_leg_snap','lnd_step_off_stick','lnd_mini_jump_stick','lnd_broad_hop_stick','lnd_lateral_hop_stick','lnd_single_leg_hop_stick','lnd_quarter_turn_stick','bal_barre_plie','bal_barre_squat_pulse','mob_worlds_greatest','rot_step_pivot_drive']}
 };
+/* ---------- unified exercise catalog normalizer ----------
+   Standardizes every exercise in EX across all data packs with:
+   - pillar: one of the 7 Batch 2 Universal Pillars
+   - safety: {limits, supine_late_preg, prone_preg, high_impact, bone_caution}
+   - inc:    {seated_ok, one_arm_ok, one_leg_ok, senior_ok, teen_ok} (Batch 3 ready)
+   - anim:   safe timing-only stub {np:1,...} when no 3D pose exists yet
+   And dynamically merges explicit safety flags into LIMITS, SUPINE, PRONE, JUMPS and BONE_FLEX. */
+const PILLAR_IDS=['strength','bodyweight','cardio','conditioning','mobility','mindbody','sports'];
+(function normCatalog(){
+  const addU=(arr,k)=>{ if(Array.isArray(arr)&&!arr.includes(k)) arr.push(k); };
+  const hasAny=(arr,k)=>Array.isArray(arr)&&arr.includes(k);
+  const inferPillar=(k,ex)=>{
+    if(PILLAR_IDS.includes(ex.pillar)) return ex.pillar;
+    if(ex.rec||ex.ph==='cool'||ex.cat==='Stretch') return 'mobility';
+    if(ex.ph==='cardio'||ex.cardio) return ex.kind==='int'? 'conditioning': 'cardio';
+    if(/^(yog_|pil_|bal_)/.test(k)) return 'mindbody';
+    if(/^(ply_|ath_|lnd_|rot_)/.test(k)||ex.pw) return 'sports';
+    if(/^(mob_)/.test(k)||ex.ph==='warm') return 'mobility';
+    const n=NEED[k]||{};
+    if(!n.load&&!(n.need||[]).some(g=>g.some(x=>['barbell','bb','ez_bar','smith','cable','machines','kettlebell','kb',...MACH_KEYS].includes(x)))) return 'bodyweight';
+    return 'strength';
+  };
+  for(const [k,ex] of Object.entries(EX)){
+    ex.pillar=inferPillar(k,ex);
+    // safety flags: merge existing table membership with explicit ex.safety tags
+    const s=ex.safety&&typeof ex.safety==='object'? ex.safety: {};
+    const lims=new Set(Array.isArray(s.limits)? s.limits: []);
+    for(const [lk,lo] of Object.entries(LIMITS)) if(lo.ex.includes(k)) lims.add(lk);
+    const sup= s.supine_late_preg!=null? (s.supine_late_preg?1:0): (hasAny(SUPINE,k)?1:0);
+    const prn= s.prone_preg!=null? (s.prone_preg?1:0): (hasAny(PRONE,k)?1:0);
+    const imp= s.high_impact!=null? (s.high_impact?1:0): (hasAny(JUMPS,k)?1:0);
+    const bone= s.bone_caution!=null? (s.bone_caution?1:0): (hasAny(BONE_FLEX,k)?1:0);
+    ex.safety={limits:[...lims], supine_late_preg:sup, prone_preg:prn, high_impact:imp, bone_caution:bone};
+    // push back into runtime limit tables so every filter/swap respects single-source tagging
+    for(const lk of ex.safety.limits) if(LIMITS[lk]) addU(LIMITS[lk].ex, k);
+    if(sup) addU(SUPINE, k);
+    if(prn) addU(PRONE, k);
+    if(imp) addU(JUMPS, k);
+    if(bone) addU(BONE_FLEX, k);
+    // Batch 3 inclusive metadata defaults (preserved if explicitly tagged)
+    const inc=ex.inc&&typeof ex.inc==='object'? ex.inc: {};
+    const upperOnly=!ex.warm&&Object.keys(ex.m||{}).length>0&&Object.keys(ex.m).every(m=>!['quads','hamstrings','glutes','calves','adductors'].includes(m));
+    ex.inc={
+      seated_ok: inc.seated_ok!=null? (inc.seated_ok?1:0): (upperOnly&&!imp&&!/pull_up|chin_up|push_up|dip|plank|burpee|mountain|inchworm|barbell_row|bb_row|pendlay/.test(k)? 1: 0),
+      one_arm_ok: inc.one_arm_ok!=null? (inc.one_arm_ok?1:0): ((upperOnly&&(ex.uni||ex.eq==='one'||ex.eq==='pair'||ex.eq==='cable'))? 1: 0),
+      one_leg_ok: inc.one_leg_ok!=null? (inc.one_leg_ok?1:0): ((!upperOnly&&!ex.warm&&!!ex.uni)? 1: 0),
+      senior_ok: inc.senior_ok!=null? (inc.senior_ok?1:0): (!imp&&!bone&&!ex.pw? 1: 0),
+      teen_ok: inc.teen_ok!=null? (inc.teen_ok?1:0): (!/good_morning|nordic/.test(k)? 1: 0)
+    };
+    if(inc.tree) ex.inc.tree=inc.tree;
+    if(inc.tier!=null) ex.inc.tier=inc.tier;
+    if(inc.prereq) ex.inc.prereq=inc.prereq;
+    // guaranteed clean no-animation fallback stub for any pose-less exercise
+    if(!ex.anim&&!ex.rec) ex.anim={np:1, db:'none', props:[], tAB:ex.pw?.6:1.2, tBA:ex.pw?1.4:1.6, stepU:(ex.steps||[]).map((_,i)=>i)};
+  }
+})();
 // moves that wait until you're ready: no pull-ups before your first one, no harder push-ups before 5 in a row
 const notYet=p=>[...(p.pull==='none'? ['pull_up','chin_up']: []),...(p.push==='lo'? ['decline_push_up','pike_push_up','diamond_push_up']: [])];
 /* positions a move asks your body to get into and hold. Your answer for each (Profile, or a swap mid-workout) decides
@@ -306,6 +397,7 @@ function migrateV1(d){
 const S_BW=s=>Object.values(s.gear.sets).some(g=>!g.has.db&&!g.has.bench);
 const guessIcon=n=>{ n=String(n||'').toLowerCase(); return /hotel/.test(n)?'hotel': /apart|condo/.test(n)?'apt': /park|outdoor/.test(n)?'park': /gym/.test(n)?'gym': /body|travel|no equip/.test(n)?'bw': /home|house|garage|office/.test(n)?'home':'custom'; };
 function cleanGearSet(id,g){ const has={}; for(const [k] of EQUIP) if(g&&g.has&&g.has[k]) has[k]=1;
+  for(const [a,b] of EQ_ALIAS) if(has[a]||has[b]){ has[a]=1; has[b]=1; }
   const db=[...new Set((Array.isArray(g&&g.db)? g.db: []).map(Number).filter(v=>v>0&&v<=300).map(v=>Math.round(v*100)/100))].sort((a,b)=>a-b).slice(0,40);
   if(!db.length) delete has.db; else has.db=1;
   // weights you have just one of (the rest are pairs)

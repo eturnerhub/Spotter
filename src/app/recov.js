@@ -47,7 +47,13 @@ function recCard(id,cls){ const ex=EX[id], k=ex.rec, pc='var(--pc,#6FDDF0)';
    The body map with the muscles it works lit up, its group's icon, what it works and its pace. Same size as a recovery card. */
 const noPose=id=>!!(EX[id]&&(EX[id].rec||(EX[id].anim||{}).np));
 const NX_IC={yoga:'breath',dance:'spark',athletic:'up',landing:'up',trot:'body',rotpow:'body',rotcore:'body'};
-function moveCard(id,cls){ const ex=EX[id], pc='var(--pc,#6FDDF0)', mm=ex.hm||ex.m||{}, gs=nxGroups(id)||[], ic=NX_IC[gs[0]]||'spark';
+function moveCard(id,cls){ const ex=EX[id], pc='var(--pc,#6FDDF0)', mm=ex.hm||ex.m||{}, gs=nxGroups(id)||[];
+  const ld=(NEED[id]||{}).load, nd=((NEED[id]||{}).need||[]).flat();
+  const gymIc= ld==='bb'||ld==='ez'||nd.includes('barbell')||nd.includes('ez_bar')||nd.includes('landmine')? 'bb'
+    : ld==='stack'||nd.includes('cable')||nd.includes('lat_pull')? 'cable'
+    : ld==='mach'||ld==='smith'||nd.some(x=>MACH_KEYS.includes(x)||x==='smith')? 'machines'
+    : ld==='db'? 'db' : ld==='kb'? 'kb' : nd.includes('pullup')||nd.includes('dip_bar')? 'pullup' : 'body';
+  const ic=NX_IC[gs[0]]||gymIc;
   // muscles in warm heat colors, like every other body map in the app
   const map=bodySVG(mm,1,null,(m,v)=> v>0? heat(Math.min(1,.35+v*.6)): '')
     .replace('<svg viewBox="0 0 410 420" class="bodysvg"','<svg x="0" y="4" width="232" height="212" viewBox="0 0 410 420" class="bodysvg"');
