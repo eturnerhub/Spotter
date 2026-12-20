@@ -146,9 +146,13 @@ with sync_playwright() as p:
       const calBefore = calNote(dummyIt, {d:{}}, dUp);
       const calAfterSet1 = calNote(dummyIt, {d:{c1:1}}, dUp);
 
-      // Test opening a pose-less gym move guide (no console errors, renders cleanly)
+      // The Full Guide renders cleanly both ways: a gym move with its 3D clip (anim_gym.js) draws the figure, and a move
+      // still without a clip (any left in the catalog) falls back to the warm muscle-heat card
       openGuide('leg_press_45');
-      const guideOk = !!document.querySelector('#sheet .rc-move');
+      const figOk = !!document.querySelector('#sheet canvas.figc') && !document.querySelector('#sheet .rc-move');
+      const np = Object.keys(EX).find(k=>EX[k].anim&&EX[k].anim.np&&!EX[k].rec);
+      if(np) openGuide(np);
+      const guideOk = figOk && (!np || !!document.querySelector('#sheet .rc-move'));
       closeAll();
 
       return {
@@ -168,7 +172,7 @@ with sync_playwright() as p:
     ok(float(gym_res['lpStart']['wt']) <= 160 and gym_res['lpStart']['cal'] == 1 and gym_res['cabStart']['cal'] == 1,
        f"Unlogged machine/cable starts conservatively with cal=1 (leg_press={gym_res['lpStart']['wt']} lb, rope_pushdown={gym_res['cabStart']['wt']} lb)")
     ok(bool(gym_res['calBefore']) and gym_res['calAfterSet1'] == '', 'Session 1 cable/machine calibration cue shows before Set 1 and clears immediately after Set 1')
-    ok(gym_res['guideOk'], 'Pose-less gym exercise renders warm muscle-heat map cleanly in Full Guide without errors')
+    ok(gym_res['guideOk'], 'Full Guide renders cleanly: a gym move draws its 3D clip, and a move with no clip shows the warm muscle-heat map')
 
     # 4. Joint limits, pregnancy, and menopause bone_caution filtering + swap coverage across EVERY primary muscle group
     safety_res = J(pg, """(()=>{
