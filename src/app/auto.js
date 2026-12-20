@@ -22,6 +22,7 @@ const ANCH_SLOTS=new Set(['squat','hinge','hpush','vpull','hpull','vpush']);
 const FAM={bb_bench_press:'flat',db_bench_press:'flat',db_floor_press:'flat',bb_ohp:'ohp',seated_ohp:'ohp',standing_ohp:'ohp',back_squat:'sq',goblet_squat:'sq',kb_goblet_squat:'sq',
   bb_rdl:'rdl',db_rdl:'rdl',kb_deadlift:'rdl',bb_hip_thrust:'thr',hip_thrust:'thr',glute_bridge:'thr',oh_tricep_ext:'ext',skull_crusher:'ext',db_curl:'curl',bb_curl:'curl',cable_curl:'curl'};
 if(typeof FAM_GYM!=='undefined') Object.assign(FAM,FAM_GYM);
+if(typeof FAM_SKILLS!=='undefined') Object.assign(FAM,FAM_SKILLS);
 const hsh=s=>{ let h=7; for(const c of String(s)) h=(h*31+c.charCodeAt(0))>>>0; return h; };
 const gid=(i,k)=>'g'+i.toString(36)+(hsh(k)%1679616).toString(36).padStart(4,'0');
 
@@ -135,9 +136,10 @@ function presc(k,role,d,g,ctx){ const ex=EX[k], H=lastExp(k,d), a=avail(k,g), [l
       else { s=ps; pg=['hold','same time']; } }
     if(ctx.deload){ s=Math.max(10,Math.round(s*.8/5)*5); pg=['down','lighter week']; }
     const ld0=(NEED[k]||{}).load, tw= ld0&&(a==='db'||LADDER[a])? String(guessW(k,d,g,ownW(k,g))): 'bw';
-    return {sec:s,wt:tw,pg}; }
+    const te= tw==='bw'&&ex.tree? treeEval(k,d,g,limSet(d)): {state:'stay',target:null};
+    return Object.assign({sec:s,wt:tw,pg}, te.state==='up'? {treeUp:te.target}: te.state==='down'? {treeDown:te.target}: {}); }
   const ld=(NEED[k]||{}).load, weighted= ld&&(a==='db'||LADDER[a]);
-  if(!weighted){ // bodyweight: more reps each time, and a harder version once 20 come easily (see pickAnchor)
+  if(!weighted){ // bodyweight: more reps each time, plus skill-tree step-up / step-down scaling
     let r, pg;
     if(H){ const rs=H.sets.map(xReps), av=Math.round(avgOf(rs)), mn=Math.min(...rs), pr=Math.max(...H.sets.map(x=>x.pr||0))||av;
       if(mn<=pr-2||H.miss){ r=Math.max(3,Math.min(pr,Math.round(avgOf(rs)))); pg= r<pr? ['down',`${r} reps`]: ['hold','same reps']; }
@@ -145,7 +147,8 @@ function presc(k,role,d,g,ctx){ const ex=EX[k], H=lastExp(k,d), a=avail(k,g), [l
       else { const up=H.f==='e'? 2: 1; r=Math.min(30,av+up); pg=['more',`+${r-av} ${r-av===1?'rep':'reps'}`]; } }
     else { r=ex.def.reps; const rc=REPCAP[k], c=rc&&rc.c[S.prof[rc.p]]; if(c) r=Math.min(r,c); pg=['new','new']; }
     if(ctx.deload){ r=Math.max(3,Math.round(r*.7)); pg=['down','lighter week']; }
-    return {reps:r,wt:'bw',pg}; }
+    const te= ex.tree? treeEval(k,d,g,limSet(d)): {state:'stay',target:null};
+    return Object.assign({reps:r,wt:'bw',pg}, te.state==='up'? {treeUp:te.target}: te.state==='down'? {treeDown:te.target}: {}); }
   const own=ownW(k,g), up=w=>own.find(v=>v>w+.01), dn=w=>own.filter(v=>v<w-.01).pop();
   let w, r, pg;
   if(H&&H.sets.some(x=>x.w>0)){ const w0=Math.max(...H.sets.map(x=>x.w||0)), top=H.sets.filter(x=>Math.abs((x.w||0)-w0)<.01), rs=top.map(x=>x.r||0), av=avgOf(rs), mn=Math.min(...rs), ra=Math.round(av);
@@ -300,11 +303,20 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
     if(c.some(k=>!spareK(k))) c=c.filter(k=>!spareK(k));
     // bodyweight as your main focus: push-ups, pull-ups and dips before the weighted versions
     if(dLv('calis')==='main'){ const bw=c.filter(isBwMove); if(bw.length) c=bw.concat(c.filter(k=>!isBwMove(k))); }
-    c=c.filter(liked).concat(c.filter(k=>!liked(k)));
+    const tPref=new Set(Object.values((S.pref&&S.pref.tree)||{}));
+    c=c.filter(k=>tPref.has(k)).concat(c.filter(k=>!tPref.has(k)&&liked(k)),c.filter(k=>!tPref.has(k)&&!liked(k)));
     const role= ANCH_SLOTS.has(slot)? (items.filter(x=>x.role==='anchor').length<2? 'anchor': 'comp'): slot==='single'? 'comp': 'iso';
-    const k= role==='anchor'? pickAnchor(c,slot,type,d,W): pickRot(c,d,lift<35), m=Object.entries(EX[k].m).filter(([x])=>dose[x]!=null).sort((a,b)=>b[1]-a[1]).map(x=>x[0])[0]||topM(k), w=EX[k].m[m]||1, mx= role==='iso'? Math.min(4,R.maxSets): R.maxSets;
+    let k= role==='anchor'? pickAnchor(c,slot,type,d,W): pickRot(c,d,lift<35);
+    // bodyweight auto-scaling step-down: if a non-loaded tree move struggled last session, step cleanly to its prereq tier
+    if(EX[k]&&EX[k].tree&&avail(k,g)==='bw'&&treeStruggled(k,d)){
+      const pv=treePrevValid(k,g,lim);
+      if(pv&&!used.has(pv)){ why.push(`Stepped down from ${EX[k].name} to ${EX[pv].name} after a tough last session so your reps stay clean.`); k=pv; }
+    }
+    const m=Object.entries(EX[k].m).filter(([x])=>dose[x]!=null).sort((a,b)=>b[1]-a[1]).map(x=>x[0])[0]||topM(k), w=EX[k].m[m]||1, mx= role==='iso'? Math.min(4,R.maxSets): R.maxSets;
     const P=presc(k,role,d,g,{phase,deload:W.deload,energy:X.energy});
-    const it={id:gid(items.length,k),ex:k,sets:Math.max(2,Math.min(mx,perMove,Math.round((rem[m]||0)/w))),wt:P.wt,role,pg:P.pg}; if(P.sec) it.sec=P.sec; else { it.reps=P.reps; it.pr=P.reps; }
+    const it={id:gid(items.length,k),ex:k,sets:Math.max(2,Math.min(mx,perMove,Math.round((rem[m]||0)/w))),wt:P.wt,role,pg:P.pg};
+    if(P.treeUp) it.treeUp=P.treeUp; if(P.treeDown) it.treeDown=P.treeDown;
+    if(P.sec) it.sec=P.sec; else { it.reps=P.reps; it.pr=P.reps; }
     while(it.sets>2&&minsOf(items.concat(it))>lift) it.sets--;
     if(minsOf(items.concat(it))>lift+2&&items.length) return false;
     items.push(it); used.add(k); for(const [mm,ww] of Object.entries(EX[k].m)) rem[mm]=(rem[mm]||0)-ww*it.sets; return true; };

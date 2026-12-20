@@ -35,6 +35,7 @@ function riskNote(k,d){ const T=lifeStage(d), L=S.prof.limits||[], e=EX[k]||{}, 
   if(r.preg&&T&&T.s==='preg'&&PREG_MOD.has(k)) return r.preg;
   if(r.knee&&L.includes('knee')) return r.knee;
   if(L.includes('knee')&&e.safety&&Array.isArray(e.safety.limits)&&e.safety.limits.includes('knee_pad')) return 'Pad your knee with a folded mat or towel if kneeling bothers it.';
+  if(e.paraOk&&L.includes('wrist')) return 'Using parallettes or push-up handles keeps your wrists neutral.';
   if(r.back&&L.includes('back')) return r.back; return ''; }
 // where you are, for a day: weeks pregnant or since birth, and which rules apply
 function lifeStage(d,p){ p=p||S.prof; d=d||todayISO(); const s=p.stage; if(!LSTAGE[s]) return null;

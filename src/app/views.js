@@ -18,7 +18,9 @@ const mStyle=m=>{ const i=mcol(m); return `--fc:var(--g-${GRP(m)});--mb:${Math.r
 function libMatch(id,q){ if(!q) return true; const ex=EX[id]; q=q.trim().toLowerCase();
   return ex.name.toLowerCase().includes(q)||Object.keys(ex.m).some(k=>MUSCLES[k].name.toLowerCase().includes(q))||LFAM.find(g=>g[0]===libFam(id))[1].toLowerCase().includes(q); }
 function exRow(id,g,lim){ const ex=EX[id], ok=avail(id,g), lm=lim.has(id), main=mainM(id), help=Object.entries(ex.m).filter(([k,w])=>k!==main&&w>=.5).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
+  const tb=typeof treeBadge==='function'? treeBadge(id): '';
   return `<button class="excard" data-guide="${id}"><span class="athumb">${figSVG(id,1)}</span><span class="exi"><b>${esc(ex.name)}</b>
+    ${tb?`<span class="tbadge">${esc(tb)}</span>`:''}
     ${help.length?`<span class="helps">${help.map(k=>`<i style="${mStyle(k)}">${esc(MUSCLES[k].name)}</i>`).join('')}</span>`:ex.warm&&ex.wk?`<small>${esc(ex.wk.join(', '))}</small>`:''}
     <small class="eq">${esc(gearText(id))}${gearOpt(id)?', weights optional':''}</small>${!ok?`<em>Not with ${esc(g.name)}</em>`:lm?'<em>Not in your plan for now</em>':''}</span></button>`; }
 function libResults(){ const g=gearOf(todayISO()), lim=limSet(), ids=Object.keys(EX).filter(id=>libMatch(id,ui.libQ)&&(!ui.libG||libFam(id)===ui.libG)&&(ui.libAll||avail(id,g)));
@@ -44,6 +46,10 @@ function histHTML(id){ const t=liftTrends().find(x=>x.e===id)||null; let pts=t? 
   const bst=pts.reduce((p,q)=>q.s>p.s?q:p), up=pts.length>1? bst.s/pts[0].s-1: 0;
   return `<section class="hist"><h3 class="h3">Your history with this move</h3><div class="hsum"><div><b>${esc(bestTxt(bst.x))}</b><small>best set · ${esc(nice(bst.d,{month:'short',day:'numeric'}))}</small></div>${pts.length>1?`<div><b>${up>.005?'+'+Math.round(up*100)+'%':'Steady'}</b><small>since ${esc(nice(pts[0].d,{month:'short',day:'numeric'}))}</small></div>${spark(pts)}`:''}</div>
     <ul class="hlist">${pts.slice(-5).reverse().map(p=>`<li><span>${esc(nice(p.d,{weekday:'short',month:'short',day:'numeric'}))}</span><b>${esc(bestTxt(p.x))}</b></li>`).join('')}</ul></section>`; }
+function guideLadderHTML(id){ const tm=typeof treeMeta==='function'? treeMeta(id): null; if(!tm) return '';
+  const ut=treeUnlockTxt(id);
+  return `<div class="tladder"><div class="tlhd"><span class="tbadge">${esc(treeBadge(id))}</span>${ut&&tm.next?`<small>Next step target: ${esc(ut)}</small>`:''}</div>
+    <div class="tlbtns">${tm.prev?`<button class="tlbtn" data-guide="${tm.prev}"><span>Easier step</span><b>← ${esc(EX[tm.prev].name)}</b></button>`:''}${tm.next?`<button class="tlbtn" data-guide="${tm.next}"><span>Harder step</span><b>${esc(EX[tm.next].name)} →</b></button>`:''}</div></div>`; }
 function openGuide(id){
   const ex=EX[id]; if(!ex) return; const d=todayISO(), r=planOf(d), g=gearOf(d), ok=avail(id,g), lim=limSet().has(id);
   const chips=Object.entries(ex.m).sort((a,b)=>b[1]-a[1]).map(([m,w])=>`<span class="mchip" style="${mStyle(m)}">${esc(MUSCLES[m].name)} <small>${w>=1?'main':w>=.5?'helps':'minor'}</small></span>`).join('');
@@ -53,6 +59,7 @@ function openGuide(id){
   openSheet(`<div class="gw f-${libFam(id)}"><div class="shh"><h2>${esc(ex.name)}</h2><button class="btn ghost sm" data-act="close">${sheetStack.length?'Back':'Close'}</button></div>
   ${noPose(id)? `<div class="fbox big rec">${figSVG(id)}</div>`: `<div class="fbox big" data-anim="${id}">${figSVG(id,0,'','both')}<span class="phase"></span><button class="btn sm pp" data-act="pp">Pause</button></div>`}
   <div class="mchips">${chips}</div>
+  ${guideLadderHTML(id)}
   <dl class="gfacts"><div><dt>Equipment</dt><dd>${gearNeed(id).length? esc(cap1(listJoin(gearNeed(id)))): 'None needed'}${gearOpt(id)? `<small>${ok==='db'?'Hold dumbbells to make it harder.':'Hold dumbbells to make it harder, if you have them.'}</small>`:''}</dd></div><div><dt>${ex.rec?'How':'Tempo'}</dt><dd>${esc(ex.tempo)}</dd></div></dl>${adds}
   ${histHTML(id)}
   <h3 class="h3">Step by step</h3>

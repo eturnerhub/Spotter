@@ -2039,6 +2039,20 @@ body[data-view=loadouts]{--pg:#43DE9A;--pg2:#45C8E8}
 :root .fwater b{display:block;font-size:14.5px}
 :root .fwater small{display:block;font-size:12px;color:var(--mut);margin-top:1px}
 :root .fwb{display:flex;gap:6px;flex:none}
+/* Skill-tree tier badge, ladder quick-step box & calm level-up prompt (Pack B) */
+:root .tbadge{display:inline-flex;align-items:center;gap:4px;margin:3px 0 2px;padding:2px 8px;border-radius:999px;background:rgba(123,155,255,.15);border:1px solid rgba(123,155,255,.28);color:var(--mint2);font-size:11px;font-weight:700;line-height:1.25;max-width:100%}
+:root .tladder{margin:10px 0 12px;padding:11px 12px;border-radius:16px;background:rgba(123,155,255,.08);border:1px solid rgba(123,155,255,.22)}
+:root .tlhd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px}
+:root .tlhd small{font-size:12px;color:var(--mut)}
+:root .tlbtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+:root .tlbtn{display:flex;flex-direction:column;gap:2px;text-align:left;padding:9px 11px;border-radius:12px;background:var(--card2);border:1px solid var(--line);color:var(--ink);cursor:pointer;min-width:0}
+:root .tlbtn:hover{background:var(--card)}
+:root .tlbtn span{font-size:11px;color:var(--mut);font-weight:600}
+:root .tlbtn b{font-size:13px;line-height:1.25;word-break:break-word}
+:root .tupcard{display:flex;flex-direction:column;gap:9px;margin:0 0 12px;padding:13px 14px;border-radius:20px;background:rgba(67,222,154,.1);border:1px solid rgba(67,222,154,.28)}
+:root .tupt b{display:block;font-size:14.5px;margin-top:3px;line-height:1.25}
+:root .tupt small{display:block;font-size:12.5px;color:var(--mut);margin-top:2px;line-height:1.35}
+:root .tupb{display:flex;flex-wrap:wrap;gap:8px}
 
 
 
