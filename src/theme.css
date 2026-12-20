@@ -1988,6 +1988,58 @@ body[data-view=loadouts]{--pg:#43DE9A;--pg2:#45C8E8}
 :root .wlist li span{color:var(--mut)}
 :root .wlist li b{flex:1;text-align:right;margin-right:4px}
 :root .rtibox{margin-top:10px;padding:10px 12px;border-radius:14px;background:var(--well)}
+/* Fixed-height swipeable Workout | Diet hero deck on Home */
+:root .hdeck{display:flex;flex-direction:column;gap:8px}
+:root .hdeck-tabs{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:4px;border-radius:16px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08)}
+:root .hdt{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:7px;padding:9px 8px;border:0;border-radius:12px;background:transparent;color:var(--mut);font-size:14px;font-weight:750;cursor:pointer;transition:color .2s ease;min-width:0}
+:root .hdt .ic{width:17px;height:17px;flex:none}
+:root .hdt.on{color:var(--ink)}
+:root .hdt.d.on .ic{color:var(--good)}
+:root .hdt:not(.d).on .ic{color:var(--volt)}
+:root .hdt em{font-style:normal;font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(67,222,154,.16);color:var(--good);white-space:nowrap}
+:root .hdt-ind{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:12px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.12);transition:transform .24s cubic-bezier(.2,.8,.25,1),background-color .24s ease,border-color .24s ease;pointer-events:none}
+:root .hdeck[data-tab=diet] .hdt-ind{transform:translateX(100%);background:rgba(67,222,154,.14);border-color:rgba(67,222,154,.3)}
+:root .hdeck-vp{overflow:hidden;border-radius:26px;touch-action:pan-y}
+:root .hdeck-track{display:grid;grid-auto-flow:column;grid-auto-columns:100%;align-items:stretch;transition:transform .26s cubic-bezier(.2,.8,.25,1);will-change:transform}
+:root .hdeck-track.drag{transition:none}
+:root .hpane{min-width:0;display:flex;flex-direction:column}
+:root .hpane>.hero{flex:1;display:flex;flex-direction:column;justify-content:space-between;margin:0}
+/* Diet Hero pane (distinct emerald/teal nutrition look, matching Workout Hero's exact structural height) */
+:root .dhero{padding:18px 18px 16px;background:radial-gradient(110% 80% at 14% 0%,rgba(67,222,154,.22),transparent 62%),radial-gradient(90% 80% at 92% 100%,rgba(79,209,232,.16),transparent 60%),linear-gradient(180deg,#122026 0%,#0E171E 100%);border:1px solid rgba(67,222,154,.24)}
+:root .dhero .hhtop{margin-bottom:10px}
+:root .dcalbar{margin:2px 0 12px}
+:root .dcalh{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;color:var(--mut);margin-bottom:5px}
+:root .dcalh b{color:var(--good);font-variant-numeric:tabular-nums}
+:root .dcal-b{height:8px}
+:root .dcal-b b{background:linear-gradient(90deg,#43DE9A,#7CF0BF)}
+:root .dmacs{display:flex;flex-direction:column;gap:9px;margin:2px 0 12px}
+:root .dmac{--gc:var(--good);padding:9px 11px;border-radius:14px;background:rgba(8,14,20,.44);border:1px solid rgba(255,255,255,.07)}
+:root .dmac.m-pro{--gc:var(--volt)}:root .dmac.m-carb{--gc:#6FDDF0}:root .dmac.m-fat{--gc:#FF9E66}:root .dmac.m-wat{--gc:#6FDDF0}:root .dmac.m-cal{--gc:var(--good)}
+:root .dmac span{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;margin-bottom:5px}
+:root .dmac small{color:var(--mut);font-size:12px;font-variant-numeric:tabular-nums}
+:root .dnote{margin:0 0 12px;font-size:12.5px;color:var(--mut);line-height:1.35}
+:root .dhero .btn.go.dgo{background:linear-gradient(135deg,#43DE9A,#76F0BA);color:#06291A}
+/* Offline Food Logger sheet */
+:root .fsum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0 10px}
+:root .fsum span{padding:8px 5px;border-radius:12px;background:var(--well);text-align:center;min-width:0}
+:root .fsum b{display:block;font-family:var(--disp);font-size:15px;color:var(--volt);white-space:nowrap}
+:root .fsum small{display:block;font-size:11px;color:var(--mut);margin-top:1px}
+@media(max-width:350px){:root .fsum{grid-template-columns:repeat(2,minmax(0,1fr))}}
+:root .fmult{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0}
+:root .fmult>span{font-size:13px;font-weight:700;color:var(--mut)}
+:root .flist{display:flex;flex-direction:column;gap:7px;margin-bottom:10px}
+:root .ftile{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--card2);color:var(--ink);cursor:pointer}
+:root .ftile:hover{background:var(--card)}
+:root .ftile>div{min-width:0;flex:1}
+:root .ftile b{display:block;font-size:14px;line-height:1.2}
+:root .ftile small{display:block;font-size:12px;color:var(--mut);margin-top:2px;line-height:1.25}
+:root .fcalp{flex:none;padding:4px 9px;border-radius:999px;background:rgba(67,222,154,.16);color:var(--good);font-family:var(--disp);font-size:13.5px;font-weight:800;white-space:nowrap}
+:root .fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:6px 0}
+:root .fwater{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;border-radius:16px;background:rgba(111,221,240,.1);border:1px solid rgba(111,221,240,.25);margin:10px 0}
+:root .fwater b{display:block;font-size:14.5px}
+:root .fwater small{display:block;font-size:12px;color:var(--mut);margin-top:1px}
+:root .fwb{display:flex;gap:6px;flex:none}
+
 
 
 

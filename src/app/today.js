@@ -101,59 +101,79 @@ function notesCard(rows,title){
     return `<li class="crow k-${x.tone}">${x.go? `<button class="crowb" ${x.go}><span>${body}</span><i class="chev" aria-hidden="true">›</i></button>`: body+(x.btn||'')}</li>`; }).join('')}</ul></section>`; }
 // saved data that couldn't be opened: say so, and offer it as a backup file (it's never written over)
 const loadFailCard=()=> LOADERR? `<section class="card loadfail"><h3>Your saved data couldn't be opened</h3><p>It's kept safe on this device, and nothing will be saved over it. Save it as a backup file now, then restore it after Spotter updates.</p><div class="lrow"><button class="btn mint" data-act="rescuedl">Save it as a backup file</button><button class="btn ghost" data-act="bkopen">Restore a backup</button></div></section>`: '';
+// fixed-height swipeable Hero Window on Home: Workout | Diet (both panes share one CSS Grid row so height never shifts on swipe)
+function homeHeroDeck(d,woHTML){ const tab= ui.homeTab==='diet'? 'diet': 'workout', isD=tab==='diet';
+  const tot= typeof foodTotals==='function'? foodTotals(d): {cal:0,n:0};
+  const dMeta= tot.n? `${tot.cal.toLocaleString()} kcal`: 'Calories & macros';
+  const dietHTML= typeof dietHeroPane==='function'? dietHeroPane(d): '';
+  return `<section class="hdeck" data-tab="${tab}">
+    <div class="hdeck-tabs" role="tablist" aria-label="Today focus">
+      <button role="tab" class="hdt${!isD?' on':''}" data-act="htab" data-v="workout" aria-selected="${!isD}">${ico('db')}<span>Workout</span></button>
+      <button role="tab" class="hdt d${isD?' on':''}" data-act="htab" data-v="diet" aria-selected="${isD}">${ico('leaf')}<span>Diet</span>${tot.n?`<em>${tot.cal.toLocaleString()}</em>`:''}</button>
+      <i class="hdt-ind" aria-hidden="true"></i>
+    </div>
+    <div class="hdeck-vp" data-hdeck="1">
+      <div class="hdeck-track" style="transform:translate3d(${isD?-100:0}%,0,0)">
+        <div class="hpane${isD?' peek':''}"${isD?' aria-hidden="true"':''}>${woHTML}</div>
+        <div class="hpane${!isD?' peek':''}"${!isD?' aria-hidden="true"':''}>${dietHTML}</div>
+      </div>
+    </div>
+  </section>`; }
 function viewToday(){
   const d=ui.date, r=planOf(d), items=itemsFor(d), p=S.progress[d]||{d:{}}, today=todayISO(), g=gearOf(d);
   const total=setsOf(work(items)), done=work(items).reduce((a,it)=>a+doneOf(p,it),0), ws=wkStart(d);
   const strip=`<header class="thd">${weekStrip(d)}</header>`+loadFailCard();
   const actBanner= typeof actDayBanner==='function'? actDayBanner(d): '';
-  // rest day: hero at top, check-in + log activity right underneath
+  // rest day: swipeable Workout/Diet hero at top, check-in + log activity right underneath
   if(!r.L){ let nx=null; for(let k=1;k<8;k++){ const dt=addD(d,k); if(planOf(dt).L){ nx=dt; break; } }
-    return strip+`<div class="tview"><section class="hero rest">${scene('night')}<p class="eyebrow">${greet(d)}</p><h1>Rest day</h1><p class="meta">${nx?`Next up: ${esc(dayTitle(nx))}, ${esc(nice(nx,{weekday:'long'}))}`:'Nothing planned this week'}</p>${restKept(d)}
-        <div class="lrow">${nx?`<button class="btn ghost sm" data-date="${nx}">See ${esc(nice(nx,{weekday:'long'}))}'s workout</button>`:''}${AUTO()? `<button class="btn mint sm" data-act="tadj" data-d2="${d}">${ico('spark')}Train today</button>`: `<button class="btn mint sm" data-act="sugopen">${ico('spark')}Train anyway</button>`}</div></section>
+    const wo=`<section class="hero rest hhero">${scene('night')}<p class="eyebrow">${greet(d)}</p><h1>Rest day</h1><p class="meta">${nx?`Next up: ${esc(dayTitle(nx))}, ${esc(nice(nx,{weekday:'long'}))}`:'Nothing planned this week'}</p>${restKept(d)}
+        <div class="lrow">${nx?`<button class="btn ghost sm" data-date="${nx}">See ${esc(nice(nx,{weekday:'long'}))}'s workout</button>`:''}${AUTO()? `<button class="btn mint sm" data-act="tadj" data-d2="${d}">${ico('spark')}Train today</button>`: `<button class="btn mint sm" data-act="sugopen">${ico('spark')}Train anyway</button>`}</div></section>`;
+    return strip+`<div class="tview">${homeHeroDeck(d,wo)}
       ${homeQuickBar(d)}
       ${actBanner}
       ${homeWeekSummary(d)}
-      ${homeDietStrip(d)}
       ${recoveryCard(d)}
       ${coachPanel(d)}</div>`; }
-  if(!items.length) return strip+`<div class="tview"><section class="hero">${scene()}<p class="eyebrow">${greet(d)}</p><h1>${esc(r.L.name)}</h1><p class="meta">Nothing in this workout works with ${esc(g.name)}.</p>${gearPill(g)}</section>${homeQuickBar(d)}<div class="lrow"><button class="btn mint" data-act="gearpick">Change equipment</button><button class="btn ghost" data-act="goplan">Adjust day</button></div></div>`;
+  if(!items.length){
+    const wo=`<section class="hero hhero">${scene()}<p class="eyebrow">${greet(d)}</p><h1>${esc(r.L.name)}</h1><p class="meta">Nothing in this workout works with ${esc(g.name)}.</p>${gearPill(g)}</section>`;
+    return strip+`<div class="tview">${homeHeroDeck(d,wo)}${homeQuickBar(d)}<div class="lrow"><button class="btn mint" data-act="gearpick">Change equipment</button><button class="btn ghost" data-act="goplan">Adjust day</button></div></div>`; }
   if(p.n&&d<today&&!p.fin&&!items.some(x=>p.l&&p.l[x.id]&&p.l[x.id].length)) return strip+`<div class="tview">${loggedCard(d)}</div>`;
   const live=sesLive(d,done,p);
   SES= live? d: null;   // the workout itself opens on its own layer (sessionView) over this page
-  // finished: hero at top, check-in + log activity below
+  // finished: swipeable Workout/Diet hero at top, check-in + log activity below
   if(p.fin){ const s=daySummary(d), mins=p.s? Math.max(1,workMins(p)): null;
     const line= s.bests.length? `New best on ${listJoin(s.bests.slice(0,2).map(b=>exOf(b.it).name))}. That's real progress.`: s.sets>=s.total? 'Every set done. Recovery starts now: eat well and sleep.': `${s.sets} of ${s.total} sets. Showing up is the part that counts most.`;
-    return strip+`<div class="tview"><section class="hero done">${scene('done')}<p class="eyebrow">Logged</p><h1>${esc(dayTitle(d))}, done</h1><p class="meta">${s.sets} sets · ${s.reps} reps${s.lbs?` · ${Math.round(toU(s.lbs)).toLocaleString()} ${unit()} lifted`:''}${mins?` · ${mins} min`:''}</p></section>
+    const wo=`<section class="hero done hhero">${scene('done')}<p class="eyebrow">Logged</p><h1>${esc(dayTitle(d))}, done</h1><p class="meta">${s.sets} sets · ${s.reps} reps${s.lbs?` · ${Math.round(toU(s.lbs)).toLocaleString()} ${unit()} lifted`:''}${mins?` · ${mins} min`:''}</p></section>`;
+    return strip+`<div class="tview">${homeHeroDeck(d,wo)}
       ${homeQuickBar(d)}
       ${actBanner}
       ${homeWeekSummary(d)}
-      ${homeDietStrip(d)}
       ${notesCard([Object.assign({tag:'Today', tone:'good'},splitNote(line))])}
       ${(x=>x?`<section class="card">${x}</section>`:'')(rateCard(itemsFor(d),p,d))}
       <section class="card">${ttl('check','What you did','good')}<ul class="flog">${s.rows.map(x=>`<li><b>${esc(EX[x.logs[0].e].name)}</b><span>${esc(logTxt(null,x.logs))}</span></li>`).join('')}</ul>
         <div class="lrow"><button class="btn ghost" data-act="golive">Open the workout</button><button class="btn ghost" data-act="reopen">Reopen</button></div></section></div>`; }
-  // ready to start: Today's Workout is front and center at the very top!
+  // ready to start: swipeable Workout | Diet hero deck at the very top!
   { const v=loVol(items), top=Object.entries(v).filter(([m])=>MAIN.includes(m)).sort((a,b)=>b[1]-a[1]).slice(0,4);
     const rec=!!r.L.rec, nEx=items.filter(x=>!exOf(x).warm).length, gs=[...new Set(top.map(([m])=>GRP(m)))], ga=rec?'good':gs[0]||'pull', gb=rec?'pull':gs[1]||(ga==='pull'?'push':'pull');
     const pills= rec
       ? [[`${minsOf(items)} min`,'session'],[`${items.length}`,'moves'],[`${items.filter(x=>phaseOf(x)==='cool').length}`,'stretches']]
       : [[`${minsOf(items)} min`,'total'],[`${total}`,'sets'],[`${nEx}`,nEx===1?'move':'moves']];
-    return strip+`<div class="tview"><section class="hero lit hhero" style="--ga:var(--g-${ga});--gb:var(--g-${gb})">
+    const wo=`<section class="hero lit hhero" style="--ga:var(--g-${ga});--gb:var(--g-${gb})">
         <div class="hhtop"><div><p class="eyebrow">${greet(d)}${!AUTO()&&Object.keys(S.weeks).length>1?` · ${esc(tplFor(ws).name)}`:''}${r.light||(r.L.A&&r.L.A.W&&r.L.A.W.deload)?' · lighter week':''}</p>
         <h1>${esc(dayTitle(d))}</h1></div>
         <div class="hpills">${pills.map(([a,b])=>`<span><b>${a}</b><small>${b}</small></span>`).join('')}</div></div>
         ${movedHere(d)}
         ${top.length?`<div class="hmap"><div class="hbody tmb">${bodySVG(v,5)}</div><ul class="hmus">${top.map(([m,val])=>`<li><button class="hmb" data-act="mus" data-m="${m}"><i style="background:${heat(Math.min(1,val/5))}"></i><span>${esc(mName(m))}</span><small>${fmt(val)} ${fmt(val)==='1'?'set':'sets'}</small></button></li>`).join('')}</ul></div>`:''}
         <button class="btn go" data-act="start">${rec?(r.L.id==='auto'||r.L.sd?'Start stretching':'Start recovery'):done>0?`Continue workout · ${done} of ${total} sets`:'Start workout'}</button>
-        <div class="hacts"><button class="hbtn" data-act="gearpick" aria-label="Equipment: ${esc(g.name)}. Tap to change">${ico(g.icon||'custom')}<span>${esc(g.name)}<small>Equipment</small></span></button>${r.bonus? `<button class="hbtn" data-act="bonusdel">${ico('x')}<span>Not today<small>Remove this workout</small></span></button>`: `<button class="hbtn" data-act="wday" data-d2="${d}">${ico('edit')}<span>${AUTO()?(d===today?'Adjust today':'Adjust this day'):'Adjust day'}<small>${AUTO()?'Time, soreness, focus':'Time or workout'}</small></span></button>`}</div></section>
+        <div class="hacts"><button class="hbtn" data-act="gearpick" aria-label="Equipment: ${esc(g.name)}. Tap to change">${ico(g.icon||'custom')}<span>${esc(g.name)}<small>Equipment</small></span></button>${r.bonus? `<button class="hbtn" data-act="bonusdel">${ico('x')}<span>Not today<small>Remove this workout</small></span></button>`: `<button class="hbtn" data-act="wday" data-d2="${d}">${ico('edit')}<span>${AUTO()?(d===today?'Adjust today':'Adjust this day'):'Adjust day'}<small>${AUTO()?'Time, soreness, focus':'Time or workout'}</small></span></button>`}</div></section>`;
+    return strip+`<div class="tview">${homeHeroDeck(d,wo)}
       ${homeQuickBar(d)}
       ${actBanner}
       ${checkIns(d)}
       ${coachWhisper(d)}
       ${coachPanel(d,true)}
       ${planList(d,items)}
-      ${homeWeekSummary(d)}
-      ${homeDietStrip(d)}</div>`; }
+      ${homeWeekSummary(d)}</div>`; }
 }
 /* a rest day's recovery: a quick check-in on how you feel, then a short session built from your last few days */
 function recoveryCard(d){ const P=recoveryPlan(d), B=dayBlocks(d,[],gearOf(d),{plan:P}), items=[...B.warm,...B.cardio,...B.cool], sore=S.sore[d]||[], past=d<todayISO(), ft=foodTargets();

@@ -320,7 +320,7 @@ function sanitize(d){
   const today=todayISO(), fresh=!d||!d.loadouts;
   const s={v:4, loadouts:{}, week:[null,null,null,null,null,null,null], overrides:{}, subs:{}, mods:{}, extra:{}, bonus:{}, focus:null, progress:{}, pref:{no:{},like:{},vol:0,card:0,mus:{},skip:{},str:0}, wfb:{},
     body:clone(DEF_BODY), prof:clone(DEF_PROF), gear:{sets:{},def:''}, gearDay:{}, weeks:{}, wmain:'', rot:{seq:[],start:''}, weekSet:{}, weekGear:{}, unit:'lb',
-    light:{goal:true, every4:false, start:''}, rest:60, sound:true, since:today, missed:{}, fold:{}, sore:{}, acts:{}, weighIns:[], mode:'auto', gen:{}, dayx:{}, updatedAt:+(d&&d.updatedAt)||0};
+    light:{goal:true, every4:false, start:''}, rest:60, sound:true, since:today, missed:{}, fold:{}, sore:{}, acts:{}, food:{}, weighIns:[], mode:'auto', gen:{}, dayx:{}, updatedAt:+(d&&d.updatedAt)||0};
   if(fresh){ s.mode='auto'; s.light.start=wkStart(today); const g=cleanGearSet('home01',GEAR_PRESETS.home); s.gear={sets:{[g.id]:g},def:g.id}; const id=newId(); s.weeks[id]={id,name:'Week A',days:s.week,gear:null,c:'ac'}; s.wmain=id; s.rot={seq:[id],start:wkStart(today)}; return s; }
   for(const k in d.loadouts){ const L=d.loadouts[k]; if(!IDRE.test(k)||!L) continue; s.loadouts[k]={id:k, name:String(L.name||'Workout').slice(0,24), items:normItems(L.items)}; if(Object.keys(s.loadouts).length>=60) break; }
   if(Array.isArray(d.week)) for(let i=0;i<7;i++){ const v=d.week[i]; s.week[i]= v&&s.loadouts[v]? v: null; }
@@ -357,6 +357,18 @@ function sanitize(d){
       legCut:Math.max(0,Math.min(.6,Math.round((+x.legCut||0)*100)/100)), hingeSwap:x.hingeSwap?1:0,
       cool:(Array.isArray(x.cool)?x.cool:[]).filter(c=>EX[c]).slice(0,5), applied:x.applied===0? 0: 1, why:String(x.why||'').slice(0,260)}));
     if(arr.length) s.acts[k]=arr; }
+  // daily food & water logs (kept 120 days on device)
+  if(d.food&&typeof d.food==='object') for(const k in d.food){ const v=d.food[k]; if(!DATERE.test(k)||daysBetween(k,today)>120||!v||typeof v!=='object') continue;
+    const w=Math.max(0,Math.min(300,Math.round(+v.w)||0));
+    const items=(Array.isArray(v.items)?v.items:[]).slice(0,40).filter(x=>x&&typeof x==='object'&&x.n).map(x=>({
+      id:IDRE.test(x.id||'')? x.id: 'f'+newId(), n:String(x.n).trim().slice(0,42),
+      m:['bf','lunch','din','snk'].includes(x.m)? x.m: 'snk',
+      cal:Math.max(0,Math.min(5000,Math.round(+x.cal)||0)),
+      p:Math.max(0,Math.min(350,Math.round(+x.p)||0)),
+      c:Math.max(0,Math.min(600,Math.round(+x.c)||0)),
+      f:Math.max(0,Math.min(250,Math.round(+x.f)||0)),
+      qty:Math.max(.25,Math.min(10,Math.round((+x.qty||1)*4)/4))}));
+    if(w>0||items.length) s.food[k]={w,items}; }
   // Spotter's plan or your own workouts; a save from before this choice starts on Spotter's plan once its past days are kept (see events)
   s.mode= d.mode==='custom'||d.mode==='auto'? d.mode: 'new';
   // days whose workout is fixed because it started (or happened before the plan changed)
@@ -543,7 +555,7 @@ const bodyKey=B=> B? [B.bw,B.fat,B.shF,B.hpF,B.belly,B.f,...Object.values(B.mus|
 function bodyChanged(prevOnly){ BUILD=calcBuild(S.body,false); persist(); if((ui.view==='profile'||ui.view==='progress')&&document.querySelector('.bbuild')) refreshBuild(prevOnly); else render(); }
 function calcBuild(b,useGoal){ const B=bodyModel(b,S&&S.prof,useGoal? {lb:b.goal}: null); B.key=bodyKey(B); return B; }
 BUILD=calcBuild(S.body,false);
-const ui={live:null, ovr:null, loSel:null, loFrom:'today', loDb:false, covOpen:null, covPrev:null, wkT:null, dayT:null, view:'today', trainTab:'plan', drawer:false, date:todayISO(), active:null, pane:'watch', step:0, spin:false, yaw:40, month:todayISO(), wk:wkStart(todayISO()), planTab:'week', statMode:'plan',
+const ui={live:null, ovr:null, loSel:null, loFrom:'today', loDb:false, covOpen:null, covPrev:null, wkT:null, dayT:null, view:'today', homeTab:'workout', trainTab:'plan', drawer:false, date:todayISO(), active:null, pane:'watch', step:0, spin:false, yaw:40, month:todayISO(), wk:wkStart(todayISO()), planTab:'week', statMode:'plan',
   adjT:null, focusPick:null, libQ:'', libG:'', libAll:false, pickLo:null, confirm:null, openLo:null, edit:null, setup:null};
 
 /* ---------- persistence ---------- */
@@ -793,4 +805,4 @@ function toast(msg,undo,more){ const el=$('#toast');
   el.classList.toggle('two',!!more); el.hidden=false; toast.undo=undo||null; toast.at=performance.now(); clearTimeout(toast.t);
   toast.t=setTimeout(hideToast,(undo?4500:2600)+(more?1500:0)); }
 function hideToast(){ const el=$('#toast'); clearTimeout(toast.t); toast.undo=null; if(!el||el.hidden) return; el.hidden=true; }
-function snapshot(){ const b=clone({dayx:S.dayx,gearTmp:S.gearTmp||null,mode:S.mode,loadouts:S.loadouts,weeks:S.weeks,wmain:S.wmain,rot:S.rot,weekSet:S.weekSet,weekGear:S.weekGear,overrides:S.overrides,subs:S.subs,mods:S.mods,extra:S.extra,missed:S.missed,fold:S.fold,focus:S.focus,light:S.light,gearDay:S.gearDay,gear:S.gear,progress:S.progress,prof:S.prof,body:S.body,pref:S.pref,wfb:S.wfb,gen:S.gen,bonus:S.bonus,sore:S.sore,acts:S.acts,weighIns:S.weighIns}); return ()=>{ Object.assign(S,b); S.week=S.weeks[S.wmain].days; BUILD=calcBuild(S.body,false); persist(); render(); }; }
+function snapshot(){ const b=clone({dayx:S.dayx,gearTmp:S.gearTmp||null,mode:S.mode,loadouts:S.loadouts,weeks:S.weeks,wmain:S.wmain,rot:S.rot,weekSet:S.weekSet,weekGear:S.weekGear,overrides:S.overrides,subs:S.subs,mods:S.mods,extra:S.extra,missed:S.missed,fold:S.fold,focus:S.focus,light:S.light,gearDay:S.gearDay,gear:S.gear,progress:S.progress,prof:S.prof,body:S.body,pref:S.pref,wfb:S.wfb,gen:S.gen,bonus:S.bonus,sore:S.sore,acts:S.acts,weighIns:S.weighIns,food:S.food}); return ()=>{ Object.assign(S,b); S.week=S.weeks[S.wmain].days; BUILD=calcBuild(S.body,false); persist(); render(); }; }

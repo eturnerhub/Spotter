@@ -207,6 +207,76 @@ with sync_playwright() as p:
     pg.reload(); pg.wait_for_timeout(1200)
     r5p = J(pg, "({dm:S.prof.dietMode, lact:S.prof.lact, bone:S.prof.bone, wi:(S.weighIns||[]).length})")
     ok(r5p == {'dm': 'simple', 'lact': 1, 'bone': 1, 'wi': 3}, f'Phase 4 Diet, Weigh-Ins, Lactation, and Bone-Caution survive reload ({r5p})')
+
+    # ---------- 6. Home Swipeable Workout | Diet Deck & Offline Food Counter ----------
+    E(pg, "S.prof.dietMode='full'; S.prof.lact=0; S.prof.bone=0; go('today');")
+    pg.wait_for_timeout(250)
+    h_wo = J(pg, """(()=>{
+      const vp=document.querySelector('.hdeck-vp');
+      const ps=[...document.querySelectorAll('.hdeck .hpane')];
+      return {vp:vp?Math.round(vp.getBoundingClientRect().height):0,
+              w:ps[0]?Math.round(ps[0].getBoundingClientRect().height):0,
+              d:ps[1]?Math.round(ps[1].getBoundingClientRect().height):0,
+              tab:ui.homeTab};
+    })()""")
+    ok(h_wo['vp'] > 100 and abs(h_wo['w'] - h_wo['d']) <= 1, f"Workout & Diet panes share identical fixed height ({h_wo})")
+
+    # Tap Diet tab and verify height stability + zero clipping
+    pg.click('.hdt[data-v=diet]'); pg.wait_for_timeout(320)
+    h_di = J(pg, "({vp:Math.round(document.querySelector('.hdeck-vp').getBoundingClientRect().height), tab:ui.homeTab, dt:document.querySelector('.hdeck').dataset.tab})")
+    ok(h_di['tab'] == 'diet' and h_di['dt'] == 'diet' and abs(h_di['vp'] - h_wo['vp']) <= 1,
+       f"Switching to Diet tab keeps exact viewport height ({h_wo['vp']}px -> {h_di['vp']}px)")
+    diet_clips = check_clip(pg)
+    ok(len(diet_clips) == 0, f'Diet tab on Home has zero text clipping ({diet_clips[:3]})')
+
+    # Swipe right on .hdeck-vp to return to Workout, then swipe left back to Diet
+    box = pg.locator('.hdeck-vp').bounding_box()
+    cx, cy = box['x'] + box['width'] * 0.5, box['y'] + box['height'] * 0.45
+    pg.mouse.move(cx - 80, cy); pg.mouse.down(); pg.mouse.move(cx + 90, cy, steps=8); pg.mouse.up()
+    pg.wait_for_timeout(300)
+    sw1 = J(pg, "ui.homeTab")
+    pg.mouse.move(cx + 80, cy); pg.mouse.down(); pg.mouse.move(cx - 90, cy, steps=8); pg.mouse.up()
+    pg.wait_for_timeout(300)
+    sw2 = J(pg, "ui.homeTab")
+    ok(sw1 == 'workout' and sw2 == 'diet', f'Horizontal swipe toggles Workout <-> Diet ({sw1} -> {sw2})')
+
+    # Open Daily food log sheet and check all 3 tabs for zero clipping + food/water logging + Undo + reload
+    pg.click('[data-act=foodopen][data-tab=add]'); pg.wait_for_timeout(200)
+    fclip_add = check_clip(pg, '#sheet')
+    pg.click('[data-act=foodtab][data-v=custom]'); pg.wait_for_timeout(150)
+    fclip_cust = check_clip(pg, '#sheet')
+    pg.click('[data-act=foodtab][data-v=log]'); pg.wait_for_timeout(150)
+    fclip_log = check_clip(pg, '#sheet')
+    ok(len(fclip_add) == 0 and len(fclip_cust) == 0 and len(fclip_log) == 0,
+       f'Food logger sheet tabs have zero clipping ({fclip_add[:2]}, {fclip_cust[:2]}, {fclip_log[:2]})')
+    E(pg, "closeAll()")
+
+    r6 = J(pg, """(()=>{
+      const d=todayISO();
+      delete S.food[d];
+      addFoodItem(d, {n:'Chicken breast', m:'lunch', cal:240, p:46, c:0, f:5, qty:1});
+      // Custom macro auto-calc check (4*30 + 4*40 + 9*10 = 370)
+      addFoodItem(d, {n:'Homemade bowl', m:'din', cal:4*30+4*40+9*10, p:30, c:40, f:10, qty:1});
+      addWaterOz(d, 16);
+      const t1 = foodTotals(d);
+      const u = snapshot();
+      addFoodItem(d, {n:'Banana', m:'snk', cal:105, p:1, c:27, f:0, qty:1});
+      const t2 = foodTotals(d);
+      u();
+      const t3 = foodTotals(d);
+      persist();
+      return {t1, t2, t3};
+    })()""")
+    ok(r6['t1']['cal'] == 610 and r6['t1']['p'] == 76 and r6['t1']['w'] == 16 and r6['t1']['n'] == 2,
+       f"Food & water totals compute accurately ({r6['t1']})")
+    ok(r6['t2']['n'] == 3 and r6['t3']['n'] == 2 and r6['t3']['cal'] == 610,
+       f"Food Undo via snapshot() restores exact count & calories ({r6['t2']} -> {r6['t3']})")
+
+    pg.reload(); pg.wait_for_timeout(1200)
+    r6p = J(pg, "foodTotals(todayISO())")
+    ok(r6p['cal'] == 610 and r6p['p'] == 76 and r6p['w'] == 16 and r6p['n'] == 2,
+       f'Logged food and water survive full page reload ({r6p})')
+
     ok(len(errs) == 0, f'Zero runtime console errors ({errs[:3]})')
     b.close()
 

@@ -641,6 +641,18 @@ document.addEventListener('click',e=>{
     case 'actcprev': if(ui.act){ const inp=$('#actcn'); if(inp) ui.act.custName=inp.value; ui.act.k='custom'; ui.act.effort='normal'; ui.act.step='preview'; openActivityLogger(ui.act.d); } break;
     case 'actapply': applyActivity(t.dataset.mode==='1'); break;
     case 'actdel': removeActivity(t.dataset.d2||ui.date,t.dataset.aid); break;
+    case 'htab': { const v=t.dataset.v==='diet'? 'diet': 'workout'; if(ui.homeTab!==v){ ui.homeTab=v; render(); } } break;
+    case 'foodopen': ui.food=null; openFoodLogger(t.dataset.d2||ui.date, t.dataset.tab||'add'); break;
+    case 'foodtab': if(ui.food){ ui.food.tab=t.dataset.v||'add'; openFoodLogger(ui.food.d,ui.food.tab); } break;
+    case 'foodmeal': if(ui.food){ ui.food.meal=t.dataset.v||'snk'; openFoodLogger(ui.food.d,ui.food.tab); } break;
+    case 'foodmult': if(ui.food){ ui.food.mult=+t.dataset.v||1; openFoodLogger(ui.food.d,ui.food.tab); } break;
+    case 'foodadd': if(ui.food){ const f=FOODS[+t.dataset.i]; if(f){ const m=ui.food.mult||1; addFoodItem(ui.food.d,{n:m===1?f.n:`${f.n} (${m}×)`,m:ui.food.meal,cal:Math.round(f.cal*m),p:Math.round(f.p*m),c:Math.round(f.c*m),f:Math.round(f.f*m),qty:m}); } } break;
+    case 'foodrec': if(ui.food){ const f=recentFoods()[+t.dataset.i]; if(f){ const m=ui.food.mult||1; addFoodItem(ui.food.d,{n:f.n,m:ui.food.meal,cal:Math.round(f.cal*m),p:Math.round(f.p*m),c:Math.round(f.c*m),f:Math.round(f.f*m),qty:m}); } } break;
+    case 'foodcust': if(ui.food){ const n=($('#fcn')&&$('#fcn').value.trim())||'Quick entry', p=Math.max(0,parseFloat($('#fcp')&&$('#fcp').value)||0), c=Math.max(0,parseFloat($('#fcc')&&$('#fcc').value)||0), f=Math.max(0,parseFloat($('#fcf')&&$('#fcf').value)||0);
+      const rawCal=parseFloat($('#fccal')&&$('#fccal').value), cal= !isNaN(rawCal)&&rawCal>=0? Math.round(rawCal): Math.round(p*4+c*4+f*9);
+      if(cal>0||p>0||c>0||f>0){ addFoodItem(ui.food.d,{n,m:ui.food.meal,cal,p,c,f,qty:1}); ui.food.tab='log'; openFoodLogger(ui.food.d,'log'); } else toast('Enter calories or at least one macro.'); } break;
+    case 'fooddel': removeFoodItem(t.dataset.d2||ui.date, t.dataset.fid); break;
+    case 'wateradd': addWaterOz(t.dataset.d2||ui.date, +t.dataset.oz||8); break;
     case 'dietmode': { const v=t.dataset.v; if(['off','simple','full'].includes(v)){ const u=snapshot(); S.prof.dietMode=v; persist(); render(); toast(`Diet mode: ${v==='off'?'off':v==='simple'?'simple (calories & protein)':'full macros'}.`,u); } } break;
     case 'wlog': { const inp=$('#winp'); const raw=inp? parseFloat(inp.value): NaN; if(!isNaN(raw)) logWeighIn(fromU(raw)); } break;
     case 'wdel': { const dt=t.dataset.d2; if(dt&&Array.isArray(S.weighIns)){ const u=snapshot(); S.weighIns=S.weighIns.filter(x=>x.d!==dt); persist(); render(); toast('Weigh-in removed.',u); } } break;
@@ -650,6 +662,30 @@ document.addEventListener('click',e=>{
     case 'suskip': S.prof.done=1; delete S.prof.legacy; ui.setup=null; persist(); render(); break;
   }
 });
+// smooth horizontal swipe on the Home Workout | Diet hero window (locks direction so vertical page scroll stays natural)
+{ let hd=null;
+  document.addEventListener('pointerdown',e=>{ const vp=e.target.closest&&e.target.closest('.hdeck-vp'); if(!vp||e.button>0) return;
+    const tr=$('.hdeck-track',vp); if(!tr) return;
+    hd={vp, tr, x0:e.clientX, y0:e.clientY, t0:performance.now(), w:vp.clientWidth||360, base: ui.homeTab==='diet'? -1: 0, mode:0, dx:0}; });
+  document.addEventListener('pointermove',e=>{ if(!hd) return; const dx=e.clientX-hd.x0, dy=e.clientY-hd.y0;
+    if(!hd.mode){ if(Math.abs(dx)<9&&Math.abs(dy)<9) return;
+      if(Math.abs(dx)>Math.abs(dy)*1.15){ hd.mode=1; hd.tr.classList.add('drag'); for(const p of $$('.hpane',hd.tr)) p.classList.remove('peek'); }
+      else { hd=null; return; } }
+    if(hd.mode===1){ e.preventDefault(); hd.dx=dx; let pct=hd.base*100+dx/hd.w*100;
+      if(pct>0) pct*=.28; else if(pct<-100) pct=-100+(pct+100)*.28;
+      hd.tr.style.transform=`translate3d(${pct}%,0,0)`; } }, {passive:false});
+  let hdBlockClick=0;
+  document.addEventListener('click',e=>{ if(performance.now()<hdBlockClick&&e.target.closest&&e.target.closest('.hdeck-vp')){ e.preventDefault(); e.stopPropagation(); } },true);
+  const hdEnd=()=>{ if(!hd) return; const cur=hd; hd=null; if(cur.mode!==1) return;
+    hdBlockClick=performance.now()+280;
+    cur.tr.classList.remove('drag'); const dt=Math.max(1,performance.now()-cur.t0), vx=cur.dx/dt;
+    let next= cur.base===0? ((cur.dx<-cur.w*.2||vx<-.35)? 'diet': 'workout'): ((cur.dx>cur.w*.2||vx>.35)? 'workout': 'diet');
+    cur.tr.style.transform=`translate3d(${next==='diet'?-100:0}%,0,0)`;
+    const done=()=>{ ui.homeTab=next; const dk=cur.vp.closest('.hdeck'); if(dk) dk.dataset.tab=next;
+      const ps=$$('.hpane',cur.tr); if(ps[0]) ps[0].classList.toggle('peek',next==='diet'); if(ps[1]) ps[1].classList.toggle('peek',next!=='diet');
+      render(); };
+    setTimeout(done,220); };
+  document.addEventListener('pointerup',hdEnd); document.addEventListener('pointercancel',hdEnd); }
 // minutes sliders: the number and hint follow your finger; the plan updates when you let go
 // a due date or birth date in the life stage editor; and in setup, picking sex shows or hides that editor
 document.addEventListener('change',e=>{ const r=e.target; if(r.id==='susex'&&ui.setup){ setupRead(); render(); return; }
@@ -705,6 +741,7 @@ document.addEventListener('input',e=>{ const t=e.target;
   if(t.id==='bfpct'||t.id==='bwaist'||t.id==='bneck'||t.id==='bhip'){ clearTimeout(buildInput.t); buildInput.t=setTimeout(()=>buildInput(t),250); return; }
   if(t.id==='actq'&&ui.act){ ui.act.q=t.value; const el=$('#actlist'); if(el) el.innerHTML=actGridHTML(ui.act.d,ui.act.q); return; }
   if(t.id==='actcn'&&ui.act){ ui.act.custName=t.value; return; }
+  if(t.id==='foodq'&&ui.food){ ui.food.q=t.value; const el=$('#foodlist'); if(el) el.innerHTML=foodListHTML(ui.food.q,ui.food.mult||1); return; }
   if(t.id==='pq'){ ui.libQ=t.value; $('#plist').innerHTML=pickList(); }
   else if(t.id==='lq'){ ui.libQ=t.value; $('#lres').innerHTML=libResults(); } });
 document.addEventListener('submit',e=>{ if(e.target.id==='rnf'){ e.preventDefault(); const L=S.loadouts[e.target.dataset.lo], v=$('#rnv').value.trim().slice(0,24); if(L&&v){ L.name=v; persist(); } closeAll(); render(); } });
