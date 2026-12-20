@@ -145,7 +145,7 @@ function presc(k,role,d,g,ctx){ const ex=EX[k], H=lastExp(k,d), a=avail(k,g), [l
       if(mn<=pr-2||H.miss){ r=Math.max(3,Math.min(pr,Math.round(avgOf(rs)))); pg= r<pr? ['down',`${r} reps`]: ['hold','same reps']; }
       else if(H.f==='h'||lowE){ r=Math.max(3,av); pg=['hold','same reps']; }
       else { const up=H.f==='e'? 2: 1; r=Math.min(30,av+up); pg=['more',`+${r-av} ${r-av===1?'rep':'reps'}`]; } }
-    else { r=ex.def.reps; const rc=REPCAP[k], c=rc&&rc.c[S.prof[rc.p]]; if(c) r=Math.min(r,c); pg=['new','new']; }
+    else { r= ex.tree&&(ex.tier||1)>1? Math.min(ex.def.reps||lo, lo): ex.def.reps; const rc=REPCAP[k], c=rc&&rc.c[S.prof[rc.p]]; if(c) r=Math.min(r,c); pg=['new','new']; }
     if(ctx.deload){ r=Math.max(3,Math.round(r*.7)); pg=['down','lighter week']; }
     const te= ex.tree? treeEval(k,d,g,limSet(d)): {state:'stay',target:null};
     return Object.assign({reps:r,wt:'bw',pg}, te.state==='up'? {treeUp:te.target}: te.state==='down'? {treeDown:te.target}: {}); }
@@ -308,10 +308,12 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
     // newly available gym gear: prioritize deltaGear moves (barbells, cables, machines) ahead of home DB/BW defaults and history lock-in
     const dc= useNew? c.filter(k=>exUsesDelta(k,delta,g,baseG)): [];
     const bc= delta.size>0&&!useNew&&baseG? c.filter(k=>avail(k,baseG)): [];
-    const rankPool=arr=>arr.filter(k=>tPref.has(k)).concat(arr.filter(k=>!tPref.has(k)&&liked(k)),arr.filter(k=>!tPref.has(k)&&!liked(k)));
+    const treeUsesGymStation=k=>((NEED[k]&&NEED[k].need)||[]).flat().some(q=>(q==='dip_bar'||q==='rings')&&delta.has(q));
+    const allowTreePin=k=>tPref.has(k)&&(!useNew||dLv('calis')==='main'||treeUsesGymStation(k));
+    const rankPool=arr=>arr.filter(allowTreePin).concat(arr.filter(k=>!allowTreePin(k)&&liked(k)),arr.filter(k=>!allowTreePin(k)&&!liked(k)));
     const active= dc.length? rankPool(dc): bc.length? rankPool(bc): rankPool(c);
     const role= ANCH_SLOTS.has(slot)? (items.filter(x=>x.role==='anchor').length<2? 'anchor': 'comp'): slot==='single'? 'comp': 'iso';
-    const pinned=active.find(x=>tPref.has(x));
+    const pinned=active.find(allowTreePin);
     let k= pinned||(role==='anchor'? pickAnchor(active,slot,type,d,W): pickRot(active,d,lift<35));
     // bodyweight auto-scaling step-down: if a non-loaded tree move struggled last session, step cleanly to its prereq tier
     if(EX[k]&&EX[k].tree&&avail(k,g)==='bw'&&treeStruggled(k,d)){

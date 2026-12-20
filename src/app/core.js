@@ -303,12 +303,14 @@ function treePrevValid(id,g,lim){ const m=treeMeta(id); if(!m) return null;
   while(cur&&EX[cur]&&!seen.has(cur)){ seen.add(cur); if((!g||avail(cur,g))&&!(lim&&lim.has(cur))) return cur; cur=EX[cur].prereq; }
   const i=m.steps.indexOf(id);
   for(let j=i-1;j>=0;j--){ const k=m.steps[j]; if((!g||avail(k,g))&&!(lim&&lim.has(k))) return k; } return null; }
-// did the user meet this tier's mastery target cleanly (never rated Hard, zero missed sets)?
-function treeMastered(id,d){ const ex=EX[id], u=ex&&ex.unlock; if(!u||typeof lastExp!=='function') return false;
-  const H=lastExp(id,d); if(!H||H.f==='h'||H.miss>0) return false;
+// did the user meet this tier's mastery target cleanly (never rated Hard, zero missed sets),
+// confirmed across 2 clean sessions OR 1 clearly Easy (f === 'e') session?
+function treeMastered(id,d){ const ex=EX[id], u=ex&&ex.unlock; if(!u||typeof exHist!=='function') return false;
+  const hist=(exHist()[id]||[]).filter(h=>h.d<d); if(!hist.length) return false;
   const needSets=u.sets||3;
-  if(u.sec) return H.sets.filter(x=>(x.s||0)>=u.sec).length>=needSets;
-  return H.sets.filter(x=>xReps(x)>=(u.reps||10)).length>=needSets; }
+  const clean=h=>!!(h&&h.f!=='h'&&!h.miss&&(u.sec? h.sets.filter(x=>(x.s||0)>=u.sec).length>=needSets: h.sets.filter(x=>xReps(x)>=(u.reps||10)).length>=needSets));
+  if(!clean(hist[0])) return false;
+  return hist[0].f==='e' || (hist.length>=2 && clean(hist[1])); }
 // did the user struggle on this non-loaded bodyweight skill (Hard, missed sets, or 2+ reps / 10+ sec short)?
 function treeStruggled(id,d){ const ex=EX[id]; if(!ex||!ex.tree||typeof lastExp!=='function') return false;
   const H=lastExp(id,d); if(!H) return false;
@@ -794,9 +796,14 @@ function planOf(date){ const G=S.gen[date];
   return {lo:L?lo:null, L:L||null, ov:!!o, light: L? (o&&'light' in o? !!o.light: autoLight(date)): false}; }
 // equipment for a day: one picked for that day, else for that week, else the week template's, else your default
 const gearOf=date=>{ const ws=wkStart(date); return S.gear.sets[S.gearDay[date]]||S.gear.sets[S.weekGear[ws]]||S.gear.sets[tplFor(ws).gear]||S.gear.sets[S.gear.def]||Object.values(S.gear.sets)[0]; };
-function swapItem(it,exId,d){ const ne=EX[exId], o={id:it.id, ex:exId, sets:it.sets};
-  // a recovery item keeps its own time (a sauna isn't a 30-second hold), and so does whatever replaces one
-  if(ne.type==='time') o.sec= exOf(it).type==='time'&&!ne.rec&&!exOf(it).rec? it.sec: ne.def.sec; else o.reps= ne.pw? Math.max(5,Math.min(8,ne.def.reps||6)): exOf(it).type==='reps'? it.reps: ne.def.reps;
+function swapItem(it,exId,d){ const ne=EX[exId], oe=exOf(it), o={id:it.id, ex:exId, sets:it.sets};
+  const treeStep=!!(ne.tree&&oe.tree===ne.tree&&(ne.tier||0)!==(oe.tier||0));
+  // a recovery item keeps its own time (a sauna isn't a 30-second hold), and so does whatever replaces one;
+  // promoting or stepping within a skill tree starts cleanly at the new tier's low end instead of carrying over old high reps/sec
+  if(ne.type==='time') o.sec= (!treeStep&&oe.type==='time'&&!ne.rec&&!oe.rec)? it.sec: ne.def.sec;
+  else if(treeStep){ const lo=typeof repRange==='function'? repRange(it.role||'comp',exId,0)[0]: (ne.def.reps||8);
+    o.reps= (ne.tier||0)>(oe.tier||0)? Math.min(ne.def.reps||lo, lo): (ne.def.reps||lo); }
+  else o.reps= ne.pw? Math.max(5,Math.min(8,ne.def.reps||6)): oe.type==='reps'? it.reps: ne.def.reps;
   // the weight is worked out for the new move (your own history with it, else scaled from related moves you've done; see
   // moveWt), never carried over from the old move; a move without weights (bodyweight or band) is bodyweight
   o.wt= (NEED[exId]||{}).load? moveWt(exId,d||todayISO()): 'bw';
