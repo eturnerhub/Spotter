@@ -53,6 +53,7 @@ src/data_more.js    more exercises (bodyweight, bands, cables, machines and more
 src/data_next.js    52 newer moves (yoga and Pilates, barre, athletic power, rotation, landing), by Gemini; merged into EX and NEED. No poses yet
 src/data_flow.js    warm-ups, cardio and cool-down stretches (same shape as EX, with ph: warm, cardio or cool)
 src/fig3d.js        the 3D figure's skeleton and the pose of every move
+src/anim_gym.js     the 3D clips for the Pack A gym moves in data_gym.js (ANIM_GYM, keyed by exercise id)
 src/figgl.js        WebGL renderer for the figures and the heat map painted on their skin
 src/heatmap.js      the flat front and back body map
 src/app/*.js        the app, joined in this order (order matters, see below)
@@ -96,6 +97,7 @@ App files, in build order:
 - **Function order.** Files are joined into one script. Function declarations are hoisted, so their order doesn't matter, but `const` and `let` values used while loading must come earlier in the build order (put them in core.js).
 - **CSS.** theme.css has grown by appending blocks, and later blocks win. Several selectors use a `:root` prefix to win on specificity. Check for class-name clashes before adding a new class; this has caused layout bugs before (`.wk`, `.mst` and `.warn` were all renamed for that reason).
 - **Figures.** Elements with `data-anim` are live figures; morphing keeps those nodes. `RUNTIME_ATTR` in core.js lists attributes the page sets while running (and `open` on details), which a redraw must not reset.
+- **Gym clips (Pack A).** `src/anim_gym.js` holds a clip for every new move in data_gym.js (`ANIM_GYM`, same ids) on the same rig and units as the poses in data.js. build.py appends it after the data files, so core.js never stubs those moves with the no-animation card. Kit is built from a few generic pieces both renderers know (fig3d.js SVG, figgl.js WebGL): `b:'tilt'` pads at any angle (incline and decline benches, preacher, hack squat, leg press, back extension), `z` on `blk` and `cable` props for kit off to one side (cable stations, Smith rails, dip bars; hidden in the side view when they'd stand in front of the body), line kinds `bar`, `plate` and `pad` beside `cable` and `band` (landmine, machine levers, trap bar, footplates), line ends given as an offset from a body point (`{r:'A-1', o:[dx,dy,dz]}`) and `B-1`/`B1` for the ball of a foot. Existing moves draw exactly as before. These are procedural stand-ins until the .glb character pipeline lands. Tests: `tests/anim_pack_a_checks.py` (every id has a clip, poses stay above the floor and off the pads, all views draw with no errors), `tests/anim_sheet.py out.png ids...` (contact sheet for checking poses by eye).
 
 ## Build and test
 
@@ -119,6 +121,7 @@ Tests run against `dist/index.html`, so build first. Opened from a `file:` URL, 
 | `python3 tests/aud.py` | cut-off text audit at 4 sizes (one known harmless hit: `div#live.sr`, a screen-reader element) |
 | `python3 tests/eng.py hit,short,quit,cardiofail` | engine simulation: logs weeks of workouts in each mode and prints what the engine builds next |
 | `python3 tests/missed_move.py`, `missed_chain.py`, `missed_sizes.py` | a missed workout moving to the next rest day |
+| `python3 tests/anim_pack_a_checks.py [sections]` | Pack A gym clips: every data_gym.js id animated, poses sound, no draw errors (PASS/FAIL lines, then BAD) |
 | `python3 tests/flow_states.py [W H]` | the workout's ready, work and rest states and the steady glow at work (PASS/FAIL lines, then BAD) |
 | `python3 tests/gen.py "<js>"` | run any JavaScript in the app and print the result |
 | `python3 tests/shots.py OUTDIR "<js>" "shot:name" "click:selector"` | scripted screenshots (set W and H in the environment) |
