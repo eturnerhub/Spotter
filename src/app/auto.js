@@ -134,7 +134,8 @@ function presc(k,role,d,g,ctx){ const ex=EX[k], H=lastExp(k,d), a=avail(k,g), [l
       else if(b>=ps&&!lowE&&!H.miss){ s=Math.min(Math.max(90,ex.def.sec*2),ps+5); pg=['up','+5 sec']; }
       else { s=ps; pg=['hold','same time']; } }
     if(ctx.deload){ s=Math.max(10,Math.round(s*.8/5)*5); pg=['down','lighter week']; }
-    return {sec:s,wt:'bw',pg}; }
+    const ld0=(NEED[k]||{}).load, tw= ld0&&(a==='db'||LADDER[a])? String(guessW(k,d,g,ownW(k,g))): 'bw';
+    return {sec:s,wt:tw,pg}; }
   const ld=(NEED[k]||{}).load, weighted= ld&&(a==='db'||LADDER[a]);
   if(!weighted){ // bodyweight: more reps each time, and a harder version once 20 come easily (see pickAnchor)
     let r, pg;
@@ -292,7 +293,7 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
   // a first pass of a few sets each, so a short session still covers its main moves; time left adds sets after
   const perMove=Math.max(2,Math.min(R.maxSets,Math.floor(lift/2.5/Math.min(4,ATYPES[type].slots.length))));
   const fams=()=>new Set(items.map(x=>FAM[x.ex]).filter(Boolean));
-  const HINGE_SPINE=new Set(['bb_rdl','db_rdl','bb_deadlift','kb_deadlift','single_leg_rdl','good_morning','kb_swing','bb_row','db_bent_row']);
+  const HINGE_SPINE=new Set(['bb_rdl','db_rdl','bb_deadlift','kb_deadlift','single_leg_rdl','good_morning','bb_good_morning','kb_swing','bb_row','bb_pendlay_row','db_bent_row']);
   const add=(slot,force)=>{ const fm=fams(), pool=(SLOT[slot]||[]).filter(k=>EX[k]&&!EX[k].warm&&!used.has(k)&&!(FAM[k]&&fm.has(FAM[k]))&&!lim.has(k)&&avail(k,g)&&!loadsTired(k)&&mLevel(topM(k),ws)!==-2);
     let c=pool.filter(k=>Object.entries(EX[k].m).some(([m,w])=>w>=.5&&(rem[m]||0)>=(force?1.5:1))&&gain(k)>=1.5); if(!c.length) return false;
     const spareK=k=>((R.spare||X.hard===2||(SG&&SG.ms.has('lower_back')&&SG.lvl<.5)||(AG&&AG.hingeSwap))&&(EX[k].m.lower_back||0)>=.5)||(AG&&AG.hingeSwap&&HINGE_SPINE.has(k));
