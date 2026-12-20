@@ -15,13 +15,20 @@ function dbSummary(g){ if(!(g.has.db&&g.db.length)) return 'None'; const pr=g.db
   return [pr.length? `${pr.map(w=>fmt(toU(w))).join(', ')} ${unit()} pairs`: '', on.length? `just one ${on.map(w=>fmt(toU(w))).join(', ')} ${unit()}`: ''].filter(Boolean).join(', '); }
 function loIcon(g,cls){ return `<span class="loi${cls?' '+cls:''}">${ico(g.icon||'custom')}</span>`; }
 // what today's workout would look like with loadout g
-function loPreview(g,d){ const r=planOf(d); if(!r.L) return null; const keep=S.gearDay[d], before=itemsFor(d);
-  // (the day is worked out again with that equipment, then put back)
-  if(g.id===S.gear.def) delete S.gearDay[d]; else S.gearDay[d]=g.id; GENV++; const after=itemsFor(d);
-  if(keep) S.gearDay[d]=keep; else delete S.gearDay[d]; GENV++;
-  const ch=[]; for(const b of before){ const a=after.find(x=>x.id===b.id);
+function loPreview(g,d){ const r=planOf(d); if(!r.L) return null; const keep=S.gearDay[d], keepGen=S.gen[d], p=S.progress[d], started=!!(p&&logCount(p));
+  const before=work(itemsFor(d));
+  if(g.id===S.gear.def) delete S.gearDay[d]; else S.gearDay[d]=g.id;
+  if(!started) delete S.gen[d];
+  GENV++; const after=work(itemsFor(d));
+  if(keep) S.gearDay[d]=keep; else delete S.gearDay[d];
+  if(keepGen) S.gen[d]=keepGen; else delete S.gen[d];
+  GENV++;
+  const ch=[], matched=new Set();
+  for(let i=0;i<before.length;i++){ const b=before[i];
+    let a=after.find(x=>x.id===b.id)||after.find((x,j)=>!matched.has(j)&&topM(x.ex)===topM(b.ex))||(after[i]&&!matched.has(i)? after[i]: null);
+    if(a) matched.add(after.indexOf(a));
     if(!a) ch.push(['out',`${EX[b.ex].name} is skipped`,'Nothing here works the same muscles.']);
-    else if(a.ex!==b.ex) ch.push(['swap',`${EX[b.ex].name} → ${EX[a.ex].name}`,`Closest match ${a.auto&&a.auto.why==='limit'?'that suits your limits':'this equipment allows'}.`]);
+    else if(a.ex!==b.ex) ch.push(['swap',`${EX[b.ex].name} → ${EX[a.ex].name}`,`Upgraded or matched for ${g.name}.`]);
     else if(a.wt!==b.wt) ch.push(['wt',`${EX[a.ex].name}: ${b.wt==='bw'?'no weight':wDisp(+b.wt)} → ${a.wt==='bw'?'no weight':wDisp(+a.wt)}`, exOf(a).type==='reps'&&a.reps!==b.reps? `Reps adjusted to ${a.reps} so the effort stays about the same.`: 'Snapped to a weight you have.']); }
   return {name:r.L.name,ch}; }
 // the pieces of a loadout as tiles; P is the action prefix ('lo' for a saved loadout, 'su' during setup)

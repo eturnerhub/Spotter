@@ -186,7 +186,7 @@ function recoveryCard(d){ const P=recoveryPlan(d), B=dayBlocks(d,[],gearOf(d),{p
     <ul class="rwhy">${P.why.map(w=>`<li>${esc(w)}</li>`).join('')}<li>${esc(basics)}</li></ul>
     ${past?'':`<button class="btn go" data-act="recstart">${ico('check')}Start recovery</button>`}</section>`; }
 /* the plan for a day, in its parts: visual exercise cards with interactive phase tabs instead of a long dull list */
-function rxLine(it){ const ex=exOf(it), n=x=>`<b>${x}</b>`, side=ex.uni?' each side':'', wd=+it.wt>0&&!ex.warm? esc(wDisp(+it.wt)): '', w= !wd? '': ex.eq==='pair'? ` at ${wd} each`: ex.eq==='bar'||ex.eq==='stack'? ` at ${wd}`: ` with one ${wd}`;
+function rxLine(it){ const ex=exOf(it), n=x=>`<b>${x}</b>`, side=ex.uni?' each side':'', wd=+it.wt>0&&!ex.warm? esc(wDisp(+it.wt)): '', w= !wd? '': ex.eq==='pair'? ` at ${wd} each`: ex.eq==='one'? ` with one ${wd}`: ` at ${wd}`;
   const unitN= it.blk==='cardio'&&it.sets>1? ['round','rounds']: ['set','sets'];
   const amt= ex.type==='time'? (it.sec>=120? `${n(Math.round(it.sec/60*10)/10)} min`: `${n(it.sec)} sec`): `${n(it.reps)} ${it.reps===1?'rep':'reps'}`;
   return it.sets>1? `${n(it.sets)} ${unitN[1]} <i>×</i> ${amt}${side}${w}`: `${amt}${side}${w}`; }
@@ -691,7 +691,7 @@ function swapSheet(){ const d=ui.date, W=ui.sw, items=itemsFor(d), it=W&&items.f
   if(W.cold&&EX[W.cold]) return head+chosen+coldGuard(it,W.cold,d);
   const sub=k=>{ const e=EX[k]; return e.rec? (e.cold&&!e.mild&&liftDay(d)? 'Best on a rest day': e.tempo||''): e.lo?'Easy on the joints':e.kind==='int'?'Short bursts':'Steady pace'; };
   const rows=ks=>`<ul class="alist">${ks.map(k=>`<li${EX[k].cold&&!EX[k].mild&&liftDay(d)?' class="later"':''}><span class="athumb${noPose(k)?' rc':''}">${figSVG(k,1)}</span><div><b>${esc(EX[k].name)}</b><small>${esc(sub(k))}</small></div><div class="ab"><button class="btn sm ghost" data-guide="${k}">How</button>${btns(k)}</div></li>`).join('')}</ul>`;
-  const list= wl? (wl.length||wr.length? (wl.length? rows(wl): '')+(wr.length? `<h4 class="swh">Recovery you have here</h4>${rows(wr)}`: ''): '<p class="note">Nothing else fits here with your equipment.</p>'): altList(it.ex,btns,skip,g);
+  const list= wl? (wl.length||wr.length? (wl.length? rows(wl): '')+(wr.length? `<h4 class="swh">Recovery you have here</h4>${rows(wr)}`: ''): '<p class="note">Nothing else fits here with your equipment.</p>'): altList(it.ex,btns,skip,g,d);
   const tm= !ex.warm&&typeof treeMeta==='function'? treeMeta(it.ex): null;
   const pv= tm? treePrevValid(it.ex,g,lim): null, nx= tm? treeNextValid(it.ex,g,lim): null;
   const lad= tm&&(pv||nx)? `<div class="tladder"><div class="tlhd"><span class="tbadge">${esc(treeBadge(it.ex))}</span></div><div class="tlbtns">${pv&&!skip.has(pv)?`<button class="tlbtn" data-act="swuse" data-ex="${pv}"><span>Easier step</span><b>← ${esc(EX[pv].name)}</b></button>`:''}${nx&&!skip.has(nx)?`<button class="tlbtn" data-act="swuse" data-ex="${nx}"><span>Harder step</span><b>${esc(EX[nx].name)} →</b></button>`:''}</div></div>`: '';
@@ -853,20 +853,36 @@ function nextUp(){ const E=ui.edit; if(!E||!E.adv||E.adv==='fin') return; const 
 /* ---------- loadout for today ---------- */
 /* change today's equipment: pick what you have, see every swap, and choose a different similar move for any of them */
 function openEquip(d){ const L=planOf(d).L; if(!L){ toast('Rest day: nothing to adjust.'); return; }
-  if(!ui.eq||ui.eq.d!==d){ const T=tmpOn(d); ui.eq={d,g:gearOf(d).id,subs:{},to:T?T.to:d}; } const E2=ui.eq, g=S.gear.sets[E2.g];
-  // preview: the day's workout with that equipment and the swaps picked so far
-  const kG=S.gearDay[d], kS=S.subs[d]; S.gearDay[d]=E2.g; S.subs[d]=Object.assign({},kS||{},E2.subs); GENV++; const out=itemsFor(d);
-  if(kG===undefined) delete S.gearDay[d]; else S.gearDay[d]=kG; if(kS===undefined) delete S.subs[d]; else S.subs[d]=kS; GENV++;
-  const used=new Set(out.map(x=>x.ex));
-  const rows=L.items.filter(it=>!exOf(it).warm).map(it=>{ const o=out.find(x=>x.id===it.id), al=closeAlts(it.ex,g,new Set([...used].filter(k=>k!==(o&&o.ex))),4).filter(k=>k!==(o&&o.ex));
+  const curNG=(S.dayx[d]&&S.dayx[d].newGear===0)? 0: 1;
+  if(!ui.eq||ui.eq.d!==d){ const T=tmpOn(d); ui.eq={d,g:gearOf(d).id,subs:{},to:T?T.to:d,newGear:curNG}; } const E2=ui.eq, g=S.gear.sets[E2.g];
+  const baseG=S.gear.sets[S.gear.def], delta=deltaGearBetween(g,baseG), p=S.progress[d], started=!!(p&&logCount(p));
+  // preview: the day's workout regenerated with that equipment, toggle state, and swaps picked so far
+  const kG=S.gearDay[d], kS=S.subs[d], kGen=S.gen[d], kDx=S.dayx[d]? Object.assign({},S.dayx[d]): undefined;
+  if(E2.g===S.gear.def) delete S.gearDay[d]; else S.gearDay[d]=E2.g;
+  S.subs[d]=Object.assign({},kS||{},E2.subs);
+  if(delta.size&&E2.newGear===0) S.dayx[d]=Object.assign({},kDx||{},{newGear:0}); else if(S.dayx[d]) delete S.dayx[d].newGear;
+  if(!started) delete S.gen[d];
+  GENV++; const out=work(itemsFor(d));
+  if(kG===undefined) delete S.gearDay[d]; else S.gearDay[d]=kG;
+  if(kS===undefined) delete S.subs[d]; else S.subs[d]=kS;
+  if(kGen===undefined) delete S.gen[d]; else S.gen[d]=kGen;
+  if(kDx===undefined) delete S.dayx[d]; else S.dayx[d]=kDx;
+  GENV++;
+  const used=new Set(out.map(x=>x.ex)), baseWork=L.items.filter(it=>!exOf(it).warm), matched=new Set();
+  let nsw=0;
+  const rows=baseWork.map((it,idx)=>{
+    let o=out.find(x=>x.id===it.id)||out.find((x,j)=>!matched.has(j)&&topM(x.ex)===topM(it.ex))||(out[idx]&&!matched.has(idx)? out[idx]: null);
+    if(o) matched.add(out.indexOf(o));
+    const al=closeAlts(it.ex,g,new Set([...used].filter(k=>k!==(o&&o.ex))),4).filter(k=>k!==(o&&o.ex));
     const state= !o? 'gone': o.ex!==it.ex? 'swap': 'same';
+    if(state!=='same') nsw++;
     return `<li class="eq ${state}"><div class="vl1"><span class="gd g-${exGroup(it.ex)}"></span>${state==='swap'?`<s>${esc(EX[it.ex].name)}</s>${ico('fwd')}<b>${esc(EX[o.ex].name)}</b>`: state==='gone'?`<s>${esc(EX[it.ex].name)}</s><small>nothing here works the same muscles</small>`:`<b>${esc(EX[it.ex].name)}</b><small>${o.wt!==it.wt?`${it.wt==='bw'?'bodyweight':wDisp(+it.wt)} → ${o.wt==='bw'?'bodyweight':wDisp(+o.wt)}`:'no change'}</small>`}</div>
       ${state!=='same'&&al.length?`<div class="chips">${al.map(k=>`<button class="chip sm" data-act="eqalt" data-id="${it.id}" data-v="${k}">${esc(EX[k].name)}</button>`).join('')}</div>`:''}</li>`; }).join('');
-  const nsw=L.items.filter(it=>{ const o=out.find(x=>x.id===it.id); return !exOf(it).warm&&(!o||o.ex!==it.ex); }).length;
   const hasComm=Object.values(S.gear.sets).some(x=>hasEq(x,'barbell')&&hasEq(x,'cable')&&hasEq(x,'leg_press'));
   openSheet(`<div class="shh"><h2>Equipment ${d===todayISO()?'today':'on '+esc(nice(d,{weekday:'long'}))}</h2><button class="btn ghost sm" data-act="close">Close</button></div>
     <div class="eqopts">${Object.values(S.gear.sets).map(x=>`<button class="eqo${x.id===E2.g?' on':''}" data-act="eqpick" data-g="${x.id}">${loIcon(x,'sm')}<span><b>${esc(x.name)}</b><small>${esc(gearSum(x))}</small></span></button>`).join('')}${!hasComm&&Object.keys(S.gear.sets).length<8?`<button class="eqo" data-act="eqgym">${loIcon(GEAR_PRESETS.gym,'sm')}<span><b>+ Commercial Gym</b><small>1-tap full gym preset (barbells, cables &amp; machines)</small></span></button>`:''}</div>
-    <div class="ins ${nsw?'':'good'}">${ico(nsw?'spark':'check')}<div><b>${nsw? `${plural(nsw,'exercise')} ${nsw===1?'changes':'change'} with ${esc(g.name)}`: `Everything works with ${esc(g.name)}`}</b><span>${nsw?'Spotter picked the closest match for the same muscles. Tap another option to use it instead.':'Weights round to what this equipment has.'}</span></div></div>
+    ${delta.size?`<label class="tgl"><input type="checkbox" data-act="eqnewgear"${E2.newGear!==0?' checked':''}><span><b>Prioritize new gym gear</b><small>${E2.newGear!==0? `Prioritizing newly available ${esc(deltaSummary(delta))} for unstarted lifts`: `Keeping your usual ${esc(baseG?baseG.name:'baseline')} lifts today`}</small></span></label>`:''}
+    <div class="ins ${nsw?'':'good'}">${ico(nsw?'spark':'check')}<div><b>${nsw? `${plural(nsw,'exercise')} ${nsw===1?'changes':'change'} with ${esc(g.name)}`: `Everything works with ${esc(g.name)}`}</b><span>${nsw?(delta.size&&E2.newGear!==0?`Adapted for ${esc(g.name)} — prioritizing newly available ${esc(deltaSummary(delta))}.`:'Spotter picked the closest match for the same muscles. Tap another option to use it instead.'):'Weights round to what this equipment has.'}</span></div></div>
     <ul class="vlist eqlist">${rows}</ul>
     ${(()=>{ const away=E2.g!==S.gear.def&&d>=todayISO(), R=tmpRange(d), to= away&&E2.to? E2.to: d, more= away&&to>d? tmpDays(g,addD(d,1),to): [], T=S.gearTmp&&S.gear.sets[S.gearTmp.g]? S.gearTmp: null;
       return `${away?`<p class="lbl">For how long?</p><div class="chips" role="group" aria-label="For how long">${R.map(([x,n])=>`<button class="chip" data-act="eqto" data-v="${x}" aria-pressed="${to===x}">${esc(n)}</button>`).join('')}</div>
@@ -874,10 +890,15 @@ function openEquip(d){ const L=planOf(d).L; if(!L){ toast('Rest day: nothing to 
         <p class="note sm">Then back to ${esc(S.gear.sets[S.gear.def].name)} on its own. Your usual equipment doesn't change.</p>`:`<p class="note sm">Only this day changes. Your weeks stay exactly as they are.</p>`}
       <div class="tca"><button class="btn go" data-act="equse">Use ${esc(g.name)} ${to>d? 'through '+esc(nice(to,{weekday:'long'})): d===todayISO()?'today':'that day'}</button><button class="btn ghost" data-act="close">Keep original</button></div>
       ${T&&d<=T.to?`<div class="lrow"><button class="btn ghost" data-act="gtend">End ${esc(S.gear.sets[T.g].name)} now</button></div>`:''}`; })()}`); }
-function setGearDay(gid,day){ const d=day||ui.date, before=itemsFor(d), u=snapshot();
-  if(gid===S.gear.def) delete S.gearDay[d]; else S.gearDay[d]=gid; unlockDay(d);
-  const after=itemsFor(d), ch=[];
-  for(const b of before){ const a=after.find(x=>x.id===b.id); if(!a) ch.push(`${EX[b.ex].name} skipped (nothing here works the same muscles)`); else if(a.ex!==b.ex) ch.push(`${EX[b.ex].name} → ${EX[a.ex].name}`); else if(a.wt!==b.wt) ch.push(`${EX[a.ex].name} ${b.wt==='bw'?'no weight':wDisp(+b.wt)} → ${a.wt==='bw'?'no weight':wDisp(+a.wt)}`); }
+function setGearDay(gid,day){ const d=day||ui.date, before=work(itemsFor(d)), u=snapshot();
+  if(gid===S.gear.def){ delete S.gearDay[d]; if(S.dayx[d]&&S.dayx[d].newGear!==undefined){ delete S.dayx[d].newGear; if(!Object.keys(S.dayx[d]).length) delete S.dayx[d]; } }
+  else S.gearDay[d]=gid;
+  refreshTodayGear(d);
+  const after=work(itemsFor(d)), ch=[], matched=new Set();
+  for(let i=0;i<before.length;i++){ const b=before[i];
+    let a=after.find(x=>x.id===b.id)||after.find((x,j)=>!matched.has(j)&&topM(x.ex)===topM(b.ex))||(after[i]&&!matched.has(i)? after[i]: null);
+    if(a) matched.add(after.indexOf(a));
+    if(!a) ch.push(`${EX[b.ex].name} skipped (nothing here works the same muscles)`); else if(a.ex!==b.ex) ch.push(`${EX[b.ex].name} → ${EX[a.ex].name}`); else if(a.wt!==b.wt) ch.push(`${EX[a.ex].name} ${b.wt==='bw'?'no weight':wDisp(+b.wt)} → ${a.wt==='bw'?'no weight':wDisp(+a.wt)}`); }
   persist(); if(day&&!$('#sheet').hidden){ render(); reSheet(()=>ui.adjD===d&&AUTO()? openTodayAdj(d): openDay(d)); } else closeAll(); if(ui.view==='loadouts'&&ui.loFrom==='today'){ ui.view='today'; history.replaceState(null,'','#today'); } render(); toast(`${gearOf(d).name} equipped${ui.eqTxt||(d===todayISO()?' for today':'')}.`,u,ch.length? ch.slice(0,4).join('. ')+(ch.length>4?` and ${ch.length-4} more.`:'.'): 'Nothing needed to change.'); }
 
 /* ---------- timers ---------- */

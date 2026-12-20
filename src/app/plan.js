@@ -1,11 +1,16 @@
 /* ---------- alternatives ---------- */
-function alts(exId,n,skip,g){ const cur=EX[exId], lim=limSet(); return Object.keys(EX).filter(k=>k!==exId&&!EX[k].warm&&!(skip&&skip.has(k))&&!lim.has(k)&&(!g||avail(k,g))&&grpOn(k)&&!(EX[k].nc&&!cur.nc)).map(k=>[k,cosSim(cur.m,EX[k].m)]).filter(x=>x[1]>.3).sort((a,b)=>(b[1]+focusBoost(b[0]))-(a[1]+focusBoost(a[0]))).slice(0,n||5); }
+function alts(exId,n,skip,g,d){ const cur=EX[exId], dt=d||(typeof ui!=='undefined'&&ui.date)||todayISO(), lim=limSet(dt);
+  const delta=typeof deltaGearOf==='function'&&prioritizeNewGear(dt)? deltaGearOf(dt): null, base=S.gear&&S.gear.sets[S.gear.def];
+  const gBoost=k=> delta&&delta.size&&exUsesDelta(k,delta,g,base)? .35: 0;
+  return Object.keys(EX).filter(k=>k!==exId&&!EX[k].warm&&!(skip&&skip.has(k))&&!lim.has(k)&&(!g||avail(k,g))&&grpOn(k)&&!(EX[k].nc&&!cur.nc)).map(k=>[k,cosSim(cur.m,EX[k].m)]).filter(x=>x[1]>.3).sort((a,b)=>(b[1]+focusBoost(b[0])+gBoost(b[0]))-(a[1]+focusBoost(a[0])+gBoost(a[0]))).slice(0,n||5); }
 function diffTxt(fromId,toId){ const a=EX[fromId].m, b=EX[toId].m, more=[], less=[];
   for(const m of MKEYS){ const d=(b[m]||0)-(a[m]||0); if(d>=.5) more.push(mLow(m)); else if(d<=-.5) less.push(mLow(m)); }
   if(!more.length&&!less.length) return 'Works the same muscles';
   return cap1([less.length?`less ${listJoin(less)}`:'', more.length?`more ${listJoin(more)}`:''].filter(Boolean).join(', ')); }
-function altList(fromId,btns,skip,g){ const a=alts(fromId,5,skip,g); if(!a.length) return '<p class="note">Nothing else your equipment allows works these muscles.</p>';
-  return `<ul class="alist">${a.map(([k,sim])=>{ const tn=swapTradeNote(fromId,k), tb=typeof treeBadge==='function'? treeBadge(k): ''; return `<li><span class="athumb">${figSVG(k,1)}</span><div><b>${esc(EX[k].name)}</b>${tb?`<span class="tbadge">${esc(tb)}</span>`:''}<small>${Math.round(sim*100)}% match · ${esc(diffTxt(fromId,k))}</small>${tn?`<small class="tradenote">${esc(tn)}</small>`:''}</div><div class="ab"><button class="btn sm ghost" data-guide="${k}">How</button>${btns(k)}</div></li>`; }).join('')}</ul>`; }
+function altList(fromId,btns,skip,g,d){ const dt=d||(typeof ui!=='undefined'&&ui.date)||todayISO(), a=alts(fromId,5,skip,g,dt); if(!a.length) return '<p class="note">Nothing else your equipment allows works these muscles.</p>';
+  const delta=typeof deltaGearOf==='function'&&prioritizeNewGear(dt)? deltaGearOf(dt): null, base=S.gear&&S.gear.sets[S.gear.def];
+  return `<ul class="alist">${a.map(([k,sim])=>{ const tn=swapTradeNote(fromId,k), tb=typeof treeBadge==='function'? treeBadge(k): '', gt=delta&&delta.size&&exUsesDelta(k,delta,g,base);
+    return `<li><span class="athumb">${figSVG(k,1)}</span><div><b>${esc(EX[k].name)}</b>${gt?'<span class="gtag">Gym gear</span>':''}${tb?`<span class="tbadge">${esc(tb)}</span>`:''}<small>${Math.round(sim*100)}% match · ${esc(diffTxt(fromId,k))}</small>${tn?`<small class="tradenote">${esc(tn)}</small>`:''}</div><div class="ab"><button class="btn sm ghost" data-guide="${k}">How</button>${btns(k)}</div></li>`; }).join('')}</ul>`; }
 
 /* ---------- starter plan builder ----------
    Picks a split from days a week, fills each workout slot with the best exercise your gear and limits allow,

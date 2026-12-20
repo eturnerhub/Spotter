@@ -297,6 +297,7 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
   const perMove=Math.max(2,Math.min(R.maxSets,Math.floor(lift/2.5/Math.min(4,ATYPES[type].slots.length))));
   const fams=()=>new Set(items.map(x=>FAM[x.ex]).filter(Boolean));
   const HINGE_SPINE=new Set(['bb_rdl','db_rdl','bb_deadlift','kb_deadlift','single_leg_rdl','good_morning','bb_good_morning','kb_swing','bb_row','bb_pendlay_row','db_bent_row']);
+  const baseG=S.gear&&S.gear.sets[S.gear.def], delta=deltaGearBetween(g,baseG), useNew=delta.size>0&&!(X.newGear===0);
   const add=(slot,force)=>{ const fm=fams(), pool=(SLOT[slot]||[]).filter(k=>EX[k]&&!EX[k].warm&&!used.has(k)&&!(FAM[k]&&fm.has(FAM[k]))&&!lim.has(k)&&avail(k,g)&&!loadsTired(k)&&mLevel(topM(k),ws)!==-2);
     let c=pool.filter(k=>Object.entries(EX[k].m).some(([m,w])=>w>=.5&&(rem[m]||0)>=(force?1.5:1))&&gain(k)>=1.5); if(!c.length) return false;
     const spareK=k=>((R.spare||X.hard===2||(SG&&SG.ms.has('lower_back')&&SG.lvl<.5)||(AG&&AG.hingeSwap))&&(EX[k].m.lower_back||0)>=.5)||(AG&&AG.hingeSwap&&HINGE_SPINE.has(k));
@@ -304,10 +305,14 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
     // bodyweight as your main focus: push-ups, pull-ups and dips before the weighted versions
     if(dLv('calis')==='main'){ const bw=c.filter(isBwMove); if(bw.length) c=bw.concat(c.filter(k=>!isBwMove(k))); }
     const tPref=new Set(Object.values((S.pref&&S.pref.tree)||{}));
-    c=c.filter(k=>tPref.has(k)).concat(c.filter(k=>!tPref.has(k)&&liked(k)),c.filter(k=>!tPref.has(k)&&!liked(k)));
+    // newly available gym gear: prioritize deltaGear moves (barbells, cables, machines) ahead of home DB/BW defaults and history lock-in
+    const dc= useNew? c.filter(k=>exUsesDelta(k,delta,g,baseG)): [];
+    const bc= delta.size>0&&!useNew&&baseG? c.filter(k=>avail(k,baseG)): [];
+    const rankPool=arr=>arr.filter(k=>tPref.has(k)).concat(arr.filter(k=>!tPref.has(k)&&liked(k)),arr.filter(k=>!tPref.has(k)&&!liked(k)));
+    const active= dc.length? rankPool(dc): bc.length? rankPool(bc): rankPool(c);
     const role= ANCH_SLOTS.has(slot)? (items.filter(x=>x.role==='anchor').length<2? 'anchor': 'comp'): slot==='single'? 'comp': 'iso';
-    const pinned=c.find(x=>tPref.has(x));
-    let k= pinned||(role==='anchor'? pickAnchor(c,slot,type,d,W): pickRot(c,d,lift<35));
+    const pinned=active.find(x=>tPref.has(x));
+    let k= pinned||(role==='anchor'? pickAnchor(active,slot,type,d,W): pickRot(active,d,lift<35));
     // bodyweight auto-scaling step-down: if a non-loaded tree move struggled last session, step cleanly to its prereq tier
     if(EX[k]&&EX[k].tree&&avail(k,g)==='bw'&&treeStruggled(k,d)){
       const pv=treePrevValid(k,g,lim);
@@ -415,6 +420,8 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
   else if(X.per==='e') why.push('A low-energy day: fewer sets, and no weight increases. Showing up still counts.');
   else if(X.energy==='lo') why.push('Low energy today: fewer sets, and no weight increases. Showing up still counts.');
   if(X.hard) why.push(X.hard===2? 'A brutal day at work: lighter legs, no heavy low-back moves, and extra decompression at the end.': 'A long day on your feet: lighter legs today, and extra calf and low-back stretches at the end.');
+  if(useNew&&items.some(it=>exUsesDelta(it.ex,delta,g,baseG))) why.unshift(`Adapted for ${g.name} — prioritizing newly available ${deltaSummary(delta)} for today.`);
+  else if(delta.size&&!useNew&&baseG) why.unshift(`Keeping your ${baseG.name} exercises at ${g.name} today so you can track your usual progression.`);
   return {type,name:dayNameFor(type,items),items,why,W,planned,mins}; }
 // the day's name follows what it actually trains: a "push" day that ended up half pulling is an upper body day
 function dayNameFor(type,items){ const v=loVol(items), sm=ms=>ms.reduce((a,m)=>a+(v[m]||0),0);
@@ -427,6 +434,61 @@ function dayNameFor(type,items){ const v=loVol(items), sm=ms=>ms.reduce((a,m)=>a
 function lockDay(d,any){ if(S.gen[d]) return; const r=planOf(d); if(!r.L||r.bonus||(!any&&!r.auto)) return;
   S.gen[d]={name:r.L.name,type:r.L.type||'',mins:r.L.auto?(r.L.mins||0):0,light:r.light?1:0,dl:r.L.A&&r.L.A.W&&r.L.A.W.deload?1:0,items:r.L.items.map(x=>mkItem(x)),pg:Object.fromEntries(r.L.items.filter(x=>x.pg).map(x=>[x.id,x.pg])),why:(r.L.why||[]).slice(0,5),...(r.L.rec&&r.L.rx?{rec:1,rx:clone(r.L.rx),sd:r.L.id==='auto'||r.L.sd?1:0}:{})}; }
 const unlockDay=d=>{ const p=S.progress[d]; if(S.gen[d]&&!(p&&logCount(p))) delete S.gen[d]; };
+/* Refresh unstarted exercises when switching loadouts or toggling "Prioritize new gym gear":
+   - If nothing has been logged today, drop the day lock so genDay0 rebuilds cleanly.
+   - If some sets are already logged, preserve every started exercise untouched and regenerate ONLY unstarted lifts. */
+function refreshTodayGear(d){ const p=S.progress[d], started=!!(p&&logCount(p));
+  if(!started){ delete S.gen[d]; GENV++; return; }
+  if(!AUTO()){ GENV++; return; }
+  if(!S.gen[d]) lockDay(d,true);
+  const G=S.gen[d]; if(!G||!Array.isArray(G.items)){ GENV++; return; }
+  const keepGen=G; delete S.gen[d]; GENV++;
+  const fresh=genDay0(d);
+  S.gen[d]=keepGen;
+  if(!fresh||!fresh.items||!fresh.items.length){ GENV++; return; }
+  const doneIds=new Set(), usedEx=new Set(), usedFams=new Set(), doneTopCounts={};
+  for(const it of G.items){
+    if(doneOf(p,it)>0){
+      doneIds.add(it.id); usedEx.add(it.ex);
+      if(FAM[it.ex]) usedFams.add(FAM[it.ex]);
+      if(!exOf(it).warm){ const tm=topM(it.ex); doneTopCounts[tm]=(doneTopCounts[tm]||0)+1; }
+    }
+  }
+  // build pool from fresh working exercises, skipping ones already started or covering an already-started primary muscle
+  const pool=[];
+  const skipTop=Object.assign({},doneTopCounts);
+  for(const x of fresh.items){
+    if(exOf(x).warm) continue;
+    if(usedEx.has(x.ex)||(FAM[x.ex]&&usedFams.has(FAM[x.ex]))){ const tm=topM(x.ex); if(skipTop[tm]>0) skipTop[tm]--; continue; }
+    const tm=topM(x.ex);
+    if(skipTop[tm]>0){ skipTop[tm]--; continue; }
+    pool.push(x);
+  }
+  const taken=new Set(), nextItems=[];
+  G.pg=G.pg||{};
+  for(const it of G.items){
+    if(exOf(it).warm||doneIds.has(it.id)){ nextItems.push(it); continue; }
+    const m0=topM(it.ex);
+    let idx=pool.findIndex((x,i)=>!taken.has(i)&&topM(x.ex)===m0);
+    if(idx<0) idx=pool.findIndex((x,i)=>!taken.has(i)&&cosSim(EX[it.ex].m,EX[x.ex].m)>=.5);
+    if(idx<0) idx=pool.findIndex((x,i)=>!taken.has(i));
+    if(idx<0) continue; // drop extra unstarted slot when regenerated plan has fewer lifts
+    taken.add(idx);
+    const cand=pool[idx];
+    const nxt=mkItem(Object.assign({},cand,{id:it.id,sets:cand.sets||it.sets}));
+    if(cand.pg) G.pg[it.id]=cand.pg; else delete G.pg[it.id];
+    nextItems.push(nxt);
+  }
+  // append any additional lifts from the regenerated plan (e.g. toggling gym gear back ON)
+  for(let i=0;i<pool.length;i++){
+    if(taken.has(i)) continue;
+    const cand=pool[i], nxt=mkItem(cand);
+    if(cand.pg) G.pg[nxt.id]=cand.pg;
+    nextItems.push(nxt);
+  }
+  G.items=nextItems;
+  G.why=(fresh.why||[]).slice(0,5);
+  GENV++; }
 
 /* ----- a moved-up line for the plan list and the workout screen ----- */
 const PGN={up:'Up',more:'More',hold:'Same',down:'Lighter',new:'New'};
@@ -445,7 +507,8 @@ function soreChips(d,act){ const cur=S.sore[d]||[];
 function openTodayAdj(d){ const X=S.dayx[d]||{}, r=planOf(d), g=gearOf(d), p=S.progress[d], started=!!(p&&logCount(p)), A=!S.gen[d]&&AUTO()? genDay(d): null, pt=plannedType(d);
   const tch=(v,n)=>`<button class="chip" data-act="dx" data-f="type" data-v="${v}" aria-pressed="${(X.type||'auto')===v}">${n}</button>`;
   const ech=(v,n)=>`<button class="chip" data-act="dx" data-f="energy" data-v="${v}" aria-pressed="${(X.energy||'mid')===v}">${n}</button>`;
-  const items=work(itemsFor(d));
+  const items=work(itemsFor(d)), delta=deltaGearOf(d), useNew=prioritizeNewGear(d), baseG=S.gear.sets[S.gear.def];
+  const whyList=A&&A.why? A.why: (S.gen[d]&&S.gen[d].why)||[];
   openSheet(`<div class="shh"><h2>${d===todayISO()?'Adjust today':nice(d,{weekday:'long',month:'long',day:'numeric'})}</h2><button class="btn ghost sm" data-act="close">Done</button></div>
     <p class="note">Spotter rebuilds the workout as you change these.${started?' Sets you\'ve already logged stay as they are.':''}</p>
     <p class="lbl">What to train</p><div class="chips" role="group">${tch('auto',pt?`Spotter's pick (${ATYPES[pt].n})`:"Spotter's pick")}${Object.entries(ATYPES).map(([k,t])=>tch(k,t.n)).join('')}${tch('rest','Rest today')}</div>
@@ -453,13 +516,16 @@ function openTodayAdj(d){ const X=S.dayx[d]||{}, r=planOf(d), g=gearOf(d), p=S.p
     <p class="lbl">Energy</p><div class="chips" role="group">${ech('lo','Low')}${ech('mid','Normal')}${ech('hi','Great')}</div>
     <p class="lbl">Anything sore? <small>Spotter leaves those muscles out today</small></p>${soreChips(d)}
     <p class="lbl">Where are you training?</p><div class="optl">${Object.values(S.gear.sets).map(x=>`<button class="opt${x.id===g.id?' on':''}" data-act="gearday" data-d2="${d}" data-g="${x.id}">${loIcon(x,'sm')}<span><b>${esc(x.name)}</b><small>${esc(gearSum(x))}</small></span>${x.id===S.gear.def?'<em>usual</em>':''}</button>`).join('')}</div>
-    ${r.L?`<section class="adjprev"><h3>${esc(r.L.name)}<small>${plural(items.length,'exercise')}, about ${minsOf(itemsFor(d))} min</small></h3><ul>${items.map(it=>`<li><b>${esc(exOf(it).name)}</b><small>${esc(rxTxt(it))}</small></li>`).join('')}</ul>${(A&&A.why||[]).length?`<p class="note">${esc(A.why.join(' '))}</p>`:''}</section>`:'<p class="note">Rest today. Your recovery plan is on the Today page.</p>'}
+    ${delta.size?`<label class="tgl"><input type="checkbox" data-act="dxnewgear" data-d2="${d}"${useNew?' checked':''}><span><b>Prioritize new gym gear</b><small>${useNew? `Using newly available ${esc(deltaSummary(delta))} for unstarted lifts`: `Keeping your usual ${esc(baseG?baseG.name:'baseline')} lifts today`}</small></span></label>`:''}
+    ${r.L?`<section class="adjprev"><h3>${esc(r.L.name)}<small>${plural(items.length,'exercise')}, about ${minsOf(itemsFor(d))} min</small></h3><ul>${items.map(it=>`<li><b>${esc(exOf(it).name)}</b><small>${esc(rxTxt(it))}</small></li>`).join('')}</ul>${whyList.length?`<p class="note">${esc(whyList.join(' '))}</p>`:''}</section>`:'<p class="note">Rest today. Your recovery plan is on the Today page.</p>'}
     ${S.dayx[d]||S.sore[d]||S.gearDay[d]?`<div class="lrow"><button class="btn ghost" data-act="dxreset" data-d2="${d}">Back to Spotter's plan</button></div>`:''}`); }
 // a day input changed: the day rebuilds unless its workout already has logged sets
 function setDx(d,f,v){ const X=Object.assign({},S.dayx[d]||{});
   if(f==='type'&&(X.mv||X.mvno)){ unmove(d); if(v==='rest'&&X.mv){ X.mvno=X.mv; } else delete X.mvno; delete X.mv; moveKey=''; }
   if(v==null||v===''||(f==='type'&&v==='auto')||(f==='energy'&&v==='mid')) delete X[f]; else X[f]=v;
-  if(Object.keys(X).length) S.dayx[d]=X; else delete S.dayx[d]; unlockDay(d); persist(); }
+  if(Object.keys(X).length) S.dayx[d]=X; else delete S.dayx[d];
+  if(f==='newGear') refreshTodayGear(d); else unlockDay(d);
+  persist(); }
 
 /* ----- switching between Spotter's plan and your own workouts ----- */
 /* ----- how hands-on Spotter is: each choice sets the parts around the workout to a starting point ----- */
