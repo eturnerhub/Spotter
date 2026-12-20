@@ -295,10 +295,14 @@ function kettlebell(c,u,r,cam,tags){
 function roller(c,u,r,half,cam,tags){ const pa=proj(add3(c,mul3(u,-half)),cam), pb=proj(add3(c,mul3(u,half)),cam), sc=cam.s||1;
   if(DBEXT) for(const p of [pa,pb]) DBEXT.push([p[0],p[1],r*sc+1]);
   return [{d:depthOf(c,cam)-.4, s:`<line x1="${r1(pa[0])}" y1="${r1(pa[1])}" x2="${r1(pb[0])}" y2="${r1(pb[1])}" stroke-width="${r1(2*r*sc)}" stroke-linecap="round" class="rol"/>`, g:{a:add3(c,mul3(u,-half)),b:add3(c,mul3(u,half)),r,tags:tags||['roller'],kind:'handle'}}]; }
+// what a line is drawn as: thickness (r, or a fixed stroke sw in the flat drawing) and look
+const LINEK={cable:{r:.55,sw:1.1,cl:'cbl'}, band:{r:1.1,sw:2.2,cl:'bnd'}, bar:{r:1.3,cl:'dbh2'}, plate:{r:9,cl:'kbh'}, pad:{r:3.2,cl:'rol'}};
 // a barbell, a short cable handle or a lat bar, all held across both hands
 const BARS={bar:{size:13,half:60,pw:4.5}, barback:{size:13,half:60,pw:4.5}, ez:{size:11,half:40,pw:4}, handle:{size:0,half:10,pw:0}, lbar:{size:0,half:44,pw:0}};
 // fixed points named in a pose: the hands, knees and ankles, or a point in the room
 function ptRef(S,ref){ if(Array.isArray(ref)) return ref;
+  // a point offset from another (world units): {r:'A-1', o:[dx,dy,dz]}, for a footplate under the soles or a frame off a hand
+  if(ref&&typeof ref==='object') return add3(ptRef(S,ref.r),ref.o||[0,0,0]);
   const a=S.arms, l=S.legs, mid=(x,y)=>lerp3(x,y,.5);
   // a skipping rope: R0..R16 run from the near handle, round the body, to the far handle; it turns once per hop,
   // over the head at the start of the hop and under the feet at the top of it
@@ -321,7 +325,25 @@ function box(x0,x1,y0,y1,z0,z1,cam,top){
     [[0,0,-1],[[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0]],'pr2'],[[0,0,1],[[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],'pr2']];
   return faces.filter(([n])=>dot3(n,cam.F)<0).map(([n,q,c])=>`<path d="M${q.map(v=>{ const p=P(...v); return r1(p[0])+','+r1(p[1]); }).join('L')}Z" class="${c}"/>`).join('');
 }
+/* a pad at any angle in the side plane (incline and decline benches, a preacher pad, a hack squat or leg press back, a back
+   extension pad): its surface runs from (x,y) for len along the sagittal angle ang (0 down, 90 forward, 180 up), th thick
+   on the side f picks, d each side of the middle; post: legs down to the floor at those fractions along it */
+function tiltGeo(p){ const u=sag(p.ang), n=mul3([-u[1],u[0],0],p.f||1), th=p.th||7, len=p.len, z=p.z||0;
+  return {u,n,th,len,d:p.d||13,c:add3(add3([p.x,p.y,z],mul3(u,len/2)),mul3(n,th/2)),
+    posts:(p.post||[]).map(t=>add3(add3([p.x,p.y,z],mul3(u,len*t)),mul3(n,th))).filter(q=>q[1]<GY-1)}; }
+function tiltCorners(p){ const g=tiltGeo(p), out=[]; for(const a of [-1,1]) for(const b of [-1,1]) for(const e of [-1,1]) out.push(add3(add3(add3(g.c,mul3(g.u,a*g.len/2)),mul3(g.n,b*g.th/2)),[0,0,e*g.d])); for(const q of g.posts) out.push([q[0],GY,q[2]]); return out; }
+function obox(c,u,n,len,th,d,cam,top){ const P=(a,b,e)=>proj(add3(add3(add3(c,mul3(u,a*len/2)),mul3(n,b*th/2)),[0,0,e*d]),cam);
+  const faces=[[u,[[1,-1,-1],[1,-1,1],[1,1,1],[1,1,-1]],'pr3'],[mul3(u,-1),[[-1,-1,-1],[-1,-1,1],[-1,1,1],[-1,1,-1]],'pr3'],
+    [mul3(n,-1),[[-1,-1,-1],[1,-1,-1],[1,-1,1],[-1,-1,1]],top||'pr'],[n,[[-1,1,-1],[1,1,-1],[1,1,1],[-1,1,1]],'pr3'],
+    [[0,0,-1],[[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1]],'pr2'],[[0,0,1],[[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]],'pr2']];
+  return faces.filter(([nn])=>dot3(nn,cam.F)<0).map(([nn,q,cl])=>`<path d="M${q.map(v=>{ const p=P(...v); return r1(p[0])+','+r1(p[1]); }).join('L')}Z" class="${cl}"/>`).join(''); }
+// a block or cable tower off to one side (z) is left out of the side view when it stands between the camera and the body
+const zNear=(p,cam)=>!!p.z&&(p.b==='blk'||p.b==='cable')&&Math.sign(p.z)*cam.F[2]<-.5;
 function propParts(p,cam){
+  if(p.b==='tilt'){ const g=tiltGeo(p); return g.posts.map(q=>box(q[0]-3,q[0]+3,q[1],GY,q[2]-g.d*.6,q[2]+g.d*.6,cam,'pr2')).join('')+obox(g.c,g.u,g.n,g.len,g.th,g.d,cam); }
+  if(p.z&&(p.b==='blk'||p.b==='cable')){ if(zNear(p,cam)) return ''; const z=p.z;
+    if(p.b==='blk') return box(p.x,p.x+p.w,p.y,p.y+p.h,z-(p.d||13),z+(p.d||13),cam,'pr');
+    return box(p.x-5,p.x+5,p.top||22,GY,z-9,z+9,cam,'pr2')+box(p.x-3.5,p.x+3.5,p.y-3.5,p.y+3.5,z-3.5,z+3.5,cam,'pr3'); }
   if(p.b==='bench') return box(p.x,p.x+p.w,BT,BT+8,-13,13,cam)+box(p.x+5,p.x+11,BT+8,GY,-10,10,cam,'pr2')+box(p.x+p.w-11,p.x+p.w-5,BT+8,GY,-10,10,cam,'pr2');
   if(p.b==='benchEnd') return box(p.x+p.w/2-3,p.x+p.w/2+3,BT+8,GY,-30,-24,cam,'pr2')+box(p.x+p.w/2-3,p.x+p.w/2+3,BT+8,GY,24,30,cam,'pr2')+box(p.x,p.x+p.w,BT,BT+8,-46,46,cam);
   if(p.b==='step') return box(p.x,p.x+p.w,GY-p.h,GY,-15,15,cam);
@@ -443,14 +465,15 @@ function drawView(an,P,m,cam,bld,props){
   }
   for(const q of dbPlace(an,S,size)) parts.push(...(q.kind==='roller'? roller(q.c,q.u,q.size,q.half,cam,q.tags): q.kind==='kb'? kettlebell(q.c,q.u,q.size,cam,q.tags): q.kind==='bar'? dumbbell(q.c,q.u,q.size,cam,q.tags,q.half,q.pw): dumbbell(q.c,q.u,size,cam,q.tags)));
   // cables and bands: a cord from one point to another
-  for(const ln of (an.lines||[])){ const A=ptRef(S,ln.a), B=ptRef(S,ln.b), pa=proj(A,cam), pb=proj(B,cam); if(DBEXT) for(const p of [pa,pb]) DBEXT.push([p[0],p[1],1]);
-    parts.push({d:depthOf(lerp3(A,B,.5),cam), s:`<line x1="${r1(pa[0])}" y1="${r1(pa[1])}" x2="${r1(pb[0])}" y2="${r1(pb[1])}" stroke-width="${ln.k==='band'?2.2:1.1}" stroke-linecap="round" class="${ln.k==='band'?'bnd':'cbl'}"/>`, g:{a:A,b:B,r:1,tags:['db-1','db1','hd-1','hd1','wr-1','wr1','line'],kind:'line'}}); }
+  // (k: cable, band, or for gym kit bar (a metal rod: landmine, machine arm, trap bar), plate (a weight plate, r its radius) and pad)
+  for(const ln of (an.lines||[])){ const A=ptRef(S,ln.a), B=ptRef(S,ln.b), pa=proj(A,cam), pb=proj(B,cam), lk=LINEK[ln.k]||LINEK.cable, rr=ln.r||lk.r, sw=lk.sw||2*rr*(cam.s||1); if(DBEXT) for(const p of [pa,pb]) DBEXT.push([p[0],p[1],lk.sw? 1: rr*(cam.s||1)]);
+    parts.push({d:depthOf(lerp3(A,B,.5),cam), s:`<line x1="${r1(pa[0])}" y1="${r1(pa[1])}" x2="${r1(pb[0])}" y2="${r1(pb[1])}" stroke-width="${r1(sw)}" stroke-linecap="${ln.k==='plate'?'butt':'round'}" class="${lk.cl}"/>`, g:{a:A,b:B,r:rr,tags:['db-1','db1','hd-1','hd1','wr-1','wr1','line'],kind:'line'}}); }
   parts.forEach((p,i)=>{ if(!p.ch){ p.ch='x'+i; p.oc=p.ch; } });
   const ord=orderParts(parts,cam);
   // a bench or step hides whatever sits behind it from the camera; walls are a backdrop and never hide anything
   const boxes=propBoxes(props||[]), under=[], over=[];
   for(const p of ord) (boxes.length&&hiddenByBox(p.g,cam,boxes)? under: over).push(p);
-  const pr=(props||[]).filter(p=>p.b!=='wall'&&p.b!=='sidewall').map(p=>propParts(p,cam)).join('');
+  const pr=(props||[]).filter(p=>p.b!=='wall'&&p.b!=='sidewall'&&!zNear(p,cam)).map(p=>propParts(p,cam)).join('');
   const pts=[]; for(const s of [-1,1]){ const lg=S.legs[s]; if(lg){ pts.push(lg.toe,lg.heel); } } if(!pts.length) pts.push(S.hip);
   return {body:runs(under)+pr+runs(over), shadow: shadowOf(pts.concat([S.hip,S.neckB]).filter(p=>p[1]>GY-60),cam), parts, S};
 }
@@ -551,6 +574,7 @@ function extentOf(an){ if(an._ext) return an._ext; let x0=1e9,x1=-1e9; poses(an)
   for(const P of (an._K||[an._A,an._B,an._M]).filter(Boolean)){ const S=skeleton(an,P,BUILD); const pts=[S.hip,S.neckB,S.headC]; for(const s of [-1,1]){ if(S.legs[s]) pts.push(S.legs[s].toe,S.legs[s].heel); if(S.arms[s]) pts.push(S.arms[s].H); }
     for(const p of pts){ x0=Math.min(x0,p[0]); x1=Math.max(x1,p[0]); } }
   for(const p of (an.props||[])){ if(p.w&&p.b!=='wall'&&p.b!=='sidewall'){ x0=Math.min(x0,p.x); x1=Math.max(x1,p.x+p.w); } }
+  for(const p of (an.props||[])) if(p.b==='tilt') for(const q of tiltCorners(p)){ x0=Math.min(x0,q[0]); x1=Math.max(x1,q[0]); }
   return an._ext=[x0,x1]; }
 function panelExt(an,v,ox){
   const cam=camera(v,ox,an), ext=extentOf(an); let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
@@ -573,8 +597,10 @@ function panelExt(an,v,ox){
     else if(p.b==='sidewall'&&v!=='side') box(p.x,p.x+p.w,24,GY,p.z,p.z+6);
     else if(p.b==='pbar') box(p.x-2,p.x+2,p.y-16,p.y+2,-44,44);
     else if(p.b==='pulley') box(p.x-3.5,p.x+3.5,p.y-3.5,p.y+3.5,-3.5,3.5);
-    else if(p.b==='blk') box(p.x,p.x+p.w,p.y,p.y+p.h,-(p.d||13),p.d||13);
-    else if(p.b==='cable') box(p.x-5,p.x+5,p.top||22,GY,-9,9); }
+    else if(zNear(p,cam)) continue;
+    else if(p.b==='blk') box(p.x,p.x+p.w,p.y,p.y+p.h,(p.z||0)-(p.d||13),(p.z||0)+(p.d||13));
+    else if(p.b==='cable') box(p.x-5,p.x+5,p.top||22,GY,(p.z||0)-9,(p.z||0)+9);
+    else if(p.b==='tilt') for(const q of tiltCorners(p)) add(proj(q,cam),0,0); }
   const cx=(ext[0]+ext[1])/2, rx=(ext[1]-ext[0])/2+22; for(let k=0;k<16;k++){ const a=k/16*Math.PI*2; add(proj([cx+Math.cos(a)*rx,GY+.5,Math.sin(a)*42],cam),0,1); }
   return {x0:x0-3,x1:x1+3,y0,y1};
 }

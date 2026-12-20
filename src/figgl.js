@@ -472,7 +472,8 @@ const GL={ok:false};
     else if(an.db==='roller'){ const g=new THREE.Group(); g.matrixAutoUpdate=false; g.add(new THREE.Mesh(new THREE.CylinderGeometry(4.2,4.2,30,20),MAT.pad)); scene.add(g); dbs.push(g); }
     else { const nDb= an.db==='pair'? 2: (an.db&&an.db!=='none')? 1: 0; for(let i=0;i<nDb;i++) dbs.push(dbGroup(size,size*1.25+4,size*.62)); }
     // cables and bands
-    const cords=(an.lines||[]).map(ln=>{ const gg=new THREE.CylinderGeometry(ln.k==='band'?1.1:.55,ln.k==='band'?1.1:.55,1,8); gg.translate(0,.5,0); const o=new THREE.Mesh(gg,ln.k==='band'?MAT.band:MAT.cable); o.matrixAutoUpdate=false; scene.add(o); return {o,ln}; });
+    const cords=(an.lines||[]).map(ln=>{ const lk=LINEK[ln.k]||LINEK.cable, r=ln.r||lk.r, gg=new THREE.CylinderGeometry(r,r,1,ln.k==='plate'?28:ln.k==='bar'||ln.k==='pad'?14:8); gg.translate(0,.5,0);
+      const o=new THREE.Mesh(gg,{band:MAT.band,bar:MAT.bar,plate:MAT.iron,pad:MAT.pad}[ln.k]||MAT.cable); o.matrixAutoUpdate=false; scene.add(o); return {o,ln}; });
     // props
     const props=[], box=(a,b,mat,tag)=>{ const o=new THREE.Mesh(new THREE.BoxGeometry(b[0]-a[0],b[1]-a[1],b[2]-a[2]),mat); o.position.copy(V([(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2])); scene.add(o); props.push({o,tag}); };
     for(const p of (an.props||[])){
@@ -481,6 +482,12 @@ const GL={ok:false};
       else if(p.b==='step') box([p.x,GY-p.h,-15],[p.x+p.w,GY,15],MAT.step);
       else if(p.b==='wall') box([p.x,24,-40],[p.x+6,GY,40],MAT.wall,{wall:p.x});
       else if(p.b==='sidewall') box([p.x,24,p.z],[p.x+p.w,GY,p.z+6],MAT.wall,{side:1});
+      // a pad at an angle (see tiltGeo in fig3d.js), with its legs
+      else if(p.b==='tilt'){ const g=tiltGeo(p), o=new THREE.Mesh(new THREE.BoxGeometry(g.len,g.th,2*g.d),p.m==='leg'?MAT.leg:MAT.pad); o.matrixAutoUpdate=false;
+        place(o,V(g.c),V(g.u),V(g.n),V(cross3(g.u,g.n))); scene.add(o); props.push({o}); for(const q of g.posts) box([q[0]-3,q[1],q[2]-g.d*.6],[q[0]+3,GY,q[2]+g.d*.6],MAT.leg); }
+      // a block or cable tower off to one side (z) hides only when it's between the camera and the body
+      else if(p.b==='blk'&&p.z) box([p.x,p.y,p.z-(p.d||13)],[p.x+p.w,p.y+p.h,p.z+(p.d||13)],MAT.pad,{zs:Math.sign(p.z)});
+      else if(p.b==='cable'&&p.z){ box([p.x-5,p.top||22,p.z-9],[p.x+5,GY,p.z+9],MAT.leg,{zs:Math.sign(p.z)}); const o=new THREE.Mesh(new THREE.CylinderGeometry(3.6,3.6,3,20),MAT.iron); o.rotation.x=Math.PI/2; o.position.copy(V([p.x,p.y,p.z])); scene.add(o); props.push({o,tag:{zs:Math.sign(p.z)}}); }
       else if(p.b==='blk') box([p.x,p.y,-(p.d||13)],[p.x+p.w,p.y+p.h,p.d||13],MAT.pad,{wall:p.x+p.w/2});
       else if(p.b==='pulley'){ const o=new THREE.Mesh(new THREE.CylinderGeometry(3.6,3.6,3,20),MAT.iron); o.rotation.x=Math.PI/2; o.position.copy(V([p.x,p.y,0])); scene.add(o); props.push({o}); }
       else if(p.b==='pbar'){ box([p.x-2,p.y-16,-44],[p.x+2,p.y+2,-39],MAT.leg); box([p.x-2,p.y-16,39],[p.x+2,p.y+2,44],MAT.leg);
@@ -584,7 +591,7 @@ const GL={ok:false};
     const k=W/vbw, X0=vb.ext[0].x0, Y0=vb.y;
     views.forEach((v,i)=>{ const e=vb.ext[i], cam=camera(v, id==='STAND'? 120: ox, an), off= i? vb.off: 0;
       const px=Math.round((e.x0+off-X0)*k), pw=Math.round((e.x1-e.x0)*k);
-      for(const pr of rig.props) if(pr.tag) pr.o.visible= pr.tag.side? true: !((v==='front'&&pr.tag.wall>ox)||(v==='back'&&pr.tag.wall<ox));
+      for(const pr of rig.props) if(pr.tag) pr.o.visible= pr.tag.zs? !(v==='side'&&pr.tag.zs<0): pr.tag.side? true: !((v==='front'&&pr.tag.wall>ox)||(v==='back'&&pr.tag.wall<ox));
       const lc=cam; const camO=cameraFor(lc,e.x0,e.x1,Y0,Y0+vbh);
       const kp=V(lc.O).addScaledVector(V(lc.F),-300).addScaledVector(V(lc.D),-190).addScaledVector(V(lc.R),-170); rig.key.position.copy(kp); rig.key.target.position.copy(V(lc.O)); rig.key.target.updateMatrixWorld();
       rig.rim.position.copy(V(lc.O)).addScaledVector(V(lc.F),300).addScaledVector(V(lc.D),-70).addScaledVector(V(lc.R),140); rig.rim.target.position.copy(V(lc.O)); rig.rim.target.updateMatrixWorld();
@@ -611,8 +618,9 @@ const GL={ok:false};
     for(const p of (an.props||[])) if(p.b==='bench'||p.b==='benchEnd'||p.b==='step'){ for(const x of [p.x,p.x+p.w]) for(const z of [-14,14]) pts.push([x,p.b==='step'?GY-p.h:BT,z],[x,GY,z]); }
       else if(p.b==='pbar'){ for(const z of [-44,44]) pts.push([p.x,p.y-16,z],[p.x,p.y,z]); }
       else if(p.b==='pulley') pts.push([p.x,p.y-4,0],[p.x,p.y+4,0]);
-      else if(p.b==='blk'){ for(const z of [-(p.d||13),p.d||13]) pts.push([p.x,p.y,z],[p.x+p.w,p.y+p.h,z]); }
-      else if(p.b==='cable'){ for(const z of [-9,9]) pts.push([p.x,p.top||22,z],[p.x,GY,z]); }
+      else if(p.b==='blk'){ for(const z of [-(p.d||13),p.d||13]) pts.push([p.x,p.y,(p.z||0)+z],[p.x+p.w,p.y+p.h,(p.z||0)+z]); }
+      else if(p.b==='cable'){ for(const z of [-9,9]) pts.push([p.x,p.top||22,(p.z||0)+z],[p.x,GY,(p.z||0)+z]); }
+      else if(p.b==='tilt') pts.push(...tiltCorners(p));
     let hw=0,y0=1e9,y1=-1e9;
     for(let yaw=0;yaw<360;yaw+=20){ const c=orbitCam(yaw,cx,an); for(const p of pts){ const q=proj(p,c); hw=Math.max(hw,Math.abs(q[0])+10); y0=Math.min(y0,q[1]-12); y1=Math.max(y1,q[1]+8); } }
     return an._ob={cx,hw,y0,y1,w:2*hw,h:y1-y0}; }
@@ -626,7 +634,7 @@ const GL={ok:false};
     const rig=rigFor(an,m,bld,F.id); FIGACC= sec!=null&&swings(an)? handAcc(an,sec,bld): null; pose(rig,an,poseAt(an,u),bld); FIGACC=null; if(!css) css=themeColors(); MAT.floor.color.set(css.floor);
     const cam=orbitCam(yaw,ob.cx,an), ox=ob.cx, camPos=mul3(cam.F,-1);
     // a wall between the camera and the figure is hidden so it never blocks the view
-    for(const pr of rig.props) if(pr.tag){ pr.o.visible= pr.tag.side? camPos[2]<.35: !((pr.tag.wall>ox&&camPos[0]>.2)||(pr.tag.wall<ox&&camPos[0]<-.2)); }
+    for(const pr of rig.props) if(pr.tag){ pr.o.visible= pr.tag.zs? camPos[2]*pr.tag.zs<.35: pr.tag.side? camPos[2]<.35: !((pr.tag.wall>ox&&camPos[0]>.2)||(pr.tag.wall<ox&&camPos[0]<-.2)); }
     const camO=cameraFor(cam,-ob.hw,ob.hw,ob.y0,ob.y1);
     const kp=V(cam.O).addScaledVector(V(cam.F),-300).addScaledVector(V(cam.D),-190).addScaledVector(V(cam.R),-170); rig.key.position.copy(kp); rig.key.target.position.copy(V(cam.O)); rig.key.target.updateMatrixWorld();
     rig.rim.position.copy(V(cam.O)).addScaledVector(V(cam.F),300).addScaledVector(V(cam.D),-70).addScaledVector(V(cam.R),140); rig.rim.target.position.copy(V(cam.O)); rig.rim.target.updateMatrixWorld();

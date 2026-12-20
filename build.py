@@ -12,6 +12,7 @@ parts={'DATA':'\n'.join(open('src/'+f).read() for f in DATA_FILES),
        'FIG':'\n'.join(open('src/'+f).read() for f in ('fig3d.js','heatmap.js','figgl.js')),
        'APP':'\n'.join(open('src/app/%s.js'%f).read() for f in APP),
        'THEME':open('src/theme.css').read()}
+parts['DATA']+='\n'+open('src/anim_gym.js').read()   # Pack A gym animations: after every data file, before core.js stubs moves with none
 for k,v in parts.items(): t=t.replace('/*%s*/'%k, v)
 open('dist/index.html','w').write(t)
 print(len(t), 'bytes')

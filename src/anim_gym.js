@@ -1,0 +1,221 @@
+/* ---------- Pack A gym animations ----------
+   The 3D figure clip for every Commercial Gym move in data_gym.js, keyed by the same exercise id. Same rig and units as the
+   poses in data.js and data_more.js (fig3d.js: x forward, y down, floor GY 181, bench top BT 146; standing hip [118,94];
+   lying on a flat bench hip [118,134] t 272). Each clip is A (start) to B (end of the working phase), with M or keys
+   where the path curves; tAB and tBA follow the move's tempo. Built after every data file (build.py), so core.js sees a
+   real clip and never stubs these moves with the no-animation card.
+   Gym kit is drawn from a few plain pieces: benches, tilted pads (b:'tilt'), blocks and cable towers (z puts them off to
+   one side), pulleys, and lines for cables, metal bars, plates and pads (k: cable, bar, plate, pad). Nothing loads from
+   outside the page. */
+const ANIM_GYM=(()=>{
+  const GY=181, BT=146;   // floor and bench top (the same numbers as fig3d.js, which loads after the data)
+  // the pieces most clips share
+  const FT=(x,z,f)=>({to:[x,176,z==null?10:z],k:1,f:f==null?90:f});               // a foot flat on the floor
+  const STAND={hip:[118,94], t:180, n:0, lN:FT(121)};
+  const SEAT=(x,len,y)=>({b:'tilt',x,y:y||BT,len,ang:90,post:[.5]});                // a flat seat pad, top at y
+  const BACKV=(x,top,bot)=>({b:'tilt',x,y:top,len:(bot||BT)-top,ang:0});              // an upright back pad, its face at x
+  const RAIL=(x,z,top)=>({b:'blk',x,w:4,y:top||14,h:GY-(top||14),d:2,z});            // a Smith machine or frame upright
+  const TOWER=(x,y,z,top)=>({b:'cable',x,y,z,top:top==null?6:top});                   // a cable tower, pulley at y, off to side z
+  const cab=(a,b)=>({a,b,k:'cable'}), bar=(a,b,r)=>({a,b,k:'bar',r}), pad=(a,b,r)=>({a,b,k:'pad',r});
+  const arm=(p,h)=>({a:p,b:h,k:'bar',r:2.2});                                          // a machine's lever arm, pivot to hand
+  const T=(a,b,ha,hb,la,lb,lab)=>Object.assign({tAB:a,tBA:b,hA:ha,hB:hb,lAB:la,lBA:lb},lab?{lB:lab}:{});
+  const C={
+
+/* ==================== chest ==================== */
+// 30° incline bench: seat, then a back pad rising behind it; the bar comes down to the upper chest and presses straight up
+bb_incline_bench:Object.assign({palm:'away', yaw:-8, pitch:18, db:'bar',
+  props:[SEAT(110,36), {b:'tilt',x:110,y:BT,len:78,ang:240,f:-1,post:[.62]}],
+  A:{hip:[112,134], t:240, n:4, aN:{to:[74,58,27],pole:[.3,1,1]}, lN:FT(160,15)},
+  B:{aN:{to:[85,97,27],pole:[.3,1,1]}}}, T(2,1,.4,.2,'Lower','Press')),
+smith_incline_press:Object.assign({palm:'away', yaw:-8, pitch:18, db:'bar',
+  props:[SEAT(110,36), {b:'tilt',x:110,y:BT,len:78,ang:240,f:-1,post:[.62]}, RAIL(80,-44), RAIL(80,44), {b:'blk',x:78,w:8,y:10,h:5,d:46}],
+  A:{hip:[112,134], t:240, n:4, aN:{to:[82,57,27],pole:[.3,1,1]}, lN:FT(160,15)},
+  B:{aN:{to:[83,96,27],pole:[.3,1,1]}}}, T(2,1,.4,.2,'Lower','Press')),
+// seated machine press: hands start by the chest and press straight forward; the machine's arms swing from above
+mach_chest_press:Object.assign({palm:'away', grip:'neut', db:'none',
+  props:[SEAT(96,38), BACKV(94,52)],
+  lines:[arm([92,86,-42],'H-1'), arm([92,86,42],'H1')],
+  A:{hip:[106,134], t:184, n:0, aN:{to:[118,98,26],pole:[-.6,.5,.8]}, lN:FT(150,12)},
+  B:{aN:{to:[156,96,22],pole:[-.2,.8,.6]}}}, T(1,2,.3,.4,'Press','Return')),
+// plate-loaded incline: back reclined, hands press up and in along a converging arc
+plate_incline_press:Object.assign({palm:'away', grip:'neut', db:'none',
+  props:[SEAT(100,40), {b:'tilt',x:100,y:BT,len:76,ang:205,f:-1}],
+  lines:[arm([86,150,-46],'H-1'), arm([86,150,46],'H1')],
+  A:{hip:[110,134], t:205, n:2, aN:{to:[108,92,28],pole:[-.6,.6,.8]}, lN:FT(152,12)},
+  B:{aN:{to:[138,72,14],pole:[-.3,.7,.7]}}}, T(2,1,.4,.2,'Lower','Press')),
+// pec deck: seated tall, elbows soft, the handles open wide and hug together in front of the chest
+pec_deck_fly:Object.assign({grip:'neut', hfb:'t', db:'none',
+  props:[SEAT(96,38), BACKV(94,52)],
+  lines:[arm([102,30,-26],'H-1'), arm([102,30,26],'H1')],
+  A:{hip:[106,134], t:182, n:0, aN:{to:[108,90,62],pole:[-.4,.8,.5]}, lN:FT(150,12)},
+  B:{aN:{to:[150,92,8],pole:[-.4,.8,.5]}}}, T(1,2,.3,.4,'Squeeze','Open')),
+// cable flies: two towers out to the sides; seated mid, standing high to low, standing low to high
+cable_fly_mid:Object.assign({grip:'neut', hfb:'t', db:'none', best:'front',
+  props:[{b:'bench',x:80,w:50}, TOWER(100,88,-66), TOWER(100,88,66)],
+  lines:[cab([100,88,-63],'H-1'), cab([100,88,63],'H1')],
+  A:{hip:[104,134], t:182, n:0, aN:{to:[108,90,62],pole:[-.4,.8,.5]}, lN:FT(148,12)},
+  B:{aN:{to:[150,92,8],pole:[-.4,.8,.5]}}}, T(1,2,.3,.4,'Squeeze','Open')),
+cable_fly_high_low:Object.assign({grip:'neut', hfb:'t', db:'none', best:'front',
+  props:[TOWER(110,10,-66,0), TOWER(110,10,66,0)],
+  lines:[cab([110,10,-63],'H-1'), cab([110,10,63],'H1')],
+  A:{hip:[114,96], t:172, n:-2, aN:{to:[116,30,58],pole:[-.3,.6,.6]}, lN:FT(134,10), lF:FT(96,10)},
+  B:{aN:{to:[150,104,8],pole:[-.6,.4,.6]}}}, T(1,2,.3,.4,'Squeeze','Open')),
+cable_fly_low_high:Object.assign({grip:'neut', hfb:'t', palm:'a', db:'none', best:'front',
+  props:[TOWER(110,164,-66), TOWER(110,164,66)],
+  lines:[cab([110,164,-63],'H-1'), cab([110,164,63],'H1')],
+  A:{hip:[116,95], t:178, n:0, aN:{to:[118,112,54],pole:[-.3,-.6,.6]}, lN:FT(134,10), lF:FT(100,10)},
+  B:{aN:{to:[150,50,8],pole:[-.6,.6,.4]}}}, T(1,2,.3,.4,'Lift','Lower')),
+// dips: parallel bars at the sides; forward lean; the assisted version kneels on a pad on a lever
+assisted_chest_dip:Object.assign({grip:'neut', db:'none', v2:'back',
+  props:[{b:'blk',x:92,w:46,y:78,h:4,d:2,z:-25}, {b:'blk',x:92,w:46,y:78,h:4,d:2,z:25}, RAIL(134,-25,78), RAIL(134,25,78)],
+  lines:[pad({r:'K-1',o:[-6,6,-4]},{r:'K1',o:[-6,6,4]},4), arm([60,176,0],{r:'K-1',o:[-6,8,10]})],
+  A:{hip:[114,66], t:166, n:-4, aN:{to:[118,76,25],pole:[-1,0,.2]}, lN:[4,272,270,3]},
+  B:{hip:[106,96], t:156, aN:{to:[118,76,25],pole:[-1,-.2,.3]}}}, T(2,1,.3,.2,'Lower','Press up')),
+weighted_chest_dip:Object.assign({grip:'neut', db:'none', v2:'back', toes:'free',
+  props:[{b:'blk',x:92,w:46,y:78,h:4,d:2,z:-25}, {b:'blk',x:92,w:46,y:78,h:4,d:2,z:25}, RAIL(134,-25,78), RAIL(134,25,78)],
+  lines:[cab({r:'hip',o:[9,2,0]},{r:'hip',o:[8,30,0]}), {a:{r:'hip',o:[6,36,0]},b:{r:'hip',o:[10,36,0]},k:'plate',r:7}],
+  A:{hip:[114,66], t:166, n:-4, aN:{to:[118,76,25],pole:[-1,0,.2]}, lN:[6,290,250,3]},
+  B:{hip:[106,96], t:156, aN:{to:[118,76,25],pole:[-1,-.2,.3]}}}, T(2,1,.3,.2,'Lower','Press up')),
+// decline bench: head lower than the hips, knees hooked over a roller
+db_decline_press:Object.assign({palm:'away', yaw:-8, pitch:20, db:'pair', grip:'lat',
+  props:[{b:'tilt',x:150,y:128,len:108,ang:288,f:-1,post:[.15,.8]}, {b:'blk',x:166,w:6,y:118,h:10,d:13}],
+  A:{hip:[136,120], t:288, n:-2, aN:{to:[94,80,18],pole:[.5,.1,.6]}, lN:{to:[180,150,12],k:1,f:150}},
+  M:{aN:{to:[99,100,33],pole:[.42,.6,.35]}},
+  B:{aN:{to:[104,120,38],pole:[.35,1,.15]}}}, T(2,1,.4,.2,'Lower','Press')),
+// landmine: the bar rises from a floor pivot in front to both hands at the chest; the press follows its arc
+landmine_chest_press:Object.assign({palm:'in', grip:'neut', db:'handle',
+  props:[{b:'blk',x:236,w:8,y:174,h:7,d:8}],
+  lines:[bar([240,176,0],'Hc',1.6)],
+  A:{hip:[110,96], t:174, n:0, aN:{to:[130,76,6],pole:[-.4,1,.6]}, lN:FT(130,10), lF:FT(92,10)},
+  B:{aN:{to:[160,50,6],pole:[-.2,1,.4]}}}, T(1,2,.3,.4,'Press','Lower')),
+
+/* ==================== back & lats ==================== */
+lat_pulldown_neutral:Object.assign({palm:'in', grip:'neut', v2:'back', db:'handle',
+  props:[{b:'bench',x:76,w:66},{b:'blk',x:118,w:20,y:110,h:7,d:20},{b:'cable',x:166,y:-6,top:-12},{b:'pulley',x:122,y:-6}],
+  lines:[cab([166,-6,0],[122,-6,0]), cab([122,-6,0],'Hc')],
+  A:{hip:[110,135], t:184, aN:{to:[122,30,9],pole:[.6,.2,.8]}, lN:FT(150,11)},
+  B:{t:190, aN:{to:[126,80,9],pole:[-.3,.8,.8]}}}, T(1,2,.3,.4,'Pull down','Let up','Squeeze')),
+// half-kneeling, one arm reaching up to a high pulley and pulling the elbow down to the hip
+cable_pulldown_sa:Object.assign({palm:'in', grip:'neut', db:'none', nf:'arm', v2:'back',
+  props:[{b:'cable',x:176,y:2,top:-6}],
+  lines:[cab([172,2,0],'H-1')],
+  A:{hip:[110,134], t:178, n:2, aN:{to:[146,8,14],pole:[0,0,1]}, aF:{to:[128,110,14],pole:[-1,0,.4]}, lN:[6,272,262,3], lF:FT(150,11)},
+  B:{t:184, aN:{to:[118,76,22],pole:[-.8,.6,.5]}}}, T(1,2,.3,.4,'Pull down','Let up','Squeeze')),
+// straight arms sweep the bar from overhead down to the thighs
+straight_arm_pulldown:Object.assign({palm:'away', db:'lbar',
+  props:[{b:'cable',x:206,y:10,top:0}],
+  lines:[cab([202,10,0],'Hc')],
+  A:{hip:[110,96], t:166, n:-6, aN:[118,124,10,10], lN:FT(124,10)},
+  B:{aN:[14,16,10,10]}}, T(1,2,.3,.4,'Sweep down','Return','Squeeze')),
+// assisted pull-up: kneeling on a pad that rides on a lever
+assisted_pull_up:Object.assign({v2:'back', db:'none',
+  props:[{b:'pbar',x:120,y:-20}],
+  lines:[pad({r:'K-1',o:[-8,6,-4]},{r:'K1',o:[-8,6,4]},4), bar([60,176,0],{r:'K-1',o:[-8,8,10]})],
+  A:{hip:[118,84], t:182, aN:{to:[120,-20,24],pole:[0,0,1]}, lN:[4,274,270,3]},
+  B:{hip:[118,48], t:186, aN:{to:[120,-20,24],pole:[0,.7,1]}}}, T(1,2,.4,.3,'Pull up','Lower')),
+weighted_pull_up:Object.assign({v2:'back', db:'none', toes:'free',
+  props:[{b:'pbar',x:120,y:-20}],
+  lines:[cab({r:'hip',o:[9,2,0]},{r:'hip',o:[10,30,0]}), {a:{r:'hip',o:[8,37,0]},b:{r:'hip',o:[12,37,0]},k:'plate',r:7}],
+  A:{hip:[118,84], t:182, aN:{to:[120,-20,24],pole:[0,0,1]}, lN:[8,-26,40,4]},
+  B:{hip:[118,46], t:186, aN:{to:[120,-20,24],pole:[0,.7,1]}}}, T(1,2,.4,.3,'Pull up','Lower')),
+cable_row_wide:Object.assign({palm:'away', v2:'back', db:'lbar',
+  props:[{b:'bench',x:62,w:80},{b:'blk',x:171,w:8,y:132,h:40,d:16},{b:'cable',x:220,y:150,top:110}],
+  lines:[cab([216,150,0],'Hc')],
+  A:{hip:[96,134], t:170, aN:{to:[154,104,24],pole:[0,1,.5]}, lN:{to:[164,150,10],k:1,f:178}},
+  B:{t:182, aN:{to:[120,106,26],pole:[-1,-.2,1]}}}, T(1,2,.3,.6,'Pull','Return','Squeeze')),
+// chest-supported machine row: chest on an upright pad, handles on arms that swing from above
+mach_chest_row:Object.assign({palm:'in', grip:'neut', v2:'back', db:'none',
+  props:[SEAT(88,36), {b:'tilt',x:128,y:68,len:52,ang:0,f:-1}],
+  lines:[arm([148,32,-24],'H-1'), arm([148,32,24],'H1')],
+  A:{hip:[104,134], t:174, n:0, aN:{to:[160,96,18],pole:[0,1,.3]}, lN:FT(140,12)},
+  B:{aN:{to:[118,100,22],pole:[-1,.2,.5]}}}, T(1,2,.3,.6,'Pull','Return','Squeeze')),
+// T-bar chest-supported: lying face down on an angled pad, rowing a lever handle up from straight arms
+tbar_chest_row:Object.assign({palm:'away', v2:'back', db:'lbar',
+  props:[{b:'tilt',x:106,y:137,len:62,ang:130,post:[.35]}, {b:'blk',x:50,w:30,y:174,h:7,d:18}],
+  lines:[bar([214,170,0],'Hc',1.6)],
+  A:{hip:[110,120], t:130, n:8, aN:{to:[152,146,18],pole:[0,1,.3]}, lN:FT(64,10)},
+  B:{aN:{to:[136,118,20],pole:[-1,-.5,.4]}}}, T(1,2,.3,.6,'Pull','Lower','Squeeze')),
+bb_pendlay_row:Object.assign({v2:'back', db:'bar',
+  A:{hip:[86,104], t:98, n:12, aN:{to:[132,160,21],pole:[-1,0,.3]}, lN:FT(120,10)},
+  B:{aN:{to:[116,114,21],pole:[-1,-.4,.4]}}}, T(.7,1,.4,.2,'Row','Lower to floor')),
+cable_row_sa:Object.assign({palm:'in', grip:'neut', v2:'back', db:'none', nf:'arm',
+  props:[{b:'bench',x:62,w:80},{b:'blk',x:171,w:8,y:132,h:40,d:16},{b:'cable',x:220,y:150,top:110}],
+  lines:[cab([216,150,0],'H-1')],
+  A:{hip:[96,134], t:172, aN:{to:[154,106,10],pole:[0,1,.5]}, aF:{to:[150,140,14],pole:[0,1,.4]}, lN:{to:[164,150,10],k:1,f:178}},
+  B:{t:180, aN:{to:[114,108,20],pole:[-1,.3,.5]}}}, T(1,2,.3,.6,'Pull','Return','Squeeze')),
+// Meadows row: staggered and hinged, the near hand rows the end of a landmine bar; the far forearm rests on the front thigh
+landmine_meadows_row:Object.assign({palm:'away', db:'none', nf:'arm', v2:'back',
+  props:[{b:'blk',x:262,w:8,y:174,h:7,d:8,z:-8}],
+  lines:[bar([266,176,-8],'H-1',1.6)],
+  A:{hip:[96,100], t:112, n:10, aN:{to:[124,150,16],pole:[-1,0,.3]}, aF:{to:[136,118,12],pole:[0,1,.3]}, lN:FT(84,12), lF:FT(140,10)},
+  B:{aN:{to:[128,120,22],pole:[-1,-.4,.4]}}}, T(1,2,.3,.4,'Row','Lower','Squeeze')),
+reverse_pec_deck:Object.assign({grip:'neut', hfb:'t', v2:'back', db:'none',
+  props:[SEAT(88,36), {b:'tilt',x:128,y:68,len:52,ang:0,f:-1}],
+  lines:[arm([140,28,-24],'H-1'), arm([140,28,24],'H1')],
+  A:{hip:[104,134], t:176, n:0, aN:{to:[156,90,12],pole:[0,1,.4]}, lN:FT(140,12)},
+  B:{aN:{to:[112,92,68],pole:[0,1,.6]}}}, T(1,2,.3,.4,'Open','Return','Squeeze')),
+// 45° back extension: thighs on the angled pad, heels under the roller; hinge down, then lift to a straight line
+back_ext_45:Object.assign({db:'none', v2:'back',
+  props:[{b:'tilt',x:126.5,y:102,len:26,ang:315,f:-1,th:8,post:[.7]}, {b:'tilt',x:69,y:156,len:22,ang:45,th:5,post:[.4]}, {b:'blk',x:52,w:40,y:176,h:5,d:16}],
+  lines:[pad([69,141,-12],[69,141,12],3.4)],
+  A:{hip:[125,92], t:135, n:-2, aN:{rel:[11,12,6],e:-1,el:.35}, lN:{to:[68.4,148.6,8],k:1,f:45}},
+  B:{t:12, n:-12}}, T(2,1,.4,.3,'Hinge down','Lift')),
+
+/* ==================== shoulders ==================== */
+bb_seated_ohp:Object.assign({palm:'away', best:'front', db:'bar',
+  props:[SEAT(94,40), BACKV(92,56)],
+  A:{hip:[104,134], t:180, n:0, aN:{to:[117,86,22],pole:[.6,1,.2]}, lN:FT(148,12)},
+  M:{n:8, aN:{to:[122,56,22],pole:[.4,.6,.6]}},
+  B:{n:0, aN:{to:[107,31,22],pole:[0,0,1]}}}, T(1,2,.3,.3,'Press','Lower')),
+mach_shoulder_press:Object.assign({palm:'away', grip:'neut', best:'front', db:'none',
+  props:[SEAT(94,40), BACKV(92,40)],
+  lines:[arm([86,108,-40],'H-1'), arm([86,108,40],'H1')],
+  A:{hip:[104,134], t:180, n:0, aN:{to:[110,82,28],pole:[.3,1,.6]}, lN:FT(148,12)},
+  B:{aN:{to:[108,34,22],pole:[0,0,1]}}}, T(1,2,.3,.3,'Press','Lower')),
+smith_ohp:Object.assign({palm:'away', best:'front', db:'bar',
+  props:[SEAT(94,40), BACKV(92,56), RAIL(122,-44), RAIL(122,44), {b:'blk',x:120,w:8,y:2,h:5,d:46}],
+  A:{hip:[104,134], t:180, n:0, aN:{to:[124,84,22],pole:[.6,1,.2]}, lN:FT(148,12)},
+  B:{aN:{to:[122,31,22],pole:[0,0,1]}}}, T(1,2,.3,.3,'Press','Lower')),
+// behind-the-back cable raise: low pulley on the far side and behind, the cable runs behind the hips to the near hand
+cable_lat_raise_btb:Object.assign({grip:'neut', hfb:'a', best:'front', db:'none', nf:'arm',
+  props:[TOWER(84,166,70)],
+  lines:[cab([84,166,67],'H-1')],
+  A:{hip:[118,94], t:180, n:0, aN:[4,8,10,8], aF:{to:[126,96,14],pole:[-1,0,.4]}, lN:FT(121)},
+  B:{aN:[8,14,86,80]}}, T(1,2,.3,.4,'Raise','Lower')),
+// machine lateral raise: forearms forward on the pads, the elbows lift out to shoulder height
+mach_lat_raise:Object.assign({grip:'neut', best:'front', db:'none',
+  props:[SEAT(94,40), BACKV(92,60)],
+  lines:[arm([102,84,-30],'H-1'), arm([102,84,30],'H1')],
+  A:{hip:[104,134], t:180, n:0, aN:[0,88,10,0], lN:FT(148,12)},
+  B:{aN:[0,88,84,0]}}, T(1,2,.3,.6,'Raise','Lower','Pause')),
+// one hand on an upright, the other raises the dumbbell out to the side (the rig can't lean sideways, so it stays upright)
+db_leaning_lat_raise:Object.assign({grip:'neut', hfb:'a', best:'front', db:'near', nf:'arm',
+  props:[RAIL(122,40,20)],
+  A:{hip:[118,94,-4], t:180, n:0, aN:[2,6,8,6], aF:{to:[124,66,40],pole:[0,1,.4]}, lN:FT(121,14), lF:FT(121,6)},
+  B:{aN:[4,10,90,84]}}, T(1,2,.3,.4,'Raise','Lower')),
+// Y-raise: low cables crossed in front of the thighs, arms sweep up and out into a Y
+cable_y_raise:Object.assign({grip:'neut', hfb:'a', best:'front', db:'none',
+  props:[TOWER(118,166,-66), TOWER(118,166,66)],
+  lines:[cab([118,166,63],'H-1'), cab([118,166,-63],'H1')],
+  A:{hip:[118,94], t:178, n:0, aN:{to:[132,108,-6],pole:[0,0,1]}, lN:FT(121)},
+  M:{aN:{to:[146,52,30],pole:[0,0,1]}},
+  B:{aN:{to:[134,-2,44],pole:[0,0,1]}}}, T(1,2,.3,.4,'Raise','Lower')),
+// cross-cable rear delt fly: towers in front at eye height, hands start crossed and open out to the shoulder line
+cable_rear_delt_fly:Object.assign({grip:'neut', hfb:'t', v2:'back', db:'none',
+  props:[TOWER(160,40,-60), TOWER(160,40,60)],
+  lines:[cab([160,40,57],'H-1'), cab([160,40,-57],'H1')],
+  A:{hip:[118,94], t:180, n:0, aN:{to:[166,48,-6],pole:[0,1,.6]}, lN:FT(121)},
+  B:{aN:{to:[124,50,70],pole:[0,1,.6]}}}, T(1,2,.3,.4,'Open','Return')),
+landmine_press_sa:Object.assign({palm:'in', grip:'neut', db:'none', nf:'arm',
+  props:[{b:'blk',x:246,w:8,y:174,h:7,d:8,z:-8}],
+  lines:[bar([250,176,-8],'H-1',1.6)],
+  A:{hip:[112,134], t:178, n:0, aN:{to:[128,82,-14],pole:[-.4,1,.6]}, aF:{to:[126,120,14],pole:[-1,0,.4]}, lN:[6,272,262,3], lF:FT(152,11)},
+  B:{aN:{to:[160,50,-12],pole:[-.2,1,.4]}}}, T(1,2,.3,.4,'Press','Lower')),
+bb_shrug:Object.assign({best:'front', db:'bar',
+  A:{hip:[118,94], t:180, aN:[8,8,6,6], lN:FT(121), sh:0},
+  B:{sh:7}}, T(1,2,.3,1,'Shrug','Lower','Hold')),
+  };
+  return C;
+})();
+// every clip goes on its own move (a copy each, so cached framing never leaks between moves)
+if(typeof EX!=='undefined') for(const [k,a] of Object.entries(ANIM_GYM)) if(EX[k]&&!EX[k].rec) EX[k].anim=JSON.parse(JSON.stringify(a));
