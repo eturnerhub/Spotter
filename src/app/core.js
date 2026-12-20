@@ -88,7 +88,8 @@ const vb=(ms,one,many)=> isPl(ms)? many: one;
    need = groups where any one item will do; load = what adds weight; bwOk = still works with no weight. */
 const EQUIP=[['db','Dumbbells'],['bench','Bench'],['chair','Sturdy chair'],['step','Step or box'],
   ['barbell','Barbell'],['bb','Barbell'],['ez_bar','EZ-bar'],['rack','Squat rack'],['smith','Smith machine'],
-  ['kettlebell','Kettlebells'],['kb','Kettlebells'],['bands','Resistance bands'],['pullup','Pull-up bar'],['dip_bar','Dip station'],['landmine','Landmine'],['table','Sturdy table or desk'],
+  ['kettlebell','Kettlebells'],['kb','Kettlebells'],['bands','Resistance bands'],['pullup','Pull-up bar'],['dip_bar','Dip station'],['landmine','Landmine'],
+  ['rings','Gymnastic rings / suspension'],['parallettes','Parallettes / push-up handles'],['sliders','Sliders (or towel on smooth floor)'],['table','Sturdy table or desk'],
   ['cable','Cable machine'],['lat_pull','Lat pulldown'],['chest_mach','Chest & pec deck'],['shoulder_mach','Shoulder machine'],['row_mach','Row machine'],
   ['leg_press','Leg press / hack squat'],['leg_ext_curl','Leg extension & curl'],['calf_mach','Calf machine'],['hip_abd','Hip abductor / adductor'],['back_ext','Back extension bench'],['machines','Weight machines'],
   ['out','Room to walk or run'],['treadmill','Treadmill'],['tread','Treadmill'],['stair_climber','Stair climber'],['elliptical','Elliptical'],['bike','Exercise bike'],['rower','Rowing machine'],['skierg','SkiErg'],['sled','Sled / turf'],['ropes','Battle ropes'],['rope','Jump rope'],
@@ -100,6 +101,7 @@ const EQ_ALIAS=[['barbell','bb'],['kettlebell','kb'],['treadmill','tread'],['foa
 const MACH_KEYS=['lat_pull','chest_mach','shoulder_mach','row_mach','leg_press','leg_ext_curl','calf_mach','hip_abd','back_ext'];
 // reuse existing icon glyphs for new equipment keys (no icon redesigns)
 const EQ_IC={barbell:'bb',ez_bar:'bb',rack:'pullup',smith:'machines',kettlebell:'kb',dip_bar:'pullup',landmine:'bb',
+  rings:'pullup',parallettes:'bench',sliders:'step',
   lat_pull:'cable',chest_mach:'machines',shoulder_mach:'machines',row_mach:'machines',leg_press:'machines',leg_ext_curl:'machines',calf_mach:'machines',hip_abd:'machines',back_ext:'bench',
   treadmill:'tread',stair_climber:'step',elliptical:'tread',skierg:'rower',sled:'out',ropes:'rope',foam_roller:'foam'};
 // which of those are recovery tools and extras (the cool-down and rest days use them; they don't make a place a gym)
@@ -149,6 +151,7 @@ const GEAR_PRESETS={
 const EQA={db:'dumbbells',bench:'a bench',chair:'a sturdy chair',table:'a sturdy table or desk',step:'a step or box',
   barbell:'a barbell',bb:'a barbell',ez_bar:'an EZ-bar',rack:'a squat rack',smith:'a Smith machine',kettlebell:'a kettlebell',kb:'a kettlebell',
   bands:'a resistance band',pullup:'a pull-up bar',dip_bar:'a dip station',landmine:'a landmine attachment',
+  rings:'gymnastic rings or a suspension trainer',parallettes:'parallettes or push-up handles',sliders:'sliders or a towel on a smooth floor',
   cable:'a cable machine',lat_pull:'a lat pulldown machine',chest_mach:'a chest press or pec deck machine',shoulder_mach:'a shoulder press machine',
   row_mach:'a chest-supported row machine',leg_press:'a leg press or hack squat',leg_ext_curl:'a leg extension or curl machine',
   calf_mach:'a calf raise machine',hip_abd:'a hip abductor/adductor machine',back_ext:'a 45° back extension bench',machines:'a weight machine',
@@ -236,15 +239,59 @@ const PILLAR_IDS=['strength','bodyweight','cardio','conditioning','mobility','mi
       senior_ok: inc.senior_ok!=null? (inc.senior_ok?1:0): (!imp&&!bone&&!ex.pw? 1: 0),
       teen_ok: inc.teen_ok!=null? (inc.teen_ok?1:0): (!/good_morning|nordic/.test(k)? 1: 0)
     };
-    if(inc.tree) ex.inc.tree=inc.tree;
-    if(inc.tier!=null) ex.inc.tier=inc.tier;
-    if(inc.prereq) ex.inc.prereq=inc.prereq;
+    if(ex.tree){ ex.inc.tree=ex.tree; ex.inc.tier=ex.tier; ex.inc.prereq=ex.prereq||null; }
+    else if(inc.tree){ ex.tree=inc.tree; ex.tier=inc.tier; ex.prereq=inc.prereq||null; }
     // guaranteed clean no-animation fallback stub for any pose-less exercise
     if(!ex.anim&&!ex.rec) ex.anim={np:1, db:'none', props:[], tAB:ex.pw?.6:1.2, tBA:ex.pw?1.4:1.6, stepU:(ex.steps||[]).map((_,i)=>i)};
   }
 })();
+/* ---------- bodyweight skill trees & progression ladders (Pack B) ----------
+   Every ladder chains Tier 1 -> Tier N via prereq and unlock mastery targets ({sets,reps} or {sets,sec}).
+   Equipment-aware bridging skips tiers needing gear you don't have (e.g. rings/bands) cleanly. */
+const TREES={
+  push_h:{n:'Push-Up Ladder'}, push_v:{n:'Handstand Push-Up Ladder'}, dip:{n:'Dip Ladder'},
+  pull_v:{n:'Pull-Up Ladder'}, pull_h:{n:'Inverted Row Ladder'},
+  squat_uni:{n:'Pistol Squat Ladder'}, hinge_bw:{n:'Posterior Chain Ladder'},
+  core_lsit:{n:'Core & L-Sit Ladder'}, balance:{n:'Core Balance Ladder'}
+};
+const TREE_STEPS={};
+for(const [k,ex] of Object.entries(EX)) if(ex.tree&&TREES[ex.tree]){ (TREE_STEPS[ex.tree]=TREE_STEPS[ex.tree]||[]).push(k); }
+for(const tr in TREE_STEPS) TREE_STEPS[tr].sort((a,b)=>(EX[a].tier||0)-(EX[b].tier||0));
+function treeMeta(id){ const ex=EX[id]; if(!ex||!ex.tree||!TREES[ex.tree]) return null;
+  const steps=TREE_STEPS[ex.tree]||[], idx=steps.indexOf(id);
+  return {tree:ex.tree, name:TREES[ex.tree].n, tier:ex.tier||(idx+1), total:steps.length, steps, prev:ex.prereq||(idx>0? steps[idx-1]: null), next:idx>=0&&idx+1<steps.length? steps[idx+1]: null, unlock:ex.unlock||null}; }
+function treeBadge(id){ const m=treeMeta(id); return m? `Step ${m.tier} of ${m.total} · ${m.name}`: ''; }
+function treeUnlockTxt(id){ const ex=EX[id], u=ex&&ex.unlock; if(!u) return '';
+  return u.sec? `${u.sets||3} × ${u.sec}s`: `${u.sets||3} × ${u.reps}${ex.uni?' each side':''}`; }
+// equipment- & safety-aware bridging up or down a ladder
+function treeNextValid(id,g,lim){ const m=treeMeta(id); if(!m) return null; const i=m.steps.indexOf(id);
+  for(let j=i+1;j<m.steps.length;j++){ const k=m.steps[j]; if((!g||avail(k,g))&&!(lim&&lim.has(k))) return k; } return null; }
+function treePrevValid(id,g,lim){ const m=treeMeta(id); if(!m) return null;
+  let cur=EX[id]&&EX[id].prereq; const seen=new Set([id]);
+  while(cur&&EX[cur]&&!seen.has(cur)){ seen.add(cur); if((!g||avail(cur,g))&&!(lim&&lim.has(cur))) return cur; cur=EX[cur].prereq; }
+  const i=m.steps.indexOf(id);
+  for(let j=i-1;j>=0;j--){ const k=m.steps[j]; if((!g||avail(k,g))&&!(lim&&lim.has(k))) return k; } return null; }
+// did the user meet this tier's mastery target cleanly (never rated Hard, zero missed sets)?
+function treeMastered(id,d){ const ex=EX[id], u=ex&&ex.unlock; if(!u||typeof lastExp!=='function') return false;
+  const H=lastExp(id,d); if(!H||H.f==='h'||H.miss>0) return false;
+  const needSets=u.sets||3;
+  if(u.sec) return H.sets.filter(x=>(x.s||0)>=u.sec).length>=needSets;
+  return H.sets.filter(x=>xReps(x)>=(u.reps||10)).length>=needSets; }
+// did the user struggle on this non-loaded bodyweight skill (Hard, missed sets, or 2+ reps / 10+ sec short)?
+function treeStruggled(id,d){ const ex=EX[id]; if(!ex||!ex.tree||typeof lastExp!=='function') return false;
+  const H=lastExp(id,d); if(!H) return false;
+  if(H.sets.some(x=>(x.w||0)>0)) return false; // loaded sets scale by weight, not bodyweight tier
+  if(H.f==='h'||H.miss>0) return true;
+  if(ex.type==='time') return H.sets.some(x=>x.ps&&(x.s||0)<=x.ps-10);
+  return H.sets.some(x=>x.pr&&xReps(x)<=x.pr-2); }
+function treeEval(id,d,g,lim){ const ex=EX[id]; if(!ex||!ex.tree) return {state:'stay',target:null,cur:id};
+  if(treeMastered(id,d)){ const nx=treeNextValid(id,g,lim); if(nx) return {state:'up',target:nx,cur:id}; }
+  if(treeStruggled(id,d)){ const pv=treePrevValid(id,g,lim); if(pv) return {state:'down',target:pv,cur:id}; }
+  return {state:'stay',target:null,cur:id}; }
 // moves that wait until you're ready: no pull-ups before your first one, no harder push-ups before 5 in a row
-const notYet=p=>[...(p.pull==='none'? ['pull_up','chin_up']: []),...(p.push==='lo'? ['decline_push_up','pike_push_up','diamond_push_up']: [])];
+const notYet=p=>{ const pick=new Set(Object.values((typeof S!=='undefined'&&S&&S.pref&&S.pref.tree)||{}));
+  return [...(p.pull==='none'? ['pull_up','chin_up','chest_to_bar_pull_up','lsit_pull_up','archer_pull_up']: []),
+    ...(p.push==='lo'? ['decline_push_up','pike_push_up','diamond_push_up','archer_push_up','pseudo_planche_push_up','wall_handstand_push_up']: [])].filter(k=>!pick.has(k)); };
 /* positions a move asks your body to get into and hold. Your answer for each (Profile, or a swap mid-workout) decides
    which moves wait: "held" ones keep you in the position the whole set, "deep" ones need the full range, and "all" ones
    stay with a shorter range unless the position is out of reach for now. Tight spots get their stretches in every
@@ -410,7 +457,7 @@ const DAYTYPES=['full','upper','lower','push','pull','legs'];
 function sanitize(d){
   if(d && !d.loadouts && d.plan) d=migrateV1(d);
   const today=todayISO(), fresh=!d||!d.loadouts;
-  const s={v:4, loadouts:{}, week:[null,null,null,null,null,null,null], overrides:{}, subs:{}, mods:{}, extra:{}, bonus:{}, focus:null, progress:{}, pref:{no:{},like:{},vol:0,card:0,mus:{},skip:{},str:0}, wfb:{},
+  const s={v:4, loadouts:{}, week:[null,null,null,null,null,null,null], overrides:{}, subs:{}, mods:{}, extra:{}, bonus:{}, focus:null, progress:{}, pref:{no:{},like:{},vol:0,card:0,mus:{},skip:{},str:0,tree:{}}, wfb:{},
     body:clone(DEF_BODY), prof:clone(DEF_PROF), gear:{sets:{},def:''}, gearDay:{}, weeks:{}, wmain:'', rot:{seq:[],start:''}, weekSet:{}, weekGear:{}, unit:'lb',
     light:{goal:true, every4:false, start:''}, rest:60, sound:true, since:today, missed:{}, fold:{}, sore:{}, acts:{}, food:{}, weighIns:[], mode:'auto', gen:{}, dayx:{}, updatedAt:+(d&&d.updatedAt)||0};
   if(fresh){ s.mode='auto'; s.light.start=wkStart(today); const g=cleanGearSet('home01',GEAR_PRESETS.home); s.gear={sets:{[g.id]:g},def:g.id}; const id=newId(); s.weeks[id]={id,name:'Week A',days:s.week,gear:null,c:'ac'}; s.wmain=id; s.rot={seq:[id],start:wkStart(today)}; return s; }
@@ -565,7 +612,8 @@ function sanitize(d){
     s.pref.skip={}; for(const m in (P.skip||{})) if(MAIN.includes(m)&&DATERE.test(P.skip[m])&&daysBetween(P.skip[m],today)<=14) s.pref.skip[m]=P.skip[m];
     s.pref.str=[-1,1].includes(+P.str)? +P.str: 0;
     if(P.wkno&&DATERE.test(P.wkno.ws||'')&&daysBetween(P.wkno.ws,today)<=7) s.pref.wkno={ws:P.wkno.ws,ex:(Array.isArray(P.wkno.ex)?P.wkno.ex:[]).filter(k=>EX[k]).slice(0,20)};
-    s.pref.vol=Math.max(-3,Math.min(2,Math.round(+P.vol)||0)); s.pref.card=Math.max(-2,Math.min(1,Math.round(+P.card)||0)); }
+    s.pref.vol=Math.max(-3,Math.min(2,Math.round(+P.vol)||0)); s.pref.card=Math.max(-2,Math.min(1,Math.round(+P.card)||0));
+    s.pref.tree={}; for(const tr in (P.tree||{})){ const exId=P.tree[tr]; if(TREES[tr]&&EX[exId]&&EX[exId].tree===tr) s.pref.tree[tr]=exId; } }
   if(d.wfb&&typeof d.wfb==='object') for(const k in d.wfb){ const v=d.wfb[k]; if(!DATERE.test(k)||!v||daysBetween(k,today)>120) continue;
     s.wfb[k]={r:[-1,0,1].includes(+v.r)? +v.r: 0, why:(Array.isArray(v.why)?v.why:[]).filter(x=>WFB_WHY[x]).slice(0,6)}; if(['easy','less'].includes(v.c)) s.wfb[k].c=v.c; }
   s.unit= d.unit==='kg'? 'kg': 'lb';
@@ -648,7 +696,7 @@ function bodyChanged(prevOnly){ BUILD=calcBuild(S.body,false); persist(); if((ui
 function calcBuild(b,useGoal){ const B=bodyModel(b,S&&S.prof,useGoal? {lb:b.goal}: null); B.key=bodyKey(B); return B; }
 BUILD=calcBuild(S.body,false);
 const ui={live:null, ovr:null, loSel:null, loFrom:'today', loDb:false, covOpen:null, covPrev:null, wkT:null, dayT:null, view:'today', homeTab:'workout', trainTab:'plan', drawer:false, date:todayISO(), active:null, pane:'watch', step:0, spin:false, yaw:40, month:todayISO(), wk:wkStart(todayISO()), planTab:'week', statMode:'plan',
-  adjT:null, focusPick:null, libQ:'', libG:'', libAll:false, pickLo:null, confirm:null, openLo:null, edit:null, setup:null};
+  adjT:null, focusPick:null, libQ:'', libG:'', libAll:false, pickLo:null, confirm:null, openLo:null, edit:null, setup:null, treeDismiss:{}};
 
 /* ---------- persistence ---------- */
 let dbRef=null, writing=false, pending=false, saveT=null, syncMsg='Saved on this device.';
