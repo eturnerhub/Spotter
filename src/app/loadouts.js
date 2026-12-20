@@ -1,9 +1,15 @@
 /* ---------- Loadouts: like custom classes. Pick one from the list, see what's in it, change it, equip it. ---------- */
 const WORK_IDS=()=>Object.keys(EX).filter(k=>!EX[k].warm||EX[k].ph==='cardio');
 const unlocks=g=>WORK_IDS().filter(k=>avail(k,g)).length;
-const SLOT_GROUPS=[['Weights',['db','kb','bb','bands']],['Benches and supports',['bench','chair','table','step']],['Bars and machines',['pullup','cable','machines']],['For cardio',['out','tread','bike','rower','rope']],['Recovery tools',['foam','massageball','massagegun']],['Spa and pool',['sauna','steam','coldplunge','tub','pool']]];
-// pieces with no moves yet (swimming waits until Spotter can log distance)
-const SOON=new Set(['pool']);
+const SLOT_GROUPS=[
+  ['Free weights & bars',['db','barbell','ez_bar','kettlebell','bands']],
+  ['Racks, benches & stations',['bench','rack','smith','pullup','dip_bar','landmine','chair','table','step']],
+  ['Cables & machines',['cable','lat_pull','chest_mach','shoulder_mach','row_mach','leg_press','leg_ext_curl','calf_mach','hip_abd','back_ext']],
+  ['Cardio & turf',['out','treadmill','stair_climber','elliptical','bike','rower','skierg','sled','ropes','rope']],
+  ['Recovery tools',['foam_roller','massageball','massagegun']],
+  ['Spa and pool',['sauna','steam','coldplunge','tub','pool']]];
+// pieces prepped for future packs (cardio/turf Pack D & swim distance logging)
+const SOON=new Set(['pool','stair_climber','elliptical','skierg','sled','ropes']);
 const isOne=(g,w)=>(g.one||[]).some(o=>Math.abs(o-w)<.01);
 function dbSummary(g){ if(!(g.has.db&&g.db.length)) return 'None'; const pr=g.db.filter(w=>!isOne(g,w)), on=g.db.filter(w=>isOne(g,w));
   return [pr.length? `${pr.map(w=>fmt(toU(w))).join(', ')} ${unit()} pairs`: '', on.length? `just one ${on.map(w=>fmt(toU(w))).join(', ')} ${unit()}`: ''].filter(Boolean).join(', '); }
@@ -20,8 +26,8 @@ function loPreview(g,d){ const r=planOf(d); if(!r.L) return null; const keep=S.g
   return {name:r.L.name,ch}; }
 // the pieces of a loadout as tiles; P is the action prefix ('lo' for a saved loadout, 'su' during setup)
 function slotsHTML(g,P,dbOpen,cards){
-  const slot=k=>{ const on=!!g.has[k], isDb=k==='db';
-    return `<button class="slot${on?' on':''}${isDb&&dbOpen?' open':''}" data-act="${P}${isDb?'db':'tog'}" data-v="${k}" aria-pressed="${on}"${isDb?` aria-expanded="${!!dbOpen}"`:''}>${ico(k)}<span><b>${esc(EQN[k])}</b><small>${isDb? esc(dbSummary(g)): on? (SOON.has(k)?'Have it · moves coming soon':'Have it'): 'Not here'}</small></span>${isDb?'<i class="chev" aria-hidden="true">›</i>':`<i class="tick" aria-hidden="true">${on?ico('check'):''}</i>`}</button>`; };
+  const slot=k=>{ const on=hasEq(g,k), isDb=k==='db';
+    return `<button class="slot${on?' on':''}${isDb&&dbOpen?' open':''}" data-act="${P}${isDb?'db':'tog'}" data-v="${k}" aria-pressed="${on}"${isDb?` aria-expanded="${!!dbOpen}"`:''}>${ico(EQ_IC[k]||k)}<span><b>${esc(EQN[k])}</b><small>${isDb? esc(dbSummary(g)): on? (SOON.has(k)?'Have it · moves coming soon':'Have it'): 'Not here'}</small></span>${isDb?'<i class="chev" aria-hidden="true">›</i>':`<i class="tick" aria-hidden="true">${on?ico('check'):''}</i>`}</button>`; };
   const list=S.unit==='kg'? DB_KG: DB_LB, own=g.db.map(w=>toU(w)), oneU=(g.one||[]).map(w=>toU(w));
   // each weight: tap once for a pair, again if you have just one, again to take it off
   const st=w=> !own.some(o=>Math.abs(o-w)<.01)? 0: oneU.some(o=>Math.abs(o-w)<.01)? 1: 2;
@@ -33,7 +39,15 @@ function slotsHTML(g,P,dbOpen,cards){
     : `<p class="lbl">${h}</p><div class="slots">${ks.map(slot).join('')}</div>${ks.includes('db')?dbEdit:''}`).join(''); }
 // toggling a piece or a weight on a loadout object
 function slotEdit(g,a,t){ const v=t.dataset.v;
-  if(a==='tog'){ if(g.has[v]) delete g.has[v]; else g.has[v]=1; }
+  if(a==='tog'){
+    const on=!hasEq(g,v);
+    if(on) g.has[v]=1; else delete g.has[v];
+    for(const [k1,k2] of EQ_ALIAS) if(v===k1||v===k2){ if(on){ g.has[k1]=1; g.has[k2]=1; } else { delete g.has[k1]; delete g.has[k2]; } }
+    if(MACH_KEYS.includes(v)){
+      if(on) g.has.machines=1;
+      else { if(g.has.machines&&!MACH_KEYS.some(m=>g.has[m])){ for(const m of MACH_KEYS) if(m!==v) g.has[m]=1; } if(!MACH_KEYS.some(m=>g.has[m])) delete g.has.machines; }
+    }
+  }
   else if(a==='wt'){ const lb=Math.round(fromU(+v)*100)/100, i=g.db.findIndex(w=>Math.abs(toU(w)-(+v))<.01); g.one=g.one||[]; const j=g.one.findIndex(w=>Math.abs(toU(w)-(+v))<.01);
     // not owned → a pair → just one → not owned
     if(i<0){ g.db.push(lb); g.db.sort((x,y)=>x-y); } else if(j<0) g.one.push(g.db[i]); else { g.db.splice(i,1); g.one.splice(j,1); } }

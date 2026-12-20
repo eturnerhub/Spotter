@@ -584,6 +584,8 @@ document.addEventListener('click',e=>{
     case 'bcmp': openCompare(t.dataset.w,t.dataset.v); break;
     case 'gearpick': openEquip(ui.date); break;
     case 'eqpick': ui.eq={d:ui.eq.d,g:t.dataset.g,subs:{},to:ui.eq.to||ui.eq.d}; reSheet(()=>openEquip(ui.eq.d)); break;
+    case 'eqgym': { const u=snapshot(), id='gym'+newId().slice(0,5); S.gear.sets[id]=cleanGearSet(id,GEAR_PRESETS.gym); persist();
+      ui.eq={d:(ui.eq&&ui.eq.d)||ui.date,g:id,subs:{},to:(ui.eq&&ui.eq.to)||ui.date}; reSheet(()=>openEquip(ui.eq.d)); toast('Commercial Gym loadout added.',u); } break;
     case 'eqto': ui.eq.to=t.dataset.v; reSheet(()=>openEquip(ui.eq.d)); break;
     case 'gtend': { const u=snapshot(), T=S.gearTmp, n=T&&S.gear.sets[T.g]? S.gear.sets[T.g].name: ''; tmpEnd(); ui.eq=null; persist(); closeAll(); render(); toast(`${n||'That equipment'} ended. Back to ${S.gear.sets[S.gear.def].name}.`,u); } break;
     case 'eqalt': ui.eq.subs[t.dataset.id]=t.dataset.v; reSheet(()=>openEquip(ui.eq.d)); break;

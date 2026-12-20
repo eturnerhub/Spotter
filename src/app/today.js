@@ -1,7 +1,8 @@
 /* ---------- Today ---------- */
-function gearSum(g){ const eq=EQUIP.filter(([k])=>g.has[k]&&k!=='db').map(([,n])=>n.toLowerCase());
-  const db=g.has.db&&g.db.length? `dumbbells ${dbSummary(g)}`: '';
-  const all=[db,...eq].filter(Boolean); return all.length? cap1(all.join(' · ')): 'No equipment'; }
+function gearSum(g){ const eq=[...new Set(EQUIP.filter(([k])=>g.has[k]&&k!=='db'&&k!=='machines').map(([,n])=>n.toLowerCase()))];
+  const db=g.has.db&&g.db.length? `dumbbells ${g.db.length>6? `${fmt(toU(g.db[0]))}–${fmt(toU(g.db[g.db.length-1]))} ${unit()}`: dbSummary(g)}`: '';
+  const shown=eq.slice(0,5), extra=eq.length-shown.length;
+  const all=[db,...shown,extra>0?`+${extra} more`:''].filter(Boolean); return all.length? cap1(all.join(' · ')): 'No equipment'; }
 function greet(d){ if(d!==todayISO()) return esc(nice(d,{weekday:'long',month:'long',day:'numeric'}));
   const h=new Date().getHours(), w= h<5? 'Up late': h<12? 'Good morning': h<17? 'Good afternoon': 'Good evening';
   return esc(w+(S.prof.name? ', '+S.prof.name: '')); }
@@ -549,10 +550,13 @@ function curItem(items,p){ if(ui.active==='fin') return null; let it=items.find(
 function setLabel(it,done){ if(exOf(it).type==='time') return `Start set ${done+1} · ${it.sec} sec`; return it.sets>1? `Set ${done+1} of ${it.sets} done`: 'Done'; }
 /* one exercise fills the screen without scrolling: what to do at the top, the stage in the middle (the moving figure,
    or a big timer while a timed set or a rest runs, or the set editor), and the sets with the main button at the bottom */
+const CAL_CUE='Machine and cable weights vary by gym — pick a weight that leaves ~2 reps in reserve; Spotter locks onto your number after Set 1.';
+function calNote(it,p,d){ const ld=(NEED[it.ex]||{}).load; if(ld!=='stack'&&ld!=='mach') return '';
+  if(doneOf(p,it)>0) return ''; return lastExp(it.ex,d)? '': CAL_CUE; }
 function paneFor(it,items,p,d){
   const ex=exOf(it), timing=T&&T.id===it.id&&T.date===d, pane=ui.pane==='swap'? 'watch': ui.pane||'watch';
   const slow= it.pg&&/slow/.test(it.pg[1]||'')? (it.pg[0]==='down'? 'Much lighter today, so lower it slowly, about 3 seconds down. Slow reps keep it challenging.': 'Lower it slowly, about 3 seconds down. That keeps it hard until the next weight up is in reach.'): '';
-  const st=ex.steps||[], cue= posNote(it.ex)||riskNote(it.ex,d)||dampNote(d,it)||slow||(it.gr==='legs'? `Easy on your legs after today's leg work, so ${ex.name.toLowerCase()} instead of running or jumping.`: '')||(st.length>1? st[1]: st[0]||'');
+  const st=ex.steps||[], cue= posNote(it.ex)||riskNote(it.ex,d)||dampNote(d,it)||calNote(it,p,d)||slow||(it.gr==='legs'? `Easy on your legs after today's leg work, so ${ex.name.toLowerCase()} instead of running or jumping.`: '')||(st.length>1? st[1]: st[0]||'');
   const E=ui.edit&&ui.edit.id===it.id? ui.edit: null, edOpen=!!E&&!E.auto, rest=!!R&&R.date===d&&!R.go&&!(T&&T.date===d)&&(R.up||(R.paused||R.end-Date.now())>5000);
   // what takes the figure's place: the set editor, the set just done (while resting), or the list of sets done
   const fins=finOn(it,d), cele=celeOn(it,d), panel= cele||fins? '': edOpen? qEditor(it,p,E): rest&&E&&E.auto? setDone(it,p,E,d): ui.logv===it.id&&doneOf(p,it)? logList(it,p,d): '';
@@ -842,8 +846,9 @@ function openEquip(d){ const L=planOf(d).L; if(!L){ toast('Rest day: nothing to 
     return `<li class="eq ${state}"><div class="vl1"><span class="gd g-${exGroup(it.ex)}"></span>${state==='swap'?`<s>${esc(EX[it.ex].name)}</s>${ico('fwd')}<b>${esc(EX[o.ex].name)}</b>`: state==='gone'?`<s>${esc(EX[it.ex].name)}</s><small>nothing here works the same muscles</small>`:`<b>${esc(EX[it.ex].name)}</b><small>${o.wt!==it.wt?`${it.wt==='bw'?'bodyweight':wDisp(+it.wt)} → ${o.wt==='bw'?'bodyweight':wDisp(+o.wt)}`:'no change'}</small>`}</div>
       ${state!=='same'&&al.length?`<div class="chips">${al.map(k=>`<button class="chip sm" data-act="eqalt" data-id="${it.id}" data-v="${k}">${esc(EX[k].name)}</button>`).join('')}</div>`:''}</li>`; }).join('');
   const nsw=L.items.filter(it=>{ const o=out.find(x=>x.id===it.id); return !exOf(it).warm&&(!o||o.ex!==it.ex); }).length;
+  const hasComm=Object.values(S.gear.sets).some(x=>hasEq(x,'barbell')&&hasEq(x,'cable')&&hasEq(x,'leg_press'));
   openSheet(`<div class="shh"><h2>Equipment ${d===todayISO()?'today':'on '+esc(nice(d,{weekday:'long'}))}</h2><button class="btn ghost sm" data-act="close">Close</button></div>
-    <div class="eqopts">${Object.values(S.gear.sets).map(x=>`<button class="eqo${x.id===E2.g?' on':''}" data-act="eqpick" data-g="${x.id}">${loIcon(x,'sm')}<span><b>${esc(x.name)}</b><small>${esc(gearSum(x))}</small></span></button>`).join('')}</div>
+    <div class="eqopts">${Object.values(S.gear.sets).map(x=>`<button class="eqo${x.id===E2.g?' on':''}" data-act="eqpick" data-g="${x.id}">${loIcon(x,'sm')}<span><b>${esc(x.name)}</b><small>${esc(gearSum(x))}</small></span></button>`).join('')}${!hasComm&&Object.keys(S.gear.sets).length<8?`<button class="eqo" data-act="eqgym">${loIcon(GEAR_PRESETS.gym,'sm')}<span><b>+ Commercial Gym</b><small>1-tap full gym preset (barbells, cables &amp; machines)</small></span></button>`:''}</div>
     <div class="ins ${nsw?'':'good'}">${ico(nsw?'spark':'check')}<div><b>${nsw? `${plural(nsw,'exercise')} ${nsw===1?'changes':'change'} with ${esc(g.name)}`: `Everything works with ${esc(g.name)}`}</b><span>${nsw?'Spotter picked the closest match for the same muscles. Tap another option to use it instead.':'Weights round to what this equipment has.'}</span></div></div>
     <ul class="vlist eqlist">${rows}</ul>
     ${(()=>{ const away=E2.g!==S.gear.def&&d>=todayISO(), R=tmpRange(d), to= away&&E2.to? E2.to: d, more= away&&to>d? tmpDays(g,addD(d,1),to): [], T=S.gearTmp&&S.gear.sets[S.gearTmp.g]? S.gearTmp: null;
