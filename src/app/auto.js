@@ -306,7 +306,8 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
     const tPref=new Set(Object.values((S.pref&&S.pref.tree)||{}));
     c=c.filter(k=>tPref.has(k)).concat(c.filter(k=>!tPref.has(k)&&liked(k)),c.filter(k=>!tPref.has(k)&&!liked(k)));
     const role= ANCH_SLOTS.has(slot)? (items.filter(x=>x.role==='anchor').length<2? 'anchor': 'comp'): slot==='single'? 'comp': 'iso';
-    let k= role==='anchor'? pickAnchor(c,slot,type,d,W): pickRot(c,d,lift<35);
+    const pinned=c.find(x=>tPref.has(x));
+    let k= pinned||(role==='anchor'? pickAnchor(c,slot,type,d,W): pickRot(c,d,lift<35));
     // bodyweight auto-scaling step-down: if a non-loaded tree move struggled last session, step cleanly to its prereq tier
     if(EX[k]&&EX[k].tree&&avail(k,g)==='bw'&&treeStruggled(k,d)){
       const pv=treePrevValid(k,g,lim);

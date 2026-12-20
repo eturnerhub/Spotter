@@ -30,16 +30,11 @@ def ok(cond, msg):
 # 1. Static cross-file duplicate ID check across all src/data*.js files via Node
 dup_script = r"""
 const fs=require('fs');
-const packs=['data.js','data_more.js','data_flow.js','data_rec.js','data_next.js','data_gym.js'];
+const packs=['data.js','data_more.js','data_flow.js','data_rec.js','data_next.js','data_gym.js','data_skills.js'];
 const seen=new Map(), dups=[];
 let envCode='';
 for(const f of packs){
   const src=fs.readFileSync('src/'+f,'utf8');
-  const before=new Set();
-  if(envCode){
-    const prev=new Function(envCode+'; return Object.keys(EX);')();
-    for(const k of prev) before.add(k);
-  }
   let added=[];
   if(f==='data.js'){
     added=new Function(src+'; return Object.keys(EX);')();
@@ -53,6 +48,8 @@ for(const f of packs){
     added=new Function(envCode+'\n'+src+'; return Object.keys(EX_NEXT);')();
   } else if(f==='data_gym.js'){
     added=new Function(envCode+'\n'+src+'; return Object.keys(EX_GYM);')();
+  } else if(f==='data_skills.js'){
+    added=new Function(envCode+'\n'+src+'; return Object.keys(EX_SKILLS);')();
   }
   for(const k of added){
     if(seen.has(k)) dups.push([k, seen.get(k), f]);
@@ -63,7 +60,7 @@ for(const f of packs){
 console.log(JSON.stringify({total:seen.size, dups}));
 """
 dup_res = json.loads(subprocess.check_output(['node', '-e', dup_script], cwd=_R, text=True))
-ok(len(dup_res['dups']) == 0, f"Zero duplicate IDs across all 6 data files ({dup_res['total']} unique exercises, dups={dup_res['dups']})")
+ok(len(dup_res['dups']) == 0, f"Zero duplicate IDs across all 7 data files ({dup_res['total']} unique exercises, dups={dup_res['dups']})")
 
 with sync_playwright() as p:
     b, ctx, pg, errs = page(p, w=390, h=844, dpr=1)
