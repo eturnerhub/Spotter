@@ -43,46 +43,58 @@ const coachCard=(notes,n)=>`<section class="notes">${notes.slice(0,n||2).map((t,
 function daySets(d){ const p=S.progress[d]; if(!p) return 0; if(p.l&&Object.keys(p.l).length) return doneSets(p);
   return itemsFor(d).filter(it=>!exOf(it).warm).reduce((a,it)=>a+doneOf(p,it),0); }
 const splitNote=n=>{ const k=n.indexOf('. '), cut=k>0&&k<96; return cut? {h:n.slice(0,k+1), t:n.slice(k+2)}: {h:n, t:''}; };
-// everything the coach has to say about a day, grouped in one card and labeled: missed work, today, this week, a tip
-function coachPanel(d){ const r=planOf(d), today=todayISO(), rows=[], p=S.progress[d], done=p&&logCount(p)>0;
+// everything the coach has to say about a day, grouped cleanly (when compact=true, plain "why" moves to coachWhisper so Home stays visual)
+function coachPanel(d,compact){ const r=planOf(d), today=todayISO(), rows=[], p=S.progress[d], done=p&&logCount(p)>0;
   const mv= d<today&&S.missed[d]&&!done? movedRow(d): foldRow(d); if(mv) rows.push(mv);
-  // only what's about this day: why it looks the way it does. The week lives on Plan, your progress on Body.
   if(!r.L){ const fa=foldAhead(d); if(fa) rows.push(fa); return rows.length? notesCard(rows): ''; }
-  if(r.L.auto&&(r.L.why||[]).length){ const w=r.L.why; rows.push({tag:'', tone:'today', h:w[0], t:w.slice(1).join(' ')}); }
+  if(!compact&&r.L.auto&&(r.L.why||[]).length){ const w=r.L.why; rows.push({tag:'', tone:'today', h:w[0], t:w.slice(1).join(' ')}); }
   { const T=lifeStage(d); if(T&&T.s==='preg') rows.push({tag:'', tone:'today', h:'When to stop', t:PREG_STOP}); }
-  for(const n of coachNotes(d).slice(0,r.L.auto?1:2)) rows.push(Object.assign({tag:'', tone:'today'},splitNote(n)));
+  if(!compact) for(const n of coachNotes(d).slice(0,r.L.auto?1:2)) rows.push(Object.assign({tag:'', tone:'today'},splitNote(n)));
   return rows.length? notesCard(rows, r.L.auto&&!rows.some(x=>x.go)? 'Why this workout': 'Coach notes'): ''; }
+// concise one-strip coach insight tucked calmly below the quick actions (replaces a bulky blue block on Home)
+function coachWhisper(d){ const r=planOf(d); if(!r.L) return '';
+  const all=[...(r.L.auto&&r.L.why? r.L.why: []), ...coachNotes(d)].filter(Boolean);
+  if(!all.length) return '';
+  const lead=all[0], rest=all.slice(1,3).join(' ');
+  return `<div class="cwhisp">${ico('spark')}<div><b>${esc(lead)}</b>${rest?`<small>${esc(rest)}</small>`:''}</div></div>`; }
 // things to tell Spotter before the workout: a slim row above it, so they're seen without pushing the workout down
 function checkIns(d){ const today=todayISO(), p=S.progress[d], rows=[]; if(d!==today||(p&&logCount(p))) return '';
   if(S.prof.done&&!Object.keys(S.prof.mob||{}).length) rows.push(['body','Tell Spotter how you move','Three quick checks','data-act="mobopen"']);
   else if(mobDue()){ const k=Object.keys(POS).find(x=>['tight','weak','hard'].includes(mobOf(null,x))); rows.push(['body',`Recheck ${POS[k].n.toLowerCase()}`,'Three weeks in. Easier now?',`data-act="pq" data-q="${k}"`]); }
   const T=tmpOn(d); if(T) rows.push([S.gear.sets[T.g].icon||'custom',`${S.gear.sets[T.g].name} ${T.to===d?'today':'through '+nice(T.to,{weekday:'long'})}`,`Then back to ${S.gear.sets[S.gear.def].name}. Tap to change or end it`,'data-act="gearpick"']);
   return rows.map(([ic,h,t,go])=>`<button class="ckin" ${go}>${ico(ic)}<span><b>${esc(h)}</b><small>${esc(t)}</small></span><i class="chev" aria-hidden="true">›</i></button>`).join(''); }
-// Home daily check-in + Log Activity bar (always accessible on workout and rest days)
+// Home daily check-in + Log Activity action bar (placed directly below Today's Workout)
 function homeQuickBar(d){ const r=roughOf(d), acts= typeof actsFor==='function'? actsFor(d): [];
-  const cLabel= r? `Today: ${ROUGH[r].n}`: "How's today going?";
-  const cSub= r? 'Lighter plan active · tap to change': 'Energy, hard shift, or symptoms';
+  const cLabel= r? ROUGH[r].n: "How's today going?";
+  const cSub= r? 'Lighter plan active': 'Energy, shift, or cramps';
   const aSub= acts.length? `${plural(acts.length,'activity')} logged`: 'Golf, hike, sport, chores';
-  return `<div class="hquick"><button class="hqb" data-act="rough">${ico('body')}<span><b>${esc(cLabel)}</b><small>${esc(cSub)}</small></span></button><button class="hqb act" data-act="actopen" data-d2="${d}">${ico('out')}<span><b>Log activity</b><small>${esc(aSub)}</small></span></button></div>`; }
-// optional compact Diet/Fueling strip on Home (shown only when Diet mode is enabled)
+  return `<div class="hquick"><button class="hqb mood${r?' on':''}" data-act="rough"><span class="hqi">${ico('body')}</span><span><b>${esc(cLabel)}</b><small>${esc(cSub)}</small></span></button><button class="hqb act${acts.length?' on':''}" data-act="actopen" data-d2="${d}"><span class="hqi">${ico('out')}</span><span><b>Log activity</b><small>${esc(aSub)}</small></span></button></div>`; }
+// optional Daily Fueling card on Home (distinct warm-emerald nutrition surface; aligned 4-column bar so nothing dangles)
 function homeDietStrip(d){ const dm=S.prof.dietMode||'off'; if(dm==='off'||S.prof.dietHome===0) return '';
-  const ft=foodTargets(d), extra=ft.actKcal? ` (+${ft.actKcal} activity)`: '';
-  return `<button class="card hdiet" data-go="progress"><span class="hd-t">${ico('leaf')}<b>Daily fueling</b><small>${esc(extra|| (ft.lact?'Lactation buffer on':ft.preg?'Pregnancy target':ft.lose?'Fat-loss target':'Training target'))}</small></span>
-    <span class="hd-m"><span><b>${ft.cal.toLocaleString()}</b><small>kcal</small></span><span><b>${ft.pro[0]}–${ft.pro[1]}g</b><small>protein</small></span>${dm==='full'?`<span><b>${ft.carb}g</b><small>carbs</small></span><span><b>${ft.fat}g</b><small>fat</small></span>`:''}</span></button>`; }
-// compact living-week muscle & cardio summary on Home
+  const ft=foodTargets(d), tag= ft.actKcal? `+${ft.actKcal} activity`: ft.lact? 'Lactation buffer': ft.preg? 'Pregnancy': ft.lose? 'Fat-loss': 'Training';
+  const cols= dm==='full'
+    ? [[ft.cal.toLocaleString(),'kcal'],[`${ft.pro[0]}–${ft.pro[1]}g`,'protein'],[`${ft.carb}g`,'carbs'],[`${ft.fat}g`,'fat']]
+    : [[ft.cal.toLocaleString(),'kcal'],[`${ft.pro[0]}–${ft.pro[1]}g`,'protein'],[S.unit==='kg'?`${ft.water}L`:`${Math.round(ft.water*33.8)}oz`,'water'],[`${ft.fiber}g`,'fiber']];
+  return `<button class="hdiet" data-go="progress"><div class="hd-top"><span class="hd-t">${ico('leaf')}<b>Daily fueling</b></span><span class="hd-tag">${esc(tag)}</span></div>
+    <div class="hd-grid">${cols.map(([v,l])=>`<span><b>${v}</b><small>${l}</small></span>`).join('')}</div></button>`; }
+// This Week momentum dashboard on Home (distinct graphite/charcoal visual surface with 7-day strip, color-tinted group tiles, and cardio progress bar)
 function homeWeekSummary(d){ const ws=wkStart(d), today=todayISO(), ds=wkDates(ws);
   const doneN=ds.filter(x=>hasWork(x)).length, planN=ds.filter(x=>planOf(x).L||hasWork(x)).length;
   const T= AUTO()? autoTargets(ws): targets(), doneV=wkDoneVol(ws);
+  const dots=ds.map((x,i)=>{ const st=dayStatus(x), has=!!planOf(x).L;
+    const cls= st==='done'? 'ok': st==='part'? 'part': x===today? 'now': has? 'pl': 'rs';
+    return `<span class="hwd ${cls}" title="${DOW[i]}"><b>${DOW[i][0]}</b><i></i></span>`; }).join('');
   const grps=[['push','Push'],['pull','Pull'],['legs','Legs'],['core','Core']].map(([g,n])=>{
     const ms=MAIN.filter(m=>GRP(m)===g), v=ms.reduce((a,m)=>a+(doneV[m]||0),0), tg=ms.reduce((a,m)=>a+(T[m]||0),0)||1;
     const pct=Math.min(100,Math.round(v/tg*100));
     return `<div class="hwg g-${g}"><span><b>${n}</b><small>${Math.round(v)}/${Math.round(tg)}</small></span><i class="hwb"><b style="width:${pct}%"></b></i></div>`; }).join('');
   const cSec=cardioWeek(ws), cMin=Math.round(cSec/60), cTgt=RX().cardio.wk||0;
   const actMin= typeof weekActCardio==='function'? weekActCardio(ws): 0;
-  const totCardio=cMin+actMin, outNote= typeof actWorkedNote==='function'? actWorkedNote(ws): '';
-  return `<section class="card hweek"><div class="hwh"><div><h3>This week</h3><small>${doneN} of ${plural(planN,'workout')} done · ${totCardio}${cTgt?` / ${cTgt}`:''} min cardio</small></div><button class="btn xs ghost" data-go="plan">Open Train</button></div>
+  const totCardio=cMin+actMin, cPct= cTgt? Math.min(100,Math.round(totCardio/cTgt*100)): (totCardio? 100: 0), outNote= typeof actWorkedNote==='function'? actWorkedNote(ws): '';
+  return `<section class="hweek"><div class="hwh"><div><h3>This week</h3><small>${doneN} of ${plural(planN,'workout')} done</small></div><button class="hwgo" data-go="plan"><span>Train</span><i class="chev" aria-hidden="true">›</i></button></div>
+    <div class="hw7" aria-label="Days this week">${dots}</div>
     <div class="hwgs">${grps}</div>
-    <div class="hwc">${ico('heart','hrt')}<span>Cardio: <b>${totCardio} min</b>${actMin? ` (${actMin} min logged outside the gym)`: ''}</span></div>
+    <div class="hwc"><div class="hwch"><span>${ico('heart','hrt')}Cardio</span><b>${totCardio}${cTgt?` / ${cTgt}`:''} min${actMin? ` · ${actMin} outside`: ''}</b></div><i class="hwb hwc-b"><b style="width:${cPct}%"></b></i></div>
     ${outNote?`<p class="actnote">${esc(outNote)}</p>`:''}</section>`; }
 function notesCard(rows,title){
   return `<section class="card cnotes">${ttl('spark',title||'Coach notes','ac')}<ul class="crows">${rows.map(x=>{ const body=`${x.tag?`<span class="ctag c-${x.tone}">${esc(x.tag)}</span>`:''}<b>${esc(x.h)}</b>${x.viz||''}${x.t?`<p>${esc(x.t)}</p>`:''}`;
@@ -94,47 +106,57 @@ function viewToday(){
   const total=setsOf(work(items)), done=work(items).reduce((a,it)=>a+doneOf(p,it),0), ws=wkStart(d);
   const strip=`<header class="thd">${weekStrip(d)}</header>`+loadFailCard();
   const actBanner= typeof actDayBanner==='function'? actDayBanner(d): '';
-  // rest day
+  // rest day: hero at top, check-in + log activity right underneath
   if(!r.L){ let nx=null; for(let k=1;k<8;k++){ const dt=addD(d,k); if(planOf(dt).L){ nx=dt; break; } }
-    return strip+`<div class="tview">${homeQuickBar(d)}${homeDietStrip(d)}${actBanner}<section class="hero rest">${scene('night')}<p class="eyebrow">${greet(d)}</p><h1>Rest day</h1><p class="meta">${nx?`Next up: ${esc(dayTitle(nx))}, ${esc(nice(nx,{weekday:'long'}))}`:'Nothing planned this week'}</p>${restKept(d)}</section>
+    return strip+`<div class="tview"><section class="hero rest">${scene('night')}<p class="eyebrow">${greet(d)}</p><h1>Rest day</h1><p class="meta">${nx?`Next up: ${esc(dayTitle(nx))}, ${esc(nice(nx,{weekday:'long'}))}`:'Nothing planned this week'}</p>${restKept(d)}
+        <div class="lrow">${nx?`<button class="btn ghost sm" data-date="${nx}">See ${esc(nice(nx,{weekday:'long'}))}'s workout</button>`:''}${AUTO()? `<button class="btn mint sm" data-act="tadj" data-d2="${d}">${ico('spark')}Train today</button>`: `<button class="btn mint sm" data-act="sugopen">${ico('spark')}Train anyway</button>`}</div></section>
+      ${homeQuickBar(d)}
+      ${actBanner}
       ${homeWeekSummary(d)}
+      ${homeDietStrip(d)}
       ${recoveryCard(d)}
-      ${coachPanel(d)}
-      <div class="lrow">${nx?`<button class="btn ghost" data-date="${nx}">See ${esc(nice(nx,{weekday:'long'}))}'s workout</button>`:''}${AUTO()? `<button class="btn ghost" data-act="tadj" data-d2="${d}">${ico('spark')}Train today</button>`: `<button class="btn ghost" data-act="sugopen">${ico('spark')}Train anyway</button>`}</div></div>`; }
-  if(!items.length) return strip+`<div class="tview">${homeQuickBar(d)}${homeDietStrip(d)}<section class="hero">${scene()}<p class="eyebrow">${greet(d)}</p><h1>${esc(r.L.name)}</h1><p class="meta">Nothing in this workout works with ${esc(g.name)}.</p>${gearPill(g)}</section><div class="lrow"><button class="btn mint" data-act="gearpick">Change equipment</button><button class="btn ghost" data-act="goplan">Adjust day</button></div></div>`;
+      ${coachPanel(d)}</div>`; }
+  if(!items.length) return strip+`<div class="tview"><section class="hero">${scene()}<p class="eyebrow">${greet(d)}</p><h1>${esc(r.L.name)}</h1><p class="meta">Nothing in this workout works with ${esc(g.name)}.</p>${gearPill(g)}</section>${homeQuickBar(d)}<div class="lrow"><button class="btn mint" data-act="gearpick">Change equipment</button><button class="btn ghost" data-act="goplan">Adjust day</button></div></div>`;
   if(p.n&&d<today&&!p.fin&&!items.some(x=>p.l&&p.l[x.id]&&p.l[x.id].length)) return strip+`<div class="tview">${loggedCard(d)}</div>`;
   const live=sesLive(d,done,p);
   SES= live? d: null;   // the workout itself opens on its own layer (sessionView) over this page
-  // finished: a calm summary
+  // finished: hero at top, check-in + log activity below
   if(p.fin){ const s=daySummary(d), mins=p.s? Math.max(1,workMins(p)): null;
     const line= s.bests.length? `New best on ${listJoin(s.bests.slice(0,2).map(b=>exOf(b.it).name))}. That's real progress.`: s.sets>=s.total? 'Every set done. Recovery starts now: eat well and sleep.': `${s.sets} of ${s.total} sets. Showing up is the part that counts most.`;
-    return strip+`<div class="tview">${homeQuickBar(d)}${homeDietStrip(d)}${actBanner}<section class="hero done">${scene('done')}<p class="eyebrow">Logged</p><h1>${esc(dayTitle(d))}, done</h1><p class="meta">${s.sets} sets · ${s.reps} reps${s.lbs?` · ${Math.round(toU(s.lbs)).toLocaleString()} ${unit()} lifted`:''}${mins?` · ${mins} min`:''}</p></section>
+    return strip+`<div class="tview"><section class="hero done">${scene('done')}<p class="eyebrow">Logged</p><h1>${esc(dayTitle(d))}, done</h1><p class="meta">${s.sets} sets · ${s.reps} reps${s.lbs?` · ${Math.round(toU(s.lbs)).toLocaleString()} ${unit()} lifted`:''}${mins?` · ${mins} min`:''}</p></section>
+      ${homeQuickBar(d)}
+      ${actBanner}
       ${homeWeekSummary(d)}
+      ${homeDietStrip(d)}
       ${notesCard([Object.assign({tag:'Today', tone:'good'},splitNote(line))])}
       ${(x=>x?`<section class="card">${x}</section>`:'')(rateCard(itemsFor(d),p,d))}
       <section class="card">${ttl('check','What you did','good')}<ul class="flog">${s.rows.map(x=>`<li><b>${esc(EX[x.logs[0].e].name)}</b><span>${esc(logTxt(null,x.logs))}</span></li>`).join('')}</ul>
         <div class="lrow"><button class="btn ghost" data-act="golive">Open the workout</button><button class="btn ghost" data-act="reopen">Reopen</button></div></section></div>`; }
-  // ready to start: an overview with the coach
+  // ready to start: Today's Workout is front and center at the very top!
   { const v=loVol(items), top=Object.entries(v).filter(([m])=>MAIN.includes(m)).sort((a,b)=>b[1]-a[1]).slice(0,4);
-    const gv=wkPlanVol(ws);
     const rec=!!r.L.rec, nEx=items.filter(x=>!exOf(x).warm).length, gs=[...new Set(top.map(([m])=>GRP(m)))], ga=rec?'good':gs[0]||'pull', gb=rec?'pull':gs[1]||(ga==='pull'?'push':'pull');
-    return strip+`<div class="tview">${homeQuickBar(d)}${homeDietStrip(d)}${actBanner}<section class="hero lit" style="--ga:var(--g-${ga});--gb:var(--g-${gb})">
-        <p class="eyebrow">${greet(d)}${!AUTO()&&Object.keys(S.weeks).length>1?`, ${esc(tplFor(ws).name)}`:''}${r.light||(r.L.A&&r.L.A.W&&r.L.A.W.deload)?', lighter week':''}</p>
-        <h1>${esc(dayTitle(d))}</h1>
+    const pills= rec
+      ? [[`${minsOf(items)} min`,'session'],[`${items.length}`,'moves'],[`${items.filter(x=>phaseOf(x)==='cool').length}`,'stretches']]
+      : [[`${minsOf(items)} min`,'total'],[`${total}`,'sets'],[`${nEx}`,nEx===1?'move':'moves']];
+    return strip+`<div class="tview"><section class="hero lit hhero" style="--ga:var(--g-${ga});--gb:var(--g-${gb})">
+        <div class="hhtop"><div><p class="eyebrow">${greet(d)}${!AUTO()&&Object.keys(S.weeks).length>1?` · ${esc(tplFor(ws).name)}`:''}${r.light||(r.L.A&&r.L.A.W&&r.L.A.W.deload)?' · lighter week':''}</p>
+        <h1>${esc(dayTitle(d))}</h1></div>
+        <div class="hpills">${pills.map(([a,b])=>`<span><b>${a}</b><small>${b}</small></span>`).join('')}</div></div>
         ${movedHere(d)}
-        <div class="board">${rec? `<div><b>${minsOf(items)}</b><span>minutes</span></div><div><b>${items.length}</b><span>moves</span></div><div><b>${items.filter(x=>phaseOf(x)==='cool').length}</b><span>stretches</span></div>`
-          : `<div><b>${minsOf(items)}</b><span>minutes</span></div><div><b>${total}</b><span>sets</span></div><div><b>${nEx}</b><span>${nEx===1?'exercise':'exercises'}</span></div>`}</div>
         ${top.length?`<div class="hmap"><div class="hbody tmb">${bodySVG(v,5)}</div><ul class="hmus">${top.map(([m,val])=>`<li><button class="hmb" data-act="mus" data-m="${m}"><i style="background:${heat(Math.min(1,val/5))}"></i><span>${esc(mName(m))}</span><small>${fmt(val)} ${fmt(val)==='1'?'set':'sets'}</small></button></li>`).join('')}</ul></div>`:''}
-        <button class="btn go" data-act="start">${rec?(r.L.id==='auto'||r.L.sd?'Start stretching':'Start recovery'):done>0?`Continue workout, ${done} of ${total} sets`:'Start workout'}</button>
+        <button class="btn go" data-act="start">${rec?(r.L.id==='auto'||r.L.sd?'Start stretching':'Start recovery'):done>0?`Continue workout · ${done} of ${total} sets`:'Start workout'}</button>
         <div class="hacts"><button class="hbtn" data-act="gearpick" aria-label="Equipment: ${esc(g.name)}. Tap to change">${ico(g.icon||'custom')}<span>${esc(g.name)}<small>Equipment</small></span></button>${r.bonus? `<button class="hbtn" data-act="bonusdel">${ico('x')}<span>Not today<small>Remove this workout</small></span></button>`: `<button class="hbtn" data-act="wday" data-d2="${d}">${ico('edit')}<span>${AUTO()?(d===today?'Adjust today':'Adjust this day'):'Adjust day'}<small>${AUTO()?'Time, soreness, focus':'Time or workout'}</small></span></button>`}</div></section>
+      ${homeQuickBar(d)}
+      ${actBanner}
       ${checkIns(d)}
+      ${coachWhisper(d)}
+      ${coachPanel(d,true)}
+      ${planList(d,items)}
       ${homeWeekSummary(d)}
-      ${coachPanel(d)}
-      ${planList(d,items)}</div>`; }
+      ${homeDietStrip(d)}</div>`; }
 }
 /* a rest day's recovery: a quick check-in on how you feel, then a short session built from your last few days */
 function recoveryCard(d){ const P=recoveryPlan(d), B=dayBlocks(d,[],gearOf(d),{plan:P}), items=[...B.warm,...B.cardio,...B.cool], sore=S.sore[d]||[], past=d<todayISO(), ft=foodTargets();
-  const chip=(k,n)=>`<button class="chip" data-act="sore" data-v="${k}" aria-pressed="${sore.includes(k)}">${n}</button>`;
   const basics= S.prof.sleep==='lo'? `Most repair happens while you sleep, so tonight's the night for 7 hours or more. Aim for ${ft.pro[0]} to ${ft.pro[1]} g of protein today too.`
     : `The repair itself happens in sleep and food: 7 hours or more tonight, and ${ft.pro[0]} to ${ft.pro[1]} g of protein today.`;
   return `<section class="card zone z-rec">${ttl('leaf','Recovery','good',`About ${P.mins} minutes, built from your last few days`)}
@@ -142,21 +164,38 @@ function recoveryCard(d){ const P=recoveryPlan(d), B=dayBlocks(d,[],gearOf(d),{p
     <ol class="rlist">${items.map(it=>{ const ph=phaseOf(it); return `<li class="g-${ph}"><button class="rrow" data-guide="${it.ex}"><span class="athumb">${figSVG(it.ex,1)}</span><span class="exm"><b>${esc(exOf(it).name)}</b><span class="rxl">${rxLine(it)}</span><small>${ph==='cardio'?'Easy pace, you can talk':ph==='warm'?'Loosen up':'Stretch, breathe slowly'}</small></span></button></li>`; }).join('')}</ol>
     <ul class="rwhy">${P.why.map(w=>`<li>${esc(w)}</li>`).join('')}<li>${esc(basics)}</li></ul>
     ${past?'':`<button class="btn go" data-act="recstart">${ico('check')}Start recovery</button>`}</section>`; }
-/* the plan for a day, in its parts: warm-up, workout, cardio and cool-down, each under its own lit heading.
-   Each row: the move's figure, its name and what to use, and the sets and reps in large type in the colour of what it trains. */
-// the prescription in words: "3 sets × 8 reps at 20 lb each", "5 rounds × 25 sec", "2 min"
+/* the plan for a day, in its parts: visual exercise cards with interactive phase tabs instead of a long dull list */
 function rxLine(it){ const ex=exOf(it), n=x=>`<b>${x}</b>`, side=ex.uni?' each side':'', wd=+it.wt>0&&!ex.warm? esc(wDisp(+it.wt)): '', w= !wd? '': ex.eq==='pair'? ` at ${wd} each`: ex.eq==='bar'||ex.eq==='stack'? ` at ${wd}`: ` with one ${wd}`;
   const unitN= it.blk==='cardio'&&it.sets>1? ['round','rounds']: ['set','sets'];
   const amt= ex.type==='time'? (it.sec>=120? `${n(Math.round(it.sec/60*10)/10)} min`: `${n(it.sec)} sec`): `${n(it.reps)} ${it.reps===1?'rep':'reps'}`;
   return it.sets>1? `${n(it.sets)} ${unitN[1]} <i>×</i> ${amt}${side}${w}`: `${amt}${side}${w}`; }
+// compact card prescription badge: "3 × 6 · 15 lb" or "45 sec"
+function rxChip(it){ const ex=exOf(it), wd=+it.wt>0&&!ex.warm? wDisp(+it.wt): '';
+  const amt= ex.type==='time'? (it.sec>=120? `${Math.round(it.sec/60*10)/10} min`: `${it.sec}s`): `${it.reps}`;
+  const base= it.sets>1? `${it.sets} × ${amt}`: amt;
+  return base + (wd? ` · ${wd}`: !ex.warm&&ex.eq==='bw'? ' · BW': ''); }
 function rxSub(it,d){ const ex=exOf(it), ff=d&&foldFrom(d,it.id), fb=ff&&S.fold[d].add.find(a=>a.id===it.id).bump;
   const bits=[ex.warm? (it.rs? `${it.rs} sec easy between`: ''): (+it.wt>0? '': wtTxt(it)), it.auto?'swapped for your equipment':'', ff? `${fb?'extra set from':'from'} ${dayName(ff)}`: ''].filter(Boolean);
   const t=bits.join(', '); return t? t[0].toUpperCase()+t.slice(1): ''; }
-// the whole session as one list in order: warm-up, the lifting, cardio, cool-down, each part under a quiet heading
+// Today's Workout visual showcase: phase flow tabs (defaulting to Lifting so key moves lead) + 2-column muscle-tinted exercise cards
 function planList(d,items){ const parts=[]; for(const it of items){ const ph=phaseOf(it); if(!parts.length||parts[parts.length-1].ph!==ph) parts.push({ph,its:[]}); parts[parts.length-1].its.push(it); }
-  const sub=(ph,its)=> ph==='main'? `${plural(its.length,'exercise')}, ${its.reduce((a,x)=>a+(+x.sets||0),0)} sets`: ph==='cool'? `${its.length} ${its.length===1?'stretch':'stretches'}`: `${plural(its.length,'move')}, about ${Math.max(1,Math.round(minsOf(its)))} min`;
-  return `<section class="card plan wkl" aria-label="The workout, in order">${ttl('list','The workout','ac','In order, start to finish')}${parts.map(({ph,its})=>`<section class="wph ph-${ph}"><h3 class="wphh"><span>${PHN[ph]==='Workout'?'Lifting':PHN[ph]}</span><small>${sub(ph,its)}</small></h3><ol class="exl">${its.map(it=>{ const sb=rxSub(it,d), tg= ph==='main'&&p0(d)? pgTag(it): '';
-    return `<li><button class="exrow" data-guide="${it.ex}"><span class="athumb g-${exGroup(it.ex)}">${figSVG(it.ex,1)}</span><span class="exm"><b>${esc(exOf(it).name)}</b><span class="rxl">${rxLine(it)}</span>${tg||sb?`<small>${tg}${esc(sb)}</small>`:''}</span></button></li>`; }).join('')}</ol></section>`).join('')}</section>`; }
+  if(!parts.length) return '';
+  const defPh= parts.some(x=>x.ph==='main')? 'main': parts[0].ph;
+  const curPh= parts.some(x=>x.ph===ui.wph)? ui.wph: defPh;
+  const cur= parts.find(x=>x.ph===curPh)||parts[0];
+  const phLabel=ph=> ph==='main'? 'Lifting': PHN[ph];
+  const phMeta=(ph,its)=> ph==='main'? `${its.reduce((a,x)=>a+(+x.sets||0),0)} sets`: `${Math.max(1,Math.round(minsOf(its)))}m`;
+  const tabs= parts.map(({ph,its})=>`<button class="wtab ph-${ph}${ph===curPh?' on':''}" data-act="wph" data-v="${ph}" aria-pressed="${ph===curPh}"><b>${phLabel(ph)}</b><small>${its.length} · ${phMeta(ph,its)}</small></button>`).join('');
+  const cards= cur.its.map((it,idx)=>{ const ex=exOf(it), g= curPh==='main'? exGroup(it.ex): curPh, tg= curPh==='main'&&p0(d)? pgTag(it): '';
+    const sub= curPh==='main'? (ex.uni?'Each side': (+it.wt>0&&ex.eq==='pair'?'Each hand':'')) : (rxSub(it,d)||(curPh==='cool'?'Slow breath':curPh==='cardio'?'Steady pace':'Prep'));
+    return `<button class="wcard g-${g}" data-guide="${it.ex}"><div class="wctop"><span class="wnum">${idx+1}</span>${tg||`<span class="wgrp">${esc(curPh==='main'?({push:'Push',pull:'Pull',legs:'Legs',core:'Core'})[g]||'Move':phLabel(curPh))}</span>`}</div>
+      <span class="wfig">${figSVG(it.ex,1)}</span>
+      <b class="wname">${esc(ex.name)}</b>
+      <span class="wrx">${esc(rxChip(it))}</span>
+      ${sub?`<small class="wsub">${esc(sub)}</small>`:''}</button>`; }).join('');
+  return `<section class="wdeck" aria-label="Today's workout moves"><div class="wdeck-h"><div><h3>Today's lineup</h3><small>Tap any move to preview form</small></div><span class="wdeck-n">${plural(items.length,'move')}</span></div>
+    <div class="wflow" role="tablist" aria-label="Workout phases">${tabs}</div>
+    <div class="wgrid">${cards}</div></section>`; }
 const p0=d=>{ const p=S.progress[d]; return !(p&&p.fin); };
 /* ---------- the workout session: its own full-screen layer ----------
    Header (leave, workout, sets done, equipment), a thin progress bar, the exercises in order, then the exercise:

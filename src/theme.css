@@ -1785,13 +1785,20 @@ body[data-view=loadouts]{--pg:#43DE9A;--pg2:#45C8E8}
 :root .loadfail h3{margin:0 0 6px;font-size:17px}
 :root .loadfail p{margin:0 0 10px;font-size:14px;line-height:1.4;color:var(--mut)}
 
-/* ---------- Batch 2: 3-tab layout, side drawer, Home & Train hubs ---------- */
-:root .top .wrap{gap:12px}
-:root .menub{width:40px;height:40px;border-radius:12px;background:var(--card2);color:var(--ink);display:grid;place-items:center;flex:none}
-:root .menub .ic{width:21px;height:21px}
+/* ---------- Batch 2: accessible nav + Menu, workout-first Home & distinct section looks ---------- */
+:root .top .wrap{gap:14px}
+:root .tabbar .menub{display:flex;align-items:center;justify-content:center;gap:6px;background:transparent;border:0;color:var(--mut);font-weight:700;font-size:14px;padding:8px 12px;border-radius:12px;position:relative;cursor:pointer}
+:root .tabbar .menub svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+:root .tabbar .menub:hover{color:var(--ink);background:rgba(255,255,255,.06)}
+@media(min-width:900px){
+  :root .tabbar .menub{margin-left:8px;padding:8px 14px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink)}
+}
 @media(max-width:899px){
-  :root .tabbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+  :root .top{background:none}
+  :root .tabbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}
   :root .tab{justify-content:center;min-width:0}
+  :root .tabbar .menub{flex-direction:column;gap:3px;font-size:11.5px;padding:6px 4px;border-radius:12px;min-width:0}
+  :root .tabbar .menub::before{content:'';position:absolute;left:0;top:22%;bottom:22%;width:1px;background:rgba(255,255,255,.1)}
 }
 :root .drawer{position:fixed;inset:0;z-index:80;background:rgba(6,8,22,.64);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:flex;justify-content:flex-start}
 :root .drawer[hidden]{display:none}
@@ -1807,41 +1814,125 @@ body[data-view=loadouts]{--pg:#43DE9A;--pg2:#45C8E8}
 :root .drow>span{flex:1;min-width:0}
 :root .drow b{display:block;font-size:15px;line-height:1.25}
 :root .drow small{display:block;font-size:12.5px;color:var(--mut);line-height:1.3;margin-top:2px;overflow-wrap:anywhere}
-/* Home quick bar: Check-in + Log Activity */
+
+/* Home Hero: compact stat pills so the workout + Start button sit boldly above the fold */
+:root .hhero{padding:18px 18px 16px}
+:root .hhtop{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+:root .hhtop h1{margin:2px 0 0;font-size:clamp(26px,7vw,34px);line-height:1.05}
+:root .hpills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+:root .hpills span{display:flex;align-items:baseline;justify-content:center;gap:5px;padding:8px 8px;border-radius:13px;background:rgba(8,10,24,.46);border:1px solid rgba(255,255,255,.08);min-width:0}
+:root .hpills b{font-family:var(--disp);font-stretch:var(--dstr);font-size:18px;line-height:1;color:var(--volt);white-space:nowrap}
+:root .hpills small{font-size:12px;color:var(--mut);white-space:nowrap}
+:root .hhero .hmap{margin:8px 0 14px}
+
+/* Home Quick Actions (directly below Today's Workout): distinct tinted pill cards, not generic blue blocks */
 :root .hquick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-:root .hqb{display:flex;align-items:center;gap:10px;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:18px;padding:11px 12px;color:var(--ink);min-width:0}
-:root .hqb:hover{background:var(--card2)}
-:root .hqb>.ic{width:20px;height:20px;color:var(--mint2);flex:none}
-:root .hqb.act>.ic{color:var(--good)}
-:root .hqb>span{flex:1;min-width:0}
-:root .hqb b{display:block;font-size:14px;line-height:1.2}
-:root .hqb small{display:block;font-size:12px;color:var(--mut);line-height:1.25;margin-top:2px}
+:root .hqb{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border-radius:18px;padding:10px 10px;color:var(--ink);min-width:0;transition:transform .12s ease,background .15s ease}
+:root .hqb:active{transform:scale(.98)}
+:root .hqb.mood{background:linear-gradient(135deg,rgba(245,194,66,.13),rgba(28,24,42,.92));border:1px solid rgba(245,194,66,.26)}
+:root .hqb.mood.on{border-color:rgba(245,194,66,.55);background:linear-gradient(135deg,rgba(245,194,66,.2),rgba(32,27,46,.95))}
+:root .hqb.act{background:linear-gradient(135deg,rgba(67,222,154,.13),rgba(17,32,36,.92));border:1px solid rgba(67,222,154,.26)}
+:root .hqb.act.on{border-color:rgba(67,222,154,.55);background:linear-gradient(135deg,rgba(67,222,154,.2),rgba(19,38,40,.95))}
+:root .hqi{width:32px;height:32px;border-radius:11px;display:grid;place-items:center;flex:none}
+:root .hqb.mood .hqi{background:rgba(245,194,66,.16);color:var(--gold)}
+:root .hqb.act .hqi{background:rgba(67,222,154,.16);color:var(--good)}
+:root .hqi .ic{width:17px;height:17px}
+:root .hqb>span:last-child{flex:1;min-width:0}
+:root .hqb b{display:block;font-size:13.5px;line-height:1.2;overflow-wrap:anywhere}
+:root .hqb small{display:block;font-size:11.5px;color:var(--mut);line-height:1.25;margin-top:2px;overflow-wrap:anywhere}
 @media(max-width:340px){:root .hquick{grid-template-columns:1fr}}
-/* Home optional Diet strip */
-:root .hdiet{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:12px 15px;border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);margin:0}
-:root .hdiet:hover{background:var(--card2)}
-:root .hd-t{display:flex;align-items:center;gap:8px;min-width:0}
-:root .hd-t .ic{width:18px;height:18px;color:var(--good);flex:none}
-:root .hd-t b{font-size:14.5px}
-:root .hd-t small{font-size:12.5px;color:var(--mut);margin-left:4px}
-:root .hd-m{display:flex;flex-wrap:wrap;gap:12px;align-items:baseline}
-:root .hd-m span{display:flex;align-items:baseline;gap:4px}
-:root .hd-m b{font-family:var(--disp);font-size:17px;color:var(--volt)}
-:root .hd-m small{font-size:12px;color:var(--mut)}
-/* Home living-week summary */
-:root .hweek{padding:16px;margin-bottom:0}
+
+/* Coach whisper: sleek inline insight strip (replaces bulky blue "Why this workout" card on Home) */
+:root .cwhisp{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08)}
+:root .cwhisp>.ic{width:18px;height:18px;color:var(--volt);flex:none;margin-top:2px}
+:root .cwhisp>div{min-width:0;flex:1}
+:root .cwhisp b{display:block;font-size:13.5px;font-weight:600;line-height:1.38;color:var(--ink)}
+:root .cwhisp small{display:block;font-size:12.5px;color:var(--mut);line-height:1.35;margin-top:3px}
+
+/* Today's Lineup: obsidian deck with interactive phase flow tabs + 2-column visual exercise cards */
+:root .wdeck{padding:16px 14px;border-radius:22px;background:linear-gradient(180deg,#12131F 0%,#0E101B 100%);border:1px solid rgba(255,255,255,.09)}
+:root .wdeck-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;padding:0 2px}
+:root .wdeck-h h3{margin:0;font-size:18px;line-height:1.15}
+:root .wdeck-h small{display:block;font-size:12.5px;color:var(--mut);margin-top:2px}
+:root .wdeck-n{font-size:12.5px;font-weight:700;color:var(--mut);padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.06);white-space:nowrap}
+:root .wflow{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin-bottom:12px}
+:root .wtab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px 4px;border-radius:13px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);color:var(--mut);min-width:0;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+:root .wtab b{font-size:12.5px;line-height:1.1;white-space:nowrap}
+:root .wtab small{font-size:10.5px;opacity:.85;white-space:nowrap}
+:root .wtab.ph-warm{--pt:#F6AD55}:root .wtab.ph-main{--pt:var(--mint2)}:root .wtab.ph-cardio{--pt:#FF7A6B}:root .wtab.ph-cool{--pt:#6FDDF0}
+:root .wtab.on{background:color-mix(in srgb,var(--pt,var(--mint2)) 16%,rgba(255,255,255,.04));border-color:color-mix(in srgb,var(--pt,var(--mint2)) 48%,transparent);color:var(--ink)}
+:root .wtab.on b{color:var(--pt,var(--ink))}
+:root .wgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:335px){:root .wgrid{grid-template-columns:1fr}}
+@media(min-width:700px){:root .wgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+:root .wcard{--gc:var(--mint2);display:flex;flex-direction:column;align-items:stretch;text-align:left;padding:10px 11px 12px;border-radius:18px;border:1px solid color-mix(in srgb,var(--gc) 22%,rgba(255,255,255,.08));background:radial-gradient(120% 80% at 50% 24%,color-mix(in srgb,var(--gc) 14%,transparent),transparent 72%),rgba(255,255,255,.03);color:var(--ink);min-width:0;cursor:pointer;transition:transform .12s ease,border-color .15s ease}
+:root .wcard:active{transform:scale(.98)}
+:root .wcard:hover{border-color:color-mix(in srgb,var(--gc) 48%,rgba(255,255,255,.14))}
+:root .wcard.g-push{--gc:var(--g-push)}:root .wcard.g-pull{--gc:var(--g-pull)}:root .wcard.g-legs{--gc:var(--g-legs)}:root .wcard.g-core{--gc:var(--g-core)}
+:root .wcard.g-warm{--gc:#F6AD55}:root .wcard.g-cardio{--gc:#FF7A6B}:root .wcard.g-cool{--gc:#6FDDF0}
+:root .wctop{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px}
+:root .wnum{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11.5px;font-weight:800;background:color-mix(in srgb,var(--gc) 20%,rgba(255,255,255,.06));color:var(--ink);flex:none}
+:root .wgrp{font-size:11px;font-weight:700;color:color-mix(in srgb,var(--gc) 85%,var(--ink));opacity:.9}
+:root .wctop .pg{margin:0;font-size:11px;padding:2px 7px}
+:root .wfig{display:grid;place-items:center;height:86px;margin:2px 0 6px;border-radius:13px;background:rgba(6,8,18,.42);overflow:hidden}
+:root .wfig .figsvg,:root .wfig .reccard{width:100%;height:100%;max-height:86px;display:block;background:transparent!important}
+:root .wname{font-size:14px;font-weight:750;line-height:1.22;color:var(--ink);margin-bottom:5px;overflow-wrap:anywhere}
+:root .wrx{display:inline-flex;align-self:flex-start;padding:3px 8px;border-radius:8px;font-size:12px;font-weight:700;background:rgba(255,255,255,.08);color:var(--volt);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+:root .wsub{display:block;font-size:11.5px;color:var(--mut);margin-top:4px;line-height:1.25}
+@media(min-width:336px) and (max-width:699px){
+  :root .wcard:last-child:nth-child(odd){grid-column:1/-1;display:grid;grid-template-columns:108px minmax(0,1fr);grid-template-rows:auto auto auto;column-gap:12px;align-items:center}
+  :root .wcard:last-child:nth-child(odd) .wctop{grid-column:1/-1;margin-bottom:6px}
+  :root .wcard:last-child:nth-child(odd) .wfig{grid-column:1;grid-row:2/5;height:82px;margin:0}
+  :root .wcard:last-child:nth-child(odd) .wname{grid-column:2;grid-row:2;margin-bottom:4px}
+  :root .wcard:last-child:nth-child(odd) .wrx{grid-column:2;grid-row:3;justify-self:start}
+  :root .wcard:last-child:nth-child(odd) .wsub{grid-column:2;grid-row:4;margin-top:3px}
+}
+
+/* This Week Momentum Dashboard: neutral slate/graphite card with 7-day strip, color-tinted group tiles & cardio fill bar */
+:root .hweek{padding:16px;border-radius:22px;background:linear-gradient(180deg,#161824 0%,#12131D 100%);border:1px solid rgba(255,255,255,.09);margin-bottom:0}
 :root .hwh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
-:root .hwh h3{margin:0;font-size:18px}
-:root .hwh small{display:block;font-size:13px;color:var(--mut);margin-top:2px}
-:root .hwgs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-:root .hwg span{display:flex;justify-content:space-between;align-items:baseline;font-size:13.5px;margin-bottom:4px}
-:root .hwg small{color:var(--mut);font-size:12.5px}
-:root .hwb{display:block;height:7px;border-radius:999px;background:var(--well);overflow:hidden}
+:root .hwh h3{margin:0;font-size:17.5px}
+:root .hwh small{display:block;font-size:12.5px;color:var(--mut);margin-top:2px}
+:root .hwgo{display:inline-flex;align-items:center;gap:4px;padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:var(--ink);font-size:13px;font-weight:700;white-space:nowrap;flex:none;cursor:pointer}
+:root .hwgo:hover{background:rgba(255,255,255,.1)}
+:root .hw7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:12px;padding:8px 6px;border-radius:14px;background:rgba(255,255,255,.03)}
+:root .hwd{display:flex;flex-direction:column;align-items:center;gap:5px}
+:root .hwd b{font-size:11px;font-weight:700;color:var(--mut)}
+:root .hwd i{display:block;width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.1)}
+:root .hwd.ok i{background:var(--good);box-shadow:0 0 8px rgba(67,222,154,.45)}
+:root .hwd.ok b{color:var(--good)}
+:root .hwd.part i{background:var(--volt)}
+:root .hwd.now i{background:transparent;border:2px solid var(--volt)}
+:root .hwd.now b{color:var(--ink)}
+:root .hwd.pl i{background:rgba(255,255,255,.28)}
+:root .hwgs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+:root .hwg{--gc:var(--mint);padding:9px 11px;border-radius:14px;border:1px solid color-mix(in srgb,var(--gc) 24%,rgba(255,255,255,.06));background:color-mix(in srgb,var(--gc) 8%,rgba(255,255,255,.02))}
+:root .hwg span{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;margin-bottom:6px}
+:root .hwg b{color:var(--ink)}
+:root .hwg small{color:var(--mut);font-size:12px;font-variant-numeric:tabular-nums}
+:root .hwb{display:block;height:6px;border-radius:999px;background:rgba(255,255,255,.09);overflow:hidden}
 :root .hwb b{display:block;height:100%;border-radius:999px;background:var(--gc,var(--mint))}
 :root .hwg.g-push{--gc:var(--g-push)}:root .hwg.g-pull{--gc:var(--g-pull)}:root .hwg.g-legs{--gc:var(--g-legs)}:root .hwg.g-core{--gc:var(--g-core)}
-:root .hwc{display:flex;align-items:center;gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:13.5px;color:var(--mut)}
-:root .hwc .ic{width:17px;height:17px;color:#FF7A6B;flex:none}
-:root .hwc b{color:var(--ink)}
+:root .hwc{margin-top:10px;padding:10px 12px;border-radius:14px;background:rgba(255,122,107,.08);border:1px solid rgba(255,122,107,.22)}
+:root .hwch{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;margin-bottom:6px}
+:root .hwch span{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--ink)}
+:root .hwch .ic{width:16px;height:16px;color:#FF7A6B;flex:none}
+:root .hwch b{font-size:12.5px;color:var(--mut);font-variant-numeric:tabular-nums}
+:root .hwc-b b{background:#FF7A6B}
+
+/* Home optional Daily Fueling card: distinct warm-sage nutrition surface, aligned 4-column grid */
+:root .hdiet{display:flex;flex-direction:column;gap:10px;width:100%;text-align:left;padding:14px 15px;border:1px solid rgba(67,222,154,.24);border-radius:20px;background:linear-gradient(135deg,rgba(46,196,138,.12),rgba(16,24,28,.94));color:var(--ink);margin:0;cursor:pointer}
+:root .hdiet:hover{border-color:rgba(67,222,154,.44)}
+:root .hd-top{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%}
+:root .hd-t{display:flex;align-items:center;gap:7px;min-width:0}
+:root .hd-t .ic{width:18px;height:18px;color:var(--good);flex:none}
+:root .hd-t b{font-size:14.5px}
+:root .hd-tag{font-size:11.5px;font-weight:700;color:var(--good);padding:3px 9px;border-radius:999px;background:rgba(67,222,154,.14);white-space:nowrap}
+:root .hd-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%}
+:root .hd-grid span{padding:7px 4px;border-radius:12px;background:rgba(0,0,0,.22);text-align:center;min-width:0}
+:root .hd-grid b{display:block;font-family:var(--disp);font-stretch:var(--dstr);font-size:15px;line-height:1.15;color:var(--volt);white-space:nowrap}
+:root .hd-grid small{display:block;font-size:11px;color:var(--mut);margin-top:2px}
+@media(max-width:345px){:root .hd-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* Train tab quick bar and sub-navigation */
 :root .trbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;margin-bottom:12px;border-radius:20px}
 :root .trbar b{display:block;font-size:15.5px}

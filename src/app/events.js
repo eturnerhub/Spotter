@@ -195,7 +195,7 @@ const VIEW_ALIAS={home:'today',train:'plan',health:'progress'};
 const go=v=>{ v=VIEW_ALIAS[v]||v; ui.view=VIEWS[v]? v: 'today'; closeDrawer(); closeAll(); if(location.hash.slice(1)!==ui.view) history.replaceState(null,'','#'+ui.view); render(); window.scrollTo(0,0); };
 // where the session grows from: the button that opened it
 const sesFrom=t=>{ const r=t.getBoundingClientRect(); ui.sesFrom=[r.left+r.width/2,r.top+r.height/2]; ui.sesIn=1; };
-const goDate=d=>{ ui.date=d; ui.active=null; ui.pane='watch'; ui.step=0; ui.edit=null; ui.ovr=null; };
+const goDate=d=>{ ui.date=d; ui.active=null; ui.pane='watch'; ui.step=0; ui.edit=null; ui.ovr=null; ui.wph=null; };
 // the set being edited in the quick editor
 function editTarget(){ const E=ui.edit; if(!E) return null; const it=itemsFor(ui.date).find(x=>x.id===E.id); return it? [E,it]: null; }
 
@@ -624,6 +624,7 @@ document.addEventListener('click',e=>{
     case 'drawer': openDrawer(); break;
     case 'drawer-close': closeDrawer(); break;
     case 'drgo': openDrawerRoute(t.dataset.r); break;
+    case 'wph': ui.wph=t.dataset.v||null; render(); break;
     case 'traintab': ui.trainTab=t.dataset.v||'plan'; render(); window.scrollTo(0,0); break;
     case 'trainstart': { const d=todayISO(); goDate(d); ui.view='today'; closeAll(); lockDay(d); sesFrom(t); ui.live=d; ui.ovr=null; unlockAudio(); sfx('start'); wake(); render(); } break;
     case 'gohealthbuild': ui.bmode='build'; closeAll(); go('progress'); break;
