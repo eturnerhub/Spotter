@@ -57,36 +57,62 @@ with sync_playwright() as p:
           const wantPre = i===0 ? null : steps[i-1];
           if((ex.prereq||null) !== wantPre) problems.push(`${k}: prereq=${ex.prereq}, expected ${wantPre}`);
           if(i < steps.length-1 && !ex.unlock) problems.push(`${k}: missing unlock target`);
+          if(ex.unlock){
+            if(ex.type==='time' && !ex.unlock.sec) problems.push(`${k}: timed move unlock missing sec`);
+            if(ex.type==='reps' && !ex.unlock.reps) problems.push(`${k}: rep move unlock missing reps`);
+          }
           // cycle check walking prereq
           const seen = new Set(); let c = k;
           while(c){ if(seen.has(c)){ problems.push(`${k}: cycle`); break; } seen.add(c); c = EX[c]&&EX[c].prereq; }
         }
       }
+      // Tailored unlock spot-checks
+      const tailoredOk = (
+        EX.eccentric_pull_up.unlock.reps === 5 && EX.eccentric_bar_dip.unlock.reps === 5 &&
+        EX.wall_handstand_hold.unlock.sec >= 10 && EX.wall_handstand_hold.unlock.sec <= 15 &&
+        EX.tuck_l_sit.unlock.sec >= 10 && EX.tuck_l_sit.unlock.sec <= 15 &&
+        EX.floor_l_sit.unlock.sec >= 10 && EX.floor_l_sit.unlock.sec <= 15 &&
+        EX.dead_hang.unlock.sec >= 30 && EX.dead_hang.unlock.sec <= 45 &&
+        EX.dip_support_hold.unlock.sec >= 30 && EX.dip_support_hold.unlock.sec <= 45 &&
+        EX.hollow_hold.unlock.sec >= 30 && EX.hollow_hold.unlock.sec <= 45 &&
+        EX.archer_push_up.unlock.reps >= 5 && EX.archer_push_up.unlock.reps <= 8 &&
+        EX.assisted_pistol_squat.unlock.reps >= 5 && EX.assisted_pistol_squat.unlock.reps <= 8
+      );
       return {counts, totalTreeSteps: Object.values(counts).reduce((a,b)=>a+b,0),
-        newSkills: Object.keys(EX_SKILLS).length, upgradedExisting: Object.keys(EX_SKILL_UPGRADES).length, problems};
+        newSkills: Object.keys(EX_SKILLS).length, upgradedExisting: Object.keys(EX_SKILL_UPGRADES).length, tailoredOk, problems};
     })()""")
-    ok(len(t1['problems']) == 0 and t1['totalTreeSteps'] == 56,
-       f"All 9 skill ladders valid & unbroken (56 steps = {t1['newSkills']} new + {t1['upgradedExisting']} upgraded, counts={t1['counts']}, issues={t1['problems']})")
+    ok(len(t1['problems']) == 0 and t1['totalTreeSteps'] == 56 and t1['tailoredOk'],
+       f"All 9 skill ladders valid, unbroken & tailored unlocks match move types (56 steps = {t1['newSkills']} new + {t1['upgradedExisting']} upgraded, issues={t1['problems']})")
 
-    # ---------- 2. Auto step-up & step-down + equipment-aware bridging ----------
+    # ---------- 2. Auto step-up (2 clean or 1 Easy), lo-end start, step-down, bridging & gym compatibility ----------
     t2 = J(pg, """(()=>{
       const gBw = cleanGearSet('bwtest', GEAR_PRESETS.bw);
       S.gear.sets[gBw.id] = gBw; S.gear.def = gBw.id;
-      S.prof.limits = []; S.prof.stage = ''; S.prof.bone = 0; S.prof.push = 'hi'; S.prof.pull = 'some';
-      const d = '2026-12-21', prev = addD(d, -4);
+      S.prof.limits = []; S.prof.stage = ''; S.prof.bone = 0; S.prof.push = 'hi'; S.prof.pull = 'some'; S.prof.exp = 'reg';
+      const d = '2026-12-21', prev1 = addD(d, -7), prev2 = addD(d, -4);
       S.progress = {}; S.gen = {}; S.pref.tree = {}; GENV++;
 
-      // Populate previous session logs cleanly (push_up mastery 3x15, hollow_tuck_hold mastery 3x30s, diamond_push_up Hard + short reps)
-      S.progress[prev] = {d:{p1:3,h1:3,d1:2}, fin:1, f:{push_up:'r', hollow_tuck_hold:'r', diamond_push_up:'h'}, l:{
-        p1:[{e:'push_up', r:15, w:0, pr:12}, {e:'push_up', r:15, w:0, pr:12}, {e:'push_up', r:15, w:0, pr:12}],
-        h1:[{e:'hollow_tuck_hold', s:30, ps:25}, {e:'hollow_tuck_hold', s:30, ps:25}, {e:'hollow_tuck_hold', s:30, ps:25}],
-        d1:[{e:'diamond_push_up', r:6, w:0, pr:10, ns:3}, {e:'diamond_push_up', r:5, w:0, pr:10, ns:3}]
+      // Single clean 'r' session on push_up (3x15) should WAIT for confirmation; single Easy 'e' on hollow_tuck_hold promotes immediately
+      S.progress[prev2] = {d:{log101:3,log102:3,log103:2}, fin:1, f:{push_up:'r', hollow_tuck_hold:'e', diamond_push_up:'h'}, l:{
+        log101:[{e:'push_up', r:15, w:0, pr:12}, {e:'push_up', r:15, w:0, pr:12}, {e:'push_up', r:15, w:0, pr:12}],
+        log102:[{e:'hollow_tuck_hold', s:30, ps:25}, {e:'hollow_tuck_hold', s:30, ps:25}, {e:'hollow_tuck_hold', s:30, ps:25}],
+        log103:[{e:'diamond_push_up', r:6, w:0, pr:10, ns:3}, {e:'diamond_push_up', r:5, w:0, pr:10, ns:3}]
       }};
       GENV++;
-      // A) Hit unlock target cleanly on push_up (3 x 15, f='r') -> offers Tier 5 deficit_push_up
-      const upPush = presc('push_up', 'anchor', d, gBw, {phase:0, deload:false, energy:'mid'});
-      // B) Hit unlock target cleanly on timed hollow_tuck_hold (3 x 30s) -> offers Tier 3 hollow_hold
-      const upHold = presc('hollow_tuck_hold', 'iso', d, gBw, {phase:0, deload:false, energy:'mid'});
+      const oneCleanPush = presc('push_up', 'anchor', d, gBw, {phase:0, deload:false, energy:'mid'});
+      const oneEasyHold = presc('hollow_tuck_hold', 'iso', d, gBw, {phase:0, deload:false, energy:'mid'});
+
+      // Add a 2nd clean 'r' session on push_up -> now confirmed across 2 clean sessions, triggers Tier 5 deficit_push_up!
+      S.progress[prev1] = {d:{log100:3}, fin:1, f:{push_up:'r'}, l:{
+        log100:[{e:'push_up', r:15, w:0, pr:12}, {e:'push_up', r:15, w:0, pr:12}, {e:'push_up', r:15, w:0, pr:12}]
+      }};
+      GENV++;
+      const twoCleanPush = presc('push_up', 'anchor', d, gBw, {phase:0, deload:false, energy:'mid'});
+      // Promoted tier starts at lo (8 reps for deficit_push_up, NOT 15; 10s for one_leg_l_sit, NOT 15s)
+      const promoPresc = presc('deficit_push_up', 'anchor', d, gBw, {phase:0, deload:false, energy:'mid'});
+      const promoSwapReps = swapItem({id:'sw0001', ex:'push_up', sets:3, reps:15, role:'anchor', wt:'bw'}, 'deficit_push_up', d);
+      const promoSwapSec = swapItem({id:'sw0002', ex:'tuck_l_sit', sets:3, sec:15, role:'iso', wt:'bw'}, 'one_leg_l_sit', d);
+
       // C) Rate diamond_push_up Hard (f='h') with missed reps -> steps down cleanly to deficit_push_up (wt='bw')
       const dnPush = presc('diamond_push_up', 'comp', d, gBw, {phase:0, deload:false, energy:'mid'});
 
@@ -104,19 +130,38 @@ with sync_playwright() as p:
       const dayItems = itemsFor(d).filter(x=>!exOf(x).warm);
       const steppedToDeficit = dayItems.some(x=>x.ex==='deficit_push_up' && x.wt==='bw');
 
-      return {upPush, upHold, dnPush, bridgeNoSliders, bridgeWithSliders, ringsNotAuto, steppedToDeficit,
-        bwCount: dayItems.length, allBw: dayItems.every(x=>x.wt==='bw')};
+      // G) Gym deltaGear compatibility: floor skill-tree pins do NOT override Commercial Gym gear-delta priority
+      const gHome = cleanGearSet('hbase', GEAR_PRESETS.home);
+      const gGym = cleanGearSet('gymup', GEAR_PRESETS.gym);
+      S.gear.sets[gHome.id] = gHome; S.gear.sets[gGym.id] = gGym;
+      S.gear.def = gHome.id; S.gearDay[d] = gGym.id;
+      S.pref.tree = {push_h: 'deficit_push_up', squat_uni: 'pistol_squat'};
+      S.gen = {}; GENV++;
+      const gymItems = work(itemsFor(d));
+      const gymDeltaCount = gymItems.filter(x => exUsesDelta(x.ex, deltaGearOf(d), gGym, gHome)).length;
+      const floorPinnedOverrode = gymItems.some(x => x.ex === 'deficit_push_up' || x.ex === 'pistol_squat');
+      // Restore bwtest as default for subsequent sections
+      delete S.gearDay[d]; S.gear.def = gBw.id; S.pref.tree = {}; S.gen = {}; GENV++;
+
+      return {oneCleanPush, oneEasyHold, twoCleanPush, promoPresc, promoSwapReps, promoSwapSec, dnPush,
+        bridgeNoSliders, bridgeWithSliders, ringsNotAuto, steppedToDeficit,
+        bwCount: dayItems.length, allBw: dayItems.every(x=>x.wt==='bw'),
+        gymDeltaCount, gymTotal: gymItems.length, floorPinnedOverrode};
     })()""")
-    ok(t2['upPush'].get('treeUp') == 'deficit_push_up' and t2['upPush']['wt'] == 'bw',
-       f"Hitting push_up unlock (3x15) triggers Tier 5 deficit_push_up level-up ({t2['upPush']})")
-    ok(t2['upHold'].get('treeUp') == 'hollow_hold' and t2['upHold']['wt'] == 'bw',
-       f"Hitting timed hollow_tuck_hold unlock (3x30s) triggers Tier 3 hollow_hold level-up ({t2['upHold']})")
+    ok(not t2['oneCleanPush'].get('treeUp') and t2['twoCleanPush'].get('treeUp') == 'deficit_push_up',
+       f"Step-up confirms across 2 clean sessions (1 clean={t2['oneCleanPush'].get('treeUp')}, 2 clean={t2['twoCleanPush'].get('treeUp')})")
+    ok(t2['oneEasyHold'].get('treeUp') == 'hollow_hold' and t2['oneEasyHold']['wt'] == 'bw',
+       f"1 clearly Easy ('e') session hitting timed unlock promotes immediately ({t2['oneEasyHold']})")
+    ok(t2['promoPresc']['reps'] == 8 and t2['promoSwapReps']['reps'] == 8 and t2['promoSwapSec']['sec'] == 10,
+       f"Promoted tiers start at low end (lo) without carrying over old high reps/sec (presc={t2['promoPresc']['reps']}, swapReps={t2['promoSwapReps']['reps']}, swapSec={t2['promoSwapSec']['sec']})")
     ok(t2['dnPush'].get('treeDown') == 'deficit_push_up' and t2['dnPush']['wt'] == 'bw' and t2['steppedToDeficit'],
        f"Struggling on diamond_push_up steps down cleanly to deficit_push_up with wt='bw' ({t2['dnPush']}, genDay0 stepped={t2['steppedToDeficit']})")
     ok(t2['bridgeNoSliders'] == 'eccentric_nordic_curl' and t2['bridgeWithSliders'] == 'sliding_hamstring_curl',
        f"Equipment-aware bridging skips sliders tier when absent ({t2['bridgeNoSliders']}) and uses it when enabled ({t2['bridgeWithSliders']})")
     ok(t2['ringsNotAuto'], 'Rings are NOT auto-enabled in basic home or bodyweight presets')
     ok(t2['bwCount'] >= 4 and t2['allBw'], f"Pure bodyweight loadout generates a complete workout ({t2['bwCount']} moves, all wt='bw')")
+    ok(not t2['floorPinnedOverrode'] and t2['gymDeltaCount'] >= max(3, t2['gymTotal'] - 1),
+       f"Commercial Gym deltaGear priority is NOT overridden by floor skill-tree pins ({t2['gymDeltaCount']}/{t2['gymTotal']} gym lifts, floorOverride={t2['floorPinnedOverrode']})")
 
     # ---------- 3. Safety, nc:1 holds, postpartum symptom-guided core ----------
     t3 = J(pg, """(()=>{
