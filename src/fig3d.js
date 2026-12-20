@@ -85,7 +85,8 @@ function skeleton(an,P,bld){
   const SW=(17.2*bwS+.6)*(bld.f?.91:1), HW=7.6*bw*(bld.f?1.07:1)*(bld.hpF||1);
   const tdir=sag(P.t), ant=nrm3([-tdir[1],tdir[0],0]), hip=[P.hip[0],P.hip[1],P.hip[2]||0], BG=bodyGrowth(bld);
   // lying down, a thicker back or belly lifts the body off the bench or floor instead of sinking into it
-  if(BG){ const up=-ant[1]; if(up>.5) hip[1]-=BG.back*smo01((up-.5)/.35); else if(up<-.5) hip[1]-=BG.front*smo01((-up-.5)/.35); }
+  // (noLift: a clip hinged forward or kneeling with nothing under the body, its feet or knees on the floor, keeps its hips put)
+  if(BG&&!(an&&an.noLift)){ const up=-ant[1]; if(up>.5) hip[1]-=BG.back*smo01((up-.5)/.35); else if(up<-.5) hip[1]-=BG.front*smo01((-up-.5)/.35); }
   const neckB=add3(hip,mul3(tdir,L.T)), shC=add3(neckB,mul3(tdir,(P.sh||0)-4.6));
   const hd=sag(P.t+(P.n||0)), headC=add3(neckB,mul3(hd,L.NECK+L.HR*.85)), headAnt=nrm3([-hd[1],hd[0],0]);
   const S={bw,hip,tdir,ant,neckB,headC,headAnt,arms:{},legs:{},ru:P._u||0};
@@ -627,12 +628,15 @@ function standSVG(bld,m,view){ view=view||'front';
   if(typeof GL!=='undefined'&&GL.ok) return `<canvas class="figsvg figc stand" data-fig="STAND" data-mode="${view}" data-bld='${esc(JSON.stringify(bld))}'${m?` data-m='${JSON.stringify(m)}'`:''} style="aspect-ratio:${view==='side'?'100 / 170':'124 / 170'}" aria-hidden="true"></canvas>`; C0=mkCtx('s'+(++FIGN)+'_'); C0.defs+=HB(C0.p); const P=poseAt(STAND,0), cam=camera('front',120,STAND); const {body,shadow}=drawView(STAND,P,m||{},cam,bld);
   return `<svg viewBox="0 0 150 190" class="figsvg stand" aria-hidden="true"><defs>${C0.defs}</defs>${floorAndShadow(cam,100,140)}${shadow}${body}</svg>`; }
 const ease = x => x<.5? 4*x*x*x : 1-((-2*x+2)**3)/2;
+// a clip with ease:'mj' moves on the minimum-jerk curve a real reach follows: a gentler start and finish than ease, and a
+// peak speed of about 1.9 times the average instead of 3, so a limb never looks like it snaps through the middle of a rep
+const easeMJ = x => x*x*x*(10+x*(6*x-15));
 function phaseAt(an,sec){
   if(an.loop) return {u:(sec%an.loop)/an.loop, lab:an.lAB, n:0};
-  const hA=an.hA||0, hB=an.hB||0, c=hA+an.tAB+hB+an.tBA;
+  const hA=an.hA||0, hB=an.hB||0, c=hA+an.tAB+hB+an.tBA, ez= an.ease==='mj'? easeMJ: ease;
   let t=sec % c;
   if(t<hA) return {u:0, lab:an.lA||an.lAB, n:0};
-  t-=hA; if(t<an.tAB) return {u:ease(t/an.tAB), lab:an.lAB, n:an.tAB};
+  t-=hA; if(t<an.tAB) return {u:ez(t/an.tAB), lab:an.lAB, n:an.tAB};
   t-=an.tAB; if(t<hB) return {u:1, lab:an.lB||an.lBA, n:0};
-  t-=hB; return {u:1-ease(t/an.tBA), lab:an.lBA, n:an.tBA};
+  t-=hB; return {u:1-ez(t/an.tBA), lab:an.lBA, n:an.tBA};
 }

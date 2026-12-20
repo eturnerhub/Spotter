@@ -6,7 +6,7 @@ from gl import page
 from playwright.sync_api import sync_playwright
 from PIL import Image, ImageDraw, ImageFont
 _U='file://'+os.path.join(os.path.dirname(_T),'dist','index.html')
-out=sys.argv[1]; ids=sys.argv[2:]; US=[0,.5,1]
+out=sys.argv[1]; ids=sys.argv[2:]; US=[0,.25,.5,.75,1]
 JS="""(()=>{ const id=%s, us=%s, r=[]; for(const u of us){ const cv=document.createElement('canvas'); cv.style.cssText='width:420px;height:230px;position:fixed;left:0;top:0';
   document.body.appendChild(cv); GL.paint(cv,id,u,'both'); r.push(cv.toDataURL('image/png')); cv.remove(); } return JSON.stringify(r); })()"""
 E=lambda pg,c: pg.evaluate("c=>window.__t(c)",c)
