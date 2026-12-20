@@ -7354,8 +7354,8 @@ feet_elevated_pike_push_up:{name:'Feet-elevated pike push-up', cat:'Push', eq:'b
   steps:['Feet on bench, hips stacked nearly over hands.','Lower head slightly forward of hands under control, then press up.'],
   safety:_bs(['shoulder','wrist'],{}), inc:_bi(0,0,0,0,1)},
 
-wall_handstand_hold:{name:'Chest-to-wall handstand hold', cat:'Push', eq:'bw', slot:'vpush', pillar:'bodyweight', type:'time', def:{sets:3,sec:20,wt:'bw'},
-  tree:'push_v', tier:4, prereq:'feet_elevated_pike_push_up', unlock:{sets:3,sec:30}, nc:1, paraOk:1,
+wall_handstand_hold:{name:'Chest-to-wall handstand hold', cat:'Push', eq:'bw', slot:'vpush', pillar:'bodyweight', type:'time', def:{sets:3,sec:10,wt:'bw'},
+  tree:'push_v', tier:4, prereq:'feet_elevated_pike_push_up', unlock:{sets:3,sec:15}, nc:1, paraOk:1,
   m:{front_delts:1, side_delts:.5, triceps:.5, abs:.5}, tempo:'Hold, steady breaths',
   setup:['Start in a push-up position with your feet against a clear wall.','Walk your feet up the wall while walking your hands closer until your body is stacked comfortably tall.'],
   cues:['Push the floor away hard through your shoulders, keep ribs tucked down, and squeeze your glutes.','Walk smoothly back down before your form breaks.'],
@@ -7400,15 +7400,15 @@ foot_assisted_dip:{name:'Foot / band-assisted dip', cat:'Push', eq:'bw', slot:'t
   steps:['Support hold with light toe or band assistance.','Lower smoothly to parallel upper arms, then press back up.'],
   safety:_bs(['shoulder'],{}), inc:_bi(0,0,0,1,1)},
 
-eccentric_bar_dip:{name:'Eccentric parallel bar dip', cat:'Push', eq:'bw', slot:'triceps', pillar:'bodyweight', type:'reps', def:{sets:3,reps:6,wt:'bw'},
-  tree:'dip', tier:3, prereq:'foot_assisted_dip', unlock:{sets:3,reps:8},
-  m:{chest:1, triceps:.75, front_delts:.5}, tempo:'4 sec lower, step back up',
+eccentric_bar_dip:{name:'Eccentric parallel bar dip', cat:'Push', eq:'bw', slot:'triceps', pillar:'bodyweight', type:'reps', def:{sets:3,reps:4,wt:'bw'},
+  tree:'dip', tier:3, prereq:'foot_assisted_dip', unlock:{sets:3,reps:5},
+  m:{chest:1, triceps:.75, front_delts:.5}, tempo:'5 sec lower, step back up',
   setup:['Step or hop lightly up into a locked-out support hold on parallel bars.','Set your shoulders low and lean slightly forward.'],
-  cues:['Lower yourself smoothly over a slow 3–4 seconds until your upper arms reach parallel.','Place your feet back on the step/floor cleanly to return to the top for the next rep.'],
+  cues:['Lower yourself smoothly over a full 5 seconds until your upper arms reach parallel.','Place your feet back on the step/floor cleanly to return to the top for the next rep.'],
   feel:'Heavy eccentric chest and triceps strength building toward full bodyweight dips.',
   avoid:['Dropping past comfortable shoulder range.','Bouncing off the bottom.'],
-  why:'Slow negatives build the tendon and muscle strength for strict unassisted dips.',
-  steps:['Start locked out on parallel bars, shoulders down.','Lower slowly for 3–4 seconds to parallel, then step back to the top.'],
+  why:'Slow 5-second negatives build the tendon and muscle strength for strict unassisted dips.',
+  steps:['Start locked out on parallel bars, shoulders down.','Lower slowly for 5 seconds to parallel, then step back to the top.'],
   safety:_bs(['shoulder','wrist'],{}), inc:_bi(0,0,0,0,1)},
 
 parallel_bar_dip:{name:'Parallel bar dip', cat:'Push', eq:'bw', slot:'hpush', pillar:'bodyweight', type:'reps', def:{sets:3,reps:8,wt:'bw'},
@@ -7468,15 +7468,15 @@ band_assisted_pull_up:{name:'Band / box-assisted pull-up', cat:'Pull', eq:'bw', 
   steps:['Band or box set for light help, hang with straight arms.','Drive elbows down until chin clears bar, then lower slowly.'],
   safety:_bs([],{}), inc:_bi(0,0,0,1,1)},
 
-eccentric_pull_up:{name:'Eccentric (slow negative) pull-up', cat:'Pull', eq:'bw', slot:'vpull', pillar:'bodyweight', type:'reps', def:{sets:3,reps:5,wt:'bw'},
-  tree:'pull_v', tier:4, prereq:'band_assisted_pull_up', unlock:{sets:3,reps:6},
-  m:{lats:1, upper_back:.75, biceps:.75, forearms:.5}, tempo:'4–5 sec lower, step back up',
+eccentric_pull_up:{name:'Eccentric (slow negative) pull-up', cat:'Pull', eq:'bw', slot:'vpull', pillar:'bodyweight', type:'reps', def:{sets:3,reps:4,wt:'bw'},
+  tree:'pull_v', tier:4, prereq:'band_assisted_pull_up', unlock:{sets:3,reps:5},
+  m:{lats:1, upper_back:.75, biceps:.75, forearms:.5}, tempo:'5 sec lower, step back up',
   setup:['Use a box or bench to step smoothly up until your chin is over the bar, chest tall and elbows down.','Lift your feet cleanly off the box.'],
-  cues:['Lower yourself as slowly and evenly as possible over 4–5 seconds all the way to straight arms.','Step back onto the box to reset cleanly for the next rep.'],
+  cues:['Lower yourself as slowly and evenly as possible over a full 5 seconds all the way to straight arms.','Step back onto the box to reset cleanly for the next rep.'],
   feel:'Deep, steady tension through your lats, upper back, and biceps on the way down.',
   avoid:['Dropping fast through the middle or bottom half.','Jumping wildly up to the bar.'],
   why:'The fastest proven bridge to your first strict chin-up and pull-up.',
-  steps:['Step onto box so chin starts over bar.','Lower smoothly over 4–5 seconds to straight arms, then step back up.'],
+  steps:['Step onto box so chin starts over bar.','Lower smoothly over 5 seconds to straight arms, then step back up.'],
   safety:_bs(['shoulder'],{}), inc:_bi(0,0,0,0,1)},
 
 /* Tier 5: chin_up (upgraded in EX_SKILL_UPGRADES) */
@@ -7552,7 +7552,7 @@ feet_elevated_inverted_row:{name:'Feet-elevated inverted row', cat:'Pull', eq:'b
   steps:['Heels on bench, body horizontal under bar or rings.','Pull chest all the way up, pause, then lower with control.'],
   safety:_bs([],{}), inc:_bi(0,0,0,0,1)},
 
-archer_inverted_row:{name:'Archer inverted row', cat:'Pull', eq:'bw', slot:'hpull', pillar:'bodyweight', type:'reps', def:{sets:3,reps:6,wt:'bw'},
+archer_inverted_row:{name:'Archer inverted row', cat:'Pull', eq:'bw', slot:'hpull', pillar:'bodyweight', type:'reps', def:{sets:3,reps:5,wt:'bw'},
   tree:'pull_h', tier:5, prereq:'feet_elevated_inverted_row', unlock:{sets:3,reps:8}, uni:1,
   m:{lats:1, upper_back:1, rear_delts:.75, biceps:.75, obliques:.5}, tempo:'1 sec pull, 2 sec lower',
   setup:['Hang under rings or a wide bar with your body straight and heels planted firmly.','Keep your shoulders set and hips square.'],
@@ -7563,7 +7563,7 @@ archer_inverted_row:{name:'Archer inverted row', cat:'Pull', eq:'bw', slot:'hpul
   steps:['Wide grip under rings or bar, body straight.','Row toward one hand while keeping the other arm straight, then lower slowly. Then the other side.'],
   safety:_bs(['shoulder'],{}), inc:_bi(0,1,0,0,1)},
 
-front_lever_tuck_hold:{name:'Front lever tuck hold', cat:'Pull', eq:'bw', slot:'hpull', pillar:'bodyweight', type:'time', def:{sets:3,sec:15,wt:'bw'},
+front_lever_tuck_hold:{name:'Front lever tuck hold', cat:'Pull', eq:'bw', slot:'hpull', pillar:'bodyweight', type:'time', def:{sets:3,sec:10,wt:'bw'},
   tree:'pull_h', tier:6, prereq:'archer_inverted_row', unlock:null,
   m:{lats:1, upper_back:1, abs:1, forearms:.5}, tempo:'Hold, straight arms',
   setup:['Hang from a pull-up bar or rings with straight arms and tuck your knees tightly toward your chest.','Engage your lats hard before lifting.'],
@@ -7710,8 +7710,8 @@ seated_compression_lift:{name:'Seated compression lift', cat:'Core', eq:'bw', sl
   steps:['Sit tall, legs straight, hands on floor beside thighs.','Lift straight legs smoothly without leaning back, pause, then lower softly.'],
   safety:_bs([],{}), inc:_bi(1,0,0,1,1)},
 
-tuck_l_sit:{name:'Floor / parallette tuck L-sit', cat:'Core', eq:'bw', slot:'core2', pillar:'bodyweight', type:'time', def:{sets:3,sec:15,wt:'bw'},
-  tree:'core_lsit', tier:5, prereq:'seated_compression_lift', unlock:{sets:3,sec:20}, paraOk:1,
+tuck_l_sit:{name:'Floor / parallette tuck L-sit', cat:'Core', eq:'bw', slot:'core2', pillar:'bodyweight', type:'time', def:{sets:3,sec:10,wt:'bw'},
+  tree:'core_lsit', tier:5, prereq:'seated_compression_lift', unlock:{sets:3,sec:15}, paraOk:1,
   m:{abs:1, triceps:.5, front_delts:.5}, tempo:'Hold, shoulders pushed down',
   setup:['Sit on the floor or between parallettes/push-up handles with hands planted right beside your hips and fingers pointing forward.','Push the floor firmly away with straight arms so your shoulders drop down away from your ears.'],
   cues:['Lift your hips and tucked knees cleanly off the floor, holding your thighs tight toward your chest.','Keep arms locked straight and breathe steadily for the hold.'],
@@ -7721,8 +7721,8 @@ tuck_l_sit:{name:'Floor / parallette tuck L-sit', cat:'Core', eq:'bw', slot:'cor
   steps:['Hands beside hips on floor or parallettes, arms locked straight.','Push shoulders down and lift hips and tucked knees off the floor.'],
   safety:_bs(['wrist'],{}), inc:_bi(1,0,0,0,1)},
 
-one_leg_l_sit:{name:'One-leg extended L-sit', cat:'Core', eq:'bw', slot:'core2', pillar:'bodyweight', type:'time', def:{sets:3,sec:15,wt:'bw'},
-  tree:'core_lsit', tier:6, prereq:'tuck_l_sit', unlock:{sets:3,sec:20}, uni:1, paraOk:1,
+one_leg_l_sit:{name:'One-leg extended L-sit', cat:'Core', eq:'bw', slot:'core2', pillar:'bodyweight', type:'time', def:{sets:3,sec:10,wt:'bw'},
+  tree:'core_lsit', tier:6, prereq:'tuck_l_sit', unlock:{sets:3,sec:15}, uni:1, paraOk:1,
   m:{abs:1, quads:.5, triceps:.5, front_delts:.5}, tempo:'Hold, switch sides halfway',
   setup:['Press up into a crisp tuck L-sit on parallettes or the floor with shoulders pushed low and elbows straight.','Brace your abs tight.'],
   cues:['Extend one leg straight out horizontal while keeping the other knee tucked close to your chest.','Hold steadily with tall shoulders, then switch legs cleanly.'],
@@ -7732,7 +7732,7 @@ one_leg_l_sit:{name:'One-leg extended L-sit', cat:'Core', eq:'bw', slot:'core2',
   steps:['Press into a tuck L-sit on floor or parallettes.','Extend one leg straight ahead and hold, then switch sides.'],
   safety:_bs(['wrist'],{}), inc:_bi(1,0,0,0,1)},
 
-floor_l_sit:{name:'Full floor / parallette L-sit', cat:'Core', eq:'bw', slot:'core2', pillar:'bodyweight', type:'time', def:{sets:3,sec:15,wt:'bw'},
+floor_l_sit:{name:'Full floor / parallette L-sit', cat:'Core', eq:'bw', slot:'core2', pillar:'bodyweight', type:'time', def:{sets:3,sec:10,wt:'bw'},
   tree:'core_lsit', tier:7, prereq:'one_leg_l_sit', unlock:{sets:3,sec:15}, paraOk:1,
   m:{abs:1, quads:.5, triceps:.5, front_delts:.5}, tempo:'Hold, legs locked straight',
   setup:['Sit with legs straight on the floor or between parallettes, hands flat beside your upper thighs.','Lock your elbows and depress your shoulders strongly.'],
@@ -7743,15 +7743,15 @@ floor_l_sit:{name:'Full floor / parallette L-sit', cat:'Core', eq:'bw', slot:'co
   steps:['Hands beside hips on floor or parallettes, arms straight.','Push shoulders down and lift hips and both straight legs into an L.'],
   safety:_bs(['wrist'],{}), inc:_bi(1,0,0,0,1)},
 
-dragon_flag_negative:{name:'Dragon flag negative', cat:'Core', eq:'bw', slot:'core', pillar:'bodyweight', type:'reps', def:{sets:3,reps:5,wt:'bw'},
+dragon_flag_negative:{name:'Dragon flag negative', cat:'Core', eq:'bw', slot:'core', pillar:'bodyweight', type:'reps', def:{sets:3,reps:4,wt:'bw'},
   tree:'core_lsit', tier:8, prereq:'floor_l_sit', unlock:null,
-  m:{abs:1, obliques:.75, lats:.5}, tempo:'4 sec lower, tuck to reset',
+  m:{abs:1, obliques:.75, lats:.5}, tempo:'5 sec lower, tuck to reset',
   setup:['Lie on a sturdy bench (or floor holding a heavy anchor behind your head) and grip the sides behind your ears.','Keep your weight strictly on your upper back and shoulder blades—never on your neck.'],
-  cues:['Lift into a candle position, brace your glutes and abs into a completely straight line, and lower slowly over 3–4 seconds without letting your hips bend.','Tuck your knees smoothly back up to reset cleanly.'],
+  cues:['Lift into a candle position, brace your glutes and abs into a completely straight line, and lower slowly over 5 seconds without letting your hips bend.','Tuck your knees smoothly back up to reset cleanly.'],
   feel:'Relentless full-body anti-extension core tension from shoulders to toes.',
   avoid:['Piking at your hips or letting your lower back sag.','Loading your cervical neck instead of your upper back.'],
   why:'The pinnacle bodyweight anti-extension core progression.',
-  steps:['Grip bench behind head, weight on shoulder blades.','Lower your straight body slowly over 3–4 seconds, then tuck back up to reset.'],
+  steps:['Grip bench behind head, weight on shoulder blades.','Lower your straight body slowly over 5 seconds, then tuck back up to reset.'],
   safety:_bs(['back'],{sup:1,bone:1}), inc:_bi(0,0,0,0,0)},
 
 /* ==================== 6B. ROTATION & BALANCE (`balance`, 2 tiers) ==================== */
@@ -7767,7 +7767,7 @@ side_plank_reach:{name:'Side plank reach-through', cat:'Core', eq:'bw', slot:'co
   steps:['Forearm side plank, hips lifted, top arm up.','Thread top arm smoothly under ribs, then open back up. Then the other side.'],
   safety:_bs(['shoulder'],{}), inc:_bi(0,1,0,1,1)},
 
-crow_pose:{name:'Crow pose balance hold', cat:'Core', eq:'bw', slot:'core2', pillar:'bodyweight', type:'time', def:{sets:3,sec:15,wt:'bw'},
+crow_pose:{name:'Crow pose balance hold', cat:'Core', eq:'bw', slot:'core2', pillar:'bodyweight', type:'time', def:{sets:3,sec:10,wt:'bw'},
   tree:'balance', tier:2, prereq:'side_plank_reach', unlock:null, nc:1, paraOk:1,
   m:{abs:.75, forearms:.75, front_delts:.5, triceps:.5}, tempo:'Hold, eyes forward',
   setup:['Squat low with hands planted shoulder-width on the floor (or parallettes), fingers spread wide and a folded pillow ahead for confidence.','Nestle your knees high against the backs of your upper arms and look forward—not straight down.'],
@@ -10504,12 +10504,14 @@ function treePrevValid(id,g,lim){ const m=treeMeta(id); if(!m) return null;
   while(cur&&EX[cur]&&!seen.has(cur)){ seen.add(cur); if((!g||avail(cur,g))&&!(lim&&lim.has(cur))) return cur; cur=EX[cur].prereq; }
   const i=m.steps.indexOf(id);
   for(let j=i-1;j>=0;j--){ const k=m.steps[j]; if((!g||avail(k,g))&&!(lim&&lim.has(k))) return k; } return null; }
-// did the user meet this tier's mastery target cleanly (never rated Hard, zero missed sets)?
-function treeMastered(id,d){ const ex=EX[id], u=ex&&ex.unlock; if(!u||typeof lastExp!=='function') return false;
-  const H=lastExp(id,d); if(!H||H.f==='h'||H.miss>0) return false;
+// did the user meet this tier's mastery target cleanly (never rated Hard, zero missed sets),
+// confirmed across 2 clean sessions OR 1 clearly Easy (f === 'e') session?
+function treeMastered(id,d){ const ex=EX[id], u=ex&&ex.unlock; if(!u||typeof exHist!=='function') return false;
+  const hist=(exHist()[id]||[]).filter(h=>h.d<d); if(!hist.length) return false;
   const needSets=u.sets||3;
-  if(u.sec) return H.sets.filter(x=>(x.s||0)>=u.sec).length>=needSets;
-  return H.sets.filter(x=>xReps(x)>=(u.reps||10)).length>=needSets; }
+  const clean=h=>!!(h&&h.f!=='h'&&!h.miss&&(u.sec? h.sets.filter(x=>(x.s||0)>=u.sec).length>=needSets: h.sets.filter(x=>xReps(x)>=(u.reps||10)).length>=needSets));
+  if(!clean(hist[0])) return false;
+  return hist[0].f==='e' || (hist.length>=2 && clean(hist[1])); }
 // did the user struggle on this non-loaded bodyweight skill (Hard, missed sets, or 2+ reps / 10+ sec short)?
 function treeStruggled(id,d){ const ex=EX[id]; if(!ex||!ex.tree||typeof lastExp!=='function') return false;
   const H=lastExp(id,d); if(!H) return false;
@@ -10995,9 +10997,14 @@ function planOf(date){ const G=S.gen[date];
   return {lo:L?lo:null, L:L||null, ov:!!o, light: L? (o&&'light' in o? !!o.light: autoLight(date)): false}; }
 // equipment for a day: one picked for that day, else for that week, else the week template's, else your default
 const gearOf=date=>{ const ws=wkStart(date); return S.gear.sets[S.gearDay[date]]||S.gear.sets[S.weekGear[ws]]||S.gear.sets[tplFor(ws).gear]||S.gear.sets[S.gear.def]||Object.values(S.gear.sets)[0]; };
-function swapItem(it,exId,d){ const ne=EX[exId], o={id:it.id, ex:exId, sets:it.sets};
-  // a recovery item keeps its own time (a sauna isn't a 30-second hold), and so does whatever replaces one
-  if(ne.type==='time') o.sec= exOf(it).type==='time'&&!ne.rec&&!exOf(it).rec? it.sec: ne.def.sec; else o.reps= ne.pw? Math.max(5,Math.min(8,ne.def.reps||6)): exOf(it).type==='reps'? it.reps: ne.def.reps;
+function swapItem(it,exId,d){ const ne=EX[exId], oe=exOf(it), o={id:it.id, ex:exId, sets:it.sets};
+  const treeStep=!!(ne.tree&&oe.tree===ne.tree&&(ne.tier||0)!==(oe.tier||0));
+  // a recovery item keeps its own time (a sauna isn't a 30-second hold), and so does whatever replaces one;
+  // promoting or stepping within a skill tree starts cleanly at the new tier's low end instead of carrying over old high reps/sec
+  if(ne.type==='time') o.sec= (!treeStep&&oe.type==='time'&&!ne.rec&&!oe.rec)? it.sec: ne.def.sec;
+  else if(treeStep){ const lo=typeof repRange==='function'? repRange(it.role||'comp',exId,0)[0]: (ne.def.reps||8);
+    o.reps= (ne.tier||0)>(oe.tier||0)? Math.min(ne.def.reps||lo, lo): (ne.def.reps||lo); }
+  else o.reps= ne.pw? Math.max(5,Math.min(8,ne.def.reps||6)): oe.type==='reps'? it.reps: ne.def.reps;
   // the weight is worked out for the new move (your own history with it, else scaled from related moves you've done; see
   // moveWt), never carried over from the old move; a move without weights (bodyweight or band) is bodyweight
   o.wt= (NEED[exId]||{}).load? moveWt(exId,d||todayISO()): 'bw';
@@ -12151,7 +12158,7 @@ function presc(k,role,d,g,ctx){ const ex=EX[k], H=lastExp(k,d), a=avail(k,g), [l
       if(mn<=pr-2||H.miss){ r=Math.max(3,Math.min(pr,Math.round(avgOf(rs)))); pg= r<pr? ['down',`${r} reps`]: ['hold','same reps']; }
       else if(H.f==='h'||lowE){ r=Math.max(3,av); pg=['hold','same reps']; }
       else { const up=H.f==='e'? 2: 1; r=Math.min(30,av+up); pg=['more',`+${r-av} ${r-av===1?'rep':'reps'}`]; } }
-    else { r=ex.def.reps; const rc=REPCAP[k], c=rc&&rc.c[S.prof[rc.p]]; if(c) r=Math.min(r,c); pg=['new','new']; }
+    else { r= ex.tree&&(ex.tier||1)>1? Math.min(ex.def.reps||lo, lo): ex.def.reps; const rc=REPCAP[k], c=rc&&rc.c[S.prof[rc.p]]; if(c) r=Math.min(r,c); pg=['new','new']; }
     if(ctx.deload){ r=Math.max(3,Math.round(r*.7)); pg=['down','lighter week']; }
     const te= ex.tree? treeEval(k,d,g,limSet(d)): {state:'stay',target:null};
     return Object.assign({reps:r,wt:'bw',pg}, te.state==='up'? {treeUp:te.target}: te.state==='down'? {treeDown:te.target}: {}); }
@@ -12314,10 +12321,12 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
     // newly available gym gear: prioritize deltaGear moves (barbells, cables, machines) ahead of home DB/BW defaults and history lock-in
     const dc= useNew? c.filter(k=>exUsesDelta(k,delta,g,baseG)): [];
     const bc= delta.size>0&&!useNew&&baseG? c.filter(k=>avail(k,baseG)): [];
-    const rankPool=arr=>arr.filter(k=>tPref.has(k)).concat(arr.filter(k=>!tPref.has(k)&&liked(k)),arr.filter(k=>!tPref.has(k)&&!liked(k)));
+    const treeUsesGymStation=k=>((NEED[k]&&NEED[k].need)||[]).flat().some(q=>(q==='dip_bar'||q==='rings')&&delta.has(q));
+    const allowTreePin=k=>tPref.has(k)&&(!useNew||dLv('calis')==='main'||treeUsesGymStation(k));
+    const rankPool=arr=>arr.filter(allowTreePin).concat(arr.filter(k=>!allowTreePin(k)&&liked(k)),arr.filter(k=>!allowTreePin(k)&&!liked(k)));
     const active= dc.length? rankPool(dc): bc.length? rankPool(bc): rankPool(c);
     const role= ANCH_SLOTS.has(slot)? (items.filter(x=>x.role==='anchor').length<2? 'anchor': 'comp'): slot==='single'? 'comp': 'iso';
-    const pinned=active.find(x=>tPref.has(x));
+    const pinned=active.find(allowTreePin);
     let k= pinned||(role==='anchor'? pickAnchor(active,slot,type,d,W): pickRot(active,d,lift<35));
     // bodyweight auto-scaling step-down: if a non-loaded tree move struggled last session, step cleanly to its prereq tier
     if(EX[k]&&EX[k].tree&&avail(k,g)==='bw'&&treeStruggled(k,d)){
@@ -16631,8 +16640,8 @@ document.addEventListener('click',e=>{
       ui.eq={d:(ui.eq&&ui.eq.d)||ui.date,g:id,subs:{},to:(ui.eq&&ui.eq.to)||ui.date,newGear:1}; reSheet(()=>openEquip(ui.eq.d)); toast('Commercial Gym loadout added.',u); } break;
     case 'skillgo': { const d=t.dataset.d2||ui.date, exId=t.dataset.ex, id=t.dataset.id, ex=EX[exId]; if(!ex) break;
       const u=snapshot(); S.pref.tree=S.pref.tree||{}; if(ex.tree) S.pref.tree[ex.tree]=exId;
-      if(id){ S.subs[d]=S.subs[d]||{}; S.subs[d][id]=exId; }
-      unlockDay(d); persist(); render(); toast(`Moved to ${ex.name}.`,u); } break;
+      if(id){ S.subs[d]=S.subs[d]||{}; S.subs[d][id]=exId; if(S.mods[d]&&S.mods[d][id]){ delete S.mods[d][id].reps; delete S.mods[d][id].sec; } }
+      unlockDay(d); GENV++; persist(); render(); toast(`Moved to ${ex.name}. Starting fresh at the low end of its range.`,u); } break;
     case 'skillstay': { const d=t.dataset.d2||ui.date, exId=t.dataset.ex; ui.treeDismiss=ui.treeDismiss||{}; ui.treeDismiss[exId]=d; render(); toast('Staying on your current step today.'); } break;
     case 'eqto': ui.eq.to=t.dataset.v; reSheet(()=>openEquip(ui.eq.d)); break;
     case 'gtend': { const u=snapshot(), T=S.gearTmp, n=T&&S.gear.sets[T.g]? S.gear.sets[T.g].name: ''; tmpEnd(); if(S.dayx[ui.date]&&S.dayx[ui.date].newGear!==undefined){ delete S.dayx[ui.date].newGear; if(!Object.keys(S.dayx[ui.date]).length) delete S.dayx[ui.date]; } refreshTodayGear(ui.date); ui.eq=null; persist(); closeAll(); render(); toast(`${n||'That equipment'} ended. Back to ${S.gear.sets[S.gear.def].name}.`,u); } break;
