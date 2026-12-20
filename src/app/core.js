@@ -179,6 +179,38 @@ function avail(id,g){ const n=NEED[id]||{}; if(!g) return 'bw';
   if(n.load==='db'){ if(g.has.db&&(pairOnly(id)? dbPairs(g): (g.db||[])).length) return 'db'; return n.bwOk? 'bw': false; }
   if(LADDER[n.load]) return n.load;
   return 'bw'; }
+/* ---------- upgraded / newly available gym gear detection ----------
+   Compares today's effective loadout against the user's saved default loadout. When visiting a gym (or equipping
+   a richer temporary loadout), deltaGear holds the newly available barbells, cables, machines, and stations. */
+const UPGRADE_GEAR=['barbell','bb','ez_bar','rack','smith','kettlebell','kb','dip_bar','landmine','pullup','rings','sliders',
+  'cable','lat_pull','leg_press','leg_ext_curl','chest_mach','shoulder_mach','row_mach','back_ext','calf_mach','hip_abd','machines'];
+function deltaGearBetween(g,base){ const out=new Set();
+  if(!g||!base||g.id===base.id) return out;
+  for(const k of UPGRADE_GEAR) if(hasEq(g,k)&&!hasEq(base,k)) out.add(k);
+  return out; }
+function deltaGearOf(d){ const g=gearOf(d), base=S.gear&&S.gear.sets[S.gear.def]; return deltaGearBetween(g,base); }
+function deltaSummary(delta){ const cats=[];
+  if(['barbell','bb','ez_bar','rack','smith','landmine'].some(k=>delta.has(k))) cats.push('barbells');
+  if(['cable','lat_pull'].some(k=>delta.has(k))) cats.push('cables');
+  if(['leg_press','leg_ext_curl','chest_mach','shoulder_mach','row_mach','calf_mach','hip_abd','back_ext','machines'].some(k=>delta.has(k))) cats.push('machines');
+  if(!cats.length&&['dip_bar','pullup','rings','kettlebell','kb'].some(k=>delta.has(k))) cats.push('gym stations');
+  return cats.length? listJoin(cats): 'gym equipment'; }
+function exUsesDelta(exId,delta,g,base){ if(!delta||!delta.size||!EX[exId]||EX[exId].warm) return false;
+  if(g&&!avail(exId,g)) return false;
+  const n=NEED[exId]||{};
+  // genuine upgrade: at least one required equipment group uses newly available gear not already in the user's base loadout
+  for(const grp of (n.need||[])){
+    const hasDelta=grp.some(k=>delta.has(k));
+    const hadBase=base&&grp.some(k=>hasEq(base,k));
+    if(hasDelta&&!hadBase) return true;
+  }
+  const ld=n.load||'';
+  if((ld==='bb'||ld==='ez'||ld==='smith')&&(delta.has('barbell')||delta.has('bb')||delta.has('ez_bar')||delta.has('smith'))) return !base||!avail(exId,base);
+  if((ld==='stack'||ld==='mach')&&(delta.has('cable')||delta.has('machines')||MACH_KEYS.some(k=>delta.has(k)))) return !base||!avail(exId,base);
+  return false; }
+// default ON whenever newly available upgraded gear is active today; user can toggle OFF in Edit Today's Workout
+function prioritizeNewGear(d){ const dt=d||todayISO(); if(!deltaGearOf(dt).size) return false;
+  const X=S.dayx&&S.dayx[dt]; return !(X&&X.newGear===0); }
 const LIMITS={
   shoulder:{n:'Shoulder',ex:['seated_ohp','bench_dip','db_pullover','oh_tricep_ext','decline_push_up','standing_ohp','pike_push_up','bb_ohp','band_press','upright_row','db_fly','pull_up','ath_db_push_press','yog_downward_dog','yog_warrior_1']},
   elbow:{n:'Elbow',ex:['skull_crusher','oh_tricep_ext','bench_dip','diamond_push_up']},
@@ -522,6 +554,7 @@ function sanitize(d){
     if(X.hard===1||X.hard===2) o.hard=X.hard;
     // a period day from the check-in (e: low energy, c: cramps)
     if(X.per==='e'||X.per==='c') o.per=X.per;
+    if(X.newGear===0||X.newGear===1) o.newGear=X.newGear;
     if(DAYTYPES.includes(o.type)&&DATERE.test(X.mv||'')) o.mv=X.mv; if(o.type==='rest'&&DATERE.test(X.mvno||'')) o.mvno=X.mvno;
     if(Object.keys(o).length) s.dayx[k]=o; }
   if(d.extra&&typeof d.extra==='object') for(const k in d.extra){ if(!DATERE.test(k)||daysBetween(k,today)>60) continue; const a=normItems(d.extra[k]).slice(0,8); if(a.length) s.extra[k]=a; }
@@ -732,7 +765,7 @@ const minsOf=items=>Math.max(1,Math.round(items.reduce((a,it)=>a+itemMin(it),0))
 const setsOf=items=>items.reduce((a,it)=>a+it.sets,0);
 // the lifting in a day: what counts as the workout's sets (warm-up, cardio and stretches are extras around it)
 const work=items=>{ const w=items.filter(x=>!exOf(x).warm); return w.length? w: items; };
-function wtTxt(it){ const ex=exOf(it); if(it.wt==='bw') return ex.eq==='band'? 'band': ex.eq==='bw'||!NEED[it.ex].load? 'bodyweight': 'no weight'; return ex.eq==='pair'? wDisp(+it.wt)+' each': ex.eq==='bar'||ex.eq==='stack'? wDisp(+it.wt): 'one '+wDisp(+it.wt); }
+function wtTxt(it){ const ex=exOf(it); if(it.wt==='bw') return ex.eq==='band'? 'band': ex.eq==='bw'||!NEED[it.ex].load? 'bodyweight': 'no weight'; return ex.eq==='pair'? wDisp(+it.wt)+' each': ex.eq==='one'? 'one '+wDisp(+it.wt): wDisp(+it.wt); }
 function rxTxt(it){ const ex=exOf(it), tm= it.sec>=120? `${Math.round(it.sec/60*10)/10} min`: `${it.sec} sec${ex.uni?' each side':''}`; return (ex.type==='time'? (it.sets>1? `${it.sets} × ${tm}`: tm): `${it.sets} × ${it.reps}${ex.uni?' each side':''}`)+(ex.warm? (it.rs? ` · ${it.rs} sec easy between`: ''): ' · '+wtTxt(it)); }
 const daysUsing=(pl,lo)=>pl.week.map((x,i)=>x===lo?DOW[i]:null).filter(Boolean);
 function autoLight(date){

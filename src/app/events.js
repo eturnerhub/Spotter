@@ -507,7 +507,7 @@ document.addEventListener('click',e=>{
       if(a2.length) S.sore[d]=a2; else delete S.sore[d]; unlockDay(d); persist(); render(); if(ui.adjD&&!$('#sheet').hidden) reSheet(()=>openTodayAdj(d)); } break;
     case 'tadj': ui.adjD=t.dataset.d2||ui.date; openTodayAdj(ui.adjD); break;
     case 'dx': { const d=ui.adjD||ui.date; setDx(d,t.dataset.f,t.dataset.v); render(); reSheet(()=>openTodayAdj(d)); } break;
-    case 'dxreset': { const d=t.dataset.d2||ui.adjD||ui.date, u=snapshot(); if(S.dayx[d]&&(S.dayx[d].mv||S.dayx[d].mvno)){ unmove(d); moveKey=''; } delete S.dayx[d]; delete S.sore[d]; delete S.gearDay[d]; unlockDay(d); persist(); render(); reSheet(()=>openTodayAdj(d)); toast("Back to Spotter's plan for this day.",u); } break;
+    case 'dxreset': { const d=t.dataset.d2||ui.adjD||ui.date, u=snapshot(); if(S.dayx[d]&&(S.dayx[d].mv||S.dayx[d].mvno)){ unmove(d); moveKey=''; } delete S.dayx[d]; delete S.sore[d]; delete S.gearDay[d]; refreshTodayGear(d); persist(); render(); reSheet(()=>openTodayAdj(d)); toast("Back to Spotter's plan for this day.",u); } break;
     case 'effort': { const p=prog(ui.date), e=t.dataset.ex, v=t.dataset.v; p.f=p.f||{}; if(p.f[e]===v) delete p.f[e]; else p.f[e]=v; if(p.f[e]==='h') damp(ui.date,itemsFor(ui.date).find(x=>x.ex===e)); persist(); render(); } break;
     case 'mode': setMode(t.dataset.v==='custom'?'custom':'auto'); if(inSheet&&$('#sheet h2')&&/Schedule/.test($('#sheet h2').textContent)) reSheet(openSchedSheet); break;
     case 'adow': { const i=+t.dataset.v, a2=trainDows(), k=a2.indexOf(i); if(k>-1){ if(a2.length>1) a2.splice(k,1); } else a2.push(i); a2.sort((x,y)=>x-y);
@@ -528,7 +528,7 @@ document.addEventListener('click',e=>{
     case 'lotog': case 'lowt': case 'lowadd': case 'lowclr': loEdit(g=>slotEdit(g,a.slice(2),t)); break;
     case 'lodb': ui.loDb=!ui.loDb; render(); break;
     case 'loequip': setGearDay(ui.loSel); break;
-    case 'lodef': { const u=snapshot(); S.gear.def=ui.loSel; persist(); render(); toast(`${S.gear.sets[ui.loSel].name} is now your usual equipment.`,u); } break;
+    case 'lodef': { const u=snapshot(); S.gear.def=ui.loSel; refreshTodayGear(ui.date); persist(); render(); toast(`${S.gear.sets[ui.loSel].name} is now your usual equipment.`,u); } break;
     case 'lodel': confirmTap('lodel',()=>{ const id=ui.loSel, g=S.gear.sets[id], u=snapshot(); delete S.gear.sets[id]; if(S.gear.def===id) S.gear.def=Object.keys(S.gear.sets)[0]; for(const k in S.gearDay) if(S.gearDay[k]===id) delete S.gearDay[k];
       // and nothing else points at it: weeks, week templates, or equipment you were using for a while
       for(const k in S.weekGear) if(S.weekGear[k]===id) delete S.weekGear[k]; for(const w in S.weeks) if(S.weeks[w].gear===id) S.weeks[w].gear=null; if(S.gearTmp&&S.gearTmp.g===id) S.gearTmp=null; GENV++; ui.loSel=gearOf(ui.date).id; persist(); render(); toast(`Deleted ${g.name}.`,u); }); break;
@@ -583,22 +583,26 @@ document.addEventListener('click',e=>{
     case 'wizsave': wizSave(); break;
     case 'bcmp': openCompare(t.dataset.w,t.dataset.v); break;
     case 'gearpick': openEquip(ui.date); break;
-    case 'eqpick': ui.eq={d:ui.eq.d,g:t.dataset.g,subs:{},to:ui.eq.to||ui.eq.d}; reSheet(()=>openEquip(ui.eq.d)); break;
+    case 'eqpick': ui.eq={d:ui.eq.d,g:t.dataset.g,subs:{},to:ui.eq.to||ui.eq.d,newGear:1}; reSheet(()=>openEquip(ui.eq.d)); break;
     case 'eqgym': { const u=snapshot(), id='gym'+newId().slice(0,5); S.gear.sets[id]=cleanGearSet(id,GEAR_PRESETS.gym); persist();
-      ui.eq={d:(ui.eq&&ui.eq.d)||ui.date,g:id,subs:{},to:(ui.eq&&ui.eq.to)||ui.date}; reSheet(()=>openEquip(ui.eq.d)); toast('Commercial Gym loadout added.',u); } break;
+      ui.eq={d:(ui.eq&&ui.eq.d)||ui.date,g:id,subs:{},to:(ui.eq&&ui.eq.to)||ui.date,newGear:1}; reSheet(()=>openEquip(ui.eq.d)); toast('Commercial Gym loadout added.',u); } break;
     case 'skillgo': { const d=t.dataset.d2||ui.date, exId=t.dataset.ex, id=t.dataset.id, ex=EX[exId]; if(!ex) break;
       const u=snapshot(); S.pref.tree=S.pref.tree||{}; if(ex.tree) S.pref.tree[ex.tree]=exId;
       if(id){ S.subs[d]=S.subs[d]||{}; S.subs[d][id]=exId; }
       unlockDay(d); persist(); render(); toast(`Moved to ${ex.name}.`,u); } break;
     case 'skillstay': { const d=t.dataset.d2||ui.date, exId=t.dataset.ex; ui.treeDismiss=ui.treeDismiss||{}; ui.treeDismiss[exId]=d; render(); toast('Staying on your current step today.'); } break;
     case 'eqto': ui.eq.to=t.dataset.v; reSheet(()=>openEquip(ui.eq.d)); break;
-    case 'gtend': { const u=snapshot(), T=S.gearTmp, n=T&&S.gear.sets[T.g]? S.gear.sets[T.g].name: ''; tmpEnd(); ui.eq=null; persist(); closeAll(); render(); toast(`${n||'That equipment'} ended. Back to ${S.gear.sets[S.gear.def].name}.`,u); } break;
+    case 'gtend': { const u=snapshot(), T=S.gearTmp, n=T&&S.gear.sets[T.g]? S.gear.sets[T.g].name: ''; tmpEnd(); if(S.dayx[ui.date]&&S.dayx[ui.date].newGear!==undefined){ delete S.dayx[ui.date].newGear; if(!Object.keys(S.dayx[ui.date]).length) delete S.dayx[ui.date]; } refreshTodayGear(ui.date); ui.eq=null; persist(); closeAll(); render(); toast(`${n||'That equipment'} ended. Back to ${S.gear.sets[S.gear.def].name}.`,u); } break;
     case 'eqalt': ui.eq.subs[t.dataset.id]=t.dataset.v; reSheet(()=>openEquip(ui.eq.d)); break;
     case 'equse': { const E2=ui.eq, d=E2.d; if(Object.keys(E2.subs).length){ S.subs[d]=Object.assign(S.subs[d]||{},E2.subs); } ui.eq=null;
+      const setNG=day=>{ const dg=deltaGearBetween(S.gear.sets[E2.g],S.gear.sets[S.gear.def]);
+        if(dg.size&&E2.newGear===0){ S.dayx[day]=Object.assign({},S.dayx[day]||{},{newGear:0}); }
+        else if(S.dayx[day]&&S.dayx[day].newGear!==undefined){ delete S.dayx[day].newGear; if(!Object.keys(S.dayx[day]).length) delete S.dayx[day]; } };
       // a few days somewhere else: the same set for each day in the range, then your usual one again
       const away=E2.g!==S.gear.def, to= away&&E2.to&&E2.to>d? E2.to: d;
       if(S.gearTmp&&(!away||S.gearTmp.g!==E2.g||to===d)) tmpEnd();
-      if(away&&to>d){ for(let x=addD(d,1);x<=to;x=addD(x,1)){ S.gearDay[x]=E2.g; unlockDay(x); } S.gearTmp={g:E2.g,to}; ui.eqTxt=` through ${nice(to,{weekday:'long'})}`; }
+      setNG(d);
+      if(away&&to>d){ for(let x=addD(d,1);x<=to;x=addD(x,1)){ S.gearDay[x]=E2.g; setNG(x); refreshTodayGear(x); } S.gearTmp={g:E2.g,to}; ui.eqTxt=` through ${nice(to,{weekday:'long'})}`; }
       setGearDay(E2.g,null); ui.eqTxt=''; } break;
     // the hard-day check-in: pick one, see the change, then apply it or keep the plan
     case 'rough': ui.rough=null; openRough(ui.date); break;
@@ -726,6 +730,8 @@ document.addEventListener('change',e=>{
   else if(a==='sound'){ S.sound=t.checked; persist(); if(S.sound){ unlockAudio(); sfx('go'); } }
   else if(a==='diethome'){ S.prof.dietHome=t.checked?1:0; persist(); render(); }
   else if(a==='impactov'){ S.prof.impactOv=t.checked?1:0; GENV++; persist(); render(); }
+  else if(a==='dxnewgear'){ const d=t.dataset.d2||ui.adjD||ui.date, on=t.checked?1:0, u=snapshot(); setDx(d,'newGear',on?null:0); render(); reSheet(()=>openTodayAdj(d)); toast(on?'Prioritizing newly available gym gear for unstarted lifts.':'Keeping your usual baseline lifts today.',u); }
+  else if(a==='eqnewgear'){ if(ui.eq){ ui.eq.newGear=t.checked?1:0; reSheet(()=>openEquip(ui.eq.d)); } }
   else if(a==='lgoal'){ S.light.goal=t.checked; persist(); render(); }
   else if(a==='l4'){ S.light.every4=t.checked; if(t.checked&&!AUTO()) S.light.start=wkStart(todayISO()); persist(); render(); }
   else if(a==='libfit'){ ui.libAll=!t.checked; render(); }
