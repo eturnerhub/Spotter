@@ -311,7 +311,8 @@ function ptRef(S,ref){ if(Array.isArray(ref)) return ref;
       const top=S.headC[1]-L.HR-9, bot=GY-.8, M=[S.hip[0]+2+44*sn, (top+bot)/2-(bot-top)/2*c];
       return [M[0]+(base[0]-M[0])*e*e, M[1]+(base[1]-M[1])*e*e, base[2]*Math.sin(e*Math.PI/2)]; } }
   if(ref==='Hc'&&a[-1]&&a[1]) return mid(a[-1].H,a[1].H);
-  const m=/^([HKA])(-?1)$/.exec(ref); if(m){ const s=+m[2]; if(m[1]==='H'&&a[s]) return add3(a[s].H,mul3(nrm3(sub3(a[s].H,a[s].E)),2)); if(m[1]==='K'&&l[s]) return l[s].K; if(m[1]==='A'&&l[s]) return l[s].A; }
+  // H a hand (the grip), K a knee, A an ankle, B the ball of a foot (a footplate presses there)
+  const m=/^([HKAB])(-?1)$/.exec(ref); if(m){ const s=+m[2]; if(m[1]==='H'&&a[s]) return add3(a[s].H,mul3(nrm3(sub3(a[s].H,a[s].E)),2)); if(m[1]==='K'&&l[s]) return l[s].K; if(m[1]==='A'&&l[s]) return l[s].A; if(m[1]==='B'&&l[s]) return l[s].ball; }
   return S.hip; }
 let DBEXT=null;
 const KBR=8.2;

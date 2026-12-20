@@ -440,7 +440,8 @@ const GL={ok:false};
     // hands: curled around whatever they hold, open otherwise
     const chain=(id,s,mute,capA,capB,A,B,angs)=>{ const z=chainGeo({prof:A.prof,L0:A.L0,bl:BUMPS[A.key]},{prof:B.prof,L0:B.L0,bl:BUMPS[B.key]},A.key==='uarm'?bwA:bwL,s>0,A.key==='uarm'?defA:defL,capA,capB,angs);
       const o=new THREE.Mesh(z.g,matFor(chainTex(A.key,B.key,m,mute,z.vA))); o.matrixAutoUpdate=false; o.frustumCulled=false; scene.add(o); parts.push({id,kind:'chain',o,cz:z,s}); };
-    const holds= (an.db&&an.db!=='none'&&an.db!=='hip'&&an.db!=='knee'&&an.db!=='barback'&&an.db!=='roller')||(an.props||[]).some(p=>p.b==='pbar')||(an.lines||[]).some(l=>/^[HR]/.test(l.a)||/^[HR]/.test(l.b));
+    const rf=x=>x&&typeof x==='object'&&!Array.isArray(x)? x.r: x;   // a line end given as an offset from a hand still means the hand holds it
+    const holds= (an.db&&an.db!=='none'&&an.db!=='hip'&&an.db!=='knee'&&an.db!=='barback'&&an.db!=='roller')||(an.props||[]).some(p=>p.b==='pbar')||(an.lines||[]).some(l=>/^[HR]/.test(rf(l.a))||/^[HR]/.test(rf(l.b)));
     const ball=(id,r,w,ell)=>{ const gg=new THREE.SphereGeometry(r,28,18); if(ell) gg.scale(...ell); parts.push({id,kind:'ball',o:mesh(gg,matFor(w>0? gluteTex(w): null))}); };
     // the torso stops just above the hip joints. Each leg's top ring follows half of that edge (front middle, round the outer hip,
     // to the back middle) and then a seam back to the front along the middle, so its angles are those of the edge seen from the hip joint
