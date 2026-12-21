@@ -33,7 +33,7 @@ def S(pg): return json.loads(E(pg,SS))
 def shot(pg,n): pg.screenshot(path=_os.path.join(_T,'out',f'fs_{n}.png'))
 with sync_playwright() as p:
     b,pg,errs=mk(p,W,H); d=E(pg,"todayISO()")
-    E(pg,"""(()=>{ const d=todayISO(); S.bonus[d]={name:'Test',rec:0,mins:40,items:[{id:'bx1',ex:'goblet_squat',sets:3,reps:10,wt:'25'},{id:'bx3',ex:'db_rdl',sets:3,reps:10,wt:'25'},{id:'bx5',ex:'db_bench_press',sets:2,reps:10,wt:'25'}]}; GENV++; persist(); return 1; })()""")
+    E(pg,"""(()=>{ const d=todayISO(); S.bonus[d]={name:'Test',rec:0,mins:40,items:[{id:'bx1',ex:'goblet_squat',sets:3,reps:10,wt:'25'},{id:'bx3',ex:'db_rdl',sets:3,reps:10,wt:'25'},{id:'bx5',ex:'db_bench_press',sets:2,reps:10,wt:'25'}]}; S.gen[d]={name:'Test',type:'full',mins:40,items:S.bonus[d].items}; GENV++; persist(); return 1; })()""")
     start_day(pg,d)
     # straight to the first lift (past any warm-up)
     E(pg,"(()=>{ const it=itemsFor(ui.date).find(x=>x.id==='bx1'); for(const x of itemsFor(ui.date)) if(phaseOf(x)==='warm') prog(ui.date).d[x.id]=x.sets; ui.active='bx1'; ui.rdy={id:'bx1',d:ui.date,at:Date.now()}; persist(); render(); return 1; })()")
@@ -86,7 +86,7 @@ with sync_playwright() as p:
     # reduced motion: no pulse, the tones stay
     print('   errs', errs[:3]); ok(not errs, 'no page errors'); b.close()
     b,pg,errs=mk(p,W,H,rm=1)
-    E(pg,"""(()=>{ const d=todayISO(); S.bonus[d]={name:'Test',rec:0,mins:40,items:[{id:'bx1',ex:'goblet_squat',sets:3,reps:10,wt:'25'}]}; GENV++; persist(); return 1; })()"""); start_day(pg,d)
+    E(pg,"""(()=>{ const d=todayISO(); S.bonus[d]={name:'Test',rec:0,mins:40,items:[{id:'bx1',ex:'goblet_squat',sets:3,reps:10,wt:'25'}]}; S.gen[d]={name:'Test',type:'full',mins:40,items:S.bonus[d].items}; GENV++; persist(); return 1; })()"""); start_day(pg,d)
     E(pg,"(()=>{ for(const x of itemsFor(ui.date)) if(phaseOf(x)==='warm') prog(ui.date).d[x.id]=x.sets; ui.active='bx1'; render(); return 1; })()"); pg.wait_for_timeout(500)
     an=E(pg,"getComputedStyle(document.querySelector('#ses .pane:not(.peek) .tpill'),'::before').animationName")
     ok(an=='none', f"reduced motion: the Ready bar doesn't pulse ({an})")

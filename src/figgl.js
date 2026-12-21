@@ -27,6 +27,7 @@ const GL={ok:false};
     floor:new THREE.MeshBasicMaterial({color:'#ece5dc'}),
     cable:new THREE.MeshStandardMaterial({color:'#4a4541',roughness:.5,metalness:.4}),
     band:new THREE.MeshStandardMaterial({color:'#C8693F',roughness:.7}),
+    rope:new THREE.MeshStandardMaterial({color:'#3b3531',roughness:.95}),
   };
   // soft contact shadow
   const shTex=(()=>{ const c=document.createElement('canvas'); c.width=c.height=64; const x=c.getContext('2d'), g=x.createRadialGradient(32,32,2,32,32,31);
@@ -346,7 +347,7 @@ const GL={ok:false};
      the front, outer side and back of the leg start on the torso's edge, and the inner side starts on a seam that runs
      under the body from the back to the front. Going down, the leg grows out of the shape the body would have had
      (hips and seat carried on below the edge) into the leg itself, so hip, seat, groin and thigh are one surface. */
-  function joinPelvis(p,tor,k1,hipJ){ const z=p.cz, P=p.o.geometry.attributes.position, C=z.C, e=tor.o.matrix.elements, tz=tor.tz, L0=tor.L0, tc=tz.cut, bw=tz.bw;
+  function joinPelvis(p,tor,k1,hipJ){ const z=p.cz, P=p.o.geometry.attributes.position, C=z.C, e=tor.pm||tor.o.matrix.elements, tz=tor.tz, L0=tor.L0, tc=tz.cut, bw=tz.bw;
     const X=[e[0],e[1],e[2]], Yk=[e[4],e[5],e[6]], Zt=[e[8],e[9],e[10]], o=[e[12],e[13],e[14]];
     const W=(lx,ly,lz)=>[o[0]+X[0]*lx+Yk[0]*ly+Zt[0]*lz, o[1]+X[1]*lx+Yk[1]*ly+Zt[1]*lz, o[2]+X[2]*lx+Yk[2]*ly+Zt[2]*lz];
     const hv=V(hipJ), side= dot3([hv.x-o[0],hv.y-o[1],hv.z-o[2]],X)>=0? 1: -1;
@@ -441,7 +442,7 @@ const GL={ok:false};
     const chain=(id,s,mute,capA,capB,A,B,angs)=>{ const z=chainGeo({prof:A.prof,L0:A.L0,bl:BUMPS[A.key]},{prof:B.prof,L0:B.L0,bl:BUMPS[B.key]},A.key==='uarm'?bwA:bwL,s>0,A.key==='uarm'?defA:defL,capA,capB,angs);
       const o=new THREE.Mesh(z.g,matFor(chainTex(A.key,B.key,m,mute,z.vA))); o.matrixAutoUpdate=false; o.frustumCulled=false; scene.add(o); parts.push({id,kind:'chain',o,cz:z,s}); };
     const rf=x=>x&&typeof x==='object'&&!Array.isArray(x)? x.r: x;   // a line end given as an offset from a hand still means the hand holds it
-    const holds= (an.db&&an.db!=='none'&&an.db!=='hip'&&an.db!=='knee'&&an.db!=='barback'&&an.db!=='roller')||(an.props||[]).some(p=>p.b==='pbar')||(an.lines||[]).some(l=>/^[HR]/.test(rf(l.a))||/^[HR]/.test(rf(l.b)));
+    const holds= (an.db&&an.db!=='none'&&an.db!=='hip'&&an.db!=='knee'&&an.db!=='barback'&&an.db!=='roller')||(an.props||[]).some(p=>p.b==='pbar')||(an.lines||[]).some(l=>(l.path||[l.a,l.b]).some(x=>/^[HR]/.test(rf(x))));
     const ball=(id,r,w,ell)=>{ const gg=new THREE.SphereGeometry(r,28,18); if(ell) gg.scale(...ell); parts.push({id,kind:'ball',o:mesh(gg,matFor(w>0? gluteTex(w): null))}); };
     // the torso stops just above the hip joints. Each leg's top ring follows half of that edge (front middle, round the outer hip,
     // to the back middle) and then a seam back to the front along the middle, so its angles are those of the edge seen from the hip joint
@@ -473,8 +474,11 @@ const GL={ok:false};
     else if(an.db==='roller'){ const g=new THREE.Group(); g.matrixAutoUpdate=false; g.add(new THREE.Mesh(new THREE.CylinderGeometry(4.2,4.2,30,20),MAT.pad)); scene.add(g); dbs.push(g); }
     else { const nDb= an.db==='pair'? 2: (an.db&&an.db!=='none')? 1: 0; for(let i=0;i<nDb;i++) dbs.push(dbGroup(size,size*1.25+4,size*.62)); }
     // cables and bands
-    const cords=(an.lines||[]).map(ln=>{ const lk=LINEK[ln.k]||LINEK.cable, r=ln.r||lk.r, gg=new THREE.CylinderGeometry(r,r,1,ln.k==='plate'?28:ln.k==='bar'||ln.k==='pad'?14:8); gg.translate(0,.5,0);
-      const o=new THREE.Mesh(gg,{band:MAT.band,bar:MAT.bar,plate:MAT.iron,pad:MAT.pad}[ln.k]||MAT.cable); o.matrixAutoUpdate=false; scene.add(o); return {o,ln}; });
+    const cords=(an.lines||[]).map(ln=>{ if(lineBends(ln)){ const o=new THREE.Mesh(new THREE.BufferGeometry(),{band:MAT.band,rope:MAT.rope}[ln.k]||MAT.cable); o.matrixAutoUpdate=false; o.frustumCulled=false; scene.add(o); return {o,ln,tube:1}; }
+      // slab: a flat plate between two points, w wide each way (a leg press sled under both feet)
+      if(ln.k==='slab'){ const gg=new THREE.BoxGeometry(2*(ln.w||16),1,ln.th||4); gg.translate(0,.5,0); const o=new THREE.Mesh(gg,MAT.pad); o.matrixAutoUpdate=false; scene.add(o); return {o,ln}; }
+      const lk=LINEK[ln.k]||LINEK.cable, r=ln.r||lk.r, gg=new THREE.CylinderGeometry(r,r,1,ln.k==='plate'?28:ln.k==='bar'||ln.k==='pad'?14:8); gg.translate(0,.5,0);
+      const o=new THREE.Mesh(gg,{band:MAT.band,rope:MAT.rope,bar:MAT.bar,plate:MAT.iron,pad:MAT.pad}[ln.k]||MAT.cable); o.matrixAutoUpdate=false; scene.add(o); return {o,ln}; });
     // props
     const props=[], box=(a,b,mat,tag)=>{ const o=new THREE.Mesh(new THREE.BoxGeometry(b[0]-a[0],b[1]-a[1],b[2]-a[2]),mat); o.position.copy(V([(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2])); scene.add(o); props.push({o,tag}); };
     for(const p of (an.props||[])){
@@ -489,7 +493,7 @@ const GL={ok:false};
       // a block or cable tower off to one side (z) hides only when it's between the camera and the body
       else if(p.b==='blk'&&p.z) box([p.x,p.y,p.z-(p.d||13)],[p.x+p.w,p.y+p.h,p.z+(p.d||13)],MAT.pad,{zs:Math.sign(p.z)});
       else if(p.b==='cable'&&p.z){ box([p.x-5,p.top||22,p.z-9],[p.x+5,GY,p.z+9],MAT.leg,{zs:Math.sign(p.z)}); const o=new THREE.Mesh(new THREE.CylinderGeometry(3.6,3.6,3,20),MAT.iron); o.rotation.x=Math.PI/2; o.position.copy(V([p.x,p.y,p.z])); scene.add(o); props.push({o,tag:{zs:Math.sign(p.z)}}); }
-      else if(p.b==='blk') box([p.x,p.y,-(p.d||13)],[p.x+p.w,p.y+p.h,p.d||13],MAT.pad,{wall:p.x+p.w/2});
+      else if(p.b==='blk') box([p.x,p.y,-(p.d||13)],[p.x+p.w,p.y+p.h,p.d||13],MAT.pad,(p.d||13)<=6||p.y>=150? undefined: {wall:p.x+p.w/2});   // thin or low ones never block the view, so they always show
       else if(p.b==='pulley'){ const o=new THREE.Mesh(new THREE.CylinderGeometry(3.6,3.6,3,20),MAT.iron); o.rotation.x=Math.PI/2; o.position.copy(V([p.x,p.y,0])); scene.add(o); props.push({o}); }
       else if(p.b==='pbar'){ box([p.x-2,p.y-16,-44],[p.x+2,p.y+2,-39],MAT.leg); box([p.x-2,p.y-16,39],[p.x+2,p.y+2,44],MAT.leg);
         const o=new THREE.Mesh(new THREE.CylinderGeometry(1.4,1.4,82,14),MAT.bar); o.rotation.x=Math.PI/2; o.position.copy(V([p.x,p.y,0])); scene.add(o); props.push({o}); }
@@ -509,6 +513,24 @@ const GL={ok:false};
 
   const SHARED=new Set(Object.values(MAT)), isShared=mt=>SHARED.has(mt);
   function disposeRig(r){ r.scene.traverse(o=>{ if(o.geometry) o.geometry.dispose(); const mt=o.material; if(mt&&!isShared(mt)){ if(mt.map) mt.map.dispose(); mt.dispose(); } }); }
+  // a bent cord: a thin tube through a run of points, rounded where it turns, rebuilt in place each frame
+  function tubeGeo(cd,Q,r){ const closed=!!Q.closed, NR=7; let P=Q;
+    if(!closed&&Q.length<8){ P=[Q[0]]; for(let i=1;i<Q.length-1;i++){ const a=Q[i-1], b=Q[i], c=Q[i+1], d=Math.min(2.2,len3(sub3(a,b))*.45,len3(sub3(c,b))*.45), p=add3(b,mul3(nrm3(sub3(a,b)),d)), q=add3(b,mul3(nrm3(sub3(c,b)),d)); for(const t of [0,.33,.67,1]) P.push(add3(add3(mul3(p,(1-t)*(1-t)),mul3(b,2*t*(1-t))),mul3(q,t*t))); } P.push(Q[Q.length-1]); }
+    const n=P.length+(closed?1:0), pos=[], nor=[]; let f=null;
+    for(let i=0;i<n;i++){ const k=i%P.length, a=P[closed? (k-1+P.length)%P.length: Math.max(0,k-1)], b=P[closed? (k+1)%P.length: Math.min(P.length-1,k+1)], u=nrm3(sub3(b,a)); let g= f? orth3(f,u): orth3(Math.abs(u[1])<.9? [0,1,0]: [1,0,0],u); if(len3(g)<1e-3) g=orth3([0,0,1],u); f=nrm3(g); const h=cross3(u,f);
+      for(let j=0;j<=NR;j++){ const t=j/NR*2*Math.PI, d=add3(mul3(f,Math.cos(t)),mul3(h,Math.sin(t))), w=add3(P[k],mul3(d,r)); pos.push(w[0],-w[1],-w[2]); nor.push(d[0],-d[1],-d[2]); } }
+    const G=cd.o.geometry; if(cd.n!==n){ cd.n=n; G.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); G.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3)); const ix=[], C=NR+1; for(let i=0;i<n-1;i++) for(let j=0;j<NR;j++){ const a=i*C+j; ix.push(a,a+1,a+C,a+1,a+C+1,a+C, a,a+C,a+1,a+1,a+C,a+C+1); } G.setIndex(ix); }
+    else { G.attributes.position.array.set(pos); G.attributes.normal.array.set(nor); G.attributes.position.needsUpdate=true; G.attributes.normal.needsUpdate=true; } }
+  /* Curl and turn the trunk: every point of its surface is carried along the bent centre line (spineAt in fig3d.js), the
+     pelvis staying square to the legs. Runs last, on the shape the neck bend and the shrug have already made. */
+  function restTrunk(p){ if(!p.bent) return; const g=p.o.geometry.attributes; g.position.array.set(p.r0); g.normal.array.set(p.n0); p.bent=false; }
+  function bendTrunk(p,S){ if(!S.cv&&!S.tw&&!S.rl) return; const P=p.o.geometry.attributes.position, N=p.o.geometry.attributes.normal, L0=p.L0, c=rad(S.cv), ch=len3(sub3(S.neckB,S.hip))/L0, X=V(S.tdir).cross(V(S.ant)), sg=X.dot(V(S.lat))>=0? 1: -1, n=P.count;
+    for(let i=0;i<n;i++){ const x=P.getX(i), y=P.getY(i), z=P.getZ(i), s=y/L0, q=Math.max(0,Math.min(1,s)), a=-c/2+c*q, w=-rad(S.tw)*smo01((q-.05)/.8), cw=Math.cos(w), sw=Math.sin(w), ca=Math.cos(a), sa=Math.sin(a);
+      const lx=x*cw+sg*z*sw, lz=z*cw-sg*x*sw; let cy,cz; if(Math.abs(c)<.001){ cy=L0*q; cz=0; } else { cy=L0*(Math.sin(a)+Math.sin(c/2))/c; cz=L0*(Math.cos(c/2)-Math.cos(a))/c; } cy+=(s-q)*L0*ca; cz+=(s-q)*L0*sa;
+      const [h,off]=leanAt(S,s), ch2=Math.cos(h), sh2=Math.sin(h), o=sg*lx, uC=-o*sh2;
+      P.setXYZ(i,sg*(o*ch2+off),(cy-lz*sa+uC*ca)/ch,cz+lz*ca+uC*sa);
+      const nx=N.getX(i), ny=N.getY(i), nz=N.getZ(i), mx=nx*cw+sg*nz*sw, mz=nz*cw-sg*nx*sw; const mo=sg*mx, nl=mo*ch2+ny*sh2, nu=ny*ch2-mo*sh2; N.setXYZ(i,sg*nl,nu*ca-mz*sa,mz*ca+nu*sa); }
+    P.needsUpdate=true; N.needsUpdate=true; p.bent=true; }
   /* place every part for a pose */
   const M4=new THREE.Matrix4(), tmpS=new THREE.Vector3();
   function frame(o,A,B,fHint,L0){ // limb from A to B, front toward fHint
@@ -521,28 +543,33 @@ const GL={ok:false};
     const S=skeleton(an,P,bld), bw=S.bw, get={}; for(const p of rig.parts) get[p.id]=p; TB=(get.torso.tz&&get.torso.tz.tb)||NEUT;
     const lf=(id,A,B,f)=>{ const p=get[id]; p.o.visible=true; frame(p.o,A,B,f,p.L0); };
     const bl=(id,c)=>{ const p=get[id]; p.o.visible=true; tmpS.set(1,0,0); place(p.o,V(c),new THREE.Vector3(1,0,0),new THREE.Vector3(0,1,0),new THREE.Vector3(0,0,1)); };
+    { const tr=get.torso; if(!tr.r0){ tr.r0=Float32Array.from(tr.o.geometry.attributes.position.array); tr.n0=Float32Array.from(tr.o.geometry.attributes.normal.array); } restTrunk(tr); }
     lf('torso',S.hip,S.neckB,S.ant); get.torso.bnAcc=null;
-    bendAt(get.torso,S.neckB,nrm3(sub3(S.headC,S.neckB)),1,0,8,'tail',2.5);
-    shrug(get.torso,P.sh||0,bw);
+    // the neck turns toward the head as seen from the chest (the same thing as the plain direction while the trunk is straight)
+    { const hu=nrm3(sub3(S.headC,S.neckB)), hv= S.cv||S.tw||S.rl? add3(add3(mul3(S.tdir,dot3(hu,S.tU)),mul3(S.ant,dot3(hu,S.antU))),mul3(S.lat,dot3(hu,S.latU))): hu;
+      bendAt(get.torso,S.neckB,hv,1,0,8,'tail',2.5); }
+    shrug(get.torso,P.sh||0,bw); bendTrunk(get.torso,S);
+    // the pelvis end of the trunk, square to the legs, for the join at the hips
+    { const X=new THREE.Vector3().crossVectors(V(S.pdir),V(S.pant)); get.torso.pm= S.pc? [X.x,X.y,X.z,0, ...V(S.pdir).toArray(),0, ...V(S.pant).toArray(),0, ...V(sub3(S.pc,mul3(S.pdir,.01*L.T))).toArray(),1]: null; }
     { const hUp=nrm3(sub3(S.headC,S.neckB)), Y=V(hUp), Z=V(S.headAnt), X=new THREE.Vector3().crossVectors(Y,Z).normalize(); Z.crossVectors(X,Y).normalize();
       place(get.head.o,V(add3(add3(S.headC,mul3(hUp,-.4)),mul3(S.headAnt,1.0*bw))),X,Y,Z); }
     for(const s of [-1,1]){
-      const a=S.arms[s], sh=a? a.sh: add3(S.neckB,[0,0,s*15*bw]);
+      const a=S.arms[s];
       if(a){ const du=nrm3(sub3(a.E,a.sh));
         // the shoulder cap sits a little in from the joint, over the top corner of the chest, so the two read as one rounded shoulder
-        poseChain(get['arm'+s],add3(add3(a.sh,mul3(du,.2)),[0,0,-s*1.1*bw]),a.E,a.H,a.fU,a.fF,4.5*bw);
+        poseChain(get['arm'+s],add3(add3(a.sh,mul3(du,.2)),mul3(S.latU,-s*1.1*bw)),a.E,a.H,a.fU,a.fF,4.5*bw);
         // a hand flat on the floor points forward; an empty hand hangs relaxed with the palm toward the body; a hand on a
         // handle wraps it the way the grip says. fl blends flat and free so a hand lifting off the floor turns smoothly.
         const fl=a.fl||0, dfa=nrm3(sub3(a.H,a.E)), hp=get['hand'+s], relax=!rig.holds&&fl<1;
         const lat= relax? nrm3(cross3(dfa,a.fF)): null, fr= rig.holds&&fl<.5? gripOf(an,S,s).palm: relax? mul3(lat,(lat[2]*s<0?-1:1)): [0,-1,0];
-        const df= fl>0? nrm3(add3(mul3([1,0,0],fl),mul3(dfa,1-fl))): dfa, front= fl>0? add3(mul3([0,-1,0],fl),mul3(fr,1-fl)): fr;
+        const df= fl>0? nrm3(add3(mul3(a.fd||[1,0,0],fl),mul3(dfa,1-fl))): dfa, front= fl>0? add3(mul3(a.bn||[0,-1,0],fl),mul3(fr,1-fl)): fr;
         lf('hand'+s,add3(a.H,mul3(df,-1.2)),add3(a.H,mul3(df,hp.L0-1.2)),front);
         if(hp.o.userData.relax){ const r2=relax&&fl<.5; for(const o of hp.o.userData.open) o.visible=!r2; for(const o of hp.o.userData.relax) o.visible=r2; }
         bl('wri'+s,a.H); }
       else for(const id of ['arm','hand','wri']) get[id+s].o.visible=false;
       const lg=S.legs[s];
       if(lg){ const ta=nrm3(sub3(lg.K,lg.hipJ)), sa=nrm3(sub3(lg.A,lg.K));
-        get['leg'+s].fA=[ta[1],-ta[0],0]; poseChain(get['leg'+s],lg.hipJ,lg.K,lg.A,[ta[1],-ta[0],0],[sa[1],-sa[0],0],6*bw,{dir:S.tdir,f:S.ant,r:8*bw,join:get.torso}); lf('foot'+s,lg.heel,lg.ball,[0,-1,0]); lf('toes'+s,lg.ball,lg.toe,[0,-1,0]);
+        get['leg'+s].fA=[ta[1],-ta[0],0]; poseChain(get['leg'+s],lg.hipJ,lg.K,lg.A,[ta[1],-ta[0],0],[sa[1],-sa[0],0],6*bw,{dir:S.pdir,f:S.pant,r:8*bw,join:get.torso}); lf('foot'+s,lg.heel,lg.ball,[0,-1,0]); lf('toes'+s,lg.ball,lg.toe,[0,-1,0]);
         bl('ank'+s,lg.A); }
     }
     joinNormals(get.torso,[get['leg-1'],get['leg1']]);
@@ -550,7 +577,7 @@ const GL={ok:false};
     rig.dbs.forEach((g,i)=>{ const q=dp[i]; if(!q){ g.visible=false; return; } g.visible=true;
       const Y=V(q.u).normalize(), ref=Math.abs(Y.y)<.9? new THREE.Vector3(0,1,0): new THREE.Vector3(1,0,0), X=new THREE.Vector3().crossVectors(Y,ref).normalize(), Z=new THREE.Vector3().crossVectors(X,Y);
       place(g,V(q.c),X,Y,Z); });
-    for(const cd of rig.cords){ const A=ptRef(S,cd.ln.a), B=ptRef(S,cd.ln.b); frame(cd.o,A,B,[0,0,1],1); }
+    for(const cd of rig.cords){ if(cd.tube){ tubeGeo(cd,linePts(S,cd.ln),cd.ln.r||(LINEK[cd.ln.k]||LINEK.cable).r); continue; } const A=ptRef(S,cd.ln.a), B=ptRef(S,cd.ln.b); frame(cd.o,A,B,cd.ln.k==='slab'? orth3([1,0,0],nrm3(sub3(B,A))): [0,0,1],1); }
     // contact shadow under whatever is near the floor
     const pts=[]; for(const s of [-1,1]){ const lg=S.legs[s]; if(lg) pts.push(lg.toe,lg.heel,lg.K); const a=S.arms[s]; if(a) pts.push(a.H); } pts.push(S.hip,S.neckB);
     const low=pts.filter(p=>p[1]>GY-30); rig.sh.visible=low.length>0; let x0=1e9,x1=-1e9; for(const p of low){ x0=Math.min(x0,p[0]); x1=Math.max(x1,p[0]); }
