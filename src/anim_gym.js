@@ -165,7 +165,7 @@ bb_pendlay_row:Object.assign({noLift:1, v2:'back', db:'bar',
   keys:keysAlong({hip:[86,112], t:98, n:12, lN:FT(120,10)}, [[127,160,21],[126,146,21],[122,134,22],[116,127,22],[111,124,22]], [-1,-.6,.3], {hip:[85,111], t:101, n:15})}, T(.9,1.2,.4,.2,'Row','Lower to floor')),
 cable_row_sa:Object.assign({palm:'in', grip:'neut', v2:'back', db:'none', nf:'arm',
   props:[{b:'bench',x:62,w:80},{b:'blk',x:171,w:8,y:132,h:40,d:16},{b:'cable',x:220,y:150,top:110}],
-  lines:[cab([216,150,0],'H-1')],
+  lines:[{path:[[216,150,0],'H-1'],k:'cable',wrap:1}],
   // the free hand rests on its thigh; the chest reaches with the cable, then turns as the elbow comes back
   A:{hip:[96,134], t:171, n:0, sh:1, cv:10, tw:-10, aN:{to:[152,107,11],pole:[-.5,.6,.5]}, aF:{to:[126,114.5,12],pole:[-.4,.2,1]}, lN:{to:[164,150,10],k:1,f:178}},
   B:{t:181, n:0, sh:-1, cv:-4, tw:12, aN:{to:[113,108,21],pole:[-.5,.6,.5]}}}, T(1,2,.3,.6,'Pull','Return','Squeeze')),
@@ -485,12 +485,12 @@ cable_pallof_press:Object.assign({palm:'in', grip:'neut', db:'handle',
 // woodchoppers: both hands on one handle, from a pulley on the far side across the body to the near side
 cable_chop_high_low:Object.assign({palm:'in', grip:'neut', best:'front', db:'handle',
   props:[TOWER(126,12,72,0)],
-  lines:[cab([126,12,69],'Hc')],
+  lines:[{path:[[126,12,69],'Hc'],k:'cable',wrap:1}],
   // the chest turns with the hands, from the pulley side round to the other
   keys:chopKeys({hip:[118,96], t:178, n:2, cv:0, tw:-30, lN:FT(121,16)}, CHOP, {hip:[116,102], t:166, n:-4, cv:10, tw:30})}, T(1,2,.3,.4,'Chop','Return')),
 cable_chop_low_high:Object.assign({palm:'in', grip:'neut', best:'front', db:'handle',
   props:[TOWER(126,164,72)],
-  lines:[cab([126,164,69],'Hc')],
+  lines:[{path:[[126,164,69],'Hc'],k:'cable',wrap:1}],
   keys:chopKeys({hip:[116,102], t:166, n:-4, cv:10, tw:-30, lN:FT(121,16)}, CHOP.map(p=>[p[0],p[1],-p[2]]).reverse(), {hip:[118,94.5], t:181, n:3, cv:0, tw:30})}, T(1,2,.3,.4,'Lift','Return')),
 // suitcase carry: one heavy dumbbell in the near hand, shoulders level, the free arm out a little for balance
 heavy_suitcase_carry:{db:'near', grip:'neut', toes:'free', nf:'arm', cyc:1, loop:1.25, stepU:[0], keys:[
