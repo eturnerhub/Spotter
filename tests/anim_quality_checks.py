@@ -1,6 +1,5 @@
 """Animation and 3D model quality checks. Prints PASS or FAIL per check, then BAD with the failures (BAD [] when all is well).
-1. Every move in data.js, data_flow.js, data_next.js, data_gym.js, data_skills.js, data_kb_band.js (and data_cardio_rec.js once it
-   has clips) has a real 3D clip: no muscle-card fallback, sound numbers all through the rep, no jump between poses.
+1. Every move in data.js, data_flow.js, data_next.js, data_gym.js, data_skills.js, data_kb_band.js and data_cardio_rec.js has a real 3D clip: no muscle-card fallback, sound numbers all through the rep, no jump between poses.
 2. The Muscle map on the Body page: turns by hand and coasts, finds the muscle under a tap, colours, frees everything on leaving.
 3. A tour of barbell, cable, machine, body weight, kettlebell and band moves in motion, from every view.
 4. No console or WebGL errors, and never more than one WebGL context."""
@@ -14,7 +13,7 @@ bad=[]
 def ok(n,v,x=''):
     print(('PASS ' if v else 'FAIL ')+n+(' '+str(x) if x!='' else ''));
     if not v: bad.append(n)
-FILES=['data.js','data_more.js','data_flow.js','data_next.js','data_gym.js','data_skills.js','data_kb_band.js']
+FILES=['data.js','data_more.js','data_flow.js','data_next.js','data_gym.js','data_skills.js','data_kb_band.js','data_cardio_rec.js']
 ids={}
 for f in FILES:
     src=open(ROOT+'src/'+f).read(); ids[f]=[m for m in sorted(set(re.findall(r"\b(\w+)\s*:\s*\{[^{}\n]*?\bname\s*:",src)))]
@@ -60,7 +59,7 @@ with sync_playwright() as p:
     for i in range(10): E(pg,"go('health')"); pg.wait_for_timeout(260); E(pg,"go('today')"); pg.wait_for_timeout(160)
     m1=json.loads(E(pg,"JSON.stringify(GL.R.info.memory)")); ok('ten visits leave nothing behind on the graphics card',m1['geometries']<=m0['geometries']+2 and m1['textures']<=m0['textures'],'%s then %s'%(m0,m1))
     # 3. representative moves, moving, from every view
-    tour={'barbell':['bb_bench_press','back_squat','bb_deadlift','ez_bar_curl'],'cable':['lat_pulldown','cable_row','cable_fly_mid','triceps_pushdown'],'machine':['mach_chest_press','leg_press_45','leg_extension','smith_squat'],'body weight':['archer_push_up','lsit_pull_up','pistol_squat','wall_handstand_push_up','ring_dip','crow_pose'],'kettlebell':['kb_single_arm_swing','kb_clean','kb_turkish_get_up','kb_halo'],'band':['band_face_pull','band_good_morning','band_woodchopper','band_glute_bridge'],'other':['yog_warrior_2','pil_side_lying_leg','ply_box_jump','rot_db_chop','lnd_quarter_turn_stick']}
+    tour={'barbell':['bb_bench_press','back_squat','bb_deadlift','ez_bar_curl'],'cable':['lat_pulldown','cable_row','cable_fly_mid','triceps_pushdown'],'machine':['mach_chest_press','leg_press_45','leg_extension','smith_squat'],'body weight':['archer_push_up','lsit_pull_up','pistol_squat','wall_handstand_push_up','ring_dip','crow_pose'],'kettlebell':['kb_single_arm_swing','kb_clean','kb_turkish_get_up','kb_halo'],'band':['band_face_pull','band_good_morning','band_woodchopper','band_glute_bridge'],'cardio':['incline_treadmill_walk','air_bike_steady','battle_rope_waves','heavy_sled_push','med_ball_oh_slam','skierg_z2'],'other':['yog_warrior_2','pil_side_lying_leg','ply_box_jump','rot_db_chop','lnd_quarter_turn_stick']}
     for g,l in tour.items():
         r=json.loads(E(pg,"""(()=>{ const cv=document.createElement('canvas'); cv.style.cssText='width:320px;height:320px;position:fixed;left:0;top:0;opacity:.01'; document.body.appendChild(cv); const out=[];
           for(const k of %s) for(const v of ['side','front','both','back','orbit']) for(const t of [.1,.9,1.8,2.9]){ try{ const an=EX[k].anim, u=phaseAt(an,t).u; if(v==='orbit') GL.orbit(cv,k,u,t*110,t); else GL.paint(cv,k,u,v,undefined,undefined,t); const d=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data; let n=0; for(let i=3;i<d.length;i+=160) if(d[i]>120) n++; if(n<25&&fadeOf(an,t)>.5) out.push(k+' '+v+' blank'); }catch(e){ out.push(k+' '+v+' '+e.message); } }

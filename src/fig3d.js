@@ -117,8 +117,8 @@ function skeleton0(an,P,bld){
   if(BG&&!(an&&an.noLift)){ const up=-ant[1], low=smo01((hip[1]-106)/10); if(up>.5) hip[1]-=BG.back*low*smo01((up-.5)/.35); else if(up<-.5) hip[1]-=BG.front*low*smo01((-up-.5)/.35); }
   const [tU,antU0]=frm(P.t-cv/2), [pdir,pant]=frm(P.t+cv/2), antU= tw? rotAx(antU0,tU,-tw): antU0, latU= tw? rotAx(lat,tU,-tw): lat;   // chest and pelvis frames
   const neckB=add3(hip,mul3(tdir,L.T*chord)), shC=add3(neckB,mul3(tU,(P.sh||0)-4.6));
-  let hd=sag(P.t-cv/2+(P.n||0)); if(rl) hd=rotX(hd,rl*.4); const headC=add3(neckB,mul3(hd,L.NECK+L.HR*.85)); let headAnt=nrm3([-hd[1],hd[0],0]); { const hy= P.hy!=null&&P.hy? P.hy: tw*.35; if(hy) headAnt=rotAx(headAnt,hd,-hy); }
-  const S={bw,bld,hip,tdir,ant,lat,tU,antU,latU,pdir,pant,cv,tw,rl,neckB,headC,headAnt,arms:{},legs:{},ru:P._u||0,kr:P.kr||0};
+  let hd=sag(P.t-cv/2+(P.n||0)); if(rl) hd=rotX(hd,rl*.4); if(P.nl) hd=rotX(hd,P.nl); /* nl: ear toward the near shoulder */ const headC=add3(neckB,mul3(hd,L.NECK+L.HR*.85)); let headAnt=nrm3([-hd[1],hd[0],0]); { const hy= P.hy!=null&&P.hy? P.hy: tw*.35; if(hy) headAnt=rotAx(headAnt,hd,-hy); }
+  const S={bw,bld,hip,tdir,ant,lat,tU,antU,latU,pdir,pant,cv,tw,rl,neckB,headC,headAnt,arms:{},legs:{},ru:P._u||0,kr:P.kr||0,bw:P.bw||0,bp:P.bp};
   if(cv||tw||rl){ const q=spineAt(S,.01); S.pdir=q.u; S.pant=q.f; S.pc=q.c; }   // the hip end of the trunk, where the legs join
   for(const s of [-1,1]){
     const hipJ=[hip[0],hip[1],hip[2]+s*HW], spec=s<0? P.lN: P.lF;
@@ -373,7 +373,7 @@ const LINEK={cable:{r:.62,sw:1.1,cl:'cbl'}, band:{r:1.1,sw:2.2,cl:'bnd'}, rope:{
    path: a run of body points (a band down from the hand, under both feet and up to the other hand).
    wrap: pulled tight between its ends, then pushed off the skin wherever it would cut in, so it lies across the body.
    loop: a closed band round both legs (knees, ankles) or round the chest. */
-const lineBends=ln=>!!(ln.path||ln.wrap||ln.loop);
+const lineBends=ln=>!!(ln.path||ln.wrap||ln.loop||ln.wave);
 function limbR(S,t,kind){ const b=1+.18*((S.bld&&S.bld.mus)? S.bld.fat: .3); return kind==='th'? (7.6-2.6*t)*b: (t<.35? 5.4: 6.4-3.2*t)*1.05; }
 function offBody(S,p,r,own){ let q=p;
   if(typeof GL!=='undefined'&&GL.torsoDims&&S.bld&&S.bld.mus){ const D=GL.torsoDims(S.bld), [t,x,z,fr]=onSpine(S,q); if(t>-.05&&t<1.02){ const i=Math.max(0,Math.min(19,Math.floor(t*20))), k=Math.max(0,Math.min(1,t*20-i)), A=D[i], B=D[i+1], sd=A[1]+(B[1]-A[1])*k+r, f=A[2]+(B[2]-A[2])*k+r, b=A[3]+(B[3]-A[3])*k-r, zc=(f+b)/2, hz=(f-b)/2, n=2.3;
@@ -383,6 +383,8 @@ function offBody(S,p,r,own){ let q=p;
   for(const s of [-1,1]){ const ar=S.arms[s]; if(!ar) continue; const ab=sub3(ar.E,ar.sh), t=Math.max(0,Math.min(1,dot3(sub3(q,ar.sh),ab)/dot3(ab,ab))), c=add3(ar.sh,mul3(ab,t)), d=sub3(q,c), R=(t<.35? 7.4-6*t: 5.7-1.2*t)+r, m=len3(d); if(m<R&&m>.01) q=add3(c,mul3(d,R/m)); }
   return q; }
 function linePts(S,ln){
+  // a battle rope: it leaves the hand, sags to the floor and runs to its anchor, with waves travelling down it (needs rope:1 on the clip)
+  if(ln.wave){ const H=ptRef(S,ln.a), Z=ln.wave.to, N=56, out=[]; for(let i=0;i<=N;i++){ const t=i/N, q=lerp3(H,Z,t), sag=1-Math.pow(1-t,3.2), y=H[1]+(GY-1.6-H[1])*sag, w=ln.wave.amp*(1-Math.pow(1-Math.min(1,t/.35),2))*Math.pow(1-t,1.1)*1.7*(.5-.5*Math.cos(2*Math.PI*(ln.wave.n*t-S.ru+(ln.wave.ph||0)))); out.push([q[0],Math.min(GY-1.4,y-w),q[2]]); } return out; }
   if(ln.loop){ const l=S.legs, r0=(ln.r||LINEK.band.r); if(ln.loop==='chest'){ const t=ln.t||.76, q=spineAt(S,t), D=GL.torsoDims? GL.torsoDims(S.bld)[Math.round(t*20)]: [0,13,9,-9], out=[], n=2.3, f=D[2]+r0, b=D[3]-r0, zc=(f+b)/2, hz=(f-b)/2, sd=D[1]+r0;
       for(let k=0;k<32;k++){ const a=k/32*2*Math.PI, c=Math.cos(a), s=Math.sin(a), x=Math.sign(s)*Math.pow(Math.abs(s),2/n)*sd, z=zc+Math.sign(c)*Math.pow(Math.abs(c),2/n)*hz; out.push(add3(add3(q.c,mul3(q.l,x)),mul3(q.f,z))); } out.closed=1; return out; }
     if(!l[-1]||!l[1]) return [S.hip,S.hip]; const kn=ln.loop!=='ankles', t=ln.t||(kn?.84:.8), C=[-1,1].map(s=>kn? lerp3(l[s].hipJ,l[s].K,t): lerp3(l[s].K,l[s].A,t)), R=limbR(S,t,kn?'th':'sh')+r0*.6;
@@ -427,7 +429,7 @@ function ptRef(S,ref){ if(Array.isArray(ref)) return ref;
   const m=/^([HKAB])(-?1)$/.exec(ref); if(m){ const s=+m[2]; if(m[1]==='H'&&a[s]) return add3(a[s].H,mul3(nrm3(sub3(a[s].H,a[s].E)),2)); if(m[1]==='K'&&l[s]) return l[s].K; if(m[1]==='A'&&l[s]) return l[s].A; if(m[1]==='B'&&l[s]) return l[s].ball; }
   return S.hip; }
 let DBEXT=null;
-const KBR=8.2, KBS={kb:1,kbn:1,kb1:1,kbf:1,kb2:2};   // how many kettlebells each way of holding them needs
+const BALLR=7.4, BAGR=6.6, KBR=8.2, KBS={kb:1,kbn:1,kb1:1,kbf:1,kb2:2};   // how many kettlebells each way of holding them needs
 const DBSIZE={'5':4.6,'8':5.2,'10':5.6,'12':6,'15':6.4,'20':7,'25':7.6,'30':8,'35':8.3,'40':8.6,'45':8.9,'50':9.2};
 
 /* ---------- props ---------- */
@@ -537,6 +539,10 @@ function dbPlace(an,S,size){
   // one hand, one bell (kb1 near, kbf far, kb2 one each): it hangs from the fist, and as kr goes to 1 it rolls round to rest on the back of the forearm
   if(db==='kb1'||db==='kbf'||db==='kb2') for(const s of [-1,1]){ const a=S.arms[s]; if(!a||db==='kb1'&&s>0||db==='kbf'&&s<0) continue; const df=nrm3(sub3(a.H,a.E)), g=gripOf(an,S,s), r=an.kbr||KBR, w=smo01(S.kr);
     const v=nrm3(add3(mul3(df,1-w-.42*w),mul3(g.palm,-(w*.95+Math.sin(w*Math.PI)*.35)))); out.push({c:add3(a.H,mul3(v,r*1.38)),u:mul3(v,-1),x:g.h,tags:['db'+s,'hd'+s,'wr'+s],kind:'kb',size:r}); }
+  // a slam ball between the palms; as bw goes to 1 it leaves them for the spot bp (a slam into the floor)
+  if(db==='ball'&&S.arms[-1]&&S.arms[1]){ const m=lerp3(S.arms[-1].H,S.arms[1].H,.5), c=add3(m,mul3(nrm3(sub3(m,lerp3(S.arms[-1].E,S.arms[1].E,.5))),2)); out.push({c:S.bp&&S.bw? lerp3(c,S.bp,smo01(S.bw)): c,u:[0,-1,0],tags:['db-1','db1','hd-1','hd1'],kind:'kb',size:BALLR}); }
+  // a sandbag hugged high across the chest
+  if(db==='bag'){ const q=spineAt(S,.66), D=GL.torsoDims? GL.torsoDims(S.bld)[13]: [0,13,9,-9]; out.push({c:add3(q.c,mul3(q.f,D[2]+BAGR-.6)),u:q.l,tags:['torso','db1','db-1'],kind:'roller',size:BAGR,half:20}); }
   if(db==='hip'&&S.dbc) out.push({c:S.dbc,u:[0,0,1],tags:['db-1','db1','dbh','torso']});
   if(db==='knee'&&S.legs[-1]&&S.legs[1]){ const k=lerp3(S.legs[-1].K,S.legs[1].K,.5); out.push({c:add3(k,[-5,-5.2*S.bw-size,0]),u:[0,0,1],tags:['db-1','db1','dbk']}); }
   return out;
@@ -699,7 +705,7 @@ function extentOf(an){ if(an._ext) return an._ext; let x0=1e9,x1=-1e9; poses(an)
 // the corners of the newer kit (figkit.js), so pictures leave room for it
 function kitCorners(p){ const B=(x0,x1,y0,y1,z)=>[x0,x1].flatMap(x=>[y0,y1].flatMap(y=>z.map(q=>[x,y,q]))), w=p.w||0;
   return p.b==='dips'? B(p.x-w/2,p.x+w/2,p.y,GY,[-(p.z||25),p.z||25]): p.b==='box'? B(p.x,p.x+w,GY-p.h,GY,[(p.z||0)-(p.d||20),(p.z||0)+(p.d||20)]): p.b==='post'? B(p.x-9,p.x+9,p.top==null?14:p.top,GY,[(p.z||0)-9,(p.z||0)+9])
-    : p.b==='barre'? (p.ax==='z'? B(p.x-2,p.x+2,p.y,GY,[-w/2,w/2]): B(p.x-w/2,p.x+w/2,p.y,GY,[p.z])): p.b==='plet'? B(p.x-w/2,p.x+w/2,GY-p.h,GY,[p.z]): p.b==='mat'? B(p.x,p.x+w,GY-1,GY,[(p.z||0)-(p.d||22),(p.z||0)+(p.d||22)]): p.box? B(p.x+p.box[0],p.x+p.box[1],p.box[2],GY,[(p.z||0)-p.box[3],(p.z||0)+p.box[3]]): []; }
+    : p.b==='barre'? (p.ax==='z'? B(p.x-2,p.x+2,p.y,GY,[-w/2,w/2]): B(p.x-w/2,p.x+w/2,p.y,GY,[p.z])): p.b==='plet'? B(p.x-w/2,p.x+w/2,GY-p.h,GY,[p.z]): p.b==='mat'? B(p.x,p.x+w,GY-1,GY,[(p.z||0)-(p.d||22),(p.z||0)+(p.d||22)]): p.b==='treadmill'? B(p.x-(p.w||128)/2,p.x+(p.w||128)/2,p.top||74,GY,[-22,22]): p.b==='stairs'? B(p.x-46,p.x+48,(p.y||62)-18,GY,[-27,27]): p.b==='cardio'? B(p.x-(p.w||110)+(p.r||19),p.x+(p.r||19),(p.top||62)-9,GY,[-17,17]): p.b==='ski'? B(p.x-46,p.x+18,-12,GY,[-20,20]): p.b==='sled'? B(p.x-15,p.x+51,p.y||62,GY,[-22,22]): p.box? B(p.x+p.box[0],p.x+p.box[1],p.box[2],GY,[(p.z||0)-p.box[3],(p.z||0)+p.box[3]]): []; }
 function panelExt(an,v,ox){
   const cam=camera(v,ox,an), ext=extentOf(an); let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
   const add=(q,mx,my)=>{ x0=Math.min(x0,q[0]-mx); x1=Math.max(x1,q[0]+mx); y0=Math.min(y0,q[1]-my); y1=Math.max(y1,q[1]+my); };
@@ -708,6 +714,7 @@ function panelExt(an,v,ox){
   const US=[0,.2,.4,.6,.8,1]; if(an._K){ const n=an._K.length; for(let i=0;i<n;i++){ US.push(an.cyc? i/n: i/(n-1)); US.push(an.cyc? (i+.5)/n: Math.min(1,(i+.5)/(n-1))); } } else if(an._M) US.push(.5,.25,.75);
   for(const u of US){ const P=poseAt(an,u), S=skeleton(an,P,BUILD); drawView(an,P,{},cam,BUILD);
     add(proj(S.headC,cam),(L.HR+1)*cam.s,(L.HR+1)*cam.s); add(proj(S.hip,cam),12*cam.s,8*cam.s); add(proj(S.neckB,cam),14*cam.s,6*cam.s);
+    for(const q of dbPlace(an,S,DBSIZE[an.wt||'25']||7.6)) if(q.kind==='kb') add(proj(q.c,cam),(q.size+2)*cam.s,(q.size+2)*cam.s);
     for(const s of [-1,1]){ const a=S.arms[s], l=S.legs[s];
       if(a){ add(proj(a.sh,cam),8*cam.s,8*cam.s); add(proj(a.E,cam),6*cam.s,6*cam.s); add(proj(a.H,cam),6*cam.s,6*cam.s); }
       if(l){ add(proj(l.K,cam),7*cam.s,7*cam.s); add(proj(l.toe,cam),4*cam.s,3*cam.s); add(proj(l.heel,cam),4*cam.s,3*cam.s); } } }

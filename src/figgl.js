@@ -33,7 +33,7 @@ const GL={ok:false};
     const nf=an.nf||'', scene=new THREE.Scene(), rf=x=>x&&typeof x==='object'&&!Array.isArray(x)? x.r: x;   // a line end given as an offset from a hand still means the hand holds it
     // which hands are closed round something (-1 near, 1 far)
     const holds={}; for(const s of [-1,1]){ const own=x=>{ const q=rf(x); return typeof q==='string'&&(q==='Hc'||q==='H'+s||/^R/.test(q)); };
-      holds[s]= an.hold? an.hold===1||an.hold===(s<0?'near':'far'): ['near','kbn','kb1'].includes(an.db)&&s>0||(an.db==='far'||an.db==='kbf')&&s<0? (an.lines||[]).some(l=>(l.path||[l.a,l.b]).some(own)): (an.db&&!['none','hip','knee','barback','roller'].includes(an.db))||an.db==='barback'||(an.props||[]).some(p=>p.b==='pbar')||(an.lines||[]).some(l=>(l.path||[l.a,l.b]).some(own)); }
+      holds[s]= an.hold? an.hold===1||an.hold===(s<0?'near':'far'): ['near','kbn','kb1'].includes(an.db)&&s>0||(an.db==='far'||an.db==='kbf')&&s<0? (an.lines||[]).some(l=>(l.path||[l.a,l.b]).some(own)): (an.db&&!['none','hip','knee','barback','roller','ball','bag'].includes(an.db))||an.db==='barback'||(an.props||[]).some(p=>p.b==='pbar')||(an.lines||[]).some(l=>(l.path||[l.a,l.b]).some(own)); }
     const fig=FB.make(scene,bld,{lod:FB.lodFor(bld,px||500)}); fig.heat(m,/arm|both/.test(nf),/leg|both/.test(nf));
     // what the hands hold: dumbbells, a barbell or handle, or a kettlebell
     const size=DBSIZE[an.wt||'25']||7.6, dbs=[];
@@ -42,6 +42,7 @@ const GL={ok:false};
     else if(KBS[an.db]) for(let i=0;i<KBS[an.db];i++) hold(KIT.kettlebell(an.kbr||KBR));
     else if(an.db==='barhip') hold(KIT.barbell(BARS.bar));
     else if(an.db==='roller') hold(KIT.roller(4.2,15));
+    else if(an.db==='ball') hold(KIT.ball(BALLR)); else if(an.db==='bag') hold(KIT.bag(BAGR,20));
     else { const nDb= an.db==='pair'? 2: (an.db&&an.db!=='none')? 1: 0; for(let i=0;i<nDb;i++) hold(KIT.dumbbell(size)); }
     // cables and bands
     const cords=(an.lines||[]).map(ln=>{ if(lineBends(ln)){ const o=new THREE.Mesh(new THREE.BufferGeometry(),{band:MAT.band,rope:MAT.rope}[ln.k]||MAT.cable); o.matrixAutoUpdate=false; o.frustumCulled=false; scene.add(o); return {o,ln,tube:1}; }

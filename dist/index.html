@@ -9627,6 +9627,83 @@ const ANIM_NEXT=(()=>{
   return C; })();
 setClips(ANIM_NEXT);
 
+/* ---------- Pack D: cardio machines, turf work and recovery (data_cardio_rec.js) ----------
+   Same rig and units as anim_gym.js. Walking and running reuse the gaits from data_flow.js, set on the belt of a treadmill by
+   onBelt(), which lifts every foot, hand and hip onto the sloped deck. */
+const ANIM_CARDIO=(()=>{
+  if(typeof EX==='undefined') return {};
+  const {GY,BT,FT,T,D2R,r1}=AH, C={}, cp=k=>JSON.parse(JSON.stringify(EX[k].anim)), turn=(n,f)=>Array.from({length:n},(_,i)=>f(i/n,i));
+  const LOOP=(s,lab)=>({cyc:1, loop:s, tAB:s/2, tBA:s/2, hA:0, hB:0, lAB:lab, lBA:lab}), HOLD=T(1.6,1.6,0,0,'Hold','Hold'), POSE=(a,b)=>T(2,1.5,.5,3,a||'Ease in',b||'Ease out','Hold');
+  // a point y on level ground, on a deck h high that climbs up degrees around x = 118
+  const onBelt=(k,h,up,o)=>{ const a=cp(k), tn=Math.tan(up*D2R), dy=x=>-h-(x-118)*tn; for(const q of a.keys){ q.hip[1]=r1(q.hip[1]-h); q.t=r1(q.t-up*(o.lean==null?.35:o.lean)); for(const f of ['lN','lF']) if(q[f]){ q[f].to[1]=r1(q[f].to[1]+dy(q[f].to[0])); q[f].f=r1((q[f].f||90)+up); } for(const f of ['aN','aF']) if(q[f]&&q[f].to) q[f].to[1]=r1(q[f].to[1]-h); }
+    return Object.assign(a,{props:[{b:'treadmill',x:124,w:132,h,up,top:62-h}]},LOOP(o.s||a.loop,o.lab)); };
+
+/* ==================== walking and running ==================== */
+  C.incline_treadmill_walk=onBelt('brisk_walk',18,8,{s:1.15,lab:'Walk uphill'});
+  C.treadmill_easy_run=onBelt('easy_jog',9,1,{s:.74,lab:'Easy run'});
+  C.treadmill_hill_int=onBelt('high_knees',17,7,{s:.6,lab:'Drive uphill',lean:1.1});
+  C.cooldown_easy_walk=Object.assign(cp('brisk_walk'),LOOP(1.55,'Easy walk')); for(const q of C.cooldown_easy_walk.keys){ q.t=180; for(const f of ['aN','aF']) q[f]=q[f].map((v,i)=>i<2? r1(v*.6): v); }
+  // a longer, stronger stride than the jog
+  { const L=(f,b,s)=>({hip:[120,s?93:95.5,0], t:171, n:5}); const a=(tw,A,B,l,m,y)=>({hip:[120,y,r1(tw*.1)], t:170, n:5, tw, aN:A, aF:B, lN:l, lF:m}), P=(x,y,f)=>({to:[x,y,8.5],k:1,f});
+    C.outdoor_tempo_run=Object.assign({props:[], db:'none', toes:'free', stepU:[0,.5], keys:[a(10,[-46,46,8,-2],[42,126,8,-8],P(136,174.5,98),P(84,146,34),95.5), a(3,[-16,72,8,-3],[14,104,8,-6],P(110,175.5,78),P(118,142,54),94), a(-6,[24,112,8,-7],[-26,62,8,-3],P(80,164,38),P(154,146,84),90.5), a(-10,[42,126,8,-8],[-46,46,8,-2],P(84,146,34),P(136,174.5,98),95.5), a(-3,[14,104,8,-6],[-16,72,8,-3],P(118,142,54),P(110,175.5,78),94), a(6,[-26,62,8,-3],[24,112,8,-7],P(154,146,84),P(80,164,38),90.5)]},LOOP(.66,'Strong, steady')); }
+
+/* ==================== machines ==================== */
+  // two steps that sink under each foot in turn
+  { const ST=(s,lean,rail)=>({props:[{b:'stairs',x:128,y:64-0}], db:'none', stepU:[0,.5], lines:[-1,1].map(k=>({a:{r:'A'+k,o:[-7,6.4,0]},b:{r:'A'+k,o:[17,6.4,0]},k:'slab',w:8.5,th:3})), keys:turn(8,k=>{ const c=Math.cos(k*2*Math.PI), sn=Math.sin(k*2*Math.PI), y=v=>r1(141+15*v), x=v=>r1(122+7*v); return {hip:[r1(116+lean*.12),r1(63+1.6*Math.cos(k*4*Math.PI)),r1(-1.5*sn)], t:180-lean, n:0, rl:r1(1.4*sn), aN:rail? {to:[146,62,24],pole:[-.4,1,.5]}: [r1(-22*c),r1(58-14*c),10,2], aF:rail? {to:[146,62,24],pole:[-.4,1,.5]}: [r1(22*c),r1(58+14*c),10,2], lN:{to:[x(-c),y(c),9],k:1,f:90}, lF:{to:[x(c),y(-c),9],k:1,f:90}}; })});
+    C.stair_climber_steady=Object.assign(ST(1,6,1),LOOP(1.5,'Whole foot, stand tall')); C.stair_climber_int=Object.assign(ST(1,11,0),LOOP(.95,'Push briskly')); }
+  C.rower_z2=Object.assign(cp('rowing'),{tAB:1.05,tBA:2.05,hB:.2}); C.rower_500m_int=Object.assign(cp('rowing'),{tAB:.72,tBA:1.15,hB:.12}); { const K=C.rower_500m_int.keys; K[3].t=205; K[0].t=152; }
+  // feet glide on an oval while the arms push and pull the long handles
+  { const F=(k,s)=>{ const a=2*Math.PI*k; return {to:[r1(119+20*Math.cos(a)),r1(161-7.5*Math.sin(a)),9],k:1,f:r1(88-10*Math.sin(a))}; };
+    C.elliptical_cruise=Object.assign({db:'none', hold:1, grip:'neut', props:[{b:'cardio',x:186,w:150,r:17,top:52}], stepU:[0,.5], lines:[...[-1,1].map(k=>({a:{r:'A'+k,o:[-8,6.2,0]},b:{r:'A'+k,o:[17,6.2,0]},k:'slab',w:5.5,th:2.6})), ...[-1,1].flatMap(k=>[{a:{r:'A'+k,o:[16,6.8,0]},b:[178,150,k*12],k:'bar',r:1.5},{a:[178,150,k*12],b:'H'+k,k:'bar',r:1.4}])],
+      keys:turn(8,k=>{ const c=Math.cos(2*Math.PI*k); return {hip:[116,r1(80+1.2*Math.cos(4*Math.PI*k)),0], t:177, n:0, tw:r1(7*c), aN:{to:[r1(149-13*c),66,20],pole:[-.5,1,.5]}, aF:{to:[r1(149+13*c),66,20],pole:[-.5,1,.5]}, lN:F(k), lF:F(k+.5)}; })},LOOP(1.35,'Smooth glide')); }
+  C.spin_bike_z2=Object.assign(cp('bike_ride'),LOOP(.74,'Smooth circles')); C.spin_bike_climb_int=Object.assign(cp('bike_ride'),LOOP(.96,'Heavy, uphill')); for(const q of C.spin_bike_climb_int.keys){ q.t=150; q.cv=18; q.rl=r1(q.rl*2.1); q.n=2; }
+  // a fan bike: the handles push and pull with the pedals
+  { const AB=s=>{ const a=cp('bike_ride'), n=a.keys.length; a.keys.forEach((q,i)=>{ const c=Math.cos(2*Math.PI*i/n); q.t=170; q.cv=4; q.tw=r1(8*c); q.aN={to:[r1(147-14*c),r1(77-2*c),22],pole:[-.6,1,.6]}; q.aF={to:[r1(147+14*c),r1(77+2*c),22],pole:[-.6,1,.6]}; });
+      a.props=a.props.filter(p=>p.x!==158).concat([{b:'cardio',x:178,w:96,r:23,top:104,fan:1}]); a.lines=a.lines.filter(l=>!(l.k==='plate'&&Array.isArray(l.a)&&l.a[0]===174)&&!(Array.isArray(l.a)&&l.a[0]===160.5)).concat([-1,1].map(k=>({a:[160,154,k*23],b:'H'+k,k:'bar',r:1.5}))); a.hold=1; a.grip='neut'; return Object.assign(a,LOOP(s,s<.8?'All out, smooth':'Arms and legs together')); };
+    C.air_bike_steady=AB(1.05); C.air_bike_sprint_int=AB(.6); for(const q of C.air_bike_sprint_int.keys) q.t=162; }
+  // both arms sweep from overhead to past the hips, with a small hinge
+  { const K=[[[150,2,12],[108,93,0],176,0,2,[.1,.4,1]],[[150,40,13],[112,95,0],168,4,-2,[-.3,.7,.8]],[[140,84,15],[107,99,0],154,10,2,[-.6,.8,.5]],[[116,112,21],[102,104,0],142,14,8,[-1,.2,.4]]], SK=(t)=>Object.assign({db:'none', hold:1, grip:'neut', props:[{b:'ski',x:172}], stepU:[0,1], lines:[-1,1].map(k=>({a:[163,-4,k*8],b:'H'+k,k:'cable'})), keys:K.map(([h,hip,tt,cv,n,p])=>({hip, t:tt, cv, n, aN:{to:h,pole:p}, lN:FT(114,12)}))},t);
+    C.skierg_z2=SK({tAB:.95,tBA:1.45,hA:.15,hB:.1,lAB:'Pull down',lBA:'Reach tall'}); C.skierg_int=SK({tAB:.6,tBA:.85,hA:.05,hB:.05,lAB:'Drive down',lBA:'Reach tall'}); }
+  C.recumbent_bike_flush=Object.assign({db:'none', hold:1, toes:'free', props:[{b:'tilt',x:58,y:142,len:36,ang:90,post:[.5],d:12},{b:'tilt',x:60,y:141,len:50,ang:196,f:-1,d:12},{b:'cardio',x:186,w:140,r:17,top:92}], stepU:[0], lines:[{a:[160,140,-4.4],b:[160,140,4.4],k:'plate',r:8},...[-1,1].flatMap(k=>[{a:[160,140,k*4.4],b:{r:'U'+k,o:[0,1.2,-k*5.4]},k:'bar'},{a:{r:'U'+k,o:[0,1.2,k*4.5]},b:{r:'U'+k,o:[0,1.2,-k*5.4]},k:'bar',r:1.7}]),{a:[70,132,-21],b:[92,132,-21],k:'bar',r:1.4},{a:[70,132,21],b:[92,132,21],k:'bar',r:1.4}],
+    keys:turn(8,k=>{ const F=q=>{ const a=2*Math.PI*q; return {to:[r1(154+14*Math.cos(a)),r1(136-14*Math.sin(a)),9],k:1,f:r1(150+6*Math.sin(a))}; }; return {hip:[78,131,0], t:196, n:-8, cv:4, aN:{to:[83,132,21],pole:[-1,.3,.6]}, lN:F(k), lF:F(k+.5)}; })},LOOP(1.6,'Relaxed circles'));
+
+/* ==================== turf ==================== */
+  { const s=(a,b,hy)=>({hip:[r1(96),hy,0], t:128, n:16, aN:{to:[170,78,19],pole:[-.4,1,.3]}, lN:a, lF:b}), P=(x,y,f)=>({to:[x,y,9],k:1,f});
+    C.heavy_sled_push=Object.assign({db:'none', hold:1, toes:'free', noLift:1, palm:'away', props:[{b:'sled',x:172,y:64}], stepU:[0,.5], keys:[s(P(112,174,76),P(44,167,28),112),s(P(82,171,56),P(74,152,40),111),s(P(44,167,28),P(112,174,76),112),s(P(74,152,40),P(82,171,56),111)]},LOOP(1.05,'Drive, step by step')); C.heavy_sled_push.keys.forEach(k=>k.aN.pole=[-.3,1,.3]); }
+  { const w=(x,y,f,z)=>({to:[x,y,z||10],k:1,f}), q=(a,b,hy)=>({hip:[112,hy,0], t:187, n:-2, sh:0, aN:{to:[165,64,13],pole:[-.3,1,.4]}, lN:a, lF:b});
+    C.backward_sled_drag=Object.assign({db:'none', hold:1, grip:'neut', toes:'free', props:[{b:'sled',x:222,y:104}], stepU:[0,.5], lines:[-1,1].map(k=>({a:'H'+k,b:[222,160,k*16],k:'band',r:.9})), keys:[q(w(134,176,92),w(88,171,58),100),q(w(116,176,90),w(112,164,78),103),q(w(88,171,58),w(134,176,92),100),q(w(112,164,78),w(116,176,90),103)]},LOOP(1.35,'Step back, toe to heel')); }
+  const ROPE=(amp,n,ph)=>[-1,1].map((k,i)=>({a:'H'+k,k:'rope',r:1.35,wave:{to:[306,179,k*5],amp,n,ph:ph*i}}));
+  C.battle_rope_waves=Object.assign({db:'none', hold:1, grip:'neut', rope:1, props:[{b:'blk',x:303,w:8,y:170,h:11,d:9,z:0}], stepU:[0,.5], lines:ROPE(15,3,.5), keys:turn(4,k=>{ const c=Math.cos(2*Math.PI*k); return {hip:[104,r1(114+1.2*Math.abs(c)),0], t:158, n:6, tw:r1(4*c), aN:{to:[152,r1(98-20*c),15],pole:[-.6,1,.5]}, aF:{to:[152,r1(98+20*c),15],pole:[-.6,1,.5]}, lN:FT(120,16)}; })},LOOP(.52,'Alternate, fast'));
+  C.battle_rope_slams=Object.assign({db:'none', hold:1, grip:'neut', rope:1, props:[{b:'blk',x:303,w:8,y:170,h:11,d:9,z:0}], stepU:[.3,.75], lines:ROPE(26,1.6,0), keys:[{hip:[111,101,0], t:170, n:2, sh:0, aN:{to:[146,62,15],pole:[-.4,1,.6]}, lN:FT(120,17)}, {hip:[118,92,0], t:179, n:2, sh:4, aN:{to:[136,1,14],pole:[-.1,.3,1]}}, {hip:[110,104,0], t:160, n:4, sh:1, aN:{to:[156,60,15],pole:[-.3,1,.6]}}, {hip:[99,119,0], t:138, n:10, sh:0, aN:{to:[148,128,15],pole:[-.7,.8,.5]}}]},LOOP(1.35,'Up, then slam'));
+  // slams: tall with the ball overhead, then the ball is thrown into the floor and picked up again
+  { const B=(x,y,z)=>({aN:{to:[x,y,7.6-z],pole:[-.1,.5,1]}, aF:{to:[x,y,7.6+z],pole:[-.1,.5,1]}}), leg={lN:FT(121,15)};
+    C.med_ball_oh_slam=Object.assign({db:'ball', props:[], stepU:[0,1], keys:[Object.assign({hip:[120,92,0], t:182, n:4, cv:-5, sh:4, bw:0, bp:[152,173,0]},B(126,-8,0),leg), Object.assign({hip:[112,97,0], t:168, cv:8, sh:2, bw:0},B(158,44,0)), Object.assign({hip:[102,110,0], t:146, n:8, cv:16, sh:0, bw:.1},B(156,112,0)), Object.assign({hip:[98,122,0], t:134, n:12, cv:18, bw:1},B(148,148,0))]},{tAB:.8,tBA:1.7,hA:.35,hB:.35,lAB:'Slam down',lBA:'Pick up and reach'});
+    C.med_ball_rot_slam=Object.assign({db:'ball', nf:'', best:'front', props:[], stepU:[0,1], keys:[Object.assign({hip:[118,94,-2], t:180, n:2, cv:-3, sh:3, tw:-18, ry:-10, bw:0, bp:[136,173,-44], lN:{to:[120,176,17],k:1,f:90}, lF:{to:[120,176,17],k:1,f:90}},B(134,-2,12)), Object.assign({hip:[116,96,-3], t:172, cv:4, sh:2, tw:6, ry:4, bw:0, lF:{to:[121,174,17],k:1,f:76}},B(154,34,-6)), Object.assign({hip:[108,108,-5], t:152, n:6, cv:12, sh:0, tw:22, ry:18, bw:.1, lF:{to:[122,171,17],k:1,f:60}},B(148,104,-26)), Object.assign({hip:[103,119,-7], t:140, n:10, cv:15, tw:30, ry:26, bw:1, lF:{to:[122,169,17],k:1,f:52}},B(138,143,-36))]},{tAB:.85,tBA:1.8,hA:.35,hB:.35,lAB:'Turn and slam',lBA:'Pick up and swing over'}); }
+  C.box_jump_step_down=Object.assign(JSON.parse(JSON.stringify(ANIM_NEXT.ply_box_jump)),{props:[{b:'box',x:142,w:52,h:44,d:24}]}); { const K=C.box_jump_step_down.keys; [2,3,4].forEach(i=>{ K[i].hip[1]-=14; K[i].lN.to[1]-=14; }); K[2].aN=[136,140,10,4]; K[2].hip[1]+=2; }
+  C.kb_emom_cond=cp('kb_swing'); C.farmers_walk_shuttle=Object.assign(cp('farmers_carry'),LOOP(1,'Quick, smooth steps'));
+  C.bear_hug_carry=Object.assign(cp('farmers_carry'),{db:'bag',grip:'neut'},LOOP(1.3,'Walk tall')); for(const q of C.bear_hug_carry.keys){ q.t=183; delete q.aF; q.aN={to:[146,72,3],pole:[.1,.7,1]}; } { const K=C.bear_hug_carry.keys; K.forEach(q=>{ q.aF={to:[147,79,3],pole:[.1,.7,1]}; }); }
+
+/* ==================== recovery ==================== */
+  // seated, feet wide: both knees drop to one side, come up, and drop to the other
+  { const F=(d)=>{ const L=(s)=>({to:[139,173,23],k:r1(1-.86*Math.abs(d)),kz:r1(s*d*1.5+.05),f:r1(104-14*Math.abs(d)),toe:r1(10+s*d*30)}); return {hip:[100,168.5,0], t:200, n:-4, tw:r1(16*d), hy:r1(10*d), cv:6, aN:{to:[72,177.5,25],pole:[-1,-.2,.3],flat:1,fd:[-.8,0,-.6]}, aF:{to:[72,177.5,25],pole:[-1,-.2,.3],flat:1,fd:[-.8,0,.6]}, lN:L(1), lF:L(-1)}; };
+    C.hip_90_90_switches=Object.assign({db:'none', toes:'free', best:'front', props:[{b:'mat',x:62,w:96,d:34}], stepU:[0,.5], keys:[F(1),F(.95),F(0),F(-1),F(-.95),F(0)]},LOOP(4.4,'Knees side to side')); }
+  // back shin up a wall, front foot flat; the chest comes up over the hips
+  C.couch_stretch=Object.assign({db:'none', nf:'', toes:'free', noLift:1, props:[{b:'wall',x:56},{b:'mat',x:62,w:38}], A:{hip:[104,140,0], t:138, n:6, cv:6, aN:{to:[146,126,10],pole:[-1,.4,.6]}, lN:[-34,181,186,1], lF:FT(150,11)}, B:{hip:[100,136.5,0], t:178, n:0, cv:-4, aN:{to:[136,122,11],pole:[-1,.4,.6]}, lN:[-27,181,186,1]}}, POSE('Chest up slowly','Ease off'));
+  { const R=54, b=38*D2R; C.band_shoulder_dislocates=Object.assign({db:'none', hold:1, best:'front', palm:'b', props:[], stepU:[0,1], lines:[{path:['H-1','H1'],k:'band',wrap:1}], keys:[18,62,106,150,194,238,282].map((a,i)=>{ const q=a*D2R, w=b*(1-.12*Math.cos(q*2)), up=Math.max(0,-Math.cos(q)); return {hip:[118,94.5,0], t:r1(180+(a>200?-2:0)), n:r1(a>200?-6:0), cv:0, sh:r1(3*up), aN:{to:[r1(118+R*Math.sin(q)*Math.cos(w)),r1(47-3*up+R*Math.cos(q)*Math.cos(w)),r1(18+R*Math.sin(w))],pole:[r1(-Math.cos(q)*10)/10,r1(Math.sin(q)*10)/10,.5]}, lN:FT(121,11)}; })}, T(2.6,2.6,.35,.35,'Up and over','Back to the front')); }
+  C.wall_ankle_mob=Object.assign({db:'none', nf:'leg', props:[{b:'wall',x:168}], A:{hip:[106,103,0], t:170, n:0, aN:{to:[166.4,58,17],pole:[-.4,1,.6],flat:1,fd:[0,-1,0],bn:[-1,0,0]}, lN:FT(141,8), lF:{to:[72,170,9],k:1,f:42}}, B:{hip:[122,110,0], t:171, lF:{to:[74,168,9],k:1,f:30}}}, T(1.6,1.6,.35,.8,'Knee toward the wall','Ease back'));
+  C.adductor_rock_back=Object.assign({db:'none', nf:'', props:[{b:'mat',x:60,w:112}], A:{hip:[99,134,0], t:105, n:-10, cv:0, aN:{to:[150,177,17],pole:[-1,.1,.4],flat:1}, lN:[0,-90,-94,1], lF:{to:[99,174.5,79],k:.2,kz:.05,f:90}}, B:{hip:[78,144,0], t:106, n:-14, cv:8, lN:[35,-89,-94,1], lF:{to:[99,174.5,78],k:.2,kz:.05,f:98}}}, T(1.8,1.6,.35,.8,'Hips back','Come forward'));
+  C.scapular_wall_slides=Object.assign({db:'none', best:'front', props:[{b:'wall',x:98}], A:{hip:[118,97,0], t:181, n:0, sh:-1, aN:{to:[110,37,42],pole:[.05,1,.75],flat:1,fd:[0,-1,0],bn:[-1,0,0]}, lN:FT(130,11)}, B:{sh:4, aN:{to:[111,-1,30],pole:[.05,.6,1],flat:1,fd:[0,-1,0],bn:[-1,0,0]}}}, T(1.8,1.8,.35,.6,'Slide up','Slide down'));
+  // front shin across the floor, back leg long behind
+  C.pigeon_stretch=Object.assign({db:'none', nf:'', toes:'free', noLift:1, props:[{b:'mat',x:22,w:142}], A:{hip:[106,163,0], t:168, n:0, cv:-6, aN:{to:[126,177.5,40],pole:[-1,.2,.6],flat:1}, lN:{to:[136,175,-9],k:.12,kz:1.7,f:104,toe:-34}, lF:[-82,-84,-84,1]}, B:{hip:[106,164,0], t:118, n:-10, cv:16, aN:{to:[164,177.5,30],pole:[-1,-.2,.7],flat:1}}}, POSE('Fold forward','Come up'));
+  // the far arm reaches out while the near hand draws its fingers back, then under
+  { const W=(fd,bn,h,n)=>({hip:[118,94.5,0], t:180, n:-6, hy:8, aF:{to:[170,60,11],pole:[-.2,1,.4],flat:1,fd,bn}, aN:{to:h,pole:[-.4,1,.8]}, lN:FT(121,11)});
+    C.wrist_ext_flex_mob=Object.assign({db:'none', nf:'', props:[], stepU:[0,1], keys:[W([.1,-1,0],[-1,-.1,0],[169,49,-7]),W([.6,-.8,0],[-.8,-.6,0],[173,52,-7]),W([1,.1,0],[.1,-1,0],[178,60,-7]),W([.6,.8,0],[.8,-.6,0],[173,69,-7]),W([.1,1,0],[1,-.1,0],[168,73,-7])]}, T(2.6,2.6,1.4,1.4,'Fingers back, then under','And back','Hold')); }
+  C.seated_neck_trap_release=Object.assign({db:'none', best:'front', nf:'', props:[{b:'bench',x:56,w:62}], A:{hip:[102,135,0], t:180, n:0, nl:0, sh:0, aN:{to:[126,127,12],pole:[-1,.3,.6]}, aF:{to:[100,144,21],pole:[-.6,-.2,1]}, lN:FT(142,11)}, B:{nl:30, rl:2, sh:-1}}, POSE('Ear to your shoulder','Head up'));
+  C.legs_up_the_wall=Object.assign({db:'none', toes:'free', pitch:20, props:[{b:'wall',x:146,top:66},{b:'mat',x:36,w:106}], A:{hip:[128,169,0], t:272, n:-5, aN:{to:[92,177.5,46],pole:[0,.2,1],flat:1}, lN:[174,175,150,3]}, B:{hip:[128,168.6,0], lN:[173.5,174.5,149,3]}}, HOLD);
+  C.seated_hip_ham_mob=Object.assign({db:'none', nf:'', props:[{b:'bench',x:56,w:62}], A:{hip:[104,135,0], t:179, n:0, cv:0, aN:{to:[140,126,10],pole:[-1,.4,.6]}, lN:{to:[178,170.5,10],k:1,f:150}, lF:FT(136,11)}, B:{hip:[103,135,0], t:142, n:0, cv:6, aN:{to:[158,146,9],pole:[-1,-.2,.7]}, aF:{to:[140,126,12],pole:[-1,-.2,.7]}}}, POSE('Hinge forward','Sit up')); C.seated_hip_ham_mob.A.aF={to:[136,129,11],pole:[-1,.4,.6]};
+  return C; })();
+setClips(ANIM_CARDIO);
+
 /* ---------- 3D form figure engine ----------
    World: X forward (the way the figure faces in the side view), Y down, Z sideways.
    Near limbs (aN, lN) sit on the -Z side, far limbs (aF, lF) on +Z.
@@ -9746,8 +9823,8 @@ function skeleton0(an,P,bld){
   if(BG&&!(an&&an.noLift)){ const up=-ant[1], low=smo01((hip[1]-106)/10); if(up>.5) hip[1]-=BG.back*low*smo01((up-.5)/.35); else if(up<-.5) hip[1]-=BG.front*low*smo01((-up-.5)/.35); }
   const [tU,antU0]=frm(P.t-cv/2), [pdir,pant]=frm(P.t+cv/2), antU= tw? rotAx(antU0,tU,-tw): antU0, latU= tw? rotAx(lat,tU,-tw): lat;   // chest and pelvis frames
   const neckB=add3(hip,mul3(tdir,L.T*chord)), shC=add3(neckB,mul3(tU,(P.sh||0)-4.6));
-  let hd=sag(P.t-cv/2+(P.n||0)); if(rl) hd=rotX(hd,rl*.4); const headC=add3(neckB,mul3(hd,L.NECK+L.HR*.85)); let headAnt=nrm3([-hd[1],hd[0],0]); { const hy= P.hy!=null&&P.hy? P.hy: tw*.35; if(hy) headAnt=rotAx(headAnt,hd,-hy); }
-  const S={bw,bld,hip,tdir,ant,lat,tU,antU,latU,pdir,pant,cv,tw,rl,neckB,headC,headAnt,arms:{},legs:{},ru:P._u||0,kr:P.kr||0};
+  let hd=sag(P.t-cv/2+(P.n||0)); if(rl) hd=rotX(hd,rl*.4); if(P.nl) hd=rotX(hd,P.nl); /* nl: ear toward the near shoulder */ const headC=add3(neckB,mul3(hd,L.NECK+L.HR*.85)); let headAnt=nrm3([-hd[1],hd[0],0]); { const hy= P.hy!=null&&P.hy? P.hy: tw*.35; if(hy) headAnt=rotAx(headAnt,hd,-hy); }
+  const S={bw,bld,hip,tdir,ant,lat,tU,antU,latU,pdir,pant,cv,tw,rl,neckB,headC,headAnt,arms:{},legs:{},ru:P._u||0,kr:P.kr||0,bw:P.bw||0,bp:P.bp};
   if(cv||tw||rl){ const q=spineAt(S,.01); S.pdir=q.u; S.pant=q.f; S.pc=q.c; }   // the hip end of the trunk, where the legs join
   for(const s of [-1,1]){
     const hipJ=[hip[0],hip[1],hip[2]+s*HW], spec=s<0? P.lN: P.lF;
@@ -10002,7 +10079,7 @@ const LINEK={cable:{r:.62,sw:1.1,cl:'cbl'}, band:{r:1.1,sw:2.2,cl:'bnd'}, rope:{
    path: a run of body points (a band down from the hand, under both feet and up to the other hand).
    wrap: pulled tight between its ends, then pushed off the skin wherever it would cut in, so it lies across the body.
    loop: a closed band round both legs (knees, ankles) or round the chest. */
-const lineBends=ln=>!!(ln.path||ln.wrap||ln.loop);
+const lineBends=ln=>!!(ln.path||ln.wrap||ln.loop||ln.wave);
 function limbR(S,t,kind){ const b=1+.18*((S.bld&&S.bld.mus)? S.bld.fat: .3); return kind==='th'? (7.6-2.6*t)*b: (t<.35? 5.4: 6.4-3.2*t)*1.05; }
 function offBody(S,p,r,own){ let q=p;
   if(typeof GL!=='undefined'&&GL.torsoDims&&S.bld&&S.bld.mus){ const D=GL.torsoDims(S.bld), [t,x,z,fr]=onSpine(S,q); if(t>-.05&&t<1.02){ const i=Math.max(0,Math.min(19,Math.floor(t*20))), k=Math.max(0,Math.min(1,t*20-i)), A=D[i], B=D[i+1], sd=A[1]+(B[1]-A[1])*k+r, f=A[2]+(B[2]-A[2])*k+r, b=A[3]+(B[3]-A[3])*k-r, zc=(f+b)/2, hz=(f-b)/2, n=2.3;
@@ -10012,6 +10089,8 @@ function offBody(S,p,r,own){ let q=p;
   for(const s of [-1,1]){ const ar=S.arms[s]; if(!ar) continue; const ab=sub3(ar.E,ar.sh), t=Math.max(0,Math.min(1,dot3(sub3(q,ar.sh),ab)/dot3(ab,ab))), c=add3(ar.sh,mul3(ab,t)), d=sub3(q,c), R=(t<.35? 7.4-6*t: 5.7-1.2*t)+r, m=len3(d); if(m<R&&m>.01) q=add3(c,mul3(d,R/m)); }
   return q; }
 function linePts(S,ln){
+  // a battle rope: it leaves the hand, sags to the floor and runs to its anchor, with waves travelling down it (needs rope:1 on the clip)
+  if(ln.wave){ const H=ptRef(S,ln.a), Z=ln.wave.to, N=56, out=[]; for(let i=0;i<=N;i++){ const t=i/N, q=lerp3(H,Z,t), sag=1-Math.pow(1-t,3.2), y=H[1]+(GY-1.6-H[1])*sag, w=ln.wave.amp*(1-Math.pow(1-Math.min(1,t/.35),2))*Math.pow(1-t,1.1)*1.7*(.5-.5*Math.cos(2*Math.PI*(ln.wave.n*t-S.ru+(ln.wave.ph||0)))); out.push([q[0],Math.min(GY-1.4,y-w),q[2]]); } return out; }
   if(ln.loop){ const l=S.legs, r0=(ln.r||LINEK.band.r); if(ln.loop==='chest'){ const t=ln.t||.76, q=spineAt(S,t), D=GL.torsoDims? GL.torsoDims(S.bld)[Math.round(t*20)]: [0,13,9,-9], out=[], n=2.3, f=D[2]+r0, b=D[3]-r0, zc=(f+b)/2, hz=(f-b)/2, sd=D[1]+r0;
       for(let k=0;k<32;k++){ const a=k/32*2*Math.PI, c=Math.cos(a), s=Math.sin(a), x=Math.sign(s)*Math.pow(Math.abs(s),2/n)*sd, z=zc+Math.sign(c)*Math.pow(Math.abs(c),2/n)*hz; out.push(add3(add3(q.c,mul3(q.l,x)),mul3(q.f,z))); } out.closed=1; return out; }
     if(!l[-1]||!l[1]) return [S.hip,S.hip]; const kn=ln.loop!=='ankles', t=ln.t||(kn?.84:.8), C=[-1,1].map(s=>kn? lerp3(l[s].hipJ,l[s].K,t): lerp3(l[s].K,l[s].A,t)), R=limbR(S,t,kn?'th':'sh')+r0*.6;
@@ -10056,7 +10135,7 @@ function ptRef(S,ref){ if(Array.isArray(ref)) return ref;
   const m=/^([HKAB])(-?1)$/.exec(ref); if(m){ const s=+m[2]; if(m[1]==='H'&&a[s]) return add3(a[s].H,mul3(nrm3(sub3(a[s].H,a[s].E)),2)); if(m[1]==='K'&&l[s]) return l[s].K; if(m[1]==='A'&&l[s]) return l[s].A; if(m[1]==='B'&&l[s]) return l[s].ball; }
   return S.hip; }
 let DBEXT=null;
-const KBR=8.2, KBS={kb:1,kbn:1,kb1:1,kbf:1,kb2:2};   // how many kettlebells each way of holding them needs
+const BALLR=7.4, BAGR=6.6, KBR=8.2, KBS={kb:1,kbn:1,kb1:1,kbf:1,kb2:2};   // how many kettlebells each way of holding them needs
 const DBSIZE={'5':4.6,'8':5.2,'10':5.6,'12':6,'15':6.4,'20':7,'25':7.6,'30':8,'35':8.3,'40':8.6,'45':8.9,'50':9.2};
 
 /* ---------- props ---------- */
@@ -10166,6 +10245,10 @@ function dbPlace(an,S,size){
   // one hand, one bell (kb1 near, kbf far, kb2 one each): it hangs from the fist, and as kr goes to 1 it rolls round to rest on the back of the forearm
   if(db==='kb1'||db==='kbf'||db==='kb2') for(const s of [-1,1]){ const a=S.arms[s]; if(!a||db==='kb1'&&s>0||db==='kbf'&&s<0) continue; const df=nrm3(sub3(a.H,a.E)), g=gripOf(an,S,s), r=an.kbr||KBR, w=smo01(S.kr);
     const v=nrm3(add3(mul3(df,1-w-.42*w),mul3(g.palm,-(w*.95+Math.sin(w*Math.PI)*.35)))); out.push({c:add3(a.H,mul3(v,r*1.38)),u:mul3(v,-1),x:g.h,tags:['db'+s,'hd'+s,'wr'+s],kind:'kb',size:r}); }
+  // a slam ball between the palms; as bw goes to 1 it leaves them for the spot bp (a slam into the floor)
+  if(db==='ball'&&S.arms[-1]&&S.arms[1]){ const m=lerp3(S.arms[-1].H,S.arms[1].H,.5), c=add3(m,mul3(nrm3(sub3(m,lerp3(S.arms[-1].E,S.arms[1].E,.5))),2)); out.push({c:S.bp&&S.bw? lerp3(c,S.bp,smo01(S.bw)): c,u:[0,-1,0],tags:['db-1','db1','hd-1','hd1'],kind:'kb',size:BALLR}); }
+  // a sandbag hugged high across the chest
+  if(db==='bag'){ const q=spineAt(S,.66), D=GL.torsoDims? GL.torsoDims(S.bld)[13]: [0,13,9,-9]; out.push({c:add3(q.c,mul3(q.f,D[2]+BAGR-.6)),u:q.l,tags:['torso','db1','db-1'],kind:'roller',size:BAGR,half:20}); }
   if(db==='hip'&&S.dbc) out.push({c:S.dbc,u:[0,0,1],tags:['db-1','db1','dbh','torso']});
   if(db==='knee'&&S.legs[-1]&&S.legs[1]){ const k=lerp3(S.legs[-1].K,S.legs[1].K,.5); out.push({c:add3(k,[-5,-5.2*S.bw-size,0]),u:[0,0,1],tags:['db-1','db1','dbk']}); }
   return out;
@@ -10328,7 +10411,7 @@ function extentOf(an){ if(an._ext) return an._ext; let x0=1e9,x1=-1e9; poses(an)
 // the corners of the newer kit (figkit.js), so pictures leave room for it
 function kitCorners(p){ const B=(x0,x1,y0,y1,z)=>[x0,x1].flatMap(x=>[y0,y1].flatMap(y=>z.map(q=>[x,y,q]))), w=p.w||0;
   return p.b==='dips'? B(p.x-w/2,p.x+w/2,p.y,GY,[-(p.z||25),p.z||25]): p.b==='box'? B(p.x,p.x+w,GY-p.h,GY,[(p.z||0)-(p.d||20),(p.z||0)+(p.d||20)]): p.b==='post'? B(p.x-9,p.x+9,p.top==null?14:p.top,GY,[(p.z||0)-9,(p.z||0)+9])
-    : p.b==='barre'? (p.ax==='z'? B(p.x-2,p.x+2,p.y,GY,[-w/2,w/2]): B(p.x-w/2,p.x+w/2,p.y,GY,[p.z])): p.b==='plet'? B(p.x-w/2,p.x+w/2,GY-p.h,GY,[p.z]): p.b==='mat'? B(p.x,p.x+w,GY-1,GY,[(p.z||0)-(p.d||22),(p.z||0)+(p.d||22)]): p.box? B(p.x+p.box[0],p.x+p.box[1],p.box[2],GY,[(p.z||0)-p.box[3],(p.z||0)+p.box[3]]): []; }
+    : p.b==='barre'? (p.ax==='z'? B(p.x-2,p.x+2,p.y,GY,[-w/2,w/2]): B(p.x-w/2,p.x+w/2,p.y,GY,[p.z])): p.b==='plet'? B(p.x-w/2,p.x+w/2,GY-p.h,GY,[p.z]): p.b==='mat'? B(p.x,p.x+w,GY-1,GY,[(p.z||0)-(p.d||22),(p.z||0)+(p.d||22)]): p.b==='treadmill'? B(p.x-(p.w||128)/2,p.x+(p.w||128)/2,p.top||74,GY,[-22,22]): p.b==='stairs'? B(p.x-46,p.x+48,(p.y||62)-18,GY,[-27,27]): p.b==='cardio'? B(p.x-(p.w||110)+(p.r||19),p.x+(p.r||19),(p.top||62)-9,GY,[-17,17]): p.b==='ski'? B(p.x-46,p.x+18,-12,GY,[-20,20]): p.b==='sled'? B(p.x-15,p.x+51,p.y||62,GY,[-22,22]): p.box? B(p.x+p.box[0],p.x+p.box[1],p.box[2],GY,[(p.z||0)-p.box[3],(p.z||0)+p.box[3]]): []; }
 function panelExt(an,v,ox){
   const cam=camera(v,ox,an), ext=extentOf(an); let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
   const add=(q,mx,my)=>{ x0=Math.min(x0,q[0]-mx); x1=Math.max(x1,q[0]+mx); y0=Math.min(y0,q[1]-my); y1=Math.max(y1,q[1]+my); };
@@ -10337,6 +10420,7 @@ function panelExt(an,v,ox){
   const US=[0,.2,.4,.6,.8,1]; if(an._K){ const n=an._K.length; for(let i=0;i<n;i++){ US.push(an.cyc? i/n: i/(n-1)); US.push(an.cyc? (i+.5)/n: Math.min(1,(i+.5)/(n-1))); } } else if(an._M) US.push(.5,.25,.75);
   for(const u of US){ const P=poseAt(an,u), S=skeleton(an,P,BUILD); drawView(an,P,{},cam,BUILD);
     add(proj(S.headC,cam),(L.HR+1)*cam.s,(L.HR+1)*cam.s); add(proj(S.hip,cam),12*cam.s,8*cam.s); add(proj(S.neckB,cam),14*cam.s,6*cam.s);
+    for(const q of dbPlace(an,S,DBSIZE[an.wt||'25']||7.6)) if(q.kind==='kb') add(proj(q.c,cam),(q.size+2)*cam.s,(q.size+2)*cam.s);
     for(const s of [-1,1]){ const a=S.arms[s], l=S.legs[s];
       if(a){ add(proj(a.sh,cam),8*cam.s,8*cam.s); add(proj(a.E,cam),6*cam.s,6*cam.s); add(proj(a.H,cam),6*cam.s,6*cam.s); }
       if(l){ add(proj(l.K,cam),7*cam.s,7*cam.s); add(proj(l.toe,cam),4*cam.s,3*cam.s); add(proj(l.heel,cam),4*cam.s,3*cam.s); } } }
@@ -10830,7 +10914,7 @@ const FB={};
    Sizes are in the figure's own units (see fig3d.js). Shapes that every clip shares are made once and kept (userData.keep). */
 const KIT=(()=>{
   if(typeof THREE==='undefined'||typeof FB==='undefined'||!FB.plain) return null;
-  const M={iron:FB.plain('#33343f',.30), face:FB.plain('#454755',.22), bar:FB.plain('#a4a7b6',.72), grip:FB.plain('#7f8292',.45), pad:FB.plain('#46435a',.10), padlt:FB.plain('#5a566f',.10), leg:FB.plain('#6b6c80',.38), frame:FB.plain('#565869',.34), step:FB.plain('#54516a',.08), mat:FB.plain('#3b394d',.04), wall:FB.plain('#b9b3bd',0), cable:FB.plain('#8b8ea3',.35), band:FB.plain('#e0744a',.1), rope:FB.plain('#3a3a46',.03), pin:FB.plain('#e8743f',.2), ring:FB.plain('#b98a5e',.2), wood:FB.plain('#a97f58',.15), rubber:FB.plain('#2c2d37',.06), ball:FB.plain('#4b4d61',.12)};
+  const M={iron:FB.plain('#33343f',.30), face:FB.plain('#454755',.22), bar:FB.plain('#a4a7b6',.72), grip:FB.plain('#7f8292',.45), pad:FB.plain('#46435a',.10), padlt:FB.plain('#5a566f',.10), leg:FB.plain('#6b6c80',.38), frame:FB.plain('#565869',.34), step:FB.plain('#54516a',.08), mat:FB.plain('#3b394d',.04), wall:FB.plain('#b9b3bd',0), cable:FB.plain('#8b8ea3',.35), band:FB.plain('#e0744a',.1), rope:FB.plain('#6d6878',.03), pin:FB.plain('#e8743f',.2), ring:FB.plain('#b98a5e',.2), wood:FB.plain('#a97f58',.15), rubber:FB.plain('#2c2d37',.06), ball:FB.plain('#4b4d61',.12)};
   const GEO={}, keep=(k,f)=>{ if(!GEO[k]){ GEO[k]=f(); GEO[k].userData.keep=1; } return GEO[k]; }, mesh=(g,m)=>new THREE.Mesh(g,m);
   // a shape turned on a lathe: pts are [radius, height] from bottom to top; hard corners stay crisp because each gets its own small bevel
   const lathe=(pts,n)=>new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(Math.max(0,p[0]),p[1])),n||40);
@@ -10862,6 +10946,8 @@ const KIT=(()=>{
   function kettlebell(r){ const g=new THREE.Group(), k=r/8.2, B=[[0,-7.1],[4.4,-7.1],[5.0,-6.9]]; for(let a=-52;a<=52;a+=8) B.push([8.2*Math.cos(a*Math.PI/180),8.2*Math.sin(a*Math.PI/180)]); B.push([4.4,7.0],[3.2,7.5],[0,7.7]);
     const b=mesh(keep('kb',()=>lathe(B,40)),M.iron), h=mesh(keep('kbh',()=>tube([[-3.7,5.2,0],[-5.0,7.6,0],[-5.3,9.6,0],[-4.2,11.3,0],[-1.6,11.95,0],[1.6,11.95,0],[4.2,11.3,0],[5.3,9.6,0],[5.0,7.6,0],[3.7,5.2,0]],1.2,60,12)),M.grip), c=mesh(keep('kbc',()=>lathe([[8.24*Math.cos(.11),-.9],[8.3,-.7],[8.3,.7],[8.24*Math.cos(.11),.9]],40)),M.pin); g.add(b,h,c); g.scale.setScalar(k); return g; }
   const roller=(r,H)=>mesh(keep('ro'+r+'|'+H,()=>lathe([[0,-H],[r*.62,-H],[r*.9,-H+r*.12],[r,-H+r*.45],[r,H-r*.45],[r*.9,H-r*.12],[r*.62,H],[0,H]],26)),M.pad);
+  const ball=r=>{ const g=new THREE.Group(); g.add(mesh(keep('ba'+r,()=>new THREE.SphereGeometry(r,36,24)),M.ball)); const a=mesh(keep('bs2'+r,()=>new THREE.TorusGeometry(r*.995,.22,6,48)),M.pin), b=mesh(a.geometry,M.rubber); a.rotation.x=Math.PI/2; b.rotation.y=Math.PI/2; g.add(a,b); return g; };
+  const bag=(r,H)=>{ const g=new THREE.Group(); g.add(mesh(keep('bag',()=>lathe([[0,-H],[r*.55,-H+.2],[r*.88,-H+1.6],[r,-H+4.5],[r*1.02,-H*.3],[r*.99,H*.3],[r,H-4.5],[r*.88,H-1.6],[r*.55,H-.2],[0,H]],30)),M.ball)); for(const s of [-1,1]) g.add((o=>{ o.position.y=s*H*.55; return o; })(mesh(keep('bgs',()=>lathe([[r*.98,-1.3],[r*1.05,-1],[r*1.05,1],[r*.98,1.3]],30)),M.rubber))); return g; };
   // straight parts drawn between two points: one unit long from y=0 to y=1, stretched to fit
   function rod(kind,r,len){ const L=Math.max(1,len||10); if(kind==='plate') return lathe([[r*.2,0],[r*.3,0],[r*.36,.2],[r*.74,.2],[r*.8,0],[r*.95,0],[r,.18],[r,.82],[r*.95,1],[r*.8,1],[r*.74,.8],[r*.36,.8],[r*.3,1],[r*.2,1]],40);
     if(kind==='pad'){ const e=Math.min(.3,r*.5/L); return lathe([[0,0],[r*.62,0],[r*.9,e*.3],[r,e],[r,1-e],[r*.9,1-e*.3],[r*.62,1],[0,1]],22); }
@@ -10893,11 +10979,25 @@ const KIT=(()=>{
     mat(put,p,GY){ put(mesh(rbox(p.w,1.8,2*(p.d||22),.8),M.mat),[p.x+p.w/2,GY-.5,p.z||0]); },
     // an upright post, for anchors and for holding on to
     post(put,p,GY){ const top=p.top==null?14:p.top, h=GY-top; put(mesh(rbox(3.8,h,3.8,1),M.frame),[p.x,(top+GY)/2,p.z||0],{at:[p.x,p.z||0],r:2}); put(mesh(rbox(20,2.8,20,1.2),M.leg),[p.x,GY-1.4,p.z||0],{at:[p.x,p.z||0],r:2}); if(p.y!=null) put(mesh(keep('ank',()=>rbox(5.6,4,5.6,1)),M.pin),[p.x,p.y,p.z||0],{at:[p.x,p.z||0],r:2}); },
+    /* cardio machines (h: how high the running surface is, up: its slope in degrees) */
+    treadmill(put,p,GY){ const u=(p.up||0)*Math.PI/180, cx=p.x, h=p.h||9, L=p.w||128, D=20, at=(dx,dy,z)=>[cx+dx*Math.cos(u)+dy*Math.sin(u), GY-h-dx*Math.sin(u)+dy*Math.cos(u), z], tip=(o,dx,dy,z)=>{ o.rotation.z=u; put(o,at(dx,dy,z)); };
+      tip(mesh(rbox(L,2.2,2*D-7,.8),M.rubber),0,1.1,0); for(const s of [-1,1]) tip(mesh(rbox(L+4,4.6,5,1.4),M.frame),0,1.6,s*D); tip(mesh(rbox(16,6.5,2*D+3,2),M.leg),L/2-4,1,0); for(const e of [-1,1]) tip(mesh(new THREE.CylinderGeometry(2,2,2*D-7,18).rotateX(Math.PI/2),M.grip),e*(L/2-1),1.6,0);
+      const X=cx+L/2-9, top=p.top||74, by=GY-h-(L/2-9)*Math.sin(u); for(const s of [-1,1]){ put(mesh(rbox(4,by-top,4,1.2),M.frame),[X,(by+top)/2,s*(D+.5)]); put(mesh(new THREE.CylinderGeometry(1.5,1.5,30,16).rotateZ(Math.PI/2),M.grip),[X-14,top+16,s*(D+.5)]); } put(mesh(rbox(5,16,2*D+4,2),M.leg),[X+1,top+2,0]); put(mesh(rbox(1.2,10,26,.5),M.pin),[X-2.2,top+1,0]); },
+    // the climbing frame of a stair machine: a low base, side panels and rails; the two steps move with the feet
+    stairs(put,p,GY){ const x=p.x; put(mesh(rbox(92,5,46,2),M.leg),[x,GY-2.5,0]); for(const s of [-1,1]){ put(mesh(rbox(58,40,4,3),M.frame),[x+16,GY-24,s*25]); put(mesh(new THREE.CylinderGeometry(1.5,1.5,60,16).rotateZ(Math.PI/2),M.grip),[x+12,p.y||62,s*25]); put(mesh(rbox(3.6,GY-42-(p.y||62),3.6,1.1),M.frame),[x+36,((p.y||62)+GY-42)/2,s*25]); } put(mesh(rbox(5,18,48,2),M.leg),[x+45,(p.y||62)-8,0]); put(mesh(rbox(1.2,10,26,.5),M.pin),[x+42,(p.y||62)-9,0]); put(mesh(rbox(3.6,GY-40-(p.y||62),8,1.1),M.frame),[x+45,((p.y||62)+GY-40)/2,0]); },
+    // the fixed frame of an elliptical or a fan bike: base, front housing with its wheel or fan, and a post with a console
+    cardio(put,p,GY){ const x=p.x, R=p.r||19; put(mesh(rbox(p.w||110,4,7,1.6),M.frame),[x-(p.w||110)/2+R,GY-2.6,0]); for(const e of [0,1]) put(mesh(rbox(5.4,3,34,1.3),M.leg),[x+R-3-e*((p.w||110)-6),GY-1.5,0]); const y=GY-R-5; put(mesh(new THREE.CylinderGeometry(R,R,7,48).rotateX(Math.PI/2),M.iron),[x,y,0]); put(mesh(new THREE.TorusGeometry(R,1.1,10,56),M.grip),[x,y,0]); if(p.fan) for(let i=0;i<8;i++){ const o=mesh(keep('fan'+R,()=>rbox(R*1.8,2.6,8.4,.6)),M.face); o.rotation.z=i*Math.PI/8; put(o,[x,y,0]); } put(mesh(new THREE.CylinderGeometry(R*.3,R*.3,9,28).rotateX(Math.PI/2),M.pin),[x,y,0]);
+      const t=p.top||62; put(mesh(rbox(4.4,y-t,4.8,1.3),M.frame),[x-2,(y+t)/2,0]); put(mesh(rbox(3.4,12,20,1.6),M.leg),[x-3,t-3,0]); },
+    seat(put,p,GY){ put(mesh(rbox(p.w||24,5,p.d||17,2.3),M.pad),[p.x,p.y+2.5,0]); put(mesh(rbox(4,GY-p.y-7,4.4,1.1),M.frame),[p.x+(p.dx||0),(p.y+5+GY-3)/2,0]); },
+    // a ski trainer: a tall column on a base, with the cords coming out of its top
+    ski(put,p,GY){ const x=p.x; put(mesh(rbox(11,GY+10,15,2.4),M.frame),[x,(GY-10)/2,0]); put(mesh(rbox(64,3.4,40,1.6),M.leg),[x-14,GY-1.7,0]); put(mesh(rbox(13,15,24,3),M.iron),[x-1,-4,0]); put(mesh(rbox(2,13,17,.8),M.leg),[x-6.4,62,0]); put(mesh(rbox(1,8,12,.4),M.pin),[x-7.6,61,0]); },
+    // a turf sled: two runners, a deck with plates on its post, and the two uprights to push on
+    sled(put,p,GY){ const x=p.x; for(const s of [-1,1]){ put(mesh(rbox(66,3,6,1.4),M.leg),[x+18,GY-1.6,s*19]); put(mesh(new THREE.CylinderGeometry(1.7,1.7,GY-12-(p.y||62),18),M.bar),[x,(GY-12+(p.y||62))/2,s*19]); put(mesh(new THREE.CylinderGeometry(2,2,20,18),M.grip),[x,(p.y||62)+12,s*19]); } put(mesh(rbox(46,3,40,1.2),M.frame),[x+18,GY-6,0]); put(mesh(rbox(5,8,42,1.4),M.frame),[x,GY-9,0]); put(mesh(new THREE.CylinderGeometry(1.7,1.7,28,16),M.bar),[x+22,GY-21,0]); for(let i=0;i<3;i++){ const g=plate(i<2?15:12,4.2); put(g,[x+22,GY-10-i*4.4,0]); } },
     // a pull-up bar hung from two short arms, with darker grips where the hands go
     pullbar(put,p){ const c=(y,r,h,z,m)=>{ const o=mesh(new THREE.CylinderGeometry(r,r,h,18),m); o.rotation.x=Math.PI/2; put(o,[p.x,y,z]); }; const L=p.len||42; c(p.y,1.3,2*L,0,M.bar); for(const s of [-1,1]){ c(p.y,1.5,17,s*(L>46? L-13: 22),M.grip); put(mesh(rbox(3.6,19,3.4,1),M.frame),[p.x,p.y-7.6,s*(L+.4)]); put(mesh(rbox(9,2.6,6,1),M.leg),[p.x,p.y-16.2,s*(L+.4)]); } }
   };
   const ringGeo=()=>keep('rng',()=>new THREE.TorusGeometry(4.7,1.0,12,40));
-  return Object.assign(kit,{M,ringGeo,rbox,lathe,tube,dumbbell,barbell,ezbar,handle,kettlebell,plate,roller,rod}); })();
+  return Object.assign(kit,{M,ringGeo,rbox,lathe,tube,dumbbell,barbell,ezbar,handle,kettlebell,plate,roller,rod,ball,bag}); })();
 
 /* ---------- 3D figure (WebGL) ----------
    The body is real 3D geometry, so the graphics card decides what is in front pixel by pixel:
@@ -10934,7 +11034,7 @@ const GL={ok:false};
     const nf=an.nf||'', scene=new THREE.Scene(), rf=x=>x&&typeof x==='object'&&!Array.isArray(x)? x.r: x;   // a line end given as an offset from a hand still means the hand holds it
     // which hands are closed round something (-1 near, 1 far)
     const holds={}; for(const s of [-1,1]){ const own=x=>{ const q=rf(x); return typeof q==='string'&&(q==='Hc'||q==='H'+s||/^R/.test(q)); };
-      holds[s]= an.hold? an.hold===1||an.hold===(s<0?'near':'far'): ['near','kbn','kb1'].includes(an.db)&&s>0||(an.db==='far'||an.db==='kbf')&&s<0? (an.lines||[]).some(l=>(l.path||[l.a,l.b]).some(own)): (an.db&&!['none','hip','knee','barback','roller'].includes(an.db))||an.db==='barback'||(an.props||[]).some(p=>p.b==='pbar')||(an.lines||[]).some(l=>(l.path||[l.a,l.b]).some(own)); }
+      holds[s]= an.hold? an.hold===1||an.hold===(s<0?'near':'far'): ['near','kbn','kb1'].includes(an.db)&&s>0||(an.db==='far'||an.db==='kbf')&&s<0? (an.lines||[]).some(l=>(l.path||[l.a,l.b]).some(own)): (an.db&&!['none','hip','knee','barback','roller','ball','bag'].includes(an.db))||an.db==='barback'||(an.props||[]).some(p=>p.b==='pbar')||(an.lines||[]).some(l=>(l.path||[l.a,l.b]).some(own)); }
     const fig=FB.make(scene,bld,{lod:FB.lodFor(bld,px||500)}); fig.heat(m,/arm|both/.test(nf),/leg|both/.test(nf));
     // what the hands hold: dumbbells, a barbell or handle, or a kettlebell
     const size=DBSIZE[an.wt||'25']||7.6, dbs=[];
@@ -10943,6 +11043,7 @@ const GL={ok:false};
     else if(KBS[an.db]) for(let i=0;i<KBS[an.db];i++) hold(KIT.kettlebell(an.kbr||KBR));
     else if(an.db==='barhip') hold(KIT.barbell(BARS.bar));
     else if(an.db==='roller') hold(KIT.roller(4.2,15));
+    else if(an.db==='ball') hold(KIT.ball(BALLR)); else if(an.db==='bag') hold(KIT.bag(BAGR,20));
     else { const nDb= an.db==='pair'? 2: (an.db&&an.db!=='none')? 1: 0; for(let i=0;i<nDb;i++) hold(KIT.dumbbell(size)); }
     // cables and bands
     const cords=(an.lines||[]).map(ln=>{ if(lineBends(ln)){ const o=new THREE.Mesh(new THREE.BufferGeometry(),{band:MAT.band,rope:MAT.rope}[ln.k]||MAT.cable); o.matrixAutoUpdate=false; o.frustumCulled=false; scene.add(o); return {o,ln,tube:1}; }
