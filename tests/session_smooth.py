@@ -21,6 +21,9 @@ def E(pg,c): return pg.evaluate("c=>window.__t(c)",c)
 def ff(pg,ms): E(pg,f"({FF})({ms})"); pg.wait_for_timeout(60)
 def st(pg): return json.loads(E(pg,ST))
 def tap(pg,sel): pg.click(sel); pg.wait_for_timeout(120)
+def begin(pg):   # a move not started yet waits behind Start
+    b=pg.locator('#ses .pane:not(.peek) [data-act=begin]')
+    if b.count(): b.first.click(); pg.wait_for_timeout(150)
 def start_day(pg,d):
     E(pg,f"ui.date='{d}'"); E(pg,"go('today')"); pg.wait_for_timeout(300)
     pg.click('[data-act=start]'); pg.wait_for_timeout(900)
@@ -56,7 +59,7 @@ with sync_playwright() as p:
     ok(E(pg,"!(S.pref.no||{})['%s']"%bb[1]), 'plain swap does not set the move aside')
     # --- a set: rest, the panel with Confirm, back to the move
     E(pg,f"(()=>{{ ui.active='{a[0]}'; render(); return 1; }})()"); pg.wait_for_timeout(300)
-    pg.click('#ses .pane:not(.peek) [data-act=set]'); pg.wait_for_timeout(1500); ff(pg,1500)
+    begin(pg); pg.click('#ses .pane:not(.peek) [data-act=set]'); pg.wait_for_timeout(1500); ff(pg,1500)
     s=st(pg); print(s)
     ok(s['R'] and 'Confirm' in pg.inner_text('#ses .pane:not(.peek) .sxl-p'), 'set done panel has Confirm')
     ok('Next up' not in pg.inner_text('#ses .pane:not(.peek) .sxl-p'), 'no Next up mid-move')
@@ -75,13 +78,14 @@ with sync_playwright() as p:
     pg.wait_for_timeout(900); pg.screenshot(path=_os.path.join(_T,'out',f'smooth_nextup_{W}.png'))
     ok('Skip rest' not in (s['btns'] or ''), f"no rest buttons between moves {s['btns']}")
     if s['R']:
-        ok(s['R']['up'] and s['pill'].startswith('Rested'), f"same main muscle: the Ready bar counts the rest first {s['pill']}")
+        sub=lambda: E(pg,"(document.querySelector('#ses .pane:not(.peek) .s-subact')||{}).innerText||''")
+        ok(s['R']['up'] and sub().startswith('Resting') and s['btns']=='Start', f"same main muscle: a quiet count of the rest under Start {sub()!r}")
         ff(pg,(s['R']['mark']-s['R']['el']+1)*1000); s4=st(pg)
-        ok(not s4['R'] and s4['pill'].startswith('Ready') and not s4['T'], f"at the usual rest: Ready, the count stops, nothing started {s4['pill']}")
+        ok(not s4['R'] and sub().startswith('Rested') and s4['btns']=='Start' and not s4['T'], f"at the usual rest: Rested, the count stops, nothing started {sub()!r}")
     else:
-        ok(s['pill'].startswith('Ready'), f"a different main muscle: Ready straight away, no clock {s['pill']}")
+        ok(s['btns']=='Start' and not s['pill'], f"a different main muscle: Start straight away, no clock {s['btns']}")
     ff(pg,240000); s5=st(pg)
-    ok(not s5['R'] and not s5['T'] and s5['active']==nx and s5['pill'].startswith('Ready'), f"minutes later: still Ready on that move, nothing counting or started {s5['R']} {s5['pill']}")
+    ok(not s5['R'] and not s5['T'] and s5['active']==nx and s5['btns']=='Start', f"minutes later: still waiting on that move, nothing counting or started {s5['R']} {s5['btns']}")
     pg.wait_for_timeout(900); pg.screenshot(path=_os.path.join(_T,'out',f'smooth_switched_{W}.png'))
     print('errs',errs[:5])
     b.close()
@@ -93,7 +97,7 @@ with sync_playwright() as p:
     start_day(pg,d)
     cid=E(pg,"itemsFor(ui.date).find(i=>i.blk==='cardio'&&exOf(i).type==='time'&&i.sets>1).id")
     E(pg,f"(()=>{{ ui.active='{cid}'; render(); return 1; }})()"); pg.wait_for_timeout(300)
-    pg.click('#ses .pane:not(.peek) [data-act=timed]'); pg.wait_for_timeout(200)
+    begin(pg); pg.wait_for_timeout(200)
     ff(pg,5200); ff(pg,800); 
     for _ in range(4): ff(pg,10000)
     s=st(pg); print(s)
@@ -113,7 +117,7 @@ with sync_playwright() as p:
     tid=E(pg,"""(()=>{ const it=itemsFor(ui.date).find(i=>!exOf(i).warm); const k=Object.keys(EX).find(k=>EX[k].type==='time'&&!EX[k].warm&&!EX[k].uni&&avail(k,gearOf(ui.date))); 
       (S.subs[ui.date]=S.subs[ui.date]||{})[it.id]=k; persist(); ui.active=it.id; render(); return it.id+'|'+k+'|'+itemsFor(ui.date).find(x=>x.id===it.id).sets; })()""")
     print('timed lift', tid); tid=tid.split('|')[0]
-    pg.wait_for_timeout(300); pg.click('#ses .pane:not(.peek) [data-act=timed]'); pg.wait_for_timeout(200)
+    pg.wait_for_timeout(300); begin(pg); pg.wait_for_timeout(200)
     for _ in range(12): ff(pg,6000)
     s=st(pg); print(s)
     ok(s['T'] and s['T']['set']>=2 or s['done'].startswith(s['done'].split('/')[1]), f'rest off: timed sets run on by themselves {s["T"]} {s["done"]}')

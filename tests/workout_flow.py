@@ -4,6 +4,9 @@ from gl import page
 from playwright.sync_api import sync_playwright
 setup=open(_os.path.join(_T,'setup_line.txt')).read().strip(); setup=setup[setup.index('"')+1:setup.rindex('"')]
 def E(pg,c): return pg.evaluate("c=>window.__t(c)",c)
+def begin(pg):   # a move not started yet waits behind Start
+    b=pg.locator('#ses .pane:not(.peek) [data-act=begin]')
+    if b.count(): b.first.click(); pg.wait_for_timeout(150)
 W=int(sys.argv[1]); H=int(sys.argv[2]); O=_os.path.join(_O,f'flow_{W}_')
 CUR="()=>{ const b=document.querySelector('#ses .xcar .xt.on .xl'); return b? b.innerText: ''; }"
 with sync_playwright() as p:
@@ -11,7 +14,7 @@ with sync_playwright() as p:
     E(pg,"(()=>{ const t=todayISO(), dt=dowOf(t); S.prof.dow=[0,2,3,4,5].map(i=>(dt+i)%7).sort(); S.prof.days=5; S.since=addD(t,-20); persist(); ui.date=t; go('today'); return 0 })()"); pg.wait_for_timeout(400)
     pg.click('[data-act=start]'); pg.wait_for_timeout(3400)
     pg.screenshot(path=O+'a_warm.png'); print('on:', pg.evaluate(CUR), '| sec:', pg.inner_text('#ssec').replace('\n',' '))
-    pg.click('#ses [data-act=timed]'); pg.wait_for_timeout(1200); pg.screenshot(path=O+'b_lead.png')
+    begin(pg); pg.wait_for_timeout(1200); pg.screenshot(path=O+'b_lead.png')
     E(pg,"(()=>{ T.end=Date.now()+300; return 0})()"); pg.wait_for_timeout(500); E(pg,"(()=>{ T.end=Date.now()+T.total*400; return 0})()"); pg.wait_for_timeout(600); pg.screenshot(path=O+'c_work.png')
     print('work pill:', pg.inner_text('#ses .tpill').replace('\n',' '))
     # to the first lift
@@ -20,14 +23,14 @@ with sync_playwright() as p:
         if cur!='warm': break
         E(pg,"(()=>{ T=null; const its=itemsFor(ui.date), p=prog(ui.date), c=curItem(its,p); p.d[c.id]=c.sets; persist(); stopRest(true); ui.edit=null; ui.active=null; renderSes(); return 0})()"); pg.wait_for_timeout(150)
     pg.wait_for_timeout(700); pg.screenshot(path=O+'d_lift.png'); print('lift:', pg.evaluate(CUR), '| sec:', pg.inner_text('#ssec').replace('\n',' '))
-    pg.click('#ses [data-act=set]'); pg.wait_for_timeout(900); pg.screenshot(path=O+'e_rest.png'); print('rest pill:', pg.inner_text('#ses .tpill').replace('\n',' '), '| panel:', bool(pg.query_selector('#ses .sx3.m-log .sdone')))
+    begin(pg); pg.click('#ses .pane:not(.peek) [data-act=set]'); pg.wait_for_timeout(900); pg.screenshot(path=O+'e_rest.png'); print('rest pill:', pg.inner_text('#ses .tpill').replace('\n',' '), '| panel:', bool(pg.query_selector('#ses .sx3.m-log .sdone')))
     chips=pg.query_selector_all('#ses .sxl-p [data-act=rpick]'); print('rep chips:', len(chips)); chips[1].click(); pg.wait_for_timeout(500); pg.screenshot(path=O+'f_picked.png')
     E(pg,"(()=>{ R.end=Date.now()+5000; onTick(); return 0})()"); pg.wait_for_timeout(2300); pg.screenshot(path=O+'g_fin.png'); print('fin class:', pg.evaluate("()=>document.querySelector('#ses .sx3').className"))
     pg.wait_for_timeout(2900); pg.screenshot(path=O+'h_go.png'); print('go pill:', pg.inner_text('#ses .tpill').replace('\n',' '))
     pg.wait_for_timeout(1400); pg.screenshot(path=O+'i_next.png'); print('after:', pg.evaluate("()=>document.querySelector('#ses .sx3').className"), '| R', E(pg,"String(!!R)"), '| stats', pg.inner_text('#ses .sxs').replace('\n',' '))
     # last set of the move: a count-up between moves, and half a minute on the next move comes up (Batch 1)
     E(pg,"(()=>{ const its=itemsFor(ui.date), p=prog(ui.date), c=curItem(its,p); p.d[c.id]=c.sets-1; persist(); renderSes(); return 0})()"); pg.wait_for_timeout(300)
-    was=pg.evaluate(CUR); pg.click('#ses [data-act=set]'); pg.wait_for_timeout(900); pg.screenshot(path=O+'j_lastrest.png')
+    was=pg.evaluate(CUR); begin(pg); pg.click('#ses .pane:not(.peek) [data-act=set]'); pg.wait_for_timeout(900); pg.screenshot(path=O+'j_lastrest.png')
     print('between moves pill:', pg.inner_text('#ses .pane:not(.peek) .tpill').replace('\n',' '))
     E(pg,"(()=>{ if(R&&R.up) R.st=Date.now()-31000; onTick(); return 0})()"); pg.wait_for_timeout(250); pg.screenshot(path=O+'k_slide.png'); pg.wait_for_timeout(700)
     print('last of', was, '-> title now', pg.evaluate(CUR), '| sec', pg.inner_text('#ssec').replace('\n',' ')); pg.screenshot(path=O+'l_nextmove.png')

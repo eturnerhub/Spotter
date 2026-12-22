@@ -6,6 +6,9 @@ from playwright.sync_api import sync_playwright
 setup=open(_os.path.join(_T,'setup_line.txt')).read().strip(); setup=setup[setup.index('"')+1:setup.rindex('"')]
 CLIP=open(_os.path.join(_T,'clip.js')).read()
 def E(pg,c): return pg.evaluate("c=>window.__t(c)",c)
+def begin(pg):   # a move not started yet waits behind Start
+    b=pg.locator('#ses .pane:not(.peek) [data-act=begin]')
+    if b.count(): b.first.click(); pg.wait_for_timeout(150)
 with sync_playwright() as p:
   for (w,h) in [(320,640),(390,844),(844,390),(1280,800)]:
     b,ctx,pg,errs=page(p,w=w,h=h,dpr=1); pg.goto(_U); pg.wait_for_timeout(500); E(pg,setup); pg.wait_for_timeout(300)
@@ -17,7 +20,7 @@ with sync_playwright() as p:
     E(pg,"(()=>{ for(let k=0;k<7;k++){ const x=addD(todayISO(),k); if(planOf(x).L){ ui.date=x; break; } } go('today'); return 0; })()"); pg.wait_for_timeout(400)
     pg.click('[data-act=start]'); pg.wait_for_timeout(3300); chk('start (warm-up)')
     E(pg,"(()=>{ const it=itemsFor(ui.date).find(x=>+x.wt>0&&x.sets>=3); ui.active=it.id; render(); return 0; })()"); chk('lift idle')
-    pg.click('#ses [data-act=set]'); chk('rest panel')
+    begin(pg); chk('lift working'); pg.click('#ses .pane:not(.peek) [data-act=set]'); chk('rest panel')
     pg.click('#ses .sxl-p [data-act=rpick] >> nth=3'); chk('go lighter prompt')
     if pg.query_selector('#ses .sfin [data-act=fin2]'):
         pg.click('#ses .sfin [data-act=fin2]'); chk('finishing the set lighter')
@@ -27,9 +30,9 @@ with sync_playwright() as p:
     E(pg,"(()=>{ R.end=Date.now()+100; return 0})()"); pg.wait_for_timeout(200); chk('go')
     pg.wait_for_timeout(800)
     E(pg,"(()=>{ const its=itemsFor(ui.date), p=prog(ui.date), it=its.find(x=>x.id===ui.active); p.d[it.id]=it.sets-1; stopRest(true); ui.edit=null; render(); return 0})()")
-    pg.click('#ses [data-act=set]'); chk('last set (its moment)')
+    begin(pg); pg.click('#ses .pane:not(.peek) [data-act=set]'); chk('last set (its moment)')
     pg.wait_for_timeout(1800); chk('next move (ready)')
-    pg.click('#ses .pane:not(.peek) .tpill.rdyb'); chk('next move (working)')
+    begin(pg); chk('next move (working)')
     E(pg,"(()=>{ const its=itemsFor(ui.date), p=prog(ui.date), c=curItem(its,p); p.d[c.id]=2; setLog(ui.date,c,0,{r:c.reps,w:+c.wt||0}); setLog(ui.date,c,1,{r:c.reps-2,w:+c.wt||0}); persist(); render(); return 0})()")
     pg.click('#ses .sxt-s'); chk('your sets'); pg.click('#ses .slg >> nth=1'); chk('editor'); pg.click('#ses [data-act=qok]'); pg.wait_for_timeout(300)
     E(pg,"""(()=>{ const d=ui.date; const k=Object.keys(EX).find(k=>EX[k].type==='time'&&EX[k].uni&&EX[k].ph==='cool'); (S.extra[d]=S.extra[d]||[]).push({id:'tuni1',ex:k,sets:2,sec:30,reps:0,wt:'bw'}); persist(); stopRest(true); ui.logv=null; ui.active='tuni1'; render(); return 0; })()""")

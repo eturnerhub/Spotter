@@ -6,6 +6,9 @@ from PIL import Image
 setup=open(_os.path.join(_T,'setup_line.txt')).read().strip(); setup=setup[setup.index('"')+1:setup.rindex('"')]
 w=int(sys.argv[1]); h=int(sys.argv[2]); out=sys.argv[3]
 def E(pg,c): return pg.evaluate("c=>window.__t(c)",c)
+def begin(pg):   # a move not started yet waits behind Start
+    b=pg.locator('#ses .pane:not(.peek) [data-act=begin]')
+    if b.count(): b.first.click(); pg.wait_for_timeout(150)
 with sync_playwright() as p:
     b,ctx,pg,errs=page(p,w=w,h=h,dpr=2)
     pg.goto(_U); pg.wait_for_timeout(500); E(pg,setup); pg.wait_for_timeout(300)
@@ -14,7 +17,7 @@ with sync_playwright() as p:
     shots=[]
     def snap(wait=500): pg.wait_for_timeout(wait); shots.append(Image.open(io.BytesIO(pg.screenshot())))
     print('move', E(pg,"(()=>{ const it=itemsFor(ui.date).find(x=>posFor(x.ex)); ui.active=it.id; render(); return it.ex; })()")); snap(600)
-    pg.click('#ses [data-act=set]'); snap(400)
+    begin(pg); pg.click('#ses .pane:not(.peek) [data-act=set]'); snap(400)
     pg.click('#ses [data-act=swap]'); pg.click('#sheet [data-act=swask]'); pg.wait_for_timeout(300); pg.click('#sheet [data-act=swwhy][data-v=pos]'); snap(400)
     pg.click('#sheet [data-act=swcause][data-v=tight]'); snap(400)
     pg.click('#sheet [data-act=swuse] >> nth=0'); snap(500)

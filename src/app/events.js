@@ -3,12 +3,14 @@ let lastFocus=null, sheetStack=[];
 let RESHEET=false;
 function openSheet(html){ const sh0=$('#sheet'), sn=$('.shin',sh0);
   // redrawing the sheet that's already up: change only what changed, so it doesn't flash or replay its slide-in
-  if(RESHEET&&!sh0.hidden&&sn){ morphHTML(sn,html); return; }
+  if(RESHEET&&!sh0.hidden&&sn){ morphHTML(sn,html); animRun(); return; }
   if(sh0.hidden) lastFocus=document.activeElement; else sheetStack.push(sn.innerHTML);
-  const sh=$('#sheet'); sh.innerHTML=`<div class="shin" role="dialog" aria-modal="true">${html}</div>`; sh.hidden=false; document.body.style.overflow='hidden'; const c=$('[data-act=close]',sh); c&&c.focus({preventScroll:true}); }
+  const sh=$('#sheet'); sh.innerHTML=`<div class="shin" role="dialog" aria-modal="true">${html}</div>`; sh.hidden=false; document.body.style.overflow='hidden';
+  // over the workout, a sheet is its own solid layer: the workout under it is taken off the screen and holds still (holdSes)
+  if(SES&&!$('#ses').hidden){ sh.classList.add('over'); $('#ses').classList.add('under'); holdSes(true); } animRun(); const c=$('[data-act=close]',sh); c&&c.focus({preventScroll:true}); }
 function closeSheet(){ const sh=$('#sheet'); if(sh.hidden) return;
-  if(sheetStack.length){ $('.shin',sh).innerHTML=sheetStack.pop(); return; }
-  sh.hidden=true; sh.innerHTML=''; document.body.style.overflow=''; ui.gdraft=null; ui.msheet=null; ui.covOpen=null; if(lastFocus&&lastFocus.isConnected) lastFocus.focus({preventScroll:true}); }
+  if(sheetStack.length){ $('.shin',sh).innerHTML=sheetStack.pop(); animRun(); return; }
+  sh.hidden=true; sh.innerHTML=''; sh.classList.remove('over'); $('#ses').classList.remove('under'); if(!WQ) holdSes(false); document.body.style.overflow=''; ui.gdraft=null; ui.msheet=null; ui.covOpen=null; if(lastFocus&&lastFocus.isConnected) lastFocus.focus({preventScroll:true}); }
 function closeAll(){ sheetStack=[]; closeSheet(); }
 // redraw the open sheet in place, keeping its scroll position
 function reSheet(fn){ const sh=$('#sheet'), st=sh.hidden?0:$('.shin',sh).scrollTop; RESHEET=true; try{ fn(); } finally{ RESHEET=false; } const n=$('#sheet .shin'); if(n) n.scrollTop=st; }
@@ -44,12 +46,16 @@ addEventListener('resize',()=>fitWin());
 addEventListener('scroll',()=>{ if(!$('#toast').hidden&&performance.now()-(toast.at||0)>600) hideToast(); },{passive:true});
 
 /* ---------- animation loop ---------- */
-let lastF=0;
-function anim(ts){
-  if(ts-lastF>33&&!(SW&&SW.on)){ lastF=ts;
-    for(const el of $$('[data-anim]')) paintAnim(el,ts); }
-  requestAnimationFrame(anim);
+let lastF=0, ANRAF=0;
+function anim(ts){ ANRAF=0;
+  // the workout covers the page behind it, and a sheet (or the pulled-down list) covers the workout: only what's on top moves
+  const over=HOLD.on, on= over? '#sheet [data-anim]': SES&&!$('#ses').hidden? '#ses [data-anim],#sheet [data-anim]': '[data-anim]';
+  if(ts-lastF>33&&!(SW&&SW.on)){ lastF=ts; const L=$$(on); for(const el of L) paintAnim(el,ts);
+    // nothing moving in what's on top: the loop stops until it closes or shows a figure (animRun)
+    if(over&&!L.length) return; }
+  animRun();
 }
+function animRun(){ if(!ANRAF) ANRAF=requestAnimationFrame(anim); }
 function paintAnim(el,ts){
       if(el.dataset.paused) return; const r=el.getBoundingClientRect(); if(r.bottom<0||r.top>innerHeight||!r.width) return;
       if(!el.dataset.t0) el.dataset.t0=ts; if(!el.dataset.fid) el.dataset.fid='a'+(++FIGN)+'_';
@@ -60,7 +66,7 @@ function paintAnim(el,ts){
       else { const g=el.querySelector('.figg'), sv=el.querySelector('svg'); if(g) g.innerHTML=figInner(id,u,el.dataset.fid,(sv&&sv.dataset.mode)||'both'); }
       const lab=el.querySelector('.phase'), txt=ph.lab+(ph.n>=1?` · ${ph.n} sec`:''); if(lab&&lab.textContent!==txt) lab.textContent=txt;
 }
-requestAnimationFrame(anim);
+animRun();
 // still pictures (steps, thumbnails, build preview) are painted when they scroll into view, a few per frame,
 // so a tab appears at once and the pictures fill in; each one is drawn once and copied from a cache after that
 let paintQ=false; const PQ=new Set();
@@ -201,7 +207,7 @@ function editTarget(){ const E=ui.edit; if(!E) return null; const it=itemsFor(ui
 
 /* ---------- events ---------- */
 document.addEventListener('pointerdown',unlockAudio);
-document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&$('#drawer')&&!$('#drawer').hidden) closeDrawer(); else if(e.key==='Escape'&&!$('#sheet').hidden) closeSheet(); else if(e.key==='Escape'&&SES&&!$('#ses').hidden) leaveSes(()=>{ ui.ovr=ui.date; ui.live=null; ui.edit=null; render(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&$('#drawer')&&!$('#drawer').hidden) closeDrawer(); else if(e.key==='Escape'&&!$('#sheet').hidden) closeSheet(); else if(e.key==='Escape'&&WQ) wqClose(); else if(e.key==='Escape'&&SES&&!$('#ses').hidden) leaveSes(()=>{ ui.ovr=ui.date; ui.live=null; ui.edit=null; render(); });
   const t=e.target; if((e.key==='ArrowRight'||e.key==='ArrowLeft')&&t.classList&&t.classList.contains('xt')){ const n=e.key==='ArrowRight'? t.nextElementSibling: t.previousElementSibling; if(n){ e.preventDefault(); n.click(); requestAnimationFrame(()=>{ const o=$('.xt.on'); o&&o.focus(); }); } } });
 document.addEventListener('click',e=>{
   // a tap anywhere else puts the note away (but not the tap that made it)
@@ -224,6 +230,12 @@ document.addEventListener('click',e=>{
     /* doing the workout */
     case 'set': ui.edit=null; if(R) stopRest(true); completeSet(id); break;
     case 'timed': startTimed(id); break;
+    // Start: the same button for every move, reps or timed
+    case 'begin': beginMove(id); break;
+    // today's exercises, pulled down from the header
+    case 'wqopen': wqOpen(); break;
+    case 'wqclose': wqClose(); break;
+    case 'wqgo': queueJump(id); break;
     case 'tab': if(SES&&!showsMove(id)){
         // the timed move stays on screen while its clock runs; in the last seconds of a rest (or the moment after a set)
         // a tap picks the move to go to instead
@@ -316,7 +328,7 @@ document.addEventListener('click',e=>{
     case 'keepw': { const x=editTarget(); if(x){ x[0].fin=null; x[0].lite=0; render(); } } break;
     // start this move over: its sets and how it felt go, with Undo
     case 'sclear': { const d=ui.date, p=prog(d), it=itemsFor(d).find(x=>x.id===id); if(!it) break; const u=snapshot();
-      if(p.l) delete p.l[id]; p.d[id]=0; if(p.f) delete p.f[it.ex]; if(R&&R.date===d) stopRest(true); ui.edit=null; ui.logv=null; snapVol(d); persist(); render(); toast(`Sets cleared for ${exOf(it).name}.`,u); } break;
+      if(p.l) delete p.l[id]; p.d[id]=0; if(p.f) delete p.f[it.ex]; xDrop(d,id); if(R&&R.date===d) stopRest(true); ui.edit=null; ui.logv=null; snapVol(d); persist(); render(); toast(`Sets cleared for ${exOf(it).name}.`,u); } break;
     // start the day's workout over: everything logged today and the clock (swaps and changes stay)
     case 'sreset': ui.resetAsk=ui.date; render(); break;
     case 'sresetno': ui.resetAsk=null; render(); break;
@@ -334,11 +346,11 @@ document.addEventListener('click',e=>{
     case 'qdel': { const x=editTarget(); if(!x) break; const [E,it]=x, p=prog(ui.date), n=doneOf(p,it);
       if(p.l&&p.l[it.id]){ p.l[it.id]=p.l[it.id].slice(0,n); p.l[it.id].splice(E.k,1); }
       p.d[it.id]=Math.max(0,n-1); delete p.e; delete p.fin; if(E.auto) stopRest(true); ui.edit=null; if(ui.active!=='fin') ui.active=it.id; snapVol(ui.date); persist(); render(); } break;
-    case 'finish': { const d=ui.date, p=prog(d); if(!p.s) p.s=Date.now(); p.fin=Date.now(); stopRest(true); ui.edit=null; ui.live=null; ui.ovr=null; snapVol(d); freezeDay(d); persist(); sfx('finish'); buzz([80,60,80,60,200]);
+    case 'finish': { const d=ui.date, p=prog(d); if(!p.s) p.s=Date.now(); p.fin=Date.now(); delete p.xt; stopRest(true); ui.edit=null; ui.live=null; ui.ovr=null; snapVol(d); freezeDay(d); persist(); sfx('finish'); buzz([80,60,80,60,200]);
       leaveSes(()=>{ render(); window.scrollTo(0,0); }); } break;
     case 'reopen': { const p=S.progress[ui.date]; if(p){ delete p.fin; delete p.n; delete p.t; persist(); } if(!SES) sesFrom(t); ui.live=ui.date; ui.ovr=null; render(); } break;
     case 'start': case 'golive': lockDay(ui.date); sesFrom(t); ui.live=ui.date; ui.ovr=null; unlockAudio(); sfx('start'); wake(); render(); break;
-    case 'overview': leaveSes(()=>{ ui.ovr=ui.date; ui.live=null; ui.edit=null; render(); }); break;
+    case 'overview': if(!T&&!R) xStop(ui.date); leaveSes(()=>{ ui.ovr=ui.date; ui.live=null; ui.edit=null; render(); }); break;
     case 'gearday': setGearDay(t.dataset.g,t.dataset.d2); break;
     case 'goplan': openDay(ui.date); break;
     // train anyway: a workout built for a day off, to look over before starting
@@ -369,15 +381,12 @@ document.addEventListener('click',e=>{
     case 'tadj': if(T&&T.phase==='work'&&!(T.hold&&T.hold.k==='done')){ const dd=(+t.dataset.d)*1000; if(T.paused) T.paused=Math.max(1000,T.paused+dd); else T.end=Math.max(Date.now()+1000,T.end+dd); T.total=Math.max(5,T.total+dd/1000); T.last=4; renderTm(); } break;
     case 'tskip': if(T&&T.phase==='lead'){ T.end=Date.now(); onTick(); } break;
     case 'qopen': if(ui.edit){ ui.edit.auto=0; render(); } break;
-    case 'tcancel': T=null; renderTm(); maybeStopTick(); break;
+    case 'tcancel': { const i=T&&T.id, d=ui.date, it=i&&itemsFor(d).find(x=>x.id===i); T=null; if(it&&!doneOf(S.progress[d],it)) xDrop(d,i); renderTm(); maybeStopTick(); } break;
     case 'tpause': if(T&&!T.hold){ const n=Date.now(); if(T.paused){ T.end=n+T.paused; if(T.sw===1) T.swEnd=n+(T.swP||0); T.paused=0; } else { T.paused=Math.max(0,T.end-n); if(T.sw===1) T.swP=Math.max(0,T.swEnd-n); } renderTm(); } break;
     case 'tdone': if(T){ const i=T.id, sec= T.phase==='work'? Math.max(0,Math.round(T.total-Math.max(0,tWorkLeft(Date.now())))): 0; T=null; renderTm(); completeSet(i,sec); } break;
     case 'radd': if(R&&R.up) break; if(R&&!R.go&&R.paused){ R.paused=Math.max(1000,R.paused+(+t.dataset.d)*1000); R.total=Math.max(R.total,R.paused/1000); render(); onTick(); break; }
       if(R&&!R.go){ R.end+=(+t.dataset.d)*1000; R.total=Math.max(R.total,(R.end-Date.now())/1000); if(R.end<=Date.now()) R.end=Date.now()+100; R.last=4; onTick(); } break;
     case 'rskip': restSkip(); break;
-    // the Ready bar (or the count-up before it): you're starting the set. A timed one starts its timer; for reps, the set is under way
-    case 'rdy': { const it=itemsFor(ui.date).find(x=>x.id===id); if(!it) break; if(R&&R.up) stopRest(true); ui.rdy=null; ui.active=id;
-      if(exOf(it).type==='time') startTimed(id); else { ui.work={id,d:ui.date}; buzz(30); render(); } } break;
     case 'rpause': if(R&&!R.go&&!R.up){ const n=Date.now(); if(R.paused){ R.end=n+R.paused; R.paused=0; R.last=4; } else R.paused=Math.max(1000,R.end-n); render(); onTick(); } break;
     // the set just done is right: back to the move, or on to the next one if this move is finished
     case 'sdok': { const E=ui.edit; if(!E) break; if(E.adv&&E.adv!=='fin') nextUp(); else closeEdit(false); } break;

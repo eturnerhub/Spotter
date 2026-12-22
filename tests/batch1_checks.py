@@ -1,4 +1,4 @@
-"""Batch 1 checks: engine stability, safety fixes and the move-to-move Ready bar (GEMINI.md items 12 and 14).
+"""Batch 1 checks: engine stability, safety fixes and the rest between one move and the next (GEMINI.md items 12, 14 and 15).
 Usage: python3 tests/batch1_checks.py   (PASS or FAIL lines, then BAD [...])"""
 import os as _os, pathlib as _pl, sys, json; _T=_os.path.dirname(_os.path.abspath(__file__)); _R=_os.path.dirname(_T); _U=_pl.Path(_R,'dist','index.html').as_uri(); sys.path.insert(0,_T)
 from gl import page
@@ -105,7 +105,8 @@ with sync_playwright() as p:
     ok(E(pg,"!Object.values(EX).some(e=>(e.steps||[]).some(s=>/Switch sides halfway/.test(s)))"), 'no stretch says switch sides halfway')
     print('   errs', errs[:3]); b.close()
 
-    # ---------- between moves: the next move straight away, a count-up first for the same muscle, then Ready; nothing starts by itself ----------
+    # ---------- between moves: the next move straight away behind Start, with a quiet count of the rest for the same muscle; nothing starts by itself ----------
+    sub=lambda: E(pg,"(document.querySelector('#ses .pane:not(.peek) .s-subact')||{}).innerText||''")
     # (a bonus workout today, so the checks don't depend on the weekday: goblet squat, then a timed wall sit for the same
     #  main muscle, then two more lifts)
     b,pg,errs=mk(p); d=E(pg,"todayISO()")
@@ -119,16 +120,14 @@ with sync_playwright() as p:
     E(pg,f"(()=>{{ ui.active='{r['a']}'; render(); for(let i=0;i<{r['sets']}-1;i++){{ setLog(ui.date,itemsFor(ui.date).find(x=>x.id==='{r['a']}'),i,{{r:10,w:0,pr:10}}); prog(ui.date).d['{r['a']}']=i+1; }} persist(); render(); return 1; }})()")
     pg.wait_for_timeout(300); pg.click('#ses .pane:not(.peek) [data-act=set]'); pg.wait_for_timeout(500); ff(pg,1500)
     s=st(pg); ok(s['R'] and s['R']['up'] and s['R']['mark']>=60 and s['R']['mark']<=90, f"next move shares a main muscle: count-up with a 60 to 90 second mark {s['R']}")
-    ok(s['active']==r['b'] and s['pill'].startswith('Rested'), f"straight after the moment the next move is up, its Ready bar counting the rest first {s['active']} {s['pill']}")
-    ok(E(pg,"(document.querySelector('#ses .pane:not(.peek) .tpill')||{}).tagName")=='BUTTON', 'the count-up is the Ready bar: a button, tap to start now')
-    ok('Start' in (s['btns'] or ''), f"its own Start button, no rest buttons {s['btns']}")
-    ff(pg,30000); s=st(pg); ok(s['active']==r['b'] and s['pill'].startswith('Rested') and not s['T'], f"half a minute on: still counting, nothing started {s['pill']}")
+    ok(s['active']==r['b'] and sub().startswith('Resting') and not s['pill'], f"straight after the moment the next move is up, with a quiet count of the rest under Start {s['active']} {sub()!r}")
+    ok(s['btns']=='Start', f"one button, Start, no rest buttons {s['btns']}")
+    ff(pg,30000); s=st(pg); ok(s['active']==r['b'] and sub().startswith('Resting') and not s['T'], f"half a minute on: still counting, nothing started {sub()!r}")
     pg.wait_for_timeout(500); pg.screenshot(path=_os.path.join(_T,'out','b1_countup.png'))
-    ff(pg,(s['R']['mark']-s['R']['el']+1)*1000); s=st(pg); ok(not s['R'] and s['pill'].startswith('Ready') and not s['T'], f"at the mark: Ready lands, the count stops, the timed move still waits for you {s['R']} {s['T']} {s['pill']}")
-    cls=E(pg,"(document.querySelector('#ses .pane:not(.peek) .sx3')||{}).className||''"); ok('tm-rdy' in cls and 'tm-pop' in cls, f'the Ready bar lands green {cls}')
+    ff(pg,(s['R']['mark']-s['R']['el']+1)*1000); s=st(pg); ok(not s['R'] and sub().startswith('Rested') and s['btns']=='Start' and not s['T'], f"at the mark: Rested, the count stops, the timed move still waits for you {s['R']} {s['T']} {sub()!r}")
     pg.wait_for_timeout(1200); pg.screenshot(path=_os.path.join(_T,'out','b1_countup_green.png'))
-    ff(pg,180000); s=st(pg); ok(not s['R'] and not s['T'] and s['active']==r['b'] and s['pill'].startswith('Ready'), f"minutes later: still Ready, nothing started or moved on {s['R']} {s['T']} {s['active']}")
-    tap(pg,'#ses .pane:not(.peek) .tpill.rdyb'); s=st(pg); ok(s['T'] and s['T']['ph']=='lead', f"tap Ready on a timed move: its timer counts in {s['T']}")
+    ff(pg,180000); s=st(pg); ok(not s['R'] and not s['T'] and s['active']==r['b'] and s['btns']=='Start', f"minutes later: still waiting, nothing started or moved on {s['R']} {s['T']} {s['active']}")
+    tap(pg,'#ses .pane:not(.peek) [data-act=begin]'); s=st(pg); ok(s['T'] and s['T']['ph']=='lead', f"tap Start on a timed move: its timer counts in {s['T']}")
     E(pg,"(()=>{ stopTimed&&stopTimed(); return 1; })()") if E(pg,"typeof stopTimed==='function'") else None
     # a two-sided hold logs one side's seconds
     k2=E(pg,"Object.keys(EX).find(k=>EX[k].type==='time'&&EX[k].uni&&!EX[k].warm&&avail(k,gearOf(ui.date)))")

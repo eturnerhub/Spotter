@@ -29,7 +29,7 @@ with sync_playwright() as p:
     E(pg,"(()=>{ S.rest=60; for(let k=0;k<7;k++){ const x=addD(todayISO(),k); if(planOf(x).L){ ui.date=x; break; } } go('today'); return 0; })()"); pg.wait_for_timeout(400)
     pg.click('[data-act=start]'); pg.wait_for_timeout(3300)
     E(pg,"(()=>{ const it=itemsFor(ui.date).find(x=>+x.wt>0&&x.sets>=3)||itemsFor(ui.date).find(x=>!exOf(x).warm); ui.active=it.id; render(); return 0; })()"); pg.wait_for_timeout(400); chk('ses move','#ses')
-    pg.click('#ses [data-act=set]'); pg.wait_for_timeout(300); chk('ses reps','#ses')
+    pg.click('#ses .pane:not(.peek) [data-act=begin]'); pg.wait_for_timeout(500); chk('ses working','#ses'); pg.click('#ses .pane:not(.peek) [data-act=set]'); pg.wait_for_timeout(700); chk('ses reps','#ses')   # (after the tip has folded away: 0.45 s)
     if pg.query_selector('#ses .sxl-p [data-act=rpick]'):
         chk('ses set panel','#ses')
         pg.click('#ses .sxl-p [data-act=rpick] >> nth=3'); pg.wait_for_timeout(300); chk('ses golite','#ses')
