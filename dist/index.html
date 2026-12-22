@@ -3320,6 +3320,10 @@ body[data-view=loadouts]{--pg:#43DE9A;--pg2:#45C8E8}
 #ses .s-ctl .s-sm{min-height:64px;padding:0 4px;border-radius:22px;border:0;background:var(--card2);color:var(--ink);font-size:16px;font-weight:700}
 #ses .sx3 .s-ctl .btn.s-go{background:var(--pc);color:var(--pci);transition:background-color .35s ease,color .35s ease,transform .12s ease,filter .12s ease}
 #ses .s-ctl[data-k~=going]{opacity:.45;pointer-events:none;transition:opacity .3s}
+#ses .s-subact{min-height:26px;display:flex;align-items:center;justify-content:center;margin-top:4px}
+#ses .s-skip{background:none;border:0;padding:4px 12px;border-radius:999px;font:600 12.5px/1.2 var(--body);color:var(--mut);cursor:pointer;white-space:nowrap;transition:color .18s,background-color .18s}
+#ses .s-skip:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 7%,transparent)}
+#ses[data-state=work] .s-subact{opacity:.5;transition:opacity .6s ease}
 @media (prefers-reduced-motion:reduce){#ses .sxl-f,#ses .sxl-p,#ses .tpill,#ses .tbd path,#ses .sxf{transition:none!important}#ses .sx3.tm-go .tpill .tdig{animation:none}}
 /* short screens */
 @media (max-height:700px){
@@ -11731,7 +11735,7 @@ const DAYTYPES=['full','upper','lower','push','pull','legs'];
 function sanitize(d){
   if(d && !d.loadouts && d.plan) d=migrateV1(d);
   const today=todayISO(), fresh=!d||!d.loadouts;
-  const s={v:4, loadouts:{}, week:[null,null,null,null,null,null,null], overrides:{}, subs:{}, mods:{}, extra:{}, bonus:{}, focus:null, progress:{}, pref:{no:{},like:{},vol:0,card:0,mus:{},skip:{},str:0,tree:{}}, wfb:{},
+  const s={v:4, loadouts:{}, week:[null,null,null,null,null,null,null], overrides:{}, subs:{}, mods:{}, extra:{}, order:{}, bonus:{}, focus:null, progress:{}, pref:{no:{},like:{},vol:0,card:0,mus:{},skip:{},str:0,tree:{}}, wfb:{},
     body:clone(DEF_BODY), prof:clone(DEF_PROF), gear:{sets:{},def:''}, gearDay:{}, weeks:{}, wmain:'', rot:{seq:[],start:''}, weekSet:{}, weekGear:{}, unit:'lb',
     light:{goal:true, every4:false, start:''}, rest:60, sound:true, since:today, missed:{}, fold:{}, sore:{}, acts:{}, food:{}, weighIns:[], mode:'auto', gen:{}, dayx:{}, updatedAt:+(d&&d.updatedAt)||0};
   if(fresh){ s.mode='auto'; s.light.start=wkStart(today); const g=cleanGearSet('home01',GEAR_PRESETS.home); s.gear={sets:{[g.id]:g},def:g.id}; const id=newId(); s.weeks[id]={id,name:'Week A',days:s.week,gear:null,c:'ac'}; s.wmain=id; s.rot={seq:[id],start:wkStart(today)}; return s; }
@@ -11749,6 +11753,10 @@ function sanitize(d){
     for(const id in d.mods[k]){ const v=d.mods[k][id]; if(!okId(id)||!v||typeof v!=='object') continue;
       if(v.skip) o[id]={skip:1}; else { const r={}; if(+v.sets) r.sets=Math.min(10,Math.max(1,Math.round(+v.sets))); if(+v.reps) r.reps=Math.min(50,Math.max(1,Math.round(+v.reps))); if(+v.sec) r.sec=Math.min(TMAX,Math.max(5,Math.round(+v.sec))); if(+v.wt>0&&+v.wt<=600) r.wt=String(+v.wt); else if(v.wt==='bw') r.wt='bw'; if(Object.keys(r).length){ if(MUSCLES[v.damp]) r.damp=v.damp; o[id]=r; } } }
     if(Object.keys(o).length) s.mods[k]=o; }
+  // per-day reordered exercise queue (e.g. from "Station taken — do next")
+  if(d.order&&typeof d.order==='object') for(const k in d.order){ if(!DATERE.test(k)||daysBetween(k,today)>60||!Array.isArray(d.order[k])) continue;
+    const ids=[...new Set(d.order[k].filter(id=>typeof id==='string'&&okId(id)))].slice(0,30);
+    if(ids.length) s.order[k]=ids; }
   // a workout built for a day off (train anyway)
   if(d.bonus&&typeof d.bonus==='object') for(const k in d.bonus){ const B=d.bonus[k]; if(!DATERE.test(k)||!B||daysBetween(k,today)>60) continue;
     s.bonus[k]={name:String(B.name||'Bonus workout').slice(0,30), items:normItems(B.items||[]).slice(0,10), rec:B.rec?1:0, mins:Math.min(120,Math.max(10,+B.mins||30))};
@@ -12089,10 +12097,16 @@ function itemsFor(date,full){ const r=planOf(date); if(!r.L) return []; const su
     if(md){ for(const f of ['sets','reps','sec']) if(md[f]&&f in x) x[f]=md[f]; if(md.wt&&x.wt!=='bw'){ x.wtWas=x.wt; x.wt=md.wt; } }
     if(r.light&&!full&&x.sets>2) x.sets=2;
     x=fitGear(x,g,lim,used,date); if(!x) continue; repCap(x); used.add(x.ex); out.push(x); }
+  const ord=S.order&&S.order[date];
+  const applyOrd=arr=>{ if(!Array.isArray(ord)||!ord.length||arr.length<=1) return arr;
+    const byId=new Map(arr.map(x=>[x.id,x])), seen=new Set(), res=[];
+    for(const id of ord){ const x=byId.get(id); if(x&&!seen.has(id)){ res.push(x); seen.add(id); } }
+    for(const x of arr) if(!seen.has(x.id)) res.push(x);
+    return res; };
   // moves folded in from a missed day go before any ab work at the end, so the session still finishes on its finisher
   const f=S.fold&&S.fold[date]; if(f){ const ids=new Set(f.add.filter(a=>!a.bump).map(a=>a.id)), fx=out.filter(x=>ids.has(x.id)), rest=out.filter(x=>!ids.has(x.id));
-    let k=rest.length; while(k>0&&topM(rest[k-1].ex)==='abs') k--; return withBlocks(date,rest.slice(0,k).concat(fx,rest.slice(k)),g,r,full); }
-  return withBlocks(date,out,g,r,full); }
+    let k=rest.length; while(k>0&&topM(rest[k-1].ex)==='abs') k--; return withBlocks(date,applyOrd(rest.slice(0,k).concat(fx,rest.slice(k))),g,r,full); }
+  return withBlocks(date,applyOrd(out),g,r,full); }
 // move the work of one exercise onto a similar one that is already in the workout:
 // sets go up to 5 (more per session adds little), anything left over becomes extra reps or seconds
 function mergeInto(src,dst){ const room=Math.max(0,5-dst.sets), add=Math.min(room,src.sets), left=src.sets-add, o={sets:dst.sets+add};
@@ -12226,7 +12240,7 @@ function toast(msg,undo,more){ const el=$('#toast');
   el.classList.toggle('two',!!more); el.hidden=false; toast.undo=undo||null; toast.at=performance.now(); clearTimeout(toast.t);
   toast.t=setTimeout(hideToast,(undo?4500:2600)+(more?1500:0)); }
 function hideToast(){ const el=$('#toast'); clearTimeout(toast.t); toast.undo=null; if(!el||el.hidden) return; el.hidden=true; }
-function snapshot(){ const b=clone({dayx:S.dayx,gearTmp:S.gearTmp||null,mode:S.mode,loadouts:S.loadouts,weeks:S.weeks,wmain:S.wmain,rot:S.rot,weekSet:S.weekSet,weekGear:S.weekGear,overrides:S.overrides,subs:S.subs,mods:S.mods,extra:S.extra,missed:S.missed,fold:S.fold,focus:S.focus,light:S.light,gearDay:S.gearDay,gear:S.gear,progress:S.progress,prof:S.prof,body:S.body,pref:S.pref,wfb:S.wfb,gen:S.gen,bonus:S.bonus,sore:S.sore,acts:S.acts,weighIns:S.weighIns,food:S.food}); return ()=>{ Object.assign(S,b); S.week=S.weeks[S.wmain].days; BUILD=calcBuild(S.body,false); persist(); render(); }; }
+function snapshot(){ const b=clone({dayx:S.dayx,gearTmp:S.gearTmp||null,mode:S.mode,loadouts:S.loadouts,weeks:S.weeks,wmain:S.wmain,rot:S.rot,weekSet:S.weekSet,weekGear:S.weekGear,overrides:S.overrides,subs:S.subs,mods:S.mods,extra:S.extra,order:S.order,missed:S.missed,fold:S.fold,focus:S.focus,light:S.light,gearDay:S.gearDay,gear:S.gear,progress:S.progress,prof:S.prof,body:S.body,pref:S.pref,wfb:S.wfb,gen:S.gen,bonus:S.bonus,sore:S.sore,acts:S.acts,weighIns:S.weighIns,food:S.food}); return ()=>{ Object.assign(S,b); S.week=S.weeks[S.wmain].days; BUILD=calcBuild(S.body,false); persist(); render(); }; }
 
 /* ---------- alternatives ---------- */
 function alts(exId,n,skip,g,d){ const cur=EX[exId], dt=d||(typeof ui!=='undefined'&&ui.date)||todayISO(), lim=limSet(dt);
@@ -15138,14 +15152,48 @@ function paneFor(it,items,p,d){
   // which running clock this card shows (T a timed set, R a rest or the count-up between moves), so every card showing it
   // ticks, the ones on either side too: a card swiped in never shows a stale time
   const clk= !tm||cele||tm===TM_END? '': T&&T.date===d&&T.id===it.id? 'T': R&&R.date===d&&!(T&&T.date===d)? 'R': '';
+  const skipBtn=canSkipStation(it,items,p,d)? `<button class="s-skip" data-act="skipstation" data-id="${it.id}">Station taken — do next</button>`: '';
   return `<div${tm&&tm.pd? ` style="--pd:-${Math.round(tm.pd)}ms"`: ''} class="sx3${panel?' m-log':''}${tm?' '+tm.cls:''}${timing&&T.paused||!timing&&R&&R.date===d&&!R.up&&R.paused?' paused':''}${cele?' cele'+(ui.cele.lite?' lite':''):''}${fins?' m-fin':''} ph-${phaseOf(it)}">
   <section class="sxc s-fig"><i class="sxh" aria-hidden="true"></i><svg class="tbd" viewBox="0 0 ${cw} ${ch}" preserveAspectRatio="none" aria-hidden="true"><path class="tbd-t" d="${dd}"/><path class="tbd-g" data-clk="${clk}" d="${dd}" pathLength="100" stroke-dasharray="${pr} 100"/><path class="tbd-p" data-clk="${clk}" d="${dd}" pathLength="100" stroke-dasharray="${pr} 100"/>${tm&&/tm-rdy/.test(tm.cls)? `<path class="tbd-s" d="${dd}" pathLength="100"/>`: ''}</svg>
     ${tm&&tm.btn? `<button class="tpill rdyb" data-act="rdy" data-id="${it.id}" aria-label="${/tm-rdy/.test(tm.cls)? 'Ready. Tap when you start the set': 'Resting. Tap to start the set now'}">`: `<div class="tpill${tm?'':' off'}" role="timer" aria-live="off">`}<small>${tm? esc(tm.lab): ''}</small><b class="tdig" data-clk="${clk}">${tm? tm.dig: ''}</b>${tm&&tm.btn? '</button>': '</div>'}
     ${statRow(it,p,d)}
     <div class="sxl"><div class="sxl-f">${fig}</div><div class="sxl-p">${panel}</div></div>
     <div class="sxf">${pane==='steps'? stepCap(it.ex): pane==='watch'? (cue?`<p class="cue">${ico('spark')}<span>${esc(cue)}</span></p>`:'<p class="cue" aria-hidden="true"></p>'):''}${seg}</div></section>
-  <div class="s-dock">${pane==='steps'? stepCap(it.ex).replace('class="cue stc"','class="cue stc dk"'): ''}<div class="s-act" data-k="${actKey(it,p,d)}">${actFor(it,items,p,d)}</div></div></div>`;
+  <div class="s-dock">${pane==='steps'? stepCap(it.ex).replace('class="cue stc"','class="cue stc dk"'): ''}<div class="s-act" data-k="${actKey(it,p,d)}">${actFor(it,items,p,d)}</div><div class="s-subact">${skipBtn}</div></div></div>`;
 }
+function canSkipStation(it,items,p,d){ if(!it) return false;
+  const ex=exOf(it); if(!ex||ex.warm) return false;
+  if(doneOf(p,it)>0) return false;
+  if((T&&T.id===it.id&&T.date===d)||celeOn(it,d)||finOn(it,d)) return false;
+  const ph=phaseOf(it);
+  return items.some(x=>x.id!==it.id&&phaseOf(x)===ph&&doneOf(p,x)===0); }
+function skipStation(id,d){ d=d||ui.date; const items=itemsFor(d), p=S.progress[d]||{d:{}}, cur=items.find(x=>x.id===id);
+  if(!canSkipStation(cur,items,p,d)) return false;
+  const u=snapshot(), prevAct=ui.active, ph=phaseOf(cur);
+  lockDay(d);
+  const list=itemsFor(d).filter(x=>phaseOf(x)===ph), ci=list.findIndex(x=>x.id===id);
+  if(ci<0||list.length<2) return false;
+  const curZ=(EX[cur.ex]&&EX[cur.ex].zone)||'floor';
+  const after=list.slice(ci+1).concat(list.slice(0,ci));
+  const pick=after.find(x=>doneOf(p,x)===0&&((EX[x.ex]&&EX[x.ex].zone)||'floor')!==curZ)
+    ||after.find(x=>doneOf(p,x)===0);
+  if(!pick) return false;
+  const next=list.filter(x=>x.id!==cur.id);
+  const pi0=next.findIndex(x=>x.id===pick.id);
+  if(pi0!==ci){ next.splice(pi0,1); next.splice(ci,0,pick); }
+  const pickZ=(EX[pick.ex]&&EX[pick.ex].zone)||'floor';
+  let ins=ci+1;
+  while(ins<next.length&&((EX[next[ins].ex]&&EX[next[ins].ex].zone)||'floor')===pickZ&&doneOf(p,next[ins])===0) ins++;
+  next.splice(ins,0,cur);
+  S.order=S.order||{};
+  S.order[d]=next.map(x=>x.id);
+  if(R&&R.date===d&&R.nid===cur.id){ R.nid=pick.id; R.next=EX[pick.ex].name; }
+  ui.active=pick.id; ui.pane='watch'; ui.step=0; ui.edit=null; ui.logv=null;
+  persist();
+  sfx('next');
+  render();
+  toast(`${EX[cur.ex].name} moved later — ${EX[pick.ex].name} up next.`,()=>{ u(); ui.active=prevAct; if(R&&R.date===d&&R.nid===pick.id){ R.nid=cur.id; R.next=EX[cur.ex].name; } render(); });
+  return true; }
 const actKey=(it,p,d)=> finOn(it,d)? 'f': celeOn(it,d)? 'g': T&&T.id===it.id&&T.date===d? 't'+T.phase+(T.paused?'p':''): R&&R.date===d&&!R.up? 'r'+(R.paused?'p':''): doneOf(p,it)>=it.sets? 'n': 'g';
 // why a move was swapped on its own: your equipment, a move you set aside, a position that's out of reach for now, or a limit
 function autoWhy(it){ const f=it.auto.from, n=EX[f].name, no=(S.pref.no||{})[f];
@@ -17506,6 +17554,7 @@ document.addEventListener('click',e=>{
     case 'fxopen': ui.fx= ui.fx===id? null: id; ui.fxSwap=null; ui.edit=null; render(); break;
     case 'fxswap': ui.fxSwap=id; render(); break;
     case 'swap': openSwap(id); break;
+    case 'skipstation': skipStation(id); break;
     // the review at the end of a workout
     case 'weff': { const d=ui.date, v=t.dataset.v; if(effOf(S.wfb[d]||null)===v) delete S.wfb[d]; else S.wfb[d]={r:0, why: v==='ok'? []: [v]}; persist(); render(); } break;
     case 'wfav': { const k=t.dataset.ex; if(S.pref.like[k]) delete S.pref.like[k]; else { S.pref.like[k]=1; delete S.pref.no[k]; } persist(); render(); } break;

@@ -1518,6 +1518,10 @@ body[data-view=loadouts]{--pg:#43DE9A;--pg2:#45C8E8}
 #ses .s-ctl .s-sm{min-height:64px;padding:0 4px;border-radius:22px;border:0;background:var(--card2);color:var(--ink);font-size:16px;font-weight:700}
 #ses .sx3 .s-ctl .btn.s-go{background:var(--pc);color:var(--pci);transition:background-color .35s ease,color .35s ease,transform .12s ease,filter .12s ease}
 #ses .s-ctl[data-k~=going]{opacity:.45;pointer-events:none;transition:opacity .3s}
+#ses .s-subact{min-height:26px;display:flex;align-items:center;justify-content:center;margin-top:4px}
+#ses .s-skip{background:none;border:0;padding:4px 12px;border-radius:999px;font:600 12.5px/1.2 var(--body);color:var(--mut);cursor:pointer;white-space:nowrap;transition:color .18s,background-color .18s}
+#ses .s-skip:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 7%,transparent)}
+#ses[data-state=work] .s-subact{opacity:.5;transition:opacity .6s ease}
 @media (prefers-reduced-motion:reduce){#ses .sxl-f,#ses .sxl-p,#ses .tpill,#ses .tbd path,#ses .sxf{transition:none!important}#ses .sx3.tm-go .tpill .tdig{animation:none}}
 /* short screens */
 @media (max-height:700px){
