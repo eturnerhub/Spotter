@@ -11,7 +11,7 @@ function heroMake(){
   const LOOK={chest:[14,62,1.3],front_delts:[30,54,1.42],side_delts:[64,56,1.42],rear_delts:[146,56,1.42],biceps:[30,70,1.4],triceps:[146,69,1.4],forearms:[36,90,1.4],abs:[8,80,1.34],obliques:[40,82,1.36],lats:[160,72,1.3],upper_back:[176,60,1.34],traps:[170,50,1.42],lower_back:[178,86,1.36],glutes:[164,102,1.34],quads:[16,118,1.3],hamstrings:[170,120,1.32],adductors:[4,114,1.36],calves:[164,150,1.4]};
   const ORDER=['traps','front_delts','side_delts','rear_delts','chest','biceps','triceps','forearms','upper_back','lats','lower_back','abs','obliques','glutes','quads','adductors','hamstrings','calves'];
   const POSE={hip:[120,94.6],t:180.6,sh:0,aN:[1,7,15,9],aF:[1,7,15,9],lN:{to:[121,176,11.5],k:1,f:90},lF:{to:[121,176,11.5],k:1,f:90}}, AN={db:'none',toe:15,A:POSE,B:{},tAB:1,tBA:1,props:[]};
-  const HOME={yaw:24,y:103,z:1}, FOV=17, SPAN=178;   // the camera's rest place; SPAN is how much height the frame holds
+  const HOME={yaw:24,y:101.5,z:1}, FOV=17, SPAN=184;   // the camera's rest place; SPAN is how much height the frame holds
   let H=null, mode='week', sel=null, yaw0=HOME.yaw;
   const mix=(a,b,t)=>a+(b-a)*t, near=(a,b)=>((b-a)%360+540)%360-180, clamp=(x,a,b)=>x<a?a:x>b?b:x;
 

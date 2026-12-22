@@ -93,6 +93,8 @@ function armFront(du,df,f0){
    along the floor that is a roll onto one side) and turned (ry: on the spot, + toward the near side). The pose is worked out as
    usual in the body's own frame, with every hand and foot target brought into it first, and the finished figure is then turned. */
 const Z3=[0,0,1];
+// a bar across the back rests on the skin of the upper back, and the hands hold it there
+const barBack=(bld,bw)=> bld&&bld.mus&&typeof GL!=='undefined'&&GL.torsoDims? GL.torsoDims(bld)[18][3]+.4: -7*(bw||1);
 function skeleton(an,P,bld){ if(!P.rx&&!P.ry){ const S=skeleton0(an,P,bld); S.zx=Z3; S.up0=-S.tdir[1]; return S; }
   const c=[P.hip[0],P.hip[1],P.hip[2]||0], R=v=>rotY(rotX(v,P.rx||0),P.ry||0), Ri=v=>rotX(rotY(v,-(P.ry||0)),-(P.rx||0)), inn=(p,s)=>{ const q=add3(c,Ri(sub3([p[0],p[1],s*p[2]],c))); return [q[0],q[1],s*q[2]]; };
   const arm=(q,s)=>{ if(!q||Array.isArray(q)||!Array.isArray(q.to)) return q; const o=Object.assign({},q,{to:inn([q.to[0],q.to[1],q.to[2]==null?18:q.to[2]],s)}); if(q.pole){ const v=Ri([q.pole[0],q.pole[1],s*q.pole[2]]); o.pole=[v[0],v[1],s*v[2]]; } return o; };
@@ -150,7 +152,7 @@ function skeleton0(an,P,bld){
     else if(spec.ang){ ({E,H,fU,fF}=angArm(spec.ang)); if(spec.hz!=null){ const T=[H[0],H[1],s*spec.hz], e0=sub3(E,lerp3(sh,T,.5)); [E,H]=softArm(sh,T,add3(len3(e0)>1e-3? nrm3(e0): e0,mul3(fU,-.6))); } }
     else {
       let T;
-      if(spec.rel){ const t0=Math.max(0,Math.min(1,(L.T-4.6-spec.rel[1])/L.T)); T=add3(add3(add3(shC,mul3(antU,spec.rel[0]+(BG? BG.frontAt(t0): 0))),mul3(tU,-spec.rel[1])),mul3(latU,s*(spec.rel[2]!=null? spec.rel[2]: SW))); }
+      if(spec.rel){ const t0=Math.max(0,Math.min(1,(L.T-4.6-spec.rel[1])/L.T)); T=add3(add3(add3(shC,mul3(antU,an&&an.db==='barback'? barBack(bld,bw): spec.rel[0]+(BG? BG.frontAt(t0): 0))),mul3(tU,-spec.rel[1])),mul3(latU,s*(spec.rel[2]!=null? spec.rel[2]: SW))); }
       // off: a hand that stays a fixed distance from the hips (a pad or bar resting there), z counted outward
       else if(spec.to==='hip'&&spec.off) T=[hip[0]+spec.off[0],hip[1]+spec.off[1],hip[2]+s*(spec.off[2]+(BG? BG.sideAt(-spec.off[1]/L.T): 0))];
       else if(spec.to==='hip'){ T= S.dbc? add3(S.dbc,[0,0,s*(an.db==='barhip'? 25: spec.w||6)]): add3(hip,mul3(ant,13*bw)); if(!S.dbc) T[2]=s*12; }
@@ -529,7 +531,7 @@ function dbPlace(an,S,size){
     // hangs under it, pulled straight down by its weight; when the hands speed up or slow down it swings a little
     else { const v=hangDir(), Tp=add3(add3(H,mul3(df,4)),mul3(v,-2.5)); out.push({c:add3(Tp,mul3(v,half)),u:v,tags:tg}); } }
   if(BARS[db]){ const sp=BARS[db], tg=['db-1','db1','hd-1','hd1','wr-1','wr1'];
-    if(db==='barback'){ out.push({c:add3(add3(S.neckB,mul3(S.tU,-4)),mul3(S.antU,-7*S.bw)),u:S.latU,tags:tg.concat(['torso','neck','sh-1','sh1']),kind:'bar',size:sp.size,half:sp.half,pw:sp.pw}); }
+    if(db==='barback'){ out.push({c:add3(add3(S.neckB,mul3(S.tU,-4)),mul3(S.antU,barBack(S.bld,S.bw))),u:S.latU,tags:tg.concat(['torso','neck','sh-1','sh1']),kind:'bar',size:sp.size,half:sp.half,pw:sp.pw}); }
     else if(S.arms[-1]&&S.arms[1]){ const H=lerp3(S.arms[-1].H,S.arms[1].H,.5), d=sub3(S.arms[1].H,S.arms[-1].H), u= len3(d)>2? nrm3(d): [0,0,1];
       out.push({c:H,u,tags:tg,kind:'bar',size:sp.size,half:sp.half,pw:sp.pw}); } }
   if(db==='barhip'&&S.dbc){ const sp=BARS.bar; out.push({c:S.dbc,u:[0,0,1],tags:['db-1','db1','hd-1','hd1','wr-1','wr1','dbh','torso'],kind:'bar',size:sp.size,half:sp.half,pw:sp.pw}); }
