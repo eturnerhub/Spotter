@@ -327,10 +327,12 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
     // newly available gym gear: prioritize deltaGear moves (barbells, cables, machines) ahead of home DB/BW defaults and history lock-in
     const dc= useNew? c.filter(k=>exUsesDelta(k,delta,g,baseG)): [];
     const bc= delta.size>0&&!useNew&&baseG? c.filter(k=>avail(k,baseG)): [];
+    const isGymIso= !ANCH_SLOTS.has(slot)&&!(delta.size>0&&!useNew)&&(hasEq(g,'cable')||hasEq(g,'machines')||MACH_KEYS.some(m=>hasEq(g,m)));
+    const gymIso= isGymIso? c.filter(k=>{ const ld=(NEED[k]||{}).load; return ld==='stack'||ld==='mach'; }): [];
     const treeUsesGymStation=k=>((NEED[k]&&NEED[k].need)||[]).flat().some(q=>(q==='dip_bar'||q==='rings')&&delta.has(q));
     const allowTreePin=k=>tPref.has(k)&&(!useNew||dLv('calis')==='main'||treeUsesGymStation(k));
     const rankPool=arr=>arr.filter(allowTreePin).concat(arr.filter(k=>!allowTreePin(k)&&liked(k)),arr.filter(k=>!allowTreePin(k)&&!liked(k)));
-    const active= dc.length? rankPool(dc): bc.length? rankPool(bc): rankPool(c);
+    const active= dc.length? rankPool(dc): bc.length? rankPool(bc): gymIso.length? rankPool(gymIso.concat(c.filter(k=>!gymIso.includes(k)))): rankPool(c);
     const role= ANCH_SLOTS.has(slot)? (items.filter(x=>x.role==='anchor').length<2? 'anchor': 'comp'): slot==='single'? 'comp': 'iso';
     const pinned=active.find(allowTreePin);
     let k= pinned||(role==='anchor'? pickAnchor(active,slot,type,d,W): pickRot(active,d,lift<35));

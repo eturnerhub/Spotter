@@ -30,7 +30,7 @@ def ok(cond, msg):
 # 1. Static cross-file duplicate ID check across all src/data*.js files via Node
 dup_script = r"""
 const fs=require('fs');
-const packs=['data.js','data_more.js','data_flow.js','data_rec.js','data_next.js','data_gym.js','data_skills.js'];
+const packs=['data.js','data_more.js','data_flow.js','data_rec.js','data_next.js','data_gym.js','data_skills.js','data_kb_band.js'];
 const seen=new Map(), dups=[];
 let envCode='';
 for(const f of packs){
@@ -50,6 +50,8 @@ for(const f of packs){
     added=new Function(envCode+'\n'+src+'; return Object.keys(EX_GYM);')();
   } else if(f==='data_skills.js'){
     added=new Function(envCode+'\n'+src+'; return Object.keys(EX_SKILLS);')();
+  } else if(f==='data_kb_band.js'){
+    added=new Function(envCode+'\n'+src+'; return Object.keys(EX_KB_BAND);')();
   }
   for(const k of added){
     if(seen.has(k)) dups.push([k, seen.get(k), f]);
@@ -60,7 +62,7 @@ for(const f of packs){
 console.log(JSON.stringify({total:seen.size, dups}));
 """
 dup_res = json.loads(subprocess.check_output(['node', '-e', dup_script], cwd=_R, text=True))
-ok(len(dup_res['dups']) == 0, f"Zero duplicate IDs across all 7 data files ({dup_res['total']} unique exercises, dups={dup_res['dups']})")
+ok(len(dup_res['dups']) == 0, f"Zero duplicate IDs across all 8 data files ({dup_res['total']} unique exercises, dups={dup_res['dups']})")
 
 with sync_playwright() as p:
     b, ctx, pg, errs = page(p, w=390, h=844, dpr=1)
@@ -72,7 +74,9 @@ with sync_playwright() as p:
       const eqSet=new Set(EQUIP.map(x=>x[0]));
       const ldSet=new Set(['db',...Object.keys(LADDER)]);
       const pilSet=new Set(PILLAR_IDS);
-      const badM=[], badEq=[], badPil=[], badTime=[], badMeta=[], badAnim=[], banned=[];
+      const zoneSet=new Set(ZONES);
+      const packCIds=new Set([...Object.keys(EX_KB_BAND),...Object.keys(EX_KB_BAND_UPGRADES)]);
+      const badM=[], badEq=[], badPil=[], badZone=[], badTime=[], badMeta=[], badAnim=[], banned=[];
       for(const [k,ex] of Object.entries(EX)){
         if(!ex.name||!ex.type||!ex.def) badMeta.push(k+':core');
         for(const [m,w] of Object.entries(ex.m||{})) if(!MUSCLES[m]||typeof w!=='number'||w<=0||w>1) badM.push(k+':'+m);
@@ -81,6 +85,8 @@ with sync_playwright() as p:
         for(const grp of (nd.need||[])) for(const ek of grp) if(!eqSet.has(ek)) badEq.push(k+':'+ek);
         if(nd.load&&!ldSet.has(nd.load)) badEq.push(k+':load:'+nd.load);
         if(!pilSet.has(ex.pillar)) badPil.push(k+':'+ex.pillar);
+        if(ex.zone&&!zoneSet.has(ex.zone)) badZone.push(k+':'+ex.zone);
+        if(packCIds.has(k)&&!zoneSet.has(ex.zone)) badZone.push(k+':missing_zone');
         if(ex.type==='time'){ const s=+(ex.def&&ex.def.sec)||0; if(s<=0||s>3600) badTime.push(k+':'+s); }
         else { const r=+(ex.def&&ex.def.reps)||0; if(r<=0||r>100) badTime.push(k+':reps:'+r); }
         const sf=ex.safety, ic=ex.inc;
@@ -95,12 +101,15 @@ with sync_playwright() as p:
         if(/bench dip|barbell upright row|behind[- ]the[- ]neck/.test(nm)) banned.push(k);
       }
       return {total:Object.keys(EX).length, gymNew:Object.keys(EX_GYM).length, upgraded:Object.keys(EX_UPGRADES).length,
-        badM, badEq, badPil, badTime, badMeta, badAnim, banned};
+        kbBandNew:Object.keys(EX_KB_BAND).length, kbBandUp:Object.keys(EX_KB_BAND_UPGRADES).length,
+        badM, badEq, badPil, badZone, badTime, badMeta, badAnim, banned};
     })()""")
-    ok(audit['total'] >= 250 and audit['gymNew'] >= 78, f"Catalog expanded cleanly: {audit['total']} total ({audit['gymNew']} new gym + {audit['upgraded']} upgraded existing)")
+    ok(audit['total'] >= 325 and audit['gymNew'] >= 78 and audit['kbBandNew'] >= 28,
+       f"Catalog expanded cleanly: {audit['total']} total ({audit['gymNew']} Pack A + {audit['kbBandNew']} Pack C new + {audit['kbBandUp']} Pack C upgraded)")
     ok(not audit['badM'], f"All muscle keys & weights valid ({audit['badM'][:5]})")
     ok(not audit['badEq'], f"All equipment keys & load ladders valid ({audit['badEq'][:5]})")
     ok(not audit['badPil'], f"All 7-pillar tags valid ({audit['badPil'][:5]})")
+    ok(not audit['badZone'], f"All station zone tags valid on Pack C moves ({audit['badZone'][:5]})")
     ok(not audit['badTime'], f"All rep & time bounds valid (<=3600s) ({audit['badTime'][:5]})")
     ok(not audit['badMeta'], f"Complete safety + Batch 3 inclusive metadata on every move ({audit['badMeta'][:5]})")
     ok(not audit['badAnim'], f"Clean warm muscle-map SVG fallback on every pose-less move ({audit['badAnim'][:5]})")
