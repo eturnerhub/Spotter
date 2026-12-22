@@ -7,6 +7,7 @@
    Gym kit is drawn from a few plain pieces: benches, tilted pads (b:'tilt'), blocks and cable towers (z puts them off to
    one side), pulleys, and lines for cables, metal bars, plates and pads (k: cable, bar, plate, pad). Nothing loads from
    outside the page. */
+const AH={};   // the helpers below, shared with the other clip files
 const ANIM_GYM=(()=>{
   const GY=181, BT=146;   // floor and bench top (the same numbers as fig3d.js, which loads after the data)
   // the pieces most clips share
@@ -16,6 +17,8 @@ const ANIM_GYM=(()=>{
   const BACKV=(x,top,bot)=>({b:'tilt',x,y:top,len:(bot||BT)-top,ang:0});              // an upright back pad, its face at x
   const RAIL=(x,z,top)=>({b:'blk',x,w:4,y:top||14,h:GY-(top||14),d:2,z});            // a Smith machine or frame upright
   const TOWER=(x,y,z,top)=>({b:'cable',x,y,z,top:top==null?6:top});                   // a cable tower, pulley at y, off to side z
+  // the loaded end of a landmine: a plate and collar on the bar a little way down from the hand
+  const LM=(p,h)=>[bar(p,h,1.5), {a:{r:h,at:p,d:9},b:{r:h,at:p,d:12.4},k:'plate',r:11}, {a:{r:h,at:p,d:0},b:{r:h,at:p,d:14.4},k:'bar',r:2}];
   const cab=(a,b)=>({a,b,k:'cable'}), bar=(a,b,r)=>({a,b,k:'bar',r}), pad=(a,b,r)=>({a,b,k:'pad',r});
   const arm=(p,h)=>({a:p,b:h,k:'bar',r:2.2});                                          // a machine's lever arm, pivot to hand
   const T=(a,b,ha,hb,la,lb,lab)=>Object.assign({tAB:a,tBA:b,hA:ha,hB:hb,lAB:la,lBA:lb},lab?{lB:lab}:{});
@@ -46,6 +49,7 @@ const ANIM_GYM=(()=>{
   // the ab wheel: from the knees, the hips and trunk glide out while the straight arms tilt just enough to keep the wheel on the floor
   function wheelKeys(n){ return Array.from({length:n+1},(_,i)=>{ const k=i/n, q=-4+44*k, hip=[112+42*Math.sin(q*D2R),175.5-42*Math.cos(q*D2R)], t=112-14*k, sy=hip[1]+47.4*Math.cos(t*D2R);
     const a=Math.acos(Math.max(-1,Math.min(1,(172-sy)/57)))/D2R; return {hip:hip.map(r1), t:r1(t), n:r1(-8+4*k), cv:r1(12-6*k), aN:[r1(a),r1(a),-11,-11], lN:[r1(-q),-90,-94,2]}; }); }
+  Object.assign(AH,{GY,BT,FT,STAND,SEAT,BACKV,RAIL,TOWER,cab,bar,pad,arm,T,D2R,vadd,vsub,vmul,vlen,r1,SHO,sweep,mixN,keysAlong,chopKeys,CHOP,ROPE,SLED,wheelKeys});
   const C={
 
 /* ==================== chest ==================== */
@@ -110,7 +114,7 @@ db_decline_press:Object.assign({palm:'away', yaw:-8, pitch:20, db:'pair', grip:'
 // landmine: the bar rises from a floor pivot in front to both hands at the chest; the press follows its arc
 landmine_chest_press:Object.assign({palm:'in', grip:'neut', db:'handle',
   props:[{b:'blk',x:236,w:8,y:174,h:7,d:8}],
-  lines:[bar([240,176,0],'Hc',1.6)],
+  lines:LM([240,176,0],'Hc'),
   A:{hip:[110,96], t:174, n:0, aN:{to:[130,76,6],pole:[-.4,1,.6]}, lN:FT(130,10), lF:FT(92,10)},
   B:{hip:[112,97], t:170, n:-2, aN:{to:[160,50,6],pole:[-.2,1,.4]}}}, T(1,2,.3,.4,'Press','Lower')),
 
@@ -172,7 +176,7 @@ cable_row_sa:Object.assign({palm:'in', grip:'neut', v2:'back', db:'none', nf:'ar
 // Meadows row: staggered and hinged, the near hand rows the end of a landmine bar; the far forearm rests on the front thigh
 landmine_meadows_row:Object.assign({noLift:1, palm:'away', db:'none', nf:'arm', v2:'back',
   props:[{b:'blk',x:262,w:8,y:174,h:7,d:8,z:-8}],
-  lines:[bar([266,176,-8],'H-1',1.6)],
+  lines:LM([266,176,-8],'H-1'),
   A:{hip:[96,100], t:112, n:8, tw:-7, aN:[4,4,6,6], aF:{to:[136,118,12],pole:[0,1,.3]}, lN:FT(84,12), lF:FT(140,10)},
   B:{t:114, n:9, tw:9, aN:[-106,-6,8,6]}}, T(1,2,.3,.4,'Row','Lower','Squeeze')),
 reverse_pec_deck:Object.assign({grip:'neut', hfb:'t', v2:'back', db:'none',
@@ -236,7 +240,7 @@ cable_rear_delt_fly:Object.assign({grip:'neut', hfb:'t', v2:'back', db:'none',
   keys:keysAlong({hip:[118,94], t:179, n:0, sh:0, cv:4, lN:FT(121)}, sweep(SHO([118,94],180),[168,50,5],[124,50,70],4), [0,1,.6], {t:182, n:2, sh:-1, cv:-5})}, T(1,2,.3,.4,'Open','Return')),
 landmine_press_sa:Object.assign({palm:'in', grip:'neut', db:'none', nf:'arm',
   props:[{b:'blk',x:246,w:8,y:174,h:7,d:8,z:-8}],
-  lines:[bar([250,176,-8],'H-1',1.6)],
+  lines:LM([250,176,-8],'H-1'),
   A:{hip:[112,134], t:178, n:0, tw:5, aN:[24,168,6,6], aF:{to:[126,120,14],pole:[-1,0,.4]}, lN:[6,272,262,3], lF:FT(152,11)},
   B:{t:173, n:-2, tw:-12, aN:[128,132,4,2]}}, T(1,2,.3,.4,'Press','Lower')),
 bb_shrug:Object.assign({best:'front', db:'bar',
@@ -510,4 +514,6 @@ function gymEven(c){ const P=[c.A,c.M,c.B,...(c.keys||[])].filter(Boolean), A0=c
   for(const q of P) if(Array.isArray(q.hip)&&q.hip.length<3) q.hip=[q.hip[0],q.hip[1],0];
   if(A0) for(const f of ['n','sh']) if(A0[f]==null&&P.some(q=>q[f]!=null)) A0[f]=0;
   return c; }
-if(typeof EX!=='undefined') for(const [k,a] of Object.entries(ANIM_GYM)) if(EX[k]&&!EX[k].rec) EX[k].anim=gymEven(JSON.parse(JSON.stringify(a)));
+// put a set of clips on their moves; steps that were waiting for a pose keep their own places in the rep
+const setClips=C=>{ if(typeof EX!=='undefined') for(const [k,a] of Object.entries(C)) if(EX[k]&&!EX[k].rec){ const was=EX[k].anim||{}, c=gymEven(JSON.parse(JSON.stringify(a))); if(!c.stepU&&was.stepU) c.stepU=was.stepU; EX[k].anim=c; } };
+setClips(ANIM_GYM);
