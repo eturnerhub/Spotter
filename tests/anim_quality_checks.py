@@ -49,12 +49,26 @@ with sync_playwright() as p:
         E(pg,"HERO.choose(null)"); pg.click('[data-hero=front]'); pg.wait_for_timeout(1500); pg.mouse.click(cx+dx,bb['y']+bb['height']*fy); pg.wait_for_timeout(250); ok('tapping the %s picks the %s'%(n,n),st()['sel']==n,st()['sel'])
     cap=pg.inner_text('.hcap'); ok('the picked muscle says what it has done','Abs' in cap and 'set' in cap,cap.replace('\n',' | ')[:80])
     E(pg,"HERO.choose(null)"); pg.click('[data-hero=back]'); pg.wait_for_timeout(1700); s=st(); ok('Back turns it round',abs(abs(((s['yaw']+180)%360)-180)-180)<6,round(s['yaw']))
+    # the body follows the finger: drag right and the front of the body moves right
+    pg.click('[data-hero=front]'); pg.wait_for_timeout(1600); ab=lambda: json.loads(E(pg,"JSON.stringify((()=>{ const l=[]; for(let x=%f;x<%f;x+=4) if(HERO.pick(x,%f).m==='abs') l.push(x); return l; })())"%(bb['x']+10,bb['x']+bb['width']-10,bb['y']+bb['height']*.36))); mean=lambda l: sum(l)/max(1,len(l)); x0=mean(ab())
+    pg.mouse.move(cx,bb['y']+bb['height']*.5); pg.mouse.down(); pg.mouse.move(cx+30,bb['y']+bb['height']*.5); pg.mouse.move(cx+60,bb['y']+bb['height']*.5); pg.wait_for_timeout(200); pg.mouse.up(); pg.wait_for_timeout(200); x1=mean(ab()); ok('drag right and the front of the body moves right',x1>x0+4,'%d to %d'%(x0,x1))
+    pg.click('[data-hero=back]'); pg.wait_for_timeout(1700)
     y=bb['y']+bb['height']*.5; a=st()['yaw']; pg.mouse.move(cx,y); pg.mouse.down()
     for i in range(9): pg.mouse.move(cx-9*i,y); pg.wait_for_timeout(12)
     pg.mouse.up(); c=st()['yaw']; pg.wait_for_timeout(1500); d=st()['yaw']; ok('dragging turns it and it coasts to a stop',abs(c-a)>25 and st()['v']==0,'%d to %d to %d'%(a,c,d))
     for m in ['ready','week']: pg.click('[data-hero=%s]'%m); pg.wait_for_timeout(300)
     for i in range(18): E(pg,"HERO.step(1)"); pg.wait_for_timeout(60)
     ok('it steps through all 18 muscles',st()['sel'] is not None,st()['sel'])
+    # his and her figure: the picture changes everywhere, the numbers stay
+    num="JSON.stringify([bodyFat(S.body,S.prof),bodyModel(S.body,S.prof).ffmi,bodyModel(S.body,S.prof).mus])"; E(pg,"HERO.choose(null)"); n0=E(pg,num); f0=E(pg,"BUILD.f"); pg.click('.hwho [data-f=f]'); pg.wait_for_timeout(900)
+    ok('Female shows her on the Muscle map and in every exercise',E(pg,"BUILD.f")==1 and E(pg,"S.body.fig")=='f' and bool(E(pg,"HERO.on")) and pg.get_attribute('.hwho [data-f=f]','aria-pressed')=='true')
+    ok('the choice changes the picture and none of your numbers',E(pg,num)==n0); ok('the choice is kept with your data',E(pg,"sanitize(JSON.parse(JSON.stringify(S))).body.fig")=='f')
+    pg.click('.hwho [data-f=m]'); pg.wait_for_timeout(900); ok('Male brings him back',E(pg,"BUILD.f")==0 and E(pg,num)==n0)
+    # the simulated joints: exact on each stored pose, nothing at rest, sane in between
+    r=json.loads(E(pg,"""(()=>{ const bad=[]; for(const k of ['S','H','E','K']){ const P=FIGMESH.jd[k]; P.forEach((d,i)=>FB.MIX[k](d).forEach((w,j)=>{ if(Math.abs(w-(j===i-1?1:0))>.01) bad.push([k,i,j,w]); })); }
+      const n=v=>{ const l=Math.hypot(...v); return v.map(x=>x/l); }; for(let i=0;i<400;i++){ const t=Math.acos(1-2*(i+.5)/400), p=Math.PI*(1+Math.sqrt(5))*i, d=n([Math.cos(p)*Math.sin(t),Math.cos(t),Math.sin(p)*Math.sin(t)]); for(const k of ['S','H']){ const w=FB.MIX[k](d); if(w.some(x=>!isFinite(x))||w.reduce((a,x)=>a+Math.abs(x),0)>4) bad.push([k,'dir',i]); } } return JSON.stringify(bad); })()""")); ok('the joint shapes mix cleanly for any direction',not r,r[:4])
+    # a lockout, a hang or a handstand has straight arms
+    r=json.loads(E(pg,"""(()=>{ const o=[]; for(const [id,u] of [['standing_ohp',1],['bb_ohp',1],['seated_ohp',1],['pull_up',0],['chin_up',0],['dead_hang',0],['hanging_leg_raise',0],['wall_handstand_hold',0],['kb_single_arm_ohp',1],['kb_turkish_get_up',.5]]){ const S=skeleton(EX[id].anim,poseAt(EX[id].anim,u),BUILD), a=S.arms[-1], q=dot3(nrm3(sub3(a.E,a.sh)),nrm3(sub3(a.H,a.E))), g=180-Math.acos(Math.min(1,q))*180/Math.PI; if(g<152) o.push([id,Math.round(g)]); } return JSON.stringify(o); })()""")); ok('lockouts, hangs and handstands have straight arms',not r,r)
     E(pg,"go('today')"); pg.wait_for_timeout(500); ok('leaving the page frees the model',not E(pg,"HERO.on")); m0=json.loads(E(pg,"JSON.stringify(GL.R.info.memory)"))
     for i in range(10): E(pg,"go('health')"); pg.wait_for_timeout(260); E(pg,"go('today')"); pg.wait_for_timeout(160)
     m1=json.loads(E(pg,"JSON.stringify(GL.R.info.memory)")); ok('ten visits leave nothing behind on the graphics card',m1['geometries']<=m0['geometries']+2 and m1['textures']<=m0['textures'],'%s then %s'%(m0,m1))

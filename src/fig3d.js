@@ -93,6 +93,8 @@ function armFront(du,df,f0){
    along the floor that is a roll onto one side) and turned (ry: on the spot, + toward the near side). The pose is worked out as
    usual in the body's own frame, with every hand and foot target brought into it first, and the finished figure is then turned. */
 const Z3=[0,0,1];
+// a bar across the back rests on the skin of the upper back, and the hands hold it there
+const barBack=(bld,bw)=> bld&&bld.mus&&typeof GL!=='undefined'&&GL.torsoDims? GL.torsoDims(bld)[18][3]+.4: -7*(bw||1);
 function skeleton(an,P,bld){ if(!P.rx&&!P.ry){ const S=skeleton0(an,P,bld); S.zx=Z3; S.up0=-S.tdir[1]; return S; }
   const c=[P.hip[0],P.hip[1],P.hip[2]||0], R=v=>rotY(rotX(v,P.rx||0),P.ry||0), Ri=v=>rotX(rotY(v,-(P.ry||0)),-(P.rx||0)), inn=(p,s)=>{ const q=add3(c,Ri(sub3([p[0],p[1],s*p[2]],c))); return [q[0],q[1],s*q[2]]; };
   const arm=(q,s)=>{ if(!q||Array.isArray(q)||!Array.isArray(q.to)) return q; const o=Object.assign({},q,{to:inn([q.to[0],q.to[1],q.to[2]==null?18:q.to[2]],s)}); if(q.pole){ const v=Ri([q.pole[0],q.pole[1],s*q.pole[2]]); o.pole=[v[0],v[1],s*v[2]]; } return o; };
@@ -102,10 +104,13 @@ function skeleton(an,P,bld){ if(!P.rx&&!P.ry){ const S=skeleton0(an,P,bld); S.zx
   for(const k of ['tdir','ant','lat','tU','antU','latU','pdir','pant','headAnt']) if(S[k]) S[k]=R(S[k]); for(const k of ['hip','neckB','headC','pc','dbc']) if(S[k]) S[k]=pt(S[k]);
   for(const s of [-1,1]){ const a=S.arms[s], l=S.legs[s]; if(a){ for(const k of ['sh','E','H']) a[k]=pt(a[k]); a.fU=R(a.fU); a.fF=R(a.fF); } if(l) for(const k of ['hipJ','K','A','heel','ball','toe']) l[k]=pt(l[k]); }
   return S; }
+// where the shoulder joint goes as the arm points up (e) and forward (f): outward, up, forward. The body's shape was worked out with this
+const FSW=.87;   // her shoulders, next to his
+const shGive=(e,f)=>{ const k=smo01((e+.15)/1.05); return [-2*k,4.8*k,f>0? 1.7*smo01(f)*(1-.5*smo01(e)): -1.5*smo01(-f)]; };
 function skeleton0(an,P,bld){
   // shoulder joints sit where the frame and shoulder muscle put them; fat widens the body around them, not the joints
   const bw=bld.bw, bwS= bld.mus? (1.08+.09*(bld.mus.sh-.5)+.05*(bld.mus.back-.5)+.06*Math.max(0,bld.fat-.3))*(bld.shF||1): bw;
-  const SW=(17.2*bwS+.6)*(bld.f?.91:1), HW=7.6*bw*(bld.f?1.07:1)*(bld.hpF||1);
+  const SW=(17.2*bwS+.6)*(bld.f?FSW:1), HW=7.6*bw*(bld.f?1.07:1)*(bld.hpF||1);
   /* The spine. t is the line from hips to neck. cv curls it (degrees, + rounds forward the way a crunch does, - arches
      back), tw turns the chest on the hips (+ toward the near side), rl leans the whole trunk sideways (+ toward the near
      side). hy turns the head. All 0 gives the straight trunk every older pose was made with. */
@@ -142,7 +147,7 @@ function skeleton0(an,P,bld){
     S.dbc=add3(hip,mul3(dir,off/Math.max(.5,Math.sin(half)))); }
   for(const s of [-1,1]){
     const sh0=add3(shC,mul3(latU,s*SW)), spec=s<0? P.aN: P.aF; if(!spec) continue;
-    let E,H,fU,fF,sh=sh0;
+    let E,H,fU,fF,sh=sh0,shUp=P.sh||0;
     const solve=()=>{
     const angArm=(a)=>{ const [u,f,ab,abf]=a; const du=rotX(sag(u),s*(ab||0)), df=rotX(sag(f),s*(abf||0));
       return {E:add3(sh,mul3(du,L.UA)), H:add3(add3(sh,mul3(du,L.UA)),mul3(df,L.FA)), fU:rotX(sag(u+90),s*(ab||0)), fF:rotX(sag(f+90),s*(abf||0))}; };
@@ -150,7 +155,7 @@ function skeleton0(an,P,bld){
     else if(spec.ang){ ({E,H,fU,fF}=angArm(spec.ang)); if(spec.hz!=null){ const T=[H[0],H[1],s*spec.hz], e0=sub3(E,lerp3(sh,T,.5)); [E,H]=softArm(sh,T,add3(len3(e0)>1e-3? nrm3(e0): e0,mul3(fU,-.6))); } }
     else {
       let T;
-      if(spec.rel){ const t0=Math.max(0,Math.min(1,(L.T-4.6-spec.rel[1])/L.T)); T=add3(add3(add3(shC,mul3(antU,spec.rel[0]+(BG? BG.frontAt(t0): 0))),mul3(tU,-spec.rel[1])),mul3(latU,s*(spec.rel[2]!=null? spec.rel[2]: SW))); }
+      if(spec.rel){ const t0=Math.max(0,Math.min(1,(L.T-4.6-spec.rel[1])/L.T)); T=add3(add3(add3(shC,mul3(antU,an&&an.db==='barback'? barBack(bld,bw): spec.rel[0]+(BG? BG.frontAt(t0): 0))),mul3(tU,-spec.rel[1])),mul3(latU,s*(spec.rel[2]!=null? spec.rel[2]: SW))); }
       // off: a hand that stays a fixed distance from the hips (a pad or bar resting there), z counted outward
       else if(spec.to==='hip'&&spec.off) T=[hip[0]+spec.off[0],hip[1]+spec.off[1],hip[2]+s*(spec.off[2]+(BG? BG.sideAt(-spec.off[1]/L.T): 0))];
       else if(spec.to==='hip'){ T= S.dbc? add3(S.dbc,[0,0,s*(an.db==='barhip'? 25: spec.w||6)]): add3(hip,mul3(ant,13*bw)); if(!S.dbc) T[2]=s*12; }
@@ -166,13 +171,14 @@ function skeleton0(an,P,bld){
     solve();
     // the shoulder blade moves with the arm: up as it goes overhead, round the ribs as it reaches forward, back as the elbow is
     // drawn behind the body. The joint shifts first and the arm is solved again from there, so hands stay on what they hold.
-    if(bld.mus){ const d=nrm3(sub3(E,sh0)), e=dot3(d,tU), f=dot3(d,antU); sh=add3(add3(sh0,mul3(tU,2.1*smo01((e+.15)/1.05))),mul3(antU,f>0? 1.7*smo01(f)*(1-.5*smo01(e)): -1.5*smo01(-f))); solve(); }
+    if(bld.mus){ const d=nrm3(sub3(E,sh0)), e=dot3(d,tU), f=dot3(d,antU); g=shGive(e,f), up=g[1]*(1-.85*Math.max(0,Math.min(1,(P.sh||0)/5)));   // a shrug and a raised arm lift the same shoulder blade, so they don't add up
+      sh=add3(add3(add3(sh0,mul3(tU,up)),mul3(antU,g[2])),mul3(latU,s*g[0])); shUp=(P.sh||0)+up-g[1]; solve(); }
     // which way the front of each arm part faces, the way a real arm works: the biceps and the front of the forearm
     // face the inside of the elbow bend. A nearly straight arm keeps the front it would have bent toward, so the arm
     // never spins about itself as it straightens or as the joints pass through awkward angles.
     [fU,fF]=armFront(nrm3(sub3(E,sh)),nrm3(sub3(H,E)),fU);
     const fl= Array.isArray(spec)? 0: spec.flat===true? 1: Math.max(0,Math.min(1,+spec.flat||0));
-    S.arms[s]={sh,E,H,fU,fF,flat:fl>=.5,fl};
+    S.arms[s]={sh,shUp,E,H,fU,fF,flat:fl>=.5,fl};
     // fd, bn: a flat hand on something other than the floor (a wall): which way the fingers point and the back of the hand faces
     if(spec.fd){ S.arms[s].fd=spec.fd; S.arms[s].bn=spec.bn; }
   }
@@ -529,7 +535,7 @@ function dbPlace(an,S,size){
     // hangs under it, pulled straight down by its weight; when the hands speed up or slow down it swings a little
     else { const v=hangDir(), Tp=add3(add3(H,mul3(df,4)),mul3(v,-2.5)); out.push({c:add3(Tp,mul3(v,half)),u:v,tags:tg}); } }
   if(BARS[db]){ const sp=BARS[db], tg=['db-1','db1','hd-1','hd1','wr-1','wr1'];
-    if(db==='barback'){ out.push({c:add3(add3(S.neckB,mul3(S.tU,-4)),mul3(S.antU,-7*S.bw)),u:S.latU,tags:tg.concat(['torso','neck','sh-1','sh1']),kind:'bar',size:sp.size,half:sp.half,pw:sp.pw}); }
+    if(db==='barback'){ out.push({c:add3(add3(S.neckB,mul3(S.tU,-4)),mul3(S.antU,barBack(S.bld,S.bw))),u:S.latU,tags:tg.concat(['torso','neck','sh-1','sh1']),kind:'bar',size:sp.size,half:sp.half,pw:sp.pw}); }
     else if(S.arms[-1]&&S.arms[1]){ const H=lerp3(S.arms[-1].H,S.arms[1].H,.5), d=sub3(S.arms[1].H,S.arms[-1].H), u= len3(d)>2? nrm3(d): [0,0,1];
       out.push({c:H,u,tags:tg,kind:'bar',size:sp.size,half:sp.half,pw:sp.pw}); } }
   if(db==='barhip'&&S.dbc){ const sp=BARS.bar; out.push({c:S.dbc,u:[0,0,1],tags:['db-1','db1','hd-1','hd1','wr-1','wr1','dbh','torso'],kind:'bar',size:sp.size,half:sp.half,pw:sp.pw}); }

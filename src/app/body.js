@@ -51,7 +51,7 @@ function buildCard(){ const b=S.body, p=S.prof, m=b.bfm||'pic', bf=bodyFat(b,p),
       <div class="frow"><span>Shoulders</span>${chips('shF',b.shF||0,[[-1,'Narrow'],[0,'Average'],[1,'Broad']])}</div>
       <div class="frow"><span>Hips</span>${chips('hpF',b.hpF||0,[[-1,'Narrow'],[0,'Average'],[1,'Wide']])}</div>`;
   else if(tab==='where') panel=`<p class="psub">Where fat shows up first on you, and leaves last. Most men carry it at the stomach and most women at the hips and thighs, but plenty of people don't.</p>
-      ${chips('dist',b.dist||(sx==='f'?'hips':sx==='m'?'belly':'even'),[['belly','Stomach'],['even','All over'],['hips','Hips and thighs']])}`;
+      ${chips('dist',b.dist||(figOf(b,p)==='f'?'hips':figOf(b,p)==='m'?'belly':'even'),[['belly','Stomach'],['even','All over'],['hips','Hips and thighs']])}`;
   else { const tune=b.tune||{}, tw=v=> v<=-2? 'Much smaller': v===-1? 'A bit smaller': v===0? 'Even with the rest': v===1? 'A bit bigger': 'Much bigger';
     panel=`<p class="psub">Your overall muscle comes from your body fat and weight. If an area is bigger or smaller than the rest of you, adjust it here. The area you pick lights up on the figure.</p>
       <ul class="tunes">${Object.keys(BREGS).map(r=>`<li class="${ui.bsel===r?'on':''}"><button class="tname" data-act="bsel" data-r="${r}" aria-pressed="${ui.bsel===r}">${esc(BREG_N[r])}</button><span class="stepper"><button data-act="btune" data-r="${r}" data-d="-1" aria-label="${esc(BREG_N[r])} smaller"${(tune[r]||0)<=-2?' disabled':''}>${PM(-1)}</button><output>${tw(tune[r]||0)}</output><button data-act="btune" data-r="${r}" data-d="1" aria-label="${esc(BREG_N[r])} bigger"${(tune[r]||0)>=2?' disabled':''}>${PM(1)}</button></span></li>`).join('')}</ul>

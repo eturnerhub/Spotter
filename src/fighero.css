@@ -7,6 +7,9 @@
 :root .mmodel .hview{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:6px}
 :root .mmodel .hview button{min-width:62px;min-height:40px;padding:0 12px;border:0;border-radius:13px;background:color-mix(in srgb,var(--card2) 82%,transparent);color:var(--ink);font:600 14px/1 var(--body)}
 :root .mmodel .hview button:active{transform:scale(.96)}
+:root .mmodel .hwho{bottom:auto;top:10px}
+:root .mmodel .hwho button{background:color-mix(in srgb,#0c0e24 55%,transparent);color:var(--mut)}
+:root .mmodel .hwho button[aria-pressed="true"]{background:color-mix(in srgb,var(--card2) 70%,var(--mut) 30%);color:var(--ink)}
 :root .hleg{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;margin:12px 0 0;padding:0;list-style:none;font-size:13.5px;color:var(--mut)}
 :root .hleg li{display:flex;align-items:center;gap:7px}
 :root .hleg i{width:13px;height:13px;border-radius:50%;background:#bd9f88}
