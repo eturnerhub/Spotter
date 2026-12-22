@@ -72,7 +72,7 @@ function homeQuickBar(d){ const r=roughOf(d), acts= typeof actsFor==='function'?
   return `<div class="hquick"><button class="hqb mood${r?' on':''}" data-act="rough"><span class="hqi">${ico('body')}</span><span><b>${esc(cLabel)}</b><small>${esc(cSub)}</small></span></button><button class="hqb act${acts.length?' on':''}" data-act="actopen" data-d2="${d}"><span class="hqi">${ico('out')}</span><span><b>Log activity</b><small>${esc(aSub)}</small></span></button></div>`; }
 // optional Daily Fueling card on Home (distinct warm-emerald nutrition surface; aligned 4-column bar so nothing dangles)
 function homeDietStrip(d){ const dm=S.prof.dietMode||'off'; if(dm==='off'||S.prof.dietHome===0) return '';
-  const ft=foodTargets(d), tag= ft.actKcal? `+${ft.actKcal} activity`: ft.lact? 'Lactation buffer': ft.preg? 'Pregnancy': ft.lose? 'Fat-loss': 'Training';
+  const ft=foodTargets(d), tag= ft.actKcal? `+${ft.actKcal} activity`: ft.lact? 'Lactation buffer': ft.preg? 'Pregnancy': ft.teen? 'Growth fueling': ft.lose? 'Fat-loss': 'Training';
   const cols= dm==='full'
     ? [[ft.cal.toLocaleString(),'kcal'],[`${ft.pro[0]}–${ft.pro[1]}g`,'protein'],[`${ft.carb}g`,'carbs'],[`${ft.fat}g`,'fat']]
     : [[ft.cal.toLocaleString(),'kcal'],[`${ft.pro[0]}–${ft.pro[1]}g`,'protein'],[S.unit==='kg'?`${ft.water}L`:`${Math.round(ft.water*33.8)}oz`,'water'],[`${ft.fiber}g`,'fiber']];
@@ -85,8 +85,8 @@ function homeWeekSummary(d){ const ws=wkStart(d), today=todayISO(), ds=wkDates(w
   const dots=ds.map((x,i)=>{ const st=dayStatus(x), has=!!planOf(x).L;
     const cls= st==='done'? 'ok': st==='part'? 'part': x===today? 'now': has? 'pl': 'rs';
     return `<span class="hwd ${cls}" title="${DOW[i]}"><b>${DOW[i][0]}</b><i></i></span>`; }).join('');
-  const grps=[['push','Push'],['pull','Pull'],['legs','Legs'],['core','Core']].map(([g,n])=>{
-    const ms=MAIN.filter(m=>GRP(m)===g), v=ms.reduce((a,m)=>a+(doneV[m]||0),0), tg=ms.reduce((a,m)=>a+(T[m]||0),0)||1;
+  const AM=activeMain(), grps=[['push','Push'],['pull','Pull'],...(seatedOn()?[]:[['legs','Legs']]),['core','Core']].map(([g,n])=>{
+    const ms=AM.filter(m=>GRP(m)===g), v=ms.reduce((a,m)=>a+(doneV[m]||0),0), tg=ms.reduce((a,m)=>a+(T[m]||0),0)||1;
     const pct=Math.min(100,Math.round(v/tg*100));
     return `<div class="hwg g-${g}"><span><b>${n}</b><small>${Math.round(v)}/${Math.round(tg)}</small></span><i class="hwb"><b style="width:${pct}%"></b></i></div>`; }).join('');
   const cSec=cardioWeek(ws), cMin=Math.round(cSec/60), cTgt=RX().cardio.wk||0;
@@ -186,7 +186,7 @@ function recoveryCard(d){ const P=recoveryPlan(d), B=dayBlocks(d,[],gearOf(d),{p
     <ul class="rwhy">${P.why.map(w=>`<li>${esc(w)}</li>`).join('')}<li>${esc(basics)}</li></ul>
     ${past?'':`<button class="btn go" data-act="recstart">${ico('check')}Start recovery</button>`}</section>`; }
 /* the plan for a day, in its parts: visual exercise cards with interactive phase tabs instead of a long dull list */
-function rxLine(it){ const ex=exOf(it), n=x=>`<b>${x}</b>`, side=ex.uni?' each side':'', wd=+it.wt>0&&!ex.warm? esc(wDisp(+it.wt)): '', w= !wd? '': ex.eq==='pair'? ` at ${wd} each`: ex.eq==='one'? ` with one ${wd}`: ` at ${wd}`;
+function rxLine(it){ const ex=exOf(it), n=x=>`<b>${x}</b>`, side=isTwoSided(it)?' each side':isSingleSideAdapt(it.ex)?(S.prof.adaptSide==='l'?' (left side)':' (right side)'):'', wd=+it.wt>0&&!ex.warm? esc(wDisp(+it.wt)): '', w= !wd? '': ex.eq==='pair'&&!isSingleSideAdapt(it.ex)? ` at ${wd} each`: ex.eq==='one'? ` with one ${wd}`: ` at ${wd}`;
   const unitN= it.blk==='cardio'&&it.sets>1? ['round','rounds']: ['set','sets'];
   const amt= ex.type==='time'? (it.sec>=120? `${n(Math.round(it.sec/60*10)/10)} min`: `${n(it.sec)} sec`): `${n(it.reps)} ${it.reps===1?'rep':'reps'}`;
   return it.sets>1? `${n(it.sets)} ${unitN[1]} <i>×</i> ${amt}${side}${w}`: `${amt}${side}${w}`; }
@@ -217,7 +217,7 @@ function planList(d,items){ const parts=[]; for(const it of items){ const ph=pha
   const phMeta=(ph,its)=> ph==='main'? `${its.reduce((a,x)=>a+(+x.sets||0),0)} sets`: `${Math.max(1,Math.round(minsOf(its)))}m`;
   const tabs= parts.map(({ph,its})=>`<button class="wtab ph-${ph}${ph===curPh?' on':''}" data-act="wph" data-v="${ph}" aria-pressed="${ph===curPh}"><b>${phLabel(ph)}</b><small>${its.length} · ${phMeta(ph,its)}</small></button>`).join('');
   const cards= cur.its.map((it,idx)=>{ const ex=exOf(it), g= curPh==='main'? exGroup(it.ex): curPh, tg= curPh==='main'&&p0(d)? pgTag(it): '';
-    const sub= curPh==='main'? (ex.uni?'Each side': (+it.wt>0&&ex.eq==='pair'?'Each hand':'')) : (rxSub(it,d)||(curPh==='cool'?'Slow breath':curPh==='cardio'?'Steady pace':'Prep'));
+    const sub= curPh==='main'? (isTwoSided(it)?'Each side': isSingleSideAdapt(it.ex)?(S.prof.adaptSide==='l'?'Left side':'Right side'): (+it.wt>0&&ex.eq==='pair'?'Each hand':'')) : (rxSub(it,d)||(curPh==='cool'?'Slow breath':curPh==='cardio'?'Steady pace':'Prep'));
     return `<button class="wcard g-${g}" data-guide="${it.ex}"><div class="wctop"><span class="wnum">${idx+1}</span>${tg||`<span class="wgrp">${esc(curPh==='main'?({push:'Push',pull:'Pull',legs:'Legs',core:'Core'})[g]||'Move':phLabel(curPh))}</span>`}</div>
       <span class="wfig">${figSVG(it.ex,1)}</span>
       <b class="wname">${esc(ex.name)}</b>
@@ -408,7 +408,7 @@ const sesView=id=> ui.sview==='orbit'&&GLOK()? 'orbit': 'both';
 function repPick(it,p,E,d,bare){ const L=logOf(p,it,E.k)||{}, dp=L.dp||[], P=dp[dp.length-1], lg= P? {pr:P.pr||P.r, r:P.r, w:P.w}: L, t=lg.pr||it.reps, r=lg.r||0, act= P? 'rpickp': 'rpick';
   const ch=[t,t-1,t-2,t-3,t-4].filter(x=>x>0), other=!ch.includes(r);
   const last= E.picked&&xReps(lg)<=t-2&&doneOf(p,it)>=it.sets&&lg.w>0? '<small>Next time starts a step lighter.</small>': '';
-  return `<div class="rpick">${bare&&!last? '': `<span>Reps${exOf(it).uni?'<small>Each side</small>':''}${last}</span>`}<div class="chips sm" role="group" aria-label="Reps you got in set ${E.k+1}">${ch.map(x=>`<button class="chip" data-act="${act}" data-r="${x}" aria-pressed="${!other&&r===x}" aria-label="${x} reps">${x}</button>`).join('')}<button class="chip" data-act="qopen" aria-pressed="${other}">${other? r: 'Other'}</button></div></div>${dp.length<3? finCard(it,lg,E): ''}`; }
+  return `<div class="rpick">${bare&&!last? '': `<span>Reps${isTwoSided(it)?'<small>Each side</small>':''}${last}</span>`}<div class="chips sm" role="group" aria-label="Reps you got in set ${E.k+1}">${ch.map(x=>`<button class="chip" data-act="${act}" data-r="${x}" aria-pressed="${!other&&r===x}" aria-label="${x} reps">${x}</button>`).join('')}<button class="chip" data-act="qopen" aria-pressed="${other}">${other? r: 'Other'}</button></div></div>${dp.length<3? finCard(it,lg,E): ''}`; }
 // fell short of the target: finish the set at a lighter weight, for about the work that was left
 // (the reps left, scaled up for the lighter weight so it is still as hard), then the sets to come move down with it
 function finCard(it,b,E){ const F=E.fin; if(!F) return ''; const t=b.pr||it.reps;
@@ -458,7 +458,7 @@ const TM_END={cls:'tm-done tm-end', lab:'', dig:'Done', pr:100};
 // the top of the card: which set (tap to see or fix the ones you've done) on the left, the target on the right
 // a set bar nobody sees, so a row of tiles is the same height whether or not it has a bar of sets
 const SXD0='<span class="sxd sxd0" aria-hidden="true"><i></i></span>';
-function statRow(it,p,d){ const F=finOn(it,d); if(F) return `<div class="sxs fin" style="--n:3"><div class="sxt sxt-s"><small>Finish set</small><b>${F.k+1}<span>of ${it.sets}</span></b>${SXD0}</div><div class="sxt hi"><small>${exOf(it).uni?'Reps each side':'Reps left'}</small><b>${F.r}</b></div><div class="sxt hi"><small>Lighter</small><b>${String(wDisp(F.w)).split(' ')[0]}<span>${String(wDisp(F.w)).split(' ')[1]||''}</span></b></div></div>`;
+function statRow(it,p,d){ const F=finOn(it,d), twoS=isTwoSided(it); if(F) return `<div class="sxs fin" style="--n:3"><div class="sxt sxt-s"><small>Finish set</small><b>${F.k+1}<span>of ${it.sets}</span></b>${SXD0}</div><div class="sxt hi"><small>${twoS?'Reps each side':'Reps left'}</small><b>${F.r}</b></div><div class="sxt hi"><small>Lighter</small><b>${String(wDisp(F.w)).split(' ')[0]}<span>${String(wDisp(F.w)).split(' ')[1]||''}</span></b></div></div>`;
   const X=exOf(it), done=doneOf(p,it), timing=T&&T.id===it.id&&T.date===d, end=done>=it.sets&&!timing, time=X.type==='time', long=time&&it.sec>=120;
   const rwd= it.blk==='cardio'&&it.sets>1? 'Round': 'Set', sn= timing? T.set: Math.min(done+1,it.sets), tile=(lab,val,cls)=>`<div class="sxt${cls?' '+cls:''}"><small>${lab}</small><b>${val}</b></div>`;
   // the set: which one you're on, and a bar of all of them (tap it to see or fix the ones done)
@@ -467,16 +467,16 @@ function statRow(it,p,d){ const F=finOn(it,d); if(F) return `<div class="sxs fin
   const setT= done>0? `<button class="sxt sxt-s${end&&!cele?' all':''}" data-act="logv" data-id="${it.id}" aria-label="${rwd} ${end?'s all done':`${sn} of ${it.sets}`}. Tap to see or change the ${done===1?'one':done} you've done"><small>${it.sets>1?rwd:'Sets'}<em>Edit</em></small>${sv}${segs}</button>`
     : `<div class="sxt sxt-s"><small>${it.sets>1?rwd:'Sets'}</small>${sv}${segs}</div>`;
   // the target: reps (or time), and the weight
-  const amt= time? tile(X.uni? 'Each side': X.ph==='cool'&&!X.rec? 'Hold': 'Time', `${long? Math.round(it.sec/60*10)/10: it.sec}<span>${long?'min':'sec'}</span>`)
-    : tile(X.uni? 'Reps each side': 'Reps', String(it.reps));
+  const amt= time? tile(twoS? 'Each side': X.ph==='cool'&&!X.rec? 'Hold': 'Time', `${long? Math.round(it.sec/60*10)/10: it.sec}<span>${long?'min':'sec'}</span>`)
+    : tile(twoS? 'Reps each side': 'Reps', String(it.reps));
   const w= +it.wt>0&&!X.warm? wDisp(+it.wt).split(' '): null;
-  const wt= w? tile(X.eq==='pair'? 'Each hand': 'Weight', `${w[0]}<span>${w[1]}</span>`): !X.warm&&X.eq!=='bw'&&!time? tile('Weight','Body','w'): '';
+  const wt= w? tile(X.eq==='pair'&&!isSingleSideAdapt(it.ex)? 'Each hand': 'Weight', `${w[0]}<span>${w[1]}</span>`): !X.warm&&X.eq!=='bw'&&!time? tile('Weight','Body','w'): '';
   return `<div class="sxs" style="--n:${wt?3:2}">${setT}${amt}${wt}</div>`; }
 // the set you just did, to check while you rest: reps one tap away, the weight, and (after the last set) how it felt
 function setDone(it,p,E,d){ const lg=logOf(p,it,E.k); if(!lg) return ''; const X=exOf(it), reps=lg.s==null&&!X.warm, ask=doneOf(p,it)>=it.sets&&!X.warm, fv=((S.progress[d]||{}).f||{})[it.ex]||'';
   const nx= E.adv&&E.adv!=='fin'? itemsFor(d).find(x=>x.id===E.adv): null;
   const P=(lg.dp||[]).slice(-1)[0], head=(nx? `<p class="sdnx"><small>Next up</small><b>${esc(exOf(nx).name)}</b></p>`: '')
-    +`<div class="sdh"><p><b>${it.sets>1? `${it.blk==='cardio'?'Round':'Set'} ${E.k+1} done`: 'Done'}</b>${reps? `<span>${P? `How many at ${esc(wDisp(P.w))}?`: `How many ${X.uni?'reps each side':'reps'}?`}</span>`: ''}</p><button class="btn sm mint sdok" data-act="sdok">Confirm</button></div>`
+    +`<div class="sdh"><p><b>${it.sets>1? `${it.blk==='cardio'?'Round':'Set'} ${E.k+1} done`: 'Done'}</b>${reps? `<span>${P? `How many at ${esc(wDisp(P.w))}?`: `How many ${isTwoSided(it)?'reps each side':'reps'}?`}</span>`: ''}</p><button class="btn sm mint sdok" data-act="sdok">Confirm</button></div>`
     +(P? `<p class="sparts">${lg.r} at ${esc(wDisp(lg.w))}${lg.dp.map(y=>`, then ${y.r} at ${esc(wDisp(y.w))}`).join('')}</p>`: '');
   const wt= lg.w>0? esc(wDisp(lg.w))+(lg.dp&&lg.dp.length? lg.dp.map(y=>`, then ${y.r} at ${esc(wDisp(y.w))}`).join(''): ''): '';
   const body= reps? repPick(it,p,E,d,true)+(wt&&!P? `<p class="sdw"><span>Weight</span><b>${wt}</b><button class="btn xs" data-act="qopen">Change</button></p>`: P? `<p class="sdw"><span>Weights</span><b>${[lg.w].concat(lg.dp.map(y=>y.w)).map(w=>esc(wDisp(w))).join(', ')}</b><button class="btn xs" data-act="qopen">Change</button></p>`: '')
@@ -504,7 +504,7 @@ function actFor(it,items,p,d){ const ex=exOf(it), done=doneOf(p,it), full=done>=
     if(R.paused) return ctl('rest paused',sm('rskip','Skip',' aria-label="Skip rest"')+`<button class="btn go s-go" data-act="rpause">Resume</button>`+more);
     return ctl('rest'+(R.go?' going':''),(nx&&exOf(nx).type==='time'? sm('rpause','Pause',' aria-label="Pause the rest"'): sm('radd','−15s',' data-d="-15" aria-label="15 seconds less rest"'))+`<button class="btn s-go s-rest" data-act="rskip">Skip rest</button>`+more); }
   if(full){ const nx=items[items.indexOf(it)+1]; return ctl('next',`<button class="btn go s-go" data-act="tab" data-id="${(nx||{id:'fin'}).id}">${nx?'Next exercise':'Finish the workout'}<span aria-hidden="true">›</span></button>`); }
-  return ctl('set',`<button class="btn go s-go" data-act="${ex.type==='time'?'timed':'set'}" data-id="${it.id}">${ex.type==='time'?`${ico('clock')}Start the ${it.sec>=120?`${Math.round(it.sec/60*10)/10}-minute`:`${it.sec*(ex.uni?2:1)}-second`} timer`:`${ico('check')}${it.sets>1?`${it.blk==='cardio'?'Round':'Set'} ${done+1} done`:'Done'}`}</button>`); }
+  return ctl('set',`<button class="btn go s-go" data-act="${ex.type==='time'?'timed':'set'}" data-id="${it.id}">${ex.type==='time'?`${ico('clock')}Start the ${it.sec>=120?`${Math.round(it.sec/60*10)/10}-minute`:`${it.sec*(isTwoSided(it)?2:1)}-second`} timer`:`${ico('check')}${it.sets>1?`${it.blk==='cardio'?'Round':'Set'} ${done+1} done`:'Done'}`}</button>`); }
 // a move's name stays on one line: long names step the type down to fit (and only wrap if even that isn't enough)
 // the tip under the figure sits in a box three lines tall on every card, so the figure is the same size from move to move;
 // a tip that needs more than three lines steps its type down (not below 12px) to fit
@@ -643,7 +643,7 @@ function repNote(it,lg,E){ if(E.auto) return 'Logged as planned'; const g=gearOf
   if(lg.r>0&&lg.r<=it.reps-3) return `That's fine. Stay here until you hit ${it.reps}.`;
   if(lg.r===0) return 'No reps counted';
   return 'Logged'; }
-function qEditor(it,p,E){ const lg=logOf(p,it,E.k)||{}, timed=lg.s!=null, ws=wSteps(it,ui.date), hasW=ws.length>1||ws[0]>0, dp=lg.dp||[], rl=exOf(it).uni?'Reps each side':'Reps';
+function qEditor(it,p,E){ const lg=logOf(p,it,E.k)||{}, timed=lg.s!=null, ws=wSteps(it,ui.date), hasW=ws.length>1||ws[0]>0, dp=lg.dp||[], rl=isTwoSided(it)?'Reps each side':'Reps';
   const row=(lab,f,d,val,more,less,pi)=>{ const pa= pi!=null? ` data-p="${pi}"`: ''; return `<div class="qrow"><span>${lab}</span><span class="stepper"><button data-act="qadj" data-f="${f}" data-d="${-d}"${pa} aria-label="${less}">${PM(-1)}</button><output>${val}</output><button data-act="qadj" data-f="${f}" data-d="${d}"${pa} aria-label="${more}">${PM(1)}</button></span></div>`; };
   const wv=x=> x>0? wDisp(x): 'None', rw=(o,pi)=> row(rl,'r',1,o.r,'One rep more','One rep less',pi)+(hasW? row('Weight','w',1,wv(o.w),'Heavier','Lighter',pi): '');
   const main= timed? row('Time','s',5,tLen(lg.s),'More time','Less time'): rw(lg);
@@ -847,7 +847,7 @@ function completeSet(id,secs,quiet){ ui.logv=null; ui.work=null; ui.rdy=null;
   if(p.la&&now-p.la>IDLE) p.s=Math.min(now,p.s+(now-p.la-IDLE)); p.la=now;
   const k=doneOf(p,it), ex=exOf(it);
   // a two-sided hold is timed for both sides; the log (and its target) is one side's seconds
-  if(secs&&ex.uni&&ex.type==='time') secs=Math.round(secs/2);
+  if(secs&&isTwoSided(it)&&ex.type==='time') secs=Math.round(secs/2);
   // moving on with sets left on an earlier lift counts as tired too
   if(!ex.warm&&!it.blk&&k===0) for(const x of items) if(x.id!==id&&!exOf(x).warm&&!x.blk){ const n=doneOf(p,x); if(n>0&&n<x.sets) damp(d,x); }
   // what was planned goes in too (reps, sets, rounds), so the next session can tell a short set or a stopped move from a full one
@@ -995,8 +995,8 @@ function restDone0(){ const r=R; if(!r) return; stopRest(true); const E=ui.edit;
   render(); }
 // a timed set with no lead-in, for when the rest's handoff already counted you in
 function startWork(id,t0){ lockDay(ui.date); const it=itemsFor(ui.date).find(x=>x.id===id); if(!it) return; ui.edit=null;
-  const now=Date.now(), st= t0&&now-t0<4000? t0: now, tot=it.sec*(exOf(it).uni?2:1);
-  T={id,date:ui.date,phase:'work',end:st+tot*1000,total:tot,start:st,paused:0,set:doneOf(S.progress[ui.date],it)+1,last:4,half:exOf(it).uni?it.sec:0};
+  const now=Date.now(), st= t0&&now-t0<4000? t0: now, twoS=isTwoSided(it), tot=it.sec*(twoS?2:1);
+  T={id,date:ui.date,phase:'work',end:st+tot*1000,total:tot,start:st,paused:0,set:doneOf(S.progress[ui.date],it)+1,last:4,half:twoS?it.sec:0};
   if(st===now){ sfx('go'); buzz(120); } renderTm(); ensureTick(); wake(); }
 // seconds of work left: while changing sides the clock waits at the halfway mark
 // the number at the top of the card
@@ -1018,7 +1018,7 @@ function onTick(){
     if(T.phase==='work'&&T.half&&!T.paused&&!T.sw&&left<=T.half){ T.sw=1; T.swEnd=now+5000; T.end+=5000; T.last=4; sfx('switch'); buzz([100,60,100]); renderTm(); }
     else if(sw&&!T.paused&&now>=T.swEnd){ T.sw=2; T.last=4; sfx('go'); buzz(120); renderTm(); }
     else if(!T.paused&&left<=0){
-      if(lead){ const it=itemsFor(T.date).find(x=>x.id===T.id), tot=it.sec*(exOf(it).uni?2:1); T={id:T.id,date:T.date,phase:'work',end:now+tot*1000,total:tot,start:now,paused:0,set:T.set,last:4,half:exOf(it).uni?it.sec:0,hold:{k:'go',until:now+(RM.matches?300:750)}}; sfx('go'); buzz(120); renderTm(); onTick(); }
+      if(lead){ const it=itemsFor(T.date).find(x=>x.id===T.id), twoS=isTwoSided(it), tot=it.sec*(twoS?2:1); T={id:T.id,date:T.date,phase:'work',end:now+tot*1000,total:tot,start:now,paused:0,set:T.set,last:4,half:twoS?it.sec:0,hold:{k:'go',until:now+(RM.matches?300:750)}}; sfx('go'); buzz(120); renderTm(); onTick(); }
       else { T.hold={k:'done',until:now+(RM.matches?400:950)}; sfx('done'); buzz([150,80,150]); renderTm(); onTick(); } } }
   if(R&&R.up){ const el=Math.max(0,(now-R.st)/1000); setTm(fmtT(Math.floor(el)),'R');
     // recovered: the count stops and Ready lands on that move, quietly (no sound, no Go, nothing starts)

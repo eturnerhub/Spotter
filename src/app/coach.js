@@ -22,9 +22,10 @@ function jointCushion(p,B){ p=p||S.prof; B=B||bodyModel(S.body,p);
   return !!(higherWt && uncond); }
 let RXK='', RXV=null;
 function RX(pp){ const p=pp||S.prof, b=S.body;
-  const k=JSON.stringify([p.pfocus,p.variety,p.disc,p.sports,p.cyc,p.cycCtx,p.lact,p.bone,p.rti,p.impactOv,lifeStage(todayISO(),p),p.kind,p.life,p.lifeT,p.exp,p.age,p.sex,p.sleep,p.move,p.eat,p.pro,p.cardio,p.stretch,p.limits,p.mins,p.days,p.push,p.pull,p.jog,p.stress,p.sport,p.tight,p.mob,fbBias(),prefNo().length,(S.pref||{}).mus,b.lb,b.hIn,b.bf,b.bfm,b.fat,b.tune,b.focus,b.waistIn,b.neckIn,b.hipIn,b.dist]);
+  const k=JSON.stringify([p.pfocus,p.variety,p.disc,p.sports,p.cyc,p.cycCtx,p.lact,p.bone,p.rti,p.impactOv,p.teenMode,p.seniorMode,p.seniorOff,p.adapt,p.adaptSide,lifeStage(todayISO(),p),p.kind,p.life,p.lifeT,p.exp,p.age,p.sex,p.sleep,p.move,p.eat,p.pro,p.cardio,p.stretch,p.limits,p.mins,p.days,p.push,p.pull,p.jog,p.stress,p.sport,p.tight,p.mob,fbBias(),prefNo().length,(S.pref||{}).mus,b.lb,b.hIn,b.bf,b.bfm,b.fat,b.tune,b.focus,b.waistIn,b.neckIn,b.hipIn,b.dist]);
   if(k===RXK&&RXV) return RXV; RXK=k;
   const B=bodyModel(b,p), age=p.age||0, why=[], fat=B.fat, lim=p.limits||[];
+  const teen=teenOn(p), sen=seniorOn(p), senCap=seniorCapable(p), ad=adaptOf(p);
   // recovery
   let rec=1;
   if(p.sleep==='lo'){ rec*=.85; why.push(['moon','Short sleep, so a little less volume','Under 6 hours of sleep slows recovery, so each muscle gets about 15% fewer hard sets a week. More sleep is the cheapest way to grow faster.']); }
@@ -41,10 +42,15 @@ function RX(pp){ const p=pp||S.prof, b=S.body;
   else if(LV>=7){ rec*=.93; why.push(['body','A physically demanding day job','Your days already work you hard, so volume comes down a little. Moves that load the lower back are swapped for supported ones, and cool-downs add joint care.']); }
   else if(LV>=5) { rec*=.97; why.push(['body','On your feet most of the day','Cool-downs add calf, foot and low-back relief, and leg work stays sensible so standing all day doesn\'t get harder.']); }
   if(LT.includes('sleep')) rec*=.95;
-  if(age>=40) why.push(['clock','Longer warm-ups',`At ${age}, joints and tendons like a longer warm-up and stretches held a little longer. Both are built in.`]);
+  if(teen) why.push(['spark','Teen Mode (ages 13–17)','Technique-first 8–15 rep ranges, steady form before adding weight, and growth-safe fueling with calorie deficits turned off.']);
+  if(sen) why.push(['clock','Senior / Longevity Mode',senCap? 'Longer joint warm-ups and a brief balance primer are built in while keeping your full training progression open.': 'Controlled tempo, joint-friendly low-impact options, longer warm-ups, and a brief balance primer are built in.']);
+  else if(age>=40) why.push(['clock','Longer warm-ups',`At ${age}, joints and tendons like a longer warm-up and stretches held a little longer. Both are built in.`]);
+  if(ad==='seated') why.push(['body','Seated / Wheelchair Mode','Workouts, warm-ups, cardio, and weekly muscle targets are tailored for seated upper-body and core training.']);
+  else if(ad==='one_arm') why.push(['body',`One-Arm Mode (${p.adaptSide==='l'?'Left':'Right'})`,'Upper-body selection and swaps stick to one-arm friendly moves with clean single-side logging while lower body trains normally.']);
+  else if(ad==='one_leg') why.push(['body',`One-Leg Mode (${p.adaptSide==='l'?'Left':'Right'})`,'Lower-body selection and swaps stick to single-leg and supported machine moves with clean single-side logging while upper body trains normally.']);
   const base= p.exp==='new'? 12: p.exp==='back'? 18: 20, top=Math.round(base*rec), topF=Math.round(base*rec*1.15+.5);
   if(p.exp==='new') why.push(['chart','A gentle start','New lifters grow well on fewer sets: up to about 12 hard sets a week for each muscle, at most 3 sets of one move. That leaves energy to learn good form.']);
-  const sess= p.exp==='new'||age>=55||p.sleep==='lo'? 8: 10;
+  const sess= p.exp==='new'||(age>=55&&!senCap)||p.sleep==='lo'? 8: 10;
   // priorities from your build: an area well below the rest of you gets extra sets
   const regs=Object.keys(B.mus).filter(r=>r!=='core'), avgM=regs.reduce((a,r)=>a+B.mus[r],0)/regs.length;
   const autoF=[...new Set(regs.filter(r=>B.mus[r]<=avgM-.1).map(r=>REG_FOCUS[r]))].filter(f=>!(b.focus||[]).includes(f));
@@ -58,22 +64,23 @@ function RX(pp){ const p=pp||S.prof, b=S.body;
       v==='pain'? `Moves that put you in that position are out for now. If it keeps hurting, a physical therapist can find out why.`
       : `${v==='hard'?'Moves that need it are swapped for ones you can do now.':'Moves that hold you there the whole set are swapped for supported ones, and the rest use a shorter range.'}${v==='weak'?' Extra sets for the muscles that hold the position, so it gets easier.':` Stretches for your ${st} go into every warm-up and cool-down.`} Spotter asks you to check it again in three weeks.`]); }
   // cardio: more when there's fat to lose or the day is spent sitting, less when you're lean and building
-  let wk= fat<.25? 30: fat<.5? 60: fat<.8? 90: 120;
-  if(eatLess(p)) wk+=30; if(p.eat==='more'&&fat<.5) wk=Math.min(wk,30);   // (pregnant: no fat-loss boost)
+  let wk= teen? 60: fat<.25? 30: fat<.5? 60: fat<.8? 90: 120;
+  if(eatLess(p)) wk+=30; if(p.eat==='more'&&fat<.5) wk=Math.min(wk,30);   // (pregnant / teen: no fat-loss boost)
   if(LV<=2) wk+=20; else if(LV>=9) wk-=50; else if(LV>=7) wk-=35; else if(LV>=5) wk-=20;
   { const sl=sportLoad(p); if(sl==='some') wk-=20; else if(sl==='lots') wk-=45; }
   // Primary Focus and any saved discipline picks shape cardio (cardio you turned off stays off)
   const DL=k=>(discOf(p)[k]||''), pf=pfocusOf(p), cMain=DL('cardio')==='main'||DL('endurance')==='main'||pf==='stamina';
   if(p.cardio!=='off'){ wk= Math.max(wk,cMain? 45: 0); wk*= (DL('cardio')==='main'||DL('endurance')==='main')? 1.5: pf==='stamina'? 1.35: DL('combat')==='main'? 1.25: DL('endurance')==='some'? 1.15: 1; if(DL('strength')==='some'&&p.kind!=='stretch'&&(DL('cardio')||DL('endurance')||DL('combat'))) wk*=1.25; }
   wk*={auto:1,more:1.5,less:.5,off:0}[p.cardio||'auto']; wk*=1+.25*fbBias().card; wk=Math.max(0,Math.round(wk/5)*5);
-  // low impact: capability-first joint cushion (never a standalone weight/BMI cutoff) + explicit joint/bone/age/walk signals
+  // low impact: capability-first joint cushion (never a standalone weight/BMI or age cutoff for experienced lifters) + explicit joint/bone/walk signals
   const cushion=jointCushion(p,B);
-  const low= lim.includes('knee')||lim.includes('back')||!!p.bone||age>=55||p.jog==='walk'||cushion;
+  const ageLow=(age>=55||sen)&&!senCap&&!p.impactOv;
+  const low= lim.includes('knee')||lim.includes('back')||!!p.bone||ageLow||p.jog==='walk'||cushion||ad==='seated'||ad==='one_leg';
   if(cushion) why.push(['heart','Joint-friendly impact default','Starting with low-impact cardio and supported strength moves to keep joints comfortable while building a base. You can adjust impact anytime in Body & Safety.']);
   // (endurance as your main focus keeps it steady: long easy cardio builds the base distance needs)
   // (pregnant: a pace you can talk through, so no bursts)
   const ST=lifeStage(todayISO(),p);
-  const ints= ST&&ST.s==='preg'? false: DL('endurance')==='main'&&DL('cardio')!=='main'? false: p.jog==='twenty'? !low&&age<60: p.exp!=='new'&&!low&&age<50&&!cushion;
+  const ints= ST&&ST.s==='preg'? false: DL('endurance')==='main'&&DL('cardio')!=='main'? false: p.jog==='twenty'? !low&&(age<60||senCap): p.exp!=='new'&&!low&&(age<50||senCap)&&!cushion;
   if(p.jog==='walk') why.push(['heart','Cardio you can talk through','Walking now builds the base for more later. Brisk walks and marching count fully toward your weekly cardio.']);
   { const fb=fbBias(), no=prefNo().length;
     if(fb.vol<0) why.push(['spark','A little less work for now','Your recent ratings said workouts were too hard or too long, so each muscle gets a few fewer sets a week. It eases back as new ratings come in.']);
@@ -87,11 +94,11 @@ function RX(pp){ const p=pp||S.prof, b=S.body;
   const csh=Math.min(.5,((DL('cardio')==='main'||DL('endurance')==='main')? .4: pf==='stamina'? .35: DL('combat')==='main'? .33: .25)+(DL('strength')==='some'&&p.kind!=='stretch'? .1: 0)), ccap= cMain||csh>.3? 30: 20;
   let per= wk? Math.max(5,Math.min(ccap,Math.round(wk/days/5)*5,Math.max(5,Math.floor(mins*csh/5)*5))): 0; if(mins<=20) per=Math.min(per,5); if(mins<=15) per=0;
   const walk=Math.max(0,wk-per*days);
-  if(wk>0) why.push(['heart',`About ${wk} minutes of cardio a week`, `${fat>=.5?'Cardio helps burn off fat and keeps your heart healthy.':'You\'re lean, so cardio stays short: enough for heart health without eating into the energy you need to build muscle.'}${per?` Up to ${per} minutes go at the end of a workout${ints?' (short bursts take less)':''}`:''}${walk>=15?`, and an easy walk on rest days covers the rest.`:'.'}${low?' It sticks to low-impact options, easy on knees and back.':''}`]);
+  if(wk>0) why.push(['heart',`About ${wk} minutes of cardio a week`, `${fat>=.5&&!teen?'Cardio helps burn off fat and keeps your heart healthy.':'Cardio stays balanced for heart health and stamina without eating into recovery.'}${per?` Up to ${per} minutes go at the end of a workout${ints?' (short bursts take less)':''}`:''}${walk>=15?`, and an easy walk on rest days covers the rest.`:'.'}${low?' It sticks to low-impact options, easy on knees and back.':''}`]);
   else if(p.cardio==='off') why.push(['heart','No cardio','You turned cardio off. Walking more on your own still helps your heart and recovery.']);
   // warm-up and cool-down
-  const gen= mins<=20? 90: age>=40||p.move==='sit'? 180: 120, mob= mins<=20? 1: mins<=40? 2: 3;
-  const coolN= p.stretch===0? 0: mins<=20? 2: mins<=40? 3: 4, hold= age>=40||p.move==='sit'? 40: 30;
+  const gen= mins<=20? (sen? 120: 90): age>=40||sen||p.move==='sit'? 180: 120, mob= mins<=20? 1: mins<=40? 2: 3;
+  const coolN= p.stretch===0? 0: mins<=20? 2: mins<=40? 3: 4, hold= age>=40||sen||p.move==='sit'? 40: 30;
   if(p.move==='sit') why.push(['body','Desk-day extras','Sitting most of the day tightens the front of your hips and rounds your upper back, so warm-ups and cool-downs lean toward opening those up.']);
   if(p.pro==='rarely') why.push(['spark','Protein is your easy win','Muscle is built from protein. Getting some at every meal (a palm-sized portion) can make as much difference as the workouts themselves.']);
   // spare the lower back: 1 on demanding days, 2 on heavy ones (or when you lift heavy things all day)
@@ -148,7 +155,7 @@ const MOB={upper:['arm_circles','rock_back','inchworm'],lower:['leg_swings','hip
 const UPPER=['chest','lats','upper_back','side_delts','rear_delts','biceps','triceps'], LOWER=['quads','hamstrings','glutes','calves'];
 const blkItem=(pre,ex,sets,sec,o)=>Object.assign({id:pre+ex,ex,sets,sec,wt:'bw',blk:pre==='w-'?'warm':pre==='c-'?'cardio':'cool'},o||{});
 // what cardio is doing for you, for anyone asking for less: with fat to lose it's part of the result, so say so
-function cardioWhy(){ const R=RX(), fatJob= !pregOn(S.prof)&&(R.fat>=.5||eatLess()); return {fatJob, wk:R.cardio.wk, per:R.cardio.per}; }
+function cardioWhy(){ const R=RX(), fatJob= !pregOn(S.prof)&&!teenOn(S.prof)&&(R.fat>=.5||eatLess()); return {fatJob, wk:R.cardio.wk, per:R.cardio.per}; }
 // which cardio this day gets: whatever machine you have, else something for the space you're in; for those fit enough,
 // short bursts every other day, taking turns between the burst moves so it isn't the same one every time
 // after a heavy leg workout (o.legs): no running and no jumping; the bike, rower or a walk is easier on tired legs
@@ -168,6 +175,12 @@ function cardioPick(g,R,d,role,o){ const lim=limSet(d), legs=!!(o&&o.legs), h=g&
   const hiImp=k=>JUMPS.includes(k)||RUNS.includes(k)||['easy_jog','high_knees','jump_rope','burpee'].includes(k)||!!(EX[k]&&EX[k].safety&&EX[k].safety.high_impact);
   const ok=k=>EX[k]&&avail(k,g)&&!lim.has(k)&&!(R.cardio.low&&hiImp(k))&&!(legs&&hiImp(k));
   const fav=a=>a.filter(k=>liked(k)).concat(a.filter(k=>!liked(k)));
+  // Seated / Wheelchair or One-Leg mode: strictly upper-body / seated-accessible cardio (SkiErg, battle ropes, shadow boxing)
+  if(seatedOn()||oneLegOn()){
+    const sPool=fav([h.skierg&&'skierg_z2', h.ropes&&'battle_rope_waves', 'shadow_boxing', h.skierg&&'skierg_int', 'arm_circles'].filter(Boolean));
+    if(role==='warm') return sPool.find(k=>ok(k)&&k!=='skierg_int')||'shadow_boxing';
+    return sPool.find(ok)||'shadow_boxing';
+  }
   const ST=lifeStage(d), meno=!!(ST&&ST.s==='meno');
   // commercial cardio machines (low-impact staples first so knee/bone/joint-cushion users always land on smooth machines)
   const commFeet=[h.treadmill&&'incline_treadmill_walk', h.elliptical&&'elliptical_cruise', h.stair_climber&&'stair_climber_steady', h.skierg&&'skierg_z2', (h.tread||h.out)&&'brisk_walk', !R.cardio.low&&(h.treadmill||h.tread)&&'treadmill_easy_run', !R.cardio.low&&(h.tread||h.out)&&'easy_jog'];
@@ -219,9 +232,9 @@ const coolItem=(k,hold)=>{ const e=EX[k]; return e.type==='reps'? blkItem('k-',k
 function dayBlocks(d,main,g,o){ o=o||{}; const R=RX(), lim=limSet(d), have=new Set(main.map(x=>x.ex)), vol=loVol(main.filter(x=>!exOf(x).warm));
   // a recovery day built from your recent training (see recoveryPlan): loosening moves, an easy walk, then the stretches it picked
   if(o.plan){ const P=o.plan, w=[], c=[], k=[];
-    for(const x of P.mob){ const e=EX[x]; if(!e) continue; w.push(e.type==='reps'? blkItem('w-',x,1,0,{reps:e.def.reps}): blkItem('w-',x,1,e.def.sec)); }
+    for(const x of P.mob){ const e=EX[x]; if(!e||lim.has(x)) continue; w.push(e.type==='reps'? blkItem('w-',x,1,0,{reps:e.def.reps}): blkItem('w-',x,1,e.def.sec)); }
     if(P.walk>0){ const ck=cardioPick(g,Object.assign({},R,{cardio:Object.assign({},R.cardio,{low:true,ints:false})}),d,'warm'); c.push(blkItem('c-',ck,1,P.walk*60)); }
-    for(const x of P.str) if(EX[x]) k.push(coolItem(x,P.hold||R.cool.hold));
+    for(const x of P.str) if(EX[x]&&!lim.has(x)) k.push(coolItem(x,P.hold||R.cool.hold));
     return {warm:w,cardio:c,cool:k}; }
   const up=UPPER.reduce((a,k)=>a+(vol[k]||0),0), lo=LOWER.reduce((a,k)=>a+(vol[k]||0),0), core=(vol.abs||0)+(vol.lower_back||0), any=up+lo+core>0, light=!!o.light, rec=!!o.recover;
   // a bonus workout has its own length; everything else follows your usual minutes
@@ -238,7 +251,9 @@ function dayBlocks(d,main,g,o){ o=o||{}; const R=RX(), lim=limSet(d), have=new S
     // a sport's warm-up move goes first (taking turns day to day when you have more than one)
     // (a main-focus discipline's warm-up moves take that spot first)
     const twm=traitWarmMain().filter(k=>EX[k]&&EX[k].warm&&grpOn(k)), tw=(twm.length? twm: traitWarm()).filter(k=>EX[k]&&EX[k].warm), tw1= tw.length? [tw[daysBetween('2024-01-01',d)%tw.length]]: [];
-    const tm=effTight().flatMap(t=>(TIGHT[t]||{mob:[]}).mob), pools=[...tw1,...tm.slice(0,1),...(lo>up*.6? MOB.lower: []),...(up>lo*.6? MOB.upper: []),...tm,...(S.prof.move==='sit'? MOB.sit: []),...MOB.upper,...MOB.lower];
+    const tm=effTight().flatMap(t=>(TIGHT[t]||{mob:[]}).mob);
+    const seatedMob=['arm_circles','band_shoulder_dislocates','wrist_ext_flex_mob','rot_seated_chair_twist'];
+    const pools= seatedOn()? [...seatedMob]: [...tw1,...tm.slice(0,1),...(lo>up*.6? MOB.lower: []),...(up>lo*.6? MOB.upper: []),...tm,...(S.prof.move==='sit'? MOB.sit: []),...MOB.upper,...MOB.lower,...seatedMob];
     let n=Math.max(0,mob-stored); for(const k of pools){ if(n<=0) break; if(have.has(k)||lim.has(k)||!avail(k,g)) continue; const e=EX[k];
       warm.push(e.type==='reps'? blkItem('w-',k,1,0,{reps:e.def.reps}): blkItem('w-',k,1,e.def.sec)); have.add(k); n--; } }
   // cardio after the lifting, so your strength goes into the weights
@@ -266,6 +281,7 @@ function dayBlocks(d,main,g,o){ o=o||{}; const R=RX(), lim=limSet(d), have=new S
     // logged real-life activity cool-down relief (e.g., upper-back rotation, hip decompression, calf relief)
     if(AG&&AG.cool.length) for(const k of AG.cool) sc[k]=(sc[k]||0)+12;
     if(rec) for(const k of ['childs_pose','hamstring_stretch','hip_flexor_stretch','chest_stretch']) sc[k]=(sc[k]||0)+1;
+    if(seatedOn()) for(const k of ['cross_body_stretch','triceps_stretch','chest_stretch','seated_neck_trap_release','rec_breath_downreg']) sc[k]=(sc[k]||0)+4;
     // period cramps: stretches that relax the belly and lower back
     if(X.per==='c') for(const k of ['childs_pose','knee_to_chest','cobra_stretch','figure_four_stretch']) sc[k]=(sc[k]||0)+3;
     // recovery you have here takes a stretch's place: rolling or massage for what worked hardest goes first, and slow
@@ -291,9 +307,9 @@ function withBlocks(d,out,g,r,full){ const B=dayBlocks(d,out,g,{light:r&&r.light
   const fix=a=>a.filter(it=>!(mod[it.id]&&mod[it.id].skip)).map(it=>{ let x= sub[it.id]&&EX[sub[it.id]]? swapItem(it,sub[it.id],d): it; x=Object.assign({},x,{blk:it.blk});
     const md=mod[it.id]; if(md) for(const f of ['sets','reps','sec']) if(md[f]&&f in x) x[f]=md[f]; if(it.rs!=null) x.rs=it.rs; return x; });
   // hard cardio in a saved workout goes after the lifting, so your strength goes into the weights; easy cardio can warm you up
-  // crisp athletic/skill primers (pw & nc) go right after warm-up and before heavy lifting (80/20 ordering); stretches/recovery join cool-down
+  // crisp athletic/skill/balance primers (it.primer or pw & nc) go right after warm-up and before heavy lifting (80/20 ordering); stretches/recovery join cool-down
   const hardC=x=>exOf(x).ph==='cardio'&&!exOf(x).lo, coolC=x=>exOf(x).ph==='cool', isPr=x=>!!(x.primer||(exOf(x).pw&&exOf(x).nc));
-  const sw=out.filter(x=>exOf(x).warm&&!hardC(x)&&!coolC(x)), sc=out.filter(x=>exOf(x).warm&&hardC(x)), sk=out.filter(x=>exOf(x).warm&&coolC(x)), pr=out.filter(x=>!exOf(x).warm&&isPr(x)), lift=out.filter(x=>!exOf(x).warm&&!isPr(x));
+  const sw=out.filter(x=>!isPr(x)&&exOf(x).warm&&!hardC(x)&&!coolC(x)), sc=out.filter(x=>!isPr(x)&&exOf(x).warm&&hardC(x)), sk=out.filter(x=>!isPr(x)&&exOf(x).warm&&coolC(x)), pr=out.filter(x=>isPr(x)), lift=out.filter(x=>!exOf(x).warm&&!isPr(x));
   return fix(B.warm.slice(0,1)).concat(sw,fix(B.warm.slice(1)),pr,lift,sc,fix(B.cardio),sk,fix(B.cool)); }
 // what part of the session an item belongs to
 const phaseOf=it=>{ const ex=exOf(it); return it.blk||(ex.warm? (ex.ph||'warm'): 'main'); };
@@ -309,10 +325,10 @@ function freshness(d,noSore){ const fat={};
   return fat; }
 function suggestDay(d,mins,seed){ const R=RX(), g=gearOf(d), lim=limSet(d), F=R.F, fat=freshness(d), ws=wkStart(d), done=wkDoneVol(ws), plan={}, why=[];
   for(const dt of wkDates(ws)) if(dt>d) for(const it of itemsFor(dt)) addVol(plan,it,1);
-  const need={}, ready={}; for(const m of MAIN){ need[m]=Math.max(0,tgt(m)*(F.includes(m)?1.15:1)-(done[m]||0)-(plan[m]||0)); ready[m]=Math.max(0,1-(fat[m]||0)/6); }
+  const am=activeMain(), need={}, ready={}; for(const m of am){ need[m]=Math.max(0,tgt(m)*(F.includes(m)?1.15:1)-(done[m]||0)-(plan[m]||0)); ready[m]=Math.max(0,1-(fat[m]||0)/6); }
   // muscles worth training today: rested, and short for the week (or simply rested when the week is already covered)
-  const rank=MAIN.map(m=>[m,(need[m]+1.2)*ready[m]*(F.includes(m)?1.3:1)]).filter(x=>x[1]>.9&&ready[x[0]]>=.5).sort((a,b)=>b[1]-a[1]);
-  const tired=MAIN.filter(m=>ready[m]<.5).sort((a,b)=>ready[a]-ready[b]);
+  const rank=am.map(m=>[m,(need[m]+1.2)*ready[m]*(F.includes(m)?1.3:1)]).filter(x=>x[1]>.9&&ready[x[0]]>=.5).sort((a,b)=>b[1]-a[1]);
+  const tired=am.filter(m=>ready[m]<.5).sort((a,b)=>ready[a]-ready[b]);
   if(rank.length<2){ // nothing rested enough to lift hard: easy cardio and a long stretch instead
     why.push(`Most of your muscles worked hard in the last couple of days, so today is easy cardio and stretching. That moves blood through tired muscles and helps them recover.`);
     return {name:'Active recovery',items:[],why,rec:1,mins}; }

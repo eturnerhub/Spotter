@@ -45,10 +45,10 @@ function lifeStage(d,p){ p=p||S.prof; d=d||todayISO(); const s=p.stage; if(!LSTA
     const gentle=!p.clear, early=!gentle&&(wk==null||wk<12), rti=!gentle&&!early&&rtiReady(p);
     return {s, wk, gentle, early, rti, ramp: gentle? 1: wk==null? .6: Math.min(1,.6+.4*Math.max(0,wk-6)/6)}; }   // cleared with no birth date: start at 60%
   return {s, bone:!!p.bone}; }
-// pregnant or lactating: no calorie deficit, no fat-loss cardio, no weight-loss projection
+// pregnant, lactating, or teen (13–17): no calorie deficit, no fat-loss cardio, no weight-loss projection
 const pregOn=(p,d)=>{ const T=lifeStage(d||todayISO(),p); return !!(T&&T.s==='preg'); };
 const lactOn=p=>!!(p||S.prof).lact;
-const eatLess=p=>(p||S.prof).eat==='less'&&!pregOn(p||S.prof)&&!lactOn(p||S.prof);
+const eatLess=p=>(p||S.prof).eat==='less'&&!pregOn(p||S.prof)&&!lactOn(p||S.prof)&&!teenOn(p||S.prof);
 /* extra calories a day when pregnant, by trimester: none in the first (to 13 weeks), about 340 in the second (14 to 27),
    about 450 from 28 weeks (Institute of Medicine Dietary Reference Intakes, repeated by ACOG's nutrition guidance). */
 const pregKcal=T=> !T||T.s!=='preg'||T.wk==null||T.wk<14? 0: T.wk<28? 340: 450;

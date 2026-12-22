@@ -22,14 +22,14 @@ function viewBuild(){ const v=ui.bview||'home';
   if(v==='workout'&&S.loadouts[ui.bwo]) return buildWorkout(S.loadouts[ui.bwo]);
   if(v==='wiz'&&ui.wiz) return buildWizard(ui.wiz);
   ui.bview='home'; return AUTO()? autoHome(): buildHome(); }
-const onTarget=v=>MAIN.filter(m=>onT(m,v)).length;
+const onTarget=v=>activeMain().filter(m=>onT(m,v)).length;
 const usedIn=lo=>Object.values(S.weeks).map(T=>{ const d=T.days.map((x,i)=>x===lo?DOW[i]:null).filter(Boolean); return d.length? {T,d}: null; }).filter(Boolean);
 // the muscle families a workout trains, as coloured dots
 const famDots=items=>{ const v=loVol(items.filter(x=>!exOf(x).warm)), f={}; for(const m of MAIN) if((v[m]||0)>=1) f[GRP(m)]=1; return `<span class="fdots">${['push','pull','legs','core'].filter(g=>f[g]).map(g=>`<i class="g-${g}" title="${GRPN[g]}"></i>`).join('')}</span>`; };
 // a quick delete beside a card: the first tap asks, the second deletes, and the toast can undo it
 const delBtn=(act,key,attrs,name)=> ui.confirm===key? `<button class="bdel on" data-act="${act}" ${attrs}>${ico('trash')}Delete</button>`: `<button class="bdel" data-act="${act}" ${attrs} aria-label="Delete ${esc(name)}">${ico('trash')}</button>`;
-function weekCard(T,del){ const v=tplVol(T), on=onTarget(v), n=T.days.filter(Boolean).length, seq=S.rot.seq.filter(x=>S.weeks[x]), setN=Object.values(S.weekSet).filter(x=>x===T.id).length, gn=T.gear&&S.gear.sets[T.gear]? S.gear.sets[T.gear].name: '';
-  const card=`<button class="wtcard c-${T.c}" data-act="bweek" data-w="${T.id}"><span class="wth"><span class="wtn"><i></i>${esc(T.name)}</span>${T.id===S.wmain?'<em class="pill quiet">main</em>':''}<span class="covp${on>=10?' ok':''}">${on}/12 on target</span><i class="chev" aria-hidden="true">›</i></span>
+function weekCard(T,del){ const v=tplVol(T), AM=activeMain(), on=onTarget(v), n=T.days.filter(Boolean).length, seq=S.rot.seq.filter(x=>S.weeks[x]), setN=Object.values(S.weekSet).filter(x=>x===T.id).length, gn=T.gear&&S.gear.sets[T.gear]? S.gear.sets[T.gear].name: '';
+  const card=`<button class="wtcard c-${T.c}" data-act="bweek" data-w="${T.id}"><span class="wth"><span class="wtn"><i></i>${esc(T.name)}</span>${T.id===S.wmain?'<em class="pill quiet">main</em>':''}<span class="covp${on>=Math.max(1,AM.length-2)?' ok':''}">${on}/${AM.length} on target</span><i class="chev" aria-hidden="true">›</i></span>
     ${weekStrip7(T.days)}<span class="lom"><span class="xc">${plural(n,'workout')}</span>${gn?`<span class="xc">${ico('home')}${esc(gn)}</span>`:''}${seq.includes(T.id)&&seq.length>1?'<span class="xc">in rotation</span>':''}${setN?`<span class="xc">set for ${plural(setN,'week')}</span>`:''}</span></button>`
   return del&&Object.keys(S.weeks).length>1? `<div class="bitem w c-${T.c}">${card}${delBtn('tpldel','tpl'+T.id,`data-w="${T.id}"`,T.name)}</div>`: card; }
 function woCard(L,del){ const k=LOKIND(L.name), u=usedIn(L.id), n=L.items.filter(x=>!exOf(x).warm).length;
@@ -79,7 +79,7 @@ function wkMus(ws,T,so){ const done=wkDoneVol(ws), all=Object.assign({},done), t
 // (tot: every stretch once, whether or not it's on a tight-spot list; area: by tight spot, where one stretch can help two.
 //  Rolling, massage, breathing and pelvic floor work in the cool-down aren't stretches.)
 function wkStretch(ws){ const m={}, area={}, today=todayISO(); let tot=0;
-  for(const d of wkDates(ws)){ if(d<today&&!hasWork(d)) continue; for(const it of itemsFor(d)){ if(phaseOf(it)!=='cool') continue; const e=exOf(it); if(e.rec) continue; const sec=(it.sec||30)*(it.sets||1)*(e.uni?2:1);
+  for(const d of wkDates(ws)){ if(d<today&&!hasWork(d)) continue; for(const it of itemsFor(d)){ if(phaseOf(it)!=='cool') continue; const e=exOf(it); if(e.rec) continue; const sec=(it.sec||30)*(it.sets||1)*(isTwoSided(it)?2:1);
     tot+=sec; for(const k in (e.hm||{})) m[k]=(m[k]||0)+sec*e.hm[k]; for(const t in TIGHT) if(TIGHT[t].str.includes(it.ex)) area[t]=(area[t]||0)+sec; } }
   return {m,area,tot}; }
 const blueOf=v=>{ v=Math.max(0,Math.min(1,v)); const a=[44,62,120], b=[79,209,232]; return `rgb(${a.map((x,i)=>Math.round(x+(b[i]-x)*v)).join(',')})`; };
@@ -128,7 +128,7 @@ function shapeCard(ws,T,dows,seq){ const R=RX(), view=ui.shapeV==='str'? 'str': 
   if(view==='mus'){ const f={}; for(const m of MSHOW) f[m]=M[m].f;
     const row=m=>{ const x=M[m], lv=mLevel(m,ws), minor=!MAIN.includes(m), pct=Math.min(100,x.f/1.2*100), tag= lv===-2? 'Skip this week': lv? LVN[lv]: T._cu&&T._cu[m]? 'Catching up': minor&&!T[m]? 'From other moves': '';
       return `<li class="mrw${lv?' adj':''}${lv===-2?' skip':''}"><button class="mrn" data-act="mus" data-m="${m}"><span class="mn">${esc(mName(m))}${tag?`<em class="${lv===-2?'sk':lv?'up':''}">${tag}</em>`:''}</span><span class="mtr"><i style="width:${pct}%;background:${lv===-2?'transparent':heat(Math.min(1,x.f))}"></i>${x.tg?`<b style="left:${100/1.2}%"></b>`:''}</span><small>${fmt(x.v)}<span>/${fmt(x.tg)}</span></small></button>${lvBtns('mlv',m,mLow(m),minor? lv>0: lv>-2,lv<2)}</li>`; };
-    const grp=[['push','Push'],['pull','Pull'],['legs','Legs'],['core','Core']].map(([g,n])=>`<div class="mgp g-${g}"><h4>${n}</h4><ul>${MSHOW.filter(m=>GRP(m)===g).map(row).join('')}</ul></div>`).join('');
+    const grp=[['push','Push'],['pull','Pull'],...(seatedOn()?[]:[['legs','Legs']]),['core','Core']].map(([g,n])=>`<div class="mgp g-${g}"><h4>${n}</h4><ul>${MSHOW.filter(m=>GRP(m)===g).map(row).join('')}</ul></div>`).join('');
     // cardio and stretching, under the muscles
     const C=cardioWhy(), cw=cardioWeek(ws), cl={off:0,less:1,auto:2,more:3}[S.prof.cardio||'auto'], stw=wkStretch(ws), stTot=stw.tot, sl= S.prof.stretch===0? 0: 2+((S.pref||{}).str||0);
     const xtra=`<div class="mgp g-x"><h4>Around the lifting</h4><ul>

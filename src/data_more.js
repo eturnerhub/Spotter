@@ -3,7 +3,7 @@
 Object.assign(EX, {
 
 /* bodyweight */
-pike_push_up:{name:'Pike push-up', cat:'Push', eq:'bw', zone:'floor', portable:1, type:'reps', def:{sets:3,reps:8,wt:'bw'},
+pike_push_up:{name:'Pike push-up', cat:'Push', eq:'bw', zone:'floor', portable:1, inc:{seated_ok:0,one_arm_ok:0,one_leg_ok:1,senior_ok:0,teen_ok:1}, type:'reps', def:{sets:3,reps:8,wt:'bw'},
   m:{front_delts:1, triceps:.5, side_delts:.25, chest:.25, upper_back:.25}, tempo:'2 sec down, 1 sec up',
   setup:['Start in a push-up, then walk your feet in and lift your hips high.','Hands a little wider than your shoulders.','Your body makes an upside-down V.'],
   cues:['Bend your elbows and lower the top of your head toward the floor.','Head goes a little in front of your hands, like a triangle.','Press back up until your arms are straight.','Keep your hips high the whole set.'],
@@ -16,7 +16,7 @@ pike_push_up:{name:'Pike push-up', cat:'Push', eq:'bw', zone:'floor', portable:1
     B:{hip:[112,102], t:36, n:-18},
     tAB:2, tBA:1, hA:.3, hB:.2, lAB:'Lower', lBA:'Press'}},
 
-diamond_push_up:{name:'Close-grip push-up', cat:'Push', eq:'bw', zone:'floor', portable:1, type:'reps', def:{sets:3,reps:10,wt:'bw'},
+diamond_push_up:{name:'Close-grip push-up', cat:'Push', eq:'bw', zone:'floor', portable:1, inc:{seated_ok:0,one_arm_ok:0,one_leg_ok:1,senior_ok:0,teen_ok:1}, type:'reps', def:{sets:3,reps:10,wt:'bw'},
   m:{triceps:1, chest:.5, front_delts:.5, abs:.25}, tempo:'2 sec down, 1 sec up',
   setup:['Start in a push-up with your hands under your chest, close together.','Thumbs and fingers can touch to make a diamond, or keep them a few inches apart.','Body in one straight line from head to heels.'],
   cues:['Lower your chest toward your hands.','Keep your elbows close to your ribs as you go down.','Push the floor away until your arms are straight.','Squeeze your glutes so your hips stay level.'],
@@ -29,7 +29,7 @@ diamond_push_up:{name:'Close-grip push-up', cat:'Push', eq:'bw', zone:'floor', p
     B:{hip:[122,163], t:95},
     tAB:2, tBA:1, hA:.4, hB:.2, lAB:'Lower', lBA:'Push'}},
 
-split_squat:{name:'Split squat', cat:'Legs', eq:'pair', uni:1, zone:'db', type:'reps', def:{sets:3,reps:10,wt:'15'},
+split_squat:{name:'Split squat', cat:'Legs', eq:'pair', uni:1, zone:'db', inc:{seated_ok:0,one_arm_ok:1,one_leg_ok:1,senior_ok:1,teen_ok:1}, type:'reps', def:{sets:3,reps:10,wt:'15'},
   m:{quads:1, glutes:1, adductors:.25, hamstrings:.25}, tempo:'2 sec down, 1 sec up',
   setup:['Take a long step forward and stay there: front foot flat, back heel up.','Hold dumbbells at your sides if you have them.','Stand tall with your weight in the front foot.'],
   cues:['Drop your back knee straight down toward the floor.','Stop just before the knee touches.','Drive through the front heel to come back up.','Finish all reps on one side, then switch.'],
@@ -42,7 +42,7 @@ split_squat:{name:'Split squat', cat:'Legs', eq:'pair', uni:1, zone:'db', type:'
     B:{hip:[98,132], t:178},
     tAB:2, tBA:1, hA:.3, hB:.2, lAB:'Lower', lBA:'Drive up'}},
 
-lateral_lunge:{name:'Side lunge', cat:'Legs', eq:'one', uni:1, zone:'db', type:'reps', def:{sets:3,reps:10,wt:'15'},
+lateral_lunge:{name:'Side lunge', cat:'Legs', eq:'one', uni:1, zone:'db', inc:{seated_ok:0,one_arm_ok:1,one_leg_ok:1,senior_ok:1,teen_ok:1}, type:'reps', def:{sets:3,reps:10,wt:'15'},
   m:{quads:1, adductors:1, glutes:.5}, tempo:'2 sec down, 1 sec up',
   setup:['Stand with your feet wide, about twice shoulder width, toes forward.','Hold one dumbbell at your chest, or clasp your hands.','Stand tall.'],
   cues:['Sit your hips back and over to one side, bending that knee.','Keep the other leg straight with that foot flat.','Go as low as is comfortable, chest up.','Push back to the middle, then do the other side.'],
@@ -55,7 +55,7 @@ lateral_lunge:{name:'Side lunge', cat:'Legs', eq:'one', uni:1, zone:'db', type:'
     B:{hip:[106,130,-24], t:162, rl:-4},
     tAB:2, tBA:1, hA:.3, hB:.3, lAB:'Sit to the side', lBA:'Push back'}},
 
-single_leg_glute_bridge:{name:'Single-leg glute bridge', cat:'Legs', eq:'bw', uni:1, zone:'floor', portable:1, type:'reps', def:{sets:3,reps:12,wt:'bw'},
+single_leg_glute_bridge:{name:'Single-leg glute bridge', cat:'Legs', eq:'bw', uni:1, zone:'floor', portable:1, inc:{seated_ok:0,one_arm_ok:1,one_leg_ok:1,senior_ok:1,teen_ok:1}, type:'reps', def:{sets:3,reps:12,wt:'bw'},
   m:{glutes:1, hamstrings:.5, lower_back:.25}, tempo:'1 sec up, squeeze 1, 2 sec down',
   setup:['Lie on your back, one knee bent with the foot flat, close to your hips.','Lift the other leg straight, in line with the bent thigh.','Arms on the floor by your sides.'],
   cues:['Push through the heel of the planted foot and lift your hips.','Squeeze the glute hard at the top for a second.','Keep your hips level, not tipping to one side.','Lower slowly and touch the floor lightly.'],
@@ -65,7 +65,7 @@ single_leg_glute_bridge:{name:'Single-leg glute bridge', cat:'Legs', eq:'bw', un
   steps:["On your back, one foot planted, the other leg straight up in line with that thigh.", "Drive through the planted heel to lift your hips, squeeze, and lower."],
   anim:{props:[], db:'none', nf:'leg', A:{hip:[112,168], t:275, n:-8.5, aN:{to:[119,177,30],pole:[0,.2,1],flat:1}, lN:{to:[158,176,11],k:1,f:90}, lF:[128,128,100,2]}, B:{hip:[108,152], t:293, n:-28, lF:[106,106,86,2]}, tAB:1, tBA:2, hA:.3, hB:1, lAB:'Lift', lB:'Squeeze', lBA:'Lower'}},
 
-crunch:{name:'Crunch', cat:'Core', eq:'bw', zone:'floor', portable:1, type:'reps', def:{sets:3,reps:15,wt:'bw'},
+crunch:{name:'Crunch', cat:'Core', eq:'bw', zone:'floor', portable:1, inc:{seated_ok:0,one_arm_ok:1,one_leg_ok:1,senior_ok:0,teen_ok:1}, type:'reps', def:{sets:3,reps:15,wt:'bw'},
   m:{abs:1, obliques:.25}, tempo:'1 sec up, 1 sec pause, 2 sec down',
   setup:['Lie on your back with your knees bent and feet flat.','Reach your arms toward your knees, or cross them over your chest.','Press your lower back gently into the floor.'],
   cues:['Curl your ribs toward your hips, lifting your shoulder blades off the floor.','Breathe out as you come up.','Pause, then lower slowly.','Keep a fist of space between your chin and chest.'],
@@ -75,7 +75,7 @@ crunch:{name:'Crunch', cat:'Core', eq:'bw', zone:'floor', portable:1, type:'reps
   steps:["On your back, knees bent, arms reaching toward your knees.", "Curl your shoulders off the floor, pause, and lower slowly."],
   anim:{pitch:24, props:[], db:'none', A:{hip:[112,168], t:273, n:-6, cv:0, aN:{to:[118,177,31],pole:[0,.1,1],flat:1}, lN:{to:[152,176,11],k:1,f:90}}, B:{t:256, n:-8, cv:42, aN:{to:[115,140,17],pole:[0,.2,1],flat:0}}, tAB:1, tBA:2, hA:.3, hB:.6, lAB:'Curl up', lB:'Pause', lBA:'Lower'}},
 
-hollow_hold:{name:'Hollow hold', cat:'Core', eq:'bw', zone:'floor', portable:1, type:'time', def:{sets:3,sec:25,wt:'bw'},
+hollow_hold:{name:'Hollow hold', cat:'Core', eq:'bw', zone:'floor', portable:1, inc:{seated_ok:0,one_arm_ok:1,one_leg_ok:1,senior_ok:0,teen_ok:1}, type:'time', def:{sets:3,sec:25,wt:'bw'},
   m:{abs:1, obliques:.25}, tempo:'Hold',
   setup:['Lie on your back with your arms overhead and legs straight.','Press your lower back flat into the floor.','Lift your shoulders and legs a few inches off the floor.'],
   cues:['Keep your lower back glued to the floor the whole time.','Reach long through your fingers and toes.','Breathe in short, steady breaths.','Bend your knees or bring your arms to your sides to make it easier.'],
@@ -85,7 +85,7 @@ hollow_hold:{name:'Hollow hold', cat:'Core', eq:'bw', zone:'floor', portable:1, 
   steps:["Arms overhead, legs straight, lower back flat on the floor.", "Lift your shoulders and legs a little and hold the banana shape."],
   anim:{pitch:24, props:[], db:'none', A:{hip:[112,170], t:263, n:-4, cv:24, aN:[242,243,6,6], lN:[100,100,95,2]}, B:{hip:[112,170.4], t:262, cv:26, aN:[240.5,241.5,6,6], lN:[101,101,96,2]}, tAB:1.5, tBA:1.5, hA:0, hB:0, lAB:'Hold', lBA:'Hold'}},
 
-mountain_climber:{name:'Mountain climber', cat:'Core', eq:'bw', zone:'floor', portable:1, type:'time', def:{sets:3,sec:30,wt:'bw'},
+mountain_climber:{name:'Mountain climber', cat:'Core', eq:'bw', zone:'floor', portable:1, inc:{seated_ok:0,one_arm_ok:0,one_leg_ok:0,senior_ok:0,teen_ok:1}, type:'time', def:{sets:3,sec:30,wt:'bw'},
   m:{abs:1, front_delts:.25, quads:.25, obliques:.25}, tempo:'Steady pace',
   setup:['Start in the top of a push-up: hands under shoulders, body straight.','Brace your stomach.','Weight over your hands.'],
   cues:['Drive one knee toward your chest.','Switch legs, like running in place.','Keep your hips level with your shoulders.','Go at a pace you can keep with good form.'],
@@ -100,7 +100,7 @@ mountain_climber:{name:'Mountain climber', cat:'Core', eq:'bw', zone:'floor', po
       {hip:[116,125], cv:10, tw:-2, lN:{to:[46,170,8],k:1,f:25}, lF:{to:[104,154,7],k:1,f:45}},
       {hip:[116,126.5], cv:5, tw:0, lN:{to:[62,166,8],k:1,f:35}, lF:{to:[62,166,7],k:1,f:35}}], tAB:.45, tBA:.45, hA:0, hB:0, lAB:'Drive', lBA:'Switch'}},
 
-bird_dog:{name:'Bird dog', cat:'Core', eq:'bw', uni:1, zone:'floor', portable:1, type:'reps', def:{sets:3,reps:8,wt:'bw'},
+bird_dog:{name:'Bird dog', cat:'Core', eq:'bw', uni:1, zone:'floor', portable:1, inc:{seated_ok:0,one_arm_ok:0,one_leg_ok:1,senior_ok:1,teen_ok:1}, type:'reps', def:{sets:3,reps:8,wt:'bw'},
   m:{lower_back:1, glutes:.5, abs:.5, rear_delts:.25}, tempo:'2 sec out, 2 sec hold, 2 sec back',
   setup:['On your hands and knees: hands under shoulders, knees under hips.','Back flat like a table.','Eyes on the floor just in front of your hands.'],
   cues:['Reach one arm forward and the opposite leg back at the same time.','Stop when both are level with your back.','Hold for two seconds without your hips tipping.','Bring them back in slowly, then switch sides.'],
@@ -116,7 +116,7 @@ bird_dog:{name:'Bird dog', cat:'Core', eq:'bw', uni:1, zone:'floor', portable:1,
       {aN:{ang:[93,95],flat:0}, lF:[-88,-88,-76,0]}],
     tAB:2, tBA:2, hA:.3, hB:1.2, lAB:'Reach', lB:'Hold', lBA:'Return'}},
 
-prone_y_raise:{name:'Prone Y raise', cat:'Pull', eq:'bw', zone:'floor', portable:1, type:'reps', def:{sets:3,reps:12,wt:'bw'},
+prone_y_raise:{name:'Prone Y raise', cat:'Pull', eq:'bw', zone:'floor', portable:1, inc:{seated_ok:0,one_arm_ok:1,one_leg_ok:1,senior_ok:1,teen_ok:1}, type:'reps', def:{sets:3,reps:12,wt:'bw'},
   m:{upper_back:1, traps:.5, rear_delts:.5, lower_back:.25}, tempo:'1 sec up, 1 sec hold, 2 sec down',
   setup:['Lie face down with your arms overhead in a Y, thumbs up.','Legs straight and relaxed.','Forehead just off the floor.'],
   cues:['Lift your arms off the floor by squeezing your shoulder blades down and together.','Keep your arms straight and your thumbs pointing up.','Hold for a second at the top.','Lower slowly.'],
@@ -139,7 +139,7 @@ standing_calf_raise:{name:'Standing calf raise', cat:'Legs', eq:'pair', zone:'db
     B:{hip:[123,85], lN:{to:[126.8,166.9,10],k:1,f:25}},
     tAB:1, tBA:2, hA:.3, hB:1, lAB:'Rise', lB:'Hold', lBA:'Lower'}},
 
-sumo_squat:{name:'Sumo squat', cat:'Legs', eq:'one', zone:'db', type:'reps', def:{sets:3,reps:12,wt:'25'},
+sumo_squat:{name:'Sumo squat', cat:'Legs', eq:'one', zone:'db', inc:{seated_ok:0,one_arm_ok:1,one_leg_ok:0,senior_ok:1,teen_ok:1}, type:'reps', def:{sets:3,reps:12,wt:'25'},
   m:{quads:1, glutes:1, adductors:1}, tempo:'3 sec down, 1 sec up',
   setup:['Stand with your feet wide and toes turned out.','Hold one dumbbell upright at your chest with both hands.','Chest up, elbows tucked.'],
   cues:['Sit straight down between your heels.','Push your knees out over your toes.','Go as low as you can with your chest up.','Stand up by squeezing your glutes.'],
@@ -153,7 +153,7 @@ sumo_squat:{name:'Sumo squat', cat:'Legs', eq:'one', zone:'db', type:'reps', def
     tAB:3, tBA:1, hA:.3, hB:.3, lAB:'Sit down', lBA:'Stand'}},
 
 /* dumbbells, no bench */
-db_floor_press:{name:'Dumbbell floor press', cat:'Push', eq:'pair', zone:'db', type:'reps', def:{sets:3,reps:10,wt:'25'},
+db_floor_press:{name:'Dumbbell floor press', cat:'Push', eq:'pair', zone:'db', inc:{seated_ok:0,one_arm_ok:1,one_leg_ok:1,senior_ok:1,teen_ok:1}, type:'reps', def:{sets:3,reps:10,wt:'25'},
   m:{chest:1, triceps:.75, front_delts:.5}, tempo:'2 sec down, pause, 1 sec up',
   setup:['Lie on your back on the floor, knees bent, feet flat.','Hold the dumbbells over your chest with straight arms.','Palms facing your feet.'],
   cues:['Lower the dumbbells until your upper arms rest on the floor.','Pause for a moment with your elbows down.','Press straight back up.','Keep your elbows at about 45 degrees from your body.'],
@@ -166,7 +166,7 @@ db_floor_press:{name:'Dumbbell floor press', cat:'Push', eq:'pair', zone:'db', t
     M:{aN:{to:[74,132,34],pole:[.4,.7,.4]}}, B:{aN:{to:[78,150,43],pole:[.3,1,.3]}},
     tAB:2, tBA:1, hA:.3, hB:.5, lAB:'Lower', lB:'Pause', lBA:'Press'}},
 
-db_fly:{name:'Dumbbell fly', cat:'Push', eq:'pair', zone:'db', type:'reps', def:{sets:3,reps:12,wt:'15'},
+db_fly:{name:'Dumbbell fly', cat:'Push', eq:'pair', zone:'db', inc:{seated_ok:0,one_arm_ok:1,one_leg_ok:1,senior_ok:1,teen_ok:1}, type:'reps', def:{sets:3,reps:12,wt:'15'},
   m:{chest:1, front_delts:.5}, tempo:'3 sec down, 1 sec up',
   setup:['Lie on the bench, dumbbells over your chest, palms facing each other.','Soften your elbows a little and keep that bend.','Feet flat on the floor.'],
   cues:['Open your arms wide in a big arc.','Stop when you feel a stretch across your chest.','Hug the dumbbells back together over your chest.','Move at the shoulders, not the elbows.'],
@@ -179,7 +179,7 @@ db_fly:{name:'Dumbbell fly', cat:'Push', eq:'pair', zone:'db', type:'reps', def:
     B:{aN:[180,176,-90,-100]},
     tAB:3, tBA:1, hA:.3, hB:.3, lAB:'Open', lBA:'Squeeze'}},
 
-upright_row:{name:'Upright row', cat:'Push', eq:'pair', zone:'db', type:'reps', def:{sets:3,reps:12,wt:'15'},
+upright_row:{name:'Upright row', cat:'Push', eq:'pair', zone:'db', inc:{seated_ok:1,one_arm_ok:1,one_leg_ok:1,senior_ok:0,teen_ok:0}, type:'reps', def:{sets:3,reps:12,wt:'15'},
   m:{side_delts:1, traps:1, front_delts:.25, biceps:.25}, tempo:'1 sec up, 2 sec down',
   setup:['Stand tall holding dumbbells in front of your thighs, palms facing you.','Feet hip width.','Shoulders down.'],
   cues:['Lead with your elbows and pull the dumbbells up along your body.','Stop when your elbows reach shoulder height.','Keep the dumbbells close to you.','Lower slowly.'],
@@ -189,7 +189,7 @@ upright_row:{name:'Upright row', cat:'Push', eq:'pair', zone:'db', type:'reps', 
   steps:["Stand tall, dumbbells in front of your thighs.", "Pull your elbows up to shoulder height, dumbbells close, then lower."],
   anim:{best:'front', props:[], db:'pair', grip:'z', A:{hip:[118,94], t:180, sh:0, aN:{to:[134,100,17],pole:[0,0,1]}, lN:{to:[121,176,10],k:1,f:90}}, M:{sh:2, aN:{to:[137,81,17.5],pole:[-.1,-.4,1]}}, B:{sh:5, aN:{to:[137,62,18],pole:[-.1,-.8,1]}}, tAB:1, tBA:2, hA:.3, hB:.3, lAB:'Pull up', lBA:'Lower'}},
 
-front_raise:{name:'Front raise', cat:'Push', eq:'pair', zone:'db', type:'reps', def:{sets:3,reps:12,wt:'10'},
+front_raise:{name:'Front raise', cat:'Push', eq:'pair', zone:'db', inc:{seated_ok:1,one_arm_ok:1,one_leg_ok:1,senior_ok:1,teen_ok:1}, type:'reps', def:{sets:3,reps:12,wt:'10'},
   m:{front_delts:1, side_delts:.25}, tempo:'1 sec up, 2 sec down',
   setup:['Stand tall with dumbbells in front of your thighs, palms facing you.','Feet hip width.','Brace your stomach.'],
   cues:['Raise the dumbbells straight in front of you to shoulder height.','Keep a slight bend in your elbows.','Pause, then lower slowly.','No leaning back.'],
@@ -199,7 +199,7 @@ front_raise:{name:'Front raise', cat:'Push', eq:'pair', zone:'db', type:'reps', 
   steps:["Stand tall, dumbbells in front of your thighs.", "Raise them in front to shoulder height, then lower slowly."],
   anim:{props:[], db:'pair', grip:'lat', A:{hip:[118,94], t:179.5, sh:0, aN:[17,21,8,8], lN:{to:[121,176,10],k:1,f:90}}, B:{hip:[117.4,94], t:181.5, sh:1.5, aN:[86,92,7,7]}, tAB:1, tBA:2, hA:.3, hB:.3, lAB:'Raise', lBA:'Lower'}},
 
-tricep_kickback:{name:'Triceps kickback', cat:'Push', eq:'pair', zone:'db', type:'reps', def:{sets:3,reps:12,wt:'10'},
+tricep_kickback:{name:'Triceps kickback', cat:'Push', eq:'pair', zone:'db', inc:{seated_ok:1,one_arm_ok:1,one_leg_ok:1,senior_ok:1,teen_ok:1}, type:'reps', def:{sets:3,reps:12,wt:'10'},
   m:{triceps:1}, tempo:'1 sec back, squeeze, 2 sec down',
   setup:['Bend forward from your hips with a flat back, knees soft, dumbbells in your hands.','Pull your elbows up so your upper arms are next to your body.','Forearms hang straight down.'],
   cues:['Straighten your elbows to push the dumbbells back.','Squeeze the back of your arms at the top.','Only your forearms move.','Lower back to hanging slowly.'],
@@ -239,7 +239,7 @@ chin_up:{name:'Chin-up', cat:'Pull', eq:'bw', zone:'pull_dip', type:'reps', def:
     B:{hip:[116,46], t:189, sh:-1, n:6, aN:{to:[121,-20,15],pole:[1,.6,.3]}},
     tAB:1, tBA:2, hA:.4, hB:.3, lAB:'Pull up', lBA:'Lower'}},
 
-hanging_knee_raise:{name:'Hanging knee raise', cat:'Core', eq:'bw', zone:'pull_dip', type:'reps', def:{sets:3,reps:10,wt:'bw'},
+hanging_knee_raise:{name:'Hanging knee raise', cat:'Core', eq:'bw', zone:'pull_dip', inc:{seated_ok:0,one_arm_ok:0,one_leg_ok:1,senior_ok:0,teen_ok:1}, type:'reps', def:{sets:3,reps:10,wt:'bw'},
   m:{abs:1, obliques:.25, forearms:.25}, tempo:'1 sec up, 2 sec down',
   setup:['Hang from the bar with straight arms, hands shoulder width.','Legs hanging, feet together.','Pull your shoulders slightly down.'],
   cues:['Bring your knees up toward your chest.','Curl your hips up at the top, not just your legs.','Lower slowly without swinging.','Pause at the bottom to stay still.'],
@@ -252,7 +252,7 @@ hanging_knee_raise:{name:'Hanging knee raise', cat:'Core', eq:'bw', zone:'pull_d
     B:{hip:[116,80], t:190, cv:22, lN:[118,6,40,3]},
     tAB:1, tBA:2, hA:.3, hB:.3, lAB:'Raise', lBA:'Lower'}},
 
-inverted_row:{name:'Inverted row', cat:'Pull', eq:'bw', zone:'pull_dip', type:'reps', def:{sets:3,reps:10,wt:'bw'},
+inverted_row:{name:'Inverted row', cat:'Pull', eq:'bw', zone:'pull_dip', inc:{seated_ok:0,one_arm_ok:0,one_leg_ok:1,senior_ok:1,teen_ok:1}, type:'reps', def:{sets:3,reps:10,wt:'bw'},
   m:{upper_back:1, lats:1, rear_delts:.5, biceps:.5}, tempo:'1 sec up, squeeze, 2 sec down',
   setup:['Use a bar at about hip height: a low park bar, a Smith machine, or the edge of a sturdy table or desk (in a hotel room too).','Hang under it with straight arms, heels on the floor, body straight.','Hands a little wider than your shoulders.'],
   cues:['Pull your chest up to the bar.','Squeeze your shoulder blades together at the top.','Keep your body in one straight line.','Lower slowly. Bend your knees to make it easier.'],

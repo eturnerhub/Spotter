@@ -92,7 +92,7 @@ function dietHeroPane(d){ const ft=foodTargets(d), tot=foodTotals(d), dm=S.prof.
   const proTgt=Math.round((ft.pro[0]+ft.pro[1])/2), waterTgtOz=Math.round(ft.water*33.8);
   const wDispStr= S.unit==='kg'? `${(tot.w*0.02957).toFixed(1)}L`: `${tot.w} oz`;
   const wTgtStr= S.unit==='kg'? `${ft.water}L`: `${waterTgtOz} oz`;
-  const tag= ft.actKcal? `+${ft.actKcal} activity`: ft.lact? 'Lactation buffer': ft.preg? 'Pregnancy': ft.lose? 'Fat-loss target': ft.gain? 'Building target': 'Training target';
+  const tag= ft.actKcal? `+${ft.actKcal} activity`: ft.lact? 'Lactation buffer': ft.preg? 'Pregnancy': ft.teen? 'Growth fueling': ft.lose? 'Fat-loss target': ft.gain? 'Building target': 'Training target';
   const headline= tot.n? (rem>=0? `${rem.toLocaleString()} kcal left`: `${Math.abs(rem).toLocaleString()} kcal over`): `${ft.cal.toLocaleString()} kcal`;
   const pills=[[tot.cal.toLocaleString(),'eaten'],[ft.cal.toLocaleString(),'target'],[wDispStr,'water']];
   const bar=(name,cur,tgt,unitTxt,cls)=>{ const bp=Math.min(100,Math.round(cur/Math.max(1,tgt)*100));

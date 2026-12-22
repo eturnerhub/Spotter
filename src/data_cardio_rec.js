@@ -532,7 +532,7 @@ const EX_CARDIO_REC_UPGRADES = {
   jump_rope:{zone:'floor', kind:'int', met:11.0, maxSec:60, nc:1, safety:_ds(['knee'],{imp:1})},
   // Existing mobility & stretches (data_flow.js + data_next.js)
   calf_stretch:{zone:'floor', kind:'mob', met:2.3, nc:1, inc:_di(0,0,0,1,1)},
-  chest_stretch:{zone:'floor', kind:'mob', met:2.3, nc:1, inc:_di(0,0,0,1,1)},
+  chest_stretch:{zone:'floor', kind:'mob', met:2.3, nc:1, inc:_di(1,1,1,1,1)},
   mob_worlds_greatest:{zone:'floor', kind:'mob', met:2.8, nc:1},
   mob_thoracic_open_book:{zone:'floor', kind:'mob', met:2.3, nc:1},
   yog_cat_cow:{zone:'floor', kind:'mob', met:2.3, nc:1, inc:_di(0,0,0,1,1)},

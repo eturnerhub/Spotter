@@ -232,23 +232,29 @@ const PILLARS=[
       {id:'ath_court', n:'Court Agility & Soft Landings', mins:20, type:'lower', note:'Quiet deceleration, lateral control, and single-leg strength.', moves:['lnd_snap_down','lnd_mini_jump_stick','lnd_lateral_hop_stick','ply_lateral_skater','ath_lateral_shuffle','single_leg_rdl','calf_stretch']}]}
 ];
 function findTrySession(sid){ for(const p of PILLARS){ const s=p.sessions.find(x=>x.id===sid); if(s) return {pillar:p, sess:s}; } return null; }
-function buildTryItems(sess,d){ const g=gearOf(d), lim=limSet(d), used=new Set(), items=[], low=RX().cardio.low;
-  for(const k0 of sess.moves){ if(!EX[k0]) continue; let k=k0;
-    if(low&&(JUMPS.includes(k)||RUNS.includes(k))) k= EX[k].ph==='cardio'? 'brisk_walk': 'bodyweight_squat';
-    const ex=EX[k]; if(!ex) continue;
-    if(lim.has(k)||!avail(k,g)){
-      if(ex.warm){ const alt=Object.keys(EX).find(x=>x!==k&&EX[x].warm&&EX[x].ph===ex.ph&&!used.has(x)&&!lim.has(x)&&avail(x,g)&&!(low&&(JUMPS.includes(x)||RUNS.includes(x)))); if(!alt) continue; k=alt; }
-      else { const alt=alts(k,5,used,g).find(([x])=>!lim.has(x)); if(!alt) continue; k=alt[0]; } }
-    if(used.has(k)) continue; used.add(k);
-    const e=EX[k], it={id:gid(items.length,k), ex:k, sets: e.warm? 1: (e.pw? 2: 3), wt:(NEED[k]||{}).load&&avail(k,g)!=='bw'? moveWt(k,d): 'bw'};
+function buildTryItems(sess,d){ const g=gearOf(d), lim=limSet(d), used=new Set(), items=[], low=RX().cardio.low, seated=seatedOn();
+  const addK=k=>{ const e=EX[k]; if(!e||used.has(k)) return; used.add(k);
+    const it={id:gid(items.length,k), ex:k, sets: e.warm? 1: (e.pw? 2: 3), wt:(NEED[k]||{}).load&&avail(k,g)!=='bw'? moveWt(k,d): 'bw'};
     if(e.type==='time') it.sec= e.ph==='cardio'&&sess.cardioMin? Math.min(TMAX,sess.cardioMin*60): (e.def.sec||40);
     else it.reps= e.pw? Math.max(5,Math.min(8,e.def.reps||6)): (e.def.reps||10);
     if(e.warm) it.blk= e.ph==='cardio'? 'cardio': e.ph==='cool'? 'cool': 'warm';
-    items.push(it); }
+    items.push(it); };
+  for(const k0 of sess.moves){ if(!EX[k0]) continue; let k=k0;
+    if(low&&(JUMPS.includes(k)||RUNS.includes(k))) k= EX[k].ph==='cardio'? (seated? 'shadow_boxing': 'brisk_walk'): (seated? 'arm_circles': 'bodyweight_squat');
+    const ex=EX[k]; if(!ex) continue;
+    if(lim.has(k)||!avail(k,g)){
+      if(ex.warm){ const alt=Object.keys(EX).find(x=>x!==k&&EX[x].warm&&EX[x].ph===ex.ph&&!used.has(x)&&!lim.has(x)&&avail(x,g)&&!(low&&(JUMPS.includes(x)||RUNS.includes(x)))); if(!alt) continue; k=alt; }
+      else { const alt=alts(k,8,used,g).find(([x])=>!lim.has(x)); if(!alt) continue; k=alt[0]; } }
+    addK(k); }
+  if(seated&&items.length<3){
+    const pool= sess.rec
+      ? ['arm_circles','band_shoulder_dislocates','wrist_ext_flex_mob','skierg_z2','battle_rope_waves','shadow_boxing','cross_body_stretch','triceps_stretch','chest_stretch','seated_neck_trap_release','rec_breath_downreg']
+      : ['seated_shoulder_press','mach_chest_press','lat_pulldown','seated_cable_row','db_curl','band_chest_press','band_seated_row','band_lat_pulldown','band_ohp','band_pull_apart','band_bicep_curl','band_tricep_pushdown','band_pallof_press','arm_circles','shadow_boxing','rot_seated_chair_twist','cross_body_stretch'];
+    for(const x of pool){ if(items.length>=4) break; if(EX[x]&&!used.has(x)&&!lim.has(x)&&avail(x,g)) addK(x); } }
   return items; }
 function trySessionPlanObj(sess,d){ const items=buildTryItems(sess,d), liftItems=items.filter(x=>!exOf(x).warm);
   const rx= sess.rec||!liftItems.length? {walk:sess.cardioMin||0, mob:items.filter(x=>phaseOf(x)==='warm').map(x=>x.ex), str:items.filter(x=>phaseOf(x)==='cool').map(x=>x.ex), hold:40}: null;
-  return {name:sess.n.slice(0,24), type:sess.type||'full', mins:sess.mins||25, items:liftItems.length? liftItems: items, rec:sess.rec||!liftItems.length? 1: 0, rx, why:[`Switch-it-up session: ${sess.note} Remaining days this week rebalance automatically to protect your weekly muscle targets.`]}; }
+  return {name:sess.n.slice(0,24), type:seatedOn()&&sess.type==='lower'? 'upper': (sess.type||'full'), mins:sess.mins||25, items:liftItems.length? liftItems: items, rec:sess.rec||!liftItems.length? 1: 0, rx, why:[`Switch-it-up session: ${sess.note} Remaining days this week rebalance automatically to protect your weekly muscle targets.`]}; }
 function viewTrySession(){ const pf=PFOCUS[pfocusOf()], vr=VARIETY[varietyOf()];
   return `<header class="phd mast m-lib">${pageHead('spark','Switch it up','Try a session','gold')}<p class="meta">Pick anything across all 7 pillars. Spotter previews how it fits your living week and rebalances remaining days so weekly targets stay protected.</p></header>
     <section class="card trfoc"><div><b>${esc(pf.n)} · ${esc(vr.n)} variety</b><small>Every safe move for your equipment is open. Tap to change your default focus or variety.</small></div><button class="btn sm ghost" data-act="trainopen">Adjust</button></section>

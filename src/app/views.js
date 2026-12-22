@@ -471,7 +471,7 @@ function drawerHTML(){ const g=gearOf(todayISO()), pf=PFOCUS[pfocusOf()], vr=VAR
       </section>
       <section class="drgrp"><h4>Body &amp; Safety</h4>
         ${row('body','body','Body & Measurements',`${hTxt(S.body.hIn)} · ${fmt(toU(S.body.lb))} ${unit()}`)}
-        ${row('safety','heart','Joint Limits & Life Stage',`${(S.prof.limits||[]).length? plural(S.prof.limits.length,'limit'): 'No joint limits'} · ${lifeLine()}`)}
+        ${row('safety','heart','Joint Limits & Life Stage',`${(S.prof.limits||[]).length? plural(S.prof.limits.length,'limit'): 'No joint limits'} · ${inclusiveLine()!=='Standard'? inclusiveLine(): lifeLine()}`)}
       </section>
       <section class="drgrp"><h4>App Settings</h4>
         ${row('prefs','gear','Display & Coaching Preferences',`${S.unit} · Rest ${restLab().toLowerCase()}`)}
@@ -513,16 +513,23 @@ function openBodySheet(){ const p=S.prof, b=S.body;
       <label class="zrow pf"><b>Sex</b><select id="bsex"><option value="">Rather not say</option><option value="m"${p.sex==='m'?' selected':''}>Male</option><option value="f"${p.sex==='f'?' selected':''}>Female</option><option value="x"${p.sex==='x'?' selected':''}>Another</option></select></label>
       <label class="zrow pf"><b>Age</b><input id="bage" type="number" inputmode="numeric" min="13" max="100" value="${p.age||''}" placeholder="Optional"></label></div>
     <div class="lrow"><button class="btn mint" data-act="gohealthbuild">Edit body fat &amp; build on Health</button></div>`); }
-function openSafetySheet(){
+function openSafetySheet(){ const p=S.prof, age=+p.age||0, teenAuto=age>=13&&age<=17, tOn=teenOn(p), sOn=seniorOn(p), ad=adaptOf(p), side=p.adaptSide==='l'?'l':'r';
   openSheet(`<div class="shh"><h2>Joint Limits &amp; Life Stage</h2><button class="btn ghost sm" data-act="close">Done</button></div>
-    <p class="note">Tell Spotter what to protect. Safe swaps happen automatically.</p>
+    <p class="note">Tell Spotter what to protect or adapt. Safe swaps happen automatically.</p>
     <div class="zrows">
       ${pqRow('limits')}
       ${pqRow('tight')}
       <button class="zrow prow" data-act="mobopen"><span class="zi"><b>How you move</b><small>Hinge, squat and overhead checks</small></span><i class="chev" aria-hidden="true">›</i></button>
       <button class="zrow prow" data-act="stageopen"><span class="zi"><b>Women's health &amp; life stage</b><small>${esc(lifeLine())}</small></span><i class="chev" aria-hidden="true">›</i></button>
     </div>
-    <label class="tgl"><input type="checkbox" data-act="impactov"${S.prof.impactOv?' checked':''}><span><b>Allow higher-impact cardio &amp; jumps</b><small>Overrides the automatic joint-friendly low-impact default (respects knee/back limits and Bone-Caution)</small></span></label>
+    <p class="lbl">Age &amp; longevity modes</p>
+    <label class="tgl"><input type="checkbox" data-act="teenmode"${tOn?' checked':''}${teenAuto?' disabled':''}><span><b>Teen Mode (ages 13–17)</b><small>${teenAuto?'Auto-active for ages 13–17: controlled rep ranges (8–15), technique-first progression, and growth-safe fueling.':'Controlled rep ranges (8–15), technique-first progression, and growth-safe fueling (no weight-loss deficits).'}</small></span></label>
+    <label class="tgl"><input type="checkbox" data-act="seniormode"${sOn?' checked':''}><span><b>Senior / Longevity Mode (60+ or opt-in)</b><small>${age>=60?'Suggested for 60+: controlled tempo, longer joint warm-ups, and a brief balance primer. Respects your training experience.':'Controlled tempo, longer warm-ups, and a brief balance primer while respecting your experience level.'}</small></span></label>
+    <p class="lbl">Adaptive training mode</p>
+    <div class="chips sm" role="group" aria-label="Adaptive mode">${Object.entries(ADAPT_N).map(([k,n])=>`<button class="chip" data-act="adaptset" data-v="${k}" aria-pressed="${ad===k}">${esc(n)}</button>`).join('')}</div>
+    ${ad==='seated'?'<p class="note sm">Upper-body &amp; core training from a seated position. Weekly targets focus on upper body and core so lower-body muscles never show false warnings.</p>':''}
+    ${ad==='one_arm'||ad==='one_leg'?`<div class="setl"><span>Training side<small>${ad==='one_arm'?'Unilateral upper-body moves log cleanly as single-side':'Unilateral lower-body moves log cleanly as single-side'}</small></span><div class="seg sm" role="group" aria-label="Training side"><button data-act="adaptside" data-v="l" aria-pressed="${side==='l'}">Left</button><button data-act="adaptside" data-v="r" aria-pressed="${side==='r'}">Right</button></div></div>`:''}
+    <label class="tgl"><input type="checkbox" data-act="impactov"${p.impactOv?' checked':''}><span><b>Allow higher-impact cardio &amp; jumps</b><small>Overrides the automatic joint-friendly low-impact default (respects knee/back limits and Bone-Caution)</small></span></label>
     <p class="note sm">${esc(PAIN_RULE)}</p>`); }
 function openDisplayPrefs(){
   openSheet(`<div class="shh"><h2>Display &amp; Coaching Preferences</h2><button class="btn ghost sm" data-act="close">Done</button></div>

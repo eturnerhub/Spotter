@@ -213,16 +213,16 @@ function gapsOf(v){ return lagging(v).map(m=>({m,v:v[m]||0,zero:(v[m]||0)<.75}))
 /* the week in one line. Spotter tracks 12 main muscle groups; each one's target is what your days and minutes can give
    every group evenly. "Short" means anything not on target, said in sets so it's concrete. */
 const onT=(m,v)=>['on','above','too'].includes(tierOf(m,v[m]||0));
-function shortOf(v){ return MAIN.filter(m=>!onT(m,v)).sort((a,b)=>(v[a]||0)/tgt(a)-(v[b]||0)/tgt(b)); }
+function shortOf(v){ return activeMain().filter(m=>!onT(m,v)).sort((a,b)=>(v[a]||0)/tgt(a)-(v[b]||0)/tgt(b)); }
 function shortText(v){ const sh=shortOf(v); if(!sh.length) return ''; const gap=Math.max(...sh.map(m=>tgt(m)-(v[m]||0))), none=sh.filter(m=>(v[m]||0)<.75);
   const nm=cap1(sh.length>3? sh.slice(0,3).map(mLow).join(', ')+` and ${sh.length-3} more`: mList(sh)), be= sh.length===1? 'is': 'are';
   if(none.length===sh.length) return `${nm} ${sh.length===1?'gets':'get'} no sets yet.`;
   return `${nm} ${be} ${gap<=1.25? 'about a set': gap<=2.25? '1 to 2 sets': `up to ${Math.round(gap)} sets`} short of target.`; }
-function weekSummary(v,days,mins){ const T=targets(), on=MAIN.filter(m=>onT(m,v)).length, sh=shortOf(v);
+function weekSummary(v,days,mins){ const T=targets(), AM=activeMain(), totM=AM.length, on=AM.filter(m=>onT(m,v)).length, sh=shortOf(v);
   days=days||S.prof.days; mins=mins||S.prof.mins; const pri=(S.body.focus||[]).length;
-  return {on, near:sh.length, short:sh, mid:T._mid, head: on===12? 'All 12 muscle groups on target': `${on} of 12 muscle groups on target`,
+  return {on, near:sh.length, short:sh, mid:T._mid, head: on===totM? `All ${totM} muscle groups on target`: `${on} of ${totM} muscle groups on target`,
     tline:`${days} ${days===1?'day':'days'} × ${mins} min gives each muscle group about ${fmt(T._mid)} hard sets a week${pri?', a little more for your priorities':''}. A hard set is one you finish with only a few good reps left. That\'s the target.`,
-    stext:shortText(v), text: on===12? 'Your time is spread evenly across your whole body.': ''}; }
+    stext:shortText(v), text: on===totM? 'Your time is spread evenly across your active training groups.': ''}; }
 /* One picture of a calendar week, used everywhere so every screen says the same thing.
    plan: what the week's plan gives (the week template, before anything happens).
    live: how this week is actually going: days already past count what was logged (a missed day counts nothing, its

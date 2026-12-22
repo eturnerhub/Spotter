@@ -61,10 +61,17 @@ for(const f of packs){
   }
   envCode+='\n'+src;
 }
-console.log(JSON.stringify({total:seen.size, dups}));
+const EX_RAW=new Function(envCode+'; return EX;')();
+const missingInc=[];
+for(const [k,ex] of Object.entries(EX_RAW)){
+  const ic=ex&&ex.inc;
+  if(!ic||['seated_ok','one_arm_ok','one_leg_ok','senior_ok','teen_ok'].some(f=>ic[f]!==0&&ic[f]!==1)) missingInc.push(k);
+}
+console.log(JSON.stringify({total:seen.size, dups, missingInc}));
 """
 dup_res = json.loads(subprocess.check_output(['node', '-e', dup_script], cwd=_R, text=True))
 ok(len(dup_res['dups']) == 0, f"Zero duplicate IDs across all 9 data files ({dup_res['total']} unique exercises, dups={dup_res['dups']})")
+ok(len(dup_res['missingInc']) == 0, f"100% of raw data files ({dup_res['total']} moves) carry explicit verified Batch 3 inclusive flags (missing={dup_res['missingInc'][:5]})")
 
 with sync_playwright() as p:
     b, ctx, pg, errs = page(p, w=390, h=844, dpr=1)

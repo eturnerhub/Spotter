@@ -5,7 +5,7 @@
 Object.assign(EX, {
 
 /* warm-ups */
-march_in_place:{name:'March in place', cat:'Warm-up', ph:'warm', warm:1, cardio:1, lo:1, eq:'bw', zone:'floor', portable:1, type:'time', def:{sets:1,sec:120,wt:'bw'},
+march_in_place:{name:'March in place', cat:'Warm-up', ph:'warm', warm:1, cardio:1, lo:1, eq:'bw', zone:'floor', portable:1, inc:{seated_ok:0,one_arm_ok:1,one_leg_ok:0,senior_ok:1,teen_ok:1}, type:'time', def:{sets:1,sec:120,wt:'bw'},
   m:{}, hm:{quads:.25, glutes:.25, calves:.25}, wk:['Heart and lungs','Legs'], tempo:'Brisk, steady pace',
   setup:['Stand tall with your arms relaxed at your sides.'],
   cues:['Lift one knee to about hip height, then the other, at a brisk pace.','Swing your arms in time with your legs.','Land softly on the balls of your feet.'],
@@ -20,7 +20,7 @@ march_in_place:{name:'March in place', cat:'Warm-up', ph:'warm', warm:1, cardio:
       {hip:[118,95,0], t:180, tw:-1, aN:[14,36,8,8], aF:[-14,-2,8,8], lN:{to:[121,176,9],k:1,f:90}, lF:{to:[122,176,9],k:1,f:90}},
       {hip:[118,94.4,-1.2], t:180, tw:6, aN:[-20,-6,8,8], aF:[26,60,8,8], lN:{to:[121,176,9],k:1,f:90}, lF:{to:[157,141,9],k:1,f:62}}], tAB:.62, tBA:.62, hA:0, hB:0, lAB:'March', lBA:'March'}},
 
-jumping_jacks:{name:'Jumping jacks', cat:'Warm-up', ph:'warm', warm:1, cardio:1, maxSec:60, eq:'bw', zone:'floor', portable:1, type:'time', def:{sets:1,sec:60,wt:'bw'},   // high impact: a minute at most in a warm-up (see dayBlocks)
+jumping_jacks:{name:'Jumping jacks', cat:'Warm-up', ph:'warm', warm:1, cardio:1, maxSec:60, eq:'bw', zone:'floor', portable:1, inc:{seated_ok:0,one_arm_ok:1,one_leg_ok:0,senior_ok:0,teen_ok:1}, type:'time', def:{sets:1,sec:60,wt:'bw'},   // high impact: a minute at most in a warm-up (see dayBlocks)
   m:{}, hm:{calves:.5, side_delts:.25, glutes:.25}, wk:['Heart and lungs','Calves'], tempo:'Quick and light',
   setup:['Stand with your feet together and your arms at your sides.'],
   cues:['Jump your feet out wide as your arms swing up overhead.','Jump back to feet together, arms down.','Stay light on the balls of your feet.'],
@@ -32,7 +32,7 @@ jumping_jacks:{name:'Jumping jacks', cat:'Warm-up', ph:'warm', warm:1, cardio:1,
     keys:[ {hip:[118,94], t:180, sh:0, aN:[2,6,9,11], aF:[2,6,9,11], lN:{to:[121,176,8],k:1,f:90}, lF:{to:[121,176,8],k:1,f:90}},
       {hip:[118,95], t:180, sh:4, aN:[4,8,164,170], aF:[4,8,164,170], lN:{to:[121,176,23],k:1,kz:.35,f:90}, lF:{to:[121,176,23],k:1,kz:.35,f:90}}], tAB:.5, tBA:.5, hA:0, hB:0, lAB:'Out', lBA:'In'}},
 
-hip_circles:{name:'Hip circles', cat:'Warm-up', ph:'warm', warm:1, eq:'bw', zone:'floor', portable:1, type:'time', def:{sets:1,sec:30,wt:'bw'},
+hip_circles:{name:'Hip circles', cat:'Warm-up', ph:'warm', warm:1, eq:'bw', zone:'floor', portable:1, inc:{seated_ok:0,one_arm_ok:1,one_leg_ok:1,senior_ok:1,teen_ok:1}, type:'time', def:{sets:1,sec:30,wt:'bw'},
   m:{}, hm:{glutes:.5, lower_back:.25, obliques:.25}, wk:['Hips','Lower back'], tempo:'Slow and smooth',
   setup:['Stand with your feet a little wider than your hips and your hands on your hips.'],
   cues:['Draw big, slow circles with your hips.','Keep your shoulders roughly over your feet.','Switch direction halfway through.'],
@@ -48,7 +48,7 @@ hip_circles:{name:'Hip circles', cat:'Warm-up', ph:'warm', warm:1, eq:'bw', zone
     {hip:[112,95,0], t:174, rl:0, lN:{to:[121,176,13],k:1,f:90}, lF:{to:[121,176,13],k:1,f:90}},
     {hip:[118,95.5,7], t:180, rl:8, lN:{to:[121,176,13],k:1,f:90}, lF:{to:[121,176,13],k:1,f:90}}], tAB:1.3, tBA:1.3, hA:0, hB:0, lAB:'Circle', lBA:'Circle'}},
 
-rock_back:{name:'Rock-backs', cat:'Warm-up', ph:'warm', warm:1, eq:'bw', zone:'floor', portable:1, type:'reps', def:{sets:1,reps:8,wt:'bw'},
+rock_back:{name:'Rock-backs', cat:'Warm-up', ph:'warm', warm:1, eq:'bw', zone:'floor', portable:1, inc:{seated_ok:0,one_arm_ok:0,one_leg_ok:1,senior_ok:1,teen_ok:1}, type:'reps', def:{sets:1,reps:8,wt:'bw'},
   m:{}, hm:{glutes:.5, lats:.5, lower_back:.25}, wk:['Hips','Shoulders'], tempo:'Slow, with your breath',
   setup:['On your hands and knees: hands under your shoulders, knees under your hips, tops of your feet on the floor.'],
   cues:['Keep your back flat and your hands planted.','Sit your hips back toward your heels as far as is comfortable.','Rock forward until your shoulders are over your hands again.'],
@@ -60,7 +60,7 @@ rock_back:{name:'Rock-backs', cat:'Warm-up', ph:'warm', warm:1, eq:'bw', zone:'f
     A:{hip:[101,133.5], t:106, n:-10, cv:0, aN:{to:[149,177,16],pole:[-1,.1,.4],flat:1}, aF:{to:[149,177,16],pole:[-1,.1,.4],flat:1}, lN:{to:[61,176,9],k:1,f:270}, lF:{to:[61,176,9],k:1,f:270}},
     B:{hip:[72,146], t:107, n:-16, cv:14, aN:{to:[149,177,16],pole:[-1,.1,.4],flat:1}, aF:{to:[149,177,16],pole:[-1,.1,.4],flat:1}, lN:{to:[61,176,9],k:1,f:270}, lF:{to:[61,176,9],k:1,f:270}}, tAB:1.6, tBA:1.6, hA:.3, hB:.6, lAB:'Rock back', lB:'Hips to heels', lBA:'Rock forward'}},
 
-inchworm:{name:'Inchworm', cat:'Warm-up', ph:'warm', warm:1, eq:'bw', zone:'floor', portable:1, type:'reps', def:{sets:1,reps:5,wt:'bw'},
+inchworm:{name:'Inchworm', cat:'Warm-up', ph:'warm', warm:1, eq:'bw', zone:'floor', portable:1, inc:{seated_ok:0,one_arm_ok:0,one_leg_ok:0,senior_ok:0,teen_ok:1}, type:'reps', def:{sets:1,reps:5,wt:'bw'},
   m:{}, hm:{hamstrings:.5, abs:.5, front_delts:.25}, wk:['Hamstrings','Shoulders'], tempo:'Slow and controlled',
   setup:['Stand tall with your feet hip width apart.'],
   cues:['Hinge forward and put your hands on the floor, bending your knees as much as you need.','Walk your hands out until you are in a push-up position.','Walk your hands back to your feet and stand up.'],
@@ -96,7 +96,7 @@ brisk_walk:{name:'Brisk walk', cat:'Cardio', ph:'cardio', warm:1, cardio:1, lo:1
       {hip:[118,94.4,0], t:178, tw:-6, aN:[24,44,8,8], aF:[-24,-8,8,8], lN:{to:[100,172,9],k:1,f:55}, lF:{to:[139,174,9],k:1,f:104}},
       {hip:[118,93,1.3], t:178, tw:0, aN:[0,16,8,8], aF:[0,16,8,8], lN:{to:[116,165,9],k:1,f:72}, lF:{to:[120,176,9],k:1,f:90}}], tAB:.58, tBA:.58, hA:0, hB:0, lAB:'Walk', lBA:'Walk'}},
 
-easy_jog:{name:'Easy jog', cat:'Cardio', ph:'cardio', warm:1, cardio:1, eq:'bw', type:'time', def:{sets:1,sec:600,wt:'bw'},
+easy_jog:{name:'Easy jog', cat:'Cardio', ph:'cardio', warm:1, cardio:1, eq:'bw', inc:{seated_ok:0,one_arm_ok:1,one_leg_ok:0,senior_ok:0,teen_ok:1}, type:'time', def:{sets:1,sec:600,wt:'bw'},
   m:{}, hm:{calves:.5, quads:.5, glutes:.25}, wk:['Heart and lungs','Legs'], tempo:'Easy: you could still talk',
   setup:['Outside, or on a treadmill at an easy pace.'],
   cues:['Short, light steps that land under your hips.','Arms bent at about 90 degrees, swinging forward and back.','Keep it easy enough to talk in short sentences.'],
@@ -110,7 +110,7 @@ easy_jog:{name:'Easy jog', cat:'Cardio', ph:'cardio', warm:1, cardio:1, eq:'bw',
       {hip:[120,96,.8], t:174, tw:-8, aN:[28,114,8,-6], aF:[-30,56,8,-2], lN:{to:[94,150,9],k:1,f:48}, lF:{to:[131,175,9],k:1,f:96}},
       {hip:[120,91,0], t:174, tw:0, aN:[0,86,8,-4], aF:[0,86,8,-4], lN:{to:[135,150,9],k:1,f:70}, lF:{to:[103,166,9],k:1,f:58}}], tAB:.36, tBA:.36, hA:0, hB:0, lAB:'Jog', lBA:'Jog'}},
 
-high_knees:{name:'High knees', cat:'Cardio', ph:'cardio', warm:1, cardio:1, kind:'int', eq:'bw', zone:'floor', portable:1, type:'time', def:{sets:6,sec:30,wt:'bw'},
+high_knees:{name:'High knees', cat:'Cardio', ph:'cardio', warm:1, cardio:1, kind:'int', eq:'bw', zone:'floor', portable:1, inc:{seated_ok:0,one_arm_ok:1,one_leg_ok:0,senior_ok:0,teen_ok:1}, type:'time', def:{sets:6,sec:30,wt:'bw'},
   m:{}, hm:{quads:.5, abs:.25, calves:.5}, wk:['Heart and lungs','Legs'], tempo:'Fast',
   setup:['Stand tall with your arms bent, hands in front of you.'],
   cues:['Run in place, driving each knee up to hip height.','Pump your arms.','Stay on the balls of your feet.'],
@@ -124,7 +124,7 @@ high_knees:{name:'High knees', cat:'Cardio', ph:'cardio', warm:1, cardio:1, kind
       {hip:[118,93.4], t:178, tw:-7, aN:[38,124,8,-4], aF:[-28,56,8,0], lN:{to:[158,140,9],k:1,f:62}, lF:{to:[121,175,9],k:1,f:72}},
       {hip:[118,90], t:178, tw:0, aN:[5,90,8,-2], aF:[5,90,8,-2], lN:{to:[138,160,9],k:1,f:64}, lF:{to:[124,168,9],k:1,f:66}}], tAB:.31, tBA:.31, hA:0, hB:0, lAB:'Drive', lBA:'Drive'}},
 
-jump_rope:{name:'Jump rope', cat:'Cardio', ph:'cardio', warm:1, cardio:1, kind:'int', eq:'bw', type:'time', def:{sets:4,sec:60,wt:'bw'},
+jump_rope:{name:'Jump rope', cat:'Cardio', ph:'cardio', warm:1, cardio:1, kind:'int', eq:'bw', inc:{seated_ok:0,one_arm_ok:0,one_leg_ok:0,senior_ok:0,teen_ok:1}, type:'time', def:{sets:4,sec:60,wt:'bw'},
   m:{}, hm:{calves:1, front_delts:.25}, wk:['Heart and lungs','Calves'], tempo:'Light, small hops',
   setup:['Hold a handle in each hand, elbows close to your sides.','Rope behind your heels.'],
   cues:['Turn the rope with your wrists, not your whole arms.','Small hops, just high enough to clear the rope.','Land softly on the balls of your feet.'],
@@ -153,7 +153,7 @@ shadow_boxing:{name:'Shadow boxing', cat:'Cardio', ph:'cardio', warm:1, cardio:1
       {hip:[118,96], t:177, cv:6, tw:-2, aN:[48,168,12,2], aF:[48,168,12,2], lN:{to:[136,176,9],k:1,f:88}, lF:{to:[102,175,12],k:1,f:70}},
       {hip:[121,96.4], t:175, cv:4, tw:24, aN:[42,166,12,2], aF:[86,90,2,-3], lN:{to:[136,176,9],k:1,f:88}, lF:{to:[102,175,12],k:1,f:64}}], tAB:.7, tBA:.7, hA:0, hB:0, lAB:'Punch', lBA:'Punch'}},
 
-burpee:{name:'Burpee', cat:'Cardio', ph:'cardio', warm:1, cardio:1, kind:'int', eq:'bw', zone:'floor', portable:1, type:'reps', def:{sets:4,reps:8,wt:'bw'},
+burpee:{name:'Burpee', cat:'Cardio', ph:'cardio', warm:1, cardio:1, kind:'int', eq:'bw', zone:'floor', portable:1, inc:{seated_ok:0,one_arm_ok:0,one_leg_ok:0,senior_ok:0,teen_ok:1}, type:'reps', def:{sets:4,reps:8,wt:'bw'},
   m:{}, hm:{quads:.5, chest:.5, front_delts:.25, abs:.25}, wk:['Heart and lungs','Whole body'], tempo:'Steady, not frantic',
   setup:['Stand with your feet hip width apart.'],
   cues:['Squat down and put your hands on the floor.','Step or jump your feet back to a push-up position.','Bring your feet back in, stand up and jump with your arms overhead.'],
@@ -205,7 +205,7 @@ rowing:{name:'Rowing machine', cat:'Cardio', ph:'cardio', warm:1, cardio:1, lo:1
       {hip:[69,163], t:199, n:4, cv:-3, aN:{to:[79,126,9],pole:[-1,.5,.45]}, aF:{to:[79,126,9],pole:[-1,.5,.45]}, lN:{to:[148,163,9],k:1,kz:.3,f:116}, lF:{to:[148,163,9],k:1,kz:.3,f:116}}], tAB:1.3, tBA:2, hA:0, hB:.2, lAB:'Drive', lBA:'Recover'}},
 
 /* cool-down stretches */
-quad_stretch:{name:'Standing quad stretch', cat:'Stretch', ph:'cool', warm:1, eq:'bw', uni:1, zone:'floor', portable:1, type:'time', def:{sets:1,sec:30,wt:'bw'},
+quad_stretch:{name:'Standing quad stretch', cat:'Stretch', ph:'cool', warm:1, eq:'bw', uni:1, zone:'floor', portable:1, inc:{seated_ok:0,one_arm_ok:1,one_leg_ok:1,senior_ok:1,teen_ok:1}, type:'time', def:{sets:1,sec:30,wt:'bw'},
   m:{}, hm:{quads:1}, wk:['Quads','Front of the hip'], tempo:'Hold, breathe slowly',
   setup:['Stand next to a wall and rest one hand on it for balance.'],
   cues:['Bend one knee and hold that ankle behind you.','Bring your heel toward your glute and keep your knees side by side.','Squeeze the glute of that leg to deepen the stretch.'],
@@ -217,7 +217,7 @@ quad_stretch:{name:'Standing quad stretch', cat:'Stretch', ph:'cool', warm:1, eq
     A:{hip:[118,94], t:181, aN:{to:[97,98,15],pole:[-1,0,.8]}, aF:{to:[126,50,63],pole:[-.2,1,0],flat:1,fd:[0,-1,0],bn:[0,0,-1]}, lN:[-3,207,250,0], lF:{to:[121,176,10],k:1,f:90}},
     B:{hip:[119.5,94], t:182, aN:{to:[95,95.5,15],pole:[-1,0,.8]}, aF:{to:[126,50,63],pole:[-.2,1,0],flat:1,fd:[0,-1,0],bn:[0,0,-1]}, lN:[-9,204,246,0], lF:{to:[121,176,10],k:1,f:90}}, tAB:2, tBA:1.5, hA:.4, hB:3, lAB:'Ease in', lB:'Hold', lBA:'Relax'}},
 
-hamstring_stretch:{name:'Standing hamstring stretch', cat:'Stretch', ph:'cool', warm:1, eq:'bw', uni:1, zone:'floor', portable:1, type:'time', def:{sets:1,sec:30,wt:'bw'},
+hamstring_stretch:{name:'Standing hamstring stretch', cat:'Stretch', ph:'cool', warm:1, eq:'bw', uni:1, zone:'floor', portable:1, inc:{seated_ok:0,one_arm_ok:1,one_leg_ok:1,senior_ok:1,teen_ok:1}, type:'time', def:{sets:1,sec:30,wt:'bw'},
   m:{}, hm:{hamstrings:1, calves:.25}, wk:['Hamstrings','Calves'], tempo:'Hold, breathe slowly',
   setup:['Put one heel a step in front of you, toes pointing up.','Bend your back knee a little.'],
   cues:['Hinge forward at your hips with a flat back.','Rest your hands on your thighs.','Stop at a gentle stretch, not pain.'],
@@ -229,7 +229,7 @@ hamstring_stretch:{name:'Standing hamstring stretch', cat:'Stretch', ph:'cool', 
     A:{hip:[112,96], t:176, n:0, cv:0, aN:{to:[128,97,16],pole:[-.6,-.2,1]}, aF:{to:[128,97,16],pole:[-.6,-.2,1]}, lN:{to:[152,175,10],k:1,f:139}, lF:{to:[104,176,10],k:1,f:90}},
     B:{hip:[105,102], t:128, n:-10, cv:20, aN:{to:[134,122,14],pole:[-.6,-.2,1]}, aF:{to:[134,122,-1],pole:[-.6,-.2,1]}, lN:{to:[152,175,10],k:1,f:142}, lF:{to:[104,176,10],k:1,f:90}}, tAB:2, tBA:1.5, hA:.4, hB:3, lAB:'Hinge', lB:'Hold', lBA:'Rise'}},
 
-hip_flexor_stretch:{name:'Kneeling hip flexor stretch', cat:'Stretch', ph:'cool', warm:1, eq:'bw', uni:1, zone:'floor', portable:1, type:'time', def:{sets:1,sec:30,wt:'bw'},
+hip_flexor_stretch:{name:'Kneeling hip flexor stretch', cat:'Stretch', ph:'cool', warm:1, eq:'bw', uni:1, zone:'floor', portable:1, inc:{seated_ok:0,one_arm_ok:1,one_leg_ok:1,senior_ok:1,teen_ok:1}, type:'time', def:{sets:1,sec:30,wt:'bw'},
   m:{}, hm:{quads:.5, abs:.25}, wk:['Front of the hip','Quads'], tempo:'Hold, breathe slowly',
   setup:['Kneel on one knee, the other foot flat on the floor in front of you.','A folded towel under your knee helps.'],
   cues:['Tuck your tailbone under and squeeze the glute of the back leg.','Shift your hips gently forward.','Stay tall; don\'t lean back.'],
@@ -242,7 +242,7 @@ hip_flexor_stretch:{name:'Kneeling hip flexor stretch', cat:'Stretch', ph:'cool'
     A:{hip:[114,134], t:181, aN:{to:'hip',off:[1,-6,20],e:-1,el:1.2}, aF:{to:'hip',off:[1,-6,20],e:-1,el:1.2}, lN:{to:[74,168,9],k:1,f:12}, lF:{to:[158,176,11],k:1,f:90}},
     B:{hip:[122,134.6], t:183, cv:-5, aN:{to:'hip',off:[1,-6,20],e:-1,el:1.2}, aF:{to:'hip',off:[1,-6,20],e:-1,el:1.2}, lN:{to:[74,168,9],k:1,f:12}, lF:{to:[158,176,11],k:1,f:90}}, tAB:2, tBA:1.5, hA:.4, hB:3, lAB:'Shift forward', lB:'Hold', lBA:'Ease back'}},
 
-figure_four_stretch:{name:'Figure-four stretch', cat:'Stretch', ph:'cool', warm:1, eq:'bw', uni:1, zone:'floor', portable:1, type:'time', def:{sets:1,sec:30,wt:'bw'},
+figure_four_stretch:{name:'Figure-four stretch', cat:'Stretch', ph:'cool', warm:1, eq:'bw', uni:1, zone:'floor', portable:1, inc:{seated_ok:0,one_arm_ok:1,one_leg_ok:1,senior_ok:1,teen_ok:1}, type:'time', def:{sets:1,sec:30,wt:'bw'},
   m:{}, hm:{glutes:1}, wk:['Glutes','Outer hip'], tempo:'Hold, breathe slowly',
   setup:['Lie on your back with your knees bent and feet flat.','Cross one ankle over the opposite knee.'],
   cues:['Lift the bottom foot off the floor.','Hold behind that thigh and pull it gently toward your chest.','Keep your head and shoulders relaxed on the floor.'],
@@ -258,7 +258,7 @@ figure_four_stretch:{name:'Figure-four stretch', cat:'Stretch', ph:'cool', warm:
     {hip:[112,168], t:273, n:-7, cv:5, aN:{to:[86,142,13],pole:[0,.1,1],flat:0}, aF:{to:[112,149,25],pole:[0,.1,1],flat:0}, lF:{to:[146,140,11],k:1,kz:.1,f:150}, lN:{to:[98,131.5,-9],k:-.4,kz:1,f:180}},
     {hip:[112,167], t:272, n:-10, cv:9, aN:{to:[104,142.5,-3],pole:[0,.1,1],flat:0}, aF:{to:[106,143,17],pole:[0,.1,1],flat:0}, lF:{to:[124,124,11],k:1,kz:0,f:188}, lN:{to:[82,148,-9],k:-.4,kz:1,f:180}}], tAB:2, tBA:1.8, hA:.4, hB:3, lAB:'Pull in', lB:'Hold', lBA:'Ease off'}},
 
-knee_to_chest:{name:'Knees to chest', cat:'Stretch', ph:'cool', warm:1, eq:'bw', zone:'floor', portable:1, type:'time', def:{sets:1,sec:30,wt:'bw'},
+knee_to_chest:{name:'Knees to chest', cat:'Stretch', ph:'cool', warm:1, eq:'bw', zone:'floor', portable:1, inc:{seated_ok:0,one_arm_ok:1,one_leg_ok:1,senior_ok:1,teen_ok:1}, type:'time', def:{sets:1,sec:30,wt:'bw'},
   m:{}, hm:{lower_back:1, glutes:.5}, wk:['Lower back','Glutes'], tempo:'Hold, breathe slowly',
   setup:['Lie on your back.'],
   cues:['Bring both knees toward your chest.','Hold your shins and gently pull them in.','Let your lower back sink into the floor.'],
@@ -294,7 +294,7 @@ chest_stretch:{name:'Chest opener', cat:'Stretch', ph:'cool', warm:1, eq:'bw', t
     A:{hip:[118,94], t:180, n:0, cv:2, aN:{to:[102,103,6],pole:[-1,0,.6]}, aF:{to:[102,103,6],pole:[-1,0,.6]}, lN:{to:[121,176,10],k:1,f:90}, lF:{to:[121,176,10],k:1,f:90}},
     B:{hip:[119.5,94], t:182, n:7, cv:-11, aN:{to:[91,95,6],pole:[-1,0,.6]}, aF:{to:[91,95,6],pole:[-1,0,.6]}, lN:{to:[121,176,10],k:1,f:90}, lF:{to:[121,176,10],k:1,f:90}}, tAB:2, tBA:1.5, hA:.4, hB:3, lAB:'Open', lB:'Hold', lBA:'Relax'}},
 
-childs_pose:{name:'Child\'s pose', cat:'Stretch', ph:'cool', warm:1, eq:'bw', zone:'floor', portable:1, type:'time', def:{sets:1,sec:40,wt:'bw'},
+childs_pose:{name:'Child\'s pose', cat:'Stretch', ph:'cool', warm:1, eq:'bw', zone:'floor', portable:1, inc:{seated_ok:0,one_arm_ok:1,one_leg_ok:1,senior_ok:1,teen_ok:1}, type:'time', def:{sets:1,sec:40,wt:'bw'},
   m:{}, hm:{lats:1, lower_back:.5, upper_back:.25}, wk:['Lats','Lower back'], tempo:'Hold, breathe slowly',
   setup:['Kneel with your big toes together and knees about hip width.'],
   cues:['Sit your hips back toward your heels.','Walk your hands forward and let your chest sink toward the floor.','Breathe into your back.'],
@@ -306,7 +306,7 @@ childs_pose:{name:'Child\'s pose', cat:'Stretch', ph:'cool', warm:1, eq:'bw', zo
     A:{hip:[104,150], t:100, n:-12, cv:6, aN:{to:[196,175.5,15],pole:[0,-.2,1],flat:1}, aF:{to:[196,175.5,15],pole:[0,-.2,1],flat:1}, lN:{to:[100,176,6],k:1,kz:1.1,f:270}, lF:{to:[100,176,6],k:1,kz:1.1,f:270}},
     B:{hip:[100,160], t:92, n:-8, cv:26, aN:{to:[196,175.5,15],pole:[0,-.2,1],flat:1}, aF:{to:[196,175.5,15],pole:[0,-.2,1],flat:1}, lN:{to:[100,176,6],k:1,kz:1.1,f:270}, lF:{to:[100,176,6],k:1,kz:1.1,f:270}}, tAB:2, tBA:1.5, hA:.4, hB:3, lAB:'Sink back', lB:'Hold', lBA:'Ease up'}},
 
-cobra_stretch:{name:'Cobra stretch', cat:'Stretch', ph:'cool', warm:1, eq:'bw', zone:'floor', portable:1, type:'time', def:{sets:1,sec:30,wt:'bw'},
+cobra_stretch:{name:'Cobra stretch', cat:'Stretch', ph:'cool', warm:1, eq:'bw', zone:'floor', portable:1, inc:{seated_ok:0,one_arm_ok:0,one_leg_ok:1,senior_ok:1,teen_ok:1}, type:'time', def:{sets:1,sec:30,wt:'bw'},
   m:{}, hm:{abs:1, chest:.25}, wk:['Abs','Front of the hip'], tempo:'Hold, breathe slowly',
   setup:['Lie face down with your hands under your shoulders.'],
   cues:['Press your hands down and lift your chest.','Keep your hips on the floor and your elbows soft.','Only go as high as is comfortable for your lower back.'],
@@ -318,7 +318,7 @@ cobra_stretch:{name:'Cobra stretch', cat:'Stretch', ph:'cool', warm:1, eq:'bw', 
     A:{hip:[96,170], t:92, n:4, cv:0, aN:{to:[138,177,22],pole:[-1,-.65,.3],flat:1}, aF:{to:[138,177,22],pole:[-1,-.65,.3],flat:1}, lN:[272,272,272,3], lF:[272,272,272,3]},
     B:{hip:[96,170], t:121, n:4, cv:-46, aN:{to:[138,177,22],pole:[-1,-.2,.3],flat:1}, aF:{to:[138,177,22],pole:[-1,-.2,.3],flat:1}, lN:[272,272,272,3], lF:[272,272,272,3]}, tAB:2, tBA:1.5, hA:.4, hB:3, lAB:'Lift', lB:'Hold', lBA:'Lower'}},
 
-cross_body_stretch:{name:'Cross-body shoulder stretch', cat:'Stretch', ph:'cool', warm:1, eq:'bw', uni:1, zone:'floor', portable:1, type:'time', def:{sets:1,sec:30,wt:'bw'},
+cross_body_stretch:{name:'Cross-body shoulder stretch', cat:'Stretch', ph:'cool', warm:1, eq:'bw', uni:1, zone:'floor', portable:1, inc:{seated_ok:1,one_arm_ok:1,one_leg_ok:1,senior_ok:1,teen_ok:1}, type:'time', def:{sets:1,sec:30,wt:'bw'},
   m:{}, hm:{rear_delts:1, upper_back:.5, side_delts:.25}, wk:['Back of the shoulder','Upper back'], tempo:'Hold, breathe slowly',
   setup:['Stand tall.'],
   cues:['Bring one arm straight across your chest.','Hook it with your other arm just above the elbow and pull it in.','Keep that shoulder down, away from your ear.'],
@@ -330,7 +330,7 @@ cross_body_stretch:{name:'Cross-body shoulder stretch', cat:'Stretch', ph:'cool'
     A:{hip:[118,94], t:180, n:0, tw:0, aN:{to:[150,52,-24],pole:[.6,1,0]}, aF:{to:[146,53.5,-1],pole:[.35,1,.3]}, lN:{to:[121,176,10],k:1,f:90}, lF:{to:[121,176,10],k:1,f:90}},
     B:{hip:[118,94], t:180, n:0, tw:-6, aN:{to:[149,51,-28],pole:[.6,1,0]}, aF:{to:[145,52.5,0],pole:[.35,1,.3]}, lN:{to:[121,176,10],k:1,f:90}, lF:{to:[121,176,10],k:1,f:90}}, tAB:2, tBA:1.5, hA:.4, hB:3, lAB:'Pull across', lB:'Hold', lBA:'Release'}},
 
-triceps_stretch:{name:'Overhead triceps stretch', cat:'Stretch', ph:'cool', warm:1, eq:'bw', uni:1, zone:'floor', portable:1, type:'time', def:{sets:1,sec:30,wt:'bw'},
+triceps_stretch:{name:'Overhead triceps stretch', cat:'Stretch', ph:'cool', warm:1, eq:'bw', uni:1, zone:'floor', portable:1, inc:{seated_ok:1,one_arm_ok:1,one_leg_ok:1,senior_ok:1,teen_ok:1}, type:'time', def:{sets:1,sec:30,wt:'bw'},
   m:{}, hm:{triceps:1, lats:.25}, wk:['Triceps','Lats'], tempo:'Hold, breathe slowly',
   setup:['Stand tall.'],
   cues:['Reach one arm up, then bend the elbow so your hand drops behind your head.','With the other hand, gently push that elbow back and down.','Keep your head up and your ribs down.'],
@@ -342,7 +342,7 @@ triceps_stretch:{name:'Overhead triceps stretch', cat:'Stretch', ph:'cool', warm
     A:{hip:[118,94], t:180, n:-9, sh:5, rl:0, aN:{to:[107,37,9],pole:[.2,-1,.3]}, aF:{to:[112,10,-15],pole:[.1,-1,.2]}, lN:{to:[121,176,10],k:1,f:90}, lF:{to:[121,176,10],k:1,f:90}},
     B:{hip:[118,94], t:180, n:-11, sh:6, rl:-4, aN:{to:[106,41,7],pole:[.1,-1,.3]}, aF:{to:[111,10.5,-13],pole:[.1,-1,.2]}, lN:{to:[121,176,10],k:1,f:90}, lF:{to:[121,176,10],k:1,f:90}}, tAB:2, tBA:1.5, hA:.4, hB:3, lAB:'Ease in', lB:'Hold', lBA:'Release'}},
 
-butterfly_stretch:{name:'Butterfly stretch', cat:'Stretch', ph:'cool', warm:1, eq:'bw', zone:'floor', portable:1, type:'time', def:{sets:1,sec:40,wt:'bw'},
+butterfly_stretch:{name:'Butterfly stretch', cat:'Stretch', ph:'cool', warm:1, eq:'bw', zone:'floor', portable:1, inc:{seated_ok:0,one_arm_ok:1,one_leg_ok:0,senior_ok:1,teen_ok:1}, type:'time', def:{sets:1,sec:40,wt:'bw'},
   m:{}, hm:{adductors:1, glutes:.25}, wk:['Inner thighs','Hips'], tempo:'Hold, breathe slowly',
   setup:['Sit on the floor with the soles of your feet together and your knees out to the sides.'],
   cues:['Hold your feet and sit tall.','Lean forward from your hips, keeping your back long.','Let your knees relax toward the floor; don\'t push them.'],
