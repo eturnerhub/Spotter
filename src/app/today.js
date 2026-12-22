@@ -585,14 +585,48 @@ function paneFor(it,items,p,d){
   // which running clock this card shows (T a timed set, R a rest or the count-up between moves), so every card showing it
   // ticks, the ones on either side too: a card swiped in never shows a stale time
   const clk= !tm||cele||tm===TM_END? '': T&&T.date===d&&T.id===it.id? 'T': R&&R.date===d&&!(T&&T.date===d)? 'R': '';
+  const skipBtn=canSkipStation(it,items,p,d)? `<button class="s-skip" data-act="skipstation" data-id="${it.id}">Station taken — do next</button>`: '';
   return `<div${tm&&tm.pd? ` style="--pd:-${Math.round(tm.pd)}ms"`: ''} class="sx3${panel?' m-log':''}${tm?' '+tm.cls:''}${timing&&T.paused||!timing&&R&&R.date===d&&!R.up&&R.paused?' paused':''}${cele?' cele'+(ui.cele.lite?' lite':''):''}${fins?' m-fin':''} ph-${phaseOf(it)}">
   <section class="sxc s-fig"><i class="sxh" aria-hidden="true"></i><svg class="tbd" viewBox="0 0 ${cw} ${ch}" preserveAspectRatio="none" aria-hidden="true"><path class="tbd-t" d="${dd}"/><path class="tbd-g" data-clk="${clk}" d="${dd}" pathLength="100" stroke-dasharray="${pr} 100"/><path class="tbd-p" data-clk="${clk}" d="${dd}" pathLength="100" stroke-dasharray="${pr} 100"/>${tm&&/tm-rdy/.test(tm.cls)? `<path class="tbd-s" d="${dd}" pathLength="100"/>`: ''}</svg>
     ${tm&&tm.btn? `<button class="tpill rdyb" data-act="rdy" data-id="${it.id}" aria-label="${/tm-rdy/.test(tm.cls)? 'Ready. Tap when you start the set': 'Resting. Tap to start the set now'}">`: `<div class="tpill${tm?'':' off'}" role="timer" aria-live="off">`}<small>${tm? esc(tm.lab): ''}</small><b class="tdig" data-clk="${clk}">${tm? tm.dig: ''}</b>${tm&&tm.btn? '</button>': '</div>'}
     ${statRow(it,p,d)}
     <div class="sxl"><div class="sxl-f">${fig}</div><div class="sxl-p">${panel}</div></div>
     <div class="sxf">${pane==='steps'? stepCap(it.ex): pane==='watch'? (cue?`<p class="cue">${ico('spark')}<span>${esc(cue)}</span></p>`:'<p class="cue" aria-hidden="true"></p>'):''}${seg}</div></section>
-  <div class="s-dock">${pane==='steps'? stepCap(it.ex).replace('class="cue stc"','class="cue stc dk"'): ''}<div class="s-act" data-k="${actKey(it,p,d)}">${actFor(it,items,p,d)}</div></div></div>`;
+  <div class="s-dock">${pane==='steps'? stepCap(it.ex).replace('class="cue stc"','class="cue stc dk"'): ''}<div class="s-act" data-k="${actKey(it,p,d)}">${actFor(it,items,p,d)}</div><div class="s-subact">${skipBtn}</div></div></div>`;
 }
+function canSkipStation(it,items,p,d){ if(!it) return false;
+  const ex=exOf(it); if(!ex||ex.warm) return false;
+  if(doneOf(p,it)>0) return false;
+  if((T&&T.id===it.id&&T.date===d)||celeOn(it,d)||finOn(it,d)) return false;
+  const ph=phaseOf(it);
+  return items.some(x=>x.id!==it.id&&phaseOf(x)===ph&&doneOf(p,x)===0); }
+function skipStation(id,d){ d=d||ui.date; const items=itemsFor(d), p=S.progress[d]||{d:{}}, cur=items.find(x=>x.id===id);
+  if(!canSkipStation(cur,items,p,d)) return false;
+  const u=snapshot(), prevAct=ui.active, ph=phaseOf(cur);
+  lockDay(d);
+  const list=itemsFor(d).filter(x=>phaseOf(x)===ph), ci=list.findIndex(x=>x.id===id);
+  if(ci<0||list.length<2) return false;
+  const curZ=(EX[cur.ex]&&EX[cur.ex].zone)||'floor';
+  const after=list.slice(ci+1).concat(list.slice(0,ci));
+  const pick=after.find(x=>doneOf(p,x)===0&&((EX[x.ex]&&EX[x.ex].zone)||'floor')!==curZ)
+    ||after.find(x=>doneOf(p,x)===0);
+  if(!pick) return false;
+  const next=list.filter(x=>x.id!==cur.id);
+  const pi0=next.findIndex(x=>x.id===pick.id);
+  if(pi0!==ci){ next.splice(pi0,1); next.splice(ci,0,pick); }
+  const pickZ=(EX[pick.ex]&&EX[pick.ex].zone)||'floor';
+  let ins=ci+1;
+  while(ins<next.length&&((EX[next[ins].ex]&&EX[next[ins].ex].zone)||'floor')===pickZ&&doneOf(p,next[ins])===0) ins++;
+  next.splice(ins,0,cur);
+  S.order=S.order||{};
+  S.order[d]=next.map(x=>x.id);
+  if(R&&R.date===d&&R.nid===cur.id){ R.nid=pick.id; R.next=EX[pick.ex].name; }
+  ui.active=pick.id; ui.pane='watch'; ui.step=0; ui.edit=null; ui.logv=null;
+  persist();
+  sfx('next');
+  render();
+  toast(`${EX[cur.ex].name} moved later — ${EX[pick.ex].name} up next.`,()=>{ u(); ui.active=prevAct; if(R&&R.date===d&&R.nid===pick.id){ R.nid=cur.id; R.next=EX[cur.ex].name; } render(); });
+  return true; }
 const actKey=(it,p,d)=> finOn(it,d)? 'f': celeOn(it,d)? 'g': T&&T.id===it.id&&T.date===d? 't'+T.phase+(T.paused?'p':''): R&&R.date===d&&!R.up? 'r'+(R.paused?'p':''): doneOf(p,it)>=it.sets? 'n': 'g';
 // why a move was swapped on its own: your equipment, a move you set aside, a position that's out of reach for now, or a limit
 function autoWhy(it){ const f=it.auto.from, n=EX[f].name, no=(S.pref.no||{})[f];

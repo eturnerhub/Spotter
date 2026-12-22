@@ -16,7 +16,7 @@ const EX_GYM = {
 
 /* ==================== 1. CHEST (12 new + bb_bench_press upgraded = 13) ==================== */
 
-bb_incline_bench:{name:'Incline barbell bench press', cat:'Push', eq:'bb', slot:'hpush', pillar:'strength', type:'reps', def:{sets:3,reps:8,wt:'85'},
+bb_incline_bench:{name:'Incline barbell bench press', cat:'Push', eq:'bb', slot:'hpush', pillar:'strength', zone:'rack', type:'reps', def:{sets:3,reps:8,wt:'85'},
   m:{chest:1, front_delts:.75, triceps:.5}, tempo:'2 sec down, 1 sec press',
   setup:['Set an incline bench to 30° inside a rack and plant your feet flat.','Grip the bar just outside shoulder width and pull your shoulder blades back.'],
   cues:['Unrack over your upper chest with arms locked.','Lower the bar under control to your upper chest, elbows tucked about 45°.','Press straight back up without lifting your hips off the bench.'],
@@ -26,7 +26,7 @@ bb_incline_bench:{name:'Incline barbell bench press', cat:'Push', eq:'bb', slot:
   steps:['Bench at 30°, grip just outside shoulder width.','Lower to upper chest with elbows angled 45°, then press up smoothly.'],
   safety:_gs(['shoulder'],{sup:0}), inc:_gi(1,0,0,1,1)},
 
-smith_incline_press:{name:'Smith machine incline press', cat:'Push', eq:'smith', slot:'hpush', pillar:'strength', type:'reps', def:{sets:3,reps:10,wt:'75'},
+smith_incline_press:{name:'Smith machine incline press', cat:'Push', eq:'smith', slot:'hpush', pillar:'strength', zone:'rack', type:'reps', def:{sets:3,reps:10,wt:'75'},
   m:{chest:1, front_delts:.75, triceps:.5}, tempo:'2 sec down, 1 sec press',
   setup:['Place an incline bench at 30° under the Smith bar so the bar tracks to your upper chest.','Unlatch the bar with wrists stacked straight over elbows.'],
   cues:['Lower smoothly to your upper chest with shoulder blades pinned back.','Press up along the fixed path and stop just shy of harsh elbow lock.'],
@@ -36,7 +36,7 @@ smith_incline_press:{name:'Smith machine incline press', cat:'Push', eq:'smith',
   steps:['Incline bench at 30° lined up with your upper chest.','Lower steadily to chest height, then press smoothly up.'],
   safety:_gs([],{}), inc:_gi(1,0,0,1,1)},
 
-mach_chest_press:{name:'Machine chest press', cat:'Push', eq:'mach', slot:'hpush', pillar:'strength', type:'reps', def:{sets:3,reps:10,wt:'70'},
+mach_chest_press:{name:'Machine chest press', cat:'Push', eq:'mach', slot:'hpush', pillar:'strength', zone:'machine', type:'reps', def:{sets:3,reps:10,wt:'70'},
   m:{chest:1, front_delts:.5, triceps:.5}, tempo:'2 sec back, 1 sec press',
   setup:['Adjust the seat so the handles sit at mid-chest level.','Plant your feet and keep your back and shoulder blades resting on the pad.'],
   cues:['Press the handles forward smoothly until your arms are nearly straight.','Control the handles back until you feel a comfortable stretch across your chest.'],
@@ -46,7 +46,7 @@ mach_chest_press:{name:'Machine chest press', cat:'Push', eq:'mach', slot:'hpush
   steps:['Handles at mid-chest, shoulder blades on the pad.','Press forward smoothly, then return slowly with control.'],
   safety:_gs([],{}), inc:_gi(1,1,0,1,1)},
 
-plate_incline_press:{name:'Plate-loaded incline press', cat:'Push', eq:'mach', slot:'hpush', pillar:'strength', type:'reps', def:{sets:3,reps:10,wt:'70'},
+plate_incline_press:{name:'Plate-loaded incline press', cat:'Push', eq:'mach', slot:'hpush', pillar:'strength', zone:'machine', type:'reps', def:{sets:3,reps:10,wt:'70'},
   m:{chest:1, front_delts:.75, triceps:.5}, tempo:'2 sec down, 1 sec press',
   setup:['Set the seat height so the handles start right at upper-chest level.','Brace your feet into the floor and pin your shoulder blades to the pad.'],
   cues:['Press both arms up and slightly inward along the converging arc.','Lower slowly until you feel a clean upper-chest stretch without shrugging.'],
@@ -56,7 +56,7 @@ plate_incline_press:{name:'Plate-loaded incline press', cat:'Push', eq:'mach', s
   steps:['Seat set so handles align with upper chest.','Press along the arc, then lower slowly under control.'],
   safety:_gs([],{}), inc:_gi(1,1,0,1,1)},
 
-pec_deck_fly:{name:'Pec deck fly', cat:'Push', eq:'mach', slot:'hpush', pillar:'strength', type:'reps', def:{sets:3,reps:12,wt:'60'},
+pec_deck_fly:{name:'Pec deck fly', cat:'Push', eq:'mach', slot:'hpush', pillar:'strength', zone:'machine', type:'reps', def:{sets:3,reps:12,wt:'60'},
   m:{chest:1, front_delts:.25}, tempo:'1 sec squeeze, 2 sec open',
   setup:['Set the seat so the handles line up with your mid-chest.','Grip lightly with a soft bend in your elbows and chest tall.'],
   cues:['Bring the handles together in a smooth hug until they nearly touch.','Pause a beat to squeeze your chest, then open slowly without over-stretching the front of your shoulders.'],
@@ -66,7 +66,7 @@ pec_deck_fly:{name:'Pec deck fly', cat:'Push', eq:'mach', slot:'hpush', pillar:'
   steps:['Handles at chest height, elbows softly bent.','Hug handles together, squeeze, then open slowly with control.'],
   safety:_gs(['shoulder'],{}), inc:_gi(1,1,0,1,1)},
 
-cable_fly_mid:{name:'Seated cable fly (mid)', cat:'Push', eq:'cable', slot:'hpush', pillar:'strength', type:'reps', def:{sets:3,reps:12,wt:'20'},
+cable_fly_mid:{name:'Seated cable fly (mid)', cat:'Push', eq:'cable', slot:'hpush', pillar:'strength', zone:'cable', type:'reps', def:{sets:3,reps:12,wt:'20'},
   m:{chest:1, front_delts:.25}, tempo:'1 sec squeeze, 2 sec open',
   setup:['Set an upright bench between two chest-height cables and sit tall against the pad.','Grab both handles with a slight bend in your elbows.'],
   cues:['Sweep your hands together in front of your chest in a wide arc.','Keep the same elbow bend throughout and control the cables back to a gentle stretch.'],
@@ -76,7 +76,7 @@ cable_fly_mid:{name:'Seated cable fly (mid)', cat:'Push', eq:'cable', slot:'hpus
   steps:['Sit tall between chest-height pulleys, elbows soft.','Sweep hands together in front of your chest, then open slowly.'],
   safety:_gs(['shoulder'],{}), inc:_gi(1,1,0,1,1)},
 
-cable_fly_high_low:{name:'High-to-low cable fly', cat:'Push', eq:'cable', slot:'hpush', pillar:'strength', type:'reps', def:{sets:3,reps:12,wt:'20'},
+cable_fly_high_low:{name:'High-to-low cable fly', cat:'Push', eq:'cable', slot:'hpush', pillar:'strength', zone:'cable', type:'reps', def:{sets:3,reps:12,wt:'20'},
   m:{chest:1, front_delts:.25}, tempo:'1 sec squeeze, 2 sec open',
   setup:['Set both pulleys above head height and take one small step forward in a staggered stance.','Lean forward slightly with your chest proud and elbows softly bent.'],
   cues:['Draw your hands down and together in front of your lower ribs.','Squeeze your lower chest for a beat, then let your arms rise back under control.'],
@@ -86,7 +86,7 @@ cable_fly_high_low:{name:'High-to-low cable fly', cat:'Push', eq:'cable', slot:'
   steps:['High pulleys, staggered stance, slight forward lean.','Arc hands down and together in front of your hips, then return slowly.'],
   safety:_gs(['shoulder'],{}), inc:_gi(0,1,0,1,1)},
 
-cable_fly_low_high:{name:'Low-to-high cable fly', cat:'Push', eq:'cable', slot:'hpush', pillar:'strength', type:'reps', def:{sets:3,reps:12,wt:'15'},
+cable_fly_low_high:{name:'Low-to-high cable fly', cat:'Push', eq:'cable', slot:'hpush', pillar:'strength', zone:'cable', type:'reps', def:{sets:3,reps:12,wt:'15'},
   m:{chest:1, front_delts:.5}, tempo:'1 sec lift, 2 sec lower',
   setup:['Set both pulleys near the floor and step slightly forward with palms facing ahead.','Keep a soft bend in your elbows and ribs stacked over hips.'],
   cues:['Scoop your hands up and inward until they meet at upper-chest height.','Pause briefly, then lower smoothly back down to your sides.'],
@@ -96,7 +96,7 @@ cable_fly_low_high:{name:'Low-to-high cable fly', cat:'Push', eq:'cable', slot:'
   steps:['Low pulleys, palms forward, soft elbows.','Scoop hands up and together to upper-chest height, then lower slowly.'],
   safety:_gs([],{}), inc:_gi(0,1,0,1,1)},
 
-assisted_chest_dip:{name:'Assisted chest dip', cat:'Push', eq:'mach', slot:'hpush', pillar:'strength', type:'reps', def:{sets:3,reps:10,wt:'50'},
+assisted_chest_dip:{name:'Assisted chest dip', cat:'Push', eq:'mach', slot:'hpush', pillar:'strength', zone:'pull_dip', type:'reps', def:{sets:3,reps:10,wt:'50'},
   m:{chest:1, triceps:.75, front_delts:.5}, tempo:'2 sec down, 1 sec press',
   setup:['Select a counterweight on the assisted dip station and grip the parallel bars.','Kneel or stand on the pad and lean your torso slightly forward.'],
   cues:['Lower yourself smoothly until your upper arms reach parallel to the floor.','Press back up smoothly, keeping your shoulders down away from your ears.'],
@@ -106,7 +106,7 @@ assisted_chest_dip:{name:'Assisted chest dip', cat:'Push', eq:'mach', slot:'hpus
   steps:['Grip dip bars, lean slightly forward on the assist pad.','Lower to parallel upper arms, then press back up steadily.'],
   safety:_gs(['shoulder','wrist'],{}), inc:_gi(0,0,0,0,1)},
 
-weighted_chest_dip:{name:'Weighted chest dip', cat:'Push', eq:'one', slot:'hpush', pillar:'strength', type:'reps', def:{sets:3,reps:8,wt:'15'},
+weighted_chest_dip:{name:'Weighted chest dip', cat:'Push', eq:'one', slot:'hpush', pillar:'strength', zone:'pull_dip', type:'reps', def:{sets:3,reps:8,wt:'15'},
   m:{chest:1, triceps:.75, front_delts:.5}, tempo:'2 sec down, 1 sec press',
   setup:['Secure a light dumbbell with a dip belt or between your legs and grip parallel bars.','Start with arms straight, shoulders depressed, and torso angled slightly forward.'],
   cues:['Lower smoothly until upper arms are roughly parallel with the floor.','Drive cleanly back up while maintaining the forward lean.'],
@@ -116,7 +116,7 @@ weighted_chest_dip:{name:'Weighted chest dip', cat:'Push', eq:'one', slot:'hpush
   steps:['Lean slightly forward on parallel bars with light added weight.','Lower smoothly to parallel, then press back to the top.'],
   safety:_gs(['shoulder','wrist','elbow'],{}), inc:_gi(0,0,0,0,1)},
 
-db_decline_press:{name:'Decline dumbbell press', cat:'Push', eq:'pair', slot:'hpush', pillar:'strength', type:'reps', def:{sets:3,reps:10,wt:'25'},
+db_decline_press:{name:'Decline dumbbell press', cat:'Push', eq:'pair', slot:'hpush', pillar:'strength', zone:'db', type:'reps', def:{sets:3,reps:10,wt:'25'},
   m:{chest:1, triceps:.5, front_delts:.25}, tempo:'2 sec down, 1 sec press',
   setup:['Lock your legs securely on a slight decline bench (15–20°) with dumbbells resting on thighs.','Lie back carefully and press the dumbbells over your lower chest.'],
   cues:['Lower the dumbbells to the sides of your lower chest with elbows at ~45°.','Press back up smoothly without clanging the weights together.'],
@@ -126,7 +126,7 @@ db_decline_press:{name:'Decline dumbbell press', cat:'Push', eq:'pair', slot:'hp
   steps:['Slight decline bench, legs secured, dumbbells over lower chest.','Lower with elbows tucked 45°, then press smoothly back up.'],
   safety:_gs([],{sup:1}), inc:_gi(0,1,0,1,1)},
 
-landmine_chest_press:{name:'Landmine chest press', cat:'Push', eq:'bb', slot:'hpush', pillar:'strength', type:'reps', def:{sets:3,reps:10,wt:'45'},
+landmine_chest_press:{name:'Landmine chest press', cat:'Push', eq:'bb', slot:'hpush', pillar:'strength', zone:'rack', type:'reps', def:{sets:3,reps:10,wt:'45'},
   m:{chest:1, front_delts:.75, triceps:.5, abs:.25}, tempo:'1 sec press, 2 sec return',
   setup:['Stand in a staggered stance holding the sleeve of a landmine barbell at upper-chest height with both hands.','Brace your core and lean slightly into the bar.'],
   cues:['Press the bar up and forward along its natural arc until your arms are straight.','Lower slowly back to your upper chest while keeping your ribs stacked.'],
@@ -138,7 +138,7 @@ landmine_chest_press:{name:'Landmine chest press', cat:'Push', eq:'bb', slot:'hp
 
 /* ==================== 2. BACK & LATS (13 new + 6 existing upgraded = 19) ==================== */
 
-lat_pulldown_neutral:{name:'Neutral-grip lat pulldown', cat:'Pull', eq:'cable', slot:'vpull', pillar:'strength', type:'reps', def:{sets:3,reps:10,wt:'75'},
+lat_pulldown_neutral:{name:'Neutral-grip lat pulldown', cat:'Pull', eq:'cable', slot:'vpull', pillar:'strength', zone:'cable', type:'reps', def:{sets:3,reps:10,wt:'75'},
   m:{lats:1, upper_back:.5, biceps:.5}, tempo:'1 sec pull, 2 sec return',
   setup:['Attach a medium-width neutral (palms facing each other) handle and lock your thighs under the pad.','Sit tall with a slight lean back and chest lifted.'],
   cues:['Drive your elbows down toward your front pockets until the handle reaches upper chest.','Pause briefly, then let your arms reach all the way up for a clean lat stretch.'],
@@ -148,7 +148,7 @@ lat_pulldown_neutral:{name:'Neutral-grip lat pulldown', cat:'Pull', eq:'cable', 
   steps:['Palms facing each other, thighs locked under the pad.','Pull elbows down toward your hips, then reach slowly back up.'],
   safety:_gs([],{}), inc:_gi(1,0,0,1,1)},
 
-cable_pulldown_sa:{name:'Single-arm kneeling cable pulldown', cat:'Pull', eq:'cable', slot:'vpull', pillar:'strength', type:'reps', def:{sets:3,reps:10,wt:'35'},
+cable_pulldown_sa:{name:'Single-arm kneeling cable pulldown', cat:'Pull', eq:'cable', slot:'vpull', pillar:'strength', zone:'cable', type:'reps', def:{sets:3,reps:10,wt:'35'},
   uni:1, m:{lats:1, biceps:.5, abs:.25}, tempo:'1 sec pull, 2 sec return',
   setup:['Attach a single handle to a high pulley and kneel on a folded mat facing the stack.','Reach up with one arm to get a full lat stretch while keeping your torso upright.'],
   cues:['Pull your elbow down toward your side hip, rotating your palm slightly inward as you pull.','Control the cable slowly back overhead without letting your torso twist.'],
@@ -158,7 +158,7 @@ cable_pulldown_sa:{name:'Single-arm kneeling cable pulldown', cat:'Pull', eq:'ca
   steps:['Kneel on a mat facing a high pulley, one arm extended up.','Pull elbow down to your side hip, then control back up. Then the other side.'],
   safety:_gs(['knee_pad'],{}), inc:_gi(1,1,0,1,1)},
 
-straight_arm_pulldown:{name:'Straight-arm cable pulldown', cat:'Pull', eq:'cable', slot:'vpull', pillar:'strength', type:'reps', def:{sets:3,reps:12,wt:'35'},
+straight_arm_pulldown:{name:'Straight-arm cable pulldown', cat:'Pull', eq:'cable', slot:'vpull', pillar:'strength', zone:'cable', type:'reps', def:{sets:3,reps:12,wt:'35'},
   m:{lats:1, triceps:.25, abs:.25}, tempo:'1 sec pull, 2 sec return',
   setup:['Attach a rope or straight bar to a high pulley and step back with a slight hip hinge.','Reach your arms forward and slightly up with a soft, locked-in bend in your elbows.'],
   cues:['Sweep the handle down in a wide arc until your hands reach your thighs.','Squeeze your lats hard at the bottom, then control the handle back overhead.'],
@@ -168,7 +168,7 @@ straight_arm_pulldown:{name:'Straight-arm cable pulldown', cat:'Pull', eq:'cable
   steps:['High pulley, slight hinge, arms long with soft elbows.','Sweep handle down to your thighs, squeeze lats, then return slowly.'],
   safety:_gs([],{}), inc:_gi(1,1,0,1,1)},
 
-assisted_pull_up:{name:'Assisted pull-up', cat:'Pull', eq:'mach', slot:'vpull', pillar:'strength', type:'reps', def:{sets:3,reps:8,wt:'60'},
+assisted_pull_up:{name:'Assisted pull-up', cat:'Pull', eq:'mach', slot:'vpull', pillar:'strength', zone:'pull_dip', type:'reps', def:{sets:3,reps:8,wt:'60'},
   m:{lats:1, upper_back:.5, biceps:.75}, tempo:'1 sec pull, 2 sec lower',
   setup:['Set the counterweight pad on the assisted pull-up machine and grip the handles slightly wider than shoulders.','Kneel or stand on the pad and hang with arms straight.'],
   cues:['Pull your chest toward the bar by driving your elbows down and slightly back.','Lower smoothly all the way back to straight arms without letting the pad slam.'],
@@ -178,7 +178,7 @@ assisted_pull_up:{name:'Assisted pull-up', cat:'Pull', eq:'mach', slot:'vpull', 
   steps:['Grip handles on the assist machine, hang smoothly.','Drive elbows down to lift chest, then lower all the way with control.'],
   safety:_gs([],{}), inc:_gi(0,0,0,1,1)},
 
-weighted_pull_up:{name:'Weighted pull-up', cat:'Pull', eq:'one', slot:'vpull', pillar:'strength', type:'reps', def:{sets:3,reps:6,wt:'15'},
+weighted_pull_up:{name:'Weighted pull-up', cat:'Pull', eq:'one', slot:'vpull', pillar:'strength', zone:'pull_dip', type:'reps', def:{sets:3,reps:6,wt:'15'},
   m:{lats:1, upper_back:.75, biceps:.75, forearms:.5}, tempo:'1 sec pull, 2 sec lower',
   setup:['Attach a light weight via dip belt or hold a dumbbell securely between your feet.','Grip the pull-up bar slightly outside shoulder width and hang under control.'],
   cues:['Pull your chest toward the bar by driving your elbows down toward your ribs.','Lower slowly to a full controlled hang between every rep.'],
@@ -188,7 +188,7 @@ weighted_pull_up:{name:'Weighted pull-up', cat:'Pull', eq:'one', slot:'vpull', p
   steps:['Secure light weight, hang from bar with shoulders set.','Pull chest toward the bar, then lower slowly to straight arms.'],
   safety:_gs(['shoulder'],{}), inc:_gi(0,0,0,0,1)},
 
-cable_row_wide:{name:'Wide-grip cable row', cat:'Pull', eq:'cable', slot:'hpull', pillar:'strength', type:'reps', def:{sets:3,reps:10,wt:'70'},
+cable_row_wide:{name:'Wide-grip cable row', cat:'Pull', eq:'cable', slot:'hpull', pillar:'strength', zone:'cable', type:'reps', def:{sets:3,reps:10,wt:'70'},
   m:{upper_back:1, rear_delts:.75, lats:.5, biceps:.5}, tempo:'1 sec pull, 2 sec return',
   setup:['Attach a wide bar or dual handles to a seated cable row and brace your feet with knees softly bent.','Sit tall with your chest lifted and grip wider than shoulder width.'],
   cues:['Pull the bar toward your lower chest with elbows flared around 45–60°.','Squeeze your shoulder blades together for a beat, then extend smoothly forward.'],
@@ -198,7 +198,7 @@ cable_row_wide:{name:'Wide-grip cable row', cat:'Pull', eq:'cable', slot:'hpull'
   steps:['Wide grip, tall chest, knees soft.','Pull toward lower chest, squeeze shoulder blades, then return slowly.'],
   safety:_gs([],{}), inc:_gi(1,0,0,1,1)},
 
-mach_chest_row:{name:'Chest-supported machine row', cat:'Pull', eq:'mach', slot:'hpull', pillar:'strength', type:'reps', def:{sets:3,reps:10,wt:'70'},
+mach_chest_row:{name:'Chest-supported machine row', cat:'Pull', eq:'mach', slot:'hpull', pillar:'strength', zone:'machine', type:'reps', def:{sets:3,reps:10,wt:'70'},
   m:{upper_back:1, lats:.75, rear_delts:.5, biceps:.5}, tempo:'1 sec pull, 2 sec return',
   setup:['Adjust the seat and chest pad so you can reach the handles cleanly while keeping your sternum on the pad.','Choose neutral handles for lats or wider handles for upper back.'],
   cues:['Pull your elbows back smoothly, squeezing your shoulder blades together.','Lower under full control until your shoulders stretch forward without lifting off the pad.'],
@@ -208,7 +208,7 @@ mach_chest_row:{name:'Chest-supported machine row', cat:'Pull', eq:'mach', slot:
   steps:['Chest braced against the pad, grab handles.','Drive elbows back, squeeze shoulder blades, then extend slowly.'],
   safety:_gs([],{}), inc:_gi(1,1,0,1,1)},
 
-tbar_chest_row:{name:'Chest-supported T-bar row', cat:'Pull', eq:'mach', slot:'hpull', pillar:'strength', type:'reps', def:{sets:3,reps:10,wt:'55'},
+tbar_chest_row:{name:'Chest-supported T-bar row', cat:'Pull', eq:'mach', slot:'hpull', pillar:'strength', zone:'machine', type:'reps', def:{sets:3,reps:10,wt:'55'},
   m:{upper_back:1, lats:.75, rear_delts:.5, biceps:.5}, tempo:'1 sec pull, 2 sec lower',
   setup:['Lie chest-down on the angled T-bar pad with feet planted on the footplates.','Grip the neutral or wide handles and lift off the catch.'],
   cues:['Pull your elbows back past your torso and squeeze your mid-back at the top.','Lower slowly until your shoulder blades open fully at the bottom.'],
@@ -218,7 +218,7 @@ tbar_chest_row:{name:'Chest-supported T-bar row', cat:'Pull', eq:'mach', slot:'h
   steps:['Chest pinned on the angled pad, feet planted.','Pull handles back, squeeze mid-back, then lower smoothly.'],
   safety:_gs([],{prn:1}), inc:_gi(0,0,0,1,1)},
 
-bb_pendlay_row:{name:'Pendlay row', cat:'Pull', eq:'bb', slot:'hpull', pillar:'strength', type:'reps', def:{sets:3,reps:8,wt:'85'},
+bb_pendlay_row:{name:'Pendlay row', cat:'Pull', eq:'bb', slot:'hpull', pillar:'strength', zone:'rack', type:'reps', def:{sets:3,reps:8,wt:'85'},
   m:{upper_back:1, lats:.75, rear_delts:.5, lower_back:.5, biceps:.5}, tempo:'Crisp pull, 1 sec lower',
   setup:['Set a barbell on the floor over midfoot and hinge until your torso is nearly parallel to the ground.','Grip just outside shoulder width with a flat, braced back.'],
   cues:['Pull the bar crisply from the floor straight to your lower chest.','Lower the bar all the way back to a brief dead stop on the floor before the next rep.'],
@@ -228,7 +228,7 @@ bb_pendlay_row:{name:'Pendlay row', cat:'Pull', eq:'bb', slot:'hpull', pillar:'s
   steps:['Torso nearly parallel, bar resting on the floor.','Row crisply to lower chest, then set back to a brief dead stop.'],
   safety:_gs(['back'],{}), inc:_gi(0,0,0,0,1)},
 
-cable_row_sa:{name:'Single-arm cable row', cat:'Pull', eq:'cable', slot:'hpull', pillar:'strength', type:'reps', def:{sets:3,reps:10,wt:'35'},
+cable_row_sa:{name:'Single-arm cable row', cat:'Pull', eq:'cable', slot:'hpull', pillar:'strength', zone:'cable', type:'reps', def:{sets:3,reps:10,wt:'35'},
   uni:1, m:{lats:1, upper_back:.75, biceps:.5, obliques:.25}, tempo:'1 sec pull, 2 sec return',
   setup:['Set a pulley to mid-torso height and stand staggered or sit facing the stack with one handle.','Start with your working arm extended and torso steady.'],
   cues:['Pull your elbow straight back past your ribs, keeping your shoulder down.','Resist twisting your torso as you extend slowly forward into a stretch.'],
@@ -238,7 +238,7 @@ cable_row_sa:{name:'Single-arm cable row', cat:'Pull', eq:'cable', slot:'hpull',
   steps:['Mid pulley, one handle, tall steady torso.','Pull elbow back past your ribs, then extend slowly. Then the other side.'],
   safety:_gs([],{}), inc:_gi(1,1,0,1,1)},
 
-landmine_meadows_row:{name:'Landmine Meadows row', cat:'Pull', eq:'bb', slot:'hpull', pillar:'strength', type:'reps', def:{sets:3,reps:10,wt:'45'},
+landmine_meadows_row:{name:'Landmine Meadows row', cat:'Pull', eq:'bb', slot:'hpull', pillar:'strength', zone:'rack', type:'reps', def:{sets:3,reps:10,wt:'45'},
   uni:1, m:{lats:1, upper_back:.75, rear_delts:.5, forearms:.5}, tempo:'1 sec pull, 2 sec lower',
   setup:['Stand perpendicular to the sleeve of a landmine barbell in a staggered stance.','Rest your front forearm on your front thigh and grip the thick bar end overhand with your back hand.'],
   cues:['Drive your elbow up and slightly back to lift the bar along its arc.','Lower under control into a deep lat stretch at the bottom.'],
@@ -248,7 +248,7 @@ landmine_meadows_row:{name:'Landmine Meadows row', cat:'Pull', eq:'bb', slot:'hp
   steps:['Stand sideways to the landmine bar, front forearm on thigh.','Pull elbow up and back, then lower slowly. Then the other side.'],
   safety:_gs(['back'],{}), inc:_gi(0,1,0,1,1)},
 
-reverse_pec_deck:{name:'Reverse pec deck fly', cat:'Pull', eq:'mach', slot:'rear', pillar:'strength', type:'reps', def:{sets:3,reps:14,wt:'45'},
+reverse_pec_deck:{name:'Reverse pec deck fly', cat:'Pull', eq:'mach', slot:'rear', pillar:'strength', zone:'machine', type:'reps', def:{sets:3,reps:14,wt:'45'},
   m:{rear_delts:1, upper_back:.75}, tempo:'1 sec open, 2 sec return',
   setup:['Sit facing the pec deck pad with your chest resting lightly against it.','Grip the handles at shoulder height with palms facing each other or down and elbows soft.'],
   cues:['Sweep your arms out wide until they line up with your torso.','Pause briefly, then return slowly without letting the weight stack slam.'],
@@ -258,7 +258,7 @@ reverse_pec_deck:{name:'Reverse pec deck fly', cat:'Pull', eq:'mach', slot:'rear
   steps:['Face the pad, handles at shoulder height, elbows soft.','Sweep arms wide to torso line, pause, then return slowly.'],
   safety:_gs([],{}), inc:_gi(1,1,0,1,1)},
 
-back_ext_45:{name:'45-degree back extension', cat:'Pull', eq:'one', slot:'hinge', pillar:'strength', type:'reps', def:{sets:3,reps:12,wt:'bw'},
+back_ext_45:{name:'45-degree back extension', cat:'Pull', eq:'one', slot:'hinge', pillar:'strength', zone:'machine', type:'reps', def:{sets:3,reps:12,wt:'bw'},
   m:{glutes:1, hamstrings:.75, lower_back:.75}, tempo:'2 sec down, 1 sec lift',
   setup:['Adjust the 45° pad so its top edge sits right below your hip crease, letting your hips hinge freely.','Cross your arms at your chest (or hug a light plate/dumbbell once bodyweight feels easy).'],
   cues:['Hinge smoothly forward at your hips with a neutral spine until you feel a hamstring stretch.','Squeeze your glutes to lift back up until your body forms a straight line—no higher.'],
@@ -270,7 +270,7 @@ back_ext_45:{name:'45-degree back extension', cat:'Pull', eq:'one', slot:'hinge'
 
 /* ==================== 3. SHOULDERS (10 new + bb_ohp & db_shrug upgraded = 12) ==================== */
 
-bb_seated_ohp:{name:'Seated barbell shoulder press', cat:'Push', eq:'bb', slot:'vpush', pillar:'strength', type:'reps', def:{sets:3,reps:8,wt:'65'},
+bb_seated_ohp:{name:'Seated barbell shoulder press', cat:'Push', eq:'bb', slot:'vpush', pillar:'strength', zone:'rack', type:'reps', def:{sets:3,reps:8,wt:'65'},
   m:{front_delts:1, side_delts:.75, triceps:.5}, tempo:'1 sec press, 2 sec lower',
   setup:['Set an upright bench (80–85°) inside a rack and plant your feet flat.','Grip the bar just outside shoulder width with wrists stacked directly over elbows.'],
   cues:['Unrack and lower the bar smoothly to chin/collarbone height.','Press straight up overhead without arching your lower back off the pad.'],
@@ -280,7 +280,7 @@ bb_seated_ohp:{name:'Seated barbell shoulder press', cat:'Push', eq:'bb', slot:'
   steps:['Seated upright in rack, grip just outside shoulders.','Lower to chin height, then press smoothly overhead.'],
   safety:_gs(['shoulder'],{}), inc:_gi(1,0,0,1,1)},
 
-mach_shoulder_press:{name:'Machine shoulder press', cat:'Push', eq:'mach', slot:'vpush', pillar:'strength', type:'reps', def:{sets:3,reps:10,wt:'50'},
+mach_shoulder_press:{name:'Machine shoulder press', cat:'Push', eq:'mach', slot:'vpush', pillar:'strength', zone:'machine', type:'reps', def:{sets:3,reps:10,wt:'50'},
   m:{front_delts:1, side_delts:.75, triceps:.5}, tempo:'1 sec press, 2 sec lower',
   setup:['Adjust the seat so the handles start right around ear or chin level.','Keep your back flat against the pad and choose neutral handles if your shoulders prefer them.'],
   cues:['Press smoothly overhead without shrugging your neck.','Lower under control back to start height without letting the stack bang.'],
@@ -290,7 +290,7 @@ mach_shoulder_press:{name:'Machine shoulder press', cat:'Push', eq:'mach', slot:
   steps:['Handles at ear level, back flat on pad.','Press overhead smoothly, then lower with control.'],
   safety:_gs([],{}), inc:_gi(1,1,0,1,1)},
 
-smith_ohp:{name:'Smith machine overhead press', cat:'Push', eq:'smith', slot:'vpush', pillar:'strength', type:'reps', def:{sets:3,reps:10,wt:'55'},
+smith_ohp:{name:'Smith machine overhead press', cat:'Push', eq:'smith', slot:'vpush', pillar:'strength', zone:'rack', type:'reps', def:{sets:3,reps:10,wt:'55'},
   m:{front_delts:1, side_delts:.75, triceps:.5}, tempo:'1 sec press, 2 sec lower',
   setup:['Place an upright bench (80–85°) so the Smith bar lowers cleanly in front of your chin.','Grip just outside shoulder width and unlatch with elbows slightly forward.'],
   cues:['Lower smoothly to chin height with ribs braced down.','Press straight up along the track and control the descent.'],
@@ -300,7 +300,7 @@ smith_ohp:{name:'Smith machine overhead press', cat:'Push', eq:'smith', slot:'vp
   steps:['Upright bench aligned so bar clears your chin cleanly.','Lower to chin height, then press smoothly overhead.'],
   safety:_gs(['shoulder'],{}), inc:_gi(1,0,0,1,1)},
 
-cable_lat_raise_btb:{name:'Behind-the-back cable lateral raise', cat:'Push', eq:'cable', slot:'lateral', pillar:'strength', type:'reps', def:{sets:3,reps:14,wt:'10'},
+cable_lat_raise_btb:{name:'Behind-the-back cable lateral raise', cat:'Push', eq:'cable', slot:'lateral', pillar:'strength', zone:'cable', type:'reps', def:{sets:3,reps:14,wt:'10'},
   uni:1, m:{side_delts:1, traps:.25}, tempo:'1 sec lift, 2 sec lower',
   setup:['Set a single pulley around wrist or hip height and stand sideways with the cable passing behind your hips.','Hold the post lightly with your free hand and keep a soft bend in your working elbow.'],
   cues:['Raise your working arm out to the side to shoulder height, leading slightly with your pinky-down edge.','Pause briefly, then lower smoothly back behind your hip under tension.'],
@@ -310,7 +310,7 @@ cable_lat_raise_btb:{name:'Behind-the-back cable lateral raise', cat:'Push', eq:
   steps:['Pulley low, cable crossing behind your hips.','Raise arm smoothly to shoulder height, then lower slowly. Then the other side.'],
   safety:_gs([],{}), inc:_gi(1,1,0,1,1)},
 
-mach_lat_raise:{name:'Machine lateral raise', cat:'Push', eq:'mach', slot:'lateral', pillar:'strength', type:'reps', def:{sets:3,reps:14,wt:'30'},
+mach_lat_raise:{name:'Machine lateral raise', cat:'Push', eq:'mach', slot:'lateral', pillar:'strength', zone:'machine', type:'reps', def:{sets:3,reps:14,wt:'30'},
   m:{side_delts:1, traps:.25}, tempo:'1 sec lift, 2 sec lower',
   setup:['Adjust the seat so your shoulder joints line up directly with the machine pivot points.','Rest your forearms/elbows comfortably against the pads with shoulders relaxed down.'],
   cues:['Drive your elbows out and up until your upper arms reach parallel with the floor.','Pause a beat at the top, then lower slowly without letting the stack clank.'],
@@ -320,7 +320,7 @@ mach_lat_raise:{name:'Machine lateral raise', cat:'Push', eq:'mach', slot:'later
   steps:['Align shoulders with pivot, forearms on pads.','Lift elbows to shoulder height, pause, then lower slowly.'],
   safety:_gs([],{}), inc:_gi(1,1,0,1,1)},
 
-db_leaning_lat_raise:{name:'Leaning dumbbell lateral raise', cat:'Push', eq:'one', slot:'lateral', pillar:'strength', type:'reps', def:{sets:3,reps:14,wt:'12'},
+db_leaning_lat_raise:{name:'Leaning dumbbell lateral raise', cat:'Push', eq:'one', slot:'lateral', pillar:'strength', zone:'db', type:'reps', def:{sets:3,reps:14,wt:'12'},
   uni:1, m:{side_delts:1, traps:.25}, tempo:'1 sec lift, 2 sec lower',
   setup:['Hold a sturdy rack upright with one hand, plant your feet close to its base, and lean smoothly away.','Hold a light dumbbell in your free hand resting in front of your thigh.'],
   cues:['Raise your arm out to the side until it is parallel with the floor.','Lower slowly back to your thigh without swinging.'],
@@ -330,7 +330,7 @@ db_leaning_lat_raise:{name:'Leaning dumbbell lateral raise', cat:'Push', eq:'one
   steps:['Hold a rack upright and lean away smoothly.','Raise dumbbell to shoulder height, then lower slowly. Then the other side.'],
   safety:_gs([],{}), inc:_gi(0,1,0,1,1)},
 
-cable_y_raise:{name:'Cable Y-raise', cat:'Push', eq:'cable', slot:'lateral', pillar:'strength', type:'reps', def:{sets:3,reps:14,wt:'10'},
+cable_y_raise:{name:'Cable Y-raise', cat:'Push', eq:'cable', slot:'lateral', pillar:'strength', zone:'cable', type:'reps', def:{sets:3,reps:14,wt:'10'},
   m:{side_delts:1, rear_delts:.75, upper_back:.5}, tempo:'1 sec lift, 2 sec lower',
   setup:['Set two low pulleys, cross the handles in front of your thighs (left hand holds right cable), and step back slightly.','Stand tall with shoulders relaxed down.'],
   cues:['Sweep both arms up and outward in a smooth Y shape to slightly above shoulder height.','Control back down to the crossed starting position without shrugging.'],
@@ -340,7 +340,7 @@ cable_y_raise:{name:'Cable Y-raise', cat:'Push', eq:'cable', slot:'lateral', pil
   steps:['Cross low cables in front of thighs, stand tall.','Sweep arms up and wide into a Y, then return slowly.'],
   safety:_gs([],{}), inc:_gi(1,1,0,1,1)},
 
-cable_rear_delt_fly:{name:'Cross-cable rear delt fly', cat:'Pull', eq:'cable', slot:'rear', pillar:'strength', type:'reps', def:{sets:3,reps:15,wt:'10'},
+cable_rear_delt_fly:{name:'Cross-cable rear delt fly', cat:'Pull', eq:'cable', slot:'rear', pillar:'strength', zone:'cable', type:'reps', def:{sets:3,reps:15,wt:'10'},
   m:{rear_delts:1, upper_back:.5}, tempo:'1 sec open, 2 sec return',
   setup:['Set two pulleys around eye height and cross your hands to grab the opposite bare cable balls or handles.','Step back into a steady stance with soft elbows.'],
   cues:['Pull your arms back and slightly down in a wide diagonal sweep until hands align with your shoulders.','Return slowly under control without letting your shoulders round forward.'],
@@ -350,7 +350,7 @@ cable_rear_delt_fly:{name:'Cross-cable rear delt fly', cat:'Pull', eq:'cable', s
   steps:['Eye-height cables crossed in front of you.','Sweep arms wide to shoulder line, then return slowly.'],
   safety:_gs([],{}), inc:_gi(1,1,0,1,1)},
 
-landmine_press_sa:{name:'Single-arm landmine press', cat:'Push', eq:'bb', slot:'vpush', pillar:'strength', type:'reps', def:{sets:3,reps:10,wt:'45'},
+landmine_press_sa:{name:'Single-arm landmine press', cat:'Push', eq:'bb', slot:'vpush', pillar:'strength', zone:'rack', type:'reps', def:{sets:3,reps:10,wt:'45'},
   uni:1, m:{front_delts:1, side_delts:.5, triceps:.5, chest:.5, abs:.25}, tempo:'1 sec press, 2 sec lower',
   setup:['Stand tall or half-kneeling holding the landmine bar end in one hand right in front of your shoulder.','Brace your abs so your ribs stay stacked over your pelvis.'],
   cues:['Press the bar smoothly up and forward along its arc, letting your shoulder blade glide naturally.','Lower back to shoulder height with your elbow tucked comfortably.'],
@@ -360,7 +360,7 @@ landmine_press_sa:{name:'Single-arm landmine press', cat:'Push', eq:'bb', slot:'
   steps:['Hold landmine bar end at one shoulder, core braced.','Press up along the arc, then lower slowly. Then the other side.'],
   safety:_gs([],{}), inc:_gi(1,1,0,1,1)},
 
-bb_shrug:{name:'Barbell shrug', cat:'Pull', eq:'bb', slot:'traps', pillar:'strength', type:'reps', def:{sets:3,reps:12,wt:'115'},
+bb_shrug:{name:'Barbell shrug', cat:'Pull', eq:'bb', slot:'traps', pillar:'strength', zone:'rack', type:'reps', def:{sets:3,reps:12,wt:'115'},
   m:{traps:1, forearms:.5}, tempo:'1 sec lift, pause, 2 sec lower',
   setup:['Hold a barbell at arm\'s length in front of your thighs, grip just outside hip width.','Stand tall with chest up and neck neutral.'],
   cues:['Lift your shoulders straight up toward your ears and hold a clear 1-second squeeze.','Lower all the way down into a relaxed stretch between reps.'],
@@ -372,7 +372,7 @@ bb_shrug:{name:'Barbell shrug', cat:'Pull', eq:'bb', slot:'traps', pillar:'stren
 
 /* ==================== 4. QUADS & GLUTES (11 new + 4 existing upgraded = 15) ==================== */
 
-bb_front_squat:{name:'Barbell front squat', cat:'Legs', eq:'bb', slot:'squat', pillar:'strength', type:'reps', def:{sets:3,reps:8,wt:'85'},
+bb_front_squat:{name:'Barbell front squat', cat:'Legs', eq:'bb', slot:'squat', pillar:'strength', zone:'rack', type:'reps', def:{sets:3,reps:8,wt:'85'},
   m:{quads:1, glutes:.75, upper_back:.5, abs:.5}, tempo:'2 sec down, 1 sec drive',
   setup:['Rest the bar across the front of your shoulders in a clean rack or cross-arm grip inside a squat rack.','Keep your elbows lifted high and feet about shoulder width.'],
   cues:['Sit straight down between your hips while keeping your chest upright and elbows high.','Drive smoothly through your full foot to stand back up.'],
@@ -382,7 +382,7 @@ bb_front_squat:{name:'Barbell front squat', cat:'Legs', eq:'bb', slot:'squat', p
   steps:['Bar racked across front shoulders, elbows high.','Squat straight down with torso tall, then drive back up.'],
   safety:_gs(['knee','wrist'],{}), inc:_gi(0,0,0,0,1)},
 
-hack_squat:{name:'Hack squat machine', cat:'Legs', eq:'mach', slot:'squat', pillar:'strength', type:'reps', def:{sets:3,reps:10,wt:'90'},
+hack_squat:{name:'Hack squat machine', cat:'Legs', eq:'mach', slot:'squat', pillar:'strength', zone:'machine', type:'reps', def:{sets:3,reps:10,wt:'90'},
   m:{quads:1, glutes:.75}, tempo:'2 sec down, 1 sec drive',
   setup:['Step onto the sled with shoulders under the pads and lower back flat against the backrest.','Place feet mid-to-low on the platform, shoulder width, toes turned out slightly.'],
   cues:['Release the safeties and bend your knees smoothly as deep as your heels stay planted.','Push through your full foot to straighten your legs just shy of hard lockout.'],
@@ -392,7 +392,7 @@ hack_squat:{name:'Hack squat machine', cat:'Legs', eq:'mach', slot:'squat', pill
   steps:['Back flat on pad, feet steady on sled.','Lower smoothly with heels down, then drive back up.'],
   safety:_gs(['knee'],{}), inc:_gi(0,0,0,1,1)},
 
-leg_press_45:{name:'45-degree leg press', cat:'Legs', eq:'mach', slot:'squat', pillar:'strength', type:'reps', def:{sets:3,reps:10,wt:'140'},
+leg_press_45:{name:'45-degree leg press', cat:'Legs', eq:'mach', slot:'squat', pillar:'strength', zone:'machine', type:'reps', def:{sets:3,reps:10,wt:'140'},
   m:{quads:1, glutes:.75, hamstrings:.25}, tempo:'2 sec down, 1 sec press',
   setup:['Sit with your hips and lower back pressed snugly into the seat pad.','Place feet shoulder width near the center of the sled, toes slightly out.'],
   cues:['Release the safeties and lower the sled smoothly until knees reach ~90–100° without your lower back lifting.','Press through your mid-foot and heels to extend smoothly, stopping just shy of locking your knees.'],
@@ -402,7 +402,7 @@ leg_press_45:{name:'45-degree leg press', cat:'Legs', eq:'mach', slot:'squat', p
   steps:['Hips pinned to seat, feet shoulder width on sled.','Lower with control until ~90°, then press smoothly without locking knees.'],
   safety:_gs([],{}), inc:_gi(0,0,1,1,1)},
 
-smith_squat:{name:'Smith machine squat', cat:'Legs', eq:'smith', slot:'squat', pillar:'strength', type:'reps', def:{sets:3,reps:10,wt:'85'},
+smith_squat:{name:'Smith machine squat', cat:'Legs', eq:'smith', slot:'squat', pillar:'strength', zone:'rack', type:'reps', def:{sets:3,reps:10,wt:'85'},
   m:{quads:1, glutes:.75}, tempo:'2 sec down, 1 sec stand',
   setup:['Set the bar across your upper back and step your feet slightly forward of the bar line.','Unlatch smoothly with feet shoulder width and torso tall.'],
   cues:['Sit down smoothly until thighs reach about parallel while keeping heels flat.','Drive evenly through both feet back to standing.'],
@@ -412,7 +412,7 @@ smith_squat:{name:'Smith machine squat', cat:'Legs', eq:'smith', slot:'squat', p
   steps:['Bar on upper back, feet stepped slightly forward.','Squat smoothly to parallel with heels flat, then drive up.'],
   safety:_gs([],{}), inc:_gi(0,0,0,1,1)},
 
-heel_elev_squat:{name:'Heel-elevated squat', cat:'Legs', eq:'one', slot:'squat', pillar:'strength', type:'reps', def:{sets:3,reps:10,wt:'25'},
+heel_elev_squat:{name:'Heel-elevated squat', cat:'Legs', eq:'one', slot:'squat', pillar:'strength', zone:'db', type:'reps', def:{sets:3,reps:10,wt:'25'},
   m:{quads:1, glutes:.75}, tempo:'2 sec down, 1 sec stand',
   setup:['Stand with your heels elevated 1–2 inches on small plates or a wedge, holding a dumbbell or kettlebell at chest height.','Keep your feet about hip-to-shoulder width and chest proud.'],
   cues:['Sit straight down between your heels, keeping your torso upright.','Drive back up smoothly through your whole foot.'],
@@ -422,7 +422,7 @@ heel_elev_squat:{name:'Heel-elevated squat', cat:'Legs', eq:'one', slot:'squat',
   steps:['Heels on low wedge/plates, weight held at chest.','Squat tall and deep with control, then drive back up.'],
   safety:_gs(['knee'],{}), inc:_gi(0,0,0,1,1)},
 
-mach_hip_thrust:{name:'Machine hip thrust', cat:'Legs', eq:'mach', slot:'glutes', pillar:'strength', type:'reps', def:{sets:3,reps:12,wt:'90'},
+mach_hip_thrust:{name:'Machine hip thrust', cat:'Legs', eq:'mach', slot:'glutes', pillar:'strength', zone:'machine', type:'reps', def:{sets:3,reps:12,wt:'90'},
   m:{glutes:1, hamstrings:.5, quads:.25}, tempo:'1 sec lift, pause, 2 sec lower',
   setup:['Sit with your upper back against the pivot pad, fasten the belt/pad comfortably across your hips, and plant feet shoulder width.','Adjust foot distance so shins are vertical at the top.'],
   cues:['Drive through your heels to lift your hips until thighs and torso form a flat tabletop.','Squeeze your glutes for a full second at the top, keeping ribs tucked down, then lower slowly.'],
@@ -432,7 +432,7 @@ mach_hip_thrust:{name:'Machine hip thrust', cat:'Legs', eq:'mach', slot:'glutes'
   steps:['Belt secure across hips, shins vertical at top.','Drive hips to a flat tabletop, squeeze glutes, then lower slowly.'],
   safety:_gs([],{}), inc:_gi(0,0,1,1,1)},
 
-smith_bss:{name:'Smith machine Bulgarian split squat', cat:'Legs', eq:'smith', slot:'single', pillar:'strength', type:'reps', def:{sets:3,reps:8,wt:'55'},
+smith_bss:{name:'Smith machine Bulgarian split squat', cat:'Legs', eq:'smith', slot:'single', pillar:'strength', zone:'rack', type:'reps', def:{sets:3,reps:8,wt:'55'},
   uni:1, m:{quads:1, glutes:1, adductors:.25}, tempo:'2 sec down, 1 sec drive',
   setup:['Place a bench behind the Smith bar, rest your back foot lightly on it, and step your front foot forward.','Unlatch the bar resting comfortably across your upper back.'],
   cues:['Lower straight down until your back knee nears the floor, front knee tracking over toes.','Drive through your front foot back to standing without bouncing.'],
@@ -442,7 +442,7 @@ smith_bss:{name:'Smith machine Bulgarian split squat', cat:'Legs', eq:'smith', s
   steps:['Back foot on bench, front foot steady under Smith bar.','Lower straight down, then drive through front foot. Then the other side.'],
   safety:_gs(['knee'],{}), inc:_gi(0,0,1,0,1)},
 
-cable_pull_through:{name:'Cable pull-through', cat:'Legs', eq:'cable', slot:'glutes', pillar:'strength', type:'reps', def:{sets:3,reps:12,wt:'45'},
+cable_pull_through:{name:'Cable pull-through', cat:'Legs', eq:'cable', slot:'glutes', pillar:'strength', zone:'cable', type:'reps', def:{sets:3,reps:12,wt:'45'},
   m:{glutes:1, hamstrings:.75, lower_back:.25}, tempo:'2 sec hinge, 1 sec drive',
   setup:['Attach a rope to a low pulley, face away from the stack, and step forward with the rope between your legs.','Stand feet shoulder width with knees soft and arms straight.'],
   cues:['Push your hips straight back until your torso is angled and hamstrings feel a smooth stretch.','Snap your hips forward by squeezing your glutes to stand tall—keep arms relaxed as straps.'],
@@ -452,7 +452,7 @@ cable_pull_through:{name:'Cable pull-through', cat:'Legs', eq:'cable', slot:'glu
   steps:['Face away from low pulley, rope held between legs.','Hinge hips back cleanly, then squeeze glutes to stand tall.'],
   safety:_gs([],{}), inc:_gi(0,0,0,1,1)},
 
-cable_glute_kickback:{name:'Cable glute kickback', cat:'Legs', eq:'cable', slot:'glutes', pillar:'strength', type:'reps', def:{sets:3,reps:14,wt:'15'},
+cable_glute_kickback:{name:'Cable glute kickback', cat:'Legs', eq:'cable', slot:'glutes', pillar:'strength', zone:'cable', type:'reps', def:{sets:3,reps:14,wt:'15'},
   uni:1, m:{glutes:1, hamstrings:.25}, tempo:'1 sec kick, 2 sec return',
   setup:['Clip an ankle strap onto a low pulley and face the machine, holding the frame lightly for balance.','Stand tall with a slight forward lean and soft standing knee.'],
   cues:['Extend your working leg smoothly back and slightly outward until your glute squeezes fully.','Control the cable slowly back without swinging your lower back.'],
@@ -462,7 +462,7 @@ cable_glute_kickback:{name:'Cable glute kickback', cat:'Legs', eq:'cable', slot:
   steps:['Ankle strap on low pulley, hold frame lightly.','Drive heel smoothly back and squeeze glute, then return slowly. Then the other side.'],
   safety:_gs([],{}), inc:_gi(0,0,1,1,1)},
 
-mach_hip_abduction:{name:'Machine hip abduction', cat:'Legs', eq:'mach', slot:'glutes', pillar:'strength', type:'reps', def:{sets:3,reps:15,wt:'60'},
+mach_hip_abduction:{name:'Machine hip abduction', cat:'Legs', eq:'mach', slot:'glutes', pillar:'strength', zone:'machine', type:'reps', def:{sets:3,reps:15,wt:'60'},
   m:{glutes:1}, tempo:'1 sec open, 2 sec return',
   setup:['Sit in the hip abduction machine with the pads resting against the outsides of your knees.','Sit upright (or lean slightly forward for extra outer-glute feel) and hold the side handles.'],
   cues:['Press your knees smoothly apart until you feel a strong squeeze in your outer glutes.','Pause briefly, then control the pads slowly back together.'],
@@ -472,7 +472,7 @@ mach_hip_abduction:{name:'Machine hip abduction', cat:'Legs', eq:'mach', slot:'g
   steps:['Pads on outsides of knees, torso steady.','Press knees wide, pause, then return slowly under control.'],
   safety:_gs([],{}), inc:_gi(1,0,0,1,1)},
 
-mach_hip_adduction:{name:'Machine hip adduction', cat:'Legs', eq:'mach', slot:'glutes', pillar:'strength', type:'reps', def:{sets:3,reps:15,wt:'60'},
+mach_hip_adduction:{name:'Machine hip adduction', cat:'Legs', eq:'mach', slot:'glutes', pillar:'strength', zone:'machine', type:'reps', def:{sets:3,reps:15,wt:'60'},
   m:{adductors:1, glutes:.25}, tempo:'1 sec close, 2 sec open',
   setup:['Set the starting width to a comfortable inner-thigh stretch and place the pads against the insides of your knees.','Sit tall with your back against the pad.'],
   cues:['Squeeze your knees smoothly together until the pads meet gently.','Control the pads slowly back out to a comfortable stretch.'],
@@ -484,7 +484,7 @@ mach_hip_adduction:{name:'Machine hip adduction', cat:'Legs', eq:'mach', slot:'g
 
 /* ==================== 5. HAMSTRINGS & CALVES (8 new + 3 existing upgraded = 11) ==================== */
 
-trap_bar_deadlift:{name:'Trap bar deadlift', cat:'Legs', eq:'bb', slot:'hinge', pillar:'strength', type:'reps', def:{sets:3,reps:6,wt:'135'},
+trap_bar_deadlift:{name:'Trap bar deadlift', cat:'Legs', eq:'bb', slot:'hinge', pillar:'strength', zone:'rack', type:'reps', def:{sets:3,reps:6,wt:'135'},
   m:{glutes:1, quads:.75, hamstrings:.75, upper_back:.5, lower_back:.5, forearms:.5}, tempo:'1 sec stand, 2 sec lower',
   setup:['Step inside the hex bar with feet hip-to-shoulder width and grip the center of the neutral handles.','Drop your hips slightly, brace your abs, and pull the slack out of the bar so your back is flat.'],
   cues:['Push the floor away smoothly through your whole foot until you stand tall.','Hinge your hips back and bend your knees to lower the plates gently to the floor.'],
@@ -494,7 +494,7 @@ trap_bar_deadlift:{name:'Trap bar deadlift', cat:'Legs', eq:'bb', slot:'hinge', 
   steps:['Step inside hex bar, neutral handles, back flat.','Drive the floor away to stand tall, then lower with control.'],
   safety:_gs([],{}), inc:_gi(0,0,0,1,1)},
 
-seated_leg_curl:{name:'Seated leg curl', cat:'Legs', eq:'mach', slot:'hinge', pillar:'strength', type:'reps', def:{sets:3,reps:12,wt:'65'},
+seated_leg_curl:{name:'Seated leg curl', cat:'Legs', eq:'mach', slot:'hinge', pillar:'strength', zone:'machine', type:'reps', def:{sets:3,reps:12,wt:'65'},
   m:{hamstrings:1, calves:.25}, tempo:'1 sec curl, 2 sec return',
   setup:['Align your knees with the machine pivot, place the ankle roller above your heels, and lock the lap pad snugly over your thighs.','Sit tall with your back against the pad.'],
   cues:['Pull your heels smoothly down and under the seat as far as they go comfortably.','Pause a beat, then extend slowly back to straight legs under tension.'],
@@ -504,7 +504,7 @@ seated_leg_curl:{name:'Seated leg curl', cat:'Legs', eq:'mach', slot:'hinge', pi
   steps:['Lap pad locked snugly over thighs, knees aligned with pivot.','Curl heels under the seat, pause, then extend slowly.'],
   safety:_gs([],{}), inc:_gi(1,0,1,1,1)},
 
-standing_leg_curl:{name:'Standing single-leg curl', cat:'Legs', eq:'mach', slot:'hinge', pillar:'strength', type:'reps', def:{sets:3,reps:12,wt:'25'},
+standing_leg_curl:{name:'Standing single-leg curl', cat:'Legs', eq:'mach', slot:'hinge', pillar:'strength', zone:'machine', type:'reps', def:{sets:3,reps:12,wt:'25'},
   uni:1, m:{hamstrings:1}, tempo:'1 sec curl, 2 sec lower',
   setup:['Stand squarely in the machine with your working thigh pressed against the front pad and roller just above your heel.','Brace your hands on the handles with hips neutral.'],
   cues:['Curl your heel smoothly up toward your glute while keeping your thigh glued to the pad.','Lower slowly back to a soft knee stretch.'],
@@ -514,7 +514,7 @@ standing_leg_curl:{name:'Standing single-leg curl', cat:'Legs', eq:'mach', slot:
   steps:['Working thigh against pad, roller above heel.','Curl heel toward glute, then lower slowly. Then the other side.'],
   safety:_gs([],{}), inc:_gi(0,0,1,1,1)},
 
-assisted_nordic_curl:{name:'Assisted Nordic hamstring curl', cat:'Legs', eq:'bw', slot:'hinge', pillar:'strength', type:'reps', def:{sets:3,reps:6,wt:'bw'},
+assisted_nordic_curl:{name:'Assisted Nordic hamstring curl', cat:'Legs', eq:'bw', slot:'hinge', pillar:'strength', zone:'floor', type:'reps', def:{sets:3,reps:6,wt:'bw'},
   m:{hamstrings:1, glutes:.5}, tempo:'3 sec lower, 1 sec assist up',
   setup:['Kneel on a thick mat with ankles hooked under a secure pad (such as a lat-pulldown knee pad) and loop a sturdy resistance band around your chest.','Keep your body straight from knees to shoulders.'],
   cues:['Lower your torso slowly forward over 3 seconds by braking hard with your hamstrings.','Catch yourself softly if needed and pull back up smoothly with band assistance.'],
@@ -524,7 +524,7 @@ assisted_nordic_curl:{name:'Assisted Nordic hamstring curl', cat:'Legs', eq:'bw'
   steps:['Ankles anchored, knees padded, band looped for assistance.','Lower torso slowly over 3 seconds, keeping hips straight, then return up.'],
   safety:_gs(['knee','knee_pad'],{}), inc:_gi(0,0,0,0,0)},
 
-bb_good_morning:{name:'Barbell good morning', cat:'Legs', eq:'bb', slot:'hinge', pillar:'strength', type:'reps', def:{sets:3,reps:8,wt:'65'},
+bb_good_morning:{name:'Barbell good morning', cat:'Legs', eq:'bb', slot:'hinge', pillar:'strength', zone:'rack', type:'reps', def:{sets:3,reps:8,wt:'65'},
   m:{hamstrings:1, glutes:.75, lower_back:.75}, tempo:'2 sec hinge, 1 sec stand',
   setup:['Rest a light barbell securely across your upper back inside a squat rack with safety pins set just below hinge depth.','Stand feet hip-to-shoulder width with a soft bend in your knees.'],
   cues:['Push your hips straight back with a flat, braced back until you feel a clear hamstring stretch.','Drive your hips forward to stand tall without losing rib tension.'],
@@ -534,7 +534,7 @@ bb_good_morning:{name:'Barbell good morning', cat:'Legs', eq:'bb', slot:'hinge',
   steps:['Light bar on upper back, knees soft, rack safeties set.','Hinge hips back with flat spine, then drive hips forward to stand.'],
   safety:_gs(['back'],{bone:1}), inc:_gi(0,0,0,0,0)},
 
-mach_standing_calf:{name:'Standing calf raise machine', cat:'Legs', eq:'mach', slot:'calves', pillar:'strength', type:'reps', def:{sets:3,reps:15,wt:'80'},
+mach_standing_calf:{name:'Standing calf raise machine', cat:'Legs', eq:'mach', slot:'calves', pillar:'strength', zone:'machine', type:'reps', def:{sets:3,reps:15,wt:'80'},
   m:{calves:1}, tempo:'1 sec rise, pause, 2 sec stretch',
   setup:['Position your shoulders comfortably under the pads and place the balls of your feet on the platform edge.','Keep your knees straight (not painfully locked) and core tall.'],
   cues:['Lower your heels slowly into a deep calf stretch and pause a brief beat at the bottom.','Press cleanly up onto your big toes and squeeze at the top.'],
@@ -544,7 +544,7 @@ mach_standing_calf:{name:'Standing calf raise machine', cat:'Legs', eq:'mach', s
   steps:['Balls of feet on edge, knees straight.','Lower into a full stretch, pause, then press high onto toes.'],
   safety:_gs([],{}), inc:_gi(0,0,1,1,1)},
 
-mach_seated_calf:{name:'Seated calf raise machine', cat:'Legs', eq:'mach', slot:'calves', pillar:'strength', type:'reps', def:{sets:3,reps:15,wt:'50'},
+mach_seated_calf:{name:'Seated calf raise machine', cat:'Legs', eq:'mach', slot:'calves', pillar:'strength', zone:'machine', type:'reps', def:{sets:3,reps:15,wt:'50'},
   m:{calves:1}, tempo:'1 sec rise, pause, 2 sec stretch',
   setup:['Sit tall with the balls of your feet on the footplate and lower the knee pad snugly over your lower thighs.','Unlatch the safety handle with feet steady.'],
   cues:['Lower your heels slowly into a deep stretch at the bottom.','Drive up smoothly onto the balls of your feet and squeeze for a beat.'],
@@ -554,7 +554,7 @@ mach_seated_calf:{name:'Seated calf raise machine', cat:'Legs', eq:'mach', slot:
   steps:['Knee pad snug, balls of feet on plate.','Sink heels slowly into a stretch, then press up high.'],
   safety:_gs([],{}), inc:_gi(1,0,1,1,1)},
 
-leg_press_calf:{name:'Leg press calf press', cat:'Legs', eq:'mach', slot:'calves', pillar:'strength', type:'reps', def:{sets:3,reps:15,wt:'120'},
+leg_press_calf:{name:'Leg press calf press', cat:'Legs', eq:'mach', slot:'calves', pillar:'strength', zone:'machine', type:'reps', def:{sets:3,reps:15,wt:'120'},
   m:{calves:1}, tempo:'1 sec press, pause, 2 sec stretch',
   setup:['Sit in a 45° leg press with the safety stops engaged and place the balls of your feet near the bottom edge of the sled.','Keep a tiny, soft unlock in your knees—never hard-locked.'],
   cues:['Let your toes drift back smoothly toward your shins for a full calf stretch.','Press the sled forward through your big toes and pause a beat at full extension.'],
@@ -566,7 +566,7 @@ leg_press_calf:{name:'Leg press calf press', cat:'Legs', eq:'mach', slot:'calves
 
 /* ==================== 6. BICEPS & FOREARMS (9 new + bb_curl & cable_curl upgraded = 11) ==================== */
 
-ez_bar_curl:{name:'EZ-bar curl', cat:'Pull', eq:'ez', slot:'biceps', pillar:'strength', type:'reps', def:{sets:3,reps:10,wt:'45'},
+ez_bar_curl:{name:'EZ-bar curl', cat:'Pull', eq:'ez', slot:'biceps', pillar:'strength', zone:'db', type:'reps', def:{sets:3,reps:10,wt:'45'},
   m:{biceps:1, forearms:.5}, tempo:'1 sec curl, 2 sec lower',
   setup:['Stand tall holding an EZ-bar on the angled inner or outer grips, elbows tucked gently by your ribs.','Keep your chest lifted and shoulders relaxed down.'],
   cues:['Curl the bar smoothly toward your shoulders without swinging your torso.','Lower all the way down under control until your arms are nearly straight.'],
@@ -576,7 +576,7 @@ ez_bar_curl:{name:'EZ-bar curl', cat:'Pull', eq:'ez', slot:'biceps', pillar:'str
   steps:['Hold EZ-bar on angled grips, elbows by your sides.','Curl smoothly up, squeeze, then lower all the way with control.'],
   safety:_gs([],{}), inc:_gi(1,0,0,1,1)},
 
-preacher_curl:{name:'Preacher curl', cat:'Pull', eq:'ez', slot:'biceps', pillar:'strength', type:'reps', def:{sets:3,reps:10,wt:'40'},
+preacher_curl:{name:'Preacher curl', cat:'Pull', eq:'ez', slot:'biceps', pillar:'strength', zone:'db', type:'reps', def:{sets:3,reps:10,wt:'40'},
   m:{biceps:1, forearms:.25}, tempo:'1 sec curl, 2 sec lower',
   setup:['Adjust the seat so your armpits rest snugly over the top of the preacher pad and upper arms lie flat.','Grip an EZ-bar or machine handle underhand.'],
   cues:['Curl smoothly up toward your shoulders while keeping your upper arms glued to the pad.','Lower slowly almost to full extension—stop just shy of snapping your elbows straight.'],
@@ -586,7 +586,7 @@ preacher_curl:{name:'Preacher curl', cat:'Pull', eq:'ez', slot:'biceps', pillar:
   steps:['Upper arms flat on preacher pad, grip EZ-bar or handles.','Curl smoothly up, then lower slowly under full control.'],
   safety:_gs(['elbow'],{}), inc:_gi(1,1,0,1,1)},
 
-incline_db_curl:{name:'Incline dumbbell curl', cat:'Pull', eq:'pair', slot:'biceps', pillar:'strength', type:'reps', def:{sets:3,reps:10,wt:'15'},
+incline_db_curl:{name:'Incline dumbbell curl', cat:'Pull', eq:'pair', slot:'biceps', pillar:'strength', zone:'db', type:'reps', def:{sets:3,reps:10,wt:'15'},
   m:{biceps:1, forearms:.25}, tempo:'1 sec curl, 2 sec lower',
   setup:['Set a bench to 45–60° incline, lie back with shoulder blades settled, and let dumbbells hang straight down behind your torso.','Turn palms forward.'],
   cues:['Curl the dumbbells up while keeping your elbows pointing toward the floor.','Lower slowly all the way back into a smooth biceps stretch.'],
@@ -596,7 +596,7 @@ incline_db_curl:{name:'Incline dumbbell curl', cat:'Pull', eq:'pair', slot:'bice
   steps:['Incline bench 45–60°, arms hanging straight down.','Curl up with elbows steady, then lower slowly into a full stretch.'],
   safety:_gs(['shoulder'],{}), inc:_gi(1,1,0,1,1)},
 
-bayesian_cable_curl:{name:'Behind-the-back Bayesian cable curl', cat:'Pull', eq:'cable', slot:'biceps', pillar:'strength', type:'reps', def:{sets:3,reps:12,wt:'15'},
+bayesian_cable_curl:{name:'Behind-the-back Bayesian cable curl', cat:'Pull', eq:'cable', slot:'biceps', pillar:'strength', zone:'cable', type:'reps', def:{sets:3,reps:12,wt:'15'},
   uni:1, m:{biceps:1, forearms:.25}, tempo:'1 sec curl, 2 sec lower',
   setup:['Set a single pulley to wrist height, face away from the stack, and take a small step forward so your arm is drawn slightly behind your hip.','Stand tall with your palm facing forward.'],
   cues:['Curl your hand smoothly toward your shoulder while keeping your upper arm steady behind your torso.','Lower slowly back into the stretched starting position.'],
@@ -606,7 +606,7 @@ bayesian_cable_curl:{name:'Behind-the-back Bayesian cable curl', cat:'Pull', eq:
   steps:['Face away from low pulley, working arm slightly behind hip.','Curl smoothly up with elbow steady, then lower slowly. Then the other side.'],
   safety:_gs(['shoulder'],{}), inc:_gi(1,1,0,1,1)},
 
-cable_rope_hammer_curl:{name:'Cable rope hammer curl', cat:'Pull', eq:'cable', slot:'biceps', pillar:'strength', type:'reps', def:{sets:3,reps:12,wt:'30'},
+cable_rope_hammer_curl:{name:'Cable rope hammer curl', cat:'Pull', eq:'cable', slot:'biceps', pillar:'strength', zone:'cable', type:'reps', def:{sets:3,reps:12,wt:'30'},
   m:{biceps:1, forearms:.75}, tempo:'1 sec curl, 2 sec lower',
   setup:['Attach a rope to a low pulley and grip the ends with palms facing each other (thumbs up).','Stand tall with elbows tucked gently at your sides.'],
   cues:['Curl your thumbs smoothly toward your shoulders, keeping wrists neutral.','Pause briefly, then lower all the way down against cable tension.'],
@@ -616,7 +616,7 @@ cable_rope_hammer_curl:{name:'Cable rope hammer curl', cat:'Pull', eq:'cable', s
   steps:['Low rope, thumbs pointing up, elbows at sides.','Curl smoothly toward shoulders, then lower slowly.'],
   safety:_gs([],{}), inc:_gi(1,1,0,1,1)},
 
-high_cable_double_curl:{name:'High cable double biceps curl', cat:'Pull', eq:'cable', slot:'biceps', pillar:'strength', type:'reps', def:{sets:3,reps:12,wt:'15'},
+high_cable_double_curl:{name:'High cable double biceps curl', cat:'Pull', eq:'cable', slot:'biceps', pillar:'strength', zone:'cable', type:'reps', def:{sets:3,reps:12,wt:'15'},
   m:{biceps:1, forearms:.25}, tempo:'1 sec curl, 2 sec open',
   setup:['Stand centered between two shoulder-height pulleys holding a single handle in each hand, arms out wide and palms up.','Keep your elbows high and level with your shoulders.'],
   cues:['Curl both hands smoothly in toward your ears/temples while keeping your upper arms still.','Squeeze your biceps hard, then extend smoothly back out to straight arms.'],
@@ -626,7 +626,7 @@ high_cable_double_curl:{name:'High cable double biceps curl', cat:'Pull', eq:'ca
   steps:['Arms out wide between high pulleys, palms up.','Curl hands toward your ears with elbows level, then extend slowly.'],
   safety:_gs([],{}), inc:_gi(1,1,0,1,1)},
 
-reverse_ez_curl:{name:'Reverse EZ-bar curl', cat:'Pull', eq:'ez', slot:'biceps', pillar:'strength', type:'reps', def:{sets:3,reps:12,wt:'35'},
+reverse_ez_curl:{name:'Reverse EZ-bar curl', cat:'Pull', eq:'ez', slot:'biceps', pillar:'strength', zone:'db', type:'reps', def:{sets:3,reps:12,wt:'35'},
   m:{forearms:1, biceps:.75}, tempo:'1 sec curl, 2 sec lower',
   setup:['Hold an EZ-bar with an overhand (palms down) grip on the comfortable inner angles.','Stand tall with elbows resting by your sides.'],
   cues:['Curl the bar smoothly up while keeping your wrists flat and strong—not bent back.','Lower slowly back to straight arms.'],
@@ -636,7 +636,7 @@ reverse_ez_curl:{name:'Reverse EZ-bar curl', cat:'Pull', eq:'ez', slot:'biceps',
   steps:['Overhand grip on EZ-bar, wrists flat, elbows at sides.','Curl smoothly up, then lower slowly under control.'],
   safety:_gs([],{}), inc:_gi(1,0,0,1,1)},
 
-concentration_curl:{name:'Concentration curl', cat:'Pull', eq:'one', slot:'biceps', pillar:'strength', type:'reps', def:{sets:3,reps:12,wt:'15'},
+concentration_curl:{name:'Concentration curl', cat:'Pull', eq:'one', slot:'biceps', pillar:'strength', zone:'db', type:'reps', def:{sets:3,reps:12,wt:'15'},
   uni:1, m:{biceps:1, forearms:.25}, tempo:'1 sec curl, 2 sec lower',
   setup:['Sit on the edge of a bench with knees wide and brace the back of your working upper arm snugly against your inner thigh.','Let the dumbbell hang straight down, palm forward.'],
   cues:['Curl the dumbbell cleanly toward your shoulder without letting your upper arm lift off your thigh.','Squeeze at the top, then lower slowly to a full controlled stretch.'],
@@ -646,7 +646,7 @@ concentration_curl:{name:'Concentration curl', cat:'Pull', eq:'one', slot:'bicep
   steps:['Seated, working elbow braced against inner thigh.','Curl smoothly to shoulder, pause, then lower slowly. Then the other side.'],
   safety:_gs([],{}), inc:_gi(1,1,0,1,1)},
 
-farmers_carry:{name:"Heavy farmer's carry", cat:'Core', eq:'pair', slot:'traps', pillar:'strength', type:'time', def:{sets:3,sec:40,wt:'40'},
+farmers_carry:{name:"Heavy farmer's carry", cat:'Core', eq:'pair', slot:'traps', pillar:'strength', zone:'floor', type:'time', def:{sets:3,sec:40,wt:'40'},
   m:{forearms:1, traps:.75, abs:.5, obliques:.5, upper_back:.5}, tempo:'Tall posture, brisk controlled steps',
   setup:['Pick up a heavy pair of dumbbells or kettlebells with a flat back and stand tall.','Pull your shoulder blades gently back and down with ribs stacked over hips.'],
   cues:['Walk steadily with short, controlled steps, keeping your shoulders level and weights off your thighs.','Breathe steadily behind a braced core until the timer finishes, then set weights down cleanly.'],
@@ -658,7 +658,7 @@ farmers_carry:{name:"Heavy farmer's carry", cat:'Core', eq:'pair', slot:'traps',
 
 /* ==================== 7. TRICEPS (9 new + triceps_pushdown upgraded = 10) ==================== */
 
-cable_oh_rope_ext:{name:'Overhead cable rope extension', cat:'Push', eq:'cable', slot:'triceps', pillar:'strength', type:'reps', def:{sets:3,reps:12,wt:'30'},
+cable_oh_rope_ext:{name:'Overhead cable rope extension', cat:'Push', eq:'cable', slot:'triceps', pillar:'strength', zone:'cable', type:'reps', def:{sets:3,reps:12,wt:'30'},
   m:{triceps:1}, tempo:'1 sec extend, 2 sec stretch',
   setup:['Set a rope pulley around waist height, face away from the stack, and step forward into a staggered stance with hands behind your head.','Point your elbows forward and slightly up, ribs braced down.'],
   cues:['Extend your forearms forward and slightly up until arms are straight, splitting the rope ends gently.','Return slowly behind your head until you feel a deep stretch along the backs of your arms.'],
@@ -668,7 +668,7 @@ cable_oh_rope_ext:{name:'Overhead cable rope extension', cat:'Push', eq:'cable',
   steps:['Face away from cable, elbows forward, hands behind head.','Extend arms smoothly, then bend slowly into a full stretch.'],
   safety:_gs(['elbow'],{}), inc:_gi(1,1,0,1,1)},
 
-cable_cross_tricep_ext:{name:'Single-arm cross-body cable extension', cat:'Push', eq:'cable', slot:'triceps', pillar:'strength', type:'reps', def:{sets:3,reps:12,wt:'15'},
+cable_cross_tricep_ext:{name:'Single-arm cross-body cable extension', cat:'Push', eq:'cable', slot:'triceps', pillar:'strength', zone:'cable', type:'reps', def:{sets:3,reps:12,wt:'15'},
   uni:1, m:{triceps:1}, tempo:'1 sec extend, 2 sec return',
   setup:['Set a pulley to chest or shoulder height with no attachment (hold the cable ball) or a single cuff/handle.','Stand sideways and bring your working hand across your chest so the cable aligns with your forearm.'],
   cues:['Extend your elbow smoothly out and slightly down along the cable\'s natural line.','Control back across your chest without letting your upper arm drift.'],
@@ -678,7 +678,7 @@ cable_cross_tricep_ext:{name:'Single-arm cross-body cable extension', cat:'Push'
   steps:['Shoulder-height pulley, hold cable end across chest.','Extend arm smoothly along the cable line, then return slowly. Then the other side.'],
   safety:_gs([],{}), inc:_gi(1,1,0,1,1)},
 
-cable_rope_pushdown:{name:'Cable rope pushdown', cat:'Push', eq:'cable', slot:'triceps', pillar:'strength', type:'reps', def:{sets:3,reps:12,wt:'35'},
+cable_rope_pushdown:{name:'Cable rope pushdown', cat:'Push', eq:'cable', slot:'triceps', pillar:'strength', zone:'cable', type:'reps', def:{sets:3,reps:12,wt:'35'},
   m:{triceps:1}, tempo:'1 sec press, 2 sec return',
   setup:['Attach a rope to a high pulley, stand tall with a slight lean forward, and pin your elbows comfortably by your ribs.','Start with forearms slightly above parallel.'],
   cues:['Press your hands down and gently apart around your thighs until your arms straighten.','Pause briefly, then let your forearms rise slowly while keeping your elbows still.'],
@@ -688,7 +688,7 @@ cable_rope_pushdown:{name:'Cable rope pushdown', cat:'Push', eq:'cable', slot:'t
   steps:['High rope, elbows tucked at ribs.','Press hands down and apart to full extension, then raise slowly.'],
   safety:_gs([],{}), inc:_gi(1,1,0,1,1)},
 
-ez_skullcrusher:{name:'EZ-bar skullcrusher', cat:'Push', eq:'ez', slot:'triceps', pillar:'strength', type:'reps', def:{sets:3,reps:10,wt:'40'},
+ez_skullcrusher:{name:'EZ-bar skullcrusher', cat:'Push', eq:'ez', slot:'triceps', pillar:'strength', zone:'db', type:'reps', def:{sets:3,reps:10,wt:'40'},
   m:{triceps:1}, tempo:'2 sec lower, 1 sec extend',
   setup:['Lie on a flat bench holding an EZ-bar on the inner angled grips straight over your shoulders.','Angle your upper arms slightly back behind vertical to keep tension on the triceps.'],
   cues:['Bend only at the elbows to lower the bar smoothly behind your forehead or toward the top of your head.','Extend back up smoothly while keeping your elbows pointing the same way.'],
@@ -698,7 +698,7 @@ ez_skullcrusher:{name:'EZ-bar skullcrusher', cat:'Push', eq:'ez', slot:'triceps'
   steps:['On bench, upper arms angled slightly back.','Lower EZ-bar behind forehead with elbows steady, then extend smoothly.'],
   safety:_gs(['elbow'],{sup:1}), inc:_gi(0,0,0,1,1)},
 
-incline_ez_oh_ext:{name:'Incline EZ-bar overhead extension', cat:'Push', eq:'ez', slot:'triceps', pillar:'strength', type:'reps', def:{sets:3,reps:10,wt:'35'},
+incline_ez_oh_ext:{name:'Incline EZ-bar overhead extension', cat:'Push', eq:'ez', slot:'triceps', pillar:'strength', zone:'db', type:'reps', def:{sets:3,reps:10,wt:'35'},
   m:{triceps:1}, tempo:'2 sec lower, 1 sec extend',
   setup:['Sit back on a 45–60° incline bench holding an EZ-bar overhead on the inner angled grips.','Keep your upper arms angled slightly back and ribs braced down.'],
   cues:['Lower the bar slowly behind your head until you feel a deep triceps stretch.','Extend smoothly back up without letting your elbows flare wide.'],
@@ -708,7 +708,7 @@ incline_ez_oh_ext:{name:'Incline EZ-bar overhead extension', cat:'Push', eq:'ez'
   steps:['Incline bench, EZ-bar held overhead.','Lower slowly behind your head, then extend smoothly back up.'],
   safety:_gs(['elbow','shoulder'],{}), inc:_gi(1,0,0,1,1)},
 
-bb_close_grip_bench:{name:'Close-grip barbell bench press', cat:'Push', eq:'bb', slot:'triceps', pillar:'strength', type:'reps', def:{sets:3,reps:8,wt:'85'},
+bb_close_grip_bench:{name:'Close-grip barbell bench press', cat:'Push', eq:'bb', slot:'triceps', pillar:'strength', zone:'rack', type:'reps', def:{sets:3,reps:8,wt:'85'},
   m:{triceps:1, chest:.75, front_delts:.5}, tempo:'2 sec down, 1 sec press',
   setup:['Lie on a flat bench inside a rack and grip the barbell at shoulder width (no narrower—keep wrists comfortable).','Plant your feet and pull your shoulder blades gently together.'],
   cues:['Lower the bar cleanly to your lower chest with elbows tucked closer to your ribs.','Press straight back up, locking out smoothly through your triceps.'],
@@ -718,7 +718,7 @@ bb_close_grip_bench:{name:'Close-grip barbell bench press', cat:'Push', eq:'bb',
   steps:['Shoulder-width grip on barbell, elbows tucked near ribs.','Lower cleanly to lower chest, then press smoothly back up.'],
   safety:_gs([],{sup:1}), inc:_gi(0,0,0,1,1)},
 
-mach_tricep_dip:{name:'Machine triceps dip', cat:'Push', eq:'mach', slot:'triceps', pillar:'strength', type:'reps', def:{sets:3,reps:10,wt:'70'},
+mach_tricep_dip:{name:'Machine triceps dip', cat:'Push', eq:'mach', slot:'triceps', pillar:'strength', zone:'machine', type:'reps', def:{sets:3,reps:10,wt:'70'},
   m:{triceps:1, chest:.5, front_delts:.25}, tempo:'1 sec press, 2 sec return',
   setup:['Sit tall in the seated dip machine, fasten the lap belt if available, and grip the neutral handles with elbows close to your sides.','Keep your shoulders relaxed down away from your ears.'],
   cues:['Press the handles smoothly down until your arms straighten completely.','Control the handles back up until your elbows bend to ~90°—no higher if your shoulders shrug.'],
@@ -728,7 +728,7 @@ mach_tricep_dip:{name:'Machine triceps dip', cat:'Push', eq:'mach', slot:'tricep
   steps:['Sit tall, shoulders down, neutral handles.','Press straight down to lockout, then rise slowly to 90°.'],
   safety:_gs([],{}), inc:_gi(1,1,0,1,1)},
 
-jm_press:{name:'Smith / barbell JM press', cat:'Push', eq:'smith', slot:'triceps', pillar:'strength', type:'reps', def:{sets:3,reps:8,wt:'65'},
+jm_press:{name:'Smith / barbell JM press', cat:'Push', eq:'smith', slot:'triceps', pillar:'strength', zone:'rack', type:'reps', def:{sets:3,reps:8,wt:'65'},
   m:{triceps:1, chest:.5}, tempo:'2 sec lower, 1 sec press',
   setup:['Lie on a flat bench under a Smith bar (or barbell in a rack) with a shoulder-width grip.','Start with arms straight over your shoulders and wrists stacked neutrally.'],
   cues:['Lower the bar in a controlled hybrid of a close-grip press and skullcrusher toward your upper chest/chin while keeping elbows forward.','Pause smoothly just above your chest, then drive back up through your triceps.'],
@@ -738,7 +738,7 @@ jm_press:{name:'Smith / barbell JM press', cat:'Push', eq:'smith', slot:'triceps
   steps:['Shoulder-width grip on Smith or barbell.','Lower steadily toward upper chest with elbows forward, then press up.'],
   safety:_gs(['elbow'],{sup:1}), inc:_gi(0,0,0,0,1)},
 
-assisted_tricep_dip:{name:'Assisted triceps dip', cat:'Push', eq:'mach', slot:'triceps', pillar:'strength', type:'reps', def:{sets:3,reps:10,wt:'50'},
+assisted_tricep_dip:{name:'Assisted triceps dip', cat:'Push', eq:'mach', slot:'triceps', pillar:'strength', zone:'pull_dip', type:'reps', def:{sets:3,reps:10,wt:'50'},
   m:{triceps:1, chest:.5, front_delts:.5}, tempo:'2 sec lower, 1 sec press',
   setup:['Set the counterweight on the assisted dip station and grip the narrower parallel handles with torso upright.','Keep your elbows tucked close behind you.'],
   cues:['Lower yourself smoothly until elbows reach about 90°, keeping torso upright.','Press straight back up through your triceps without shrugging.'],
@@ -750,7 +750,7 @@ assisted_tricep_dip:{name:'Assisted triceps dip', cat:'Push', eq:'mach', slot:'t
 
 /* ==================== 8. CORE & BRACING (8 new) ==================== */
 
-cable_rope_crunch:{name:'Cable rope crunch', cat:'Core', eq:'cable', slot:'core', pillar:'strength', type:'reps', def:{sets:3,reps:14,wt:'45'},
+cable_rope_crunch:{name:'Cable rope crunch', cat:'Core', eq:'cable', slot:'core', pillar:'strength', zone:'cable', type:'reps', def:{sets:3,reps:14,wt:'45'},
   m:{abs:1, obliques:.25}, tempo:'1 sec curl, 2 sec return',
   setup:['Attach a rope to a high pulley, kneel on a padded mat a step back, and hold the rope ends beside your temples.','Lock your hips upright over your knees—your hips stay still the whole set.'],
   cues:['Exhale and curl your ribs down toward your pelvis, rounding your upper back smoothly.','Pause a beat with your abs squeezed, then uncurl slowly back up without sitting back on your heels.'],
@@ -760,7 +760,7 @@ cable_rope_crunch:{name:'Cable rope crunch', cat:'Core', eq:'cable', slot:'core'
   steps:['Kneel on mat, rope held beside temples, hips still.','Curl ribs down toward pelvis, squeeze abs, then uncurl slowly.'],
   safety:_gs(['back','knee_pad'],{bone:1}), inc:_gi(1,0,0,0,1)},
 
-hanging_leg_raise:{name:'Hanging leg raise', cat:'Core', eq:'bw', slot:'core', pillar:'strength', type:'reps', def:{sets:3,reps:10,wt:'bw'},
+hanging_leg_raise:{name:'Hanging leg raise', cat:'Core', eq:'bw', slot:'core', pillar:'strength', zone:'pull_dip', type:'reps', def:{sets:3,reps:10,wt:'bw'},
   m:{abs:1, obliques:.5, forearms:.5}, tempo:'1 sec lift, 2 sec lower',
   setup:['Hang cleanly from a pull-up bar with shoulders gently engaged and legs together.','Stop any swing before starting the first rep.'],
   cues:['Exhale and curl your pelvis up as you raise your straight (or softly bent) legs toward hip height or higher.','Lower slowly back to a quiet hang without swinging.'],
@@ -770,7 +770,7 @@ hanging_leg_raise:{name:'Hanging leg raise', cat:'Core', eq:'bw', slot:'core', p
   steps:['Quiet hang from bar, shoulders set.','Curl pelvis and lift legs smoothly, then lower slowly without swinging.'],
   safety:_gs(['shoulder','back'],{}), inc:_gi(0,0,0,0,1)},
 
-captains_chair_raise:{name:"Captain's chair knee / leg raise", cat:'Core', eq:'bw', slot:'core', pillar:'strength', type:'reps', def:{sets:3,reps:12,wt:'bw'},
+captains_chair_raise:{name:"Captain's chair knee / leg raise", cat:'Core', eq:'bw', slot:'core', pillar:'strength', zone:'pull_dip', type:'reps', def:{sets:3,reps:12,wt:'bw'},
   m:{abs:1, obliques:.5}, tempo:'1 sec lift, 2 sec lower',
   setup:['Rest your forearms firmly on the captain\'s chair pads, press your lower back flat against the backrest, and push shoulders down away from your ears.','Start with legs hanging straight.'],
   cues:['Exhale and curl your pelvis upward as you bring knees (or straight legs) up past hip level.','Lower slowly under control so your lower back stays calm against the pad.'],
@@ -780,7 +780,7 @@ captains_chair_raise:{name:"Captain's chair knee / leg raise", cat:'Core', eq:'b
   steps:['Forearms braced on pads, back against pad, shoulders down.','Curl knees or legs up smoothly, then lower slowly.'],
   safety:_gs(['back'],{}), inc:_gi(0,0,0,1,1)},
 
-ab_wheel_rollout:{name:'Ab wheel rollout', cat:'Core', eq:'bw', slot:'core2', pillar:'strength', type:'reps', def:{sets:3,reps:10,wt:'bw'},
+ab_wheel_rollout:{name:'Ab wheel rollout', cat:'Core', eq:'bw', slot:'core2', pillar:'strength', zone:'floor', portable:1, type:'reps', def:{sets:3,reps:10,wt:'bw'},
   m:{abs:1, lats:.5, obliques:.5}, tempo:'2 sec roll out, 1 sec pull back',
   setup:['Kneel on a folded mat holding an ab wheel (or loaded barbell) directly under your shoulders.','Tuck your tailbone slightly so your abs brace before you move.'],
   cues:['Roll smoothly forward as far as you can while keeping your ribs down and lower back flat—never sagging.','Pull back smoothly through your abs and lats to the start.'],
@@ -790,7 +790,7 @@ ab_wheel_rollout:{name:'Ab wheel rollout', cat:'Core', eq:'bw', slot:'core2', pi
   steps:['Kneel on mat, tailbone slightly tucked, hands under shoulders.','Roll out only as far as your back stays flat, then pull back smoothly.'],
   safety:_gs(['back','shoulder','wrist','knee_pad'],{prn:1}), inc:_gi(0,0,0,0,1)},
 
-cable_pallof_press:{name:'Cable Pallof press', cat:'Core', eq:'cable', slot:'core2', pillar:'strength', type:'reps', def:{sets:3,reps:10,wt:'20'},
+cable_pallof_press:{name:'Cable Pallof press', cat:'Core', eq:'cable', slot:'core2', pillar:'strength', zone:'cable', type:'reps', def:{sets:3,reps:10,wt:'20'},
   uni:1, m:{abs:1, obliques:1}, tempo:'1 sec press, 2 sec hold, 1 sec return',
   setup:['Set a single handle at chest height, stand sideways to the stack, and step out until the cable has steady tension.','Hold the handle with both hands centered at your sternum, knees soft.'],
   cues:['Press your hands straight out in front of your chest, fighting the cable from twisting you sideways.','Hold cleanly for 1–2 seconds with hips and shoulders square, then draw back to your chest.'],
@@ -800,7 +800,7 @@ cable_pallof_press:{name:'Cable Pallof press', cat:'Core', eq:'cable', slot:'cor
   steps:['Stand sideways to chest-height pulley, handle at sternum.','Press straight out without twisting, pause, then return. Then the other side.'],
   safety:_gs([],{}), inc:_gi(1,0,0,1,1)},
 
-cable_chop_high_low:{name:'Cable woodchopper (high-to-low)', cat:'Core', eq:'cable', slot:'core', pillar:'sports', type:'reps', def:{sets:3,reps:10,wt:'25'},
+cable_chop_high_low:{name:'Cable woodchopper (high-to-low)', cat:'Core', eq:'cable', slot:'core', pillar:'sports', zone:'cable', type:'reps', def:{sets:3,reps:10,wt:'25'},
   uni:1, m:{obliques:1, abs:.75, front_delts:.25}, tempo:'1 sec chop, 2 sec return',
   setup:['Set a single handle or rope on a high pulley and stand sideways with feet wider than shoulder width.','Grip with both hands, arms extended up toward the pulley.'],
   cues:['Draw the handle diagonally across your body down toward your outside hip, pivoting your back foot gently.','Control the cable smoothly back up without letting it yank your torso.'],
@@ -810,7 +810,7 @@ cable_chop_high_low:{name:'Cable woodchopper (high-to-low)', cat:'Core', eq:'cab
   steps:['High pulley, stand sideways, arms long.','Rotate smoothly diagonally toward opposite hip, then return slowly. Then the other side.'],
   safety:_gs(['back'],{bone:1}), inc:_gi(1,0,0,0,1)},
 
-cable_chop_low_high:{name:'Cable woodchopper (low-to-high)', cat:'Core', eq:'cable', slot:'core', pillar:'sports', type:'reps', def:{sets:3,reps:10,wt:'20'},
+cable_chop_low_high:{name:'Cable woodchopper (low-to-high)', cat:'Core', eq:'cable', slot:'core', pillar:'sports', zone:'cable', type:'reps', def:{sets:3,reps:10,wt:'20'},
   uni:1, m:{obliques:1, abs:.75, side_delts:.25}, tempo:'1 sec lift, 2 sec return',
   setup:['Set a single handle or rope on a low pulley and stand sideways in an athletic stance.','Hold the handle down near your inside hip with arms long.'],
   cues:['Rotate smoothly through your hips and upper back to lift the handle diagonally up past your opposite shoulder.','Lower under control back down to the starting hip.'],
@@ -820,7 +820,7 @@ cable_chop_low_high:{name:'Cable woodchopper (low-to-high)', cat:'Core', eq:'cab
   steps:['Low pulley, stand sideways, handle near inside hip.','Pivot and lift diagonally up past opposite shoulder, then control back. Then the other side.'],
   safety:_gs(['back'],{bone:1}), inc:_gi(1,0,0,0,1)},
 
-heavy_suitcase_carry:{name:'Heavy suitcase carry', cat:'Core', eq:'one', slot:'core2', pillar:'strength', type:'time', def:{sets:3,sec:35,wt:'35'},
+heavy_suitcase_carry:{name:'Heavy suitcase carry', cat:'Core', eq:'one', slot:'core2', pillar:'strength', zone:'floor', type:'time', def:{sets:3,sec:35,wt:'35'},
   uni:1, m:{obliques:1, abs:.75, forearms:.75, glutes:.25}, tempo:'Tall posture, steady steps',
   setup:['Pick up one heavy dumbbell or kettlebell in one hand and stand tall with shoulders completely level.','Keep your free arm relaxed out slightly for balance.'],
   cues:['Walk steadily without leaning away from or dipping toward the weighted side.','Keep your ribs stacked over your hips and switch hands cleanly after the half-time cue.'],

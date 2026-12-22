@@ -513,7 +513,7 @@ const DAYTYPES=['full','upper','lower','push','pull','legs'];
 function sanitize(d){
   if(d && !d.loadouts && d.plan) d=migrateV1(d);
   const today=todayISO(), fresh=!d||!d.loadouts;
-  const s={v:4, loadouts:{}, week:[null,null,null,null,null,null,null], overrides:{}, subs:{}, mods:{}, extra:{}, bonus:{}, focus:null, progress:{}, pref:{no:{},like:{},vol:0,card:0,mus:{},skip:{},str:0,tree:{}}, wfb:{},
+  const s={v:4, loadouts:{}, week:[null,null,null,null,null,null,null], overrides:{}, subs:{}, mods:{}, extra:{}, order:{}, bonus:{}, focus:null, progress:{}, pref:{no:{},like:{},vol:0,card:0,mus:{},skip:{},str:0,tree:{}}, wfb:{},
     body:clone(DEF_BODY), prof:clone(DEF_PROF), gear:{sets:{},def:''}, gearDay:{}, weeks:{}, wmain:'', rot:{seq:[],start:''}, weekSet:{}, weekGear:{}, unit:'lb',
     light:{goal:true, every4:false, start:''}, rest:60, sound:true, since:today, missed:{}, fold:{}, sore:{}, acts:{}, food:{}, weighIns:[], mode:'auto', gen:{}, dayx:{}, updatedAt:+(d&&d.updatedAt)||0};
   if(fresh){ s.mode='auto'; s.light.start=wkStart(today); const g=cleanGearSet('home01',GEAR_PRESETS.home); s.gear={sets:{[g.id]:g},def:g.id}; const id=newId(); s.weeks[id]={id,name:'Week A',days:s.week,gear:null,c:'ac'}; s.wmain=id; s.rot={seq:[id],start:wkStart(today)}; return s; }
@@ -531,6 +531,10 @@ function sanitize(d){
     for(const id in d.mods[k]){ const v=d.mods[k][id]; if(!okId(id)||!v||typeof v!=='object') continue;
       if(v.skip) o[id]={skip:1}; else { const r={}; if(+v.sets) r.sets=Math.min(10,Math.max(1,Math.round(+v.sets))); if(+v.reps) r.reps=Math.min(50,Math.max(1,Math.round(+v.reps))); if(+v.sec) r.sec=Math.min(TMAX,Math.max(5,Math.round(+v.sec))); if(+v.wt>0&&+v.wt<=600) r.wt=String(+v.wt); else if(v.wt==='bw') r.wt='bw'; if(Object.keys(r).length){ if(MUSCLES[v.damp]) r.damp=v.damp; o[id]=r; } } }
     if(Object.keys(o).length) s.mods[k]=o; }
+  // per-day reordered exercise queue (e.g. from "Station taken — do next")
+  if(d.order&&typeof d.order==='object') for(const k in d.order){ if(!DATERE.test(k)||daysBetween(k,today)>60||!Array.isArray(d.order[k])) continue;
+    const ids=[...new Set(d.order[k].filter(id=>typeof id==='string'&&okId(id)))].slice(0,30);
+    if(ids.length) s.order[k]=ids; }
   // a workout built for a day off (train anyway)
   if(d.bonus&&typeof d.bonus==='object') for(const k in d.bonus){ const B=d.bonus[k]; if(!DATERE.test(k)||!B||daysBetween(k,today)>60) continue;
     s.bonus[k]={name:String(B.name||'Bonus workout').slice(0,30), items:normItems(B.items||[]).slice(0,10), rec:B.rec?1:0, mins:Math.min(120,Math.max(10,+B.mins||30))};
@@ -871,10 +875,16 @@ function itemsFor(date,full){ const r=planOf(date); if(!r.L) return []; const su
     if(md){ for(const f of ['sets','reps','sec']) if(md[f]&&f in x) x[f]=md[f]; if(md.wt&&x.wt!=='bw'){ x.wtWas=x.wt; x.wt=md.wt; } }
     if(r.light&&!full&&x.sets>2) x.sets=2;
     x=fitGear(x,g,lim,used,date); if(!x) continue; repCap(x); used.add(x.ex); out.push(x); }
+  const ord=S.order&&S.order[date];
+  const applyOrd=arr=>{ if(!Array.isArray(ord)||!ord.length||arr.length<=1) return arr;
+    const byId=new Map(arr.map(x=>[x.id,x])), seen=new Set(), res=[];
+    for(const id of ord){ const x=byId.get(id); if(x&&!seen.has(id)){ res.push(x); seen.add(id); } }
+    for(const x of arr) if(!seen.has(x.id)) res.push(x);
+    return res; };
   // moves folded in from a missed day go before any ab work at the end, so the session still finishes on its finisher
   const f=S.fold&&S.fold[date]; if(f){ const ids=new Set(f.add.filter(a=>!a.bump).map(a=>a.id)), fx=out.filter(x=>ids.has(x.id)), rest=out.filter(x=>!ids.has(x.id));
-    let k=rest.length; while(k>0&&topM(rest[k-1].ex)==='abs') k--; return withBlocks(date,rest.slice(0,k).concat(fx,rest.slice(k)),g,r,full); }
-  return withBlocks(date,out,g,r,full); }
+    let k=rest.length; while(k>0&&topM(rest[k-1].ex)==='abs') k--; return withBlocks(date,applyOrd(rest.slice(0,k).concat(fx,rest.slice(k))),g,r,full); }
+  return withBlocks(date,applyOrd(out),g,r,full); }
 // move the work of one exercise onto a similar one that is already in the workout:
 // sets go up to 5 (more per session adds little), anything left over becomes extra reps or seconds
 function mergeInto(src,dst){ const room=Math.max(0,5-dst.sets), add=Math.min(room,src.sets), left=src.sets-add, o={sets:dst.sets+add};
@@ -1008,4 +1018,4 @@ function toast(msg,undo,more){ const el=$('#toast');
   el.classList.toggle('two',!!more); el.hidden=false; toast.undo=undo||null; toast.at=performance.now(); clearTimeout(toast.t);
   toast.t=setTimeout(hideToast,(undo?4500:2600)+(more?1500:0)); }
 function hideToast(){ const el=$('#toast'); clearTimeout(toast.t); toast.undo=null; if(!el||el.hidden) return; el.hidden=true; }
-function snapshot(){ const b=clone({dayx:S.dayx,gearTmp:S.gearTmp||null,mode:S.mode,loadouts:S.loadouts,weeks:S.weeks,wmain:S.wmain,rot:S.rot,weekSet:S.weekSet,weekGear:S.weekGear,overrides:S.overrides,subs:S.subs,mods:S.mods,extra:S.extra,missed:S.missed,fold:S.fold,focus:S.focus,light:S.light,gearDay:S.gearDay,gear:S.gear,progress:S.progress,prof:S.prof,body:S.body,pref:S.pref,wfb:S.wfb,gen:S.gen,bonus:S.bonus,sore:S.sore,acts:S.acts,weighIns:S.weighIns,food:S.food}); return ()=>{ Object.assign(S,b); S.week=S.weeks[S.wmain].days; BUILD=calcBuild(S.body,false); persist(); render(); }; }
+function snapshot(){ const b=clone({dayx:S.dayx,gearTmp:S.gearTmp||null,mode:S.mode,loadouts:S.loadouts,weeks:S.weeks,wmain:S.wmain,rot:S.rot,weekSet:S.weekSet,weekGear:S.weekGear,overrides:S.overrides,subs:S.subs,mods:S.mods,extra:S.extra,order:S.order,missed:S.missed,fold:S.fold,focus:S.focus,light:S.light,gearDay:S.gearDay,gear:S.gear,progress:S.progress,prof:S.prof,body:S.body,pref:S.pref,wfb:S.wfb,gen:S.gen,bonus:S.bonus,sore:S.sore,acts:S.acts,weighIns:S.weighIns,food:S.food}); return ()=>{ Object.assign(S,b); S.week=S.weeks[S.wmain].days; BUILD=calcBuild(S.body,false); persist(); render(); }; }

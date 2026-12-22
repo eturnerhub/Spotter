@@ -31,7 +31,7 @@ yog_cat_cow:{name:'Cat-cow', cat:'Warm-up', ph:'warm', warm:1, eq:'bw', type:'re
   steps:['Hands and knees, back flat.','Breathe in and lift your chest gently.','Breathe out and round your back toward the ceiling.'],
   risk:{knee:'Kneeling on the floor can bother sore knees. Pad your knees or do this seated.'}},
 
-yog_downward_dog:{name:'Downward dog', cat:'Stretch', ph:'warm', warm:1, eq:'bw', type:'time', def:{sets:1,sec:30,wt:'bw'},
+yog_downward_dog:{name:'Downward dog', cat:'Stretch', ph:'warm', warm:1, eq:'bw', zone:'floor', portable:1, type:'time', def:{sets:1,sec:30,wt:'bw'},
   m:{}, hm:{hamstrings:1, calves:.5, lats:.5, front_delts:.25}, wk:['Hamstrings','Shoulders and calves'], tempo:'Hold, breathe slowly',
   setup:['Start on your hands and knees, hands shoulder width and fingers spread wide.','Tuck your toes under.'],
   cues:['Lift your hips up and back so your body makes an upside-down V.','Press the floor away with your hands and let your head hang between your arms.','Keep your knees bent a little if your heels don\'t reach the floor.'],
@@ -41,7 +41,7 @@ yog_downward_dog:{name:'Downward dog', cat:'Stretch', ph:'warm', warm:1, eq:'bw'
   steps:['Hands flat, toes tucked.','Lift your hips up and back into an upside-down V, knees soft.'],
   risk:{preg:'Head-below-heart holds can cause dizziness or heartburn later in pregnancy. Rest your hands on a sturdy chair or wall instead.'}},
 
-yog_warrior_1:{name:'Warrior I', cat:'Stretch', ph:'warm', warm:1, eq:'bw', uni:1, type:'time', def:{sets:1,sec:30,wt:'bw'},
+yog_warrior_1:{name:'Warrior I', cat:'Stretch', ph:'warm', warm:1, eq:'bw', uni:1, zone:'floor', portable:1, type:'time', def:{sets:1,sec:30,wt:'bw'},
   m:{}, hm:{quads:1, glutes:.5, calves:.25}, wk:['Legs','Front of the hip'], tempo:'Hold, breathe slowly',
   setup:['Step one foot forward into a comfortable lunge stance.','Turn your back foot out slightly and press the whole back heel into the floor.'],
   cues:['Bend your front knee until it sits over your ankle.','Reach both arms overhead with your shoulders relaxed down.','Keep your ribs over your hips instead of leaning back.'],
@@ -51,7 +51,7 @@ yog_warrior_1:{name:'Warrior I', cat:'Stretch', ph:'warm', warm:1, eq:'bw', uni:
   steps:['Lunge stance, back heel down, front knee over ankle.','Reach both arms overhead, shoulders relaxed. Then the other side.'],
   risk:{knee:'Holding a bent front knee can bother sore knees. Use a shorter, higher stance.', back:'Reaching overhead with tight hips can arch the lower back. Keep your ribs down.'}},
 
-yog_warrior_2:{name:'Warrior II', cat:'Stretch', ph:'warm', warm:1, eq:'bw', uni:1, type:'time', def:{sets:1,sec:30,wt:'bw'},
+yog_warrior_2:{name:'Warrior II', cat:'Stretch', ph:'warm', warm:1, eq:'bw', uni:1, zone:'floor', portable:1, type:'time', def:{sets:1,sec:30,wt:'bw'},
   m:{}, hm:{quads:1, adductors:.5, glutes:.5, side_delts:.25}, wk:['Legs','Inner thighs'], tempo:'Hold, breathe slowly',
   setup:['Take a wide stance with your front toes pointing straight ahead and your back foot turned out to the side.','Raise your arms out to shoulder height, palms down.'],
   cues:['Bend your front knee so it tracks straight over your middle toes.','Keep your torso tall right over your hips, not leaning forward.','Look softly over your front hand and breathe steadily.'],
@@ -61,7 +61,7 @@ yog_warrior_2:{name:'Warrior II', cat:'Stretch', ph:'warm', warm:1, eq:'bw', uni
   steps:['Wide stance, front knee bent over your ankle, back leg straight.','Arms out to shoulder height, torso tall. Then the other side.'],
   risk:{knee:'Holding a bent front knee can irritate sore knees. Shorten your stance and don\'t sink as low.'}},
 
-yog_tree_pose:{name:'Tree pose', cat:'Warm-up', ph:'warm', warm:1, eq:'bw', uni:1, type:'time', def:{sets:1,sec:30,wt:'bw'},
+yog_tree_pose:{name:'Tree pose', cat:'Warm-up', ph:'warm', warm:1, eq:'bw', uni:1, zone:'floor', portable:1, type:'time', def:{sets:1,sec:30,wt:'bw'},
   m:{}, hm:{glutes:.5, calves:.5, abs:.25}, wk:['Balance','Hips and ankles'], tempo:'Hold, steady breath',
   setup:['Stand tall near a wall or chair in case you need a light touch for balance.','Shift your weight onto one foot.'],
   cues:['Rest your other foot against your standing ankle with toes on the floor, or higher on your calf.','Never press your foot against the side of your knee joint.','Bring your hands to your chest and look at one still spot ahead.'],
@@ -71,7 +71,7 @@ yog_tree_pose:{name:'Tree pose', cat:'Warm-up', ph:'warm', warm:1, eq:'bw', uni:
   steps:['Stand on one leg, other foot on your ankle or calf, never on your knee.','Hands at your chest, eyes on one still spot. Then the other side.'],
   risk:{preg:'Balance shifts as pregnancy progresses. Keep a hand near a wall or chair and keep your toes lightly on the floor.'}},
 
-yog_supine_twist:{name:'Lying spinal twist', cat:'Stretch', ph:'cool', warm:1, eq:'bw', uni:1, type:'time', def:{sets:1,sec:30,wt:'bw'},
+yog_supine_twist:{name:'Lying spinal twist', cat:'Stretch', ph:'cool', warm:1, eq:'bw', uni:1, zone:'floor', portable:1, type:'time', def:{sets:1,sec:30,wt:'bw'},
   m:{}, hm:{lower_back:1, obliques:.5, glutes:.5}, wk:['Lower back','Hips'], tempo:'Hold, breathe slowly',
   setup:['Lie on your back with your knees bent and feet flat on the floor.','Open your arms out to the sides like a T.'],
   cues:['Let both knees drop slowly together to one side.','Keep both shoulder blades heavy on the floor.','Breathe out slowly and let your hips settle.'],
@@ -81,7 +81,7 @@ yog_supine_twist:{name:'Lying spinal twist', cat:'Stretch', ph:'cool', warm:1, e
   steps:['On your back, arms out wide, knees bent.','Drop both knees gently to one side, shoulders flat. Then the other side.'],
   risk:{back:'End-range twisting can irritate a sensitive lower back. Put a pillow under your knees or skip if it pinches.', preg:'Done flat on your back with a deep twist. Skip from 20 weeks pregnant.'}},
 
-yog_low_lunge:{name:'Low lunge', cat:'Stretch', ph:'cool', warm:1, eq:'bw', uni:1, type:'time', def:{sets:1,sec:30,wt:'bw'},
+yog_low_lunge:{name:'Low lunge', cat:'Stretch', ph:'cool', warm:1, eq:'bw', uni:1, zone:'floor', portable:1, type:'time', def:{sets:1,sec:30,wt:'bw'},
   m:{}, hm:{quads:1, glutes:.5}, wk:['Front of the hip','Thighs'], tempo:'Hold, breathe slowly',
   setup:['Kneel on one knee with your other foot flat in front of you, knee over ankle.','Put a folded towel under your back knee for comfort.'],
   cues:['Rest your hands on your front thigh or reach your arms gently up.','Squeeze your back glute and let your hips ease forward a little.','Keep your chest tall and breathe slowly.'],
@@ -91,7 +91,7 @@ yog_low_lunge:{name:'Low lunge', cat:'Stretch', ph:'cool', warm:1, eq:'bw', uni:
   steps:['Back knee padded, front foot flat.','Ease your hips gently forward with your chest tall. Then the other side.'],
   risk:{knee:'Kneeling on the back knee and bending the front knee can bother sore knees. Pad well or do a standing split-stance stretch.'}},
 
-pil_side_lying_leg:{name:'Side-lying leg lift', cat:'Legs', eq:'bw', uni:1, type:'reps', def:{sets:3,reps:15,wt:'bw'},
+pil_side_lying_leg:{name:'Side-lying leg lift', cat:'Legs', eq:'bw', uni:1, zone:'floor', portable:1, type:'reps', def:{sets:3,reps:15,wt:'bw'},
   m:{glutes:1, adductors:.25, obliques:.25}, tempo:'1 sec up, pause, 2 sec down',
   setup:['Lie on your side with your bottom arm under your head and your top hand on the floor in front of you.','Bend your bottom knee slightly for balance and straighten your top leg in line with your body.'],
   cues:['Lift your top leg about hip height with your toes pointing straight ahead.','Pause a second at the top, then lower slowly without resting all the way down.','Keep your hips stacked straight up, not rolling backward.'],
@@ -100,7 +100,7 @@ pil_side_lying_leg:{name:'Side-lying leg lift', cat:'Legs', eq:'bw', uni:1, type
   why:'Builds the outer hip muscles that steady your pelvis and knees with zero joint impact.',
   steps:['On your side, bottom knee bent, top leg straight.','Lift the top leg to hip height, toes forward, then lower slowly.']},
 
-pil_hundred:{name:'Pilates hundred', cat:'Core', eq:'bw', type:'time', def:{sets:2,sec:45,wt:'bw'},
+pil_hundred:{name:'Pilates hundred', cat:'Core', eq:'bw', zone:'floor', portable:1, type:'time', def:{sets:2,sec:45,wt:'bw'},
   m:{abs:1, obliques:.5}, tempo:'Small arm pulses, steady breath',
   setup:['Lie on your back with your knees bent over your hips (tabletop), or keep your feet flat on the floor to make it easier.','Rest your arms straight by your sides just above the floor.'],
   cues:['Curl your head and shoulder blades lightly off the floor, or keep your head down if your neck tires.','Pump your straight arms up and down in small, crisp pulses.','Breathe in for five pulses and out for five pulses while keeping your lower back pressed gently down.'],
@@ -110,7 +110,7 @@ pil_hundred:{name:'Pilates hundred', cat:'Core', eq:'bw', type:'time', def:{sets
   steps:['On your back, knees in tabletop, shoulders lightly curled up.','Pump straight arms softly while breathing in for 5 and out for 5.'],
   risk:{back:'Holding the legs up can arch and strain a sensitive lower back. Keep your feet flat on the floor if your back lifts.', preg:'Lying on your back and curling up can cause belly doming and reduce blood flow from 20 weeks. Skip during pregnancy.'}},
 
-pil_heel_slides:{name:'Pilates heel slides', cat:'Core', eq:'bw', uni:1, type:'reps', def:{sets:3,reps:10,wt:'bw'},
+pil_heel_slides:{name:'Pilates heel slides', cat:'Core', eq:'bw', uni:1, zone:'floor', portable:1, type:'reps', def:{sets:3,reps:10,wt:'bw'},
   m:{abs:1, obliques:.25}, tempo:'2 sec out, 2 sec back',
   setup:['Lie on your back with knees bent, feet flat and hip width apart.','Rest your hands lightly on your lower ribs or by your sides.'],
   cues:['Press your lower back gently into the floor and brace your stomach.','Breathe out and slide one heel slowly away until that leg is nearly straight.','Breathe in and draw the heel back in without letting your back arch or your hips shift.'],
@@ -122,7 +122,7 @@ pil_heel_slides:{name:'Pilates heel slides', cat:'Core', eq:'bw', uni:1, type:'r
 
 /* ==================== 2. DANCE, BALLET AND BARRE (9) ==================== */
 
-bal_barre_plie:{name:'Barre plié', cat:'Legs', eq:'bw', type:'reps', def:{sets:3,reps:12,wt:'bw'},
+bal_barre_plie:{name:'Barre plié', cat:'Legs', eq:'bw', zone:'floor', type:'reps', def:{sets:3,reps:12,wt:'bw'},
   m:{quads:1, adductors:.5, glutes:.5, calves:.25}, tempo:'2 sec down, 1 sec up',
   setup:['Stand side-on to a sturdy chair back or counter with one hand resting lightly on it.','Place your heels together and turn your toes out to a comfortable V, or take a wider stance.'],
   cues:['Keep your torso straight up and down as if sliding along a wall.','Bend your knees straight out over your middle toes while keeping your heels down.','Press through your whole foot and zip your inner thighs together as you stand.'],
@@ -132,7 +132,7 @@ bal_barre_plie:{name:'Barre plié', cat:'Legs', eq:'bw', type:'reps', def:{sets:
   steps:['Light hand on a chair, heels together, toes turned out comfortably.','Bend your knees over your toes with a tall back, then stand smoothly.'],
   risk:{knee:'Turned-out knee bends can irritate sore knees. Use a smaller turnout and stop halfway down.'}},
 
-bal_barre_squat_pulse:{name:'Wide plié hold and pulse', cat:'Legs', eq:'one', type:'time', def:{sets:3,sec:30,wt:'bw'},
+bal_barre_squat_pulse:{name:'Wide plié hold and pulse', cat:'Legs', eq:'one', zone:'floor', type:'time', def:{sets:3,sec:30,wt:'bw'},
   m:{quads:1, adductors:1, glutes:.5}, tempo:'Small, smooth pulses',
   setup:['Take a wide stance with your toes turned out comfortably.','Rest a hand lightly on a chair back, or hold one light dumbbell at your chest if you have one.'],
   cues:['Sit straight down until your thighs feel working, knees pointing over your toes.','Stay tall through your chest and ribs.','Move up and down just an inch or two in slow, controlled pulses.'],
@@ -142,7 +142,7 @@ bal_barre_squat_pulse:{name:'Wide plié hold and pulse', cat:'Legs', eq:'one', t
   steps:['Wide turned-out stance, knees over toes, torso tall.','Hold low and pulse smoothly an inch or two.'],
   risk:{knee:'Sustained bent-knee pulsing can bother sore knees. Stand higher or swap for straight-leg work.'}},
 
-bal_releve_pointe_prep:{name:'Barre heel raise', cat:'Legs', eq:'bw', type:'reps', def:{sets:3,reps:15,wt:'bw'},
+bal_releve_pointe_prep:{name:'Barre heel raise', cat:'Legs', eq:'bw', zone:'floor', type:'reps', def:{sets:3,reps:15,wt:'bw'},
   m:{calves:1}, tempo:'1 sec up, pause 1, 2 sec down',
   setup:['Face a sturdy chair back or counter with both hands resting lightly on it.','Stand tall with your feet hip width and parallel, or heels together with toes turned out slightly.'],
   cues:['Rise smoothly onto the balls of your feet, weight centered over your big and second toes.','Keep your ankles straight so they don\'t roll outward.','Pause a second at the top, then lower slowly all the way down.'],
@@ -151,7 +151,7 @@ bal_releve_pointe_prep:{name:'Barre heel raise', cat:'Legs', eq:'bw', type:'reps
   why:'Strengthens your calves and ankles for steady balance and graceful movement.',
   steps:['Light hands on a chair, stand tall.','Rise smoothly onto the balls of your feet, pause, then lower slowly.']},
 
-bal_tendu_degage:{name:'Barre foot slide', cat:'Warm-up', ph:'warm', warm:1, eq:'bw', uni:1, type:'reps', def:{sets:1,reps:10,wt:'bw'},
+bal_tendu_degage:{name:'Barre foot slide', cat:'Warm-up', ph:'warm', warm:1, eq:'bw', uni:1, zone:'floor', type:'reps', def:{sets:1,reps:10,wt:'bw'},
   m:{}, hm:{calves:.5, adductors:.5, quads:.25}, wk:['Feet and ankles','Inner thighs'], tempo:'Smooth out, smooth back',
   setup:['Stand side-on to a sturdy chair back or counter with one hand resting lightly on it.','Stand tall with your heels close and toes turned out slightly.'],
   cues:['Slide your outside foot smoothly along the floor straight ahead until your toes point lightly on the floor.','Keep your standing leg tall and your hips level.','Draw the foot smoothly back to the start, then repeat to the side if you like.'],
@@ -160,7 +160,7 @@ bal_tendu_degage:{name:'Barre foot slide', cat:'Warm-up', ph:'warm', warm:1, eq:
   why:'Wakes up your feet, ankles and hip control without any impact.',
   steps:['Light hand on a chair, stand tall.','Slide one foot smoothly out along the floor to a light toe point, then draw it back.']},
 
-bal_rond_de_jambe:{name:'Barre leg circles', cat:'Warm-up', ph:'warm', warm:1, eq:'bw', uni:1, type:'reps', def:{sets:1,reps:8,wt:'bw'},
+bal_rond_de_jambe:{name:'Barre leg circles', cat:'Warm-up', ph:'warm', warm:1, eq:'bw', uni:1, zone:'floor', type:'reps', def:{sets:1,reps:8,wt:'bw'},
   m:{}, hm:{glutes:.5, adductors:.5, quads:.25}, wk:['Hips','Inner thighs'], tempo:'Slow and smooth',
   setup:['Stand side-on to a sturdy chair back or counter with one hand resting lightly on it.','Stand tall on your inside leg with a soft, unlocked knee.'],
   cues:['Slide your outside foot forward along the floor, then trace a smooth half-circle out to the side and behind you.','Bring it gently back to the middle without letting your hips twist.','Keep the circle small and steady.'],
@@ -169,7 +169,7 @@ bal_rond_de_jambe:{name:'Barre leg circles', cat:'Warm-up', ph:'warm', warm:1, e
   why:'Builds smooth hip mobility and standing stability.',
   steps:['Light hand on a chair, tall on your inside leg.','Trace a smooth half-circle on the floor with your outside toes, front to side to back.']},
 
-bal_arabesque_lift:{name:'Standing barre glute lift', cat:'Legs', eq:'bw', uni:1, type:'reps', def:{sets:3,reps:15,wt:'bw'},
+bal_arabesque_lift:{name:'Standing barre glute lift', cat:'Legs', eq:'bw', uni:1, zone:'floor', type:'reps', def:{sets:3,reps:15,wt:'bw'},
   m:{glutes:1, hamstrings:.5, lower_back:.25}, tempo:'1 sec up, squeeze 1, 2 sec down',
   setup:['Face a sturdy chair back or counter with both hands resting lightly on it.','Stand tall with a slight bend in your standing knee and extend your other leg straight behind you, toes touching the floor.'],
   cues:['Squeeze your glute to lift the straight back leg a few inches off the floor.','Keep your torso tall and your lower back still.','Pause a second, then lower until your toes lightly tap the floor.'],
@@ -179,7 +179,7 @@ bal_arabesque_lift:{name:'Standing barre glute lift', cat:'Legs', eq:'bw', uni:1
   steps:['Hands light on a chair, one leg straight behind you.','Lift the back leg a few inches by squeezing your glute, then lower slowly.'],
   risk:{back:'Lifting too high arches the lower back. Keep the lift small and stop before your waist moves.'}},
 
-bal_turnout_clamshell:{name:'Turnout clamshell', cat:'Legs', eq:'bw', uni:1, type:'reps', def:{sets:3,reps:15,wt:'bw'},
+bal_turnout_clamshell:{name:'Turnout clamshell', cat:'Legs', eq:'bw', uni:1, zone:'floor', portable:1, type:'reps', def:{sets:3,reps:15,wt:'bw'},
   m:{glutes:1, adductors:.25}, tempo:'1 sec up, pause 1, 2 sec down',
   setup:['Lie on your side with your hips and knees bent about 45 degrees and your feet stacked together.','Add a light loop band just above your knees later if you want more challenge.'],
   cues:['Keep your heels touching and lift your top knee open like a clamshell.','Stop before your top hip rolls backward.','Pause a second at the top, then lower slowly.'],
@@ -188,7 +188,7 @@ bal_turnout_clamshell:{name:'Turnout clamshell', cat:'Legs', eq:'bw', uni:1, typ
   why:'Strengthens the deep hip rotators behind healthy turnout and steady knees.',
   steps:['On your side, knees bent and feet together.','Open your top knee without rolling your hips back, pause, then lower.']},
 
-bal_center_balance:{name:'Passé balance hold', cat:'Warm-up', ph:'warm', warm:1, eq:'bw', uni:1, type:'time', def:{sets:1,sec:25,wt:'bw'},
+bal_center_balance:{name:'Passé balance hold', cat:'Warm-up', ph:'warm', warm:1, eq:'bw', uni:1, zone:'floor', portable:1, type:'time', def:{sets:1,sec:25,wt:'bw'},
   m:{}, hm:{calves:.5, glutes:.5, abs:.25}, wk:['Balance','Ankles and hips'], tempo:'Hold, steady breath',
   setup:['Stand tall near a chair or wall with your arms softly curved in front of your ribs.','Shift your weight cleanly onto one foot.'],
   cues:['Slide your other toes lightly up to your standing ankle or just below your knee, knee pointing gently out.','Grow tall through the crown of your head and tighten your standing glute.','Touch the chair lightly whenever you need to reset.'],
@@ -198,7 +198,7 @@ bal_center_balance:{name:'Passé balance hold', cat:'Warm-up', ph:'warm', warm:1
   steps:['Stand tall on one leg, other toes resting lightly by your ankle or calf.','Arms softly curved, hold steady. Then the other side.'],
   risk:{preg:'Balance shifts during pregnancy. Keep a hand resting lightly on a chair or wall.'}},
 
-bal_foot_doming:{name:'Arch lift', cat:'Warm-up', ph:'warm', warm:1, eq:'bw', uni:1, type:'reps', def:{sets:1,reps:10,wt:'bw'},
+bal_foot_doming:{name:'Arch lift', cat:'Warm-up', ph:'warm', warm:1, eq:'bw', uni:1, zone:'floor', portable:1, type:'reps', def:{sets:1,reps:10,wt:'bw'},
   m:{}, hm:{calves:.5}, wk:['Feet','Ankles'], tempo:'Hold 3 sec, relax',
   setup:['Sit in a chair (or stand tall) with bare or socked feet flat on the floor.'],
   cues:['Keep your toes long and flat on the floor without curling them.','Gently draw the ball of your foot toward your heel so your arch lifts slightly like a small dome.','Hold for 3 seconds, then relax completely.'],
@@ -209,7 +209,7 @@ bal_foot_doming:{name:'Arch lift', cat:'Warm-up', ph:'warm', warm:1, eq:'bw', un
 
 /* ==================== 3. ATHLETIC POWER AND AGILITY (9) ==================== */
 
-ply_squat_jump:{pw:1, nc:1, name:'Squat jump', cat:'Legs', eq:'bw', type:'reps', def:{sets:3,reps:6,wt:'bw'},
+ply_squat_jump:{pw:1, nc:1, name:'Squat jump', cat:'Legs', eq:'bw', zone:'floor', portable:1, type:'reps', def:{sets:3,reps:6,wt:'bw'},
   m:{quads:1, glutes:1, calves:.5}, tempo:'Explosive up, soft landing, reset',
   setup:['Stand with your feet about shoulder width apart, arms relaxed by your sides.'],
   cues:['Drop into a quick quarter-to-half squat as your arms swing back.','Drive up fast through your feet and swing your arms overhead into a comfortable jump.','Land quietly on the balls of your feet, let your heels down, bend your knees and hips, then pause a second before the next rep.'],
@@ -219,7 +219,7 @@ ply_squat_jump:{pw:1, nc:1, name:'Squat jump', cat:'Legs', eq:'bw', type:'reps',
   steps:['Quarter squat, arms back.','Jump straight up, then land softly with bent knees and reset.'],
   risk:{knee:'Jumping and landing load the knees. Keep jumps low or swap for quick step-ups if knees ache.', back:'Hard, stiff landings send shock up the lower back.', preg:'Jumping exercise. Skip from 20 weeks pregnant and before 12 weeks after birth.'}},
 
-ply_broad_jump:{pw:1, nc:1, name:'Standing broad jump', cat:'Legs', eq:'bw', type:'reps', def:{sets:3,reps:5,wt:'bw'},
+ply_broad_jump:{pw:1, nc:1, name:'Standing broad jump', cat:'Legs', eq:'bw', zone:'floor', portable:1, type:'reps', def:{sets:3,reps:5,wt:'bw'},
   m:{glutes:1, quads:1, hamstrings:.5, calves:.5}, tempo:'Explosive out, stick landing, reset',
   setup:['Stand tall with your feet hip width apart and clear floor space in front of you.'],
   cues:['Push your hips back into a quarter squat and swing your arms behind you.','Jump forward a comfortable distance (start small while you learn), swinging your arms ahead.','Land softly on both feet with knees bent and hips back, freeze for a second, then stand and walk back.'],
@@ -229,7 +229,7 @@ ply_broad_jump:{pw:1, nc:1, name:'Standing broad jump', cat:'Legs', eq:'bw', typ
   steps:['Hips back, arms swung behind you.','Jump forward comfortably, land quietly with hips back, and freeze.'],
   risk:{knee:'Forward landing puts braking force on the knees.', back:'Fast hip drive and landing shock can irritate a sore lower back.', preg:'Jumping exercise. Skip from 20 weeks pregnant and before 12 weeks after birth.'}},
 
-ply_lateral_skater:{pw:1, nc:1, name:'Skater hop', cat:'Legs', eq:'bw', uni:1, type:'reps', def:{sets:3,reps:8,wt:'bw'},
+ply_lateral_skater:{pw:1, nc:1, name:'Skater hop', cat:'Legs', eq:'bw', uni:1, zone:'floor', portable:1, type:'reps', def:{sets:3,reps:8,wt:'bw'},
   m:{glutes:1, quads:.5, calves:.5, adductors:.25}, tempo:'Hop, stick 1 sec, switch',
   setup:['Stand with knees slightly bent and room to step or hop side to side.'],
   cues:['Push off your right foot to hop sideways onto your left foot, swinging your arms naturally.','Land softly with a bent knee and hips back, letting your trailing foot tap behind you for balance if needed.','Hold steady for a second before hopping back to the other side.'],
@@ -239,7 +239,7 @@ ply_lateral_skater:{pw:1, nc:1, name:'Skater hop', cat:'Legs', eq:'bw', uni:1, t
   steps:['Soft knees, push off sideways onto the other foot.','Land quietly, steady yourself for a second, then hop back.'],
   risk:{knee:'Side-to-side single-leg landings challenge knee stability. Step instead of hop if knees feel sore.', preg:'Jumping and lateral impact. Skip from 20 weeks pregnant and before 12 weeks after birth.'}},
 
-ply_box_jump:{pw:1, nc:1, name:'Low step jump', cat:'Legs', eq:'bw', type:'reps', def:{sets:3,reps:5,wt:'bw'},
+ply_box_jump:{pw:1, nc:1, name:'Low step jump', cat:'Legs', eq:'bw', zone:'floor', type:'reps', def:{sets:3,reps:5,wt:'bw'},
   m:{quads:1, glutes:1, calves:.5}, tempo:'Explosive up, step down',
   setup:['Stand facing a sturdy low step or box (about 6 to 12 inches to start), a short step back.'],
   cues:['Dip into a quarter squat and swing your arms back.','Jump smoothly onto the center of the step with both feet.','Land softly in a partial squat, stand tall, and always step back down one foot at a time.'],
@@ -249,7 +249,7 @@ ply_box_jump:{pw:1, nc:1, name:'Low step jump', cat:'Legs', eq:'bw', type:'reps'
   steps:['Face a low sturdy step, quarter squat.','Jump up onto the center of the step, land softly, then step down.'],
   risk:{knee:'Explosive takeoff and landing can aggravate sore knees.', preg:'Jumping and trip risk on a step. Skip from 20 weeks pregnant and before 12 weeks after birth.'}},
 
-ath_pogo_hop:{pw:1, nc:1, name:'Mini pogo hops', cat:'Legs', eq:'bw', type:'reps', def:{sets:3,reps:12,wt:'bw'},
+ath_pogo_hop:{pw:1, nc:1, name:'Mini pogo hops', cat:'Legs', eq:'bw', zone:'floor', portable:1, type:'reps', def:{sets:3,reps:12,wt:'bw'},
   m:{calves:1, quads:.25}, tempo:'Quick, light bounces',
   setup:['Stand tall with feet hip width, knees almost straight (not locked), hands on hips or arms loose.'],
   cues:['Make tiny, quick hops straight up and down from your ankles, just an inch or two off the floor.','Stay on the balls of your feet and keep your landings quiet and springy.','Keep your torso tall without folding at the waist.'],
@@ -259,7 +259,7 @@ ath_pogo_hop:{pw:1, nc:1, name:'Mini pogo hops', cat:'Legs', eq:'bw', type:'reps
   steps:['Stand tall, knees soft.','Make tiny, light hops from your ankles, staying quiet on the balls of your feet.'],
   risk:{knee:'Repeated bouncing impact can bother sore knees.', preg:'Jumping exercise. Skip from 20 weeks pregnant and before 12 weeks after birth.'}},
 
-ath_lateral_shuffle:{name:'Side shuffle', cat:'Cardio', ph:'cardio', warm:1, cardio:1, lo:1, kind:'int', eq:'bw', type:'time', def:{sets:4,sec:30,wt:'bw'},
+ath_lateral_shuffle:{name:'Side shuffle', cat:'Cardio', ph:'cardio', warm:1, cardio:1, lo:1, kind:'int', eq:'bw', zone:'floor', portable:1, type:'time', def:{sets:4,sec:30,wt:'bw'},
   m:{}, hm:{quads:.5, glutes:.5, adductors:.5, calves:.5}, wk:['Agility','Legs'], tempo:'Quick steps, stay low',
   setup:['Clear 6 to 10 feet of space side to side.','Stand in a light athletic stance: knees soft, hips back slightly, hands up.'],
   cues:['Push off your outside foot and take two or three quick side steps without crossing your feet.','Plant softly, then shuffle back the other way.','Stay at a steady, low height instead of bobbing up and down.'],
@@ -269,7 +269,7 @@ ath_lateral_shuffle:{name:'Side shuffle', cat:'Cardio', ph:'cardio', warm:1, car
   steps:['Light athletic stance, knees bent.','Shuffle two or three quick steps to one side, then back, without crossing your feet.'],
   risk:{knee:'Quick side-to-side stopping can bother sore or unstable knees. Slow the pace down if needed.', preg:'Keep the pace smooth and conversational rather than all-out bursts, or swap for brisk walking.'}},
 
-ath_fast_feet:{name:'Quick feet', cat:'Cardio', ph:'cardio', warm:1, cardio:1, kind:'int', eq:'bw', type:'time', def:{sets:4,sec:20,wt:'bw'},
+ath_fast_feet:{name:'Quick feet', cat:'Cardio', ph:'cardio', warm:1, cardio:1, kind:'int', eq:'bw', zone:'floor', portable:1, type:'time', def:{sets:4,sec:20,wt:'bw'},
   m:{}, hm:{calves:.5, quads:.5}, wk:['Footwork','Heart and lungs'], tempo:'Fast, light steps',
   setup:['Stand in a light athletic stance with feet hip width and knees slightly bent.'],
   cues:['Run in place with tiny, fast steps on the balls of your feet, lifting each foot just an inch off the floor.','Pump your arms gently in rhythm.','Stay light and quiet, keeping your hips steady.'],
@@ -279,7 +279,7 @@ ath_fast_feet:{name:'Quick feet', cat:'Cardio', ph:'cardio', warm:1, cardio:1, k
   steps:['Light athletic stance, knees soft.','Take tiny, fast steps in place on the balls of your feet.'],
   risk:{knee:'Fast repeated impact can bother sore knees.', preg:'Hard interval bursts and quick bouncing. Swap for brisk marching in place during pregnancy and early postpartum.'}},
 
-ath_explosive_step_up:{pw:1, nc:1, name:'Quick step-up', cat:'Legs', eq:'bw', uni:1, type:'reps', def:{sets:3,reps:8,wt:'bw'},
+ath_explosive_step_up:{pw:1, nc:1, name:'Quick step-up', cat:'Legs', eq:'bw', uni:1, zone:'floor', type:'reps', def:{sets:3,reps:8,wt:'bw'},
   m:{quads:1, glutes:1, calves:.5}, tempo:'Fast drive up, controlled step down',
   setup:['Stand facing a sturdy low step or bench and place your whole right foot flat on top.'],
   cues:['Drive firmly through your top foot to stand up quickly, bringing your other knee up to hip height.','Stay balanced on the top foot (no need to leave the step).','Step back down slowly with control and reset before the next rep.'],
@@ -289,7 +289,7 @@ ath_explosive_step_up:{pw:1, nc:1, name:'Quick step-up', cat:'Legs', eq:'bw', un
   steps:['Whole foot on a sturdy step.','Drive up fast to bring the other knee high, then step down slowly.'],
   risk:{knee:'Forceful pushing through a bent knee can bother sore knees. Use a lower step.', preg:'Keep your standing foot planted without hopping and stay near a wall for balance.'}},
 
-ath_db_push_press:{pw:1, name:'Dumbbell push press', cat:'Push', eq:'pair', type:'reps', def:{sets:3,reps:8,wt:'15'},
+ath_db_push_press:{pw:1, name:'Dumbbell push press', cat:'Push', eq:'pair', zone:'db', type:'reps', def:{sets:3,reps:8,wt:'15'},
   m:{front_delts:1, side_delts:.5, triceps:.5, quads:.5, glutes:.25}, tempo:'Quick dip and drive, 2 sec down',
   setup:['Stand tall with feet hip width, holding a pair of dumbbells at shoulder height, palms facing in or slightly forward.','Brace your stomach and keep your ribs down.'],
   cues:['Make a quick, shallow dip of a few inches with your knees, torso upright.','Drive straight up through your legs and use that momentum to press the dumbbells overhead.','Lower the weights smoothly back to your shoulders and reset before the next rep.'],
@@ -310,7 +310,7 @@ mob_thoracic_open_book:{name:'Open book', cat:'Warm-up', ph:'warm', warm:1, eq:'
   why:'Frees up upper-back turn while keeping your lower back still, which helps a smooth golf backswing.',
   steps:['On your side, knees bent and stacked, arms straight ahead.','Sweep your top arm open behind you while keeping your knees together, then return.']},
 
-mob_golf_hip_tspine:{name:'Golf-stance torso turns', cat:'Warm-up', ph:'warm', warm:1, eq:'bw', type:'reps', def:{sets:1,reps:10,wt:'bw'},
+mob_golf_hip_tspine:{name:'Golf-stance torso turns', cat:'Warm-up', ph:'warm', warm:1, eq:'bw', zone:'floor', portable:1, type:'reps', def:{sets:1,reps:10,wt:'bw'},
   m:{}, hm:{upper_back:1, obliques:.5, glutes:.25}, wk:['Upper back','Hips'], tempo:'Smooth and controlled',
   setup:['Stand with feet shoulder width, knees soft, and cross your arms over your chest.','Hinge slightly forward from your hips into an easy golf posture with a flat back.'],
   cues:['Keep your hips as quiet as you can and turn your chest smoothly to one side, then the other.','Let your head stay steady, eyes looking down toward an imaginary ball.','Turn only as far as your upper back allows without rounding.'],
@@ -340,7 +340,7 @@ rot_thread_the_needle:{name:'Thread the needle', cat:'Warm-up', ph:'warm', warm:
   steps:['Hands and knees, hips steady.','Slide one arm under your chest, lower your shoulder gently, then return.'],
   risk:{knee:'Kneeling on hands and knees can bother sore knees. Pad under your knees or do seated turns.'}},
 
-rot_quadruped_twist:{name:'Hands-and-knees upper-back twist', cat:'Warm-up', ph:'warm', warm:1, eq:'bw', uni:1, type:'reps', def:{sets:1,reps:8,wt:'bw'},
+rot_quadruped_twist:{name:'Hands-and-knees upper-back twist', cat:'Warm-up', ph:'warm', warm:1, eq:'bw', uni:1, zone:'floor', portable:1, type:'reps', def:{sets:1,reps:8,wt:'bw'},
   m:{}, hm:{upper_back:1, obliques:.5}, wk:['Upper back','Rotation'], tempo:'2 sec up, pause, 2 sec down',
   setup:['Start on your hands and knees, then sit your hips halfway back toward your heels so your lower back stays locked.','Place one hand lightly behind your head.'],
   cues:['Press your planted hand gently into the floor.','Rotate your chest and lifted elbow up toward the ceiling as far as your upper back goes comfortably.','Lower your elbow back toward your planted wrist and repeat.'],
@@ -350,7 +350,7 @@ rot_quadruped_twist:{name:'Hands-and-knees upper-back twist', cat:'Warm-up', ph:
   steps:['Hands and knees, hips slightly back, one hand behind your head.','Turn your chest and elbow smoothly toward the ceiling, then lower back.'],
   risk:{knee:'Sitting back on bent knees can bother sore knees. Keep hips over knees with a pad, or do seated turns.'}},
 
-rot_seated_chair_twist:{name:'Seated upper-back turn', cat:'Warm-up', ph:'warm', warm:1, eq:'bw', uni:1, type:'reps', def:{sets:1,reps:8,wt:'bw'},
+rot_seated_chair_twist:{name:'Seated upper-back turn', cat:'Warm-up', ph:'warm', warm:1, eq:'bw', uni:1, zone:'floor', type:'reps', def:{sets:1,reps:8,wt:'bw'},
   m:{}, hm:{upper_back:1, obliques:.5}, wk:['Upper back','Rotation'], tempo:'Smooth, pause 1 sec',
   setup:['Sit tall near the front of a sturdy chair or bench with feet flat and knees squeezed lightly together (a pillow between your knees helps).','Cross your arms over your chest.'],
   cues:['Keep your knees completely even so neither one slides forward.','Breathe out and turn your chest and shoulders smoothly to one side.','Pause for a second, return to the middle, and repeat.'],
@@ -359,7 +359,7 @@ rot_seated_chair_twist:{name:'Seated upper-back turn', cat:'Warm-up', ph:'warm',
   why:'An easy, knee-friendly way to build upper-back rotation anywhere.',
   steps:['Sit tall, knees together, arms crossed over your chest.','Turn your chest smoothly to one side without letting your knees shift, then return.']},
 
-rot_wall_open_book:{name:'Standing wall windmill', cat:'Warm-up', ph:'warm', warm:1, eq:'bw', uni:1, type:'reps', def:{sets:1,reps:6,wt:'bw'},
+rot_wall_open_book:{name:'Standing wall windmill', cat:'Warm-up', ph:'warm', warm:1, eq:'bw', uni:1, zone:'floor', portable:1, type:'reps', def:{sets:1,reps:6,wt:'bw'},
   m:{}, hm:{upper_back:1, chest:.5, front_delts:.25}, wk:['Upper back','Shoulders'], tempo:'Slow big arc',
   setup:['Stand side-on about a foot from a wall, feet hip width, with both arms reaching straight ahead at shoulder height.'],
   cues:['Keep your inside hip gently steady and your knees soft.','Sweep your inside arm up along the wall, overhead and behind you in a big smooth arc, turning your chest to follow it.','Trace the same arc slowly back to the start.'],
@@ -368,7 +368,7 @@ rot_wall_open_book:{name:'Standing wall windmill', cat:'Warm-up', ph:'warm', war
   why:'Builds overhead reach and upper-back rotation standing up, with zero floor kneeling.',
   steps:['Stand side-on to a wall, arms straight ahead.','Sweep your inside arm up and back along the wall as your chest turns, then return.']},
 
-rot_band_archer:{name:'Band archer pull', cat:'Pull', eq:'band', uni:1, type:'reps', def:{sets:3,reps:12,wt:'bw'},
+rot_band_archer:{name:'Band archer pull', cat:'Pull', eq:'band', uni:1, zone:'floor', portable:1, type:'reps', def:{sets:3,reps:12,wt:'bw'},
   m:{upper_back:1, rear_delts:.5, obliques:.5, lats:.25}, tempo:'1 sec pull, pause 1, 2 sec return',
   setup:['Stand tall holding a light resistance band in front of your chest with straight arms, hands shoulder width.'],
   cues:['Keep your lead arm straight and steady in front of you.','Pull the other hand back like drawing a bowstring, letting your chest and upper back rotate smoothly with the elbow.','Keep your hips facing forward, pause a second, then return slowly.'],
@@ -379,7 +379,7 @@ rot_band_archer:{name:'Band archer pull', cat:'Pull', eq:'band', uni:1, type:'re
 
 /* ==================== 5. ROTATIONAL POWER FOR TENNIS (8) ==================== */
 
-rot_shadow_swing:{name:'Shadow swing drive', cat:'Warm-up', ph:'warm', warm:1, eq:'bw', uni:1, type:'reps', def:{sets:2,reps:10,wt:'bw'},
+rot_shadow_swing:{name:'Shadow swing drive', cat:'Warm-up', ph:'warm', warm:1, eq:'bw', uni:1, zone:'floor', portable:1, type:'reps', def:{sets:2,reps:10,wt:'bw'},
   m:{}, hm:{obliques:1, glutes:.5, front_delts:.25}, wk:['Rotation','Hips and core'], tempo:'Smooth load, crisp turn',
   setup:['Stand in an athletic side-on stance with knees soft and hands clasped loosely in front of your back hip.'],
   cues:['Push off your back foot, let your back heel pivot, and turn your hips first.','Let your chest and arms follow smoothly across your body like an easy forehand swing.','Reset with control before the next rep.'],
@@ -389,7 +389,7 @@ rot_shadow_swing:{name:'Shadow swing drive', cat:'Warm-up', ph:'warm', warm:1, e
   steps:['Side-on athletic stance, hands by your back hip.','Pivot your back heel, turn your hips, and sweep your hands smoothly across.'],
   risk:{back:'Snappy twisting can bother a sore lower back. Slow down and let your back foot pivot freely.', preg:'Keep the turn smooth and moderate rather than sharp and explosive.'}},
 
-rot_step_pivot_drive:{pw:1, name:'Step-and-pivot drive', cat:'Core', eq:'one', uni:1, type:'reps', def:{sets:3,reps:8,wt:'10'},
+rot_step_pivot_drive:{pw:1, name:'Step-and-pivot drive', cat:'Core', eq:'one', uni:1, zone:'db', type:'reps', def:{sets:3,reps:8,wt:'10'},
   m:{obliques:1, glutes:.5, quads:.5, abs:.5}, tempo:'Quick drive, controlled return',
   setup:['Stand tall holding one light dumbbell with both hands at chest height (or clasp your hands with no weight).'],
   cues:['Take a short step slightly forward onto your lead foot, loading that hip.','Pivot your back foot and turn your hips and chest briskly toward the lead side, pressing your hands slightly forward.','Stop smoothly with your core braced, then step back and reset.'],
@@ -399,7 +399,7 @@ rot_step_pivot_drive:{pw:1, name:'Step-and-pivot drive', cat:'Core', eq:'one', u
   steps:['Hold one light weight at your chest.','Step, pivot your back foot, and turn briskly through your hips and core, then reset.'],
   risk:{knee:'Pivoting requires the back foot to turn freely so the knee doesn\'t torque.', back:'Loaded twisting can irritate a sore lower back. Brace your core and use light weight.', preg:'Fast loaded twisting; from 20 weeks slow down and keep weight light or bodyweight.'}},
 
-rot_db_chop:{pw:1, name:'Dumbbell high-to-low chop', cat:'Core', eq:'one', uni:1, type:'reps', def:{sets:3,reps:10,wt:'10'},
+rot_db_chop:{pw:1, name:'Dumbbell high-to-low chop', cat:'Core', eq:'one', uni:1, zone:'db', type:'reps', def:{sets:3,reps:10,wt:'10'},
   m:{obliques:1, abs:.5, lats:.25, glutes:.5}, tempo:'Crisp chop down, 2 sec return',
   setup:['Stand with feet wider than hip width, holding one light dumbbell with both hands (or no weight).','Start with the weight raised outside one shoulder, arms mostly straight.'],
   cues:['Brace your stomach and pull the weight diagonally down across your body toward your opposite outer hip.','Bend your knees a little and pivot your back foot as you turn.','Control the weight back up to the starting shoulder without arching your back.'],
@@ -409,7 +409,7 @@ rot_db_chop:{pw:1, name:'Dumbbell high-to-low chop', cat:'Core', eq:'one', uni:1
   steps:['Hold one light weight outside one shoulder.','Chop diagonally down across to the opposite hip while pivoting your back foot, then return.'],
   risk:{back:'Loaded diagonal bending and twisting can aggravate a sore lower back. Keep your back flat and weight light.', preg:'Loaded trunk twisting; keep turns gentle, slow and light from 20 weeks.'}},
 
-rot_db_lift:{pw:1, name:'Dumbbell low-to-high lift', cat:'Core', eq:'one', uni:1, type:'reps', def:{sets:3,reps:10,wt:'10'},
+rot_db_lift:{pw:1, name:'Dumbbell low-to-high lift', cat:'Core', eq:'one', uni:1, zone:'db', type:'reps', def:{sets:3,reps:10,wt:'10'},
   m:{obliques:1, glutes:.5, front_delts:.5, abs:.5}, tempo:'Crisp drive up, 2 sec lower',
   setup:['Stand with feet wider than hip width, holding one light dumbbell with both hands (or no weight).','Hinge slightly with soft knees and start with the weight outside one hip.'],
   cues:['Push through your legs, pivot your back foot, and swing the weight smoothly up and across to above your opposite shoulder.','Stand tall at the top with your ribs down and glutes squeezed.','Lower back down across your body with control.'],
@@ -419,7 +419,7 @@ rot_db_lift:{pw:1, name:'Dumbbell low-to-high lift', cat:'Core', eq:'one', uni:1
   steps:['Slight hip hinge, one light weight outside one hip.','Pivot and drive it smoothly up and across past your opposite shoulder, then lower slowly.'],
   risk:{back:'Twisting up from a hinge under load can irritate a sore lower back.', preg:'Fast loaded twisting; slow the tempo and keep weight light or steady from 20 weeks.'}},
 
-rot_half_kneel_chop:{pw:1, name:'Half-kneeling chop', cat:'Core', eq:'one', uni:1, type:'reps', def:{sets:3,reps:10,wt:'10'},
+rot_half_kneel_chop:{pw:1, name:'Half-kneeling chop', cat:'Core', eq:'one', uni:1, zone:'db', type:'reps', def:{sets:3,reps:10,wt:'10'},
   m:{obliques:1, abs:.5, front_delts:.25}, tempo:'1 sec across, 2 sec return',
   setup:['Kneel on one knee (pad it with a folded towel) with your other foot flat in front of you.','Hold one light dumbbell with both hands outside your upper shoulder on the front-leg side (or use no weight).'],
   cues:['Squeeze the glute of your back leg so your hips stay facing straight ahead.','Pull the weight diagonally down across your body toward your opposite hip.','Return smoothly to the top without letting your torso wobble.'],
@@ -429,7 +429,7 @@ rot_half_kneel_chop:{pw:1, name:'Half-kneeling chop', cat:'Core', eq:'one', uni:
   steps:['Half-kneeling, hips square, weight outside the front-leg shoulder.','Pull diagonally down to the opposite hip, then return slowly.'],
   risk:{knee:'Kneeling on one knee can bother sore knees. Pad the knee well or do the standing chop.', back:'Loaded twisting; keep the weight light and your spine tall.', preg:'Loaded twisting; keep the turn smooth and modest from 20 weeks.'}},
 
-rot_band_chop:{name:'Quick band chop', cat:'Core', eq:'band', uni:1, type:'reps', def:{sets:3,reps:10,wt:'bw'},
+rot_band_chop:{name:'Quick band chop', cat:'Core', eq:'band', uni:1, zone:'floor', portable:1, type:'reps', def:{sets:3,reps:10,wt:'bw'},
   m:{obliques:1, abs:.5, lats:.25, glutes:.25}, tempo:'Crisp pull, 2 sec return',
   setup:['Anchor a resistance band above shoulder height (top of a closed door or high post) and stand side-on to it.','Hold the band with both hands, arms long, stepping out until there is light tension.'],
   cues:['Keep your arms mostly straight and turn your hips and chest briskly to pull the band diagonally down across your body.','Pivot your back heel so your hips turn smoothly with you.','Control the band slowly back to the start without letting it snap you back.'],
@@ -439,7 +439,7 @@ rot_band_chop:{name:'Quick band chop', cat:'Core', eq:'band', uni:1, type:'reps'
   steps:['High band anchor, stand side-on with arms long.','Pivot and pull diagonally down across your body, then return slowly.'],
   risk:{back:'Fast rotation under tension can bother a sore lower back. Pivot your feet and brace your abs.', preg:'Fast twisting; slow down to a steady pace during pregnancy.'}},
 
-rot_band_lift:{name:'Quick band low-to-high swing', cat:'Core', eq:'band', uni:1, type:'reps', def:{sets:3,reps:10,wt:'bw'},
+rot_band_lift:{name:'Quick band low-to-high swing', cat:'Core', eq:'band', uni:1, zone:'floor', portable:1, type:'reps', def:{sets:3,reps:10,wt:'bw'},
   m:{obliques:1, glutes:.5, front_delts:.5, abs:.5}, tempo:'Crisp drive up, 2 sec return',
   setup:['Anchor a resistance band low (bottom of a closed door or sturdy chair leg) and stand side-on to it.','Hold the band with both hands near your outside hip, knees soft.'],
   cues:['Push off your back foot, pivot your hips, and sweep your hands smoothly up and across past your far shoulder.','Finish tall with your core braced.','Return slowly back toward your starting hip.'],
@@ -449,7 +449,7 @@ rot_band_lift:{name:'Quick band low-to-high swing', cat:'Core', eq:'band', uni:1
   steps:['Low band anchor, stand side-on, hands near your hip.','Pivot and sweep smoothly up and across past your opposite shoulder, then return slowly.'],
   risk:{back:'Fast loaded twisting can irritate a sore lower back. Keep tension light and drive from the hips.', preg:'Fast twisting; keep movement smooth and controlled during pregnancy.'}},
 
-rot_band_punch:{name:'Band rotational punch', cat:'Core', eq:'band', uni:1, type:'reps', def:{sets:3,reps:10,wt:'bw'},
+rot_band_punch:{name:'Band rotational punch', cat:'Core', eq:'band', uni:1, zone:'floor', portable:1, type:'reps', def:{sets:3,reps:10,wt:'bw'},
   m:{obliques:1, chest:.5, front_delts:.5, glutes:.5}, tempo:'Crisp punch, 2 sec return',
   setup:['Anchor a resistance band at chest height behind you (doorknob or door anchor).','Hold one end in your back hand at your chest, standing in a split stance facing away from the anchor.'],
   cues:['Push through your back foot, pivot your hips forward, and punch your hand straight out ahead.','Let your chest rotate naturally into the punch without leaning way forward.','Return slowly with control to your chest.'],
@@ -461,7 +461,7 @@ rot_band_punch:{name:'Band rotational punch', cat:'Core', eq:'band', uni:1, type
 
 /* ==================== 6. LANDING SOFTLY FOR COURT SPORTS (8) ==================== */
 
-lnd_snap_down:{name:'Tall-to-short snap-down', cat:'Warm-up', ph:'warm', warm:1, eq:'bw', type:'reps', def:{sets:2,reps:8,wt:'bw'},
+lnd_snap_down:{name:'Tall-to-short snap-down', cat:'Warm-up', ph:'warm', warm:1, eq:'bw', zone:'floor', portable:1, type:'reps', def:{sets:2,reps:8,wt:'bw'},
   m:{}, hm:{quads:.5, glutes:.5, calves:.5}, wk:['Landing control','Legs'], tempo:'Quick drop, freeze 2 sec',
   setup:['Stand tall with feet hip width, rise up onto the balls of your feet and reach your arms overhead.'],
   cues:['Quickly pull your arms down beside your hips and drop into an athletic quarter-squat with your heels down.','Make your feet as quiet as possible and keep your knees lined up over your middle toes.','Freeze completely still for 2 seconds before standing back up.'],
@@ -471,7 +471,7 @@ lnd_snap_down:{name:'Tall-to-short snap-down', cat:'Warm-up', ph:'warm', warm:1,
   steps:['Rise tall on your toes, arms overhead.','Drop quickly into a quiet quarter-squat, knees over toes, and freeze 2 seconds.'],
   risk:{knee:'Quick squat braking loads the knees slightly; slow the drop down if knees ache.'}},
 
-lnd_single_leg_snap:{name:'One-leg snap-down', cat:'Warm-up', ph:'warm', warm:1, eq:'bw', uni:1, type:'reps', def:{sets:2,reps:6,wt:'bw'},
+lnd_single_leg_snap:{name:'One-leg snap-down', cat:'Warm-up', ph:'warm', warm:1, eq:'bw', uni:1, zone:'floor', portable:1, type:'reps', def:{sets:2,reps:6,wt:'bw'},
   m:{}, hm:{glutes:.5, quads:.5, calves:.5}, wk:['One-leg landing','Balance'], tempo:'Quick drop, freeze 2 sec',
   setup:['Stand tall on both feet, rise onto your toes and reach your arms overhead.'],
   cues:['Drop quickly into a quiet quarter-squat on one leg, lifting the other foot just off the floor.','Sit your hip slightly back and keep your standing knee pointing straight over your toes.','Freeze steady for 2 seconds without wobbling, then reset.'],
@@ -481,7 +481,7 @@ lnd_single_leg_snap:{name:'One-leg snap-down', cat:'Warm-up', ph:'warm', warm:1,
   steps:['Tall on both toes, arms overhead.','Drop quietly onto one bent leg, knee over toes, and freeze 2 seconds.'],
   risk:{knee:'Catching your body weight on one bent knee challenges knee control.', preg:'Quick single-leg balance catch; hold near a wall or skip later in pregnancy.'}},
 
-lnd_step_off_stick:{pw:1, nc:1, name:'Low step-off and stick', cat:'Legs', eq:'bw', type:'reps', def:{sets:3,reps:6,wt:'bw'},
+lnd_step_off_stick:{pw:1, nc:1, name:'Low step-off and stick', cat:'Legs', eq:'bw', zone:'floor', type:'reps', def:{sets:3,reps:6,wt:'bw'},
   m:{quads:1, glutes:.5, calves:.5}, tempo:'Step off, land quietly, freeze 2 sec',
   setup:['Stand near the front edge of a low sturdy step or bottom stair (about 4 to 8 inches high).'],
   cues:['Step one foot slightly forward off the edge and let yourself drop smoothly, without jumping up.','Land quietly on both feet at the same time, balls of feet then heels, hips sitting back into a quarter-squat.','Keep your knees aligned over your toes and freeze completely for 2 seconds.'],
@@ -491,7 +491,7 @@ lnd_step_off_stick:{pw:1, nc:1, name:'Low step-off and stick', cat:'Legs', eq:'b
   steps:['Stand on a low step, step smoothly off the edge.','Land quietly on both feet in a quarter-squat and freeze 2 seconds.'],
   risk:{knee:'Drop landings load the knees; start on the lowest step.', back:'Stiff landings jar the lower back.', preg:'Drop-landing impact. Skip from 20 weeks pregnant and before 12 weeks after birth.'}},
 
-lnd_mini_jump_stick:{pw:1, nc:1, name:'Small jump and stick', cat:'Legs', eq:'bw', type:'reps', def:{sets:3,reps:6,wt:'bw'},
+lnd_mini_jump_stick:{pw:1, nc:1, name:'Small jump and stick', cat:'Legs', eq:'bw', zone:'floor', portable:1, type:'reps', def:{sets:3,reps:6,wt:'bw'},
   m:{quads:1, glutes:1, calves:.5}, tempo:'Small jump, quiet landing, freeze 2 sec',
   setup:['Stand with feet hip width, knees soft.'],
   cues:['Make a small, easy vertical jump. Height doesn\'t matter here.','Land as quietly as you can: balls of feet first, heels down, hips sitting back, knees over toes.','Freeze completely still in your athletic stance for 2 seconds before standing up.'],
@@ -501,7 +501,7 @@ lnd_mini_jump_stick:{pw:1, nc:1, name:'Small jump and stick', cat:'Legs', eq:'bw
   steps:['Make a small vertical jump.','Land quietly with hips back and knees over toes, and freeze 2 seconds.'],
   risk:{knee:'Jump landing impact on knees.', back:'Stiff landings can jar a sore lower back.', preg:'Jumping exercise. Skip from 20 weeks pregnant and before 12 weeks after birth.'}},
 
-lnd_broad_hop_stick:{pw:1, nc:1, name:'Short forward hop and stick', cat:'Legs', eq:'bw', type:'reps', def:{sets:3,reps:6,wt:'bw'},
+lnd_broad_hop_stick:{pw:1, nc:1, name:'Short forward hop and stick', cat:'Legs', eq:'bw', zone:'floor', portable:1, type:'reps', def:{sets:3,reps:6,wt:'bw'},
   m:{glutes:1, quads:1, calves:.5}, tempo:'Short hop, stick 2 sec',
   setup:['Stand with feet hip width and a few feet of clear space ahead.'],
   cues:['Hop forward a short, comfortable distance (just a foot or two at first) from both feet.','Land quietly on both feet, sit your hips back to brake your momentum, and keep knees over toes.','Stick the landing for 2 seconds without taking an extra step.'],
@@ -511,7 +511,7 @@ lnd_broad_hop_stick:{pw:1, nc:1, name:'Short forward hop and stick', cat:'Legs',
   steps:['Hop forward a short distance off both feet.','Land softly, hips back, and freeze 2 seconds without stepping forward.'],
   risk:{knee:'Forward braking puts load on the front of the knees.', preg:'Jumping exercise. Skip from 20 weeks pregnant and before 12 weeks after birth.'}},
 
-lnd_lateral_hop_stick:{pw:1, nc:1, name:'Side hop and stick', cat:'Legs', eq:'bw', type:'reps', def:{sets:3,reps:6,wt:'bw'},
+lnd_lateral_hop_stick:{pw:1, nc:1, name:'Side hop and stick', cat:'Legs', eq:'bw', zone:'floor', portable:1, type:'reps', def:{sets:3,reps:6,wt:'bw'},
   m:{glutes:1, quads:.5, calves:.5, adductors:.25}, tempo:'Side hop, stick 2 sec',
   setup:['Stand tall beside an imaginary line on the floor, knees slightly bent.'],
   cues:['Make a small hop sideways over the line, taking off and landing on both feet together.','Land quietly with bent knees, hips back and knees tracking over your toes.','Freeze for 2 seconds before hopping back the other way.'],
@@ -521,7 +521,7 @@ lnd_lateral_hop_stick:{pw:1, nc:1, name:'Side hop and stick', cat:'Legs', eq:'bw
   steps:['Hop sideways over an imaginary line on both feet.','Land quietly with knees over toes and freeze 2 seconds, then hop back.'],
   risk:{knee:'Sideways braking challenges knee alignment.', preg:'Jumping exercise. Skip from 20 weeks pregnant and before 12 weeks after birth.'}},
 
-lnd_single_leg_hop_stick:{pw:1, nc:1, name:'One-leg hop and stick', cat:'Legs', eq:'bw', uni:1, type:'reps', def:{sets:3,reps:5,wt:'bw'},
+lnd_single_leg_hop_stick:{pw:1, nc:1, name:'One-leg hop and stick', cat:'Legs', eq:'bw', uni:1, zone:'floor', portable:1, type:'reps', def:{sets:3,reps:5,wt:'bw'},
   m:{quads:1, glutes:1, calves:.5}, tempo:'Tiny hop, freeze 2 sec',
   setup:['Stand on one leg with a soft knee and clear space in front of you.'],
   cues:['Make a tiny, controlled hop forward (just a few inches) and land back on the same foot.','Absorb the landing quietly with a bent knee and your hip sitting slightly back.','Keep your knee lined up over your middle toes and freeze for 2 seconds without putting the other foot down.'],
@@ -531,7 +531,7 @@ lnd_single_leg_hop_stick:{pw:1, nc:1, name:'One-leg hop and stick', cat:'Legs', 
   steps:['Balance on one leg and make a tiny hop forward onto the same foot.','Land quietly, knee over toes, and freeze 2 seconds.'],
   risk:{knee:'Single-leg landing puts higher load on the knee. Master two-foot landings first.', preg:'Single-leg jumping. Skip from 20 weeks pregnant and before 12 weeks after birth.'}},
 
-lnd_quarter_turn_stick:{pw:1, nc:1, name:'Quarter-turn jump and stick', cat:'Legs', eq:'bw', type:'reps', def:{sets:3,reps:6,wt:'bw'},
+lnd_quarter_turn_stick:{pw:1, nc:1, name:'Quarter-turn jump and stick', cat:'Legs', eq:'bw', zone:'floor', portable:1, type:'reps', def:{sets:3,reps:6,wt:'bw'},
   m:{quads:1, glutes:1, calves:.5, obliques:.25}, tempo:'Small turn, stick 2 sec',
   setup:['Stand with feet hip width and knees soft.'],
   cues:['Make a small jump and turn 90 degrees in the air to face the side.','Land quietly on both feet at the same time, feet square, knees aligned over toes and hips back.','Freeze for 2 seconds, then jump back 90 degrees to the start.'],
