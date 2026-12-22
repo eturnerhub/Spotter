@@ -246,7 +246,7 @@ const FB={};
         if(kn==0.||kn==2.){ float f2=min(max(0.,-uLS[0].x)*uLS[0].w,max(0.,-uLS[1].x)*uLS[1].w); oc*=1.-.6*smoothstep(1.4,2.1,f2)*smoothstep(8.,3.5,q.x)*smoothstep(-11.,-7.,q.y)*smoothstep(7.,2.,q.y)*smoothstep(0.,3.,q.z); } }
       vA=vec2(aK.y*oc, (kn==1.&&sg>0.)?1.-uMute.x*smoothstep(.2,.6,aL.x):(kn==2.&&sg>0.)?1.-uMute.y*smoothstep(.45,.75,aL.x):1.);
       vN=vec3(N.x,-N.y,-N.z); gl_Position=projectionMatrix*viewMatrix*vec4(P.x,-P.y,-P.z,1.); }`;
-  const FS=`precision highp float; varying vec3 vN,vR; varying vec4 vM0,vM1,vM2,vM3,vM4; varying vec2 vA; uniform vec3 uBase,uTrim,uCloth; uniform float uKit,uFit,uHW,uSW; uniform vec4 uHeat[${NG}]; uniform vec4 uPick; ${LIGHT}
+  const FS=`precision highp float; varying vec3 vN,vR; varying vec4 vM0,vM1,vM2,vM3,vM4; varying vec2 vA; uniform vec3 uBase,uTrim,uCloth; uniform float uKit,uFit,uSoft,uHW,uSW; uniform vec4 uHeat[${NG}]; uniform vec4 uPick; ${LIGHT}
     float cov=0.;
     void paint(float d,vec4 h,inout vec3 al,inout float gl,float mu,float sel){ if(h.a<=.002) return; float w=fwidth(d)*.8+.015, a=smoothstep(-w,w,d); if(a<=0.) return; cov=max(cov,a*mu*smoothstep(.0,.3,h.a)); float e=1.-smoothstep(0.,.55,d); vec3 c=mix(h.rgb,h.rgb*vec3(.62,.5,.5),e*.65); a*=h.a*mu; al=mix(al,c,a); gl+=a*(.16+uPick.z*sel); if(sel>0.){ float r=smoothstep(w*2.2+.30,w*.9+.12,d)*a; al=mix(al,vec3(1.,.90,.74),r*uPick.y*.9); gl+=r*uPick.y*.25; } }
     void main(){ vec3 N=normalize(vN), al=uBase; float gl=0.;
@@ -256,16 +256,16 @@ const FB={};
       // shorts, and her sports top, drawn on the resting body: hem, neckline and straps in front, a racer back behind
       if(uFit>.5){   // 1: shorts, 2: top and shorts
          float x=abs(vR.x), y=vR.y, k=smoothstep(-3.5,2.5,vR.z), nk=mix(38.+1.55*pow(max(0.,x-1.5),1.6),40.4+1.0*pow(max(0.,x-2.2),1.5),k), ar=mix(9.3+6.4*smoothstep(43.,31.,y),10.6+5.8*smoothstep(46.5,34.5,y),k);
-        float top=min(min(y-27.4,nk-y),(ar-x)*.9), le=(x-uHW)*.17365-y*.98481, sho=min(min(12.6-.5*k-y,15.5-le),26.-x), d=uFit>1.5? max(top,sho): sho, w=fwidth(d)*.75+.02; float a=smoothstep(-w,w,d); cm=a; cl=uCloth*(1.-.28*smoothstep(w+.34,w*.5+.2,abs(d-.75))); }
+        float top=min(min(y-27.4,nk-y),(ar-x)*.9), le=(x-uHW)*.17365-y*.98481, sho=min(min(12.6-.5*k-y,15.5-le),26.-x), d=uFit>1.5? max(top,sho): sho, w=fwidth(d)*.75+.02; float a=smoothstep(-w,w,d); cm=a; cl=mix(uCloth,uBase*.7,uSoft)*(1.-.28*smoothstep(w+.34,w*.5+.2,abs(d-.75))); }
       ${GA.map((a,g)=>`paint(${a},uHeat[${g}],al,gl,vA.y,step(abs(uPick.x-${g}.),.5));`).join(' ')}
-      al=mix(al,cl,cm*(1.-cov));   // the muscles show through what she wears
+      al=mix(al,cl,cm*(1.-cov));   // the muscles show through what they wear
       gl_FragColor=vec4(tone(studio(al,N,vA.x,0.,gl)),1.); }`;
   // the same body with every muscle in a flat colour of its own (red is its number, counting from 1): used once per tap to find what was tapped
   const PICK=`precision highp float; varying vec4 vM0,vM1,vM2,vM3,vM4; void main(){ float b=-.3,i=0.; ${GA.map((a,g)=>`if(${a}>b){ b=${a}; i=${g+1}.; }`).join(' ')} gl_FragColor=vec4(i/255.,0.,0.,1.); }`;
   FB.pickMat=U=>new THREE.ShaderMaterial({uniforms:U,vertexShader:VS,fragmentShader:PICK});
   const blankU=()=>{ const v3=()=>[new THREE.Vector3(),new THREE.Vector3()], v4=()=>[new THREE.Vector4(0,0,1,0),new THREE.Vector4(0,0,1,0)], one=()=>({value:new THREE.Vector3()}), q=()=>({value:new THREE.Vector4(0,0,0,1)});
     return Object.assign({uHip:one(),uTd:one(),uAn:one(),uLa:one(),uTu:one(),uNeck:one(),uSp:q(),uSb:{value:new THREE.Vector2()},uQc:q(),uQp:q(),uHd:q(),uSW:{value:19},uHW:{value:8},uBr:{value:0},uAJ:{value:v3()},uAE:{value:v3()},uAX:{value:v3()},uAD:{value:v3()},uDX:{value:null},uDM:one(),uJA:{value:Array.from({length:2*Math.ceil(NA/4)},()=>new THREE.Vector4())},uJL:{value:Array.from({length:2*Math.ceil((NS.H+NS.K)/4)},()=>new THREE.Vector4())},uAS:{value:v4()},uAQ:{value:v4()},uES:{value:v4()},uAT:{value:v3()},
-      uLJ:{value:v3()},uLK:{value:v3()},uLA:{value:v3()},uLS:{value:v4()},uLQ:{value:v4()},uKS:{value:v4()},uSQ:{value:v4()},uFS:{value:v4()},uFQ:{value:v4()},uTS:{value:v4()},uLT:{value:v3()},uMute:{value:new THREE.Vector2()},uHeat:{value:FB.MUS.map(()=>new THREE.Vector4(0,0,0,0))},uPick:q(),uFit:{value:0}},SHARE); };
+      uLJ:{value:v3()},uLK:{value:v3()},uLA:{value:v3()},uLS:{value:v4()},uLQ:{value:v4()},uKS:{value:v4()},uSQ:{value:v4()},uFS:{value:v4()},uFQ:{value:v4()},uTS:{value:v4()},uLT:{value:v3()},uMute:{value:new THREE.Vector2()},uHeat:{value:FB.MUS.map(()=>new THREE.Vector4(0,0,0,0))},uPick:q(),uFit:{value:0},uSoft:{value:0}},SHARE); };
   // a plain studio finish for hands, weights and kit (gl: how much it shines)
   FB.plain=(col,gl,skin)=>new THREE.ShaderMaterial({uniforms:Object.assign({uCol: skin? SHARE.uBase: {value:lin(col)},uGl:{value:gl||0},uA:{value:1}},SHARE),
     vertexShader:`${skin?'attribute vec2 aK;':''} varying vec3 vN; varying float vA; void main(){ vN=normalize(mat3(modelMatrix)*normal); vA=${skin?'aK.y':'1.'}; gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(position,1.); }`,

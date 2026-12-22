@@ -52,7 +52,7 @@ function heroMake(){
 
   /* ---- the scene ---- */
   const V=p=>new THREE.Vector3(p[0],-p[1],-p[2]), camDir=(yaw,pitch)=>{ const p=rad(yaw), f=rad(pitch), F=[-Math.cos(p),0,Math.sin(p)], R=[F[2],0,-F[0]], c=Math.cos(f), s=Math.sin(f); return {F:nrm3([F[0]*c,s,F[2]*c]), R, D:nrm3([-F[0]*s,c,-F[2]*s])}; };
-  function mount(cv){ unmount(); const scene=new THREE.Scene(), bld=BUILD, fig=FB.make(scene,bld,{lod:0}), floor=GL.floorDisc(120,50); scene.add(floor);
+  function mount(cv){ unmount(); const scene=new THREE.Scene(), bld=BUILD, fig=FB.make(scene,bld,{lod:0}), floor=GL.floorDisc(120,50); scene.add(floor); fig.U.uSoft.value=.86;   // every muscle is coloured here, so what they wear steps back to the colour of the body
     // the turntable: a thin ring on the floor that turns with the body, with a mark at the front
     const tm=FB.plain(FB.look.accent||'#c96a45',.1), ring=new THREE.Mesh(new THREE.TorusGeometry(33,.42,6,110),tm), mark=new THREE.Mesh(new THREE.BoxGeometry(4,.5,1),tm); ring.position.copy(V([120,GY+.25,0])); ring.rotation.x=Math.PI/2; ring.scale.z=.35; mark.position.copy(V([156,GY+.25,0])); scene.add(ring,mark);
     H={cv,scene,fig,floor,own:[ring,mark],holds:{},dbs:[],cords:[],sh:floor,size:0,bld:bodyKey?bodyKey(bld):'',cam:new THREE.PerspectiveCamera(FOV,1,100,2000),yaw:yaw0,v:0,to:null,y:HOME.y,z:HOME.z,W:0,Hh:0,t:0,last:0,br:0,cost:0,cur:FB.MUS.map(()=>null),pk:0,flash:0,rt:null,drag:null,dirty:true};
