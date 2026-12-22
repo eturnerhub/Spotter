@@ -4,7 +4,7 @@
    Sizes are in the figure's own units (see fig3d.js). Shapes that every clip shares are made once and kept (userData.keep). */
 const KIT=(()=>{
   if(typeof THREE==='undefined'||typeof FB==='undefined'||!FB.plain) return null;
-  const M={iron:FB.plain('#33343f',.30), face:FB.plain('#454755',.22), bar:FB.plain('#a4a7b6',.72), grip:FB.plain('#7f8292',.45), pad:FB.plain('#46435a',.10), padlt:FB.plain('#5a566f',.10), leg:FB.plain('#6b6c80',.38), frame:FB.plain('#565869',.34), step:FB.plain('#54516a',.08), mat:FB.plain('#3b394d',.04), wall:FB.plain('#b9b3bd',0), cable:FB.plain('#8b8ea3',.35), band:FB.plain('#e0744a',.1), rope:FB.plain('#3a3a46',.03), pin:FB.plain('#e8743f',.2)};
+  const M={iron:FB.plain('#33343f',.30), face:FB.plain('#454755',.22), bar:FB.plain('#a4a7b6',.72), grip:FB.plain('#7f8292',.45), pad:FB.plain('#46435a',.10), padlt:FB.plain('#5a566f',.10), leg:FB.plain('#6b6c80',.38), frame:FB.plain('#565869',.34), step:FB.plain('#54516a',.08), mat:FB.plain('#3b394d',.04), wall:FB.plain('#b9b3bd',0), cable:FB.plain('#8b8ea3',.35), band:FB.plain('#e0744a',.1), rope:FB.plain('#3a3a46',.03), pin:FB.plain('#e8743f',.2), ring:FB.plain('#b98a5e',.2), wood:FB.plain('#a97f58',.15), rubber:FB.plain('#2c2d37',.06), ball:FB.plain('#4b4d61',.12)};
   const GEO={}, keep=(k,f)=>{ if(!GEO[k]){ GEO[k]=f(); GEO[k].userData.keep=1; } return GEO[k]; }, mesh=(g,m)=>new THREE.Mesh(g,m);
   // a shape turned on a lathe: pts are [radius, height] from bottom to top; hard corners stay crisp because each gets its own small bevel
   const lathe=(pts,n)=>new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(Math.max(0,p[0]),p[1])),n||40);
@@ -54,7 +54,21 @@ const KIT=(()=>{
       put(mesh(rbox(6.4,4.2,22,1.2),M.leg),[x,top+2.1,z],tag); put(mesh(rbox(13,3,23,1.2),M.leg),[x,GY-1.5,z],tag); const n=11, h=3.1; for(let i=0;i<n;i++) put(mesh(keep('stk',()=>rbox(7.4,2.8,12,.7)),i===6?M.face:M.iron),[x,GY-5-i*h,z],tag); put(mesh(keep('sr',()=>new THREE.CylinderGeometry(.55,.55,1,8)),M.bar),[x,(top+GY-5-n*h)/2,z],tag,[1,GY-5-n*h-top,1]); put(mesh(keep('pn',()=>rbox(2.4,1.3,2.4,.5)),M.pin),[x-4.2,GY-5-6*h,z],tag);
       put(mesh(rbox(5.6,7,14.4,1.2),M.leg),[x,p.y,z],tag); wheel(put)(x-(z? 0: Math.sign(x-118))*3.4,p.y,z? z-Math.sign(z)*8.6: 0,tag); },
     pulley(put,p){ wheel(put)(p.x,p.y,0); put(mesh(rbox(2,9,4.6,.8),M.leg),[p.x,p.y-4.6,0]); },
+    // parallettes: a short grip on two feet, running front to back (p: x centre, z, h height, w length)
+    plet(put,p,GY){ const y=GY-p.h, L=p.w||26, bar=mesh(new THREE.CylinderGeometry(1.35,1.35,L,16),M.wood); bar.rotation.z=Math.PI/2; put(bar,[p.x,y,p.z]); for(const s of [-1,1]){ put(mesh(rbox(2.4,p.h,2.6,.8),M.frame),[p.x+s*(L/2-3),y+p.h/2,p.z]); put(mesh(rbox(3,2,12,.8),M.leg),[p.x+s*(L/2-3),GY-1,p.z]); } },
+    // dip bars: two rails front to back on posts, out of the way of the legs
+    dips(put,p,GY){ const L=p.w||46; for(const s of [-1,1]){ const z=s*(p.z||25), r=mesh(new THREE.CylinderGeometry(1.5,1.5,L,18),M.bar), g=mesh(new THREE.CylinderGeometry(1.72,1.72,17,18),M.grip); for(const q of [r,g]) q.rotation.z=Math.PI/2; put(r,[p.x,p.y,z]); put(g,[p.x+2,p.y,z]); const x=p.x-L/2+1.6; put(mesh(rbox(3.4,GY-p.y+2,3.4,.9),M.frame),[x,(p.y-2+GY)/2,z*1.02],{at:[x,z],r:0}); put(mesh(rbox(26,2.6,4.4,1.1),M.leg),[x+9,GY-1.3,z*1.02]); } put(mesh(rbox(3.4,3.4,2*(p.z||25),.9),M.frame),[p.x-L/2+1.6,GY-26,0]); },
+    // a barre: one wooden rail on two posts, running front to back beside the body
+    barre(put,p,GY){ const L=p.w||120; if(p.ax==='z'){ const o=mesh(new THREE.CylinderGeometry(1.7,1.7,L,18),M.wood); o.rotation.x=Math.PI/2; put(o,[p.x,p.y,0]); for(const s of [-1,1]){ const z=s*(L/2-9); put(mesh(rbox(3,GY-p.y,3,.9),M.frame),[p.x,(p.y+GY)/2,z]); put(mesh(rbox(26,2.6,4,1.1),M.leg),[p.x,GY-1.3,z]); } return; }
+      const o=mesh(new THREE.CylinderGeometry(1.7,1.7,L,18),M.wood); o.rotation.z=Math.PI/2; put(o,[p.x,p.y,p.z]); for(const s of [-1,1]){ const x=p.x+s*(L/2-9); put(mesh(rbox(3,GY-p.y,3,.9),M.frame),[x,(p.y+GY)/2,p.z],{at:[x,p.z],r:0}); put(mesh(rbox(4,2.6,26,1.1),M.leg),[x,GY-1.3,p.z]); } },
+    // a sturdy box for jumps and steps, with a rubber top
+    box(put,p,GY){ const cx=p.x+p.w/2, d=p.d||20; put(mesh(rbox(p.w,p.h-2,2*d,1.6),M.wood),[cx,GY-(p.h-2)/2,p.z||0]); put(mesh(rbox(p.w+.8,2.4,2*d+.8,.9),M.rubber),[cx,GY-p.h+1.2,p.z||0]); },
+    // a thin mat under knees, back or head
+    mat(put,p,GY){ put(mesh(rbox(p.w,1.8,2*(p.d||22),.8),M.mat),[p.x+p.w/2,GY-.5,p.z||0]); },
+    // an upright post, for anchors and for holding on to
+    post(put,p,GY){ const top=p.top==null?14:p.top, h=GY-top; put(mesh(rbox(3.8,h,3.8,1),M.frame),[p.x,(top+GY)/2,p.z||0],{at:[p.x,p.z||0],r:2}); put(mesh(rbox(20,2.8,20,1.2),M.leg),[p.x,GY-1.4,p.z||0],{at:[p.x,p.z||0],r:2}); if(p.y!=null) put(mesh(keep('ank',()=>rbox(5.6,4,5.6,1)),M.pin),[p.x,p.y,p.z||0],{at:[p.x,p.z||0],r:2}); },
     // a pull-up bar hung from two short arms, with darker grips where the hands go
-    pullbar(put,p){ const c=(y,r,h,z,m)=>{ const o=mesh(new THREE.CylinderGeometry(r,r,h,18),m); o.rotation.x=Math.PI/2; put(o,[p.x,y,z]); }; c(p.y,1.3,84,0,M.bar); for(const s of [-1,1]){ c(p.y,1.5,17,s*22,M.grip); put(mesh(rbox(3.6,19,3.4,1),M.frame),[p.x,p.y-7.6,s*42.4]); put(mesh(rbox(9,2.6,6,1),M.leg),[p.x,p.y-16.2,s*42.4]); } }
+    pullbar(put,p){ const c=(y,r,h,z,m)=>{ const o=mesh(new THREE.CylinderGeometry(r,r,h,18),m); o.rotation.x=Math.PI/2; put(o,[p.x,y,z]); }; const L=p.len||42; c(p.y,1.3,2*L,0,M.bar); for(const s of [-1,1]){ c(p.y,1.5,17,s*(L>46? L-13: 22),M.grip); put(mesh(rbox(3.6,19,3.4,1),M.frame),[p.x,p.y-7.6,s*(L+.4)]); put(mesh(rbox(9,2.6,6,1),M.leg),[p.x,p.y-16.2,s*(L+.4)]); } }
   };
-  return Object.assign(kit,{M,rbox,lathe,tube,dumbbell,barbell,ezbar,handle,kettlebell,plate,roller,rod}); })();
+  const ringGeo=()=>keep('rng',()=>new THREE.TorusGeometry(4.7,1.0,12,40));
+  return Object.assign(kit,{M,ringGeo,rbox,lathe,tube,dumbbell,barbell,ezbar,handle,kettlebell,plate,roller,rod}); })();

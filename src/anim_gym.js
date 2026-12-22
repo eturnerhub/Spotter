@@ -7,6 +7,7 @@
    Gym kit is drawn from a few plain pieces: benches, tilted pads (b:'tilt'), blocks and cable towers (z puts them off to
    one side), pulleys, and lines for cables, metal bars, plates and pads (k: cable, bar, plate, pad). Nothing loads from
    outside the page. */
+const AH={};   // the helpers below, shared with the other clip files
 const ANIM_GYM=(()=>{
   const GY=181, BT=146;   // floor and bench top (the same numbers as fig3d.js, which loads after the data)
   // the pieces most clips share
@@ -48,6 +49,7 @@ const ANIM_GYM=(()=>{
   // the ab wheel: from the knees, the hips and trunk glide out while the straight arms tilt just enough to keep the wheel on the floor
   function wheelKeys(n){ return Array.from({length:n+1},(_,i)=>{ const k=i/n, q=-4+44*k, hip=[112+42*Math.sin(q*D2R),175.5-42*Math.cos(q*D2R)], t=112-14*k, sy=hip[1]+47.4*Math.cos(t*D2R);
     const a=Math.acos(Math.max(-1,Math.min(1,(172-sy)/57)))/D2R; return {hip:hip.map(r1), t:r1(t), n:r1(-8+4*k), cv:r1(12-6*k), aN:[r1(a),r1(a),-11,-11], lN:[r1(-q),-90,-94,2]}; }); }
+  Object.assign(AH,{GY,BT,FT,STAND,SEAT,BACKV,RAIL,TOWER,cab,bar,pad,arm,T,D2R,vadd,vsub,vmul,vlen,r1,SHO,sweep,mixN,keysAlong,chopKeys,CHOP,ROPE,SLED,wheelKeys});
   const C={
 
 /* ==================== chest ==================== */
@@ -512,4 +514,6 @@ function gymEven(c){ const P=[c.A,c.M,c.B,...(c.keys||[])].filter(Boolean), A0=c
   for(const q of P) if(Array.isArray(q.hip)&&q.hip.length<3) q.hip=[q.hip[0],q.hip[1],0];
   if(A0) for(const f of ['n','sh']) if(A0[f]==null&&P.some(q=>q[f]!=null)) A0[f]=0;
   return c; }
-if(typeof EX!=='undefined') for(const [k,a] of Object.entries(ANIM_GYM)) if(EX[k]&&!EX[k].rec) EX[k].anim=gymEven(JSON.parse(JSON.stringify(a)));
+// put a set of clips on their moves; steps that were waiting for a pose keep their own places in the rep
+const setClips=C=>{ if(typeof EX!=='undefined') for(const [k,a] of Object.entries(C)) if(EX[k]&&!EX[k].rec){ const was=EX[k].anim||{}, c=gymEven(JSON.parse(JSON.stringify(a))); if(!c.stepU&&was.stepU) c.stepU=was.stepU; EX[k].anim=c; } };
+setClips(ANIM_GYM);

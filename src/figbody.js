@@ -306,7 +306,7 @@ const FB={};
   function axa(q){ let {x,y,z,w}=q; if(w<0){ x=-x; y=-y; z=-z; w=-w; } const s=Math.hypot(x,y,z); return s<1e-6? [0,0,1,0]: [x/s,y/s,z/s,2*Math.atan2(s,w)]; }
   const setQ=(v,q)=>v.set(q.x,q.y,q.z,q.w);
   function poseU(U,S,P,o){ const hx=[S.cv,S.tw,S.rl]; U.uHip.value.set(...S.hip); U.uTd.value.set(...S.tdir); U.uAn.value.set(...S.ant); U.uLa.value.set(...S.lat); U.uTu.value.set(...S.tU); U.uNeck.value.set(...S.neckB);
-    U.uSp.value.set(rad(S.cv),rad(S.tw),S.rl? rad(S.rl)*Math.max(0,-S.tdir[1]): 0,0);
+    U.uSp.value.set(rad(S.cv),rad(S.tw),S.rl? rad(S.rl)*Math.max(0,S.up0==null? -S.tdir[1]: S.up0): 0,0);
     const qc=Q(S.latU,S.tU,S.antU), qcI=qc.clone().invert(), pf= S.pc? S.pant: S.ant, pd= S.pc? S.pdir: S.tdir, qp=Q(cross3(pd,pf),pd,pf), qpI=qp.clone().invert(); setQ(U.uQc.value,qc); setQ(U.uQp.value,qp);
     { const hu=nrm3(sub3(S.headC,S.neckB)), hf=nrm3(orth3(S.headAnt,hu)), qh=qcI.clone().multiply(Q(cross3(hu,hf),hu,hf)); U.uHd.value.set(...axa(qh)); }
     const sb=[0,0];
@@ -316,7 +316,7 @@ const FB={};
         const el=dot3(du,S.tU); sb[i]=(P.sh||0)*.9+2.6*ss(-.1,.95,el); }   // reaching up lifts the shoulder blade and what's above it
       if(g){ const d0=[s*LD[0],LD[1],0], dt=nrm3(sub3(g.K,g.hipJ)), ds=nrm3(sub3(g.A,g.K));
         // the knee is a hinge, so the front of the thigh faces away from where the shin folds; a straight leg keeps the plain front
-        const hint=[dt[1],-dt[0],0], sp=orth3(ds,dt), b=ss(.12,.5,len3(sp)); let ft= len3(hint)<.05? S.pant: nrm3(hint); if(b>0) ft=nrm3(add3(mul3(ft,1-b),mul3(nrm3(sp),-b)));
+        const hint=S.zx? cross3(dt,S.zx): [dt[1],-dt[0],0], sp=orth3(ds,dt), b=ss(.12,.5,len3(sp)); let ft= len3(hint)<.05? S.pant: nrm3(hint); if(b>0) ft=nrm3(add3(mul3(ft,1-b),mul3(nrm3(sp),-b)));
         // the front of the shin is the front of the thigh turned round the knee by however far it's bent
         const fs=nrm3(orth3(add3(mul3(dt,len3(sp)),mul3(ft,dot3(dt,ds))),ds));
         const q1=limbQ(d0,0,dt,ft), q2=limbQ(d0,0,ds,mul3(fs,1)), [sw,tw]=split(qpI.clone().multiply(q1),d0), kr=q1.clone().invert().multiply(q2);

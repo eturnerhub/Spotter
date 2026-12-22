@@ -33,7 +33,7 @@ const GL={ok:false};
     const nf=an.nf||'', scene=new THREE.Scene(), rf=x=>x&&typeof x==='object'&&!Array.isArray(x)? x.r: x;   // a line end given as an offset from a hand still means the hand holds it
     // which hands are closed round something (-1 near, 1 far)
     const holds={}; for(const s of [-1,1]){ const own=x=>{ const q=rf(x); return typeof q==='string'&&(q==='Hc'||q==='H'+s||/^R/.test(q)); };
-      holds[s]= ['near','kbn'].includes(an.db)&&s>0||an.db==='far'&&s<0? (an.lines||[]).some(l=>(l.path||[l.a,l.b]).some(own)): (an.db&&!['none','hip','knee','barback','roller'].includes(an.db))||an.db==='barback'||(an.props||[]).some(p=>p.b==='pbar')||(an.lines||[]).some(l=>(l.path||[l.a,l.b]).some(own)); }
+      holds[s]= an.hold? an.hold===1||an.hold===(s<0?'near':'far'): ['near','kbn','kb1'].includes(an.db)&&s>0||(an.db==='far'||an.db==='kbf')&&s<0? (an.lines||[]).some(l=>(l.path||[l.a,l.b]).some(own)): (an.db&&!['none','hip','knee','barback','roller'].includes(an.db))||an.db==='barback'||(an.props||[]).some(p=>p.b==='pbar')||(an.lines||[]).some(l=>(l.path||[l.a,l.b]).some(own)); }
     const fig=FB.make(scene,bld,{lod:FB.lodFor(bld,px||500)}); fig.heat(m,/arm|both/.test(nf),/leg|both/.test(nf));
     // what the hands hold: dumbbells, a barbell or handle, or a kettlebell
     const size=DBSIZE[an.wt||'25']||7.6, dbs=[];
@@ -47,13 +47,14 @@ const GL={ok:false};
     const cords=(an.lines||[]).map(ln=>{ if(lineBends(ln)){ const o=new THREE.Mesh(new THREE.BufferGeometry(),{band:MAT.band,rope:MAT.rope}[ln.k]||MAT.cable); o.matrixAutoUpdate=false; o.frustumCulled=false; scene.add(o); return {o,ln,tube:1}; }
       // slab: a flat plate between two points, w wide each way (a leg press sled under both feet)
       if(ln.k==='slab'){ const gg=KIT.rbox(2*(ln.w||16),1,ln.th||4,.3); gg.translate(0,.5,0); const o=new THREE.Mesh(gg,MAT.pad); o.matrixAutoUpdate=false; scene.add(o); return {o,ln}; }
+      if(ln.k==='ring'){ const o=new THREE.Mesh(KIT.ringGeo(),MAT.ring); o.matrixAutoUpdate=false; scene.add(o); return {o,ln}; }
       const lk=LINEK[ln.k]||LINEK.cable, r=ln.r||lk.r, gg=KIT.rod(ln.k,r,ln.len);
       const o=new THREE.Mesh(gg,{band:MAT.band,rope:MAT.rope,bar:MAT.bar,plate:MAT.iron,pad:MAT.pad}[ln.k]||MAT.cable); o.matrixAutoUpdate=false; scene.add(o); return {o,ln}; });
     // benches, machines and frames (figkit.js); a tag says when a part would block the view and has to go
     const props=[], put=(o,at,tag,sc)=>{ o.position.copy(V(at)); if(sc) o.scale.set(...sc); scene.add(o); props.push({o,tag}); }, box=(a,b,mat,tag)=>put(new THREE.Mesh(new THREE.BoxGeometry(b[0]-a[0],b[1]-a[1],b[2]-a[2]),mat),[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2],tag);
     for(const p of (an.props||[])){
       if(p.b==='bench') KIT.bench(put,p,BT,GY); else if(p.b==='benchEnd') KIT.benchEnd(put,p,BT,GY); else if(p.b==='step') KIT.step(put,p,GY);
-      else if(p.b==='wall') box([p.x,24,-40],[p.x+6,GY,40],MAT.wall,{wall:p.x});
+      else if(p.b==='wall') box([p.x,p.top==null?24:p.top,-40],[p.x+6,GY,40],MAT.wall,{wall:p.x});
       else if(p.b==='sidewall') box([p.x,24,p.z],[p.x+p.w,GY,p.z+6],MAT.wall,{side:1});
       // a pad at an angle (see tiltGeo in fig3d.js), with its legs
       else if(p.b==='tilt') KIT.tilt((o,g)=>{ o.matrixAutoUpdate=false; place(o,V(g.c),V(g.u),V(g.n),V(cross3(g.u,g.n))); scene.add(o); props.push({o}); },put,p,tiltGeo(p),GY);
@@ -95,14 +96,14 @@ const GL={ok:false};
       // handle wraps it the way the grip says. fl blends flat and free so a hand lifting off the floor turns smoothly.
       const fl=a.fl||0, dfa=nrm3(sub3(a.H,a.E)), held=rig.holds[s]&&fl<.5, db=an.db;
       if(held){ H[s]={kind:'grip',dir:dfa,df:dfa,back:mul3(gripOf(an,S,s).palm,-1),off: db==='pair'||(db==='near'&&s<0)||(db==='far'&&s>0)? 2.5: 0}; continue; }
-      const lat=nrm3(cross3(dfa,a.fF)), fr=mul3(lat,(lat[2]*s<0?-1:1)), dir= fl>0? nrm3(add3(mul3(a.fd||[1,0,0],fl),mul3(dfa,1-fl))): dfa, back= fl>0? add3(mul3(a.bn||[0,-1,0],fl),mul3(fr,1-fl)): fr;
+      const lat=nrm3(cross3(dfa,a.fF)), fr=mul3(lat,(dot3(lat,S.zx||[0,0,1])*s<0?-1:1)), dir= fl>0? nrm3(add3(mul3(a.fd||[1,0,0],fl),mul3(dfa,1-fl))): dfa, back= fl>0? add3(mul3(a.bn||[0,-1,0],fl),mul3(fr,1-fl)): fr;
       H[s]={kind:fl>=.5?'open':'relax',dir,df:dfa,back,ext:-2*(1-fl),drop:1.4*fl}; }
     rig.fig.pose(S,P,H);
     const dp=dbPlace(an,S,rig.size);
     rig.dbs.forEach((g,i)=>{ const q=dp[i]; if(!q){ g.visible=false; return; } g.visible=true;
       const Y=V(q.u).normalize(), ref=Math.abs(Y.y)<.9? new THREE.Vector3(0,1,0): new THREE.Vector3(1,0,0), X=q.x? V(orth3(q.x,nrm3(q.u))).normalize(): new THREE.Vector3().crossVectors(Y,ref).normalize(), Z=new THREE.Vector3().crossVectors(X,Y);
       place(g,V(q.c),X,Y,Z); });
-    for(const cd of rig.cords){ if(cd.tube){ tubeGeo(cd,linePts(S,cd.ln),cd.ln.r||(LINEK[cd.ln.k]||LINEK.cable).r); continue; } const A=ptRef(S,cd.ln.a), B=ptRef(S,cd.ln.b); frame(cd.o,A,B,cd.ln.k==='slab'? orth3([1,0,0],nrm3(sub3(B,A))): [0,0,1],1); }
+    for(const cd of rig.cords){ if(cd.tube){ tubeGeo(cd,linePts(S,cd.ln),cd.ln.r||(LINEK[cd.ln.k]||LINEK.cable).r); continue; } const A=ptRef(S,cd.ln.a), B=ptRef(S,cd.ln.b); if(cd.ln.k==='ring'){ const s=/-1$/.test(cd.ln.b)?-1:1, Y=nrm3(sub3(A,B)), X=nrm3(orth3(gripOf(an,S,s).h,Y)); place(cd.o,V(add3(B,mul3(Y,4.7))),V(X),V(Y),V(cross3(X,Y))); continue; } frame(cd.o,A,B,cd.ln.k==='slab'? orth3([1,0,0],nrm3(sub3(B,A))): [0,0,1],1); }
     // the points of the body that shade the floor
     const B=rig.sh.material.uniforms.uB.value; let q=0; const put=(p,r)=>{ if(q<B.length) B[q++].set(p[0],GY+.35-p[1],p[2],r); };
     for(const s of [-1,1]){ const g=S.legs[s], a=S.arms[s]; if(g){ put(lerp3(g.heel,g.ball,.15),3.4); put(g.ball,3.3); put(lerp3(g.K,g.A,.5),4); put(g.K,5); put(lerp3(g.hipJ,g.K,.5),6.5); } if(a){ put(a.H,3); put(a.E,3.6); } }
@@ -138,7 +139,7 @@ const GL={ok:false};
     // only weights that hang from the hands care how the hands are moving; everything else is drawn from the cache
     const acc= sec!=null&&swings(an)? handAcc(an,sec,bld): null, moving= !!acc&&len3(acc)>40;
     const key= cacheOK&&!moving? [rk,u,mode,W,H,bld.bw,bld.waist,bld.sx,bld.f?1:0,bld.key||'',css.floor,css.lab,mOverride?JSON.stringify(mOverride):''].join('|'): null;
-    if(key&&PC.has(key)){ const c=PC.get(key); PC.delete(key); PC.set(key,c); const x=cv.getContext('2d'); x.clearRect(0,0,W,H); x.drawImage(c,0,0); return; }
+    if(key&&PC.has(key)){ const c=PC.get(key); PC.delete(key); PC.set(key,c); const x=cv.getContext('2d'); x.clearRect(0,0,W,H); x.globalAlpha=fadeOf(an,sec); x.drawImage(c,0,0); x.globalAlpha=1; return; }
     if(W>bufW||H>bufH){ bufW=Math.max(W,bufW); bufH=Math.max(H,bufH); R.setSize(bufW,bufH,false); }
     const rig=rigFor(an,m,bld,rk,H), P=poseAt(an,u); FIGACC= moving? acc: null; pose(rig,an,P,bld); FIGACC=null;
     FC.value.set(css.floor);
@@ -147,15 +148,15 @@ const GL={ok:false};
     const k=W/vbw, X0=vb.ext[0].x0, Y0=vb.y;
     views.forEach((v,i)=>{ const e=vb.ext[i], cam=camera(v, id==='STAND'? 120: ox, an), off= i? vb.off: 0;
       const px=Math.round((e.x0+off-X0)*k), pw=Math.round((e.x1-e.x0)*k);
-      for(const pr of rig.props) if(pr.tag) pr.o.visible= pr.tag.at? clearOf(pr.tag,cam,ox): pr.tag.zs? !(v==='side'&&pr.tag.zs<0): pr.tag.side? true: !((v==='front'&&pr.tag.wall>ox)||(v==='back'&&pr.tag.wall<ox));
+      for(const pr of rig.props) if(pr.tag) pr.o.visible= pr.tag.at? clearOf(pr.tag,cam,poses(an)._A.hip[0]): pr.tag.zs? !(v==='side'&&pr.tag.zs<0): pr.tag.side? true: !((v==='front'&&pr.tag.wall>ox)||(v==='back'&&pr.tag.wall<ox));
       const lc=cam; const camO=cameraFor(lc,e.x0,e.x1,Y0,Y0+vbh);
       FB.light(lc.F,lc.R,lc.D);
       R.setViewport(px,0,pw,H); R.setScissor(px,0,pw,H); R.render(rig.scene,camO); });
-    R.setScissorTest(false);
-    const x=cv.getContext('2d'); x.clearRect(0,0,W,H); x.drawImage(R.domElement,0,bufH-H,W,H,0,0,W,H);
+    R.setScissorTest(false); const fade=fadeOf(an,sec);
+    const x=cv.getContext('2d'); x.clearRect(0,0,W,H); x.globalAlpha=fade; x.drawImage(R.domElement,0,bufH-H,W,H,0,0,W,H); x.globalAlpha=1;
     if(mode==='both'&&id!=='STAND'){ x.font=`600 ${Math.round(8.5*k)}px Barlow, sans-serif`; x.fillStyle=css.lab; x.textBaseline='top';
       views.forEach((v,i)=>{ const e=vb.ext[i], off=i?vb.off:0; x.fillText(v==='side'?'Side':v==='back'?'Back':'Front',(e.x0+off-X0+5)*k,3*k); }); }
-    if(key){ const c=document.createElement('canvas'); c.width=W; c.height=H; c.getContext('2d').drawImage(cv,0,0); PC.set(key,c); if(PC.size>160) PC.delete(PC.keys().next().value); }
+    if(key&&fade===1){ const c=document.createElement('canvas'); c.width=W; c.height=H; c.getContext('2d').drawImage(cv,0,0); PC.set(key,c); if(PC.size>160) PC.delete(PC.keys().next().value); }
   };
   // a tower or a post goes only when it stands between the camera and the body; anywhere else it stays, so a cable always has somewhere to go
   const clearOf=(t,cam,ox)=>{ const v=[t.at[0]-ox,0,t.at[1]]; return !(dot3(v,cam.F)<-8&&Math.abs(dot3(v,cam.R))<t.r+15); };
@@ -179,6 +180,7 @@ const GL={ok:false};
       else if(p.b==='blk'){ for(const z of [-(p.d||13),p.d||13]) pts.push([p.x,p.y,(p.z||0)+z],[p.x+p.w,p.y+p.h,(p.z||0)+z]); }
       else if(p.b==='cable'){ for(const z of [-9,9]) pts.push([p.x,p.top||22,(p.z||0)+z],[p.x,GY,(p.z||0)+z]); }
       else if(p.b==='tilt') pts.push(...tiltCorners(p));
+      else for(const q of kitCorners(p)) pts.push(q);
     let hw=0,y0=1e9,y1=-1e9;
     for(let yaw=0;yaw<360;yaw+=20){ const c=orbitCam(yaw,cx,an); for(const p of pts){ const q=proj(p,c); hw=Math.max(hw,Math.abs(q[0])+10); y0=Math.min(y0,q[1]-12); y1=Math.max(y1,q[1]+8); } }
     return an._ob={cx,hw,y0,y1,w:2*hw,h:y1-y0}; }
@@ -192,11 +194,11 @@ const GL={ok:false};
     const rig=rigFor(an,m,bld,F.id,H); FIGACC= sec!=null&&swings(an)? handAcc(an,sec,bld): null; pose(rig,an,poseAt(an,u),bld); FIGACC=null; if(!css) css=themeColors(); FC.value.set(css.floor);
     const cam=orbitCam(yaw,ob.cx,an), ox=ob.cx, camPos=mul3(cam.F,-1);
     // a wall between the camera and the figure is hidden so it never blocks the view
-    for(const pr of rig.props) if(pr.tag){ pr.o.visible= pr.tag.at? clearOf(pr.tag,cam,ox): pr.tag.zs? camPos[2]*pr.tag.zs<.35: pr.tag.side? camPos[2]<.35: !((pr.tag.wall>ox&&camPos[0]>.2)||(pr.tag.wall<ox&&camPos[0]<-.2)); }
+    for(const pr of rig.props) if(pr.tag){ pr.o.visible= pr.tag.at? clearOf(pr.tag,cam,poses(an)._A.hip[0]): pr.tag.zs? camPos[2]*pr.tag.zs<.35: pr.tag.side? camPos[2]<.35: !((pr.tag.wall>ox&&camPos[0]>.2)||(pr.tag.wall<ox&&camPos[0]<-.2)); }
     const camO=cameraFor(cam,-ob.hw,ob.hw,ob.y0,ob.y1);
     FB.light(cam.F,cam.R,cam.D);
     R.setViewport(0,0,W,H); R.setScissorTest(false); R.clear(); R.render(rig.scene,camO);
-    const x=cv.getContext('2d'); x.clearRect(0,0,W,H); x.drawImage(R.domElement,0,bufH-H,W,H,0,0,W,H);
+    const x=cv.getContext('2d'); x.clearRect(0,0,W,H); x.globalAlpha=fadeOf(an,sec); x.drawImage(R.domElement,0,bufH-H,W,H,0,0,W,H); x.globalAlpha=1;
   };
   function vbW(vb,mode){ const E=vb.ext; return mode==='both'? (E[0].x1-E[0].x0)+10+(E[1].x1-E[1].x0): E[0].x1-E[0].x0; }
   function vbH(vb){ const p=vb.str.split(' '); return +p[3]; }
