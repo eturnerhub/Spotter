@@ -5390,10 +5390,10 @@ rec_theragun_glutes:recEx({name:'Massage gun: glutes', rec:'gun', tool:'massageg
 rec_theragun_upper_back:recEx({name:'Massage gun: shoulders and upper back', rec:'gun', tool:'massagegun', def:{sets:1,sec:60,wt:'bw'},
   hm:{traps:1, upper_back:.6, rear_delts:.4}, wk:['Shoulders','Upper back'], tempo:'Low speed near your neck',
   setup:['Sit tall and reach the gun over to the top of the opposite shoulder.'],
-  cues:['Use low speed on the top of your shoulders.','Sweep slowly out toward your shoulder joint.','Swap sides halfway.'],
+  cues:['Use low speed on the top of your shoulders.','Sweep slowly out toward your shoulder joint.','Spend about 30 seconds on each side.'],
   feel:'Tension easing across your shoulders.', avoid:['The front and sides of your neck.','The bony middle of your spine.'],
   why:'Eases tension in your shoulders from desk work and pressing.',
-  steps:['Sit tall, gun on low.','Sweep the top of the opposite shoulder.','Swap sides halfway.']}),
+  steps:['Sit tall, gun on low.','Sweep the top of the opposite shoulder.','Work about 30 seconds on each side.']}),
 rec_sauna:recEx({name:'Sauna', rec:'heat', tool:'sauna', heat:1, def:{sets:1,sec:600,wt:'bw'},
   hm:{}, wk:['Whole body'], tempo:'10 to 20 minutes, comfortable heat',
   setup:['Have water ready for afterwards.'],
@@ -8196,6 +8196,582 @@ if(typeof NEED_MORE!=='undefined'){
   Object.assign(NEED_MORE, NEED_KB_BAND);
 }
 
+/* ---------- Pack D: Cardio Machines, Turf Conditioning & Recovery ----------
+   72 vetted cardio, conditioning, mobility, myofascial & recovery moves
+   (44 new unique moves + 28 existing entries upgraded in place; zero duplicate IDs).
+   Every Pack D move carries:
+   - canonical station `zone` ('cardio' | 'floor' | 'recovery')
+   - `kind` ('steady' | 'int' | 'cond' | 'mob' | 'rec')
+   - offline 2024 Adult Compendium `met` estimate
+   - `nc: 1` so cardio/conditioning/recovery never inflates hypertrophy lifting bars
+   - `maxSec` caps where needed on high-impact drills and interval blocks
+   - unified safety (limits, supine_late_preg, high_impact, bone_caution) and Batch 3 inclusive tags. */
+
+const _ds=(limits=[],o={})=>({limits,supine_late_preg:o.sup?1:0,prone_preg:o.prn?1:0,high_impact:o.imp?1:0,bone_caution:o.bone?1:0});
+const _di=(s=0,oa=0,ol=0,sen=1,teen=1)=>({seated_ok:s?1:0,one_arm_ok:oa?1:0,one_leg_ok:ol?1:0,senior_ok:sen?1:0,teen_ok:teen?1:0});
+const _dr=o=>Object.assign({cat:'Recovery', ph:'cool', warm:1, nc:1, eq:'bw', type:'time', m:{}, anim:Object.assign({rec:1, db:'none', wt:'bw', tAB:1, tBA:1, props:[]},{stepU:(o.steps||[]).map((_,k)=>k)})}, o);
+
+const EX_CARDIO_REC = {
+
+/* ==================== 1. COMMERCIAL CARDIO MACHINES (16 moves) ==================== */
+
+incline_treadmill_walk:{name:'Incline treadmill walk (Zone 2)', cat:'Cardio', ph:'cardio', warm:1, cardio:1, lo:1, nc:1, eq:'bw', pillar:'cardio', zone:'cardio', kind:'steady', met:6.0, type:'time', def:{sets:1,sec:1200,wt:'bw'},
+  m:{}, hm:{glutes:.6, calves:.6, hamstrings:.4}, wk:['Heart','Glutes','Calves'], tempo:'Steady talk-through pace',
+  setup:['Set the treadmill to a brisk walking speed (about 3.0–3.5 mph) and raise the incline to 6–10%.','Stand tall with your hands swinging naturally—avoid hanging onto the front rail.'],
+  cues:['Keep a smooth heel-to-toe stride where you can speak in full sentences (Zone 2).','Relax your shoulders and breathe steadily through your nose and mouth.'],
+  feel:'Steady heart-rate elevation with warm glute and calf work and zero joint pounding.',
+  avoid:['Leaning back on the handrails, which takes away the incline work.','Cranking the speed so high you have to jog.'],
+  why:'Gold-standard joint-friendly Zone 2 aerobic base builder for any fitness level.',
+  steps:['Set treadmill to brisk walk at 6–10% incline, hands off rails.','Walk smoothly at a talk-through pace for the timer.'],
+  safety:_ds([],{}), inc:_di(0,0,0,1,1)},
+
+treadmill_easy_run:{name:'Treadmill easy run', cat:'Cardio', ph:'cardio', warm:1, cardio:1, nc:1, eq:'bw', pillar:'cardio', zone:'cardio', kind:'steady', met:8.3, type:'time', def:{sets:1,sec:1200,wt:'bw'},
+  m:{}, hm:{quads:.6, hamstrings:.6, calves:.8}, wk:['Heart','Legs'], tempo:'Conversational jog',
+  setup:['Set the treadmill to a 1% incline and an easy jogging pace you could hold for 20+ minutes.','Start with 2 minutes of brisk walking if you are still warming up.'],
+  cues:['Land softly beneath your hips with quick, quiet steps rather than overstriding.','Keep your shoulders loose and breathing conversational.'],
+  feel:'Smooth, rhythmic aerobic effort you could talk through in short sentences.',
+  avoid:['Turning an easy run into an all-out race.','Heavy heel striking far out in front of your body.'],
+  why:'Builds aerobic running efficiency while keeping recovery costs modest.',
+  steps:['Set 1% incline and a comfortable conversational jog.','Run with quick, quiet steps for the full timer.'],
+  safety:_ds(['knee'],{imp:1}), inc:_di(0,0,0,0,1)},
+
+treadmill_hill_int:{name:'Treadmill hill intervals', cat:'Cardio', ph:'cardio', warm:1, cardio:1, nc:1, eq:'bw', pillar:'conditioning', zone:'cardio', kind:'int', met:10.5, maxSec:60, type:'time', def:{sets:4,sec:45,wt:'bw'},
+  m:{}, hm:{glutes:.8, hamstrings:.6, calves:.8, quads:.6}, wk:['Heart','Legs','Power'], tempo:'Hard uphill push, easy walk between',
+  setup:['Raise the treadmill incline to 6–8% and pick a brisk, challenging run or power-hike speed.','Make sure you can step safely down to walking speed during rest.'],
+  cues:['Drive your knees forward and pump your arms rhythmically for the full work interval.','Bring the speed down to a calm walk during each rest window so your breathing settles.'],
+  feel:'Strong heart-rate spike and lower-body drive with softer landing forces than flat sprinting.',
+  avoid:['Slumping forward over the console.','Jumping off a fast-moving belt—slow it down cleanly instead.'],
+  why:'High-output aerobic and anaerobic conditioning with uphill glute and calf engagement.',
+  steps:['Set 6–8% incline and strong uphill effort for the work round.','Lower speed to an easy walk between rounds to recover.'],
+  safety:_ds(['knee'],{imp:1}), inc:_di(0,0,0,0,1)},
+
+stair_climber_steady:{name:'Stair climber steady state', cat:'Cardio', ph:'cardio', warm:1, cardio:1, lo:1, nc:1, eq:'bw', pillar:'cardio', zone:'cardio', kind:'steady', met:8.0, type:'time', def:{sets:1,sec:900,wt:'bw'},
+  m:{}, hm:{glutes:.8, quads:.8, calves:.6}, wk:['Heart','Glutes','Quads'], tempo:'Steady tall climb',
+  setup:['Start the stair climber at a steady pace (level 4–7) where you can stay tall without leaning on the rails.','Place your whole foot onto each step rather than tiptoeing.'],
+  cues:['Drive smoothly through your whole foot on every step with light fingertip balance only.','Keep your chest lifted and breathing calm and steady.'],
+  feel:'Deep aerobic work paired with continuous glute and quad burn, zero impact.',
+  avoid:['Propping your full bodyweight up on your elbows over the handrails.','Tiptoeing on the edges of the steps.'],
+  why:'High-calorie low-impact cardio that builds serious lower-body endurance.',
+  steps:['Step onto full stair surface at a steady pace, posture tall.','Climb smoothly with light rail touch only for the timer.'],
+  safety:_ds([],{}), inc:_di(0,0,0,1,1)},
+
+stair_climber_int:{name:'Stair climber intervals', cat:'Cardio', ph:'cardio', warm:1, cardio:1, lo:1, nc:1, eq:'bw', pillar:'conditioning', zone:'cardio', kind:'int', met:9.5, maxSec:60, type:'time', def:{sets:4,sec:45,wt:'bw'},
+  m:{}, hm:{glutes:.9, quads:.8, calves:.6}, wk:['Heart','Glutes','Quads'], tempo:'Fast climb, easy pace between',
+  setup:['Warm up at an easy stair speed, then bump up 3–4 levels for each hard interval.','Keep your torso tall and steps full-footed.'],
+  cues:['Push briskly through each step during the work burst without hunching over the rails.','Drop back to a slow, steady climb during rest rounds to catch your breath.'],
+  feel:'Sharp aerobic push and intense glute/quad conditioning with zero jumping impact.',
+  avoid:['Slouching onto the console when tired.','Taking tiny rushed half-steps.'],
+  why:'Delivers hard interval conditioning while sparing your knees and ankles from impact.',
+  steps:['Bump speed up for a strong tall climb during the work round.','Drop back to an easy recovery climb between rounds.'],
+  safety:_ds([],{}), inc:_di(0,0,0,0,1)},
+
+rower_z2:{name:'Rowing machine (Erg) Zone 2', cat:'Cardio', ph:'cardio', warm:1, cardio:1, lo:1, nc:1, eq:'bw', pillar:'cardio', zone:'cardio', kind:'steady', met:7.0, type:'time', def:{sets:1,sec:1200,wt:'bw'},
+  m:{}, hm:{lats:.6, upper_back:.6, quads:.6, hamstrings:.5}, wk:['Heart','Full body'], tempo:'18–22 strokes/min, smooth rhythm',
+  setup:['Set the damper to 3–5, strap your feet snugly across the widest part of your shoes, and sit tall.','Grip the handle lightly with straight wrists.'],
+  cues:['Drive first with your legs, lean slightly back, then pull the handle to your lower ribs—and reverse cleanly on the slide forward.','Keep a relaxed, talk-through Zone 2 pace with a slow, controlled recovery slide.'],
+  feel:'Full-body rhythmic aerobic work with zero joint pounding.',
+  avoid:['Yanking with your arms before your legs push.','Rounding your lower back at the front of the stroke.'],
+  why:'Trains over 80% of your muscles in one smooth, joint-friendly aerobic session.',
+  steps:['Damper 3–5, tall seat, feet strapped snugly.','Push legs, lean lightly, pull to ribs, then slide forward slowly at 18–22 spm.'],
+  safety:_ds([],{}), inc:_di(1,0,0,1,1)},
+
+rower_500m_int:{name:'Rowing machine 500m intervals', cat:'Cardio', ph:'cardio', warm:1, cardio:1, lo:1, nc:1, eq:'bw', pillar:'conditioning', zone:'cardio', kind:'int', met:10.5, maxSec:120, type:'time', def:{sets:4,sec:90,wt:'bw'},
+  m:{}, hm:{lats:.7, upper_back:.7, quads:.8, hamstrings:.6}, wk:['Heart','Full body','Power'], tempo:'Strong 26–30 spm drive, easy paddle between',
+  setup:['Set the damper to 4–6 and lock your feet snugly in the straps.','Sit tall with lats engaged before each hard piece.'],
+  cues:['Explode smoothly through your legs on every stroke while keeping your back flat and stroke clean.','Use the rest window to breathe deeply and paddle lightly so every interval stays crisp.'],
+  feel:'High-output full-body lung and leg conditioning without impact stress.',
+  avoid:['Rushing the recovery slide and losing leg power.','Jerking your lower back open early.'],
+  why:'Classic low-impact VO2-max conditioning benchmark for full-body stamina.',
+  steps:['Drive powerfully through legs at 26–30 spm for each hard interval.','Paddle lightly and breathe steadily between rounds.'],
+  safety:_ds(['back'],{}), inc:_di(1,0,0,0,1)},
+
+elliptical_cruise:{name:'Elliptical low-impact cruise', cat:'Cardio', ph:'cardio', warm:1, cardio:1, lo:1, nc:1, eq:'bw', pillar:'cardio', zone:'cardio', kind:'steady', met:5.0, type:'time', def:{sets:1,sec:1200,wt:'bw'},
+  m:{}, hm:{quads:.5, glutes:.5, upper_back:.4}, wk:['Heart','Whole body'], tempo:'Smooth, easy glide',
+  setup:['Step onto the pedals, grip the moving handles lightly, and choose a light-to-moderate resistance where the pedals never feel loose.','Stand tall with your heels resting down on the pedals.'],
+  cues:['Push and pull smoothly through both arms and legs at a comfortable, conversational rhythm.','Keep your chest lifted and knees tracking straight ahead.'],
+  feel:'Effortless, zero-impact aerobic cruising that loosens stiff joints.',
+  avoid:['Spinning wildly at zero resistance.','Leaning heavily forward onto the stationary grips.'],
+  why:'Ultra-gentle full-body aerobic choice for recovery days, sore knees, or building a base.',
+  steps:['Moderate resistance, heels grounded, tall posture.','Glide smoothly using arms and legs at a talk-through pace.'],
+  safety:_ds([],{}), inc:_di(0,0,0,1,1)},
+
+spin_bike_z2:{name:'Stationary / spin bike Zone 2', cat:'Cardio', ph:'cardio', warm:1, cardio:1, lo:1, nc:1, eq:'bw', pillar:'cardio', zone:'cardio', kind:'steady', met:6.8, type:'time', def:{sets:1,sec:1200,wt:'bw'},
+  m:{}, hm:{quads:.7, glutes:.5, calves:.4}, wk:['Heart','Legs'], tempo:'75–90 rpm, steady conversational pace',
+  setup:['Set saddle height so your knee keeps a soft bend at the bottom of the pedal stroke.','Add moderate resistance so your legs feel steady pressure without bouncing.'],
+  cues:['Spin smooth circles at 75–90 rpm while keeping your shoulders relaxed and grip light.','Keep your effort in Zone 2—steady breathing where full sentences still feel easy.'],
+  feel:'Clean aerobic warmth through your legs with zero pounding on knees or back.',
+  avoid:['Setting the seat too low so your knees cramp at the top.','Gripping the handlebars with tense shoulders.'],
+  why:'Reliable, joint-sparing aerobic work that pairs cleanly after lifting without slowing recovery.',
+  steps:['Seat set for a slight knee bend at bottom, moderate resistance.','Spin smoothly at 75–90 rpm in a talk-through Zone 2 effort.'],
+  safety:_ds([],{}), inc:_di(1,0,0,1,1)},
+
+spin_bike_climb_int:{name:'Spin bike climbing intervals', cat:'Cardio', ph:'cardio', warm:1, cardio:1, lo:1, nc:1, eq:'bw', pillar:'conditioning', zone:'cardio', kind:'int', met:9.5, maxSec:60, type:'time', def:{sets:5,sec:45,wt:'bw'},
+  m:{}, hm:{quads:.9, glutes:.7, calves:.5}, wk:['Heart','Legs','Power'], tempo:'Heavy seated/standing climb, light spin between',
+  setup:['Adjust saddle and handlebars securely and start with a comfortable warm-up spin.','Turn the resistance knob up to a challenging uphill gear for each work burst.'],
+  cues:['Drive smoothly through your whole pedal stroke at 60–75 rpm during the climb without rocking your hips wildly.','Dial resistance back down during rest intervals to spin your legs out freely.'],
+  feel:'Deep quad and glute burn paired with strong cardiovascular work, zero impact.',
+  avoid:['Bouncing up and down out of the saddle with too little resistance.','Locking your elbows hard onto the bars.'],
+  why:'Builds powerful lower-body conditioning and hill stamina safely on a bike.',
+  steps:['Turn resistance up to a heavy climb gear for the work interval.','Dial resistance down and spin easy between rounds.'],
+  safety:_ds([],{}), inc:_di(1,0,0,0,1)},
+
+air_bike_steady:{name:'Air / assault bike steady pace', cat:'Cardio', ph:'cardio', warm:1, cardio:1, lo:1, nc:1, eq:'bw', pillar:'cardio', zone:'cardio', kind:'steady', met:7.5, type:'time', def:{sets:1,sec:900,wt:'bw'},
+  m:{}, hm:{quads:.6, glutes:.5, chest:.4, upper_back:.4}, wk:['Heart','Full body'], tempo:'Even push-pull rhythm',
+  setup:['Set seat height for a slight knee bend at the bottom of the stroke and sit tall gripping both handles.','Start smoothly—the fan resistance climbs quickly if you surge.'],
+  cues:['Share the work evenly between pushing/pulling with your arms and pedaling with your legs.','Hold a steady, sustainable wattage where your breathing stays controlled.'],
+  feel:'Smooth, full-body aerobic heat with zero impact on joints.',
+  avoid:['Going out way too fast in the first two minutes.','Flaring your elbows wide or hunching your shoulders.'],
+  why:'Self-scaling low-impact conditioning that recruits upper and lower body together.',
+  steps:['Seat set for slight knee bend, tall posture.','Hold an even, sustainable arm-and-leg rhythm for the full timer.'],
+  safety:_ds([],{}), inc:_di(1,0,0,1,1)},
+
+air_bike_sprint_int:{name:'Air / assault bike sprint intervals', cat:'Cardio', ph:'cardio', warm:1, cardio:1, lo:1, nc:1, eq:'bw', pillar:'conditioning', zone:'cardio', kind:'int', met:11.5, maxSec:30, type:'time', def:{sets:5,sec:20,wt:'bw'},
+  m:{}, hm:{quads:.8, glutes:.6, chest:.5, upper_back:.5}, wk:['Heart','Full body','Power'], tempo:'Crisp hard sprint, easy spin between',
+  setup:['Check seat height and warm up with 2 minutes of easy pedaling first.','Keep your torso stacked and core braced before each sprint.'],
+  cues:['Ramp smoothly up to a strong, crisp 15–20 second burst driving arms and legs in sync.','Slow straight down to an easy recovery spin until your breathing settles for the next round.'],
+  feel:'Rapid peak heart-rate challenge with zero eccentric pounding afterward.',
+  avoid:['Throwing your torso side to side as fatigue builds.','Skipping the easy recovery spin between bursts.'],
+  why:'Short, intense zero-impact intervals that build peak anaerobic capacity fast.',
+  steps:['Drive arms and legs hard together for the short burst.','Spin gently between rounds until your breath steadies.'],
+  safety:_ds([],{}), inc:_di(1,0,0,0,1)},
+
+skierg_z2:{name:'SkiErg Zone 2', cat:'Cardio', ph:'cardio', warm:1, cardio:1, lo:1, nc:1, eq:'bw', pillar:'cardio', zone:'cardio', kind:'steady', met:7.0, type:'time', def:{sets:1,sec:900,wt:'bw'},
+  m:{}, hm:{lats:.7, triceps:.6, abs:.6, glutes:.4}, wk:['Heart','Upper body','Core'], tempo:'Smooth rhythmic pulls',
+  setup:['Stand (or sit on a sturdy bench/wheelchair) facing the SkiErg at arm\'s length with damper set to 3–5.','Grip the handles high overhead with relaxed shoulders.'],
+  cues:['Pull the handles smoothly down past your hips using your lats and abs together, finishing with a light hip hinge if standing.','Float your arms cleanly back up in a calm, repeatable Zone 2 rhythm.'],
+  feel:'Steady upper-body and core aerobic burn that gives tired legs a break.',
+  avoid:['Pulling only with your arms while your core stays slack.','Slamming the handles all the way up into the top stops.'],
+  why:'Upper-body-led low-impact cardio—ideal after heavy leg days or seated training.',
+  steps:['Damper 3–5, grip handles high standing or seated.','Pull smoothly down past hips engaging lats and core, then return with control.'],
+  safety:_ds([],{}), inc:_di(1,1,0,1,1)},
+
+skierg_int:{name:'SkiErg intervals', cat:'Cardio', ph:'cardio', warm:1, cardio:1, lo:1, nc:1, eq:'bw', pillar:'conditioning', zone:'cardio', kind:'int', met:10.0, maxSec:60, type:'time', def:{sets:4,sec:40,wt:'bw'},
+  m:{}, hm:{lats:.8, triceps:.7, abs:.7}, wk:['Heart','Upper body','Power'], tempo:'Crisp strong pulls, calm rest between',
+  setup:['Set damper to 4–6 and stand or sit tall in front of the SkiErg handles.','Brace your abs before starting each work burst.'],
+  cues:['Drive the handles down sharply through your lats and core on every stroke, keeping elbows softly bent.','Rest quietly between rounds so each burst stays fast and crisp.'],
+  feel:'Strong upper-body conditioning and core crunch with zero lower-body pounding.',
+  avoid:['Over-squatting or rounding your lower back as you tire.','Losing rhythm on the return overhead.'],
+  why:'Powerful zero-impact intervals that spare sore knees and legs.',
+  steps:['Pull hard through lats and core for each work round.','Shake out arms and breathe steadily between rounds.'],
+  safety:_ds([],{}), inc:_di(1,0,0,0,1)},
+
+recumbent_bike_flush:{name:'Recumbent bike easy flush', cat:'Cardio', ph:'cardio', warm:1, cardio:1, lo:1, nc:1, eq:'bw', pillar:'cardio', zone:'cardio', kind:'steady', met:4.5, type:'time', def:{sets:1,sec:900,wt:'bw'},
+  m:{}, hm:{quads:.5, glutes:.4}, wk:['Heart','Recovery','Legs'], tempo:'Easy 70–85 rpm spin',
+  setup:['Slide the recumbent seat until your leg keeps a gentle bend at full extension and rest your back comfortably against the pad.','Select a light resistance that feels smooth and effortless.'],
+  cues:['Pedal in relaxed, easy circles to circulate blood through tired legs without raising stress.','Keep breathing calm and nasal if comfortable.'],
+  feel:'Light, soothing leg flush with full back support and zero joint load.',
+  avoid:['Cranking resistance high enough to grind your knees.','Forcing a fast pace on an easy flush.'],
+  why:'The gentlest supported cardio option for sore backs, seniors, or active recovery.',
+  steps:['Adjust seat for comfortable back support and slight knee bend.','Spin easily at light resistance to flush out tired legs.'],
+  safety:_ds([],{}), inc:_di(1,0,0,1,1)},
+
+outdoor_tempo_run:{name:'Outdoor / track tempo run', cat:'Cardio', ph:'cardio', warm:1, cardio:1, nc:1, eq:'bw', pillar:'cardio', zone:'floor', kind:'steady', met:9.8, type:'time', def:{sets:1,sec:1200,wt:'bw'},
+  m:{}, hm:{quads:.7, hamstrings:.7, calves:.9, glutes:.6}, wk:['Heart','Legs','Stamina'], tempo:'Comfortably hard steady rhythm',
+  setup:['Warm up with 5 minutes of easy jogging before picking up to a smooth "comfortably hard" tempo pace.','Pick a flat path, park loop, or track with even footing.'],
+  cues:['Hold a steady, rhythmic cadence where you can speak a few words at a time—strong but controlled.','Keep your shoulders dropped and arms swinging forward and back, not across your chest.'],
+  feel:'Sustained, focused aerobic work right below threshold.',
+  avoid:['Sprinting the first half and fading hard in the second.','Running on uneven ground when fatigued.'],
+  why:'Raises your sustainable aerobic ceiling and running stamina.',
+  steps:['After a short easy warm-up, settle into a comfortably hard pace.','Hold steady, controlled form for the full timer.'],
+  safety:_ds(['knee'],{imp:1}), inc:_di(0,0,0,0,1)},
+
+/* ==================== 2. GYM CONDITIONING & TURF (10 new + 2 upgraded = 12) ==================== */
+/* Upgraded in EX_CARDIO_REC_UPGRADES: shadow_boxing, jump_rope */
+
+heavy_sled_push:{name:'Heavy sled push', cat:'Cardio', ph:'cardio', warm:1, cardio:1, lo:1, nc:1, eq:'bw', pillar:'conditioning', zone:'floor', kind:'cond', met:8.0, maxSec:45, type:'time', def:{sets:4,sec:30,wt:'bw'},
+  m:{}, hm:{quads:.9, glutes:.9, calves:.7, abs:.6}, wk:['Legs','Power','Conditioning'], tempo:'Strong lean, steady drive',
+  setup:['Load a turf sled with a challenging but smooth-gliding weight and grip the uprights with arms straight or elbows locked close.','Lean into a ~45° forward sprint angle with a flat back.'],
+  cues:['Drive through the balls of your feet with powerful, deliberate steps, keeping your hips low and spine straight.','Rest calmly between pushes so every turf length stays strong.'],
+  feel:'Massive leg and lung burn with almost zero next-day muscle soreness (pure concentric work).',
+  avoid:['Letting your lower back sag or arching your neck up.','Loading so heavy the sled stalls completely.'],
+  why:'Builds raw lower-body drive and conditioning without the joint wear of running.',
+  steps:['Grip uprights, lean ~45° forward with straight spine.','Drive powerfully across the turf with steady steps, then rest between rounds.'],
+  safety:_ds(['back'],{}), inc:_di(0,0,0,0,1)},
+
+backward_sled_drag:{name:'Backward sled drag', cat:'Cardio', ph:'cardio', warm:1, cardio:1, lo:1, nc:1, eq:'bw', pillar:'conditioning', zone:'floor', kind:'cond', met:7.0, maxSec:60, type:'time', def:{sets:4,sec:40,wt:'bw'},
+  m:{}, hm:{quads:.9, glutes:.6, calves:.5}, wk:['Quads','Knee health','Conditioning'], tempo:'Smooth deliberate backward steps',
+  setup:['Attach straps or a waist belt to a light-to-moderate turf sled and face the sled with arms straight and chest tall.','Clear the turf lane behind you before stepping back.'],
+  cues:['Step smoothly backward toe-to-heel, extending each knee cleanly on every stride.','Keep a steady rhythm—no jerking on the straps.'],
+  feel:'Warm, deep quad pump right around the knee with zero harsh impact.',
+  avoid:['Leaning way forward or tripping over rushed steps.','Starting too heavy before your knees warm up.'],
+  why:'Knee-friendly concentric quad conditioning widely used for resilient knees and turf work.',
+  steps:['Face sled holding straps with arms straight and chest tall.','Walk smoothly backward extending each knee cleanly across the turf.'],
+  safety:_ds([],{}), inc:_di(0,0,0,1,1)},
+
+battle_rope_waves:{name:'Battle rope alternating waves', cat:'Cardio', ph:'cardio', warm:1, cardio:1, lo:1, nc:1, eq:'bw', pillar:'conditioning', zone:'floor', kind:'cond', met:8.5, maxSec:60, type:'time', def:{sets:4,sec:30,wt:'bw'},
+  m:{}, hm:{front_delts:.7, forearms:.7, upper_back:.6, abs:.6}, wk:['Heart','Arms','Core'], tempo:'Fast smooth waves',
+  setup:['Stand in a soft athletic half-squat (or sit tall on a sturdy bench) holding the ends of the battle ropes with thumbs up.','Leave a little slack so waves travel cleanly all the way to the anchor.'],
+  cues:['Alternate whipping your arms up and down briskly while keeping your torso quiet and ribs braced.','Breathe steadily—never hold your breath during the round.'],
+  feel:'Fast upper-body conditioning and heart-rate surge with zero lower-body impact.',
+  avoid:['Shrugging your shoulders up around your ears.','Standing with locked knees and swaying backward.'],
+  why:'High-energy upper-body and core conditioning that works standing or seated.',
+  steps:['Athletic stance or seated tall, thumbs up on rope ends.','Send fast alternating waves all the way to the anchor with steady breaths.'],
+  safety:_ds(['shoulder'],{}), inc:_di(1,0,0,1,1)},
+
+battle_rope_slams:{name:'Battle rope power slams', cat:'Cardio', ph:'cardio', warm:1, cardio:1, lo:1, nc:1, eq:'bw', pillar:'conditioning', zone:'floor', kind:'cond', met:9.5, maxSec:45, type:'time', def:{sets:4,sec:25,wt:'bw'},
+  m:{}, hm:{lats:.7, abs:.7, front_delts:.7, glutes:.5}, wk:['Heart','Power','Full body'], tempo:'Explosive double slams',
+  setup:['Take an athletic stance with feet outside hip width gripping both ends of the battle rope.','Brace your core before lifting both ropes together.'],
+  cues:['Raise both ropes smoothly overhead, then snap your hips back slightly as you slam both ropes hard into the turf together.','Reset cleanly into the next slam with crisp rhythm.'],
+  feel:'Explosive full-body power and quick conditioning spike.',
+  avoid:['Rounding your lower back at the bottom of the slam.','Losing control of your breathing.'],
+  why:'Builds explosive upper-and-core power output without jumping impact.',
+  steps:['Athletic stance gripping both ropes.','Lift ropes high and slam both hard into the floor using lats and core.'],
+  safety:_ds(['shoulder','back'],{}), inc:_di(0,0,0,0,1)},
+
+med_ball_rot_slam:{name:'Medicine ball rotational slam', cat:'Cardio', ph:'cardio', warm:1, cardio:1, nc:1, pw:1, eq:'bw', pillar:'sports', zone:'floor', kind:'cond', met:8.0, uni:1, type:'reps', def:{sets:3,reps:6,wt:'bw'},
+  m:{}, hm:{obliques:.9, abs:.7, lats:.6, glutes:.5}, wk:['Power','Core','Rotation'], tempo:'Crisp athletic slam, clean reset',
+  setup:['Stand tall holding a soft non-bounce slam ball (6–12 lb) with feet outside shoulder width.','Pivot cleanly on your back foot so your hips rotate freely.'],
+  cues:['Swing the ball in a smooth arc up and over to one side, then drive through your hips and obliques to slam it outside your opposite foot.','Catch cleanly (or pick up with a flat back) and repeat crisply.'],
+  feel:'Athletic rotational power across your obliques, lats, and hips.',
+  avoid:['Twisting hard from your lower back with glued-down feet.','Using a high-bounce ball that can rebound toward your face.'],
+  why:'Develops crisp rotational power for golf, tennis, and court sports without inflating lifting volume.',
+  steps:['Hold non-bounce slam ball, pivot feet freely.','Arc ball up and slam crisply outside opposite foot, then reset. Then the other side.'],
+  safety:_ds(['back'],{bone:1}), inc:_di(0,0,0,0,1)},
+
+med_ball_oh_slam:{name:'Medicine ball overhead slam', cat:'Cardio', ph:'cardio', warm:1, cardio:1, nc:1, pw:1, eq:'bw', pillar:'sports', zone:'floor', kind:'cond', met:8.0, type:'reps', def:{sets:3,reps:6,wt:'bw'},
+  m:{}, hm:{lats:.8, abs:.8, glutes:.5}, wk:['Power','Full body'], tempo:'Tall reach, crisp slam',
+  setup:['Stand hip-width holding a soft non-bounce slam ball (8–15 lb) in front of your hips.','Brace your abs before reaching tall.'],
+  cues:['Reach the ball high overhead while staying tall, then drive your ribs down and hips back to slam it straight down in front of your feet.','Hinge cleanly with a flat back to scoop it up for the next crisp rep.'],
+  feel:'Explosive lat and core snap with zero jumping landing stress.',
+  avoid:['Arching your lower back sharply as you reach overhead.','Slouching with a rounded spine to pick up the ball.'],
+  why:'Safe, approachable full-body power slam that keeps sets crisp at 5–8 reps.',
+  steps:['Reach non-bounce slam ball tall overhead.','Snap lats and abs to slam straight down in front of feet, then scoop cleanly.'],
+  safety:_ds(['shoulder'],{}), inc:_di(0,0,0,0,1)},
+
+box_jump_step_down:{name:'Box jump with step-down', cat:'Cardio', ph:'cardio', warm:1, cardio:1, nc:1, pw:1, eq:'bw', pillar:'sports', zone:'floor', kind:'cond', met:8.0, type:'reps', def:{sets:3,reps:6,wt:'bw'},
+  m:{}, hm:{quads:.8, glutes:.8, calves:.7}, wk:['Power','Legs'], tempo:'Explosive jump, quiet land, step down',
+  setup:['Stand arm\'s length facing a sturdy plyo box (12–24 inches) with feet hip-width.','Start with a modest height where you can land tall and quiet.'],
+  cues:['Swing your arms back into a quick quarter-squat, jump softly onto the center of the box, and stand all the way tall.','Always step down one foot at a time—never rebound-jump backward off the box.'],
+  feel:'Crisp explosive leg power with quiet, controlled landings.',
+  avoid:['Jumping backward off the box (hard on Achilles tendons).','Landing in a deep collapsed squat on a box that is too high.'],
+  why:'Trains pure lower-body explosive power while stepping down protects your joints.',
+  steps:['Quick quarter-squat and arm swing, jump softly onto box center.','Stand tall, then step down one foot at a time before the next rep.'],
+  safety:_ds(['knee'],{imp:1}), inc:_di(0,0,0,0,1)},
+
+kb_emom_cond:{name:'Kettlebell EMOM conditioning', cat:'Cardio', ph:'cardio', warm:1, cardio:1, lo:1, nc:1, eq:'bw', pillar:'conditioning', zone:'floor', kind:'cond', met:8.5, maxSec:45, type:'time', def:{sets:5,sec:30,wt:'bw'},
+  m:{}, hm:{glutes:.8, hamstrings:.7, forearms:.6, abs:.5}, wk:['Heart','Posterior chain','Conditioning'], tempo:'Crisp work burst, rest remainder of minute',
+  setup:['Pick a comfortable kettlebell you can swing cleanly for 10–12 crisp reps with zero lower-back fatigue.','Stand with clear floor space ahead of you.'],
+  cues:['Perform crisp hip-hinge swings for the work burst, park the bell cleanly, and breathe calmly until the next minute begins.','Stop early if your hinge loses snap.'],
+  feel:'Strong aerobic and hip-power conditioning with built-in recovery every minute.',
+  avoid:['Grinding tired reps with a rounded lower back.','Picking a bell too heavy to swing crisply.'],
+  why:'Structured interval conditioning that keeps technique sharp from minute one to the finish.',
+  steps:['Hinge and swing kettlebell crisply for the work burst.','Park bell cleanly and recover for the rest of the round.'],
+  safety:_ds(['back'],{}), inc:_di(0,0,0,0,1)},
+
+farmers_walk_shuttle:{name:'Farmer\'s walk shuttle', cat:'Cardio', ph:'cardio', warm:1, cardio:1, lo:1, nc:1, eq:'bw', pillar:'conditioning', zone:'floor', kind:'cond', met:6.5, maxSec:60, type:'time', def:{sets:4,sec:40,wt:'bw'},
+  m:{}, hm:{forearms:.9, traps:.8, obliques:.6, glutes:.5}, wk:['Grip','Core','Conditioning'], tempo:'Brisk tall walk, smooth turns',
+  setup:['Pick up a pair of challenging dumbbells or kettlebells using a flat-back hinge and stand tall with shoulders packed down.','Choose a clear 10–15 yard lane to walk back and forth.'],
+  cues:['Take quick, smooth, upright steps without letting the weights swing into your legs.','Keep your chest proud, eyes ahead, and breathing steady through every turn.'],
+  feel:'Total-body grip, upper-back, and core stamina with zero impact.',
+  avoid:['Slumping your shoulders forward or looking down at your feet.','Dropping weights carelessly—hinge them down safely.'],
+  why:'Simple, joint-friendly loaded conditioning that builds grip and trunk endurance fast.',
+  steps:['Hold heavy bells at sides, shoulders packed, core braced.','Walk briskly back and forth in controlled steps for the timer.'],
+  safety:_ds([],{}), inc:_di(0,0,0,1,1)},
+
+bear_hug_carry:{name:'Sandbag / plate bear-hug carry', cat:'Cardio', ph:'cardio', warm:1, cardio:1, lo:1, nc:1, eq:'bw', pillar:'conditioning', zone:'floor', kind:'cond', met:6.5, maxSec:60, type:'time', def:{sets:4,sec:40,wt:'bw'},
+  m:{}, hm:{abs:.9, upper_back:.8, biceps:.5, glutes:.5}, wk:['Core','Upper back','Conditioning'], tempo:'Steady upright march',
+  setup:['Hug a sandbag, heavy weight plate, or pair of dumbbells snugly high against your chest with elbows tucked tight.','Stand tall with ribs stacked over hips and glutes braced.'],
+  cues:['Walk steadily across the floor while breathing smoothly behind your core brace without leaning backward.','Set the load down cleanly with a hip hinge when the timer finishes.'],
+  feel:'Relentless front-core, upper-back, and breathing conditioning.',
+  avoid:['Leaning far backward to balance the load on your belly.','Holding your breath for the whole walk.'],
+  why:'Builds real-world front-loaded trunk endurance and conditioning safely.',
+  steps:['Hug load tightly against chest with tall posture.','Walk smoothly forward breathing steadily behind your core brace.'],
+  safety:_ds(['back'],{}), inc:_di(0,0,0,0,1)},
+
+/* ==================== 3A. DYNAMIC WARM-UP & MOBILITY (9 new + 6 upgraded = 15) ==================== */
+/* Upgraded in EX_CARDIO_REC_UPGRADES: mob_worlds_greatest, mob_thoracic_open_book, yog_cat_cow, rot_thread_the_needle, calf_stretch, chest_stretch */
+
+hip_90_90_switches:{name:'90/90 hip switches', cat:'Warm-up', ph:'warm', warm:1, nc:1, eq:'bw', pillar:'mobility', zone:'floor', kind:'mob', met:2.5, type:'reps', def:{sets:1,reps:8,wt:'bw'},
+  m:{}, hm:{glutes:.7, adductors:.7}, wk:['Hips','Mobility'], tempo:'Slow controlled switches',
+  setup:['Sit on the floor with both knees bent 90°—one shin in front of you and the other out to your side.','Rest your fingertips lightly behind you for tall posture (or hold hands in front for extra challenge).'],
+  cues:['Keep your heels grounded as you lift your knees smoothly up and rotate them all the way across to the opposite 90/90 side.','Pause tall for a beat on each side before switching back.'],
+  feel:'Smooth opening through both inner and outer hips without forcing your knees.',
+  avoid:['Slouching deeply through your lower back.','Forcing past sharp hip pinching—prop your hands behind you for more space.'],
+  why:'Wakes up hip internal and external rotation before squats, lunges, or rotational sports.',
+  steps:['Sit in 90/90 shin position, chest tall, heels planted.','Rotate knees smoothly across to the other side and pause tall each rep.'],
+  safety:_ds(['knee'],{}), inc:_di(0,0,0,1,1)},
+
+couch_stretch:{name:'Couch stretch', cat:'Stretch', ph:'cool', warm:1, nc:1, eq:'bw', pillar:'mobility', zone:'floor', kind:'mob', met:2.3, uni:1, type:'time', def:{sets:1,sec:45,wt:'bw'},
+  m:{}, hm:{quads:1, glutes:.4}, wk:['Hip flexors','Quads'], tempo:'Hold, gentle glute squeeze',
+  setup:['Place a folded pad against a wall or sturdy bench, kneel your back knee onto the pad with your back shin resting up the wall, and step your other foot flat in front.','Start with hands on the floor or a block until your front hip loosens.'],
+  cues:['Gently squeeze your back-side glute and tuck your tailbone slightly to deepen the stretch without overarching your lower back.','Take slow, calm breaths and ease out softly.'],
+  feel:'Deep lengthening down the front of your hip and thigh.',
+  avoid:['Arching hard through your lower back to force your chest upright.','Kneeling on bare hard floor without padding.'],
+  why:'Unwinds tight hip flexors and quads from desk work, squats, and running.',
+  steps:['Back knee padded near wall or bench, front foot flat.','Squeeze back glute lightly, breathe slowly, and hold. Then the other side.'],
+  safety:_ds(['knee','knee_pad'],{}), inc:_di(0,0,0,0,1)},
+
+band_shoulder_dislocates:{name:'Banded shoulder dislocates', cat:'Warm-up', ph:'warm', warm:1, nc:1, eq:'band', pillar:'mobility', zone:'floor', portable:1, kind:'mob', met:2.5, type:'reps', def:{sets:1,reps:10,wt:'bw'},
+  m:{}, hm:{front_delts:.6, chest:.6, upper_back:.5}, wk:['Shoulders','Chest','Upper back'], tempo:'Slow smooth arc',
+  setup:['Hold a light resistance band wide in front of your hips with palms facing down and arms straight, standing or seated tall.','Start wider than you think—the band should glide without strain.'],
+  cues:['Keeping elbows straight and ribs down, raise the band smoothly overhead and all the way behind your back, then return forward.','Let the band stretch gently through any tight spot rather than shrugging.'],
+  feel:'Warm, smooth loosening across your chest and overhead shoulder arc.',
+  avoid:['Gripping so narrow that your shoulders pinch or your elbows bend.','Flaring your ribs forward as arms pass overhead.'],
+  why:'Opens tight chest and shoulders cleanly before overhead pressing or pulling.',
+  steps:['Wide grip on light band, arms straight, ribs tucked.','Arc smoothly overhead and behind back, then return slowly.'],
+  safety:_ds(['shoulder'],{}), inc:_di(1,0,0,1,1)},
+
+wall_ankle_mob:{name:'Wall knee-to-wall ankle mobilization', cat:'Warm-up', ph:'warm', warm:1, nc:1, eq:'bw', pillar:'mobility', zone:'floor', kind:'mob', met:2.3, uni:1, type:'reps', def:{sets:1,reps:10,wt:'bw'},
+  m:{}, hm:{calves:.8}, wk:['Ankles','Calves'], tempo:'Slow gentle rocks',
+  setup:['Stand facing a wall in a short split stance with your front toes 2–4 inches from the baseboard and hands lightly on the wall.','Keep your front heel glued flat to the floor.'],
+  cues:['Drive your front knee smoothly forward over your middle toes toward the wall without letting your heel peel up.','Pause for a second at comfortable end range, then rock back smoothly.'],
+  feel:'Gentle stretch in your lower calf and smooth glide at the front of your ankle.',
+  avoid:['Letting your front heel lift off the floor.','Caving your knee inward toward your big toe.'],
+  why:'Unlocks comfortable ankle bend for deeper, cleaner squats and lunges.',
+  steps:['Front foot 2–4 inches from wall, heel flat.','Glide knee smoothly over toes toward wall without lifting heel, then return. Then the other side.'],
+  safety:_ds([],{}), inc:_di(0,0,0,1,1)},
+
+adductor_rock_back:{name:'Adductor rock-backs', cat:'Warm-up', ph:'warm', warm:1, nc:1, eq:'bw', pillar:'mobility', zone:'floor', kind:'mob', met:2.5, uni:1, type:'reps', def:{sets:1,reps:8,wt:'bw'},
+  m:{}, hm:{adductors:1, glutes:.4}, wk:['Inner thighs','Hips'], tempo:'2 sec rock back, 1 sec forward',
+  setup:['Start on hands and knees on a folded mat, then extend one straight leg directly out to the side with your foot flat on the floor.','Keep your spine long and neutral.'],
+  cues:['Sit your hips smoothly back toward your kneeling heel until you feel a comfortable inner-thigh stretch along the straight leg.','Pause briefly, then glide forward cleanly to the start.'],
+  feel:'Warm, controlled lengthening along your inner thigh and hip.',
+  avoid:['Rounding your lower back deeply at the end of the rock.','Forcing a sharp groin pull.'],
+  why:'Preps inner thighs and hips for wide squats, lunges, and lateral movement.',
+  steps:['Hands and knees on padded mat, one leg extended flat to the side.','Rock hips smoothly back toward heel, pause, then return. Then the other side.'],
+  safety:_ds(['knee_pad'],{}), inc:_di(0,0,0,1,1)},
+
+scapular_wall_slides:{name:'Scapular wall slides', cat:'Warm-up', ph:'warm', warm:1, nc:1, eq:'bw', pillar:'mobility', zone:'floor', kind:'mob', met:2.3, type:'reps', def:{sets:1,reps:10,wt:'bw'},
+  m:{}, hm:{upper_back:.8, rear_delts:.6, side_delts:.4}, wk:['Shoulders','Upper back','Posture'], tempo:'2 sec slide up, 2 sec down',
+  setup:['Stand with your back against a wall (feet 6 inches forward, knees soft) or sit tall against a wall with ribs gently tucked.','Rest the backs of your elbows and hands lightly against the wall in a goalpost shape.'],
+  cues:['Slide your arms smoothly upward along the wall as high as you can without your lower back arching off or shoulders shrugging.','Pull your elbows slowly back down toward your ribs.'],
+  feel:'Warm upper-back activation and smooth shoulder-blade glide.',
+  avoid:['Flaring your ribcage off the wall to reach higher.','Forcing painful shoulder pinching—stop where your glide stays clean.'],
+  why:'Wakes up lower traps and rotator-cuff control for healthier overhead pressing.',
+  steps:['Back, elbows, and hands lightly on wall, ribs tucked.','Slide arms smoothly overhead and back down while keeping lower back quiet.'],
+  safety:_ds([],{}), inc:_di(1,0,0,1,1)},
+
+pigeon_stretch:{name:'Elevated / floor pigeon stretch', cat:'Stretch', ph:'cool', warm:1, nc:1, eq:'bw', pillar:'mobility', zone:'floor', kind:'mob', met:2.3, uni:1, type:'time', def:{sets:1,sec:45,wt:'bw'},
+  m:{}, hm:{glutes:1}, wk:['Glutes','Hips'], tempo:'Hold, slow exhales',
+  setup:['Rest one bent shin across a sturdy bench/bed (gentler elevated option) or on the floor in front of you, extending your back leg straight behind.','Keep your front foot lightly flexed to protect your knee.'],
+  cues:['Square your hips forward and hinge smoothly at the hip until you feel a comfortable, deep stretch across the outer glute.','Relax your shoulders and breathe out slowly into the hold.'],
+  feel:'Deep, steady release across your outer glute and deep hip rotators.',
+  avoid:['Forcing your hip down if your front knee feels twisted—elevate the shin on a bench instead.','Holding your breath.'],
+  why:'Relieves tight glutes and hips after lower-body lifting, walking, or sitting.',
+  steps:['Rest front shin on bench or floor with back leg long behind.','Square hips, lean gently forward, and breathe slowly. Then the other side.'],
+  safety:_ds(['knee'],{}), inc:_di(0,0,0,1,1)},
+
+wrist_ext_flex_mob:{name:'Wrist extensor and flexor mobilization', cat:'Warm-up', ph:'warm', warm:1, nc:1, eq:'bw', pillar:'mobility', zone:'floor', kind:'mob', met:2.0, type:'time', def:{sets:1,sec:45,wt:'bw'},
+  m:{}, hm:{forearms:1}, wk:['Wrists','Forearms'], tempo:'Gentle slow circles and stretches',
+  setup:['Sit or stand comfortably (or kneel lightly on hands and knees) with shoulders relaxed.','Start with gentle wrist circles in both directions.'],
+  cues:['Extend one arm forward and gently draw your fingers back with your other hand to stretch the underside, then lightly bend the back of your hand down to stretch the top.','Keep every stretch mild and pain-free.'],
+  feel:'Warm, supple release along the tops and undersides of your forearms and wrists.',
+  avoid:['Forcing sharp pinching at the front of the wrist.','Bouncing hard into end range.'],
+  why:'Keeps wrists comfortable for push-ups, front squats, kettlebell racks, and desk work.',
+  steps:['Make slow wrist circles both ways.','Gently stretch palm-up and palm-down on each forearm with calm breaths.'],
+  safety:_ds([],{}), inc:_di(1,0,0,1,1)},
+
+seated_neck_trap_release:{name:'Seated neck and upper-trap release', cat:'Stretch', ph:'cool', warm:1, nc:1, eq:'bw', pillar:'mobility', zone:'floor', kind:'mob', met:2.0, uni:1, type:'time', def:{sets:1,sec:30,wt:'bw'},
+  m:{}, hm:{traps:1}, wk:['Neck','Upper traps'], tempo:'Gentle hold, slow breaths',
+  setup:['Sit tall on a chair or bench and gently anchor one hand underneath the seat edge to keep that shoulder low.','Keep your chin softly level and face forward.'],
+  cues:['Tilt your opposite ear gently toward your shoulder until you feel a mild, soothing stretch along the side of your neck.','Hold calmly with slow exhales—zero yanking on your head.'],
+  feel:'Tension melting out of your upper traps and side of your neck.',
+  avoid:['Pulling hard on your head with your hand.','Shrugging the anchored shoulder upward.'],
+  why:'Releases desk, stress, and upper-body lifting tightness in seconds.',
+  steps:['Sit tall, anchor one hand under chair edge.','Tilt opposite ear softly toward shoulder and breathe calmly. Then the other side.'],
+  safety:_ds([],{}), inc:_di(1,0,0,1,1)},
+
+/* ==================== 3B. MYOFASCIAL & SOFT TISSUE (4 new + 11 upgraded = 15) ==================== */
+/* Upgraded in EX_CARDIO_REC_UPGRADES: rec_foam_quads, rec_foam_lats, rec_foam_calves, rec_foam_upper_back, rec_ball_glute, rec_ball_plantar, rec_theragun_* */
+
+foam_roll_tspine:_dr({name:'Foam roll: thoracic spine extensions', rec:'roll', tool:'foam', zone:'floor', kind:'mob', met:2.0, pillar:'mobility', def:{sets:1,sec:60,wt:'bw'},
+  hm:{upper_back:1, rear_delts:.4}, wk:['Thoracic spine','Upper back'], tempo:'Slow extensions over 3–4 spots',
+  setup:['Lie with a foam roller horizontally across your mid-upper back, knees bent, feet flat, and hands cradling the back of your head.'],
+  cues:['Keep your hips grounded and ribs softly controlled as you drape your upper back gently over the roller on an exhale.','Shift an inch higher along your upper back every 3–4 breaths, staying strictly above your lower back.'],
+  feel:'Stiff mid-back segments opening up so your chest and shoulders move freer.',
+  avoid:['Rolling onto your lower back or straining your neck.'],
+  why:'Restores thoracic extension needed for overhead pressing, squats, and upright posture.',
+  steps:['Roller across mid-upper back, hands behind head, hips down.','Exhale gently over the roller, then shift an inch higher along upper back.'],
+  safety:_ds([],{sup:1}), inc:_di(0,0,0,1,1)}),
+
+foam_roll_glutes:_dr({name:'Foam roll: glutes and piriformis', rec:'roll', tool:'foam', zone:'floor', kind:'mob', met:2.0, pillar:'mobility', uni:1, def:{sets:1,sec:60,wt:'bw'},
+  hm:{glutes:1}, wk:['Glutes','Hips'], tempo:'Slow sweeps, pause on tender spots',
+  setup:['Sit on top of a foam roller, cross one ankle over your opposite knee, and lean gently toward the crossed-leg glute with your hands behind you for support.'],
+  cues:['Roll slowly back and forth across the meaty outer glute, pausing 15 seconds with slow breaths on any tight spot.','Stay off the bony tailbone and lower spine.'],
+  feel:'Deep pressure melting stiffness out of your outer hip and piriformis.',
+  avoid:['Rolling directly over your tailbone or holding your breath.'],
+  why:'Eases tight glutes after squats, lunges, running, or long hours sitting.',
+  steps:['Sit on roller, cross one ankle over opposite knee, lean onto that glute.','Roll slowly across outer hip and pause on tight spots. Then the other side.'],
+  safety:_ds([],{}), inc:_di(0,0,0,1,1)}),
+
+ball_pec_release:_dr({name:'Lacrosse ball: pec release', rec:'ball', tool:'massageball', zone:'floor', kind:'mob', met:2.0, pillar:'mobility', uni:1, def:{sets:1,sec:45,wt:'bw'},
+  hm:{chest:1, front_delts:.4}, wk:['Chest','Front shoulders'], tempo:'Gentle slow circles against wall',
+  setup:['Stand facing a wall and pin a lacrosse or massage ball gently between your upper chest (just inside the front of your shoulder) and the wall.'],
+  cues:['Lean lightly into the ball and roll in small, slow circles while gently sweeping that arm out to the side.','Keep pressure comfortable and stay off the collarbone and shoulder joint itself.'],
+  feel:'Tight front-shoulder and chest tension letting go.',
+  avoid:['Pressing directly onto your collarbone or bony shoulder joint.'],
+  why:'Opens rounded shoulders from benching, push-ups, and computer posture.',
+  steps:['Pin ball gently between upper chest and wall, inside shoulder joint.','Roll small slow circles with comfortable pressure. Then the other side.'],
+  safety:_ds([],{}), inc:_di(1,1,0,1,1)}),
+
+percussion_rec_flush:_dr({name:'Percussion / massage gun recovery flush', rec:'gun', tool:'massagegun', zone:'floor', kind:'mob', met:1.8, pillar:'mobility', def:{sets:1,sec:120,wt:'bw'},
+  hm:{quads:.6, glutes:.6, calves:.6, upper_back:.5}, wk:['Whole body','Recovery'], tempo:'Low-medium speed, light gliding',
+  setup:['Sit comfortably with the soft ball attachment on low-to-medium speed.'],
+  cues:['Glide slowly over the major muscles you trained today for 20–30 seconds each with light floating pressure.','Stay strictly off bones, joints, tendons, and the front/sides of your neck.'],
+  feel:'Muscles softening and circulation waking up without bruising or soreness.',
+  avoid:['Digging hard into one spot or hammering directly on joints and bones.'],
+  why:'Fast, easy post-workout flush to reduce perceived stiffness and help you unwind.',
+  steps:['Use soft head on low-to-medium speed while seated comfortably.','Glide lightly over worked muscles, staying off bones and joints.'],
+  safety:_ds([],{}), inc:_di(1,0,0,1,1)}),
+
+/* ==================== 3C. DOWN-REGULATION & AMENITIES (5 new + 2 upgraded = 7) ==================== */
+/* Upgraded in EX_CARDIO_REC_UPGRADES: rec_box_breathing, rec_breath_downreg, rec_sauna, rec_ice_bath, rec_steam_room, rec_hot_bath, rec_contrast_cycle */
+
+legs_up_the_wall:{name:'Legs-up-the-wall recovery', cat:'Recovery', ph:'cool', warm:1, nc:1, eq:'bw', pillar:'mobility', zone:'floor', kind:'rec', met:1.5, type:'time', def:{sets:1,sec:180,wt:'bw'},
+  m:{}, hm:{hamstrings:.4, calves:.4, lower_back:.4}, wk:['Calm down','Legs','Recovery'], tempo:'Rest quietly, slow exhales',
+  setup:['Sit sideways next to a clear wall, then swing your legs smoothly up the wall as you lie back comfortably onto a mat.','Slide slightly back from the wall if your hamstrings feel tight, and rest your arms out wide.'],
+  cues:['Let your lower back settle heavy into the floor and take slow, unhurried breaths with long exhales.','Roll gently to your side before sitting back up slowly.'],
+  feel:'Heavy legs draining out and your nervous system shifting into calm recovery.',
+  avoid:['Forcing your hips flush to the wall if your legs feel strained.','Lying flat on your back in later pregnancy.'],
+  why:'Effortless restorative posture that eases heavy legs after standing, running, or leg day.',
+  steps:['Lie back with legs resting lightly up a clear wall, arms relaxed.','Breathe slowly with long exhales, then roll softly to your side to rise.'],
+  safety:_ds([],{sup:1}), inc:_di(0,0,0,1,1)},
+
+cooldown_easy_walk:{name:'Post-workout easy cooldown walk', cat:'Recovery', ph:'cool', warm:1, cardio:1, lo:1, nc:1, eq:'bw', pillar:'mobility', zone:'cardio', kind:'rec', met:2.8, type:'time', def:{sets:1,sec:300,wt:'bw'},
+  m:{}, hm:{calves:.3, glutes:.3}, wk:['Calm down','Heart','Recovery'], tempo:'Slow relaxed stroll',
+  setup:['Step onto a treadmill at an easy 2.0–2.5 mph flat pace, or stroll casually outdoors or around the gym floor.','Drop your shoulders and shake out your arms.'],
+  cues:['Walk slowly while lengthening your exhales until your heart rate and breathing feel completely calm.','Keep your stride relaxed—zero rush.'],
+  feel:'Heart rate settling smoothly back to baseline while legs stay loose.',
+  avoid:['Turning a cooldown stroll into brisk cardio.'],
+  why:'Gradually lowers heart rate and helps shift your body smoothly into recovery mode.',
+  steps:['Walk at a slow, flat, relaxed pace.','Take calm breaths with long exhales until your heart rate settles.'],
+  safety:_ds([],{}), inc:_di(0,0,0,1,1)},
+
+seated_hip_ham_mob:{name:'Gentle seated hip and hamstring mobility', cat:'Stretch', ph:'cool', warm:1, nc:1, eq:'bw', pillar:'mobility', zone:'floor', kind:'mob', met:2.0, uni:1, type:'time', def:{sets:1,sec:45,wt:'bw'},
+  m:{}, hm:{hamstrings:.8, glutes:.7}, wk:['Hips','Hamstrings'], tempo:'Gentle hinge, slow breaths',
+  setup:['Sit near the front edge of a sturdy chair with tall posture and feet flat.','Extend one heel forward with toes pointing up (or cross that ankle gently over the opposite knee for a hip stretch).'],
+  cues:['Hinge smoothly forward from your hips with a flat back until you feel a mild, comfortable stretch along the back of your thigh or outer hip.','Breathe out slowly without rounding your lower back.'],
+  feel:'Gentle, supported opening through tight hamstrings and hips from a chair.',
+  avoid:['Slumping forward to force your nose toward your knee.'],
+  why:'Accessible, zero-floor-getting-up mobility for seniors, seated lifters, or quick desk breaks.',
+  steps:['Sit tall near chair edge, extend one heel forward with flat back.','Hinge gently from hips to a mild stretch and breathe slowly. Then the other side.'],
+  safety:_ds([],{}), inc:_di(1,0,0,1,1)},
+
+sauna_session:_dr({name:'Sauna session', rec:'heat', tool:'sauna', heat:1, zone:'recovery', kind:'rec', met:1.5, pillar:'mobility', def:{sets:1,sec:900,wt:'bw'},
+  hm:{}, wk:['Whole body','Heat recovery'], tempo:'10 to 20 minutes, comfortable heat',
+  setup:['Bring water for afterwards and step in comfortably hydrated.'],
+  cues:['Sit or recline comfortably and breathe slowly through your nose.','Step out immediately if you feel lightheaded, and drink water with electrolytes afterward.'],
+  feel:'Deep warmth relaxing tired muscles and calming your nervous system.',
+  avoid:['Going in dehydrated or staying through dizziness.','Avoid during pregnancy.'],
+  why:'Fine after lifting and supports relaxation and cardiovascular recovery without blunting muscle growth.',
+  steps:['Enter hydrated with water waiting outside.','Relax with slow breaths for 10–20 minutes, then hydrate well after.'],
+  safety:_ds([],{}), inc:_di(1,0,0,1,1)}),
+
+cold_plunge:_dr({name:'Cold plunge / ice bath', rec:'cold', tool:'coldplunge', cold:1, zone:'recovery', kind:'rec', met:1.5, pillar:'mobility', def:{sets:1,sec:180,wt:'bw'},
+  hm:{}, wk:['Whole body','Cold recovery'], tempo:'2 to 5 minutes, controlled exhales',
+  setup:['Keep water brisk but safe—roughly 50 to 59°F (10 to 15°C)—with a warm towel ready.'],
+  cues:['Ease in smoothly and lengthen your exhales through the initial cold shock.','Exit cleanly before hard shivering sets in.'],
+  feel:'Sharp bracing cold settling into steady calm and alertness.',
+  avoid:['Immediately after strength lifting (can blunt muscle growth)—best on rest days or after pure cardio.','Avoid during pregnancy.'],
+  why:'Refreshing alertness and soreness relief on non-lifting days.',
+  steps:['Ease in smoothly at 50–59°F and control long exhales.','Exit calmly before hard shivering begins.'],
+  safety:_ds([],{}), inc:_di(1,0,0,0,1)})
+};
+
+/* ---------- Equipment requirements for new Pack D moves ---------- */
+const NEED_CARDIO_REC = {
+  // Commercial Cardio Machines
+  incline_treadmill_walk:{need:[['treadmill']]},
+  treadmill_easy_run:{need:[['treadmill']]},
+  treadmill_hill_int:{need:[['treadmill']]},
+  stair_climber_steady:{need:[['stair_climber']]},
+  stair_climber_int:{need:[['stair_climber']]},
+  rower_z2:{need:[['rower']]},
+  rower_500m_int:{need:[['rower']]},
+  elliptical_cruise:{need:[['elliptical']]},
+  spin_bike_z2:{need:[['bike']]},
+  spin_bike_climb_int:{need:[['bike']]},
+  air_bike_steady:{need:[['bike']]},
+  air_bike_sprint_int:{need:[['bike']]},
+  skierg_z2:{need:[['skierg']]},
+  skierg_int:{need:[['skierg']]},
+  recumbent_bike_flush:{need:[['bike']]},
+  outdoor_tempo_run:{need:[['out']]},
+  // Gym Conditioning & Turf
+  heavy_sled_push:{need:[['sled']]},
+  backward_sled_drag:{need:[['sled']]},
+  battle_rope_waves:{need:[['ropes']]},
+  battle_rope_slams:{need:[['ropes']]},
+  med_ball_rot_slam:{},
+  med_ball_oh_slam:{},
+  box_jump_step_down:{need:[['step']]},
+  kb_emom_cond:{need:[['kb']]},
+  farmers_walk_shuttle:{need:[['db','kb']]},
+  bear_hug_carry:{need:[['db','kb','barbell']]},
+  // Mobility, Myofascial & Recovery
+  hip_90_90_switches:{},
+  couch_stretch:{need:[['bench','chair','step']]},
+  band_shoulder_dislocates:{need:[['bands']]},
+  wall_ankle_mob:{},
+  adductor_rock_back:{},
+  scapular_wall_slides:{},
+  pigeon_stretch:{},
+  wrist_ext_flex_mob:{},
+  seated_neck_trap_release:{},
+  foam_roll_tspine:{need:[['foam']]},
+  foam_roll_glutes:{need:[['foam']]},
+  ball_pec_release:{need:[['massageball']]},
+  percussion_rec_flush:{need:[['massagegun']]},
+  legs_up_the_wall:{},
+  cooldown_easy_walk:{need:[['out','treadmill','tread']]},
+  seated_hip_ham_mob:{},
+  sauna_session:{need:[['sauna']]},
+  cold_plunge:{need:[['coldplunge']]}
+};
+
+/* ---------- Upgrade 28 existing flow, mobility & recovery moves in place (zero duplicates!) ---------- */
+const EX_CARDIO_REC_UPGRADES = {
+  // Existing flow cardio (data_flow.js)
+  brisk_walk:{zone:'cardio', kind:'steady', met:4.3, nc:1, inc:_di(0,0,0,1,1)},
+  easy_jog:{zone:'floor', kind:'steady', met:7.5, nc:1, safety:_ds(['knee'],{imp:1})},
+  bike_ride:{zone:'cardio', kind:'steady', met:6.8, nc:1, inc:_di(1,0,0,1,1)},
+  rowing:{zone:'cardio', kind:'steady', met:7.0, nc:1, inc:_di(1,0,0,1,1)},
+  shadow_boxing:{zone:'floor', kind:'cond', met:5.5, nc:1, inc:_di(1,0,0,1,1)},
+  jump_rope:{zone:'floor', kind:'int', met:11.0, maxSec:60, nc:1, safety:_ds(['knee'],{imp:1})},
+  // Existing mobility & stretches (data_flow.js + data_next.js)
+  calf_stretch:{zone:'floor', kind:'mob', met:2.3, nc:1, inc:_di(0,0,0,1,1)},
+  chest_stretch:{zone:'floor', kind:'mob', met:2.3, nc:1, inc:_di(0,0,0,1,1)},
+  mob_worlds_greatest:{zone:'floor', kind:'mob', met:2.8, nc:1},
+  mob_thoracic_open_book:{zone:'floor', kind:'mob', met:2.3, nc:1},
+  yog_cat_cow:{zone:'floor', kind:'mob', met:2.3, nc:1, inc:_di(0,0,0,1,1)},
+  rot_thread_the_needle:{zone:'floor', kind:'mob', met:2.3, nc:1},
+  // Existing recovery & myofascial (data_rec.js)
+  rec_foam_calves:{zone:'floor', kind:'mob', met:2.0, nc:1, inc:_di(0,0,0,1,1)},
+  rec_foam_quads:{zone:'floor', kind:'mob', met:2.0, nc:1},
+  rec_foam_upper_back:{zone:'floor', kind:'mob', met:2.0, nc:1, inc:_di(0,0,0,1,1)},
+  rec_foam_lats:{zone:'floor', kind:'mob', met:2.0, nc:1},
+  rec_ball_plantar:{zone:'floor', kind:'mob', met:1.8, nc:1, inc:_di(1,0,0,1,1)},
+  rec_ball_glute:{zone:'floor', kind:'mob', met:2.0, nc:1, inc:_di(0,0,0,1,1)},
+  rec_theragun_calves:{zone:'floor', kind:'mob', met:1.8, nc:1, inc:_di(1,0,0,1,1)},
+  rec_theragun_quads:{zone:'floor', kind:'mob', met:1.8, nc:1, inc:_di(1,0,0,1,1)},
+  rec_theragun_hamstrings:{zone:'floor', kind:'mob', met:1.8, nc:1, inc:_di(1,0,0,1,1)},
+  rec_theragun_glutes:{zone:'floor', kind:'mob', met:1.8, nc:1, inc:_di(1,0,0,1,1)},
+  rec_theragun_upper_back:{zone:'floor', kind:'mob', met:1.8, nc:1, inc:_di(1,0,0,1,1)},
+  rec_sauna:{zone:'recovery', kind:'rec', met:1.5, nc:1, inc:_di(1,0,0,1,1)},
+  rec_steam_room:{zone:'recovery', kind:'rec', met:1.5, nc:1, inc:_di(1,0,0,1,1)},
+  rec_hot_bath:{zone:'recovery', kind:'rec', met:1.5, nc:1, inc:_di(1,0,0,1,1)},
+  rec_ice_bath:{zone:'recovery', kind:'rec', met:1.5, nc:1, inc:_di(1,0,0,0,1)},
+  rec_box_breathing:{zone:'floor', kind:'rec', met:1.3, nc:1, inc:_di(1,0,0,1,1)},
+  rec_breath_downreg:{zone:'floor', kind:'rec', met:1.3, nc:1, inc:_di(1,0,0,1,1)}
+};
+const NEED_CARDIO_REC_UPGRADES = {};
+const SLOT_CARDIO_REC = {};
+const FAM_CARDIO_REC = {};
+
+if(typeof EX!=='undefined'){
+  for(const [k,u] of Object.entries(EX_CARDIO_REC_UPGRADES)) if(EX[k]) Object.assign(EX[k], u);
+  Object.assign(EX, EX_CARDIO_REC);
+}
+if(typeof NEED_MORE!=='undefined'){
+  for(const [k,u] of Object.entries(NEED_CARDIO_REC_UPGRADES)) NEED_MORE[k]=Object.assign({}, NEED_MORE[k]||{}, u);
+  Object.assign(NEED_MORE, NEED_CARDIO_REC);
+}
+if(typeof REC_AREA!=='undefined'){
+  if(!REC_AREA.glutes.includes('foam_roll_glutes')) REC_AREA.glutes.push('foam_roll_glutes');
+  if(!REC_AREA.upper_back.includes('foam_roll_tspine')) REC_AREA.upper_back.push('foam_roll_tspine');
+  if(!REC_AREA.chest) REC_AREA.chest=['ball_pec_release'];
+}
+
 /* ---------- Pack A gym animations ----------
    The 3D figure clip for every Commercial Gym move in data_gym.js, keyed by the same exercise id. Same rig and units as the
    poses in data.js and data_more.js (fig3d.js: x forward, y down, floor GY 181, bench top BT 146; standing hip [118,94];
@@ -10878,13 +11454,14 @@ const LIMITS={
    And dynamically merges explicit safety flags into LIMITS, SUPINE, PRONE, JUMPS and BONE_FLEX. */
 const PILLAR_IDS=['strength','bodyweight','cardio','conditioning','mobility','mindbody','sports'];
 const ZONES=['rack','db','cable','machine','pull_dip','floor','cardio','recovery'];
+const EX_KINDS=['steady','int','cond','mob','rec'];
 (function normCatalog(){
   const addU=(arr,k)=>{ if(Array.isArray(arr)&&!arr.includes(k)) arr.push(k); };
   const hasAny=(arr,k)=>Array.isArray(arr)&&arr.includes(k);
   const inferPillar=(k,ex)=>{
     if(PILLAR_IDS.includes(ex.pillar)) return ex.pillar;
     if(ex.rec||ex.ph==='cool'||ex.cat==='Stretch') return 'mobility';
-    if(ex.ph==='cardio'||ex.cardio) return ex.kind==='int'? 'conditioning': 'cardio';
+    if(ex.ph==='cardio'||ex.cardio) return ex.kind==='int'||ex.kind==='cond'? 'conditioning': 'cardio';
     if(/^(yog_|pil_|bal_)/.test(k)) return 'mindbody';
     if(/^(ply_|ath_|lnd_|rot_)/.test(k)||ex.pw) return 'sports';
     if(/^(mob_)/.test(k)||ex.ph==='warm') return 'mobility';
@@ -10896,6 +11473,8 @@ const ZONES=['rack','db','cable','machine','pull_dip','floor','cardio','recovery
     ex.pillar=inferPillar(k,ex);
     if(ex.zone&&!ZONES.includes(ex.zone)) delete ex.zone;
     if(ex.portable!=null) ex.portable=ex.portable? 1: 0;
+    if(ex.kind&&!EX_KINDS.includes(ex.kind)) delete ex.kind;
+    if(ex.met!=null){ const mv=+ex.met; if(mv>0&&mv<=20) ex.met=Math.round(mv*10)/10; else delete ex.met; }
     // safety flags: merge existing table membership with explicit ex.safety tags
     const s=ex.safety&&typeof ex.safety==='object'? ex.safety: {};
     const lims=new Set(Array.isArray(s.limits)? s.limits: []);
@@ -10904,6 +11483,7 @@ const ZONES=['rack','db','cable','machine','pull_dip','floor','cardio','recovery
     const prn= s.prone_preg!=null? (s.prone_preg?1:0): (hasAny(PRONE,k)?1:0);
     const imp= s.high_impact!=null? (s.high_impact?1:0): (hasAny(JUMPS,k)?1:0);
     const bone= s.bone_caution!=null? (s.bone_caution?1:0): (hasAny(BONE_FLEX,k)?1:0);
+    if(imp&&ex.ph!=='warm') lims.add('knee');
     ex.safety={limits:[...lims], supine_late_preg:sup, prone_preg:prn, high_impact:imp, bone_caution:bone};
     // push back into runtime limit tables so every filter/swap respects single-source tagging
     for(const lk of ex.safety.limits) if(LIMITS[lk]) addU(LIMITS[lk].ex, k);
@@ -10911,6 +11491,8 @@ const ZONES=['rack','db','cable','machine','pull_dip','floor','cardio','recovery
     if(prn) addU(PRONE, k);
     if(imp) addU(JUMPS, k);
     if(bone) addU(BONE_FLEX, k);
+    if(ex.heat) addU(HEATX, k);
+    if(ex.cold) addU(COLDX, k);
     // Batch 3 inclusive metadata defaults (preserved if explicitly tagged)
     const inc=ex.inc&&typeof ex.inc==='object'? ex.inc: {};
     const upperOnly=!ex.warm&&Object.keys(ex.m||{}).length>0&&Object.keys(ex.m).every(m=>!['quads','hamstrings','glutes','calves','adductors'].includes(m));
@@ -11701,6 +12283,7 @@ SLOT.traps=['db_shrug','upright_row'];
 if(typeof SLOT_GYM!=='undefined') for(const [sk,arr] of Object.entries(SLOT_GYM)){ SLOT[sk]=SLOT[sk]||[]; for(const k of arr) if(EX[k]&&!SLOT[sk].includes(k)) SLOT[sk].push(k); }
 if(typeof SLOT_SKILLS!=='undefined') for(const [sk,arr] of Object.entries(SLOT_SKILLS)){ SLOT[sk]=SLOT[sk]||[]; for(const k of arr) if(EX[k]&&!SLOT[sk].includes(k)) SLOT[sk].push(k); }
 if(typeof SLOT_KB_BAND!=='undefined') for(const [sk,arr] of Object.entries(SLOT_KB_BAND)){ SLOT[sk]=SLOT[sk]||[]; for(const k of arr) if(EX[k]&&!SLOT[sk].includes(k)) SLOT[sk].push(k); }
+if(typeof SLOT_CARDIO_REC!=='undefined') for(const [sk,arr] of Object.entries(SLOT_CARDIO_REC)){ SLOT[sk]=SLOT[sk]||[]; for(const k of arr) if(EX[k]&&!SLOT[sk].includes(k)) SLOT[sk].push(k); }
 const SPLIT={2:[['fullA',0],['fullB',3]],3:[['fullA',0],['fullB',2],['fullA',4]],4:[['upA',0],['loA',1],['upB',3],['loB',4]],
   5:[['upA',0],['loA',1],['upB',3],['loB',4],['fullA',5]],6:[['upA',0],['loA',1],['upB',2],['loB',3],['upA',4],['loA',5]]};
 const DAYMAP={1:[0],2:[0,3],3:[0,2,4],4:[0,1,3,4],5:[0,1,2,3,4],6:[0,1,2,3,4,5],7:[0,1,2,3,4,5,6]};
@@ -12221,22 +12804,43 @@ function cardioWhy(){ const R=RX(), fatJob= !pregOn(S.prof)&&(R.fat>=.5||eatLess
 // which cardio this day gets: whatever machine you have, else something for the space you're in; for those fit enough,
 // short bursts every other day, taking turns between the burst moves so it isn't the same one every time
 // after a heavy leg workout (o.legs): no running and no jumping; the bike, rower or a walk is easier on tired legs
-function cardioPick(g,R,d,role,o){ const lim=limSet(d), legs=!!(o&&o.legs), ok=k=>avail(k,g)&&!lim.has(k)&&!(legs&&['easy_jog','high_knees','jump_rope','burpee'].includes(k)), h=g&&g.has||{};
+// offline 2024 Adult Compendium MET fueling for completed cardio/conditioning logged on date d
+function cardioFuel(d){ const p=S.progress&&S.progress[d||todayISO()]; if(!p||!p.l) return {min:0,kcal:0,carb:0,waterL:0,waterOz:0};
+  const kg=(S.body.lb||170)*KG; let sec=0, kcal=0;
+  for(const id in p.l) for(const x of (p.l[id]||[])){ const ex=x&&EX[x.e]; if(!ex) continue;
+    const isCardio=ex.ph==='cardio'||ex.cardio||ex.kind==='steady'||ex.kind==='int'||ex.kind==='cond';
+    if(!isCardio) continue;
+    const s=x.s>0? x.s: (x.r>0? x.r*3: 0); if(s<=0) continue;
+    const met=ex.met||(ex.kind==='int'||ex.kind==='cond'? 8.0: 5.5);
+    sec+=s; kcal+=Math.max(0,met-1)*kg*(s/3600); }
+  if(!sec) return {min:0,kcal:0,carb:0,waterL:0,waterOz:0};
+  const k=Math.round(kcal/5)*5, min=Math.round(sec/60), wL=Math.round(sec/3600*.55*100)/100;
+  return {min, kcal:k, carb:Math.round(k*.12), waterL:wL, waterOz:Math.round(wL*33.814)}; }
+function cardioPick(g,R,d,role,o){ const lim=limSet(d), legs=!!(o&&o.legs), h=g&&g.has||{};
+  const hiImp=k=>JUMPS.includes(k)||RUNS.includes(k)||['easy_jog','high_knees','jump_rope','burpee'].includes(k)||!!(EX[k]&&EX[k].safety&&EX[k].safety.high_impact);
+  const ok=k=>EX[k]&&avail(k,g)&&!lim.has(k)&&!(R.cardio.low&&hiImp(k))&&!(legs&&hiImp(k));
   const fav=a=>a.filter(k=>liked(k)).concat(a.filter(k=>!liked(k)));
-  const ST=lifeStage(d), meno=!!(ST&&ST.s==='meno'), wb=[(h.tread||h.out)&&'brisk_walk',(h.tread||h.out)&&!R.cardio.low&&'easy_jog'], sit=[h.bike&&'bike_ride',h.rower&&'rowing'];
-  // menopause: cardio on your feet first (weight-bearing; the bone work itself comes from lifting and impact)
-  const steady=fav((meno? wb.concat(sit): sit.concat(wb)).filter(Boolean));
+  const ST=lifeStage(d), meno=!!(ST&&ST.s==='meno');
+  // commercial cardio machines (low-impact staples first so knee/bone/joint-cushion users always land on smooth machines)
+  const commFeet=[h.treadmill&&'incline_treadmill_walk', h.elliptical&&'elliptical_cruise', h.stair_climber&&'stair_climber_steady', h.skierg&&'skierg_z2', (h.tread||h.out)&&'brisk_walk', !R.cardio.low&&(h.treadmill||h.tread)&&'treadmill_easy_run', !R.cardio.low&&(h.tread||h.out)&&'easy_jog'];
+  const commSit=[h.bike&&'spin_bike_z2', h.bike&&'recumbent_bike_flush', h.rower&&'rower_z2', h.bike&&'air_bike_steady', h.bike&&'bike_ride', h.rower&&'rowing'];
+  const commLow=[h.treadmill&&'incline_treadmill_walk', h.elliptical&&'elliptical_cruise', h.bike&&'spin_bike_z2', h.bike&&'recumbent_bike_flush', h.rower&&'rower_z2', h.skierg&&'skierg_z2', h.sled&&'backward_sled_drag', h.bike&&'bike_ride', h.rower&&'rowing', (h.tread||h.out)&&'brisk_walk'];
+  const uniq=a=>[...new Set(a.filter(Boolean))];
+  // menopause: weight-bearing cardio on your feet first; low-impact profiles lead with smooth low-impact machines
+  const steady=fav(uniq(R.cardio.low? commLow.concat(commFeet,commSit): meno? commFeet.concat(commSit): commSit.concat(commFeet)));
   if(role==='warm'&&meno&&!R.cardio.low&&S.prof.exp!=='new'&&ok('jumping_jacks')) return 'jumping_jacks';
-  if(role==='warm') return steady.find(k=>EX[k].lo&&ok(k))||(R.cardio.low||S.prof.exp==='new'||!ok('jumping_jacks')? 'march_in_place': 'jumping_jacks');
+  if(role==='warm') return steady.find(k=>EX[k]&&EX[k].lo&&ok(k))||(R.cardio.low||S.prof.exp==='new'||!ok('jumping_jacks')? 'march_in_place': 'jumping_jacks');
   // you asked for easier cardio: steady and low impact, never bursts
   if(fbBias().easy||(S.dayx[d]||{}).per) return steady.find(k=>ok(k))||['march_in_place','shadow_boxing'].find(ok)||'march_in_place';
   // combat as a main focus: shadow boxing is the cardio (sprinkled in: every other time)
   { const cb=dLv('combat'); if(cb==='main'&&ok('shadow_boxing')&&daysBetween('2024-01-01',d)%2===0) return 'shadow_boxing'; }
   if(dLv('endurance')==='main'&&dLv('cardio')!=='main'){ const s0=steady.find(ok); if(s0) return s0; }
-  const odd=(dowOf(d)%2)===1, bw0= R.cardio.low? ['shadow_boxing','march_in_place']: R.cardio.ints? ['shadow_boxing','high_knees','jump_rope','burpee']: ['shadow_boxing','high_knees','jump_rope'];
+  const odd=(dowOf(d)%2)===1;
+  const machInt=uniq([h.rower&&'rower_500m_int', h.bike&&'spin_bike_climb_int', h.bike&&'air_bike_sprint_int', h.skierg&&'skierg_int', h.stair_climber&&'stair_climber_int', h.sled&&'backward_sled_drag', h.ropes&&'battle_rope_waves', !R.cardio.low&&h.treadmill&&'treadmill_hill_int']);
+  const bw0= R.cardio.low? ['shadow_boxing','march_in_place']: R.cardio.ints? ['shadow_boxing','high_knees','jump_rope','burpee']: ['shadow_boxing','high_knees','jump_rope'];
   // athletic power picked: quick feet and side shuffles lead the bursts
   const ath=dLv('athletic'), bw= ath==='main'||ath==='some'? (R.cardio.low? ['ath_lateral_shuffle']: ['ath_fast_feet','ath_lateral_shuffle']).concat(bw0): bw0;
-  const bok=fav(bw.filter(ok)), turn=Math.floor(daysBetween('2024-01-01',d)/2), rot=bok.length? bok.slice(turn%bok.length).concat(bok.slice(0,turn%bok.length)): [];
+  const bok=fav(uniq(machInt.concat(bw)).filter(ok)), turn=Math.floor(daysBetween('2024-01-01',d)/2), rot=bok.length? bok.slice(turn%bok.length).concat(bok.slice(0,turn%bok.length)): [];
   let pool=(R.cardio.ints&&odd? rot.concat(steady): steady.concat(rot)).filter(ok);
   if(dLv('combat')&&dLv('combat')!=='demand'&&rot.includes(pool[0])&&ok('shadow_boxing')) pool=['shadow_boxing'];
   return pool[0]||'march_in_place'; }
@@ -12244,20 +12848,23 @@ function cardioPick(g,R,d,role,o){ const lim=limSet(d), legs=!!(o&&o.legs), ok=k
 function burstLast(ex,d){ for(const k of Object.keys(S.progress).filter(x=>x<d).sort().reverse()){ const p=S.progress[k], L=p.l&&p.l['c-'+ex]; if(!L||!L.length) continue;
   const done=(p.d||{})['c-'+ex]||L.length, of=L[0].of||done; return {done:Math.min(done,of),of,sec:L[0].ps||L[0].s||0,reps:L[0].pr||0}; } return null; }
 /* hard bursts: a few rounds, sized to how fit you are, then one more each time you finish them all, up to about six
-   minutes of work and rest. Miss rounds and it steps back to what you managed. */
+   minutes of work and rest. Miss rounds and it steps back to what you managed. Respects maxSec caps on high-impact/turf drills. */
 function cardioItem(ex,mins,d){ const e=EX[ex], p=S.prof, fit= p.jog==='twenty'? 2: p.jog==='ten'&&p.exp!=='new'? 1: 0;
-  if((e.kind==='int'||e.type==='reps'||ex==='jump_rope')&&!(fbBias().easy&&e.type==='time')){
-    const reps=e.type==='reps', rope=ex==='jump_rope', rest= reps? 45: fit===2? 30: 40;
-    const w0= reps? [5,6,8][fit]: rope? [30,40,50][fit]: [20,25,30][fit], wMax= reps? 10: rope? 60: 40;
+  if((e.kind==='int'||e.kind==='cond'||e.type==='reps'||ex==='jump_rope')&&!(fbBias().easy&&e.type==='time')){
+    const reps=e.type==='reps', rope=ex==='jump_rope'||ex==='jump_rope_int', rest= reps? 45: fit===2? 30: 40;
+    const rawMax= reps? 10: rope? 60: e.maxSec? Math.min(90,e.maxSec): 40;
+    const w0= reps? [5,6,8][fit]: Math.min(rawMax, rope? [30,40,50][fit]: [20,25,30][fit]);
     let n=[4,4,5][fit], w=w0; const L=d&&burstLast(ex,d);
     if(L){ w= reps? (L.reps||w0): (L.sec||w0);
       if(L.done<L.of){ n=Math.max(3,L.done); if(L.done<=L.of/2) w=Math.max(reps?4:15,w-(reps?1:5)); }
-      else { n=L.of+1; if(n>6){ n=Math.max(4,L.of-1); w=Math.min(wMax,w+(reps?1:5)); } } }
+      else { n=L.of+1; if(n>6){ n=Math.max(4,L.of-1); w=Math.min(rawMax,w+(reps?1:5)); } } }
+    if(!reps&&e.maxSec) w=Math.min(w,e.maxSec);
     // about six minutes at most, and never more than the time the day has for cardio
     const cap=Math.max(3,Math.min(Math.floor(390/((reps?w*3:w)+rest)),Math.floor(mins*60/((reps?w*3:w)+rest))));
     n=Math.max(3,Math.min(n,cap,8));
     return reps? blkItem('c-',ex,n,0,{reps:w,rs:rest}): blkItem('c-',ex,n,w,{rs:rest}); }
-  return blkItem('c-',ex,1,mins*60); }
+  const sec=Math.min(TMAX, e.maxSec? Math.min(mins*60, e.maxSec): mins*60);
+  return blkItem('c-',ex,1,sec); }
 // one cool-down item: a hold for most stretches, or slow reps for a moving one (open book, thread the needle)
 const coolItem=(k,hold)=>{ const e=EX[k]; return e.type==='reps'? blkItem('k-',k,1,0,{reps:e.def.reps}): blkItem('k-',k,1,Math.max(e.def.sec,hold)); };
 // build the warm-up, cardio and cool-down around a day's lifting (main may already hold warm-ups saved in the workout)
@@ -12328,8 +12935,8 @@ function recTool(vol,g,lim,have,LV){ const sc=Object.assign({},vol); if(LV>=5) s
   let best=null, bv=0; for(const [m,v] of Object.entries(sc)){ if(v<=bv) continue; const k=(m==='feet'? ['rec_ball_plantar']: REC_AREA[m]||[]).find(x=>EX[x]&&avail(x,g)&&!lim.has(x)&&!(have&&have.has(x)));
     if(k){ best=k; bv=v; } } return best; }
 // heat or cold to finish a day without lifting: cold fits best on a day off, so a cold plunge comes first when you have one
-// (on a stretching-only plan with both, heat and cold take turns day to day)
-function recTherm(g,lim,turn){ const ok=k=>avail(k,g)&&!lim.has(k), cold=ok('rec_ice_bath')? 'rec_ice_bath': null, heat=['rec_sauna','rec_steam_room','rec_hot_bath'].find(ok)||null;
+// (on a stretching-only plan with both, heat and cold take turns day to day; pregnancy strictly locks all heat/cold via limSet)
+function recTherm(g,lim,turn){ const ok=k=>EX[k]&&avail(k,g)&&!lim.has(k), cold=['rec_ice_bath','cold_plunge'].find(ok)||null, heat=['rec_sauna','sauna_session','rec_steam_room','rec_hot_bath'].find(ok)||null;
   return cold&&heat&&turn%2? heat: cold||heat; }
 // a day's full session in order: warm-up, the lifting, cardio, cool-down
 function withBlocks(d,out,g,r,full){ const B=dayBlocks(d,out,g,{light:r&&r.light&&!full,recover:r&&r.L&&r.L.rec,mins:r&&r.L&&r.L.mins,plan:r&&r.L&&r.L.rx}), sub=S.subs[d]||{}, mod=S.mods[d]||{};
@@ -12496,6 +13103,7 @@ const FAM={bb_bench_press:'flat',db_bench_press:'flat',db_floor_press:'flat',bb_
 if(typeof FAM_GYM!=='undefined') Object.assign(FAM,FAM_GYM);
 if(typeof FAM_SKILLS!=='undefined') Object.assign(FAM,FAM_SKILLS);
 if(typeof FAM_KB_BAND!=='undefined') Object.assign(FAM,FAM_KB_BAND);
+if(typeof FAM_CARDIO_REC!=='undefined') Object.assign(FAM,FAM_CARDIO_REC);
 const hsh=s=>{ let h=7; for(const c of String(s)) h=(h*31+c.charCodeAt(0))>>>0; return h; };
 const gid=(i,k)=>'g'+i.toString(36)+(hsh(k)%1679616).toString(36).padStart(4,'0');
 
@@ -13529,7 +14137,15 @@ function wkStretch(ws){ const m={}, area={}, today=todayISO(); let tot=0;
   return {m,area,tot}; }
 const blueOf=v=>{ v=Math.max(0,Math.min(1,v)); const a=[44,62,120], b=[79,209,232]; return `rgb(${a.map((x,i)=>Math.round(x+(b[i]-x)*v)).join(',')})`; };
 const minsTxt=sec=>{ const n=Math.round(sec/60); return n>=1? `${n} min`: `${Math.round(sec)} sec`; };
-function cardioWeek(ws){ let sec=0; const today=todayISO(); for(const d of wkDates(ws)){ if(d<today&&!hasWork(d)) continue; for(const it of itemsFor(d)) if(phaseOf(it)==='cardio') sec+=(it.sec||0)*it.sets+(it.rs||0)*Math.max(0,it.sets-1)+(it.reps? it.reps*3*it.sets: 0); } return sec; }
+function cardioWeek(ws){ let sec=0; const today=todayISO();
+  for(const d of wkDates(ws)){
+    const p=S.progress[d]; let logged=0;
+    if(p&&p.l) for(const id in p.l) for(const x of (p.l[id]||[])){ const ex=x&&EX[x.e]; if(!ex) continue;
+      if(ex.ph==='cardio'||ex.cardio||ex.kind==='steady'||ex.kind==='int'||ex.kind==='cond') logged+=(x.s>0? x.s: (x.r>0? x.r*3: 0)); }
+    if(logged>0){ sec+=logged; continue; }
+    if(d<today&&!hasWork(d)) continue;
+    for(const it of itemsFor(d)) if(phaseOf(it)==='cardio') sec+=(it.sec||0)*it.sets+(it.rs||0)*Math.max(0,it.sets-1)+(it.reps? it.reps*3*it.sets: 0); }
+  return sec; }
 
 function weekCard(ws,days,dows){ const today=todayISO(), doneN=days.filter(x=>x.st==='done').length, planned=days.filter(x=>x.r.L||x.st==='done').length;
   const next=d=>days.filter(x=>x.d>d&&x.d>=today&&x.r.L&&x.st!=='done').map(x=>DOW[dowOf(x.d)]);
@@ -14542,7 +15158,7 @@ const liftDay=d=> itemsFor(d).some(x=>!exOf(x).warm);
 // the next day cold fits: a rest day, or a day with no lifting
 function nextColdDay(d){ for(let k=1;k<=7;k++){ const dt=addD(d,k); if(!planOf(dt).L||!liftDay(dt)) return dt; } return null; }
 // the guardrail for cold after lifting: what's wrong with now, what to do today instead, when it fits, and your choice
-function coldGuard(it,k,d){ const g=gearOf(d), lim=limSet(d), heat=['rec_sauna','rec_steam_room','rec_hot_bath'].find(x=>avail(x,g)&&!lim.has(x)), nd=nextColdDay(d), nm=EX[k].name, lc=s=>s.charAt(0).toLowerCase()+s.slice(1);
+function coldGuard(it,k,d){ const g=gearOf(d), lim=limSet(d), heat=['rec_sauna','sauna_session','rec_steam_room','rec_hot_bath'].find(x=>EX[x]&&avail(x,g)&&!lim.has(x)), nd=nextColdDay(d), nm=EX[k].name, lc=s=>s.charAt(0).toLowerCase()+s.slice(1);
   const when= nd? `${cap1(lc(nm))} fits ${nd===addD(d,1)? 'tomorrow': nice(nd,{weekday:'long'})} (${planOf(nd).L? 'no lifting that day': 'your rest day'}). How long to wait after lifting isn't known yet, so a day without lifting is the safe bet.`: `Save it for a day without lifting. How long to wait after lifting isn't known yet.`;
   const today= heat? `For today, ${lc(EX[heat].name)} is fine right after lifting and helps you relax.`: `For today, keep ${lc(exOf(it).name)}.`;
   return `<div class="swnote guard"><span class="gi" aria-hidden="true">${ico('coldplunge')}</span><div><b>Cold right after lifting can blunt muscle growth</b><p>${esc(today)}</p><p>${esc(when)}</p></div></div>
@@ -14571,10 +15187,10 @@ function finPane(items,p,d){ const s=daySummary(d), left=s.total-s.sets, mins=p.
    and no study has shown how long a gap is enough, so it waits for a day without lifting. */
 function recAfter(items,d){ const g=gearOf(d), lim=limSet(d), lift=items.some(x=>!exOf(x).warm), have=new Set(items.map(x=>x.ex)), rows=[], lc=s=>s.charAt(0).toLowerCase()+s.slice(1);
   // (through your limits for the day: pregnant, no sauna, steam room, hot bath or cold plunge)
-  const heat=['rec_sauna','rec_steam_room','rec_hot_bath'].find(k=>avail(k,g)&&!have.has(k)&&!lim.has(k)), cold=avail('rec_ice_bath',g)&&!have.has('rec_ice_bath')&&!lim.has('rec_ice_bath');
-  if(heat) rows.push([EX[heat].tool,`${EX[heat].name}: ${EX[heat].tempo.toLowerCase()}`,'Good after a workout. Drink water after.']);
+  const heat=['rec_sauna','sauna_session','rec_steam_room','rec_hot_bath'].find(k=>EX[k]&&avail(k,g)&&!have.has(k)&&!lim.has(k)), cold=['rec_ice_bath','cold_plunge'].find(k=>EX[k]&&avail(k,g)&&!have.has(k)&&!lim.has(k));
+  if(heat) rows.push([EX[heat].tool||'sauna',`${EX[heat].name}: ${EX[heat].tempo.toLowerCase()}`,'Good after a workout. Drink water after.']);
   if(cold&&lift){ const nd=nextColdDay(d); rows.push(['coldplunge','Save the cold plunge',`Right after lifting it can blunt muscle growth. It fits ${nd? (nd===addD(d,1)?'tomorrow':nice(nd,{weekday:'long'})): 'a rest day'}, a day without lifting.`]); }
-  else if(cold) rows.push(['coldplunge',`Cold plunge: ${EX.rec_ice_bath.tempo.toLowerCase()}`,'No lifting today, so it fits.']);
+  else if(cold) rows.push(['coldplunge',`Cold plunge: ${EX[cold].tempo.toLowerCase()}`,'No lifting today, so it fits.']);
   return rows.length? `<div class="recaft"><h4>After this, if you have time</h4>${rows.map(([ic,t,n])=>`<div class="ra"><span class="rai ${ic==='coldplunge'?'cold':'warm'}" aria-hidden="true">${ico(ic)}</span><div><b>${esc(t)}</b><small>${esc(n)}</small></div></div>`).join('')}</div>`: ''; }
 // each exercise in the finish list: what you logged, and (tap Edit) its sets to change and other moves to swap to
 function finRows(items,p,d){ const work=items.filter(x=>!exOf(x).warm||doneOf(p,x));
@@ -15005,7 +15621,7 @@ function exRow(id,g,lim){ const ex=EX[id], ok=avail(id,g), lm=lim.has(id), main=
     ${tb?`<span class="tbadge">${esc(tb)}</span>`:''}
     ${help.length?`<span class="helps">${help.map(k=>`<i style="${mStyle(k)}">${esc(MUSCLES[k].name)}</i>`).join('')}</span>`:ex.warm&&ex.wk?`<small>${esc(ex.wk.join(', '))}</small>`:''}
     <small class="eq">${esc(gearText(id))}${gearOpt(id)?', weights optional':''}</small>${!ok?`<em>Not with ${esc(g.name)}</em>`:lm?'<em>Not in your plan for now</em>':''}</span></button>`; }
-function libResults(){ const g=gearOf(todayISO()), lim=limSet(), ids=Object.keys(EX).filter(id=>libMatch(id,ui.libQ)&&(!ui.libG||libFam(id)===ui.libG)&&(ui.libAll||avail(id,g)));
+function libResults(){ const g=gearOf(todayISO()), lim=limSet(), preg=pregOn(S.prof), ids=Object.keys(EX).filter(id=>libMatch(id,ui.libQ)&&(!ui.libG||libFam(id)===ui.libG)&&(ui.libAll||avail(id,g))&&!(preg&&(HEATX.includes(id)||COLDX.includes(id))));
   if(!ids.length) return `<p class="empty">No exercises match${ui.libAll?'':` with ${esc(g.name)}`}.${ui.libAll?'':' <button class="btn sm ghost" data-act="liball">Show everything</button>'}</p>`;
   return LFAM.map(([f,n])=>{ const list=ids.filter(id=>libFam(id)===f); if(!list.length) return '';
     if(['warm','cardio','cool'].includes(f)) return `<section class="lfam f-${f}"><h2>${n}<small>${list.length}</small></h2><div class="lmus lph"><div class="lgrid">${list.map(id=>exRow(id,g,lim)).join('')}</div></div></section>`;
@@ -15691,17 +16307,19 @@ function foodTargets(d){ const b=S.body, p=S.prof, kg=b.lb*KG, cm=b.hIn*2.54, ag
   const sexAdj= p.sex==='m'? 5: p.sex==='f'? -161: -78, bmr=10*kg+6.25*cm-5*(age||30)+sexAdj, bf=bodyFat(b,p), ffm=kg*(1-Math.max(5,Math.min(60,bf))/100);
   const sl=sportLoad(p), act=Math.max(1.2,Math.min(2.2,1.2+(lifeOf(p)-1)*.055+.085*days+(sl==='lots'? .12: sl==='some'? .05: 0))), maint=bmr*act;
   const AF= typeof actFuel==='function'? actFuel(d||todayISO()): {kcal:0,carb:0,waterL:0,waterOz:0};
+  const CF= typeof cardioFuel==='function'? cardioFuel(d||todayISO()): {min:0,kcal:0,carb:0,waterL:0,waterOz:0};
+  const extraKcal=AF.kcal+CF.kcal, extraWaterL=AF.waterL+CF.waterL;
   // pregnant or lactating: safety fueling buffer, never an aggressive deficit
   const T=lifeStage(d||todayISO(),p), preg=!!(T&&T.s==='preg'), lact=lactOn(p), add=preg? pregKcal(T): 0, lactAdd=lact? 350: 0;
   const lose=eatLess(p), gain=!preg&&!lact&&p.eat==='more', wiNudge=weighNudge(p);
   const baseCal= preg? maint+add+lactAdd: lact? maint+lactAdd: lose? maint*.82: gain? maint+300: maint;
-  let cal= Math.max(30*ffm, baseCal + wiNudge) + AF.kcal; const r=x=>Math.round(x/10)*10;
+  let cal= Math.max(30*ffm, baseCal + wiNudge) + extraKcal; const r=x=>Math.round(x/10)*10;
   const pro=[Math.round(ffm*2.0/5)*5, Math.round(ffm*2.4/5)*5], pm=(pro[0]+pro[1])/2, cMin=3*ffm;
-  let fat=(cal-AF.kcal)*.27/9, carb=(cal-pm*4-fat*9)/4;
+  let fat=(cal-extraKcal)*.27/9, carb=(cal-pm*4-fat*9)/4;
   if(carb<cMin){ fat=Math.max(.6*kg,(cal-pm*4-cMin*4)/9); carb=(cal-pm*4-fat*9)/4; if(carb<cMin){ carb=cMin; cal=pm*4+fat*9+carb*4; } }
   fat=Math.round(fat); carb=Math.round(carb);
-  const water= Math.round(((p.sex==='f'? 2.7: 3.7) + (lact? .7: 0) + AF.waterL)*10)/10, fiber=Math.round(cal/1000*14);
-  return {cal:r(cal), maint:r(maint), pro, fat, carb, water, fiber, lose, gain, preg, lact, add, lactAdd, wiNudge, actKcal:AF.kcal, actCarb:AF.carb, actWaterOz:AF.waterOz, rough:!age||!p.sex}; }
+  const water= Math.round(((p.sex==='f'? 2.7: 3.7) + (lact? .7: 0) + extraWaterL)*10)/10, fiber=Math.round(cal/1000*14);
+  return {cal:r(cal), maint:r(maint), pro, fat, carb, water, fiber, lose, gain, preg, lact, add, lactAdd, wiNudge, actKcal:AF.kcal, actCarb:AF.carb, actWaterOz:AF.waterOz, cardioKcal:CF.kcal, cardioMin:CF.min, cardioWaterOz:CF.waterOz, rough:!age||!p.sex}; }
 
 /* ----- the page ----- */
 // the timeline at the top of the Body page: you now, and you after 1, 3, 6 or 12 months of this plan

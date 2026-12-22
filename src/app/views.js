@@ -23,7 +23,7 @@ function exRow(id,g,lim){ const ex=EX[id], ok=avail(id,g), lm=lim.has(id), main=
     ${tb?`<span class="tbadge">${esc(tb)}</span>`:''}
     ${help.length?`<span class="helps">${help.map(k=>`<i style="${mStyle(k)}">${esc(MUSCLES[k].name)}</i>`).join('')}</span>`:ex.warm&&ex.wk?`<small>${esc(ex.wk.join(', '))}</small>`:''}
     <small class="eq">${esc(gearText(id))}${gearOpt(id)?', weights optional':''}</small>${!ok?`<em>Not with ${esc(g.name)}</em>`:lm?'<em>Not in your plan for now</em>':''}</span></button>`; }
-function libResults(){ const g=gearOf(todayISO()), lim=limSet(), ids=Object.keys(EX).filter(id=>libMatch(id,ui.libQ)&&(!ui.libG||libFam(id)===ui.libG)&&(ui.libAll||avail(id,g)));
+function libResults(){ const g=gearOf(todayISO()), lim=limSet(), preg=pregOn(S.prof), ids=Object.keys(EX).filter(id=>libMatch(id,ui.libQ)&&(!ui.libG||libFam(id)===ui.libG)&&(ui.libAll||avail(id,g))&&!(preg&&(HEATX.includes(id)||COLDX.includes(id))));
   if(!ids.length) return `<p class="empty">No exercises match${ui.libAll?'':` with ${esc(g.name)}`}.${ui.libAll?'':' <button class="btn sm ghost" data-act="liball">Show everything</button>'}</p>`;
   return LFAM.map(([f,n])=>{ const list=ids.filter(id=>libFam(id)===f); if(!list.length) return '';
     if(['warm','cardio','cool'].includes(f)) return `<section class="lfam f-${f}"><h2>${n}<small>${list.length}</small></h2><div class="lmus lph"><div class="lgrid">${list.map(id=>exRow(id,g,lim)).join('')}</div></div></section>`;
