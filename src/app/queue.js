@@ -7,16 +7,18 @@ const ZONEN={rack:'Rack',db:'Dumbbells',cable:'Cable',machine:'Machine',pull_dip
 const zoneOf=ex=> ZONEN[ex.zone]||(ex.ph==='cardio'? 'Cardio': 'Floor');
 let WQ=null, QD=null;   // WQ: the list is up (h: its height, y: how much of it shows). QD: a finger on the header or the list's handle
 function wqHTML(){ const d=ui.date, items=itemsFor(d), p=S.progress[d]||{d:{}}, cur=sesCur(d,items,p), left=[], done=[]; let wn=0;
-  const row=x=>{ const it=x.it, ex=exOf(it), st=x.st, n=doneOf(p,it);
+  let last='';
+  const row=x=>{ const it=x.it, ex=exOf(it), st=x.st, n=doneOf(p,it), ph=phaseOf(it), head= last&&ph!==last? `<li class="wqs">${phPill(ph)}</li>`: ''; last=ph;
     const sub= st!=='done'&&n>0? `${n} of ${it.sets} ${cardioIt(it)?'rounds':'sets'} done`: rxChip(it);
     const lab=`${ex.name}. ${{cur:'Current',next:'Up next',todo:'Still to do',done:'Done'}[st]}. ${zoneOf(ex)}. ${sub}`;
-    return `<li data-id="${it.id}"><button class="wqr ph-${phaseOf(it)} st-${st}" data-act="wqgo" data-id="${it.id}" data-st="${st}" aria-label="${esc(lab)}"${st==='cur'?' aria-current="true"':''}><span class="wqi" aria-hidden="true">${x.ic}</span><span class="wqn"><b>${esc(ex.name)}</b><small>${esc(sub)}</small></span><span class="wqz">${esc(zoneOf(ex))}</span></button></li>`; };
+    return head+`<li data-id="${it.id}"><button class="wqr st-${st}" ${phA(ph)} data-act="wqgo" data-id="${it.id}" data-st="${st}" aria-label="${esc(lab)}"${st==='cur'?' aria-current="true"':''}><span class="wqi" aria-hidden="true">${x.ic}</span><span class="wqn"><b>${esc(ex.name)}</b><small>${esc(sub)}</small></span><span class="wqz">${esc(zoneOf(ex))}</span></button></li>`; };
   let now=null;
   for(const it of items){ const ph=phaseOf(it), full=doneOf(p,it)>=it.sets, num= ph==='main'? ++wn: 0, ic= full? '✓': num? String(num): ico({warm:'flame',cardio:'heart',cool:'leaf'}[ph]||'flame');
     if(cur&&it.id===cur.id&&!full) now={it,ic,st:'cur'}; else if(full) done.push({it,ic,st:'done'}); else left.push({it,ic,st:'todo'}); }
   // the next one is the first still to do after the one you're on (then round to any left earlier in the list)
   if(left.length){ const at=x=>items.indexOf(x.it), c=cur? items.indexOf(cur): -1; left.sort((a,b)=> (at(a)<c)-(at(b)<c)||at(a)-at(b)); left[0].st='next'; }
-  const sec=(k,h,rows)=> rows.length? `<h4 class="wqh k-${k}">${h}</h4><ul>${rows.map(row).join('')}</ul>`: '';
+  // (within each group, a soft pill says which part of the session the moves belong to, and again when that changes, so it reads as a timeline)
+  const sec=(k,h,rows)=> { last=''; return rows.length? `<h4 class="wqh k-${k}"><span>${h}</span>${phPill(phaseOf(rows[0].it))}</h4><ul>${rows.map(row).join('')}</ul>`: ''; };
   const busy= T&&T.date===d? `<p class="wqb">${ico('clock')}<span>The timer is running. Finish or cancel it to change moves.</span></p>`: '';
   return `<header class="wq-h"><div><b>Today's exercises</b><small>${done.length} of ${items.length} done</small></div><button class="btn ghost sm" data-act="wqclose">Close</button></header>
     ${busy}<div class="wq-l">${sec('cur','Current',now? [now]: [])}${sec('next','Up next',left)}${sec('done','Done',done)}</div>

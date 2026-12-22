@@ -334,9 +334,9 @@ const suHidden=(st,d)=> d.kind==='stretch'&&st==='start';
 function suStep(U,dir){ let i=U.i+dir; while(i>0&&i<SETUP.length-1&&suHidden(SETUP[i],U.d)) i+=dir; U.i=Math.max(0,Math.min(SETUP.length-1,i)); }
 /* the parts of every session each starting point turns on: warm-up, workout, cardio, cool-down */
 const KPARTS={full:['on','on','on','on'],lift:['on','on','off','short'],care:['plus','on','short','plus'],stretch:['on','off','walk','plus'],custom:['you','you','you','you']};
-function kindOpts(cur,act,fat){ const nm=['Warm-up','Workout','Cardio','Cool-down'], cl=['kw','kl','kc','ks'];
+function kindOpts(cur,act,fat){ const nm=['Warm-up','Workout','Cardio','Cool-down'], ph=['warm','main','cardio','cool'];
   return `<div class="bigopts kinds">${Object.entries(KINDS).map(([k,x])=>`<button class="bopt kopt${cur===k?' on':''}" data-act="${act}" data-v="${k}" aria-pressed="${cur===k}"><b>${esc(x.n)}${x.tag?`<em class="ktag">${esc(x.tag)}</em>`:''}</b><small>${esc(x.s)}</small>
-    <span class="kparts" aria-hidden="true">${KPARTS[k].map((v,i)=>`<i class="kp ${cl[i]} k-${v}">${nm[i]}</i>`).join('')}</span>${k==='lift'&&fat?`<small class="kwarn">${ico('heart')}Turns cardio off. With fat to lose, that slows fat loss.</small>`:''}</button>`).join('')}</div>`; }
+    <span class="kparts" aria-hidden="true">${KPARTS[k].map((v,i)=>`<i class="kp k-${v}" ${phA(ph[i])}>${nm[i]}</i>`).join('')}</span>${k==='lift'&&fat?`<small class="kwarn">${ico('heart')}Turns cardio off. With fat to lose, that slows fat loss.</small>`:''}</button>`).join('')}</div>`; }
 /* how physical your days are, 1 to 10: drag and the card shows what Spotter changes, in that band's color */
 function lifeCard(v){ const b=lifeBand(v); return `<div class="lifec" style="--lc:${b.c}"><b class="lfn">${v}</b><span><b>${esc(b.n)}</b><small>${esc(b.ex)}</small><em>${esc(b.a)}</em></span></div>`; }
 function lifeSlider(P,v,tags){ v=+v||4; const b=lifeBand(v);
