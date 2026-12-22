@@ -13349,6 +13349,117 @@ function pickRot(c,d,short){ const vr=varietyOf(), two=c.filter(k=>!EX[k].uni); 
   const span= vr==='explorer'? 5: 3, top=c.slice(0,span).map(k=>[k,lastSeen(k,d)]);
   top.sort((a,b)=>a[1]<b[1]?-1:a[1]>b[1]?1:0); return top[0][0]; }
 
+/* ----- science-first + station-clustered workout sequencer -----
+   Rule 1 (Physiological Tier First):
+     Tier 0: warm-up & crisp athletic/power primers (pw:1, nc:1)
+     Tier 1: heavy free-weight & high-skill rack compounds (barbell/Smith/landmine squats, deadlifts, bench, OHP, rows)
+     Tier 2: secondary compounds & stabilized machines (leg press, hack squat, DB compounds, pulldowns, pull-ups, dips)
+     Tier 3: isolations, cable accessories & core finishers
+     Tier 4: post-lift conditioning, steady cardio & cool-down mobility/recovery
+   Rule 2 (Station Clustering):
+     All rack lifts form one contiguous block so the user never leaves the rack and returns later.
+     Within Tiers 2–3, fixed stations (machine, db, pull_dip, cable) stay grouped consecutively, ordered by physiological
+     priority (minTier, then avgTier, then station order); portable:1 band/bodyweight moves act as zero-walk fillers.
+   Rule 3 (Same-Station Muscle Interleaving):
+     Inside any clustered station tier with 2+ competing primary-muscle moves (e.g. Barbell Bench + Barbell OHP, or
+     Barbell Squat + Barbell RDL), slot a non-competing move from that same station between them when present. */
+const ZONE_ORD={rack:0, machine:1, db:2, pull_dip:3, cable:4, floor:5, cardio:6, recovery:7};
+const ISO_MUS=new Set(['side_delts','rear_delts','biceps','triceps','calves','forearms','traps','adductors']);
+const ISO_SLOTS=new Set(['lat','rear','bi','tri','calf','abs','core']);
+const ISO_EX=new Set(['pec_deck_fly','cable_fly_mid','cable_fly_high_low','cable_fly_low_high','db_fly','db_pullover',
+  'straight_arm_pulldown','reverse_pec_deck','face_pull','back_ext_45','leg_extension','leg_curl','seated_leg_curl',
+  'standing_leg_curl','cable_pull_through','cable_glute_kickback','mach_hip_abduction','mach_hip_adduction',
+  'bb_curl','bb_shrug','band_pull_apart','band_face_pull','band_ext_rot','band_lateral_walk','band_standing_curl']);
+const COMP_RANK={hpush:0, squat:1, hinge:2, hpull:3, vpush:4, vpull:5, single:6};
+function isCoreMove(k){ const tm=topM(k); return tm==='abs'||tm==='obliques'||tm==='lower_back'; }
+function physTier(it){ const ex=EX[it.ex]; if(!ex) return 3;
+  if(it.primer||ex.ph==='warm'||(ex.pw&&ex.nc)) return 0;
+  if(ex.ph==='cardio'||ex.cardio||ex.ph==='cool'||ex.rec||ex.zone==='cardio'||ex.zone==='recovery') return 4;
+  const tm=topM(it.ex), bigMs=Object.values(ex.m||{}).filter(w=>w>=.35).length;
+  const iso=isCoreMove(it.ex)||ISO_MUS.has(tm)||ISO_SLOTS.has(ex.slot)||ISO_EX.has(it.ex)||bigMs<=1;
+  if(iso) return 3;
+  if(ex.zone==='rack') return 1;
+  return 2; }
+function movesCompete(a,b){ if(!a||!b) return false;
+  const ea=EX[a.ex], eb=EX[b.ex]; if(!ea||!eb) return false;
+  const ta=topM(a.ex), tb=topM(b.ex); if(ta&&ta===tb) return true;
+  if(ta&&tb&&GRP(ta)===GRP(tb)){
+    for(const [m,w] of Object.entries(ea.m||{})) if(w>=.5&&((eb.m||{})[m]||0)>=.5) return true;
+  }
+  return false; }
+function interleaveTier(list){
+  if(list.length<=2) return list.slice();
+  const rem=list.slice(), out=[];
+  const bucketOf=it=>GRP(topM(it.ex))||'other';
+  while(rem.length){
+    const prev=out[out.length-1]||null;
+    const cnt={}; for(const x of rem){ const b=bucketOf(x); cnt[b]=(cnt[b]||0)+1; }
+    let bestIdx=-1, bestScore=-1e9;
+    for(let i=0;i<rem.length;i++){
+      const x=rem[i], comp=prev? movesCompete(prev,x): false;
+      const bCnt=cnt[bucketOf(x)]||1;
+      const score=(comp? -1000: 0)+bCnt*100-i;
+      if(score>bestScore){ bestScore=score; bestIdx=i; }
+    }
+    out.push(rem.splice(bestIdx,1)[0]);
+  }
+  return out; }
+function orderWithinStation(list){
+  const byT=new Map();
+  for(const it of list){
+    const t=physTier(it), core=isCoreMove(it.ex)? 1: 0, key=t*2+core;
+    if(!byT.has(key)) byT.set(key,[]);
+    byT.get(key).push(it);
+  }
+  const keys=[...byT.keys()].sort((a,b)=>a-b), out=[];
+  for(const k of keys){
+    const grp=byT.get(k);
+    grp.sort((a,b)=>{
+      const ra=a.role==='anchor'?0:a.role==='comp'?1:2, rb=b.role==='anchor'?0:b.role==='comp'?1:2;
+      if(ra!==rb) return ra-rb;
+      const ca=COMP_RANK[EX[a.ex].slot]??9, cb=COMP_RANK[EX[b.ex].slot]??9;
+      return ca-cb;
+    });
+    out.push(...interleaveTier(grp));
+  }
+  return out; }
+function sequenceWorkout(items){
+  if(!Array.isArray(items)||items.length<=1) return (items||[]).slice();
+  const band0=[], rack=[], mid=[], port=[], floorCore=[], band4=[];
+  for(const it of items){
+    const ex=EX[it.ex]; if(!ex){ mid.push(it); continue; }
+    const t=physTier(it), z=ex.zone||'floor';
+    if(t===0) band0.push(it);
+    else if(t===4) band4.push(it);
+    else if(z==='rack') rack.push(it);
+    else if(isCoreMove(it.ex)&&z==='floor') floorCore.push(it);
+    else if(ex.portable&&z==='floor'&&t>=3) port.push(it);
+    else mid.push(it);
+  }
+  const clusters=new Map();
+  for(const it of mid){
+    const z=(EX[it.ex]&&EX[it.ex].zone)||'floor';
+    if(!clusters.has(z)) clusters.set(z,[]);
+    clusters.get(z).push(it);
+  }
+  const cMeta=[...clusters.entries()].map(([z,arr])=>{
+    const ts=arr.map(physTier);
+    const minT=Math.min(...ts), avgT=ts.reduce((a,b)=>a+b,0)/ts.length;
+    return {z, minT, avgT, ord:ZONE_ORD[z]??9, items:orderWithinStation(arr)};
+  }).sort((a,b)=>a.minT-b.minT||a.avgT-b.avgT||a.ord-b.ord);
+  band4.sort((a,b)=>{
+    const ea=EX[a.ex]||{}, eb=EX[b.ex]||{};
+    const pa=(ea.ph==='cardio'||ea.cardio||ea.zone==='cardio')?0:ea.rec?2:1;
+    const pb=(eb.ph==='cardio'||eb.cardio||eb.zone==='cardio')?0:eb.rec?2:1;
+    return pa-pb;
+  });
+  return band0
+    .concat(orderWithinStation(rack))
+    .concat(...cMeta.map(c=>c.items))
+    .concat(interleaveTier(port))
+    .concat(floorCore)
+    .concat(band4); }
+
 /* ----- one day ----- */
 function genDay(d){ genFresh(); if(d in GENC) return GENC[d]; GENC[d]=null; let A=null; try{ A=genDay0(d); }catch(e){ console.error(e); } return GENC[d]=A; }
 function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=dows.includes(dw);
@@ -13496,8 +13607,9 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
         const it={id:gid(items.length,pk),ex:pk,sets:2,wt:'bw',role:'iso',primer:1,pg:Pz.pg,reps:Pz.reps||6,pr:Pz.reps||6};
         items.unshift(it); used.add(pk);
         why.push(`${EX[pk].name} opens before lifting: crisp low-fatigue primer that stays separate from your weekly muscle sets.`); } } }
-  // primers stay first, core work goes last
-  items.sort((a,b)=>((b.primer?1:0)-(a.primer?1:0))||((topM(a.ex)==='abs')-(topM(b.ex)==='abs')));
+  // 3-rule science-first + station-clustered sequencing (physiological tiers -> station clustering -> same-station interleaving)
+  const ordered=sequenceWorkout(items);
+  items.length=0; items.push(...ordered);
   if(!items.length) return {type,name:ATYPES[type].n,items:[],why:[`Nothing for ${ATYPES[type].n.toLowerCase()} works with ${g.name} today.`],W,planned};
   // why it looks like this
   const missed=dows.filter(x=>x<dw).map(x=>addD(ws,x)).filter(x=>x<today&&x>=S.since&&!hasWork(x)&&!(S.dayx[x]&&S.dayx[x].type==='rest'))
@@ -13589,7 +13701,10 @@ function refreshTodayGear(d){ const p=S.progress[d], started=!!(p&&logCount(p));
     if(cand.pg) G.pg[nxt.id]=cand.pg;
     nextItems.push(nxt);
   }
-  G.items=nextItems;
+  // sequence unstarted lifts by physiological tier & station while preserving already-started exercises in place
+  const kept=nextItems.filter(it=>exOf(it).warm||doneIds.has(it.id));
+  const unstarted=nextItems.filter(it=>!exOf(it).warm&&!doneIds.has(it.id));
+  G.items=kept.concat(sequenceWorkout(unstarted));
   G.why=(fresh.why||[]).slice(0,5);
   GENV++; }
 
