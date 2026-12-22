@@ -23,6 +23,7 @@ const FAM={bb_bench_press:'flat',db_bench_press:'flat',db_floor_press:'flat',bb_
   bb_rdl:'rdl',db_rdl:'rdl',kb_deadlift:'rdl',bb_hip_thrust:'thr',hip_thrust:'thr',glute_bridge:'thr',oh_tricep_ext:'ext',skull_crusher:'ext',db_curl:'curl',bb_curl:'curl',cable_curl:'curl'};
 if(typeof FAM_GYM!=='undefined') Object.assign(FAM,FAM_GYM);
 if(typeof FAM_SKILLS!=='undefined') Object.assign(FAM,FAM_SKILLS);
+if(typeof FAM_KB_BAND!=='undefined') Object.assign(FAM,FAM_KB_BAND);
 const hsh=s=>{ let h=7; for(const c of String(s)) h=(h*31+c.charCodeAt(0))>>>0; return h; };
 const gid=(i,k)=>'g'+i.toString(36)+(hsh(k)%1679616).toString(36).padStart(4,'0');
 
@@ -138,8 +139,8 @@ function presc(k,role,d,g,ctx){ const ex=EX[k], H=lastExp(k,d), a=avail(k,g), [l
     const ld0=(NEED[k]||{}).load, tw= ld0&&(a==='db'||LADDER[a])? String(guessW(k,d,g,ownW(k,g))): 'bw';
     const te= tw==='bw'&&ex.tree? treeEval(k,d,g,limSet(d)): {state:'stay',target:null};
     return Object.assign({sec:s,wt:tw,pg}, te.state==='up'? {treeUp:te.target}: te.state==='down'? {treeDown:te.target}: {}); }
-  const ld=(NEED[k]||{}).load, weighted= ld&&(a==='db'||LADDER[a]);
-  if(!weighted){ // bodyweight: more reps each time, plus skill-tree step-up / step-down scaling
+  const ld=(NEED[k]||{}).load, weighted= ex.eq!=='band'&&ld&&(a==='db'||LADDER[a]);
+  if(!weighted){ // bodyweight & bands: more reps each time, plus skill-tree step-up / step-down scaling
     let r, pg;
     if(H){ const rs=H.sets.map(xReps), av=Math.round(avgOf(rs)), mn=Math.min(...rs), pr=Math.max(...H.sets.map(x=>x.pr||0))||av;
       if(mn<=pr-2||H.miss){ r=Math.max(3,Math.min(pr,Math.round(avgOf(rs)))); pg= r<pr? ['down',`${r} reps`]: ['hold','same reps']; }
@@ -150,6 +151,7 @@ function presc(k,role,d,g,ctx){ const ex=EX[k], H=lastExp(k,d), a=avail(k,g), [l
     const te= ex.tree? treeEval(k,d,g,limSet(d)): {state:'stay',target:null};
     return Object.assign({reps:r,wt:'bw',pg}, te.state==='up'? {treeUp:te.target}: te.state==='down'? {treeDown:te.target}: {}); }
   const own=ownW(k,g), up=w=>own.find(v=>v>w+.01), dn=w=>own.filter(v=>v<w-.01).pop();
+  const maxR=ex.pw? 8: 25;
   let w, r, pg;
   if(H&&H.sets.some(x=>x.w>0)){ const w0=Math.max(...H.sets.map(x=>x.w||0)), top=H.sets.filter(x=>Math.abs((x.w||0)-w0)<.01), rs=top.map(x=>x.r||0), av=avgOf(rs), mn=Math.min(...rs), ra=Math.round(av);
     const have= own.length? (own.some(v=>Math.abs(v-w0)<.01)? w0: snapW(w0,own)): w0;
@@ -160,10 +162,10 @@ function presc(k,role,d,g,ctx){ const ex=EX[k], H=lastExp(k,d), a=avail(k,g), [l
       if(w1){ const r1=30*(have*(1+ra/30)/w1-1);
         // the next weight you own may be a big jump: then reps climb past the range first, and the jump comes once
         // you're strong enough to do at least five good reps with it. Never a weight you can't do properly.
-        if(r1>=lo-1||(av>=Math.min(25,hi+6)&&r1>=5)){ w=w1; r=Math.max(5,lo-2,Math.min(hi,Math.round(r1))); pg=['up',`+${wDisp(w1-have)}`]; }
-        else if(ra<25){ w=have; r=Math.min(25,ra+(H.f==='e'?2:1)); pg=['more',`+${r-ra} ${r-ra===1?'rep':'reps'}`]; }
-        else { w=have; r=25; pg=['more','go slow']; } }
-      else { w=have; r=Math.min(25,ra+1); pg=['more','+1 rep, heaviest you have']; } }
+        if(r1>=lo-1||(av>=Math.min(maxR,hi+6)&&r1>=5)||(ex.pw&&mn>=hi)){ w=w1; r=Math.max(5,lo-2,Math.min(hi,Math.round(r1))); pg=['up',`+${wDisp(w1-have)}`]; }
+        else if(ra<maxR){ w=have; r=Math.min(maxR,ra+(H.f==='e'?2:1)); pg=['more',`+${r-ra} ${r-ra===1?'rep':'reps'}`]; }
+        else { w=have; r=maxR; pg=['more',ex.pw?'crisp reps':'go slow']; } }
+      else { w=have; r=Math.min(maxR,ra+1); pg=['more',ex.pw?'crisp reps':'+1 rep, heaviest you have']; } }
     else if(fell&&(av>hi||(dn(have)&&dn(have)/have<.7))&&mn>=lo){
       // fell short of the target but still did a full range of clean reps: keep the weight and aim a little lower, rather
       // than dropping to a much lighter dumbbell (a step down from 25 to 12 throws away half the load)
@@ -177,28 +179,42 @@ function presc(k,role,d,g,ctx){ const ex=EX[k], H=lastExp(k,d), a=avail(k,g), [l
     // the lightest weight you own would be too much for a first go at this one: bodyweight first
     if(w==='bw') return {reps:Math.max(lo,ex.def.reps||lo),wt:'bw',pg}; }
   if(ctx.deload){ const w2=own.length? (snapW(w*.9,own)||w): Math.round(w*.9); if(w2<w) w=w2; r=lo; pg=['down','lighter week']; }
+  if(ex.pw) r=Math.max(5,Math.min(8,Math.round(r)));
   const cal=(!H&&(ld==='stack'||ld==='mach'))? 1: 0;
   return {wt:String(w),reps:Math.max(1,Math.round(r)),pg,cal}; }
 // a move you've never done: scaled from a related move you have done, else a careful guess for your experience
-/* Everything is worked out as the total weight moved (two dumbbells count twice), so a goblet squat with one 25 and a lunge
-   holding two dumbbells compare fairly.
+/* Everything is worked out as the total weight moved (two dumbbells or two kettlebells count twice), so a goblet squat
+   with one 25 and a double-rack squat holding two bells compare fairly.
    - Barbells, EZ-bars and Smith bars enforce realistic minimums (45 lb barbell, 25 lb EZ-bar/Smith) and snap to 5 lb steps.
      Converting from dumbbell logs to a first-time barbell/EZ/Smith compound scales conservatively (~1.15–1.22× total DB load)
      bounded safely for first exposure, starting at the low end of the rep range.
+   - Kettlebells snap cleanly to 4 kg / ~8–10 lb bell steps (or user's owned bells), handle single ('one') vs pair ('pair')
+     loads, and apply conservative first-exposure bounds for ballistic/skill moves (swing, clean, snatch, Turkish get-up).
    - Cables and machines vary widely by gym (1:1 vs 2:1 pulley ratios, sled/cam leverage), so unlogged cable/machine moves
      never extrapolate extreme starting loads from dumbbell logs; they start conservatively and calibrate after Set 1. */
 const TOTW=(k,w)=>(EX[k].eq==='pair'? 2: 1)*w;
 const LOWC=k=>EX[k]&&EX[k].type==='reps'&&!EX[k].warm&&['quads','glutes','hamstrings'].includes(topM(k))&&!!(NEED[k]||{}).load;
 const uniLower=k=>LOWC(k)&&!!EX[k].uni;
 const snapBar=(w,ld)=>{ const mn=BAR_MIN[ld]||45; return Math.max(mn, Math.round(w/5)*5); };
+const KB_BALLISTIC=new Set(['kb_swing','kb_single_arm_swing','kb_clean','kb_snatch','kb_turkish_get_up','kb_windmill','kb_halo']);
 function guessW(k,d,g,own){ const ex=EX[k], nd=NEED[k]||{}, ld=nd.load||'', def=+ex.def.wt||0, per=ex.eq==='pair'? 2: 1;
-  const isBar=ld==='bb'||ld==='ez'||ld==='smith', isStackMach=ld==='stack'||ld==='mach';
+  const isBar=ld==='bb'||ld==='ez'||ld==='smith', isStackMach=ld==='stack'||ld==='mach', isKB=ld==='kb';
+  const isKBBal=isKB&&(!!ex.pw||!!ex.kbSkill||KB_BALLISTIC.has(k));
   const p=S.prof, expF=(p.exp==='new'?.75:p.exp==='back'?.85:1)*(sexOf(p)==='f'?.65:sexOf(p)==='x'?.8:1)*((p.age||0)>=55?.85:1);
   const fit=T=>{
     if(isBar){ const b=snapBar(T,ld); return own.length? Math.max(BAR_MIN[ld], snapW(b,own)): b; }
-    const w=T/per; if(!own.length) return Math.max(isStackMach? 10: 1, Math.round(w/5)*5||Math.round(w));
+    const w=T/per; if(!own.length) return Math.max(isStackMach||isKB? 10: 1, Math.round(w/5)*5||Math.round(w));
     if(own[0]>w*1.15&&nd.bwOk) return 'bw'; return snapW(w,own); };
   const ref=j=>{ const h=lastExp(j,d); if(!h) return 0; const wj=Math.max(0,...h.sets.map(x=>x.w||0)), short=h.sets.some(x=>x.pr&&(x.r||0)<=x.pr-2); return wj>0? TOTW(j,wj)*(h.miss>0||h.f==='h'||short? .85: 1): 0; };
+  // kettlebell ballistic & skill moves: start conservatively on first exposure so heavy barbell/DB logs never overshoot
+  if(isKBBal){
+    const baseT=Math.max(10, (def||20)*per*expF);
+    const capT=Math.max(baseT, (def||20)*per*1.1);
+    for(const pool of Object.values(SLOT)) if(pool.includes(k)) for(const j of pool){ if(j===k||!EX[j]) continue;
+      const dj=+EX[j].def.wt||0; if(!dj||!def) continue;
+      const T=ref(j); if(T>0){ const est=T*TOTW(k,def)/TOTW(j,dj)*((NEED[j]||{}).load==='kb'? .95: .8);
+        return fit(Math.max(10*per, Math.min(capT, est))); } }
+    return fit(baseT); }
   // cables & machines: start conservatively without extrapolating wildly from small DB/BB logs (pulley & leverage ratios vary by gym)
   if(isStackMach){
     const base=Math.max(ld==='mach'? 15: 10, Math.round((def||40)*expF/5)*5);
@@ -217,14 +233,17 @@ function guessW(k,d,g,own){ const ex=EX[k], nd=NEED[k]||{}, ld=nd.load||'', def=
       const mult= ld==='ez'||ex.slot==='vpush'||ex.slot==='hpull'||ex.slot==='biceps'||ex.slot==='triceps'? 1.15: 1.2;
       const cap=Math.max(BAR_MIN[ld], Math.round((def||BAR_MIN[ld])*1.35/5)*5);
       return fit(Math.min(cap, T*mult)); }
+    if(isKB){ const cap=Math.max(10*per, TOTW(k,def||25)*1.35); return fit(Math.min(cap, T*TOTW(k,def)/TOTW(j,dj))); }
     return fit(T*TOTW(k,def)/TOTW(j,dj)); }
   // two legs to one, or one to two, across the squat, hinge and single-leg slots
   if(LOWC(k)) for(const j of [...new Set([...SLOT.squat,...SLOT.hinge,...SLOT.single])]){ if(j===k||!LOWC(j)||!!EX[j].uni===!!ex.uni) continue;
     const T=ref(j); if(T<=0) continue;
     const est= ex.uni? T*.6: T/.6;
     if(isBar&&(NEED[j]||{}).load==='db'){ const cap=Math.max(BAR_MIN[ld], Math.round((def||BAR_MIN[ld])*1.35/5)*5); return fit(Math.min(cap, est)); }
+    if(isKB){ const cap=Math.max(10*per, TOTW(k,def||25)*1.35); return fit(Math.min(cap, est)); }
     return fit(est); }
   if(isBar) return fit(Math.max(BAR_MIN[ld], (def||BAR_MIN[ld])*expF));
+  if(isKB) return fit(Math.max(10*per, (def||20)*per*expF));
   return own.length? snapW(Math.max(own[0],def*expF),own): Math.max(1,Math.round(def*expF)); }
 
 /* ----- picking moves -----
@@ -308,10 +327,12 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
     // newly available gym gear: prioritize deltaGear moves (barbells, cables, machines) ahead of home DB/BW defaults and history lock-in
     const dc= useNew? c.filter(k=>exUsesDelta(k,delta,g,baseG)): [];
     const bc= delta.size>0&&!useNew&&baseG? c.filter(k=>avail(k,baseG)): [];
+    const isGymIso= !ANCH_SLOTS.has(slot)&&!(delta.size>0&&!useNew)&&(hasEq(g,'cable')||hasEq(g,'machines')||MACH_KEYS.some(m=>hasEq(g,m)));
+    const gymIso= isGymIso? c.filter(k=>{ const ld=(NEED[k]||{}).load; return ld==='stack'||ld==='mach'; }): [];
     const treeUsesGymStation=k=>((NEED[k]&&NEED[k].need)||[]).flat().some(q=>(q==='dip_bar'||q==='rings')&&delta.has(q));
     const allowTreePin=k=>tPref.has(k)&&(!useNew||dLv('calis')==='main'||treeUsesGymStation(k));
     const rankPool=arr=>arr.filter(allowTreePin).concat(arr.filter(k=>!allowTreePin(k)&&liked(k)),arr.filter(k=>!allowTreePin(k)&&!liked(k)));
-    const active= dc.length? rankPool(dc): bc.length? rankPool(bc): rankPool(c);
+    const active= dc.length? rankPool(dc): bc.length? rankPool(bc): gymIso.length? rankPool(gymIso.concat(c.filter(k=>!gymIso.includes(k)))): rankPool(c);
     const role= ANCH_SLOTS.has(slot)? (items.filter(x=>x.role==='anchor').length<2? 'anchor': 'comp'): slot==='single'? 'comp': 'iso';
     const pinned=active.find(allowTreePin);
     let k= pinned||(role==='anchor'? pickAnchor(active,slot,type,d,W): pickRot(active,d,lift<35));

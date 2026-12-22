@@ -7809,6 +7809,393 @@ if(typeof NEED_MORE!=='undefined'){
   Object.assign(NEED_MORE, NEED_SKILLS);
 }
 
+/* ---------- Pack C: Kettlebells & Resistance Bands ----------
+   36 vetted kettlebell & band staples (28 new unique moves + 8 existing moves upgraded in place; zero duplicate IDs).
+   Every Pack C move carries a canonical station `zone` ('floor' | 'db') and every band move carries `portable: 1`.
+   Uses Pack A's unified tag-once schema (pillar, safety, inc, cues) so Batch 3 and station-aware sequencing work out of the box.
+   No-animation moves automatically receive anim:{np:1,...} in normCatalog() and render warm muscle maps. */
+
+const _cs=(limits=[],o={})=>({limits,supine_late_preg:o.sup?1:0,prone_preg:o.prn?1:0,high_impact:o.imp?1:0,bone_caution:o.bone?1:0});
+const _ci=(s=0,oa=0,ol=0,sen=1,teen=1)=>({seated_ok:s?1:0,one_arm_ok:oa?1:0,one_leg_ok:ol?1:0,senior_ok:sen?1:0,teen_ok:teen?1:0});
+
+const EX_KB_BAND = {
+
+/* ==================== 1A. KETTLEBELLS — FLOOR / OPEN SPACE (`zone: 'floor'`) ==================== */
+/* Upgraded in EX_KB_BAND_UPGRADES: kb_swing (Two-Hand Swing) */
+
+kb_single_arm_swing:{name:'Kettlebell single-arm swing', cat:'Legs', eq:'one', slot:'hinge', pillar:'sports', zone:'floor', type:'reps', def:{sets:3,reps:8,wt:'25'}, uni:1, pw:1, nc:1, kbSkill:1,
+  m:{glutes:1, hamstrings:1, lower_back:.5, obliques:.5, forearms:.5}, tempo:'Crisp hip snap, smooth float',
+  setup:['Stand with feet just outside shoulder width and the kettlebell one foot ahead of you.','Hinge your hips back, grip the handle with one hand, and keep your free arm out to the side for balance.'],
+  cues:['Hike the bell high between your thighs, then snap your hips tall to float the bell to chest height without twisting your shoulders.','Let gravity guide the bell back into your hips before hinging smoothly into the next rep.'],
+  feel:'Explosive glute and hamstring drive paired with anti-rotation core tension.',
+  avoid:['Squatting straight down instead of hinging back.','Letting your shoulders twist toward the working hand.'],
+  why:'Builds single-side hip power, grip strength, and core stability without inflating lifting volume.',
+  steps:['Hinge back and hike kettlebell high with one hand.','Snap hips tall to float bell to chest height while keeping shoulders square. Then the other side.'],
+  safety:_cs(['back'],{}), inc:_ci(0,1,0,0,1)},
+
+kb_clean:{name:'Kettlebell clean', cat:'Legs', eq:'one', slot:'hinge', pillar:'sports', zone:'floor', type:'reps', def:{sets:3,reps:6,wt:'25'}, uni:1, pw:1, kbSkill:1,
+  m:{glutes:1, hamstrings:.75, upper_back:.75, forearms:.75, abs:.5}, tempo:'Crisp hip drive, soft rack catch',
+  setup:['Set the kettlebell slightly ahead of your feet with your hips hinged back and chest proud.','Grip the handle slightly off-center with your thumb angled back between your legs.'],
+  cues:['Drive your hips sharply tall and keep your elbow tucked close to your ribs as you guide the bell smoothly into the front rack.','Punch your hand slightly through the handle so the bell lands softly on your forearm—zero banging.'],
+  feel:'Quick hip snap translating smoothly into upper-back and front-rack control.',
+  avoid:['Swinging the bell wide in an arc so it slaps the back of your wrist.','Leaning backward as you catch the bell.'],
+  why:'Teaches crisp hip power and sets up every rack squat, press, and carry.',
+  steps:['Hike bell back, thumb pointed slightly inward.','Snap hips tall, keep elbow tight to ribs, and catch softly in front rack. Then the other side.'],
+  safety:_cs(['wrist','shoulder','back'],{}), inc:_ci(0,1,0,0,1)},
+
+kb_snatch:{name:'Kettlebell snatch', cat:'Push', eq:'one', slot:'vpush', pillar:'sports', zone:'floor', type:'reps', def:{sets:3,reps:6,wt:'20'}, uni:1, pw:1, nc:1, kbSkill:1,
+  m:{glutes:1, hamstrings:.75, front_delts:.75, upper_back:.75, forearms:.75}, tempo:'Crisp hip drive, soft overhead catch',
+  setup:['Start in an athletic hinge with a lighter kettlebell slightly ahead of your feet and your grip relaxed but secure.','Keep your shoulders packed down before hiking.'],
+  cues:['Snap your hips sharply to launch the bell close to your body, then punch smoothly upward through the handle at chest height so it lands softly overhead.','Absorb the drop back into your hip hinge smoothly on every rep.'],
+  feel:'Full-body explosive hip drive finishing in a rock-solid overhead lockout.',
+  avoid:['Casting the bell far out in front so it flips hard onto your forearm.','Overarching your lower back at the top.'],
+  why:'Top-tier ballistic conditioning and power skill once your swing and clean are smooth.',
+  steps:['Hike bell high, snap hips tall, pull elbow close.','Punch cleanly through the handle to lock out overhead, then guide down into the hinge. Then the other side.'],
+  safety:_cs(['wrist','shoulder','back'],{}), inc:_ci(0,1,0,0,0)},
+
+kb_turkish_get_up:{name:'Kettlebell Turkish get-up', cat:'Core', eq:'one', slot:'core', pillar:'sports', zone:'floor', type:'reps', def:{sets:3,reps:3,wt:'20'}, uni:1, nc:1, kbSkill:1,
+  m:{abs:1, obliques:.75, front_delts:.75, glutes:.5, quads:.5}, tempo:'Slow, owned step by step',
+  setup:['Lie on your side to roll the bell safely onto your chest, then press it straight to the ceiling with both hands and keep that arm locked tall.','Bend the knee on the same side as the bell and angle your opposite arm and leg at 45°.'],
+  cues:['Keep your eyes on the bell as you roll to your elbow, post onto your hand, sweep your back leg to a half-kneel, and stand tall.','Reverse every single step under complete control back to the floor.'],
+  feel:'Total-body shoulder stability, core bracing, and smooth hip mobility working together.',
+  avoid:['Rushing past the elbow or half-kneeling positions.','Letting your overhead elbow bend or wrist collapse backward.'],
+  why:'Unmatched full-body shoulder resilience and ground-to-standing control without cluttering lifting volume.',
+  steps:['Lock bell overhead with straight arm and eyes on the bell.','Roll to elbow, post to hand, sweep leg to kneeling, stand tall, then reverse smoothly. Then the other side.'],
+  safety:_cs(['shoulder','wrist','knee_pad'],{sup:1}), inc:_ci(0,1,0,0,1)},
+
+kb_halo:{name:'Kettlebell halo', cat:'Pull', eq:'one', slot:'rear', pillar:'mobility', zone:'floor', type:'reps', def:{sets:3,reps:8,wt:'15'}, nc:1, kbSkill:1,
+  m:{rear_delts:.75, side_delts:.75, upper_back:.75, abs:.5}, tempo:'Slow smooth circle',
+  setup:['Hold a light kettlebell upside down by the horns right in front of your chest, either standing tall or seated.','Keep your ribs tucked down and elbows close.'],
+  cues:['Circle the bell smoothly around the back of your head while keeping your neck long and torso completely still.','Alternate directions cleanly without flaring your ribs.'],
+  feel:'Warm, smooth motion through your shoulders and upper back while your core stays quiet.',
+  avoid:['Poking your chin forward to make room for the bell.','Arching your lower back as the bell passes behind your head.'],
+  why:'Opens stiff shoulders and wakes up upper-back stability before pressing or carrying.',
+  steps:['Hold bell upside down by the horns at chest height.','Orbit smoothly around your head while keeping torso tall and still, alternating sides.'],
+  safety:_cs(['shoulder'],{}), inc:_ci(1,0,0,1,1)},
+
+kb_windmill:{name:'Kettlebell windmill', cat:'Core', eq:'one', slot:'core2', pillar:'sports', zone:'floor', type:'reps', def:{sets:3,reps:6,wt:'15'}, uni:1, kbSkill:1,
+  m:{obliques:1, glutes:.75, hamstrings:.75, front_delts:.5}, tempo:'3 sec hinge, 1 sec stand',
+  setup:['Press a light kettlebell overhead with one arm locked straight, turn both feet ~45° away from the bell, and keep your eyes on the bell.','Keep the front knee slightly soft and the back leg straight.'],
+  cues:['Push your loaded hip straight back as you slide your free hand down the inside of your front leg, keeping the overhead arm vertical.','Squeeze your glutes and obliques to stand smoothly back to the top.'],
+  feel:'Deep oblique tension, hamstring stretch, and steady overhead shoulder stability.',
+  avoid:['Dropping your chest straight forward instead of hinging your hip back.','Losing vertical alignment on the overhead arm.'],
+  why:'Integrates oblique strength, hip hinge mobility, and overhead shoulder stability in one controlled drill.',
+  steps:['Lock bell straight overhead, turn toes 45° away, eyes on bell.','Push loaded hip back as free hand slides down front leg, then stand tall. Then the other side.'],
+  safety:_cs(['shoulder','back'],{bone:1}), inc:_ci(0,1,0,0,1)},
+
+kb_floor_press:{name:'Kettlebell floor press', cat:'Push', eq:'pair', slot:'hpush', pillar:'strength', zone:'floor', type:'reps', def:{sets:3,reps:10,wt:'25'},
+  m:{chest:1, triceps:.75, front_delts:.5}, tempo:'2 sec down, brief pause, 1 sec press',
+  setup:['Lie on your back with knees bent, feet flat, and two kettlebells resting neatly on the backs of your forearms with straight wrists.','Set your shoulder blades flat into the floor.'],
+  cues:['Lower your upper arms smoothly at a 45° angle until your triceps touch the floor softly.','Pause for a split second without losing tension, then press straight back up.'],
+  feel:'Solid chest and triceps pressing with built-in shoulder protection from the floor.',
+  avoid:['Bouncing your elbows hard off the floor.','Letting your wrists bend backward under the bells.'],
+  why:'Safe, joint-friendly heavy horizontal press that needs zero bench.',
+  steps:['On back, knees bent, wrists straight with bells resting on forearms.','Lower elbows at 45° to a soft floor touch, pause, then press up.'],
+  safety:_cs([],{sup:1}), inc:_ci(0,1,0,1,1)},
+
+kb_suitcase_carry:{name:'Kettlebell suitcase carry', cat:'Core', eq:'one', slot:'core2', pillar:'strength', zone:'floor', type:'time', def:{sets:3,sec:30,wt:'35'}, uni:1,
+  m:{obliques:1, forearms:1, traps:.5, glutes:.5}, tempo:'Walk tall, steady breaths',
+  setup:['Stand tall holding one kettlebell at your side like a heavy suitcase with your shoulders completely level.','Brace your abs so you do not lean away from the bell.'],
+  cues:['Walk smoothly in a straight line with calm, controlled steps while keeping your torso completely upright.','Set the bell down with a clean hinge before switching hands.'],
+  feel:'Strong side-core bracing, firm grip work, and steady hip stability.',
+  avoid:['Leaning sideways away from the weight to counterbalance.','Shrugging the working shoulder up toward your ear.'],
+  why:'Builds real-world anti-lateral-flexion core strength and grip stamina fast.',
+  steps:['Hold one bell at your side with level shoulders and braced core.','Walk smoothly without leaning for the full timer, then switch hands.'],
+  safety:_cs([],{}), inc:_ci(0,1,0,1,1)},
+
+kb_front_rack_carry:{name:'Kettlebell front-rack carry', cat:'Core', eq:'one', slot:'core', pillar:'strength', zone:'floor', type:'time', def:{sets:3,sec:30,wt:'25'}, uni:1,
+  m:{abs:1, obliques:.75, upper_back:.75, forearms:.5}, tempo:'Walk tall, ribs stacked',
+  setup:['Clean one kettlebell neatly into the front rack against your chest and forearm with your wrist straight and elbow tucked close.','Stand tall with ribs stacked over your hips.'],
+  cues:['Walk steadily forward while breathing smoothly behind your core brace and keeping your shoulders square.','Lower cleanly with control before switching sides.'],
+  feel:'Deep front-core and upper-back bracing without leaning back.',
+  avoid:['Leaning backward to rest the bell on your chest.','Letting your elbow flare out wide.'],
+  why:'Strengthens upright trunk bracing and upper-back posture under asymmetric load.',
+  steps:['Hold bell tight in front rack with straight wrist and tall posture.','Walk steadily while keeping ribs stacked and shoulders level, then switch sides.'],
+  safety:_cs(['wrist'],{}), inc:_ci(0,1,0,1,1)},
+
+/* ==================== 1B. KETTLEBELLS — FREE-WEIGHT AREA (`zone: 'db'`) ==================== */
+/* Upgraded in EX_KB_BAND_UPGRADES: kb_goblet_squat, kb_deadlift */
+
+kb_double_front_squat:{name:'Kettlebell double-rack front squat', cat:'Legs', eq:'pair', slot:'squat', pillar:'strength', zone:'db', type:'reps', def:{sets:3,reps:8,wt:'25'},
+  m:{quads:1, glutes:1, abs:.75, upper_back:.5}, tempo:'2 sec down, 1 sec stand',
+  setup:['Clean two matching kettlebells into the front rack with thumbs near your collarbone, wrists straight, and elbows tucked slightly down.','Stand with feet just outside hip width and toes angled slightly out.'],
+  cues:['Sit straight down between your hips while keeping your chest tall and knees tracking cleanly over your toes.','Drive smoothly through your whole foot back to standing without letting your elbows drop.'],
+  feel:'Heavy quad, glute, and upper-back work with strong core bracing.',
+  avoid:['Rounding your upper back forward as you stand up.','Letting your heels lift off the floor.'],
+  why:'Heavy bilateral kettlebell squat that challenges your legs and core together.',
+  steps:['Hold pair of bells in front rack, chest tall, wrists straight.','Squat smoothly between hips keeping torso upright, then drive straight up.'],
+  safety:_cs(['knee','wrist'],{}), inc:_ci(0,0,0,0,1)},
+
+kb_rack_split_squat:{name:'Kettlebell rack split squat', cat:'Legs', eq:'one', slot:'single', pillar:'strength', zone:'db', type:'reps', def:{sets:3,reps:8,wt:'25'}, uni:1,
+  m:{quads:1, glutes:1, abs:.5}, tempo:'2 sec down, 1 sec stand',
+  setup:['Hold one kettlebell cleanly in the front rack (on the opposite side of your front leg for extra balance) and step into a long split stance.','Keep your front foot flat and torso tall.'],
+  cues:['Lower your back knee straight down toward the floor under control until your front thigh nears parallel.','Drive straight back up through your front heel and midfoot.'],
+  feel:'Focused front-leg quad and glute work with steady anti-tilt core bracing.',
+  avoid:['Letting your front knee collapse inward.','Leaning sideways toward the kettlebell.'],
+  why:'Unilateral leg builder that doubles as upright core stabilization.',
+  steps:['Hold bell in front rack, step into split stance.','Lower back knee straight down under control, then stand through front foot. Then the other side.'],
+  safety:_cs(['knee'],{}), inc:_ci(0,1,1,1,1)},
+
+kb_reverse_lunge:{name:'Kettlebell reverse lunge', cat:'Legs', eq:'pair', slot:'single', pillar:'strength', zone:'db', type:'reps', def:{sets:3,reps:8,wt:'20'}, uni:1,
+  m:{quads:1, glutes:1, hamstrings:.5}, tempo:'2 sec step back, 1 sec stand',
+  setup:['Stand tall holding a kettlebell in each hand at your sides (or one bell at your chest) with shoulders set back.','Brace your core lightly.'],
+  cues:['Step smoothly backward into a controlled lunge until your back knee hovers gently above the floor.','Drive cleanly through your front foot to return to standing tall.'],
+  feel:'Smooth glute and quad strength with kinder knee mechanics than forward lunges.',
+  avoid:['Banging your back knee hard on the floor.','Taking a tightrope stance that makes you wobble.'],
+  why:'Knee-friendly weighted single-leg staple for strong glutes and quads.',
+  steps:['Hold bells at sides, stand tall.','Step smoothly back into a lunge, then drive through front foot to stand. Then the other side.'],
+  safety:_cs(['knee'],{}), inc:_ci(0,0,1,1,1)},
+
+kb_rdl:{name:'Kettlebell Romanian deadlift', cat:'Legs', eq:'pair', slot:'hinge', pillar:'strength', zone:'db', type:'reps', def:{sets:3,reps:10,wt:'25'},
+  m:{hamstrings:1, glutes:1, lower_back:.5}, tempo:'3 sec hinge, 1 sec stand',
+  setup:['Stand hip-width holding two kettlebells right in front of your thighs with knees softly unlocked and lats engaged.','Keep your spine long from tailbone to head.'],
+  cues:['Push your hips straight back while sliding the bells close down your shins until you feel a clean hamstring stretch.','Drive your hips smoothly forward to stand tall and squeeze your glutes.'],
+  feel:'Strong tension down the backs of your thighs and glutes with zero lower-back rounding.',
+  avoid:['Rounding your lower back to reach the floor.','Letting the bells drift forward away from your legs.'],
+  why:'Clean, repeatable hamstring and glute hinge builder using kettlebells.',
+  steps:['Hold bells close to thighs, knees soft, back flat.','Push hips straight back to a hamstring stretch, then drive hips forward to stand.'],
+  safety:_cs(['back'],{}), inc:_ci(0,0,0,1,1)},
+
+kb_single_leg_rdl:{name:'Kettlebell single-leg RDL', cat:'Legs', eq:'one', slot:'hinge', pillar:'strength', zone:'db', type:'reps', def:{sets:3,reps:8,wt:'20'}, uni:1,
+  m:{hamstrings:1, glutes:1, calves:.25, obliques:.5}, tempo:'2 sec hinge, 1 sec stand',
+  setup:['Hold one kettlebell in the hand opposite your standing leg, soften your standing knee slightly, and keep your hips square.','Focus your gaze on a spot on the floor a few feet ahead.'],
+  cues:['Hinge smoothly from your standing hip while reaching your free leg straight back behind you like a seesaw.','Drive through your standing heel to pull your hips tall and squeeze your glute.'],
+  feel:'Deep single-side hamstring and glute stability along with ankle and foot control.',
+  avoid:['Opening your back hip sideways toward the wall.','Rounding your upper back as you lower.'],
+  why:'Builds balanced left-to-right hamstring strength and single-leg hip stability.',
+  steps:['Bell in opposite hand of standing leg, knee soft.','Hinge forward as free leg reaches back in one line, then stand tall. Then the other side.'],
+  safety:_cs(['back'],{}), inc:_ci(0,1,1,1,1)},
+
+kb_single_arm_ohp:{name:'Kettlebell single-arm overhead press', cat:'Push', eq:'one', slot:'vpush', pillar:'strength', zone:'db', type:'reps', def:{sets:3,reps:8,wt:'20'}, uni:1,
+  m:{front_delts:1, side_delts:.75, triceps:.75, abs:.5}, tempo:'1 sec press, 2 sec lower',
+  setup:['Hold one kettlebell in a snug front rack with your wrist straight, forearm vertical, and glutes and abs braced tight.','Keep your ribs stacked directly over your hips.'],
+  cues:['Press the bell smoothly overhead until your bicep lines up beside your ear without leaning sideways.','Pull the bell slowly back down into the front rack under control.'],
+  feel:'Clean shoulder and triceps strength with strong anti-lean core bracing.',
+  avoid:['Arching your lower back or bending sideways to push the weight up.','Letting your wrist flop backward.'],
+  why:'Kettlebell offset load aligns naturally with your shoulder joint for smooth overhead pressing.',
+  steps:['Rack one bell with straight wrist, brace abs and glutes.','Press smoothly straight overhead without leaning, then lower back to rack. Then the other side.'],
+  safety:_cs(['shoulder'],{}), inc:_ci(1,1,0,1,1)},
+
+kb_clean_press:{name:'Kettlebell clean and press', cat:'Push', eq:'one', slot:'vpush', pillar:'strength', zone:'db', type:'reps', def:{sets:3,reps:6,wt:'25'}, uni:1, kbSkill:1,
+  m:{front_delts:1, glutes:.75, triceps:.75, upper_back:.5, abs:.5}, tempo:'Crisp clean, smooth press',
+  setup:['Start in an athletic hinge with one kettlebell slightly ahead of your feet and your core braced.','Set your shoulder down before each clean.'],
+  cues:['Clean the bell softly into the front rack with a crisp hip snap, pause a beat to stack your ribs, then press smoothly overhead.','Lower back to the rack and hinge smoothly into the next rep.'],
+  feel:'Full-body rhythm linking hip drive cleanly into strong overhead pressing.',
+  avoid:['Pressing before your rack position is steady.','Letting the bell bang your forearm on the catch.'],
+  why:'Classic all-in-one kettlebell strength combo pairing posterior chain and overhead work.',
+  steps:['Clean bell softly to front rack, pause and brace.','Press smoothly overhead, lower to rack, and repeat. Then the other side.'],
+  safety:_cs(['shoulder','wrist'],{}), inc:_ci(0,1,0,0,1)},
+
+kb_push_press:{name:'Kettlebell push press', cat:'Push', eq:'one', slot:'vpush', pillar:'sports', zone:'db', type:'reps', def:{sets:3,reps:6,wt:'25'}, uni:1, pw:1, kbSkill:1,
+  m:{front_delts:1, triceps:.75, quads:.5, glutes:.5, abs:.5}, tempo:'Quick dip-drive, controlled lower',
+  setup:['Hold one kettlebell in a solid front rack with feet shoulder-width and wrist straight.','Keep your chest tall and ribs stacked over your hips.'],
+  cues:['Drop into a quick, shallow 3-inch knee dip, then drive smoothly through your legs to launch the bell overhead to full lockout.','Lower the bell slowly back into the rack under control.'],
+  feel:'Crisp leg drive seamlessly helping your shoulder lock out heavier overhead work.',
+  avoid:['Dipping way down into a deep squat or leaning your chest forward.','Letting the bell crash down onto your shoulder.'],
+  why:'Builds athletic lower-to-upper power transfer and heavier overhead lockout strength.',
+  steps:['Bell in front rack, chest tall.','Quick shallow knee dip, drive legs to lock bell overhead, then lower slowly to rack. Then the other side.'],
+  safety:_cs(['shoulder','knee'],{}), inc:_ci(0,1,0,0,1)},
+
+kb_gorilla_row:{name:'Kettlebell gorilla row', cat:'Pull', eq:'pair', slot:'hpull', pillar:'strength', zone:'db', type:'reps', def:{sets:3,reps:8,wt:'25'}, uni:1,
+  m:{lats:1, upper_back:1, rear_delts:.5, biceps:.5, glutes:.5}, tempo:'1 sec row, 2 sec lower',
+  setup:['Stand wide over two kettlebells placed between your feet, hinge your hips back with a flat back, and grip both handles firmly.','Keep your chest proud and weight balanced over your midfoot.'],
+  cues:['Press one bell lightly into the floor for stability as you row the other bell sharply toward your hip.','Set it down cleanly on the floor before rowing the opposite side.'],
+  feel:'Strong lat and mid-back pulling with solid hip-hinge stability and zero torso twist.',
+  avoid:['Rounding your lower back or jerking your shoulders upward.','Standing taller with every rep instead of holding the hinge.'],
+  why:'Anchored alternating kettlebell row that loads your back heavily without needing a bench.',
+  steps:['Wide stance over two bells, flat-back hinge gripping both handles.','Row one bell to your hip while bracing through the other, set down, then switch sides.'],
+  safety:_cs(['back'],{}), inc:_ci(0,0,0,1,1)},
+
+/* ==================== 2. RESISTANCE BANDS (`zone: 'floor'`, `portable: 1`) ==================== */
+/* Upgraded in EX_KB_BAND_UPGRADES: band_pull_apart, band_row, band_lateral_walk, band_curl, band_press */
+
+band_face_pull:{name:'Banded face pull', cat:'Pull', eq:'band', slot:'rear', pillar:'strength', zone:'floor', portable:1, type:'reps', def:{sets:3,reps:15,wt:'bw'},
+  m:{rear_delts:1, upper_back:1, traps:.5}, tempo:'1 sec pull, pause, 2 sec return',
+  setup:['Anchor a resistance band at face height on a sturdy post or door anchor and grip it with thumbs pointing back toward you.','Step back into light tension, standing tall or seated upright.'],
+  cues:['Pull the band straight toward your forehead while spreading your hands apart and keeping your elbows high.','Pause a beat with shoulder blades squeezed, then return slowly.'],
+  feel:'Strong rear-shoulder and upper-back activation with zero neck tension.',
+  avoid:['Leaning backward to yank the band.','Dropping your elbows below your wrists.'],
+  why:'Portable posture and shoulder-health staple you can do in any room or hotel.',
+  steps:['Anchor band at face height, thumbs back.','Pull toward forehead spreading hands wide, pause, then return slowly.'],
+  safety:_cs([],{}), inc:_ci(1,0,0,1,1)},
+
+band_external_rotation:{name:'Banded external rotation', cat:'Pull', eq:'band', slot:'rear', pillar:'mobility', zone:'floor', portable:1, type:'reps', def:{sets:3,reps:12,wt:'bw'}, uni:1,
+  m:{rear_delts:1, upper_back:.5}, tempo:'2 sec open, 2 sec return',
+  setup:['Anchor a light band at elbow height, stand or sit sideways to the anchor, and tuck your working elbow snugly against your ribcage bent 90°.','Grip the band with your forearm across your belly.'],
+  cues:['Keeping your elbow glued to your side, rotate your hand smoothly outward away from your body.','Pause briefly at comfortable end range, then return slowly under control.'],
+  feel:'Deep, focused work along the back of your shoulder cuff.',
+  avoid:['Letting your elbow drift away from your ribs.','Twisting your torso to pull farther.'],
+  why:'Targeted rotator-cuff resilience work that keeps pressing and throwing shoulders happy.',
+  steps:['Sideways to anchored light band, elbow bent 90° tucked to ribs.','Rotate forearm smoothly outward, pause, then return slowly. Then the other side.'],
+  safety:_cs([],{}), inc:_ci(1,1,0,1,1)},
+
+band_chest_press:{name:'Banded chest press', cat:'Push', eq:'band', slot:'hpush', pillar:'strength', zone:'floor', portable:1, type:'reps', def:{sets:3,reps:15,wt:'bw'},
+  m:{chest:1, triceps:.75, front_delts:.5}, tempo:'1 sec press, 2 sec return',
+  setup:['Loop a band behind your upper back under your armpits (or anchor behind you at chest height) and grip each end cleanly.','Stand in a staggered stance or sit tall with elbows angled ~45° from your sides.'],
+  cues:['Press both hands smoothly straight ahead until your arms extend and your chest squeezes cleanly.','Control the band slowly back to chest level without letting your shoulders roll forward.'],
+  feel:'Smooth, joint-friendly chest and triceps work with peak tension at lockout.',
+  avoid:['Shrugging your shoulders up toward your ears.','Snapping your arms back quickly under band pull.'],
+  why:'Travel-ready horizontal press that works standing, seated, or anywhere without a bench.',
+  steps:['Band looped behind upper back or anchored behind you, elbows 45°.','Press straight forward to full squeeze, then return slowly under control.'],
+  safety:_cs([],{}), inc:_ci(1,0,0,1,1)},
+
+band_lat_pulldown:{name:'Banded lat pulldown', cat:'Pull', eq:'band', slot:'vpull', pillar:'strength', zone:'floor', portable:1, type:'reps', def:{sets:3,reps:15,wt:'bw'},
+  m:{lats:1, upper_back:.75, biceps:.5}, tempo:'1 sec pull, pause, 2 sec return',
+  setup:['Anchor a band overhead on a high door anchor or sturdy frame, or hold a loop overhead with arms straight while seated or kneeling.','Start with shoulders relaxed and chest tall.'],
+  cues:['Drive your elbows smoothly down and slightly back toward your ribs until your hands reach collarbone height.','Pause briefly to squeeze your lats, then raise your arms slowly back overhead.'],
+  feel:'Clean vertical lat engagement down the sides of your back.',
+  avoid:['Rounding your chest forward as you pull down.','Yanking fast and losing tension at the top.'],
+  why:'Accessible vertical pulling builder when no pull-up bar or cable stack is around.',
+  steps:['Hold high-anchored band with straight arms overhead.','Drive elbows down to ribs, pause, then extend slowly back up.'],
+  safety:_cs([],{}), inc:_ci(1,0,0,1,1)},
+
+band_triceps_pushdown:{name:'Banded triceps pushdown', cat:'Push', eq:'band', slot:'triceps', pillar:'strength', zone:'floor', portable:1, type:'reps', def:{sets:3,reps:15,wt:'bw'},
+  m:{triceps:1}, tempo:'1 sec press, 2 sec return',
+  setup:['Anchor a band overhead (or loop it over a high door frame) and grip both sides with your elbows tucked close to your ribs.','Stand or sit tall with wrists neutral.'],
+  cues:['Keeping your upper arms completely still, press your hands smoothly straight down until your elbows lock out cleanly.','Control the return back to 90° without letting your elbows drift forward.'],
+  feel:'Crisp isolation burn down the backs of your upper arms.',
+  avoid:['Swinging your elbows forward and back to gain momentum.','Letting your shoulders hunch over the band.'],
+  why:'Simple, elbow-friendly triceps isolation that works anywhere.',
+  steps:['High-anchored band, elbows glued to ribs.','Extend forearms smoothly down to straight arms, then control back to 90°.'],
+  safety:_cs([],{}), inc:_ci(1,0,0,1,1)},
+
+band_pallof_press:{name:'Banded Pallof press', cat:'Core', eq:'band', slot:'core', pillar:'strength', zone:'floor', portable:1, type:'reps', def:{sets:3,reps:12,wt:'bw'}, uni:1,
+  m:{obliques:1, abs:1}, tempo:'1 sec press, 2 sec hold, 1 sec return',
+  setup:['Anchor a band at chest height, stand or sit sideways to the anchor, and clasp the band with both hands right against your sternum.','Step out until the band pulls steadily sideways against your torso.'],
+  cues:['Press your hands straight out in front of your chest, resisting the band\'s pull so your shoulders and hips stay completely square.','Hold a crisp 2-second brace with arms straight, then pull smoothly back to your chest.'],
+  feel:'Deep, steady bracing across your obliques and front core with zero spine twisting.',
+  avoid:['Letting the band twist your shoulders toward the anchor.','Leaning your torso sideways away from the pull.'],
+  why:'Gold-standard spine-friendly anti-rotation core builder for home, gym, or travel.',
+  steps:['Sideways to anchored band, hands at chest under tension.','Press straight ahead, hold 2 seconds resisting rotation, then return. Then switch sides.'],
+  safety:_cs([],{}), inc:_ci(1,0,0,1,1)},
+
+band_woodchopper:{name:'Banded woodchopper', cat:'Core', eq:'band', slot:'core2', pillar:'strength', zone:'floor', portable:1, type:'reps', def:{sets:3,reps:12,wt:'bw'}, uni:1,
+  m:{obliques:1, abs:.75, front_delts:.25}, tempo:'1 sec chop, 2 sec return',
+  setup:['Anchor a band high (or low) to one side, stand sideways in a sturdy athletic stance, and grip the band with both hands.','Keep your arms mostly straight and hips unlocked.'],
+  cues:['Rotate smoothly across your torso by pivoting your back foot and driving through your hips and obliques.','Control the band slowly back to the start without letting it yank you open.'],
+  feel:'Athletic rotational power through your obliques and hips.',
+  avoid:['Twisting hard from your lower back with locked-down feet.','Snapping backward on the return.'],
+  why:'Builds controlled diagonal core strength for golf, tennis, and everyday twisting.',
+  steps:['Sideways to anchored band, hands together.','Rotate diagonally across body pivoting back foot, then return slowly. Then switch sides.'],
+  safety:_cs(['back'],{bone:1}), inc:_ci(0,0,0,0,1)},
+
+band_good_morning:{name:'Banded good morning', cat:'Legs', eq:'band', slot:'hinge', pillar:'strength', zone:'floor', portable:1, type:'reps', def:{sets:3,reps:15,wt:'bw'},
+  m:{hamstrings:1, glutes:1, lower_back:.5}, tempo:'2 sec hinge, 1 sec stand',
+  setup:['Stand on a long loop band with feet hip-width and loop the other end smoothly across the back of your upper shoulders (never on your neck).','Hold the front of the band with both hands to keep it secure and soften your knees slightly.'],
+  cues:['Push your hips straight back with a flat spine until your torso nears a comfortable 45° hinge and you feel a clean hamstring stretch.','Drive your hips smoothly forward to stand tall against the band tension.'],
+  feel:'Warm, steady glute and hamstring work that gets strongest right at lockout.',
+  avoid:['Placing the band high on your neck instead of your upper back.','Rounding your lower back at the bottom.'],
+  why:'Lightweight, joint-friendly posterior-chain hinge you can pack in a carry-on.',
+  steps:['Stand on loop band, loop smoothly over upper back, knees soft.','Hinge hips straight back with flat spine, then squeeze glutes to stand tall.'],
+  safety:_cs(['back'],{}), inc:_ci(0,0,0,1,1)},
+
+band_glute_bridge:{name:'Banded glute bridge', cat:'Legs', eq:'band', slot:'glutes', pillar:'strength', zone:'floor', portable:1, type:'reps', def:{sets:3,reps:15,wt:'bw'},
+  m:{glutes:1, hamstrings:.75}, tempo:'1 sec lift, pause, 2 sec lower',
+  setup:['Place a mini-band just above your knees (or loop a long band across your hips held under your hands) and lie on your back with knees bent and feet flat.','Press your knees gently outward against the band so they stay aligned over your feet.'],
+  cues:['Drive through your heels to lift your hips until knees, hips, and shoulders form a straight line.','Squeeze your glutes firmly for a beat at the top, then lower slowly under control.'],
+  feel:'Deep glute contraction through both hip extension and outer-hip stability.',
+  avoid:['Overarching your lower back past a straight line.','Letting your knees cave inward against the band.'],
+  why:'Elevates the standard bodyweight glute bridge with constant outer-glute tension.',
+  steps:['Band above knees or across hips, lie on back with feet flat.','Press knees gently out, drive heels to lift hips straight, pause, then lower slowly.'],
+  safety:_cs([],{sup:1}), inc:_ci(0,0,0,1,1)},
+
+band_standing_ham_curl:{name:'Banded standing hamstring curl', cat:'Legs', eq:'band', slot:'hinge', pillar:'strength', zone:'floor', portable:1, type:'reps', def:{sets:3,reps:15,wt:'bw'}, uni:1,
+  m:{hamstrings:1, calves:.25}, tempo:'1 sec curl, pause, 2 sec lower',
+  setup:['Loop a mini-band around both ankles (or anchor a band low around one ankle) and rest one hand lightly on a wall or chair for balance.','Stand tall with knees close together and thighs aligned.'],
+  cues:['Keeping your working thigh still beside your standing leg, curl your heel smoothly up toward your glute.','Pause a beat at the top squeeze, then lower slowly back down.'],
+  feel:'Direct hamstring isolation right behind your thigh with zero lower-back load.',
+  avoid:['Swinging your knee forward as you curl.','Leaning your torso forward to help lift your heel.'],
+  why:'Easy, zero-machine way to train knee-flexion hamstrings at home or on the road.',
+  steps:['Band around ankles, hand on wall for light balance, thighs aligned.','Curl one heel smoothly toward glute, pause, then lower slowly. Then the other side.'],
+  safety:_cs([],{}), inc:_ci(0,0,1,1,1)}
+};
+
+/* ---------- Equipment requirements for new Pack C moves ---------- */
+const NEED_KB_BAND = {
+  // Kettlebells — floor / open space (load: 'kb')
+  kb_single_arm_swing:{need:[['kb']],load:'kb'},
+  kb_clean:{need:[['kb']],load:'kb'},
+  kb_snatch:{need:[['kb']],load:'kb'},
+  kb_turkish_get_up:{need:[['kb']],load:'kb'},
+  kb_halo:{need:[['kb']],load:'kb'},
+  kb_windmill:{need:[['kb']],load:'kb'},
+  kb_floor_press:{need:[['kb']],load:'kb'},
+  kb_suitcase_carry:{need:[['kb']],load:'kb'},
+  kb_front_rack_carry:{need:[['kb']],load:'kb'},
+  // Kettlebells — free-weight area (load: 'kb')
+  kb_double_front_squat:{need:[['kb']],load:'kb'},
+  kb_rack_split_squat:{need:[['kb']],load:'kb'},
+  kb_reverse_lunge:{need:[['kb']],load:'kb'},
+  kb_rdl:{need:[['kb']],load:'kb'},
+  kb_single_leg_rdl:{need:[['kb']],load:'kb'},
+  kb_single_arm_ohp:{need:[['kb']],load:'kb'},
+  kb_clean_press:{need:[['kb']],load:'kb'},
+  kb_push_press:{need:[['kb']],load:'kb'},
+  kb_gorilla_row:{need:[['kb']],load:'kb'},
+  // Resistance bands — portable, strictly non-weighted (no `load` key!)
+  band_face_pull:{need:[['bands']]},
+  band_external_rotation:{need:[['bands']]},
+  band_chest_press:{need:[['bands']]},
+  band_lat_pulldown:{need:[['bands']]},
+  band_triceps_pushdown:{need:[['bands']]},
+  band_pallof_press:{need:[['bands']]},
+  band_woodchopper:{need:[['bands']]},
+  band_good_morning:{need:[['bands']]},
+  band_glute_bridge:{need:[['bands']]},
+  band_standing_ham_curl:{need:[['bands']]}
+};
+
+/* ---------- Upgrade 8 existing KB & band moves in place (zero duplicates!) ---------- */
+const EX_KB_BAND_UPGRADES = {
+  kb_swing:{zone:'floor', pw:1, nc:1, kbSkill:1, slot:'hinge', pillar:'sports', inc:_ci(0,0,0,0,1)},
+  kb_goblet_squat:{zone:'db', slot:'squat', pillar:'strength', inc:_ci(0,0,0,1,1)},
+  kb_deadlift:{zone:'db', slot:'hinge', pillar:'strength', inc:_ci(0,0,0,1,1)},
+  band_pull_apart:{zone:'floor', portable:1, slot:'rear', pillar:'strength', inc:_ci(1,0,0,1,1)},
+  band_row:{zone:'floor', portable:1, slot:'hpull', pillar:'strength', inc:_ci(1,0,0,1,1)},
+  band_lateral_walk:{zone:'floor', portable:1, slot:'glutes', pillar:'strength', inc:_ci(0,0,0,1,1)},
+  band_curl:{zone:'floor', portable:1, slot:'biceps', pillar:'strength', inc:_ci(1,0,0,1,1)},
+  band_press:{zone:'floor', portable:1, slot:'vpush', pillar:'strength', inc:_ci(1,0,0,1,1)}
+};
+const NEED_KB_BAND_UPGRADES = {};
+
+/* ---------- Slot additions & family dedup groups ---------- */
+const SLOT_KB_BAND = {
+  squat:['kb_double_front_squat'],
+  single:['kb_rack_split_squat','kb_reverse_lunge'],
+  hinge:['kb_rdl','kb_single_leg_rdl','kb_single_arm_swing','kb_clean','band_good_morning','band_standing_ham_curl'],
+  glutes:['band_glute_bridge'],
+  hpush:['kb_floor_press','band_chest_press'],
+  hpull:['kb_gorilla_row'],
+  vpull:['band_lat_pulldown'],
+  vpush:['kb_single_arm_ohp','kb_clean_press','kb_push_press','kb_snatch'],
+  rear:['band_face_pull','band_external_rotation','kb_halo'],
+  triceps:['band_triceps_pushdown'],
+  core:['kb_front_rack_carry','band_pallof_press','kb_turkish_get_up'],
+  core2:['kb_suitcase_carry','band_woodchopper','kb_windmill']
+};
+
+const FAM_KB_BAND = {
+  kb_double_front_squat:'sq', kb_rack_split_squat:'lunge', kb_reverse_lunge:'lunge',
+  kb_rdl:'rdl', kb_single_leg_rdl:'srdl', kb_swing:'kbswing', kb_single_arm_swing:'kbswing',
+  kb_floor_press:'flat', band_chest_press:'flat',
+  kb_single_arm_ohp:'ohp', kb_clean_press:'ohp', kb_push_press:'ohp', band_press:'ohp',
+  kb_gorilla_row:'row', band_row:'row', band_lat_pulldown:'vpull',
+  band_face_pull:'rear', band_pull_apart:'rear',
+  band_triceps_pushdown:'pushdown', band_curl:'curl',
+  band_glute_bridge:'thr', band_good_morning:'gm', band_standing_ham_curl:'lcurl',
+  band_pallof_press:'pallof', band_woodchopper:'chop', kb_windmill:'chop',
+  kb_suitcase_carry:'carry', kb_front_rack_carry:'carry'
+};
+
+if(typeof EX!=='undefined'){
+  for(const [k,u] of Object.entries(EX_KB_BAND_UPGRADES)) if(EX[k]) Object.assign(EX[k], u);
+  Object.assign(EX, EX_KB_BAND);
+}
+if(typeof NEED_MORE!=='undefined'){
+  for(const [k,u] of Object.entries(NEED_KB_BAND_UPGRADES)) NEED_MORE[k]=Object.assign({}, NEED_MORE[k]||{}, u);
+  Object.assign(NEED_MORE, NEED_KB_BAND);
+}
+
 /* ---------- Pack A gym animations ----------
    The 3D figure clip for every Commercial Gym move in data_gym.js, keyed by the same exercise id. Same rig and units as the
    poses in data.js and data_more.js (fig3d.js: x forward, y down, floor GY 181, bench top BT 146; standing hip [118,94];
@@ -10381,14 +10768,18 @@ const LADDER={
   bb:{lb:rng(45,405,5), kg:rng(20,180,2.5)},
   ez:{lb:rng(25,205,5), kg:rng(10,90,2.5)},
   smith:{lb:rng(25,365,5), kg:rng(10,165,2.5)},
-  kb:{lb:[10,15,20,25,30,35,40,45,50,53,60,70,80], kg:[4,6,8,10,12,14,16,20,24,28,32,36]},
+  kb:{lb:[10,15,20,25,35,45,53,62,70,80,88], kg:[4,8,12,16,20,24,28,32,36,40]},
   stack:{lb:rng(5,100,5).concat(rng(110,300,10)), kg:rng(2.5,50,2.5).concat(rng(55,140,5))},
   mach:{lb:rng(10,100,5).concat(rng(110,500,10)), kg:rng(5,50,2.5).concat(rng(55,230,5))}};
 const ladder=ld=>{ const L=LADDER[ld]; if(!L) return []; return S.unit==='kg'? L.kg.map(v=>Math.round(v/KG*100)/100): L.lb.slice(); };
-// the weights this person can pick for an exercise: their own dumbbells, or the standard steps for a barbell, EZ-bar, Smith, kettlebells, cable or machine
+// the weights this person can pick for an exercise: their own dumbbells/kettlebells, or the standard steps for barbells, kettlebells, cables or machines
 const pairOnly=exId=>EX[exId]&&EX[exId].eq==='pair';
 const dbPairs=g=>(g&&g.db||[]).filter(w=>!(g.one||[]).some(o=>Math.abs(o-w)<.01));
-function ownW(exId,g){ const ld=(NEED[exId]||{}).load; return ld==='db'? (pairOnly(exId)? dbPairs(g): (g&&g.db||[])).slice().sort((a,b)=>a-b): ladder(ld); }
+const kbPairs=g=>(g&&g.kb||[]).filter(w=>!(g.kbOne||[]).some(o=>Math.abs(o-w)<.01));
+function ownW(exId,g){ const ld=(NEED[exId]||{}).load;
+  if(ld==='db') return (pairOnly(exId)? dbPairs(g): (g&&g.db||[])).slice().sort((a,b)=>a-b);
+  if(ld==='kb'&&Array.isArray(g&&g.kb)&&g.kb.length){ const a=pairOnly(exId)? kbPairs(g): g.kb; return (a.length? a: g.kb).slice().sort((a,b)=>a-b); }
+  return ladder(ld); }
 const GEAR_PRESETS={
   home:{name:'Home',icon:'home',has:{db:1,bench:1,out:1},db:[10,15,20,25],note:'A few pairs of dumbbells and a bench'},
   apt:{name:'Apartment gym',icon:'apt',has:{db:1,bench:1,step:1,cable:1,treadmill:1,tread:1,bike:1},db:[5,10,15,20,25,30,35,40,45,50],note:'Dumbbells to 50, a bench and a cable machine'},
@@ -10399,6 +10790,7 @@ const GEAR_PRESETS={
       treadmill:1,tread:1,stair_climber:1,elliptical:1,bike:1,rower:1,skierg:1,sled:1,ropes:1,foam_roller:1,foam:1},
     db:[5,10,15,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95,100,110,120],
     note:'Full dumbbells 5–120 lb, barbells/rack, EZ-bar, Smith, cables, machines, pull-up/dip & cardio'},
+  travel:{name:'Travel / Bands Only',icon:'hotel',has:{bands:1,out:1},db:[],note:'Resistance bands, bodyweight and room to walk or run'},
   park:{name:'Park',icon:'park',has:{pullup:1,bench:1,step:1,out:1},db:[],note:'A pull-up bar, a bench, steps and room to run'},
   bw:{name:'Bodyweight',icon:'bw',has:{chair:1,table:1,out:1},db:[],note:'Just you, a sturdy chair and a table'}
 };
@@ -10485,6 +10877,7 @@ const LIMITS={
    - anim:   safe timing-only stub {np:1,...} when no 3D pose exists yet
    And dynamically merges explicit safety flags into LIMITS, SUPINE, PRONE, JUMPS and BONE_FLEX. */
 const PILLAR_IDS=['strength','bodyweight','cardio','conditioning','mobility','mindbody','sports'];
+const ZONES=['rack','db','cable','machine','pull_dip','floor','cardio','recovery'];
 (function normCatalog(){
   const addU=(arr,k)=>{ if(Array.isArray(arr)&&!arr.includes(k)) arr.push(k); };
   const hasAny=(arr,k)=>Array.isArray(arr)&&arr.includes(k);
@@ -10501,6 +10894,8 @@ const PILLAR_IDS=['strength','bodyweight','cardio','conditioning','mobility','mi
   };
   for(const [k,ex] of Object.entries(EX)){
     ex.pillar=inferPillar(k,ex);
+    if(ex.zone&&!ZONES.includes(ex.zone)) delete ex.zone;
+    if(ex.portable!=null) ex.portable=ex.portable? 1: 0;
     // safety flags: merge existing table membership with explicit ex.safety tags
     const s=ex.safety&&typeof ex.safety==='object'? ex.safety: {};
     const lims=new Set(Array.isArray(s.limits)? s.limits: []);
@@ -10702,9 +11097,9 @@ const DEF_BODY={hIn:69, lb:170, goal:170, fat:'avg', goalName:'', goalDate:'', f
 
 /* ---------- state ---------- */
 function mkItem(it){
-  const ex=EX[it.ex], w=String(it.wt);
+  const ex=EX[it.ex], w=String(it.wt), noLoad=ex.eq==='band'||ex.eq==='bw'||!(NEED[it.ex]||{}).load;
   const o={id: typeof it.id==='string'&&IDRE.test(it.id)? it.id: newId(), ex:it.ex,
-    sets:Math.min(10,Math.max(1,Math.round(+it.sets)||ex.def.sets)), wt: w==='bw'||(+w>0&&+w<=600)? w: ex.def.wt};
+    sets:Math.min(10,Math.max(1,Math.round(+it.sets)||ex.def.sets)), wt: noLoad? 'bw': (w==='bw'||(+w>0&&+w<=600)? w: ex.def.wt)};
   if(ex.type==='time') o.sec=Math.min(TMAX,Math.max(5,Math.round(+it.sec)||ex.def.sec)); else o.reps=Math.min(50,Math.max(1,Math.round(+it.reps)||ex.def.reps));
   return o;
 }
@@ -10738,8 +11133,16 @@ function cleanGearSet(id,g){ const has={}; for(const [k] of EQUIP) if(g&&g.has&&
   if(!db.length) delete has.db; else has.db=1;
   // weights you have just one of (the rest are pairs)
   const one=(Array.isArray(g&&g.one)? g.one: []).map(Number).filter(v=>db.some(w=>Math.abs(w-v)<.01)).map(v=>Math.round(v*100)/100);
+  // optional owned kettlebell weights (falls back to standard 4 kg / ~8-10 lb ladder when empty)
+  const kb=[...new Set((Array.isArray(g&&g.kb)? g.kb: []).map(Number).filter(v=>v>0&&v<=200).map(v=>Math.round(v*100)/100))].sort((a,b)=>a-b).slice(0,24);
+  if(kb.length){ has.kb=1; has.kettlebell=1; }
+  const kbOne=(Array.isArray(g&&g.kbOne)? g.kbOne: []).map(Number).filter(v=>kb.some(w=>Math.abs(w-v)<.01)).map(v=>Math.round(v*100)/100);
   const name=String((g&&g.name)||'Equipment').slice(0,24)||'Equipment';
-  const o={id, name, icon: g&&LO_KINDS[g.icon]? g.icon: guessIcon(name), has, db}; if(one.length) o.one=[...new Set(one)]; return o; }
+  const o={id, name, icon: g&&LO_KINDS[g.icon]? g.icon: guessIcon(name), has, db};
+  if(one.length) o.one=[...new Set(one)];
+  if(kb.length) o.kb=kb;
+  if(kbOne.length) o.kbOne=[...new Set(kbOne)];
+  return o; }
 // colours for week templates, so Week A and Week B are told apart at a glance
 const WCOL=['ac','gold','pull','legs','push','good'];
 const DAYTYPES=['full','upper','lower','push','pull','legs'];
@@ -11088,6 +11491,7 @@ function fitGear(x,g,lim,used,d){
     const prim=Object.keys(EX[from].m).filter(m=>EX[from].m[m]>=1), c= warm? cs[0]: (cs.find(z=>prim.includes(topM(z[0])))||cs.find(z=>z[1]>=.6));
     if(!c) return null; x=swapItem(x,c[0],d); x.auto={from,why:a?'limit':'gear'}; a=avail(x.ex,g); }
   const own=ownW(x.ex,g);
+  if(EX[x.ex]&&EX[x.ex].eq==='band'){ x.wt='bw'; return x; }
   if(a==='bw'&&x.wt!=='bw'){ x.wtFrom=x.wt; x.wt='bw'; if(exOf(x).type==='reps') x.reps=Math.min(30,Math.max(x.reps+4,15)); }
   // (bodyweight on a move that can be done either way stays bodyweight: you or Spotter chose it)
   else if((a==='db'||LADDER[a])&&!(x.wt==='bw'&&(NEED[x.ex]||{}).bwOk)){ const w= x.wt==='bw'? +exOf(x).def.wt: +x.wt, timed=exOf(x).type!=='reps';
@@ -11296,6 +11700,7 @@ const TPL={
 SLOT.traps=['db_shrug','upright_row'];
 if(typeof SLOT_GYM!=='undefined') for(const [sk,arr] of Object.entries(SLOT_GYM)){ SLOT[sk]=SLOT[sk]||[]; for(const k of arr) if(EX[k]&&!SLOT[sk].includes(k)) SLOT[sk].push(k); }
 if(typeof SLOT_SKILLS!=='undefined') for(const [sk,arr] of Object.entries(SLOT_SKILLS)){ SLOT[sk]=SLOT[sk]||[]; for(const k of arr) if(EX[k]&&!SLOT[sk].includes(k)) SLOT[sk].push(k); }
+if(typeof SLOT_KB_BAND!=='undefined') for(const [sk,arr] of Object.entries(SLOT_KB_BAND)){ SLOT[sk]=SLOT[sk]||[]; for(const k of arr) if(EX[k]&&!SLOT[sk].includes(k)) SLOT[sk].push(k); }
 const SPLIT={2:[['fullA',0],['fullB',3]],3:[['fullA',0],['fullB',2],['fullA',4]],4:[['upA',0],['loA',1],['upB',3],['loB',4]],
   5:[['upA',0],['loA',1],['upB',3],['loB',4],['fullA',5]],6:[['upA',0],['loA',1],['upB',2],['loB',3],['upA',4],['loA',5]]};
 const DAYMAP={1:[0],2:[0,3],3:[0,2,4],4:[0,1,3,4],5:[0,1,2,3,4],6:[0,1,2,3,4,5],7:[0,1,2,3,4,5,6]};
@@ -12090,6 +12495,7 @@ const FAM={bb_bench_press:'flat',db_bench_press:'flat',db_floor_press:'flat',bb_
   bb_rdl:'rdl',db_rdl:'rdl',kb_deadlift:'rdl',bb_hip_thrust:'thr',hip_thrust:'thr',glute_bridge:'thr',oh_tricep_ext:'ext',skull_crusher:'ext',db_curl:'curl',bb_curl:'curl',cable_curl:'curl'};
 if(typeof FAM_GYM!=='undefined') Object.assign(FAM,FAM_GYM);
 if(typeof FAM_SKILLS!=='undefined') Object.assign(FAM,FAM_SKILLS);
+if(typeof FAM_KB_BAND!=='undefined') Object.assign(FAM,FAM_KB_BAND);
 const hsh=s=>{ let h=7; for(const c of String(s)) h=(h*31+c.charCodeAt(0))>>>0; return h; };
 const gid=(i,k)=>'g'+i.toString(36)+(hsh(k)%1679616).toString(36).padStart(4,'0');
 
@@ -12205,8 +12611,8 @@ function presc(k,role,d,g,ctx){ const ex=EX[k], H=lastExp(k,d), a=avail(k,g), [l
     const ld0=(NEED[k]||{}).load, tw= ld0&&(a==='db'||LADDER[a])? String(guessW(k,d,g,ownW(k,g))): 'bw';
     const te= tw==='bw'&&ex.tree? treeEval(k,d,g,limSet(d)): {state:'stay',target:null};
     return Object.assign({sec:s,wt:tw,pg}, te.state==='up'? {treeUp:te.target}: te.state==='down'? {treeDown:te.target}: {}); }
-  const ld=(NEED[k]||{}).load, weighted= ld&&(a==='db'||LADDER[a]);
-  if(!weighted){ // bodyweight: more reps each time, plus skill-tree step-up / step-down scaling
+  const ld=(NEED[k]||{}).load, weighted= ex.eq!=='band'&&ld&&(a==='db'||LADDER[a]);
+  if(!weighted){ // bodyweight & bands: more reps each time, plus skill-tree step-up / step-down scaling
     let r, pg;
     if(H){ const rs=H.sets.map(xReps), av=Math.round(avgOf(rs)), mn=Math.min(...rs), pr=Math.max(...H.sets.map(x=>x.pr||0))||av;
       if(mn<=pr-2||H.miss){ r=Math.max(3,Math.min(pr,Math.round(avgOf(rs)))); pg= r<pr? ['down',`${r} reps`]: ['hold','same reps']; }
@@ -12217,6 +12623,7 @@ function presc(k,role,d,g,ctx){ const ex=EX[k], H=lastExp(k,d), a=avail(k,g), [l
     const te= ex.tree? treeEval(k,d,g,limSet(d)): {state:'stay',target:null};
     return Object.assign({reps:r,wt:'bw',pg}, te.state==='up'? {treeUp:te.target}: te.state==='down'? {treeDown:te.target}: {}); }
   const own=ownW(k,g), up=w=>own.find(v=>v>w+.01), dn=w=>own.filter(v=>v<w-.01).pop();
+  const maxR=ex.pw? 8: 25;
   let w, r, pg;
   if(H&&H.sets.some(x=>x.w>0)){ const w0=Math.max(...H.sets.map(x=>x.w||0)), top=H.sets.filter(x=>Math.abs((x.w||0)-w0)<.01), rs=top.map(x=>x.r||0), av=avgOf(rs), mn=Math.min(...rs), ra=Math.round(av);
     const have= own.length? (own.some(v=>Math.abs(v-w0)<.01)? w0: snapW(w0,own)): w0;
@@ -12227,10 +12634,10 @@ function presc(k,role,d,g,ctx){ const ex=EX[k], H=lastExp(k,d), a=avail(k,g), [l
       if(w1){ const r1=30*(have*(1+ra/30)/w1-1);
         // the next weight you own may be a big jump: then reps climb past the range first, and the jump comes once
         // you're strong enough to do at least five good reps with it. Never a weight you can't do properly.
-        if(r1>=lo-1||(av>=Math.min(25,hi+6)&&r1>=5)){ w=w1; r=Math.max(5,lo-2,Math.min(hi,Math.round(r1))); pg=['up',`+${wDisp(w1-have)}`]; }
-        else if(ra<25){ w=have; r=Math.min(25,ra+(H.f==='e'?2:1)); pg=['more',`+${r-ra} ${r-ra===1?'rep':'reps'}`]; }
-        else { w=have; r=25; pg=['more','go slow']; } }
-      else { w=have; r=Math.min(25,ra+1); pg=['more','+1 rep, heaviest you have']; } }
+        if(r1>=lo-1||(av>=Math.min(maxR,hi+6)&&r1>=5)||(ex.pw&&mn>=hi)){ w=w1; r=Math.max(5,lo-2,Math.min(hi,Math.round(r1))); pg=['up',`+${wDisp(w1-have)}`]; }
+        else if(ra<maxR){ w=have; r=Math.min(maxR,ra+(H.f==='e'?2:1)); pg=['more',`+${r-ra} ${r-ra===1?'rep':'reps'}`]; }
+        else { w=have; r=maxR; pg=['more',ex.pw?'crisp reps':'go slow']; } }
+      else { w=have; r=Math.min(maxR,ra+1); pg=['more',ex.pw?'crisp reps':'+1 rep, heaviest you have']; } }
     else if(fell&&(av>hi||(dn(have)&&dn(have)/have<.7))&&mn>=lo){
       // fell short of the target but still did a full range of clean reps: keep the weight and aim a little lower, rather
       // than dropping to a much lighter dumbbell (a step down from 25 to 12 throws away half the load)
@@ -12244,28 +12651,42 @@ function presc(k,role,d,g,ctx){ const ex=EX[k], H=lastExp(k,d), a=avail(k,g), [l
     // the lightest weight you own would be too much for a first go at this one: bodyweight first
     if(w==='bw') return {reps:Math.max(lo,ex.def.reps||lo),wt:'bw',pg}; }
   if(ctx.deload){ const w2=own.length? (snapW(w*.9,own)||w): Math.round(w*.9); if(w2<w) w=w2; r=lo; pg=['down','lighter week']; }
+  if(ex.pw) r=Math.max(5,Math.min(8,Math.round(r)));
   const cal=(!H&&(ld==='stack'||ld==='mach'))? 1: 0;
   return {wt:String(w),reps:Math.max(1,Math.round(r)),pg,cal}; }
 // a move you've never done: scaled from a related move you have done, else a careful guess for your experience
-/* Everything is worked out as the total weight moved (two dumbbells count twice), so a goblet squat with one 25 and a lunge
-   holding two dumbbells compare fairly.
+/* Everything is worked out as the total weight moved (two dumbbells or two kettlebells count twice), so a goblet squat
+   with one 25 and a double-rack squat holding two bells compare fairly.
    - Barbells, EZ-bars and Smith bars enforce realistic minimums (45 lb barbell, 25 lb EZ-bar/Smith) and snap to 5 lb steps.
      Converting from dumbbell logs to a first-time barbell/EZ/Smith compound scales conservatively (~1.15–1.22× total DB load)
      bounded safely for first exposure, starting at the low end of the rep range.
+   - Kettlebells snap cleanly to 4 kg / ~8–10 lb bell steps (or user's owned bells), handle single ('one') vs pair ('pair')
+     loads, and apply conservative first-exposure bounds for ballistic/skill moves (swing, clean, snatch, Turkish get-up).
    - Cables and machines vary widely by gym (1:1 vs 2:1 pulley ratios, sled/cam leverage), so unlogged cable/machine moves
      never extrapolate extreme starting loads from dumbbell logs; they start conservatively and calibrate after Set 1. */
 const TOTW=(k,w)=>(EX[k].eq==='pair'? 2: 1)*w;
 const LOWC=k=>EX[k]&&EX[k].type==='reps'&&!EX[k].warm&&['quads','glutes','hamstrings'].includes(topM(k))&&!!(NEED[k]||{}).load;
 const uniLower=k=>LOWC(k)&&!!EX[k].uni;
 const snapBar=(w,ld)=>{ const mn=BAR_MIN[ld]||45; return Math.max(mn, Math.round(w/5)*5); };
+const KB_BALLISTIC=new Set(['kb_swing','kb_single_arm_swing','kb_clean','kb_snatch','kb_turkish_get_up','kb_windmill','kb_halo']);
 function guessW(k,d,g,own){ const ex=EX[k], nd=NEED[k]||{}, ld=nd.load||'', def=+ex.def.wt||0, per=ex.eq==='pair'? 2: 1;
-  const isBar=ld==='bb'||ld==='ez'||ld==='smith', isStackMach=ld==='stack'||ld==='mach';
+  const isBar=ld==='bb'||ld==='ez'||ld==='smith', isStackMach=ld==='stack'||ld==='mach', isKB=ld==='kb';
+  const isKBBal=isKB&&(!!ex.pw||!!ex.kbSkill||KB_BALLISTIC.has(k));
   const p=S.prof, expF=(p.exp==='new'?.75:p.exp==='back'?.85:1)*(sexOf(p)==='f'?.65:sexOf(p)==='x'?.8:1)*((p.age||0)>=55?.85:1);
   const fit=T=>{
     if(isBar){ const b=snapBar(T,ld); return own.length? Math.max(BAR_MIN[ld], snapW(b,own)): b; }
-    const w=T/per; if(!own.length) return Math.max(isStackMach? 10: 1, Math.round(w/5)*5||Math.round(w));
+    const w=T/per; if(!own.length) return Math.max(isStackMach||isKB? 10: 1, Math.round(w/5)*5||Math.round(w));
     if(own[0]>w*1.15&&nd.bwOk) return 'bw'; return snapW(w,own); };
   const ref=j=>{ const h=lastExp(j,d); if(!h) return 0; const wj=Math.max(0,...h.sets.map(x=>x.w||0)), short=h.sets.some(x=>x.pr&&(x.r||0)<=x.pr-2); return wj>0? TOTW(j,wj)*(h.miss>0||h.f==='h'||short? .85: 1): 0; };
+  // kettlebell ballistic & skill moves: start conservatively on first exposure so heavy barbell/DB logs never overshoot
+  if(isKBBal){
+    const baseT=Math.max(10, (def||20)*per*expF);
+    const capT=Math.max(baseT, (def||20)*per*1.1);
+    for(const pool of Object.values(SLOT)) if(pool.includes(k)) for(const j of pool){ if(j===k||!EX[j]) continue;
+      const dj=+EX[j].def.wt||0; if(!dj||!def) continue;
+      const T=ref(j); if(T>0){ const est=T*TOTW(k,def)/TOTW(j,dj)*((NEED[j]||{}).load==='kb'? .95: .8);
+        return fit(Math.max(10*per, Math.min(capT, est))); } }
+    return fit(baseT); }
   // cables & machines: start conservatively without extrapolating wildly from small DB/BB logs (pulley & leverage ratios vary by gym)
   if(isStackMach){
     const base=Math.max(ld==='mach'? 15: 10, Math.round((def||40)*expF/5)*5);
@@ -12284,14 +12705,17 @@ function guessW(k,d,g,own){ const ex=EX[k], nd=NEED[k]||{}, ld=nd.load||'', def=
       const mult= ld==='ez'||ex.slot==='vpush'||ex.slot==='hpull'||ex.slot==='biceps'||ex.slot==='triceps'? 1.15: 1.2;
       const cap=Math.max(BAR_MIN[ld], Math.round((def||BAR_MIN[ld])*1.35/5)*5);
       return fit(Math.min(cap, T*mult)); }
+    if(isKB){ const cap=Math.max(10*per, TOTW(k,def||25)*1.35); return fit(Math.min(cap, T*TOTW(k,def)/TOTW(j,dj))); }
     return fit(T*TOTW(k,def)/TOTW(j,dj)); }
   // two legs to one, or one to two, across the squat, hinge and single-leg slots
   if(LOWC(k)) for(const j of [...new Set([...SLOT.squat,...SLOT.hinge,...SLOT.single])]){ if(j===k||!LOWC(j)||!!EX[j].uni===!!ex.uni) continue;
     const T=ref(j); if(T<=0) continue;
     const est= ex.uni? T*.6: T/.6;
     if(isBar&&(NEED[j]||{}).load==='db'){ const cap=Math.max(BAR_MIN[ld], Math.round((def||BAR_MIN[ld])*1.35/5)*5); return fit(Math.min(cap, est)); }
+    if(isKB){ const cap=Math.max(10*per, TOTW(k,def||25)*1.35); return fit(Math.min(cap, est)); }
     return fit(est); }
   if(isBar) return fit(Math.max(BAR_MIN[ld], (def||BAR_MIN[ld])*expF));
+  if(isKB) return fit(Math.max(10*per, (def||20)*per*expF));
   return own.length? snapW(Math.max(own[0],def*expF),own): Math.max(1,Math.round(def*expF)); }
 
 /* ----- picking moves -----
@@ -12375,10 +12799,12 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
     // newly available gym gear: prioritize deltaGear moves (barbells, cables, machines) ahead of home DB/BW defaults and history lock-in
     const dc= useNew? c.filter(k=>exUsesDelta(k,delta,g,baseG)): [];
     const bc= delta.size>0&&!useNew&&baseG? c.filter(k=>avail(k,baseG)): [];
+    const isGymIso= !ANCH_SLOTS.has(slot)&&!(delta.size>0&&!useNew)&&(hasEq(g,'cable')||hasEq(g,'machines')||MACH_KEYS.some(m=>hasEq(g,m)));
+    const gymIso= isGymIso? c.filter(k=>{ const ld=(NEED[k]||{}).load; return ld==='stack'||ld==='mach'; }): [];
     const treeUsesGymStation=k=>((NEED[k]&&NEED[k].need)||[]).flat().some(q=>(q==='dip_bar'||q==='rings')&&delta.has(q));
     const allowTreePin=k=>tPref.has(k)&&(!useNew||dLv('calis')==='main'||treeUsesGymStation(k));
     const rankPool=arr=>arr.filter(allowTreePin).concat(arr.filter(k=>!allowTreePin(k)&&liked(k)),arr.filter(k=>!allowTreePin(k)&&!liked(k)));
-    const active= dc.length? rankPool(dc): bc.length? rankPool(bc): rankPool(c);
+    const active= dc.length? rankPool(dc): bc.length? rankPool(bc): gymIso.length? rankPool(gymIso.concat(c.filter(k=>!gymIso.includes(k)))): rankPool(c);
     const role= ANCH_SLOTS.has(slot)? (items.filter(x=>x.role==='anchor').length<2? 'anchor': 'comp'): slot==='single'? 'comp': 'iso';
     const pinned=active.find(allowTreePin);
     let k= pinned||(role==='anchor'? pickAnchor(active,slot,type,d,W): pickRot(active,d,lift<35));
@@ -14275,8 +14701,9 @@ function openEquip(d){ const L=planOf(d).L; if(!L){ toast('Rest day: nothing to 
     return `<li class="eq ${state}"><div class="vl1"><span class="gd g-${exGroup(it.ex)}"></span>${state==='swap'?`<s>${esc(EX[it.ex].name)}</s>${ico('fwd')}<b>${esc(EX[o.ex].name)}</b>`: state==='gone'?`<s>${esc(EX[it.ex].name)}</s><small>nothing here works the same muscles</small>`:`<b>${esc(EX[it.ex].name)}</b><small>${o.wt!==it.wt?`${it.wt==='bw'?'bodyweight':wDisp(+it.wt)} → ${o.wt==='bw'?'bodyweight':wDisp(+o.wt)}`:'no change'}</small>`}</div>
       ${state!=='same'&&al.length?`<div class="chips">${al.map(k=>`<button class="chip sm" data-act="eqalt" data-id="${it.id}" data-v="${k}">${esc(EX[k].name)}</button>`).join('')}</div>`:''}</li>`; }).join('');
   const hasComm=Object.values(S.gear.sets).some(x=>hasEq(x,'barbell')&&hasEq(x,'cable')&&hasEq(x,'leg_press'));
+  const hasTravel=Object.values(S.gear.sets).some(x=>hasEq(x,'bands')&&!hasEq(x,'db')&&!hasEq(x,'barbell'));
   openSheet(`<div class="shh"><h2>Equipment ${d===todayISO()?'today':'on '+esc(nice(d,{weekday:'long'}))}</h2><button class="btn ghost sm" data-act="close">Close</button></div>
-    <div class="eqopts">${Object.values(S.gear.sets).map(x=>`<button class="eqo${x.id===E2.g?' on':''}" data-act="eqpick" data-g="${x.id}">${loIcon(x,'sm')}<span><b>${esc(x.name)}</b><small>${esc(gearSum(x))}</small></span></button>`).join('')}${!hasComm&&Object.keys(S.gear.sets).length<8?`<button class="eqo" data-act="eqgym">${loIcon(GEAR_PRESETS.gym,'sm')}<span><b>+ Commercial Gym</b><small>1-tap full gym preset (barbells, cables &amp; machines)</small></span></button>`:''}</div>
+    <div class="eqopts">${Object.values(S.gear.sets).map(x=>`<button class="eqo${x.id===E2.g?' on':''}" data-act="eqpick" data-g="${x.id}">${loIcon(x,'sm')}<span><b>${esc(x.name)}</b><small>${esc(gearSum(x))}</small></span></button>`).join('')}${!hasComm&&Object.keys(S.gear.sets).length<8?`<button class="eqo" data-act="eqgym">${loIcon(GEAR_PRESETS.gym,'sm')}<span><b>+ Commercial Gym</b><small>1-tap full gym preset (barbells, cables &amp; machines)</small></span></button>`:''}${!hasTravel&&Object.keys(S.gear.sets).length<8?`<button class="eqo" data-act="eqtravel">${loIcon(GEAR_PRESETS.travel,'sm')}<span><b>+ Travel / Bands Only</b><small>1-tap hotel &amp; travel preset (bands + bodyweight)</small></span></button>`:''}</div>
     ${delta.size?`<label class="tgl"><input type="checkbox" data-act="eqnewgear"${E2.newGear!==0?' checked':''}><span><b>Prioritize new gym gear</b><small>${E2.newGear!==0? `Prioritizing newly available ${esc(deltaSummary(delta))} for unstarted lifts`: `Keeping your usual ${esc(baseG?baseG.name:'baseline')} lifts today`}</small></span></label>`:''}
     <div class="ins ${nsw?'':'good'}">${ico(nsw?'spark':'check')}<div><b>${nsw? `${plural(nsw,'exercise')} ${nsw===1?'changes':'change'} with ${esc(g.name)}`: `Everything works with ${esc(g.name)}`}</b><span>${nsw?(delta.size&&E2.newGear!==0?`Adapted for ${esc(g.name)} — prioritizing newly available ${esc(deltaSummary(delta))}.`:'Spotter picked the closest match for the same muscles. Tap another option to use it instead.'):'Weights round to what this equipment has.'}</span></div></div>
     <ul class="vlist eqlist">${rows}</ul>
@@ -16692,6 +17119,8 @@ document.addEventListener('click',e=>{
     case 'eqpick': ui.eq={d:ui.eq.d,g:t.dataset.g,subs:{},to:ui.eq.to||ui.eq.d,newGear:1}; reSheet(()=>openEquip(ui.eq.d)); break;
     case 'eqgym': { const u=snapshot(), id='gym'+newId().slice(0,5); S.gear.sets[id]=cleanGearSet(id,GEAR_PRESETS.gym); persist();
       ui.eq={d:(ui.eq&&ui.eq.d)||ui.date,g:id,subs:{},to:(ui.eq&&ui.eq.to)||ui.date,newGear:1}; reSheet(()=>openEquip(ui.eq.d)); toast('Commercial Gym loadout added.',u); } break;
+    case 'eqtravel': { const u=snapshot(), id='trv'+newId().slice(0,5); S.gear.sets[id]=cleanGearSet(id,GEAR_PRESETS.travel); persist();
+      ui.eq={d:(ui.eq&&ui.eq.d)||ui.date,g:id,subs:{},to:(ui.eq&&ui.eq.to)||ui.date,newGear:1}; reSheet(()=>openEquip(ui.eq.d)); toast('Travel / Bands Only loadout added.',u); } break;
     case 'skillgo': { const d=t.dataset.d2||ui.date, exId=t.dataset.ex, id=t.dataset.id, ex=EX[exId]; if(!ex) break;
       const u=snapshot(); S.pref.tree=S.pref.tree||{}; if(ex.tree) S.pref.tree[ex.tree]=exId;
       if(id){ S.subs[d]=S.subs[d]||{}; S.subs[d][id]=exId; if(S.mods[d]&&S.mods[d][id]){ delete S.mods[d][id].reps; delete S.mods[d][id].sec; } }
