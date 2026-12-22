@@ -3933,7 +3933,7 @@ db_bench_press:{name:'Dumbbell bench press', cat:'Push', eq:'pair', type:'reps',
   why:'Your main chest builder. It fills out the front of your shirt.',
   steps:["Lie on the bench, feet flat, shoulder blades pinched. Dumbbells straight up over your shoulders.", "Lower them to the sides of your chest, elbows about 45 to 60° from your body, forearms straight up and down. Press back up."],
   anim:{palm:'away', pitch:20, yaw:-8, props:[{b:'bench',x:40,w:115}], db:'pair', grip:'lat',
-    A:{hip:[118,134], t:272, n:-1, aN:{to:[74,80,18],pole:[.5,.1,.6]}, lN:{to:[166,176,15],k:1,f:90}},
+    A:{hip:[118,134], t:272, n:-5, cv:-10, aN:{to:[74,80,18],pole:[.5,.1,.6]}, lN:{to:[166,176,15],k:1,f:90}},
     M:{aN:{to:[79,100,33],pole:[.42,.6,.35]}}, B:{aN:{to:[84,120,39],pole:[.35,1,.15]}},
     tAB:2, tBA:1, hA:.4, hB:.2, lAB:'Lower', lBA:'Press'}},
 
@@ -3972,8 +3972,8 @@ db_pullover:{name:'Dumbbell pullover', cat:'Pull', eq:'one', type:'reps', def:{s
   why:'One of the few lat builders you can do with only a bench. Adds back width.',
   steps:["Lie on the bench holding one dumbbell over your chest with both hands, elbows slightly bent.", "Lower it back past your head until your arms line up with your body. Pull it back over your chest."],
   anim:{pitch:20, props:[{b:'bench',x:40,w:115}], db:'two', grip:'axial',
-    A:{hip:[118,134], t:272, n:-1, aN:{ang:[176,186],hz:5.5}, lN:{to:[166,176,15],k:1,f:90}},
-    B:{aN:{ang:[272,276],hz:5.5}},
+    A:{hip:[118,134], t:272, n:-1, cv:0, aN:{ang:[176,186],hz:5.5}, lN:{to:[166,176,15],k:1,f:90}},
+    B:{cv:-8, sh:3, aN:{ang:[272,276],hz:5.5}},
     tAB:3, tBA:1, hA:.4, hB:.3, lAB:'Lower back', lBA:'Pull over'}},
 
 one_arm_row:{name:'One-arm dumbbell row', cat:'Pull', eq:'one', uni:1, type:'reps', def:{sets:3,reps:12,wt:'25'},
@@ -3985,9 +3985,8 @@ one_arm_row:{name:'One-arm dumbbell row', cat:'Pull', eq:'one', uni:1, type:'rep
   why:'Your main back builder. A thicker back and better posture.',
   steps:["Knee and hand on the bench, back flat, rowing arm hanging straight.", "Pull the dumbbell to your hip, elbow just past your back. Lower slowly."],
   anim:{v2:'back', props:[{b:'bench',x:52,w:112}], db:'near', grip:'neut', nf:'both',
-    A:{hip:[95,98.5], t:98, aN:[0,0,9,9], aF:{to:[150,141,13],e:1}, lN:{to:[76,176,27],k:1,f:90}, lF:[2,268,272]},
-    B:{aN:[-112,8,9,9]},
-    tAB:1, tBA:2, hA:.4, hB:.8, lAB:'Pull', lB:'Squeeze', lBA:'Lower'}},
+    // the resting arm is long and straight under its shoulder; the chest opens a little toward the working side at the top
+    A:{hip:[95,98.5], t:104, n:-6, tw:-5, hy:0, aN:[0,0,9,9], aF:{to:[146,143.2,14],pole:[-1,.1,.3],flat:1}, lN:{to:[76,176,27],k:1,f:90}, lF:[2,268,272]}, B:{t:105, tw:7, aN:[-108,8,10,9]}, tAB:1, tBA:2, hA:.4, hB:.8, lAB:'Pull', lB:'Squeeze', lBA:'Lower'}},
 
 db_bent_row:{name:'Bent-over dumbbell row', cat:'Pull', eq:'pair', type:'reps', def:{sets:3,reps:10,wt:'25'},
   m:{lats:1, upper_back:1, rear_delts:.5, biceps:.5, traps:.25, lower_back:.25}, tempo:'1 sec up, squeeze, 2 sec down',
@@ -3998,8 +3997,8 @@ db_bent_row:{name:'Bent-over dumbbell row', cat:'Pull', eq:'pair', type:'reps', 
   why:'A back builder that needs only dumbbells, no bench.',
   steps:["Bend forward from your hips with a flat back, dumbbells hanging under your shoulders.", "Pull both dumbbells to your hips, elbows back. Lower slowly."],
   anim:{v2:'back', props:[], db:'pair', grip:'neut',
-    A:{hip:[93,100], t:106, aN:[0,0,9,9], lN:{to:[121,176,11],k:1,f:90}},
-    B:{aN:[-112,8,9,9]},
+    A:{hip:[93,100], t:105, n:-4, aN:[0,0,9,9], lN:{to:[121,176,11],k:1,f:90}},
+    B:{t:107, cv:-4, aN:[-112,8,9,9]},
     tAB:1, tBA:2, hA:.4, hB:.6, lAB:'Pull', lB:'Squeeze', lBA:'Lower'}},
 
 rear_delt_fly:{name:'Bent-over rear delt fly', cat:'Pull', eq:'pair', type:'reps', def:{sets:3,reps:15,wt:'8'},
@@ -4011,8 +4010,8 @@ rear_delt_fly:{name:'Bent-over rear delt fly', cat:'Pull', eq:'pair', type:'reps
   why:'Rows only work the back of your shoulders a little. This finishes the job and balances out all your pressing.',
   steps:["Bend forward from your hips until your chest faces the floor, arms hanging, slight bend in the elbows.", "Raise the dumbbells out to your sides to shoulder height, elbows leading. Lower slowly."],
   anim:{hfb:'t', v2:'back', props:[], db:'pair', grip:'neut',
-    A:{hip:[93,100], t:106, aN:[0,4,4,4], lN:{to:[121,176,11],k:1,f:90}},
-    B:{aN:[2,8,82,74]},
+    A:{hip:[93,100], t:105, n:-4, aN:[0,4,4,4], lN:{to:[121,176,11],k:1,f:90}},
+    B:{t:107, cv:-4, aN:[2,8,82,74]},
     tAB:1, tBA:2, hA:.3, hB:.3, lAB:'Raise', lBA:'Lower'}},
 
 seated_ohp:{name:'Seated overhead press', cat:'Push', eq:'pair', type:'reps', def:{sets:3,reps:10,wt:'25'},
@@ -4024,8 +4023,8 @@ seated_ohp:{name:'Seated overhead press', cat:'Push', eq:'pair', type:'reps', de
   why:'Builds the shoulders up and out.',
   steps:["Sit tall, dumbbells at shoulder height, elbows slightly in front of your body.", "Press straight up until your arms are straight overhead. Lower back to shoulder height."],
   anim:{palm:'away', best:'front', props:[{b:'bench',x:30,w:80}], db:'pair', grip:'lat',
-    A:{hip:[88,135], t:180, aN:{to:[100,69,45],pole:[.3,1,.6]}, lN:{to:[128,176,13],k:1,f:90}},
-    M:{aN:{to:[97,50,36],pole:[.25,.6,.8]}}, B:{aN:{to:[92,32,23],pole:[.2,.2,1]}},
+    A:{hip:[88,135], t:180, sh:0, aN:{to:[100,69,45],pole:[.3,1,.6]}, lN:{to:[128,176,13],k:1,f:90}},
+    M:{sh:1.5, aN:{to:[97,50,36],pole:[.25,.6,.8]}}, B:{t:179, sh:4, aN:{to:[92,32,23],pole:[.2,.2,1]}},
     tAB:1, tBA:2, hA:.3, hB:.3, lAB:'Press', lBA:'Lower'}},
 
 standing_ohp:{name:'Standing dumbbell press', cat:'Push', eq:'pair', type:'reps', def:{sets:3,reps:10,wt:'20'},
@@ -4037,8 +4036,8 @@ standing_ohp:{name:'Standing dumbbell press', cat:'Push', eq:'pair', type:'reps'
   why:'Builds the shoulders with no bench needed.',
   steps:["Stand tall, dumbbells at shoulder height, glutes and abs tight.", "Press straight up until your arms are straight overhead. Lower back to shoulder height."],
   anim:{palm:'away', best:'front', props:[], db:'pair', grip:'lat',
-    A:{hip:[118,94], t:180, aN:{to:[130,28,45],pole:[.3,1,.6]}, lN:{to:[121,176,10],k:1,f:90}},
-    M:{aN:{to:[127,9,36],pole:[.25,.6,.8]}}, B:{aN:{to:[122,-9,23],pole:[.2,.2,1]}},
+    A:{hip:[118,94], t:180, sh:0, aN:{to:[130,28,45],pole:[.3,1,.6]}, lN:{to:[121,176,10],k:1,f:90}},
+    M:{sh:1.5, aN:{to:[127,9,36],pole:[.25,.6,.8]}}, B:{t:179, sh:4, aN:{to:[122,-9,23],pole:[.2,.2,1]}},
     tAB:1, tBA:2, hA:.3, hB:.3, lAB:'Press', lBA:'Lower'}},
 
 lateral_raise:{name:'Lateral raise', cat:'Push', eq:'pair', type:'reps', def:{sets:3,reps:15,wt:'8'},
@@ -4049,10 +4048,7 @@ lateral_raise:{name:'Lateral raise', cat:'Push', eq:'pair', type:'reps', def:{se
   avoid:['Shrugging your shoulders up toward your ears.','Swinging the weights.','Raising above shoulder height.'],
   why:'The best single move for wider-looking shoulders.',
   steps:["Stand tall, dumbbells at your sides, slight bend in the elbows.", "Raise your arms out to shoulder height, slightly in front of you, elbows leading. Lower slowly."],
-  anim:{hfb:'a', best:'front', props:[], db:'pair', grip:'neut',
-    A:{hip:[118,94], t:180, aN:[12,14,9,9], lN:{to:[121,176,10],k:1,f:90}},
-    B:{aN:[22,26,86,80]},
-    tAB:1, tBA:2, hA:.3, hB:.3, lAB:'Raise', lBA:'Lower'}},
+  anim:{hfb:'a', best:'front', props:[], db:'pair', grip:'neut', A:{hip:[118,94], t:180, n:0, sh:0, aN:[12,18,9,9], lN:{to:[121,176,10],k:1,f:90}}, B:{t:178.6, sh:1.5, aN:[22,30,86,79]}, tAB:1, tBA:2, hA:.3, hB:.3, lAB:'Raise', lBA:'Lower'}},
 
 db_shrug:{name:'Dumbbell shrug', cat:'Pull', eq:'pair', type:'reps', def:{sets:3,reps:15,wt:'25'},
   m:{traps:1, forearms:.5}, tempo:'1 sec up, hold 1, 2 sec down',
@@ -4062,10 +4058,7 @@ db_shrug:{name:'Dumbbell shrug', cat:'Pull', eq:'pair', type:'reps', def:{sets:3
   avoid:['Rolling the shoulders in circles.','Bending the elbows.'],
   why:'Builds your traps, the muscles between your neck and shoulders. They make the neck and upper back look thicker.',
   steps:["Stand tall, arms straight, dumbbells at your sides.", "Lift your shoulders straight up toward your ears, hold a second, then lower."],
-  anim:{best:'front', props:[], db:'pair', grip:'neut',
-    A:{hip:[118,94], t:180, aN:[3,3,8,8], lN:{to:[121,176,10],k:1,f:90}, sh:0},
-    B:{sh:7},
-    tAB:1, tBA:2, hA:.3, hB:1, lAB:'Shrug', lB:'Hold', lBA:'Lower'}},
+  anim:{best:'front', props:[], db:'pair', grip:'neut', A:{hip:[118,94], t:180, n:0, aN:[3,3,8,8], lN:{to:[121,176,10],k:1,f:90}, sh:0}, B:{n:-2, sh:7}, tAB:1, tBA:2, hA:.3, hB:1, lAB:'Shrug', lB:'Hold', lBA:'Lower'}},
 
 db_curl:{name:'Dumbbell curl', cat:'Pull', eq:'pair', type:'reps', def:{sets:3,reps:12,wt:'25'},
   m:{biceps:1, forearms:.5}, tempo:'1 sec up, 2 sec down',
@@ -4075,10 +4068,7 @@ db_curl:{name:'Dumbbell curl', cat:'Pull', eq:'pair', type:'reps', def:{sets:3,r
   avoid:['Swinging your hips.','Elbows drifting forward.','Half reps.'],
   why:'Builds the biceps.',
   steps:["Stand tall, arms straight, palms forward.", "Curl the dumbbells up in front of your shoulders, elbows staying at your sides. Lower slowly."],
-  anim:{palm:'sup', props:[], db:'pair', grip:'lat',
-    A:{hip:[118,94], t:180, aN:[5,6,15,15], lN:{to:[121,176,10],k:1,f:90}},
-    B:{aN:[4,132,8,3]},
-    tAB:1, tBA:2, hA:.3, hB:.4, lAB:'Curl', lB:'Squeeze', lBA:'Lower'}},
+  anim:{palm:'sup', props:[], db:'pair', grip:'lat', A:{hip:[118,94], t:180, sh:0, aN:[4,8,15,15], lN:{to:[121,176,10],k:1,f:90}}, B:{hip:[118.4,94], t:181, sh:.6, aN:[8,132,8,3]}, tAB:1, tBA:2, hA:.3, hB:.4, lAB:'Curl', lB:'Squeeze', lBA:'Lower'}},
 
 hammer_curl:{name:'Hammer curl', cat:'Pull', eq:'pair', type:'reps', def:{sets:3,reps:12,wt:'25'},
   m:{biceps:1, forearms:1}, tempo:'1 sec up, 2 sec down',
@@ -4088,10 +4078,7 @@ hammer_curl:{name:'Hammer curl', cat:'Pull', eq:'pair', type:'reps', def:{sets:3
   avoid:['Swinging.','Elbows drifting forward.'],
   why:'Builds your forearms and the brachialis, a muscle under the biceps that pushes it up, so the whole arm looks thicker.',
   steps:["Stand tall, arms straight, palms facing your legs.", "Curl up with your palms still facing in, elbows at your sides. Lower slowly."],
-  anim:{props:[], db:'pair', grip:'neut',
-    A:{hip:[118,94], t:180, aN:[3,4,10,10], lN:{to:[121,176,10],k:1,f:90}},
-    B:{aN:[4,128,8,4]},
-    tAB:1, tBA:2, hA:.3, hB:.3, lAB:'Curl', lBA:'Lower'}},
+  anim:{props:[], db:'pair', grip:'neut', A:{hip:[118,94], t:180, sh:0, aN:[3,7,10,10], lN:{to:[121,176,10],k:1,f:90}}, B:{hip:[118.4,94], t:181, sh:.6, aN:[8,128,8,4]}, tAB:1, tBA:2, hA:.3, hB:.3, lAB:'Curl', lBA:'Lower'}},
 
 oh_tricep_ext:{name:'Overhead triceps extension', cat:'Push', eq:'one', type:'reps', def:{sets:3,reps:12,wt:'25'},
   m:{triceps:1}, tempo:'2 sec down, 1 sec up',
@@ -4127,10 +4114,7 @@ bench_dip:{name:'Bench dip', cat:'Push', eq:'bw', type:'reps', def:{sets:3,reps:
   avoid:['Going too deep. It strains the shoulders.','Elbows flaring out.'],
   why:'A bodyweight triceps finisher.',
   steps:["Hands on the bench edge behind you, fingers forward, hips just in front of the bench.", "Bend your elbows straight back to about 90°, back close to the bench. Press back up."],
-  anim:{props:[{b:'bench',x:40,w:78}], db:'none',
-    A:{hip:[133,142], t:180, aN:{to:[115,143.4,13],e:-1,el:.08,flat:1}, lN:{to:[176,176,10],k:1,f:80}},
-    B:{hip:[133,159], t:178},
-    tAB:2, tBA:1, hA:.3, hB:.2, lAB:'Lower', lBA:'Press up'}},
+  anim:{props:[{b:'bench',x:40,w:78}], db:'none', A:{hip:[133,142], t:180, sh:0, aN:{to:[115,143.4,13],e:-1,el:.08,flat:1}, lN:{to:[176,176,10],k:1,f:80}}, B:{hip:[133,156.5], t:177, sh:2}, tAB:2, tBA:1, hA:.3, hB:.2, lAB:'Lower', lBA:'Press up'}},
 
 goblet_squat:{name:'Goblet squat', cat:'Legs', eq:'one', type:'reps', def:{sets:3,reps:15,wt:'25'},
   m:{quads:1, glutes:.5, adductors:.5, abs:.25, lower_back:.25}, tempo:'3 sec down, 1 sec pause, 1 sec up',
@@ -4212,7 +4196,7 @@ hip_thrust:{name:'Hip thrust', cat:'Legs', eq:'one', type:'reps', def:{sets:3,re
   why:'The most direct glute builder.',
   steps:["Upper back against the bench edge, feet flat. Rest a dumbbell on your hips if you have one.", "Drive your hips up until you're level from shoulders to knees, shins vertical, chin tucked. Squeeze, then lower."],
   anim:{props:[{b:'benchEnd',x:50,w:36}], db:'hip',
-    A:{hip:[126,166], t:229, n:-18, aN:{to:'hip',e:0,el:1,pole:[0,.5,1]}, lN:{to:[170,176,12],k:1,f:90}},
+    A:{hip:[126,166], t:229, n:-18, aN:{to:'hip',w:17,pole:[0,.4,1]}, lN:{to:[170,176,12],k:1,f:90}},
     B:{hip:[129,136], t:270, n:-25},
     tAB:1, tBA:2, hA:.3, hB:1, lAB:'Drive up', lB:'Squeeze', lBA:'Lower'}},
 
@@ -4224,10 +4208,7 @@ glute_bridge:{name:'Glute bridge', cat:'Legs', eq:'bw', type:'reps', def:{sets:3
   avoid:['Arching your lower back instead of squeezing your glutes.'],
   why:'Easy glute work. Use it as a warm-up, or with a dumbbell on your hips.',
   steps:["Lie on your back, knees bent, feet flat near your hips.", "Push through your heels and lift your hips until shoulders, hips and knees line up. Squeeze, then lower."],
-  anim:{props:[], db:'none',
-    A:{hip:[112,168], t:275, n:-8.5, aN:{to:[118,177,33],pole:[0,.4,1],flat:1}, lN:{to:[158,176,11],k:1,f:90}},
-    B:{hip:[108,152], t:293, n:-28},
-    tAB:1, tBA:2, hA:.3, hB:1, lAB:'Lift', lB:'Squeeze', lBA:'Lower'}},
+  anim:{props:[], db:'none', A:{hip:[112,168], t:275, n:-8.5, aN:{to:[119,177,30],pole:[0,.2,1],flat:1}, lN:{to:[158,176,11],k:1,f:90}}, B:{hip:[108,152], t:293, n:-28}, tAB:1, tBA:2, hA:.3, hB:1, lAB:'Lift', lB:'Squeeze', lBA:'Lower'}},
 
 single_leg_rdl:{name:'Single-leg Romanian deadlift', cat:'Legs', eq:'one', uni:1, type:'reps', def:{sets:3,reps:10,wt:'12'},
   m:{hamstrings:1, glutes:1, lower_back:.5, adductors:.25}, tempo:'2 sec down, 1 sec up',
@@ -4238,8 +4219,8 @@ single_leg_rdl:{name:'Single-leg Romanian deadlift', cat:'Legs', eq:'one', uni:1
   why:'Strong hamstring work with light weights or none, plus balance.',
   steps:["Stand on one leg with a soft knee.", "Bend forward from your hips and let your free leg reach straight back until your body is nearly level. Stand back up."],
   anim:{props:[], db:'far', grip:'neut', nf:'leg',
-    A:{hip:[120,94], t:180, aN:[0,0,9,9], lN:{to:[122,176,8],k:1,f:90}, lF:[-4,-6,95]},
-    B:{hip:[114,96], t:100, aN:[-1,-1,9,9], lF:[-84,-86,0]},
+    A:{hip:[120,94], t:180, tw:0, aN:[0,0,9,9], lN:{to:[122,176,8],k:1,f:90}, lF:[-4,-6,95]},
+    B:{hip:[114,96], t:100, n:-6, tw:-3, aN:[-1,-1,9,9], lF:[-84,-86,0]},
     tAB:2, tBA:1, hA:.3, hB:.3, lAB:'Hinge', lBA:'Stand'}},
 
 single_leg_calf_raise:{name:'Single-leg calf raise', cat:'Legs', eq:'one', uni:1, type:'reps', def:{sets:3,reps:15,wt:'25'},
@@ -4251,7 +4232,7 @@ single_leg_calf_raise:{name:'Single-leg calf raise', cat:'Legs', eq:'one', uni:1
   why:'Calves respond best to full range and pauses.',
   steps:["Ball of one foot on the step edge, heel dropped below the step, hand on the wall.", "Rise as high as you can onto the ball of your foot, pause, then lower slowly."],
   anim:{props:[{b:'step',x:112,w:40,h:16},{b:'wall',x:166}], db:'near', grip:'neut', nf:'leg',
-    A:{hip:[107,84], t:180, aN:[0,0,4,4], aF:{to:[165,52,15],e:-1}, lN:{to:[106,165,8],k:1,f:108}, lF:[8,-55,60]},
+    A:{hip:[107,84], t:180, aN:[0,0,4,4], aF:{to:[163,50,17],pole:[0,1,.4],flat:1,fd:[0,-1,0],bn:[-1,0,0]}, lN:{to:[106,165,8],k:1,f:108}, lF:[8,-55,60]},
     B:{hip:[109,74.8], lN:{to:[108.2,155.8,8],k:1,f:45}},
     tAB:1, tBA:2, hA:.6, hB:1, lA:'Stretch', lAB:'Rise', lB:'Pause', lBA:'Lower'}},
 
@@ -4328,10 +4309,7 @@ superman:{name:'Superman', cat:'Core', eq:'bw', type:'reps', def:{sets:3,reps:12
   avoid:['Cranking your neck up. Look at the floor.'],
   why:'Strengthens the lower back muscles that keep you straight every time you bend forward to lift.',
   steps:["Lie face down, arms reaching overhead.", "Lift your arms, chest and legs a few inches off the floor, hold a second, then lower."],
-  anim:{v2:'back', props:[], db:'none',
-    A:{hip:[96,172], t:90, aN:[90,90,14,14], lN:[271,271,271,4]},
-    B:{hip:[96,171], t:98, aN:[103,105,14,14], lN:[259,259,259,4]},
-    tAB:1, tBA:2, hA:.3, hB:1, lAB:'Lift', lB:'Hold', lBA:'Lower'}},
+  anim:{v2:'back', props:[], db:'none', A:{hip:[96,172], t:90, cv:0, aN:[90,90,14,14], lN:[271,271,271,4]}, B:{hip:[96,171], t:98, n:0, cv:-18, aN:[106,108,14,14], lN:[258,258,258,4]}, tAB:1, tBA:2, hA:.3, hB:1, lAB:'Lift', lB:'Hold', lBA:'Lower'}},
 
 arm_circles:{name:'Arm circles', cat:'Warm-up', eq:'bw', type:'time', warm:1, def:{sets:1,sec:30,wt:'bw'},
   m:{}, tempo:'Steady',
@@ -4356,13 +4334,12 @@ leg_swings:{name:'Leg swings', cat:'Warm-up', eq:'bw', type:'time', warm:1, def:
   why:'Loosens the hips before leg day.',
   hm:{hamstrings:.5, glutes:.25, quads:.25},
   steps:["Stand side-on to a wall with your hand on it. Let your outside leg swing forward, knee soft, chest tall.","Let it swing back behind you in a relaxed arc. Keep your hips facing forward."],
-  anim:{props:[{b:'sidewall',x:84,w:70,z:66}], db:'none', nf:'leg', cyc:1, loop:1.5, stepU:[.5,0],
+  anim:{props:[{b:'sidewall',x:84,w:70,z:66}], db:'none', nf:'leg', cyc:1, loop:1.7, stepU:[.5,0],
     keys:[
-      {hip:[120,94], t:176, aN:[14,10,6,6], aF:{to:[122,52,64],pole:[-.2,1,0]}, lN:[-26,-44,30,0], lF:{to:[118,176,8],k:1,f:90}},
-      {hip:[118,94], t:179, aN:[2,0,6,6], lN:[6,-24,78,0]},
-      {hip:[116,94], t:183, aN:[-12,-14,6,6], lN:[58,52,135,0]},
-      {hip:[118,94], t:180, aN:[2,2,6,6], lN:[2,-20,84,0]}],
-    tAB:.75, tBA:.75, hA:0, hB:0, lAB:'Swing', lBA:'Swing'}},
+    {hip:[120,94.6], t:176, aN:[16,14,8,8], aF:{to:[126,50,63],pole:[-.2,1,0],flat:1,fd:[0,-1,0],bn:[0,0,-1]}, lN:[-26,-44,30,0], lF:{to:[118,176,8],k:1,f:90}},
+    {hip:[118,94.4], t:179, aN:[2,4,8,8], lN:[6,-24,78,0]},
+    {hip:[116,94.6], t:183, aN:[-14,-6,8,8], lN:[58,52,135,0]},
+    {hip:[118,94.4], t:180, aN:[2,4,8,8], lN:[2,-20,84,0]}], tAB:.85, tBA:.85, hA:0, hB:0, lAB:'Swing', lBA:'Swing'}},
 
 bodyweight_squat:{name:'Bodyweight squat', cat:'Warm-up', eq:'bw', type:'reps', warm:1, def:{sets:1,reps:15,wt:'bw'},
   m:{}, tempo:'2 sec down, 1 sec up',
@@ -4457,8 +4434,8 @@ lateral_lunge:{name:'Side lunge', cat:'Legs', eq:'one', uni:1, type:'reps', def:
   why:'Trains the legs side to side, which most leg moves skip. Works the inner thighs.',
   steps:["Wide stance, hands at your chest, toes forward.", "Sit your hips back and over one foot, other leg straight. Push back to centre."],
   anim:{best:'front', toe:14, props:[], db:'two', grip:'vert',
-    A:{hip:[118,103,0], t:180, aN:{rel:[25,11,6],e:-1,el:.35}, lN:{to:[121,176,42],k:1,f:90,kz:.6}},
-    B:{hip:[106,130,-24], t:162},
+    A:{hip:[118,103,0], t:180, rl:0, aN:{rel:[25,11,6],e:-1,el:.35}, lN:{to:[121,176,42],k:1,f:90,kz:.6}},
+    B:{hip:[106,130,-24], t:162, rl:-4},
     tAB:2, tBA:1, hA:.3, hB:.3, lAB:'Sit to the side', lBA:'Push back'}},
 
 single_leg_glute_bridge:{name:'Single-leg glute bridge', cat:'Legs', eq:'bw', uni:1, type:'reps', def:{sets:3,reps:12,wt:'bw'},
@@ -4469,10 +4446,7 @@ single_leg_glute_bridge:{name:'Single-leg glute bridge', cat:'Legs', eq:'bw', un
   avoid:['Pushing through your toes.','Arching your lower back to get higher.'],
   why:'Each glute lifts twice what it does in a regular bridge, with no equipment.',
   steps:["On your back, one foot planted, the other leg straight up in line with that thigh.", "Drive through the planted heel to lift your hips, squeeze, and lower."],
-  anim:{props:[], db:'none', nf:'leg',
-    A:{hip:[112,168], t:275, n:-8.5, aN:{to:[118,177,33],pole:[0,.4,1],flat:1}, lN:{to:[158,176,11],k:1,f:90}, lF:[128,128,100,2]},
-    B:{hip:[108,152], t:293, n:-28, lF:[106,106,86,2]},
-    tAB:1, tBA:2, hA:.3, hB:1, lAB:'Lift', lB:'Squeeze', lBA:'Lower'}},
+  anim:{props:[], db:'none', nf:'leg', A:{hip:[112,168], t:275, n:-8.5, aN:{to:[119,177,30],pole:[0,.2,1],flat:1}, lN:{to:[158,176,11],k:1,f:90}, lF:[128,128,100,2]}, B:{hip:[108,152], t:293, n:-28, lF:[106,106,86,2]}, tAB:1, tBA:2, hA:.3, hB:1, lAB:'Lift', lB:'Squeeze', lBA:'Lower'}},
 
 crunch:{name:'Crunch', cat:'Core', eq:'bw', type:'reps', def:{sets:3,reps:15,wt:'bw'},
   m:{abs:1, obliques:.25}, tempo:'1 sec up, 1 sec pause, 2 sec down',
@@ -4482,10 +4456,7 @@ crunch:{name:'Crunch', cat:'Core', eq:'bw', type:'reps', def:{sets:3,reps:15,wt:
   avoid:['Yanking your head forward.','Sitting all the way up with your hips.'],
   why:'The simplest direct ab work. Easy to do anywhere.',
   steps:["On your back, knees bent, arms reaching toward your knees.", "Curl your shoulders off the floor, pause, and lower slowly."],
-  anim:{pitch:24, props:[], db:'none',
-    A:{hip:[112,168], t:273, n:-6, aN:{to:[118,177,33],pole:[0,.4,1],flat:1}, lN:{to:[152,176,11],k:1,f:90}},
-    B:{t:244, n:-12, aN:{to:[122,128,16],pole:[0,.6,.8],flat:0}},
-    tAB:1, tBA:2, hA:.3, hB:.6, lAB:'Curl up', lB:'Pause', lBA:'Lower'}},
+  anim:{pitch:24, props:[], db:'none', A:{hip:[112,168], t:273, n:-6, cv:0, aN:{to:[118,177,31],pole:[0,.1,1],flat:1}, lN:{to:[152,176,11],k:1,f:90}}, B:{t:256, n:-8, cv:42, aN:{to:[115,140,17],pole:[0,.2,1],flat:0}}, tAB:1, tBA:2, hA:.3, hB:.6, lAB:'Curl up', lB:'Pause', lBA:'Lower'}},
 
 hollow_hold:{name:'Hollow hold', cat:'Core', eq:'bw', type:'time', def:{sets:3,sec:25,wt:'bw'},
   m:{abs:1, obliques:.25}, tempo:'Hold',
@@ -4495,10 +4466,7 @@ hollow_hold:{name:'Hollow hold', cat:'Core', eq:'bw', type:'time', def:{sets:3,s
   avoid:['Lower back lifting off the floor.','Holding your breath.'],
   why:'Teaches your abs to hold your body still, which carries over to every lift.',
   steps:["Arms overhead, legs straight, lower back flat on the floor.", "Lift your shoulders and legs a little and hold the banana shape."],
-  anim:{pitch:24, props:[], db:'none',
-    A:{hip:[112,170], t:262, n:-4, aN:[244,244,6,6], lN:[100,100,95,2]},
-    B:{hip:[112,170.5], t:262.5},
-    tAB:1.5, tBA:1.5, hA:0, hB:0, lAB:'Hold', lBA:'Hold'}},
+  anim:{pitch:24, props:[], db:'none', A:{hip:[112,170], t:263, n:-4, cv:24, aN:[242,243,6,6], lN:[100,100,95,2]}, B:{hip:[112,170.4], t:262, cv:26, aN:[240.5,241.5,6,6], lN:[101,101,96,2]}, tAB:1.5, tBA:1.5, hA:0, hB:0, lAB:'Hold', lBA:'Hold'}},
 
 mountain_climber:{name:'Mountain climber', cat:'Core', eq:'bw', type:'time', def:{sets:3,sec:30,wt:'bw'},
   m:{abs:1, front_delts:.25, quads:.25, obliques:.25}, tempo:'Steady pace',
@@ -4509,12 +4477,11 @@ mountain_climber:{name:'Mountain climber', cat:'Core', eq:'bw', type:'time', def
   why:'Core work and a little cardio in one.',
   steps:["Top of a push-up, body straight, hands under shoulders.", "Drive one knee toward your chest, then switch, like running."],
   anim:{props:[], db:'none', cyc:1, loop:.9, stepU:[0,.5],
-    keys:[
-      {hip:[116,125], t:95, aN:{to:[166,178,21],pole:[-.8,-.4,.45],flat:1}, lN:{to:[104,154,8],k:1,f:50}, lF:{to:[46,170,7],k:1,f:25}},
-      {hip:[116,125], lN:{to:[62,166,8],k:1,f:35}, lF:{to:[62,166,7],k:1,f:35}},
-      {hip:[116,125], lN:{to:[46,170,8],k:1,f:25}, lF:{to:[104,154,7],k:1,f:50}},
-      {hip:[116,125], lN:{to:[62,166,8],k:1,f:35}, lF:{to:[62,166,7],k:1,f:35}}],
-    tAB:.45, tBA:.45, hA:0, hB:0, lAB:'Drive', lBA:'Switch'}},
+    // the lower back rounds a touch as each knee drives in
+    keys:[ {hip:[116,125], t:95, n:-4, cv:10, tw:2, aN:{to:[166,178,21],pole:[-.8,-.4,.45],flat:1}, lN:{to:[104,154,8],k:1,f:45}, lF:{to:[46,170,7],k:1,f:25}},
+      {hip:[116,126.5], cv:5, tw:0, lN:{to:[62,166,8],k:1,f:35}, lF:{to:[62,166,7],k:1,f:35}},
+      {hip:[116,125], cv:10, tw:-2, lN:{to:[46,170,8],k:1,f:25}, lF:{to:[104,154,7],k:1,f:45}},
+      {hip:[116,126.5], cv:5, tw:0, lN:{to:[62,166,8],k:1,f:35}, lF:{to:[62,166,7],k:1,f:35}}], tAB:.45, tBA:.45, hA:0, hB:0, lAB:'Drive', lBA:'Switch'}},
 
 bird_dog:{name:'Bird dog', cat:'Core', eq:'bw', uni:1, type:'reps', def:{sets:3,reps:8,wt:'bw'},
   m:{lower_back:1, glutes:.5, abs:.5, rear_delts:.25}, tempo:'2 sec out, 2 sec hold, 2 sec back',
@@ -4527,7 +4494,7 @@ bird_dog:{name:'Bird dog', cat:'Core', eq:'bw', uni:1, type:'reps', def:{sets:3,
   anim:{props:[], db:'none', nf:'arm',
     // the hand peels off the floor with a little bend at the elbow, then the arm reaches out straight
     keys:[{hip:[98,134], t:104, n:-14, aN:{ang:[-8,8],flat:1}, aF:{ang:[-8,8],flat:1}, lN:[0,-90,-86,0], lF:[0,-90,-86,0]},
-      {aN:{ang:[10,58],flat:.3}, lF:[-22,-80,-82,0]},
+      {aN:{ang:[10,58],flat:.3}, lF:[-20,-89,-84,0]},
       {aN:{ang:[55,84],flat:0}, lF:[-60,-84,-78,0]},
       {aN:{ang:[93,95],flat:0}, lF:[-88,-88,-76,0]}],
     tAB:2, tBA:2, hA:.3, hB:1.2, lAB:'Reach', lB:'Hold', lBA:'Return'}},
@@ -4540,10 +4507,7 @@ prone_y_raise:{name:'Prone Y raise', cat:'Pull', eq:'bw', type:'reps', def:{sets
   avoid:['Lifting your chest high by arching your lower back.','Shrugging your shoulders toward your ears.'],
   why:'Strengthens the muscles that pull your shoulders back. Good for posture.',
   steps:["Face down, arms overhead in a Y, thumbs up.", "Lift your arms by squeezing your shoulder blades, hold, and lower."],
-  anim:{v2:'back', props:[], db:'none',
-    A:{hip:[96,172], t:90, aN:[96,96,30,30], lN:[271,271,271,4]},
-    B:{hip:[96,171.5], t:94, aN:[118,118,30,30]},
-    tAB:1, tBA:2, hA:.3, hB:1, lAB:'Lift', lB:'Hold', lBA:'Lower'}},
+  anim:{v2:'back', props:[], db:'none', A:{hip:[96,172], t:90, cv:0, aN:[96,96,30,30], lN:[271,271,271,4]}, B:{hip:[96,171.5], t:95, n:-2, cv:-10, aN:[118,118,30,30]}, tAB:1, tBA:2, hA:.3, hB:1, lAB:'Lift', lB:'Hold', lBA:'Lower'}},
 
 standing_calf_raise:{name:'Standing calf raise', cat:'Legs', eq:'pair', type:'reps', def:{sets:3,reps:15,wt:'15'},
   m:{calves:1}, tempo:'1 sec up, 1 sec hold, 2 sec down',
@@ -4594,7 +4558,7 @@ db_fly:{name:'Dumbbell fly', cat:'Push', eq:'pair', type:'reps', def:{sets:3,rep
   why:'Works the chest through a big stretch with less weight.',
   steps:["On the bench, dumbbells over your chest, elbows soft.", "Open your arms wide in an arc, then hug them back together."],
   anim:{palm:[1,0,1], hfb:'t', yaw:-8, pitch:20, props:[{b:'bench',x:40,w:115}], db:'pair', grip:'neut',
-    A:{hip:[118,134], t:272, n:-1, aN:[180,176,-4,-8], lN:{to:[166,176,15],k:1,f:90}},
+    A:{hip:[118,134], t:272, n:-5, cv:-9, aN:[180,176,-4,-8], lN:{to:[166,176,15],k:1,f:90}},
     B:{aN:[180,176,-90,-100]},
     tAB:3, tBA:1, hA:.3, hB:.3, lAB:'Open', lBA:'Squeeze'}},
 
@@ -4606,11 +4570,7 @@ upright_row:{name:'Upright row', cat:'Push', eq:'pair', type:'reps', def:{sets:3
   avoid:['Pulling the elbows higher than your shoulders if it pinches.','Swinging with your hips.'],
   why:'Builds the sides of your shoulders and your traps together.',
   steps:["Stand tall, dumbbells in front of your thighs.", "Pull your elbows up to shoulder height, dumbbells close, then lower."],
-  anim:{best:'front', props:[], db:'pair', grip:'z',
-    A:{hip:[118,94], t:180, aN:{to:[134,100,16],pole:[0,0,1]}, lN:{to:[121,176,10],k:1,f:90}},
-    M:{aN:{to:[136,81,16],pole:[-.1,-.4,1]}},
-    B:{aN:{to:[136,62,15],pole:[-.2,-.8,1]}},
-    tAB:1, tBA:2, hA:.3, hB:.3, lAB:'Pull up', lBA:'Lower'}},
+  anim:{best:'front', props:[], db:'pair', grip:'z', A:{hip:[118,94], t:180, sh:0, aN:{to:[134,100,17],pole:[0,0,1]}, lN:{to:[121,176,10],k:1,f:90}}, M:{sh:2, aN:{to:[137,81,17.5],pole:[-.1,-.4,1]}}, B:{sh:5, aN:{to:[137,62,18],pole:[-.1,-.8,1]}}, tAB:1, tBA:2, hA:.3, hB:.3, lAB:'Pull up', lBA:'Lower'}},
 
 front_raise:{name:'Front raise', cat:'Push', eq:'pair', type:'reps', def:{sets:3,reps:12,wt:'10'},
   m:{front_delts:1, side_delts:.25}, tempo:'1 sec up, 2 sec down',
@@ -4620,10 +4580,7 @@ front_raise:{name:'Front raise', cat:'Push', eq:'pair', type:'reps', def:{sets:3
   avoid:['Swinging the weight up.','Going above shoulder height.'],
   why:'Direct work for the front of the shoulder.',
   steps:["Stand tall, dumbbells in front of your thighs.", "Raise them in front to shoulder height, then lower slowly."],
-  anim:{props:[], db:'pair', grip:'lat',
-    A:{hip:[118,94], t:180, aN:[17,18,8,8], lN:{to:[121,176,10],k:1,f:90}},
-    B:{aN:[88,92,7,7]},
-    tAB:1, tBA:2, hA:.3, hB:.3, lAB:'Raise', lBA:'Lower'}},
+  anim:{props:[], db:'pair', grip:'lat', A:{hip:[118,94], t:179.5, sh:0, aN:[17,21,8,8], lN:{to:[121,176,10],k:1,f:90}}, B:{hip:[117.4,94], t:181.5, sh:1.5, aN:[86,92,7,7]}, tAB:1, tBA:2, hA:.3, hB:.3, lAB:'Raise', lBA:'Lower'}},
 
 tricep_kickback:{name:'Triceps kickback', cat:'Push', eq:'pair', type:'reps', def:{sets:3,reps:12,wt:'10'},
   m:{triceps:1}, tempo:'1 sec back, squeeze, 2 sec down',
@@ -4634,7 +4591,7 @@ tricep_kickback:{name:'Triceps kickback', cat:'Push', eq:'pair', type:'reps', de
   why:'Triceps work with light dumbbells and no bench.',
   steps:["Bend forward from your hips, elbows by your sides, forearms hanging.", "Straighten your arms back, squeeze, and lower slowly."],
   anim:{v2:'back', props:[], db:'pair', grip:'neut',
-    A:{hip:[93,100], t:106, aN:[-70,2,8,8], lN:{to:[121,176,11],k:1,f:90}},
+    A:{hip:[93,100], t:106, n:-5, aN:[-70,2,8,8], lN:{to:[121,176,11],k:1,f:90}},
     B:{aN:[-74,-72,8,8]},
     tAB:1, tBA:2, hA:.3, hB:.4, lAB:'Extend', lB:'Squeeze', lBA:'Lower'}},
 
@@ -4648,8 +4605,8 @@ pull_up:{name:'Pull-up', cat:'Pull', eq:'bw', type:'reps', def:{sets:3,reps:6,wt
   why:'The best bodyweight back builder. Makes your back wide.',
   steps:["Hang with straight arms, hands a little wider than your shoulders.", "Pull your chin over the bar, then lower to straight arms."],
   anim:{v2:'back', props:[{b:'pbar',x:120,y:-20}], db:'none',
-    A:{hip:[118,84], t:182, aN:{to:[120,-20,24],pole:[0,0,1]}, lN:[10,-30,40,4]},
-    B:{hip:[118,46], t:186, aN:{to:[120,-20,24],pole:[0,.7,1]}},
+    A:{hip:[118,84], t:182, sh:5, n:0, aN:{to:[120,-20,24],pole:[0,0,1]}, lN:[10,-30,40,4]},
+    B:{hip:[118,46], t:187, sh:-1, n:6, aN:{to:[120,-20,24],pole:[0,.7,1]}},
     tAB:1, tBA:2, hA:.4, hB:.3, lAB:'Pull up', lBA:'Lower'}},
 
 chin_up:{name:'Chin-up', cat:'Pull', eq:'bw', type:'reps', def:{sets:3,reps:6,wt:'bw'},
@@ -4661,8 +4618,8 @@ chin_up:{name:'Chin-up', cat:'Pull', eq:'bw', type:'reps', def:{sets:3,reps:6,wt
   why:'A pull-up with more biceps. Usually a little easier to start with.',
   steps:["Hang with palms facing you, hands shoulder width.", "Pull your chin over the bar, then lower slowly."],
   anim:{props:[{b:'pbar',x:120,y:-20}], db:'none',
-    A:{hip:[118,84], t:182, aN:{to:[121,-20,15],pole:[1,.4,.3]}, lN:[10,-30,40,4]},
-    B:{hip:[116,46], t:188, aN:{to:[121,-20,15],pole:[1,.6,.3]}},
+    A:{hip:[118,84], t:182, sh:5, n:0, aN:{to:[121,-20,15],pole:[1,.4,.3]}, lN:[10,-30,40,4]},
+    B:{hip:[116,46], t:189, sh:-1, n:6, aN:{to:[121,-20,15],pole:[1,.6,.3]}},
     tAB:1, tBA:2, hA:.4, hB:.3, lAB:'Pull up', lBA:'Lower'}},
 
 hanging_knee_raise:{name:'Hanging knee raise', cat:'Core', eq:'bw', type:'reps', def:{sets:3,reps:10,wt:'bw'},
@@ -4674,8 +4631,8 @@ hanging_knee_raise:{name:'Hanging knee raise', cat:'Core', eq:'bw', type:'reps',
   why:'Strong lower ab work, and your grip gets stronger too.',
   steps:["Hang from the bar with straight arms.", "Raise your knees to your chest, curl your hips, then lower slowly."],
   anim:{props:[{b:'pbar',x:120,y:-20}], db:'none',
-    A:{hip:[118,84], t:181, aN:{to:[120,-20,18],pole:[0,0,1]}, lN:[4,-6,30,3]},
-    B:{hip:[116,80], t:186, lN:[118,6,40,3]},
+    A:{hip:[118,84], t:181, sh:3, cv:0, aN:{to:[120,-20,18],pole:[0,0,1]}, lN:[4,-6,30,3]},
+    B:{hip:[116,80], t:190, cv:22, lN:[118,6,40,3]},
     tAB:1, tBA:2, hA:.3, hB:.3, lAB:'Raise', lBA:'Lower'}},
 
 inverted_row:{name:'Inverted row', cat:'Pull', eq:'bw', type:'reps', def:{sets:3,reps:10,wt:'bw'},
@@ -4687,8 +4644,8 @@ inverted_row:{name:'Inverted row', cat:'Pull', eq:'bw', type:'reps', def:{sets:3
   why:'A bodyweight row: the pulling match to a push-up.',
   steps:["Hang under a low bar, heels down, body straight.", "Pull your chest to the bar, squeeze, and lower slowly."],
   anim:{pitch:18, props:[{b:'pbar',x:114,y:84}], db:'none',
-    A:{hip:[123,145], t:252, n:4, aN:{to:[114,84,22],pole:[.5,.4,.6]}, lN:{to:[200,170,9],k:1,f:170}},
-    B:{hip:[137,119], t:231, n:6, aN:{to:[114,84,22],pole:[.7,.6,.35]}},
+    A:{hip:[123,145], t:252, n:0, sh:3, aN:{to:[114,84,22],pole:[.5,.4,.6]}, lN:{to:[200,170,9],k:1,f:170}},
+    B:{hip:[137,119], t:231, n:6, sh:-1, cv:-6, aN:{to:[114,84,22],pole:[.7,.6,.35]}},
     tAB:1, tBA:2, hA:.3, hB:.4, lAB:'Pull', lB:'Squeeze', lBA:'Lower'}},
 
 /* kettlebells */
@@ -4700,10 +4657,8 @@ kb_swing:{name:'Kettlebell swing', cat:'Legs', eq:'one', type:'reps', def:{sets:
   avoid:['Squatting the bell up instead of snapping your hips.','Lifting it with your arms.'],
   why:'Builds powerful hips and gets your heart pumping at the same time.',
   steps:["Hips back, kettlebell between your legs.", "Snap your hips forward to float it to chest height, then push your hips back as it falls."],
-  anim:{props:[], db:'kb', grip:'lat',
-    A:{hip:[96,102], t:124, n:6, aN:[-28,-28,-18,-18], lN:{to:[122,176,17],k:1,f:90}},
-    B:{hip:[119,95], t:180, n:0, aN:[86,86,-14,-14]},
-    tAB:.7, tBA:.8, hA:.1, hB:.15, lAB:'Snap hips', lBA:'Hinge'}},
+  anim:{props:[], db:'kb', grip:'lat', // the hands ride an arc round the shoulders, elbows just soft
+    A:{hip:[96,102], t:124, n:6, aN:{to:[110,122,4],orb:[-26,53.5],ow:1,pole:[0,-.3,1]}, lN:{to:[122,176,17],k:1,f:90}}, B:{hip:[119,95], t:181, n:0, aN:{to:[172,46,4],orb:[87,54.5],ow:1,pole:[0,.6,.8]}}, tAB:.75, tBA:.85, hA:.1, hB:.15, lAB:'Snap hips', lBA:'Hinge'}},
 
 kb_goblet_squat:{name:'Kettlebell goblet squat', cat:'Legs', eq:'one', type:'reps', def:{sets:3,reps:12,wt:'35'},
   m:{quads:1, glutes:.5, adductors:.5, abs:.25, lower_back:.25}, tempo:'3 sec down, 1 sec pause, 1 sec up',
@@ -4726,10 +4681,7 @@ kb_deadlift:{name:'Kettlebell deadlift', cat:'Legs', eq:'one', type:'reps', def:
   avoid:['Rounding your back to reach the bell.','Leaning back at the top.'],
   why:'A safe way to learn to lift from the floor.',
   steps:["Kettlebell between your feet, push your hips back and grab it with a flat back.", "Stand up tall by pushing the floor away, then lower with hips back."],
-  anim:{props:[], db:'kb', grip:'lat',
-    A:{hip:[94,130], t:124, n:6, aN:[4,4,-16,-16], lN:{to:[121,176,13],k:1,f:90}},
-    B:{hip:[119,95], t:180, n:0, aN:[18,18,-15,-15]},
-    tAB:1, tBA:2, hA:.3, hB:.3, lAB:'Stand up', lBA:'Lower'}},
+  anim:{toe:20, props:[], db:'kb', grip:'lat', A:{hip:[94,130], t:124, n:6, aN:{to:[134,157,4],pole:[-1,0,.3]}, lN:{to:[121,176,20],k:1,f:90,kz:.5}}, B:{hip:[119,95], t:180, n:0, aN:{to:[138.5,98,4.5],pole:[-.6,0,.8]}}, tAB:1, tBA:2, hA:.3, hB:.3, lAB:'Stand up', lBA:'Lower'}},
 
 /* barbell */
 back_squat:{name:'Barbell back squat', cat:'Legs', eq:'bar', type:'reps', def:{sets:4,reps:8,wt:'95'},
@@ -4740,10 +4692,7 @@ back_squat:{name:'Barbell back squat', cat:'Legs', eq:'bar', type:'reps', def:{s
   avoid:['Knees caving in.','Heels lifting.','Rounding your lower back at the bottom.'],
   why:'The classic leg builder. Easy to add weight over time.',
   steps:["Bar on your upper back, feet shoulder width.", "Sit down until your hips are level with your knees, then drive up."],
-  anim:{toe:18, props:[], db:'barback',
-    A:{hip:[119,94], t:178, aN:{rel:[-5,-1,27],pole:[-.4,1,.3]}, lN:{to:[121,176,16],k:1,f:90,kz:.4}},
-    B:{hip:[100,150], t:146},
-    tAB:2, tBA:1, hA:.4, hB:.2, lAB:'Sit down', lBA:'Drive up'}},
+  anim:{toe:18, props:[], db:'barback', A:{hip:[119,94], t:178, n:0, aN:{rel:[-5,-1,39],pole:[-.35,1,.1]}, lN:{to:[121,176,16],k:1,f:90,kz:.4}}, B:{hip:[100,150], t:146, n:8, aN:{rel:[-5,-1,39],pole:[-.8,.8,.1]}}, tAB:2, tBA:1, hA:.4, hB:.2, lAB:'Sit down', lBA:'Drive up'}},
 
 bb_bench_press:{name:'Barbell bench press', cat:'Push', eq:'bar', type:'reps', def:{sets:4,reps:8,wt:'95'},
   m:{chest:1, triceps:.5, front_delts:.5}, tempo:'2 sec down, 1 sec up',
@@ -4753,10 +4702,8 @@ bb_bench_press:{name:'Barbell bench press', cat:'Push', eq:'bar', type:'reps', d
   avoid:['Bouncing the bar off your chest.','Lifting your hips off the bench.'],
   why:'The main chest builder. Easy to add weight to and track over time.',
   steps:["On the bench, bar over your shoulders, grip a little wide.", "Lower to the middle of your chest, then press back up."],
-  anim:{palm:'away', yaw:-8, pitch:20, props:[{b:'bench',x:40,w:115}], db:'bar',
-    A:{hip:[118,134], t:272, n:-1, aN:{to:[72,80,27],pole:[.3,1,1]}, lN:{to:[166,176,15],k:1,f:90}},
-    B:{aN:{to:[78,116,27],pole:[.3,1,1]}},
-    tAB:2, tBA:1, hA:.4, hB:.2, lAB:'Lower', lBA:'Press'}},
+  anim:{palm:'away', yaw:-8, pitch:20, props:[{b:'bench',x:40,w:115}], db:'bar', // chest up on the bench, a small arch in the back
+    A:{hip:[118,134], t:272, n:-7, cv:-14, aN:{to:[72,80,27],pole:[.3,1,1]}, lN:{to:[166,176,15],k:1,f:90}}, B:{cv:-17, aN:{to:[78,116,27],pole:[.3,1,1]}}, tAB:2, tBA:1, hA:.4, hB:.2, lAB:'Lower', lBA:'Press'}},
 
 bb_deadlift:{name:'Barbell deadlift', cat:'Legs', eq:'bar', type:'reps', def:{sets:3,reps:5,wt:'135'},
   m:{glutes:1, hamstrings:1, lower_back:1, upper_back:.5, traps:.5, quads:.5, forearms:.5}, tempo:'1 sec up, 2 sec down',
@@ -4766,10 +4713,8 @@ bb_deadlift:{name:'Barbell deadlift', cat:'Legs', eq:'bar', type:'reps', def:{se
   avoid:['Rounding your back.','Letting the bar drift away from your legs.','Leaning back at the top.'],
   why:'Works the most muscle of any single lift.',
   steps:["Bar over mid-foot, grip just outside your legs, back flat.", "Push the floor away and stand tall, then lower the same way."],
-  anim:{props:[], db:'bar',
-    A:{hip:[90,130], t:118, n:10, aN:{to:[125,164,25],pole:[-1,0,.3]}, lN:{to:[121,176,10],k:1,f:90}},
-    B:{hip:[119,95], t:180, n:0, aN:{to:[124,103,25],pole:[-1,0,.3]}},
-    tAB:1, tBA:2, hA:.4, hB:.3, lAB:'Stand up', lBA:'Lower'}},
+  anim:{props:[], db:'bar', // the bar travels straight up just in front of the shins and thighs
+    A:{hip:[90,130], t:118, n:10, aN:{to:[131.5,163,25],pole:[-1,0,.3]}, lN:{to:[121,176,10],k:1,f:90}}, M:{hip:[96,107], t:134, n:7, aN:{to:[132,137,25],pole:[-1,0,.3]}}, B:{hip:[119,95], t:180, n:0, aN:{to:[131,102.5,25],pole:[-1,0,.3]}}, tAB:1.2, tBA:2, hA:.4, hB:.3, lAB:'Stand up', lBA:'Lower'}},
 
 bb_rdl:{name:'Barbell Romanian deadlift', cat:'Legs', eq:'bar', type:'reps', def:{sets:3,reps:8,wt:'95'},
   m:{hamstrings:1, glutes:1, lower_back:.5, forearms:.25}, tempo:'3 sec down, 1 sec up',
@@ -4779,10 +4724,7 @@ bb_rdl:{name:'Barbell Romanian deadlift', cat:'Legs', eq:'bar', type:'reps', def
   avoid:['Rounding your back to reach lower.','Bending your knees into a squat.'],
   why:'Builds the hamstrings and glutes through a long stretch.',
   steps:["Stand tall with the bar in front of your thighs.", "Push your hips back until the hamstrings stretch, then drive forward."],
-  anim:{props:[], db:'bar',
-    A:{hip:[119,95], t:180, aN:{to:[124,103,19],pole:[-1,0,.3]}, lN:{to:[122,176,10],k:1,f:90}},
-    B:{hip:[95,100], t:122, aN:{to:[130,140,19],pole:[-1,0,.3]}},
-    tAB:3, tBA:1, hA:.3, hB:.3, lAB:'Hips back', lBA:'Drive hips'}},
+  anim:{props:[], db:'bar', A:{hip:[119,95], t:180, n:0, aN:{to:[131,102.5,23],pole:[-1,0,.3]}, lN:{to:[122,176,10],k:1,f:90}}, B:{hip:[95,100], t:122, n:4, aN:{to:[126.5,130,23],pole:[-1,0,.3]}}, tAB:3, tBA:1, hA:.3, hB:.3, lAB:'Hips back', lBA:'Drive hips'}},
 
 bb_row:{name:'Barbell row', cat:'Pull', eq:'bar', type:'reps', def:{sets:4,reps:8,wt:'75'},
   m:{lats:1, upper_back:1, rear_delts:.5, biceps:.5, lower_back:.5, traps:.25}, tempo:'1 sec up, squeeze, 2 sec down',
@@ -4793,8 +4735,8 @@ bb_row:{name:'Barbell row', cat:'Pull', eq:'bar', type:'reps', def:{sets:4,reps:
   why:'A heavy back builder that\'s easy to add weight to.',
   steps:["Bend forward from your hips with a flat back, bar hanging under your shoulders.", "Row it to your lower ribs, squeeze, and lower slowly."],
   anim:{v2:'back', props:[], db:'bar',
-    A:{hip:[93,100], t:106, aN:[0,0,12,12], lN:{to:[121,176,11],k:1,f:90}},
-    B:{aN:[-108,10,12,12]},
+    A:{hip:[93,100], t:105, n:-4, aN:[0,0,12,12], lN:{to:[121,176,11],k:1,f:90}},
+    B:{t:107, cv:-4, aN:[-101,5,13,13]},
     tAB:1, tBA:2, hA:.4, hB:.6, lAB:'Pull', lB:'Squeeze', lBA:'Lower'}},
 
 bb_ohp:{name:'Barbell overhead press', cat:'Push', eq:'bar', type:'reps', def:{sets:4,reps:6,wt:'65'},
@@ -4806,9 +4748,9 @@ bb_ohp:{name:'Barbell overhead press', cat:'Push', eq:'bar', type:'reps', def:{s
   why:'Builds strong shoulders and a steady core.',
   steps:["Bar at your collarbones, hands just outside your shoulders.", "Press straight up until your arms are straight, then lower."],
   anim:{palm:'away', best:'front', props:[], db:'bar',
-    A:{hip:[118,94], t:180, n:0, aN:{to:[131,47,22],pole:[.6,1,.2]}, lN:{to:[121,176,10],k:1,f:90}},
-    M:{n:10, aN:{to:[136,17,22],pole:[.4,.6,.6]}},
-    B:{n:0, aN:{to:[121,-8,22],pole:[0,0,1]}},
+    A:{hip:[118,94], t:181, n:0, sh:0, aN:{to:[131,47,22],pole:[.6,1,.2]}, lN:{to:[121,176,10],k:1,f:90}},
+    M:{t:183, n:10, sh:1, aN:{to:[136,17,22],pole:[.4,.6,.6]}},
+    B:{t:179, n:0, sh:4, aN:{to:[121,-8,22],pole:[0,0,1]}},
     tAB:1, tBA:2, hA:.3, hB:.3, lAB:'Press', lBA:'Lower'}},
 
 bb_curl:{name:'Barbell curl', cat:'Pull', eq:'bar', type:'reps', def:{sets:3,reps:10,wt:'45'},
@@ -4819,10 +4761,7 @@ bb_curl:{name:'Barbell curl', cat:'Pull', eq:'bar', type:'reps', def:{sets:3,rep
   avoid:['Swinging the bar up with your hips.','Elbows drifting forward.'],
   why:'Lets you curl a little heavier than you can with dumbbells.',
   steps:["Stand tall, bar against your thighs, palms up.", "Curl it to your shoulders with elbows still, then lower slowly."],
-  anim:{palm:'sup', props:[], db:'bar',
-    A:{hip:[118,94], t:180, aN:[5,6,10,10], lN:{to:[121,176,10],k:1,f:90}},
-    B:{aN:[4,132,9,4]},
-    tAB:1, tBA:2, hA:.3, hB:.4, lAB:'Curl', lB:'Squeeze', lBA:'Lower'}},
+  anim:{palm:'sup', props:[], db:'bar', A:{hip:[118,94], t:180, sh:0, aN:[7,16,9,9], lN:{to:[121,176,10],k:1,f:90}}, B:{hip:[118.4,94], t:181, sh:.6, aN:[9,132,9,4]}, tAB:1, tBA:2, hA:.3, hB:.4, lAB:'Curl', lB:'Squeeze', lBA:'Lower'}},
 
 bb_hip_thrust:{name:'Barbell hip thrust', cat:'Legs', eq:'bar', type:'reps', def:{sets:3,reps:10,wt:'95'},
   m:{glutes:1, hamstrings:.5, quads:.25}, tempo:'1 sec up, squeeze 1, 2 sec down',
@@ -4832,10 +4771,7 @@ bb_hip_thrust:{name:'Barbell hip thrust', cat:'Legs', eq:'bar', type:'reps', def
   avoid:['Arching your lower back at the top.','Pushing through your toes.'],
   why:'The heaviest direct glute exercise.',
   steps:["Upper back on the bench, bar across your hips, feet flat.", "Drive your hips up until flat, squeeze, and lower."],
-  anim:{props:[{b:'benchEnd',x:50,w:36}], db:'barhip',
-    A:{hip:[126,166], t:229, n:-18, aN:{to:'hip',e:1,el:.5}, lN:{to:[170,176,12],k:1,f:90}},
-    B:{hip:[129,136], t:270, n:-25},
-    tAB:1, tBA:2, hA:.3, hB:1, lAB:'Drive up', lB:'Squeeze', lBA:'Lower'}},
+  anim:{props:[{b:'benchEnd',x:50,w:36}], db:'barhip', A:{hip:[126,166], t:229, n:-18, aN:{to:'hip',pole:[0,.4,1]}, lN:{to:[170,176,12],k:1,f:90}}, B:{hip:[129,136], t:270, n:-25}, tAB:1, tBA:2, hA:.3, hB:1, lAB:'Drive up', lB:'Squeeze', lBA:'Lower'}},
 
 /* cables */
 cable_row:{name:'Seated cable row', cat:'Pull', eq:'stack', type:'reps', def:{sets:3,reps:12,wt:'70'},
@@ -4847,8 +4783,8 @@ cable_row:{name:'Seated cable row', cat:'Pull', eq:'stack', type:'reps', def:{se
   why:'A smooth, steady back builder.',
   steps:["Sit tall, feet on the plate, arms straight.", "Pull the handle to your stomach, squeeze, and return slowly."],
   anim:{palm:'in', grip:'neut', v2:'back', props:[{b:'bench',x:62,w:80},{b:'blk',x:171,w:8,y:132,h:40,d:16},{b:'cable',x:220,y:150,top:110}], db:'handle', lines:[{a:[216,150,0],b:'Hc',k:'cable'}],
-    A:{hip:[96,134], t:170, aN:{to:[154,104,8],pole:[0,1,.5]}, lN:{to:[164,150,10],k:1,f:178}},
-    B:{t:182, aN:{to:[118,110,8],pole:[-1,.3,.5]}},
+    A:{hip:[96,134], t:170, n:0, cv:12, aN:{to:[154,104,8],pole:[0,1,.5]}, lN:{to:[164,150,10],k:1,f:178}},
+    B:{t:183, n:2, cv:-5, aN:{to:[118,110,8],pole:[-1,.3,.5]}},
     tAB:1, tBA:2, hA:.3, hB:.6, lAB:'Pull', lB:'Squeeze', lBA:'Return'}},
 
 lat_pulldown:{name:'Lat pulldown', cat:'Pull', eq:'stack', type:'reps', def:{sets:3,reps:12,wt:'80'},
@@ -4859,9 +4795,9 @@ lat_pulldown:{name:'Lat pulldown', cat:'Pull', eq:'stack', type:'reps', def:{set
   avoid:['Pulling the bar behind your neck.','Leaning way back to yank it down.'],
   why:'Trains the same muscles as a pull-up at any strength level.',
   steps:["Sit with thighs under the pads, wide grip on the bar.", "Pull the bar to your upper chest, squeeze, and let it rise."],
-  anim:{palm:'away', v2:'back', props:[{b:'bench',x:76,w:66},{b:'blk',x:118,w:20,y:110,h:7,d:20},{b:'cable',x:166,y:-6,top:-12},{b:'pulley',x:120,y:-6}], db:'lbar', lines:[{a:[166,-6,0],b:[120,-6,0],k:'cable'},{a:[120,-6,0],b:'Hc',k:'cable'}],
-    A:{hip:[110,135], t:184, aN:{to:[118,32,30],pole:[0,0,1]}, lN:{to:[150,176,11],k:1,f:90}},
-    B:{t:190, aN:{to:[124,78,30],pole:[-.2,.8,1]}},
+  anim:{palm:'away', v2:'back', props:[{b:'bench',x:76,w:66},{b:'blk',x:118,w:20,y:117,h:7,d:20},{b:'cable',x:166,y:-6,top:-12},{b:'pulley',x:120,y:-6}], db:'lbar', lines:[{a:[166,-6,0],b:[120,-6,0],k:'cable'},{a:[120,-6,0],b:'Hc',k:'cable'}],
+    A:{hip:[110,135], t:183, sh:5, cv:2, aN:{to:[118,32,30],pole:[0,0,1]}, lN:{to:[150,176,11],k:1,f:90}},
+    B:{t:190, sh:-1, cv:-5, aN:{to:[124,78,30],pole:[-.2,.8,1]}},
     tAB:1, tBA:2, hA:.3, hB:.4, lAB:'Pull down', lB:'Squeeze', lBA:'Let up'}},
 
 face_pull:{name:'Face pull', cat:'Pull', eq:'stack', type:'reps', def:{sets:3,reps:15,wt:'30'},
@@ -4899,8 +4835,8 @@ cable_curl:{name:'Cable curl', cat:'Pull', eq:'stack', type:'reps', def:{sets:3,
   why:'The cable keeps pulling the whole rep, so your biceps never get a break.',
   steps:["Low pulley, palms up, elbows at your sides.", "Curl toward your shoulders, squeeze, and lower slowly."],
   anim:{palm:'sup', props:[{b:'cable',x:184,y:166,top:110}], db:'handle', lines:[{a:[180,166,0],b:'Hc',k:'cable'}],
-    A:{hip:[118,94], t:180, aN:[14,16,6,6], lN:{to:[121,176,10],k:1,f:90}},
-    B:{aN:[6,134,6,4]},
+    A:{hip:[118,94], t:181, sh:0, aN:[14,18,6,6], lN:{to:[121,176,10],k:1,f:90}},
+    B:{t:182, sh:.6, aN:[9,134,6,4]},
     tAB:1, tBA:2, hA:.3, hB:.4, lAB:'Curl', lB:'Squeeze', lBA:'Lower'}},
 
 /* machines */
@@ -4913,7 +4849,7 @@ leg_extension:{name:'Leg extension', cat:'Legs', eq:'stack', type:'reps', def:{s
   why:'Works the front of your thighs with nothing else getting tired first.',
   steps:["Back against the pad, roller above your ankles.", "Straighten your legs, squeeze, and lower slowly."],
   anim:{props:[{b:'bench',x:66,w:58},{b:'blk',x:58,w:9,y:70,h:76,d:16}], db:'roller', roll:[3,-1],
-    A:{hip:[86,136], t:186, aN:{to:[92,146,22],pole:[-1,0,.3]}, lN:[88,4,96,2]},
+    A:{hip:[86,136], t:186, n:0, aN:{to:[92,146,22],pole:[-1,0,.3]}, lN:[88,4,96,2]},
     B:{lN:[90,84,170,2]},
     tAB:1, tBA:2, hA:.3, hB:.5, lAB:'Extend', lB:'Squeeze', lBA:'Lower'}},
 
@@ -4926,7 +4862,7 @@ leg_curl:{name:'Lying leg curl', cat:'Legs', eq:'stack', type:'reps', def:{sets:
   why:'Works the back of your thighs directly.',
   steps:["Face down, roller above your heels.", "Curl your heels toward your glutes, squeeze, and lower slowly."],
   anim:{props:[{b:'bench',x:58,w:118}], db:'roller', roll:[-2,-6],
-    A:{hip:[104,136.5], t:90, n:-4, aN:{to:[178,150,16],pole:[0,1,.3]}, lN:[268,268,276,3]},
+    A:{hip:[104,136.5], t:90, n:-4, cv:0, aN:{to:[178,150,16],pole:[0,1,.3]}, lN:[268,268,276,3]},
     B:{lN:[268,170,200,3]},
     tAB:1, tBA:2, hA:.3, hB:.4, lAB:'Curl', lB:'Squeeze', lBA:'Lower'}},
 
@@ -4939,12 +4875,12 @@ band_pull_apart:{name:'Band pull-apart', cat:'Pull', eq:'band', type:'reps', def
   avoid:['Bending your elbows a lot.','Shrugging toward your ears.'],
   why:'Quick, easy work for posture and the rear shoulders.',
   steps:["Band in front at shoulder height, arms straight.", "Pull your hands apart until the band touches your chest, then return."],
-  anim:{best:'front', props:[], db:'none', lines:[{a:'H-1',b:'H1',k:'band'}],
-    keys:[{hip:[118,94], t:180, aN:{to:[172,50,17],pole:[0,1,.2]}, lN:{to:[121,176,10],k:1,f:90}},
-      {aN:{to:[164,50,45],pole:[0,1,.2]}},
-      {aN:{to:[145,50,65],pole:[0,1,.2]}},
-      {aN:{to:[124,50,72],pole:[0,1,.2]}}],
-    tAB:1, tBA:2, hA:.3, hB:.6, lAB:'Pull apart', lB:'Hold', lBA:'Return'}},
+  anim:{best:'front', props:[], db:'none', lines:[{path:['H-1','H1'],k:'band',wrap:1}],
+    // the band starts out in front and ends lying across the chest
+    keys:[{hip:[118,94], t:178, n:0, cv:6, aN:{to:[172,50,17],pole:[0,1,.35]}, lN:{to:[121,176,10],k:1,f:90}},
+      {t:179, cv:3, aN:{to:[165.5,52,44],pole:[0,1,.35]}},
+      {t:180, cv:-1, aN:{to:[148,54.5,64],pole:[0,1,.35]}},
+      {t:181, cv:-5, aN:{to:[125,57,72],pole:[0,1,.35]}}], tAB:1, tBA:2, hA:.3, hB:.6, lAB:'Pull apart', lB:'Hold', lBA:'Return'}},
 
 band_row:{name:'Band row', cat:'Pull', eq:'band', type:'reps', def:{sets:3,reps:15,wt:'bw'},
   m:{upper_back:1, lats:1, rear_delts:.5, biceps:.5}, tempo:'1 sec back, squeeze, 2 sec forward',
@@ -4954,10 +4890,8 @@ band_row:{name:'Band row', cat:'Pull', eq:'band', type:'reps', def:{sets:3,reps:
   avoid:['Leaning back to pull.','Rounding your shoulders forward.'],
   why:'A back exercise you can do anywhere.',
   steps:["Sit tall, band around your feet, arms straight.", "Row your hands to your stomach, squeeze, and return slowly."],
-  anim:{props:[], db:'none', lines:[{a:'A-1',b:'H-1',k:'band'},{a:'A1',b:'H1',k:'band'}],
-    A:{hip:[96,170], t:176, aN:{to:[146,140,12],pole:[0,1,.4]}, lN:[90,90,172,2]},
-    B:{t:183, aN:{to:[112,138,12],pole:[-1,.4,.4]}},
-    tAB:1, tBA:2, hA:.3, hB:.6, lAB:'Row', lB:'Squeeze', lBA:'Return'}},
+  anim:{props:[], db:'none', lines:[{path:['H-1','Fo-1','Fi-1','Fi1','Fo1','H1'],k:'band'}],
+    A:{hip:[96,170], t:173, n:-2, cv:12, aN:{to:[147,138,15],pole:[-.3,1,.5]}, lN:[90,90,172,2]}, B:{t:184, n:0, cv:-4, aN:{to:[110,139,17],pole:[-1,.5,.35]}}, tAB:1, tBA:2, hA:.3, hB:.6, lAB:'Row', lB:'Squeeze', lBA:'Return'}},
 
 band_lateral_walk:{name:'Band side walk', cat:'Legs', eq:'band', uni:1, type:'reps', def:{sets:3,reps:12,wt:'bw'},
   m:{glutes:1, quads:.25}, tempo:'Slow steps',
@@ -4967,10 +4901,8 @@ band_lateral_walk:{name:'Band side walk', cat:'Legs', eq:'band', uni:1, type:'re
   avoid:['Letting your knees cave in.','Bobbing up and down.'],
   why:'Works the side glutes that steady your hips and knees.',
   steps:["Band above your knees, slight squat, hands on hips.", "Step sideways, push your knees out, and keep the band tight."],
-  anim:{best:'front', props:[], db:'none', lines:[{a:'K-1',b:'K1',k:'band'}],
-    A:{hip:[112,104,0], t:170, aN:{rel:[9,30,23],pole:[-.5,.3,1]}, lN:{to:[121,176,12],k:1,f:90,kz:.5}, lF:{to:[121,176,12],k:1,f:90,kz:.5}},
-    B:{hip:[112,105,-10], lN:{to:[121,176,34],k:1,f:90,kz:.5}},
-    tAB:1, tBA:1, hA:.2, hB:.2, lAB:'Step out', lBA:'Step in'}},
+  anim:{best:'front', props:[], db:'none', lines:[{loop:'knees',k:'band'}],
+    A:{hip:[112,104,0], t:168, n:4, rl:0, aN:{rel:[9,30,23],pole:[-.5,.3,1]}, lN:{to:[121,176,12],k:1,f:90,kz:.5}, lF:{to:[121,176,12],k:1,f:90,kz:.5}}, B:{hip:[112,105,-10], rl:-3, lN:{to:[121,176,34],k:1,f:90,kz:.5}}, tAB:1, tBA:1, hA:.2, hB:.2, lAB:'Step out', lBA:'Step in'}},
 
 band_curl:{name:'Band curl', cat:'Pull', eq:'band', type:'reps', def:{sets:3,reps:15,wt:'bw'},
   m:{biceps:1, forearms:.5}, tempo:'1 sec up, 2 sec down',
@@ -4980,10 +4912,8 @@ band_curl:{name:'Band curl', cat:'Pull', eq:'band', type:'reps', def:{sets:3,rep
   avoid:['Swinging your body.','Letting the band snap back down.'],
   why:'Biceps work with a band you can pack anywhere.',
   steps:["Stand on the band, palms up, elbows at your sides.", "Curl to your shoulders, squeeze, and lower slowly."],
-  anim:{palm:'sup', props:[], db:'none', lines:[{a:'A-1',b:'H-1',k:'band'},{a:'A1',b:'H1',k:'band'}],
-    A:{hip:[118,94], t:180, aN:[5,6,12,12], lN:{to:[121,176,10],k:1,f:90}},
-    B:{aN:[4,132,9,4]},
-    tAB:1, tBA:2, hA:.3, hB:.4, lAB:'Curl', lB:'Squeeze', lBA:'Lower'}},
+  anim:{palm:'sup', props:[], db:'none', lines:[{path:['H-1','Fo-1','Fi-1','Fi1','Fo1','H1'],k:'band'}],
+    A:{hip:[118,94], t:180, aN:[4,6,13,13], lN:{to:[121,176,10],k:1,f:90}}, B:{hip:[118.4,94], t:181, sh:.6, aN:[7,132,9,4]}, tAB:1, tBA:2, hA:.3, hB:.4, lAB:'Curl', lB:'Squeeze', lBA:'Lower'}},
 
 band_press:{name:'Band overhead press', cat:'Push', eq:'band', type:'reps', def:{sets:3,reps:12,wt:'bw'},
   m:{front_delts:1, side_delts:.5, triceps:.5}, tempo:'1 sec up, 2 sec down',
@@ -4993,10 +4923,10 @@ band_press:{name:'Band overhead press', cat:'Push', eq:'band', type:'reps', def:
   avoid:['Arching your lower back.','Letting the band pull your hands forward.'],
   why:'Shoulder pressing with only a band.',
   steps:["Stand on the band, hands at your shoulders.", "Press straight overhead, then lower slowly."],
-  anim:{palm:'away', best:'front', props:[], db:'none', lines:[{a:'A-1',b:'H-1',k:'band'},{a:'A1',b:'H1',k:'band'}],
-    A:{hip:[118,94], t:180, aN:{to:[130,28,45],pole:[.3,1,.6]}, lN:{to:[121,176,10],k:1,f:90}},
-    M:{aN:{to:[127,9,36],pole:[.25,.6,.8]}}, B:{aN:{to:[122,-9,23],pole:[.2,.2,1]}},
-    tAB:1, tBA:2, hA:.3, hB:.3, lAB:'Press', lBA:'Lower'}}
+  anim:{palm:'away', best:'front', props:[], db:'none',
+    // stood on the band; it runs up in front of the shoulders, between the arms and the neck
+    lines:[{path:['H-1','Fo-1','Fi-1','Fi1','Fo1','H1'],k:'band',wrap:1,over:[5,0,0]}],
+    A:{hip:[118,94], t:180, sh:0, aN:{to:[137,33,31],pole:[.1,.7,.75]}, lN:{to:[121,176,10],k:1,f:90}}, M:{t:180, sh:2, aN:{to:[133,11,31],pole:[.1,.5,.9]}}, B:{t:179, sh:5, aN:{to:[126,-10,24],pole:[.1,.2,1]}}, tAB:1, tBA:2, hA:.3, hB:.3, lAB:'Press', lBA:'Lower'}}
 });
 
 // what each new exercise needs. load: db (your dumbbells), bb, kb or stack (standard weight steps); none = bodyweight or band
@@ -5029,13 +4959,12 @@ march_in_place:{name:'March in place', cat:'Warm-up', ph:'warm', warm:1, cardio:
   avoid:['Leaning back as your knee comes up.'],
   why:'Raises your heart rate and body temperature so your muscles and joints move more easily.',
   steps:['Lift your knees one at a time at a brisk pace, arms swinging.'],
-  anim:{props:[], db:'none', toes:'free', cyc:1, loop:1.15, stepU:[.25],
-    keys:[
-      {hip:[118,94], t:180, aN:[-12,-2,8,8], aF:[12,30,8,8], lN:{to:[121,176,9],k:1,f:90}, lF:{to:[121,176,9],k:1,f:90}},
-      {hip:[118,93], t:180, aN:[26,64,8,8], aF:[-18,-6,8,8], lN:{to:[157,141,9],k:1,f:62}, lF:{to:[121,176,9],k:1,f:90}},
-      {hip:[118,94], t:180, aN:[12,30,8,8], aF:[-12,-2,8,8], lN:{to:[121,176,9],k:1,f:90}, lF:{to:[121,176,9],k:1,f:90}},
-      {hip:[118,93], t:180, aN:[-18,-6,8,8], aF:[26,64,8,8], lN:{to:[121,176,9],k:1,f:90}, lF:{to:[157,141,9],k:1,f:62}}],
-    tAB:.58, tBA:.58, hA:0, hB:0, lAB:'March', lBA:'March'}},
+  anim:{props:[], db:'none', toes:'free', cyc:1, loop:1.25, stepU:[.25],
+    // the arms swing with the opposite leg and the chest turns a little with them
+    keys:[ {hip:[118,95,0], t:180, tw:1, aN:[-14,-2,8,8], aF:[14,36,8,8], lN:{to:[122,176,9],k:1,f:90}, lF:{to:[121,176,9],k:1,f:90}},
+      {hip:[118,94.4,1.2], t:180, tw:-6, aN:[26,60,8,8], aF:[-20,-6,8,8], lN:{to:[157,141,9],k:1,f:62}, lF:{to:[121,176,9],k:1,f:90}},
+      {hip:[118,95,0], t:180, tw:-1, aN:[14,36,8,8], aF:[-14,-2,8,8], lN:{to:[121,176,9],k:1,f:90}, lF:{to:[122,176,9],k:1,f:90}},
+      {hip:[118,94.4,-1.2], t:180, tw:6, aN:[-20,-6,8,8], aF:[26,60,8,8], lN:{to:[121,176,9],k:1,f:90}, lF:{to:[157,141,9],k:1,f:62}}], tAB:.62, tBA:.62, hA:0, hB:0, lAB:'March', lBA:'March'}},
 
 jumping_jacks:{name:'Jumping jacks', cat:'Warm-up', ph:'warm', warm:1, cardio:1, maxSec:60, eq:'bw', type:'time', def:{sets:1,sec:60,wt:'bw'},   // high impact: a minute at most in a warm-up (see dayBlocks)
   m:{}, hm:{calves:.5, side_delts:.25, glutes:.25}, wk:['Heart and lungs','Calves'], tempo:'Quick and light',
@@ -5045,11 +4974,9 @@ jumping_jacks:{name:'Jumping jacks', cat:'Warm-up', ph:'warm', warm:1, cardio:1,
   avoid:['Landing flat-footed and heavy.','Locking your knees when you land.'],
   why:'A quick way to get warm all over.',
   steps:['Jump feet wide and arms up, then back together.'],
-  anim:{best:'front', props:[], db:'none', toes:'free', cyc:1, loop:.9, stepU:[.5],
-    keys:[
-      {hip:[118,94], t:180, aN:[0,0,9,11], aF:[0,0,9,11], lN:{to:[121,176,8],k:1,f:90}, lF:{to:[121,176,8],k:1,f:90}},
-      {hip:[118,95], t:180, aN:[0,0,166,170], aF:[0,0,166,170], lN:{to:[121,176,23],k:1,kz:.35,f:90}, lF:{to:[121,176,23],k:1,kz:.35,f:90}}],
-    tAB:.45, tBA:.45, hA:0, hB:0, lAB:'Out', lBA:'In'}},
+  anim:{best:'front', props:[], db:'none', toes:'free', cyc:1, loop:1, stepU:[.5],
+    keys:[ {hip:[118,94], t:180, sh:0, aN:[2,6,9,11], aF:[2,6,9,11], lN:{to:[121,176,8],k:1,f:90}, lF:{to:[121,176,8],k:1,f:90}},
+      {hip:[118,95], t:180, sh:4, aN:[4,8,164,170], aF:[4,8,164,170], lN:{to:[121,176,23],k:1,kz:.35,f:90}, lF:{to:[121,176,23],k:1,kz:.35,f:90}}], tAB:.5, tBA:.5, hA:0, hB:0, lAB:'Out', lBA:'In'}},
 
 hip_circles:{name:'Hip circles', cat:'Warm-up', ph:'warm', warm:1, eq:'bw', type:'time', def:{sets:1,sec:30,wt:'bw'},
   m:{}, hm:{glutes:.5, lower_back:.25, obliques:.25}, wk:['Hips','Lower back'], tempo:'Slow and smooth',
@@ -5059,13 +4986,13 @@ hip_circles:{name:'Hip circles', cat:'Warm-up', ph:'warm', warm:1, eq:'bw', type
   avoid:['Moving your shoulders instead of your hips.'],
   why:'Loosens the hips and lower back, especially after a day of sitting.',
   steps:['Hands on your hips. Draw slow circles with your hips, then switch direction.'],
-  anim:{best:'front', props:[], db:'none', cyc:1, loop:2.4, stepU:[0],
+  anim:{best:'front', props:[], db:'none', cyc:1, loop:2.6, stepU:[0],
+    // the hips travel round while the head stays nearly still, so the trunk tips forward, back and to each side over them
     keys:[
-      {hip:[124,95,0], t:186, aN:{rel:[1,45,21],e:-1,el:1.2}, aF:{rel:[1,45,21],e:-1,el:1.2}, lN:{to:[121,176,13],k:1,f:90}, lF:{to:[121,176,13],k:1,f:90}},
-      {hip:[118,95.5,-7], t:180, aN:{rel:[1,45,21],e:-1,el:1.2}, aF:{rel:[1,45,21],e:-1,el:1.2}, lN:{to:[121,176,13],k:1,f:90}, lF:{to:[121,176,13],k:1,f:90}},
-      {hip:[112,95,0], t:174, aN:{rel:[1,45,21],e:-1,el:1.2}, aF:{rel:[1,45,21],e:-1,el:1.2}, lN:{to:[121,176,13],k:1,f:90}, lF:{to:[121,176,13],k:1,f:90}},
-      {hip:[118,95.5,7], t:180, aN:{rel:[1,45,21],e:-1,el:1.2}, aF:{rel:[1,45,21],e:-1,el:1.2}, lN:{to:[121,176,13],k:1,f:90}, lF:{to:[121,176,13],k:1,f:90}}],
-    tAB:1.2, tBA:1.2, hA:0, hB:0, lAB:'Circle', lBA:'Circle'}},
+    {hip:[124,95,0], t:186, rl:0, aN:{to:'hip',off:[1,-7,20],e:-1,el:1.2}, aF:{to:'hip',off:[1,-7,20],e:-1,el:1.2}, lN:{to:[121,176,13],k:1,f:90}, lF:{to:[121,176,13],k:1,f:90}},
+    {hip:[118,95.5,-7], t:180, rl:-8, lN:{to:[121,176,13],k:1,f:90}, lF:{to:[121,176,13],k:1,f:90}},
+    {hip:[112,95,0], t:174, rl:0, lN:{to:[121,176,13],k:1,f:90}, lF:{to:[121,176,13],k:1,f:90}},
+    {hip:[118,95.5,7], t:180, rl:8, lN:{to:[121,176,13],k:1,f:90}, lF:{to:[121,176,13],k:1,f:90}}], tAB:1.3, tBA:1.3, hA:0, hB:0, lAB:'Circle', lBA:'Circle'}},
 
 rock_back:{name:'Rock-backs', cat:'Warm-up', ph:'warm', warm:1, eq:'bw', type:'reps', def:{sets:1,reps:8,wt:'bw'},
   m:{}, hm:{glutes:.5, lats:.5, lower_back:.25}, wk:['Hips','Shoulders'], tempo:'Slow, with your breath',
@@ -5076,9 +5003,8 @@ rock_back:{name:'Rock-backs', cat:'Warm-up', ph:'warm', warm:1, eq:'bw', type:'r
   why:'Loosens your hips and shoulders together before you train.',
   steps:['Hands and knees, back flat.','Sit your hips back toward your heels, then rock forward.'],
   anim:{props:[], db:'none', toes:'free', stepU:[0,1],
-    A:{hip:[100,133.5], t:106, n:-8, aN:{to:[149,177,16],pole:[-1,.1,.4],flat:1}, aF:{to:[149,177,16],pole:[-1,.1,.4],flat:1}, lN:{to:[61,176,9],k:1,f:270}, lF:{to:[61,176,9],k:1,f:270}},
-    B:{hip:[75,143.5], t:100, n:-14, aN:{to:[149,177,16],pole:[-1,.1,.4],flat:1}, aF:{to:[149,177,16],pole:[-1,.1,.4],flat:1}, lN:{to:[61,176,9],k:1,f:270}, lF:{to:[61,176,9],k:1,f:270}},
-    tAB:1.6, tBA:1.6, hA:.3, hB:.6, lAB:'Rock back', lB:'Hips to heels', lBA:'Rock forward'}},
+    A:{hip:[101,133.5], t:106, n:-10, cv:0, aN:{to:[149,177,16],pole:[-1,.1,.4],flat:1}, aF:{to:[149,177,16],pole:[-1,.1,.4],flat:1}, lN:{to:[61,176,9],k:1,f:270}, lF:{to:[61,176,9],k:1,f:270}},
+    B:{hip:[72,146], t:107, n:-16, cv:14, aN:{to:[149,177,16],pole:[-1,.1,.4],flat:1}, aF:{to:[149,177,16],pole:[-1,.1,.4],flat:1}, lN:{to:[61,176,9],k:1,f:270}, lF:{to:[61,176,9],k:1,f:270}}, tAB:1.6, tBA:1.6, hA:.3, hB:.6, lAB:'Rock back', lB:'Hips to heels', lBA:'Rock forward'}},
 
 inchworm:{name:'Inchworm', cat:'Warm-up', ph:'warm', warm:1, eq:'bw', type:'reps', def:{sets:1,reps:5,wt:'bw'},
   m:{}, hm:{hamstrings:.5, abs:.5, front_delts:.25}, wk:['Hamstrings','Shoulders'], tempo:'Slow and controlled',
@@ -5088,13 +5014,18 @@ inchworm:{name:'Inchworm', cat:'Warm-up', ph:'warm', warm:1, eq:'bw', type:'reps
   avoid:['Letting your hips sag in the push-up position.'],
   why:'Warms up your hamstrings, shoulders and core in one move.',
   steps:['Hinge down and put your hands on the floor.','Walk your hands out to a push-up position.'],
-  anim:{props:[], db:'none', toes:'free', stepU:[.35,1],
+  anim:{props:[], db:'none', toes:'free', stepU:[.375,.5,.625,.75,.875],
+    // roll down, then the hands walk out one at a time: each key has one hand planted and the other in the air
     keys:[
-      {hip:[118,94], t:180, n:0, aN:{to:[120,140,19],pole:[-1,0,.3]}, aF:{to:[120,140,19],pole:[-1,0,.3]}, lN:{to:[121,176,9],k:1,f:90}, lF:{to:[121,176,9],k:1,f:90}},
-      {hip:[112,97], t:50, n:-16, aN:{to:[150,175.5,15],pole:[-1,0,.3],flat:1}, aF:{to:[150,175.5,15],pole:[-1,0,.3],flat:1}, lN:{to:[121,176,9],k:1,f:90}, lF:{to:[121,176,9],k:1,f:90}},
-      {hip:[150,105], t:70, n:-12, aN:{to:[196,175.5,16],pole:[-1,0,.3],flat:1}, aF:{to:[196,175.5,16],pole:[-1,0,.3],flat:1}, lN:{to:[121,176,9],k:1,f:72}, lF:{to:[121,176,9],k:1,f:72}},
-      {hip:[201,139], t:110, n:-8, aN:{to:[246,175.5,17],pole:[-1,0,.3],flat:1}, aF:{to:[246,175.5,17],pole:[-1,0,.3],flat:1}, lN:{to:[124.6,167.6,9],k:1,f:20}, lF:{to:[124.6,167.6,9],k:1,f:20}}],
-    tAB:2.4, tBA:2.4, hA:.3, hB:.6, lAB:'Walk out', lBA:'Walk back'}},
+    {hip:[118,94], t:180, n:0, cv:0, aN:{to:[152,175.5,16],orb:[4,56],ow:1,pole:[-1,0,.3],flat:0}, aF:{to:[152,175.5,16],orb:[4,56],ow:1,pole:[-1,0,.3],flat:0}, lN:{to:[121,176,9],k:1,f:90}, lF:{to:[121,176,9],k:1,f:90}},
+    {hip:[108,96], t:112, n:-10, cv:34, aN:{to:[152,175.5,16],orb:[6,56],ow:1,pole:[-1,0,.3],flat:0}, aF:{to:[152,175.5,16],orb:[6,56],ow:1,pole:[-1,0,.3],flat:0}, lN:{to:[121,176,9],k:1,f:90}, lF:{to:[121,176,9],k:1,f:90}},
+    {hip:[109,99], t:58, n:-14, cv:38, aN:{to:[152,175.5,16],orb:[2.7,54.5],ow:1,pole:[-1,0,.3],flat:1}, aF:{to:[152,175.5,16],orb:[2.7,54.5],ow:1,pole:[-1,0,.3],flat:1}, lN:{to:[121,176,9],k:1,f:90}, lF:{to:[121,176,9],k:1,f:90}},
+    {hip:[117,101], t:62, n:-14, cv:26, aN:{to:[165,169,16],orb:[7.3,47.2],ow:0,pole:[-1,0,.3],flat:.8}, aF:{to:[152,175.5,16],orb:[-7.5,53.8],ow:0,pole:[-1,0,.3],flat:1}, lN:{to:[121,176,9],k:1,f:86}, lF:{to:[121,176,9],k:1,f:86}},
+    {hip:[137,103], t:68, n:-12, cv:16, aN:{to:[178,175.5,16],orb:[8,56],ow:0,pole:[-1,0,.3],flat:1}, aF:{to:[176,169,16],orb:[8,56],ow:0,pole:[-1,0,.3],flat:.8}, lN:{to:[121,175.6,9],k:1,f:74}, lF:{to:[121,175.6,9],k:1,f:74}},
+    {hip:[154,109], t:78, n:-12, cv:9, aN:{to:[200,169,16],orb:[8,56],ow:0,pole:[-1,0,.3],flat:.8}, aF:{to:[200,175.5,16],orb:[8,56],ow:0,pole:[-1,0,.3],flat:1}, lN:{to:[121.4,174,9],k:1,f:58}, lF:{to:[121.4,174,9],k:1,f:58}},
+    {hip:[172,121], t:91, n:-10, cv:4, aN:{to:[222,175.5,16],orb:[8,56],ow:0,pole:[-1,0,.3],flat:1}, aF:{to:[222,169,16],orb:[8,56],ow:0,pole:[-1,0,.3],flat:.8}, lN:{to:[122.4,171.5,9],k:1,f:42}, lF:{to:[122.4,171.5,9],k:1,f:42}},
+    {hip:[189,131.5], t:103, n:-9, cv:2, aN:{to:[235,170,16],orb:[8,56],ow:0,pole:[-1,0,.3],flat:.8}, aF:{to:[244,175.5,16],orb:[8,56],ow:0,pole:[-1,0,.3],flat:1}, lN:{to:[123.6,169,9],k:1,f:29}, lF:{to:[123.6,169,9],k:1,f:29}},
+    {hip:[200.5,140], t:111.5, n:-8, cv:0, aN:{to:[246,175.5,16],orb:[8,56],ow:0,pole:[-1,0,.3],flat:1}, aF:{to:[244,175.5,16],orb:[8,56],ow:0,pole:[-1,0,.3],flat:1}, lN:{to:[124.6,167.6,9],k:1,f:20}, lF:{to:[124.6,167.6,9],k:1,f:20}}], tAB:3.6, tBA:3.6, hA:.3, hB:.6, lAB:'Walk out', lBA:'Walk back'}},
 
 /* cardio */
 brisk_walk:{name:'Brisk walk', cat:'Cardio', ph:'cardio', warm:1, cardio:1, lo:1, eq:'bw', type:'time', def:{sets:1,sec:600,wt:'bw'},
@@ -5106,12 +5037,10 @@ brisk_walk:{name:'Brisk walk', cat:'Cardio', ph:'cardio', warm:1, cardio:1, lo:1
   why:'Easy on the joints, burns energy and helps you recover.',
   steps:['Walk at a brisk pace, arms swinging.'],
   anim:{props:[], db:'none', toes:'free', cyc:1, loop:1.15, stepU:[0],
-    keys:[
-      {hip:[118,94], t:178, aN:[-22,-10,8,8], aF:[22,40,8,8], lN:{to:[139,174,9],k:1,f:104}, lF:{to:[100,172,9],k:1,f:55}},
-      {hip:[118,92], t:178, aN:[0,8,8,8], aF:[0,8,8,8], lN:{to:[120,176,9],k:1,f:90}, lF:{to:[116,165,9],k:1,f:72}},
-      {hip:[118,94], t:178, aN:[22,40,8,8], aF:[-22,-10,8,8], lN:{to:[100,172,9],k:1,f:55}, lF:{to:[139,174,9],k:1,f:104}},
-      {hip:[118,92], t:178, aN:[0,8,8,8], aF:[0,8,8,8], lN:{to:[116,165,9],k:1,f:72}, lF:{to:[120,176,9],k:1,f:90}}],
-    tAB:.58, tBA:.58, hA:0, hB:0, lAB:'Walk', lBA:'Walk'}},
+    keys:[ {hip:[118,94.4,0], t:178, tw:6, aN:[-24,-8,8,8], aF:[24,44,8,8], lN:{to:[139,174,9],k:1,f:104}, lF:{to:[100,172,9],k:1,f:55}},
+      {hip:[118,93,-1.3], t:178, tw:0, aN:[0,16,8,8], aF:[0,16,8,8], lN:{to:[120,176,9],k:1,f:90}, lF:{to:[116,165,9],k:1,f:72}},
+      {hip:[118,94.4,0], t:178, tw:-6, aN:[24,44,8,8], aF:[-24,-8,8,8], lN:{to:[100,172,9],k:1,f:55}, lF:{to:[139,174,9],k:1,f:104}},
+      {hip:[118,93,1.3], t:178, tw:0, aN:[0,16,8,8], aF:[0,16,8,8], lN:{to:[116,165,9],k:1,f:72}, lF:{to:[120,176,9],k:1,f:90}}], tAB:.58, tBA:.58, hA:0, hB:0, lAB:'Walk', lBA:'Walk'}},
 
 easy_jog:{name:'Easy jog', cat:'Cardio', ph:'cardio', warm:1, cardio:1, eq:'bw', type:'time', def:{sets:1,sec:600,wt:'bw'},
   m:{}, hm:{calves:.5, quads:.5, glutes:.25}, wk:['Heart and lungs','Legs'], tempo:'Easy: you could still talk',
@@ -5122,12 +5051,10 @@ easy_jog:{name:'Easy jog', cat:'Cardio', ph:'cardio', warm:1, cardio:1, eq:'bw',
   why:'Builds your heart and lungs with little time.',
   steps:['Jog with short, light steps.'],
   anim:{props:[], db:'none', toes:'free', cyc:1, loop:.72, stepU:[0],
-    keys:[
-      {hip:[120,96], t:175, aN:[-26,52,8,8], aF:[28,112,8,8], lN:{to:[131,175,9],k:1,f:96}, lF:{to:[94,150,9],k:1,f:48}},
-      {hip:[120,91], t:175, aN:[0,86,8,8], aF:[0,86,8,8], lN:{to:[103,166,9],k:1,f:58}, lF:{to:[135,150,9],k:1,f:70}},
-      {hip:[120,96], t:175, aN:[28,112,8,8], aF:[-26,52,8,8], lN:{to:[94,150,9],k:1,f:48}, lF:{to:[131,175,9],k:1,f:96}},
-      {hip:[120,91], t:175, aN:[0,86,8,8], aF:[0,86,8,8], lN:{to:[135,150,9],k:1,f:70}, lF:{to:[103,166,9],k:1,f:58}}],
-    tAB:.36, tBA:.36, hA:0, hB:0, lAB:'Jog', lBA:'Jog'}},
+    keys:[ {hip:[120,96,-.8], t:174, n:3, tw:8, aN:[-30,56,8,-2], aF:[28,114,8,-6], lN:{to:[131,175,9],k:1,f:96}, lF:{to:[94,150,9],k:1,f:48}},
+      {hip:[120,91,0], t:174, tw:0, aN:[0,86,8,-4], aF:[0,86,8,-4], lN:{to:[103,166,9],k:1,f:58}, lF:{to:[135,150,9],k:1,f:70}},
+      {hip:[120,96,.8], t:174, tw:-8, aN:[28,114,8,-6], aF:[-30,56,8,-2], lN:{to:[94,150,9],k:1,f:48}, lF:{to:[131,175,9],k:1,f:96}},
+      {hip:[120,91,0], t:174, tw:0, aN:[0,86,8,-4], aF:[0,86,8,-4], lN:{to:[135,150,9],k:1,f:70}, lF:{to:[103,166,9],k:1,f:58}}], tAB:.36, tBA:.36, hA:0, hB:0, lAB:'Jog', lBA:'Jog'}},
 
 high_knees:{name:'High knees', cat:'Cardio', ph:'cardio', warm:1, cardio:1, kind:'int', eq:'bw', type:'time', def:{sets:6,sec:30,wt:'bw'},
   m:{}, hm:{quads:.5, abs:.25, calves:.5}, wk:['Heart and lungs','Legs'], tempo:'Fast',
@@ -5137,13 +5064,11 @@ high_knees:{name:'High knees', cat:'Cardio', ph:'cardio', warm:1, cardio:1, kind
   avoid:['Leaning back.','Landing hard on your heels.'],
   why:'Short hard bursts build fitness fast.',
   steps:['Run in place, knees to hip height, arms pumping.'],
-  anim:{props:[], db:'none', toes:'free', cyc:1, loop:.56, stepU:[.25],
-    keys:[
-      {hip:[118,93], t:178, aN:[-28,52,8,8], aF:[40,128,8,8], lN:{to:[121,175,9],k:1,f:72}, lF:{to:[158,140,9],k:1,f:62}},
-      {hip:[118,90], t:178, aN:[6,92,8,8], aF:[6,92,8,8], lN:{to:[124,168,9],k:1,f:66}, lF:{to:[138,160,9],k:1,f:64}},
-      {hip:[118,93], t:178, aN:[40,128,8,8], aF:[-28,52,8,8], lN:{to:[158,140,9],k:1,f:62}, lF:{to:[121,175,9],k:1,f:72}},
-      {hip:[118,90], t:178, aN:[6,92,8,8], aF:[6,92,8,8], lN:{to:[138,160,9],k:1,f:64}, lF:{to:[124,168,9],k:1,f:66}}],
-    tAB:.28, tBA:.28, hA:0, hB:0, lAB:'Drive', lBA:'Drive'}},
+  anim:{props:[], db:'none', toes:'free', cyc:1, loop:.62, stepU:[.25],
+    keys:[ {hip:[118,93.4], t:178, tw:7, aN:[-28,56,8,0], aF:[38,124,8,-4], lN:{to:[121,175,9],k:1,f:72}, lF:{to:[158,140,9],k:1,f:62}},
+      {hip:[118,90], t:178, tw:0, aN:[5,90,8,-2], aF:[5,90,8,-2], lN:{to:[124,168,9],k:1,f:66}, lF:{to:[138,160,9],k:1,f:64}},
+      {hip:[118,93.4], t:178, tw:-7, aN:[38,124,8,-4], aF:[-28,56,8,0], lN:{to:[158,140,9],k:1,f:62}, lF:{to:[121,175,9],k:1,f:72}},
+      {hip:[118,90], t:178, tw:0, aN:[5,90,8,-2], aF:[5,90,8,-2], lN:{to:[138,160,9],k:1,f:64}, lF:{to:[124,168,9],k:1,f:66}}], tAB:.31, tBA:.31, hA:0, hB:0, lAB:'Drive', lBA:'Drive'}},
 
 jump_rope:{name:'Jump rope', cat:'Cardio', ph:'cardio', warm:1, cardio:1, kind:'int', eq:'bw', type:'time', def:{sets:4,sec:60,wt:'bw'},
   m:{}, hm:{calves:1, front_delts:.25}, wk:['Heart and lungs','Calves'], tempo:'Light, small hops',
@@ -5167,13 +5092,12 @@ shadow_boxing:{name:'Shadow boxing', cat:'Cardio', ph:'cardio', warm:1, cardio:1
   avoid:['Locking your elbows hard at the end of the punch.'],
   why:'Cardio with no jumping, so it is easy on your knees.',
   steps:['Fists up, then punch straight out, one hand then the other.'],
-  anim:{props:[], db:'none', toes:'free', cyc:1, loop:1.1, stepU:[.25],
-    keys:[
-      {hip:[118,96], t:178, aN:[40,165,14,10], aF:[40,165,14,10], lN:{to:[136,176,9],k:1,f:88}, lF:{to:[102,175,12],k:1,f:70}},
-      {hip:[119,96], t:177, aN:[86,90,6,4], aF:[40,165,14,10], lN:{to:[136,176,9],k:1,f:88}, lF:{to:[102,175,12],k:1,f:70}},
-      {hip:[118,96], t:178, aN:[40,165,14,10], aF:[40,165,14,10], lN:{to:[136,176,9],k:1,f:88}, lF:{to:[102,175,12],k:1,f:70}},
-      {hip:[120,96], t:176, aN:[40,165,14,10], aF:[86,90,6,4], lN:{to:[136,176,9],k:1,f:88}, lF:{to:[102,175,12],k:1,f:70}}],
-    tAB:.55, tBA:.55, hA:0, hB:0, lAB:'Punch', lBA:'Punch'}},
+  anim:{props:[], db:'none', toes:'free', cyc:1, loop:1.4, stepU:[.25],
+    // guard, near punch, guard, far punch: the punch comes from the hips and shoulders turning, not just the arm
+    keys:[ {hip:[118,96], t:177, n:0, cv:6, tw:2, hy:.01, aN:[48,168,12,2], aF:[48,168,12,2], lN:{to:[136,176,9],k:1,f:88}, lF:{to:[102,175,12],k:1,f:70}},
+      {hip:[121,96.4], t:175, cv:4, tw:-24, aN:[86,90,2,-3], aF:[42,166,12,2], lN:{to:[136,176,9],k:1,f:88}, lF:{to:[102,175,12],k:1,f:66}},
+      {hip:[118,96], t:177, cv:6, tw:-2, aN:[48,168,12,2], aF:[48,168,12,2], lN:{to:[136,176,9],k:1,f:88}, lF:{to:[102,175,12],k:1,f:70}},
+      {hip:[121,96.4], t:175, cv:4, tw:24, aN:[42,166,12,2], aF:[86,90,2,-3], lN:{to:[136,176,9],k:1,f:88}, lF:{to:[102,175,12],k:1,f:64}}], tAB:.7, tBA:.7, hA:0, hB:0, lAB:'Punch', lBA:'Punch'}},
 
 burpee:{name:'Burpee', cat:'Cardio', ph:'cardio', warm:1, cardio:1, kind:'int', eq:'bw', type:'reps', def:{sets:4,reps:8,wt:'bw'},
   m:{}, hm:{quads:.5, chest:.5, front_delts:.25, abs:.25}, wk:['Heart and lungs','Whole body'], tempo:'Steady, not frantic',
@@ -5183,17 +5107,18 @@ burpee:{name:'Burpee', cat:'Cardio', ph:'cardio', warm:1, cardio:1, kind:'int', 
   avoid:['Letting your hips sag when your feet go back.','Speed over form.'],
   why:'Works your whole body and your heart at once.',
   steps:['Squat and put your hands down.','Feet back to a push-up position.','Feet in, stand and jump.'],
-  anim:{props:[], db:'none', toes:'free', cyc:1, loop:3.2, stepU:[.125,.375,.875],
+  anim:{props:[], db:'none', toes:'free', cyc:1, loop:3.4, stepU:[.125,.375,.875],
+    // the hands go down on one spot and stay there while the feet jump back and in; the reach (orb) is matched to the floor at
+    // the moment the hands land and leave, so the elbows never snap
     keys:[
-      {hip:[116,104], t:165, n:-4, aN:{to:[156,174.5,19],orb:[50,57],ow:1,pole:[-1,0,.3],flat:0}, aF:{to:[156,174.5,19],orb:[50,57],ow:1,pole:[-1,0,.3],flat:0}, lN:{to:[121,176,9],k:1,kz:.5,f:90}, lF:{to:[121,176,9],k:1,kz:.5,f:90}},
-      {hip:[108,128], t:98, n:-12, aN:{to:[151,174.5,6],orb:[10,56],ow:0,pole:[-1,0,.3],flat:1}, aF:{to:[151,174.5,6],orb:[10,56],ow:0,pole:[-1,0,.3],flat:1}, lN:{to:[122,174.8,12],k:1,kz:.7,f:62}, lF:{to:[122,174.8,12],k:1,kz:.7,f:62}},
-      {hip:[118,130], t:100, n:-9, aN:{to:[156,174.5,10],orb:[10,56],ow:0,pole:[-1,0,.3],flat:1}, aF:{to:[156,174.5,10],orb:[10,56],ow:0,pole:[-1,0,.3],flat:1}, lN:{to:[55,158,9],k:1,kz:.4,f:-15}, lF:{to:[55,158,9],k:1,kz:.4,f:-15}},
-      {hip:[116,139], t:110, n:-8, aN:{to:[161,174.5,14],orb:[10,56],ow:0,pole:[-1,0,.3],flat:1}, aF:{to:[161,174.5,14],orb:[10,56],ow:0,pole:[-1,0,.3],flat:1}, lN:{to:[39,167.6,9],k:1,kz:.22,f:20}, lF:{to:[39,167.6,9],k:1,kz:.22,f:20}},
-      {hip:[118,130], t:100, n:-9, aN:{to:[156,174.5,10],orb:[10,56],ow:0,pole:[-1,0,.3],flat:1}, aF:{to:[156,174.5,10],orb:[10,56],ow:0,pole:[-1,0,.3],flat:1}, lN:{to:[55,158,9],k:1,kz:.4,f:-15}, lF:{to:[55,158,9],k:1,kz:.4,f:-15}},
-      {hip:[108,128], t:98, n:-12, aN:{to:[151,174.5,6],orb:[10,56],ow:0,pole:[-1,0,.3],flat:1}, aF:{to:[151,174.5,6],orb:[10,56],ow:0,pole:[-1,0,.3],flat:1}, lN:{to:[122,174.8,12],k:1,kz:.7,f:62}, lF:{to:[122,174.8,12],k:1,kz:.7,f:62}},
-      {hip:[115,103], t:170, n:0, aN:{to:[150,174.5,19],orb:[55,56],ow:1,pole:[-1,.2,.5],flat:0}, aF:{to:[150,174.5,19],orb:[55,56],ow:1,pole:[-1,.2,.5],flat:0}, lN:{to:[121,176,10],k:1,kz:.5,f:86}, lF:{to:[121,176,10],k:1,kz:.5,f:86}},
-      {hip:[118,86], t:180, n:4, aN:{to:[150,174.5,22],orb:[172,60],ow:1,pole:[-1,0,.6],flat:0}, aF:{to:[150,174.5,22],orb:[172,60],ow:1,pole:[-1,0,.6],flat:0}, lN:{to:[122,167,9],k:1,kz:.22,f:58}, lF:{to:[122,167,9],k:1,kz:.22,f:58}}],
-    tAB:1.5, tBA:1.5, hA:0, hB:0, lAB:'Down', lBA:'Up'}},
+    {hip:[116,104], t:163, n:-4, cv:8, aN:{to:[156,174.5,12],orb:[42,54],ow:1,pole:[-1,0,.3],flat:0}, aF:{to:[156,174.5,12],orb:[42,54],ow:1,pole:[-1,0,.3],flat:0}, lN:{to:[121,176,9],k:1,kz:.5,f:90}, lF:{to:[121,176,9],k:1,kz:.5,f:90}},
+    {hip:[108,128], t:98, n:-12, cv:14, aN:{to:[156,174.5,9],orb:[1.4,53.6],ow:1,pole:[-1,0,.3],flat:1}, aF:{to:[156,174.5,9],orb:[1.4,53.6],ow:1,pole:[-1,0,.3],flat:1}, lN:{to:[122,174.8,13],k:1,kz:.7,f:62}, lF:{to:[122,174.8,13],k:1,kz:.7,f:62}},
+    {hip:[117,130], t:100, n:-9, cv:6, aN:{to:[156,174.5,9],orb:[-8,53.3],ow:0,pole:[-1,0,.3],flat:1}, aF:{to:[156,174.5,9],orb:[-8,53.3],ow:0,pole:[-1,0,.3],flat:1}, lN:{to:[55,158,9],k:1,kz:.4,f:-15}, lF:{to:[55,158,9],k:1,kz:.4,f:-15}},
+    {hip:[113,139], t:110, n:-8, cv:0, aN:{to:[156,174.5,9],orb:[-2,51.8],ow:0,pole:[-1,0,.3],flat:1}, aF:{to:[156,174.5,9],orb:[-2,51.8],ow:0,pole:[-1,0,.3],flat:1}, lN:{to:[36.5,167.6,9],k:1,kz:.22,f:20}, lF:{to:[36.5,167.6,9],k:1,kz:.22,f:20}},
+    {hip:[117,130], t:100, n:-9, cv:6, aN:{to:[156,174.5,9],orb:[-8,53.3],ow:0,pole:[-1,0,.3],flat:1}, aF:{to:[156,174.5,9],orb:[-8,53.3],ow:0,pole:[-1,0,.3],flat:1}, lN:{to:[55,158,9],k:1,kz:.4,f:-15}, lF:{to:[55,158,9],k:1,kz:.4,f:-15}},
+    {hip:[108,128], t:98, n:-12, cv:14, aN:{to:[156,174.5,9],orb:[1.4,53.6],ow:1,pole:[-1,0,.3],flat:1}, aF:{to:[156,174.5,9],orb:[1.4,53.6],ow:1,pole:[-1,0,.3],flat:1}, lN:{to:[122,174.8,13],k:1,kz:.7,f:62}, lF:{to:[122,174.8,13],k:1,kz:.7,f:62}},
+    {hip:[115,104], t:166, n:0, cv:6, aN:{to:[152,174.5,16],orb:[46,54],ow:1,pole:[-1,.2,.5],flat:0}, aF:{to:[152,174.5,16],orb:[46,54],ow:1,pole:[-1,.2,.5],flat:0}, lN:{to:[121,176,10],k:1,kz:.5,f:86}, lF:{to:[121,176,10],k:1,kz:.5,f:86}},
+    {hip:[118,86.5], t:181, n:4, cv:-6, aN:{to:[150,174.5,20],orb:[166,55.5],ow:1,pole:[-1,0,.6],flat:0}, aF:{to:[150,174.5,20],orb:[166,55.5],ow:1,pole:[-1,0,.6],flat:0}, lN:{to:[122,167,9],k:1,kz:.22,f:58}, lF:{to:[122,167,9],k:1,kz:.22,f:58}}], tAB:1.6, tBA:1.6, hA:0, hB:0, lAB:'Down', lBA:'Up'}},
 
 bike_ride:{name:'Bike', cat:'Cardio', ph:'cardio', warm:1, cardio:1, lo:1, eq:'bw', type:'time', def:{sets:1,sec:600,wt:'bw'},
   m:{}, hm:{quads:.5, glutes:.25, calves:.25}, wk:['Heart and lungs','Legs'], tempo:'Steady cadence',
@@ -5203,13 +5128,11 @@ bike_ride:{name:'Bike', cat:'Cardio', ph:'cardio', warm:1, cardio:1, lo:1, eq:'b
   avoid:['A seat so low your knees come up high.'],
   why:'Cardio with no impact at all, easy on knees and back.',
   steps:['Pedal smoothly at a steady pace.'],
-  anim:{props:[{b:'blk',x:98,y:115,w:24,h:5,d:7},{b:'blk',x:108,y:120,w:5,h:58,d:3},{b:'blk',x:100,y:177,w:70,h:4,d:12},{b:'blk',x:156,y:92,w:5,h:86,d:3},{b:'blk',x:150,y:88,w:16,h:4,d:12},{b:'blk',x:124,y:150,w:10,h:10,d:2}], db:'none', toes:'free', cyc:1, loop:1.2, stepU:[0],
-    keys:[
-      {hip:[112,110], t:160, n:-6, aN:{to:[156,89,13],pole:[0,1,.3]}, aF:{to:[156,89,13],pole:[0,1,.3]}, lN:{to:[129,139,10],k:1,f:72}, lF:{to:[129,171,10],k:1,f:78}},
-      {hip:[112,110], t:160, n:-6, aN:{to:[156,89,13],pole:[0,1,.3]}, aF:{to:[156,89,13],pole:[0,1,.3]}, lN:{to:[145,155,10],k:1,f:84}, lF:{to:[113,155,10],k:1,f:66}},
-      {hip:[112,110], t:160, n:-6, aN:{to:[156,89,13],pole:[0,1,.3]}, aF:{to:[156,89,13],pole:[0,1,.3]}, lN:{to:[129,171,10],k:1,f:78}, lF:{to:[129,139,10],k:1,f:72}},
-      {hip:[112,110], t:160, n:-6, aN:{to:[156,89,13],pole:[0,1,.3]}, aF:{to:[156,89,13],pole:[0,1,.3]}, lN:{to:[113,155,10],k:1,f:66}, lF:{to:[145,155,10],k:1,f:84}}],
-    tAB:.6, tBA:.6, hA:0, hB:0, lAB:'Pedal', lBA:'Pedal'}},
+  anim:{props:[{b:'blk',x:98,y:115,w:24,h:5,d:7},{b:'blk',x:107,y:120,w:5,h:58,d:2},{b:'blk',x:96,y:177,w:84,h:4,d:12},{b:'blk',x:158,y:92,w:5,h:86,d:2},{b:'blk',x:110,y:158,w:50,h:4,d:1.5}], db:'none', toes:'free', cyc:1, loop:1.2, stepU:[0],
+    // chainring, cranks and pedals turn with the feet; a flywheel at the front and a bar to hold
+    lines:[{a:[133.1,160,-3.4],b:[133.1,160,3.4],k:'plate',r:7},{a:[174,160,-2.4],b:[174,160,2.4],k:'plate',r:15},{a:[133.1,160,-4.4],b:{r:'U-1',o:[0,1.2,5.4]},k:'bar'},{a:[133.1,160,4.4],b:{r:'U1',o:[0,1.2,-5.4]},k:'bar'},{a:{r:'U-1',o:[0,1.2,-4.5]},b:{r:'U-1',o:[0,1.2,5.4]},k:'bar',r:1.7},{a:{r:'U1',o:[0,1.2,4.5]},b:{r:'U1',o:[0,1.2,-5.4]},k:'bar',r:1.7},{a:[160.5,91,-17],b:[160.5,91,17],k:'bar',r:1.5}],
+    // the feet go round a true circle of 16
+    keys:[0,1,2,3,4,5,6,7].map(k=>{ const a=k*Math.PI/4, p=s=>({to:[129+16*s*Math.sin(a),155-16*s*Math.cos(a),10],k:1,f:80}), h={to:[159,89.5,13],pole:[-.2,1,.3]}; return {hip:[112,110], t:158, n:-4, cv:14, rl:1.2*Math.sin(a+.6), aN:h, aF:h, lN:p(1), lF:p(-1)}; }), tAB:.6, tBA:.6, hA:0, hB:0, lAB:'Pedal', lBA:'Pedal'}},
 
 rowing:{name:'Rowing machine', cat:'Cardio', ph:'cardio', warm:1, cardio:1, lo:1, eq:'bw', type:'time', def:{sets:1,sec:600,wt:'bw'},
   m:{}, hm:{upper_back:.5, lats:.25, quads:.5, glutes:.25}, wk:['Heart and lungs','Back and legs'], tempo:'Push with legs, then pull',
@@ -5219,11 +5142,13 @@ rowing:{name:'Rowing machine', cat:'Cardio', ph:'cardio', warm:1, cardio:1, lo:1
   avoid:['Pulling with your arms before your legs have pushed.','Rounding your back.'],
   why:'Works most of your body with no impact.',
   steps:['Knees bent, arms reaching forward.','Legs push, lean back, pull to your ribs.'],
-  anim:{props:[{b:'blk',x:56,y:172,w:136,h:6},{b:'blk',x:168,y:150,w:7,h:26}], db:'none', toes:'free', stepU:[0,1],
-    A:{hip:[116,163], t:158, n:-4, aN:{to:[174,136,11],pole:[0,1,.3]}, aF:{to:[174,136,11],pole:[0,1,.3]}, lN:{to:[162,163,9],k:1,kz:1.3,f:132}, lF:{to:[162,163,9],k:1,kz:1.3,f:132}},
-    M:{hip:[85,163], t:162, n:-2, aN:{to:[152,124,11],pole:[0,1,.3]}, aF:{to:[152,124,11],pole:[0,1,.3]}, lN:{to:[162,163,9],k:1,kz:.3,f:118}, lF:{to:[162,163,9],k:1,kz:.3,f:118}},
-    B:{hip:[85,163], t:198, n:6, aN:{to:[90,128,13],pole:[-1,.2,.6]}, aF:{to:[90,128,13],pole:[-1,.2,.6]}, lN:{to:[162,163,9],k:1,kz:.3,f:118}, lF:{to:[162,163,9],k:1,kz:.3,f:118}},
-    tAB:1.1, tBA:1.7, hA:0, hB:.2, lAB:'Drive', lBA:'Recover'}},
+  anim:{props:[{b:'blk',x:40,y:172,w:154,h:6,d:6},{b:'blk',x:159,y:152,w:6,h:24},{b:'blk',x:188,y:128,w:14,h:50,d:6}], db:'handle', grip:'z', toes:'free', stepU:[0,1],
+    // legs first, then the body swings back, then the arms pull; the way back is the same in reverse, so the hands clear the knees
+    lines:[{a:[198,144,-7],b:[198,144,7],k:'plate',r:17},{a:[189,130,0],b:'Hc',k:'cable'}],
+    keys:[ {hip:[104,163], t:157, n:-4, cv:14, aN:{to:[178,125,9],pole:[-.1,1,.4]}, aF:{to:[178,125,9],pole:[-.1,1,.4]}, lN:{to:[148,163,9],k:1,kz:.8,f:128}, lF:{to:[148,163,9],k:1,kz:.8,f:128}},
+      {hip:[84,163], t:155, n:-4, cv:12, aN:{to:[156,123,9],pole:[-.1,1,.4]}, aF:{to:[156,123,9],pole:[-.1,1,.4]}, lN:{to:[148,163,9],k:1,kz:.5,f:120}, lF:{to:[148,163,9],k:1,kz:.5,f:120}},
+      {hip:[70,163], t:176, n:-2, cv:4, aN:{to:[126,122,9],pole:[-.3,1,.4]}, aF:{to:[126,122,9],pole:[-.3,1,.4]}, lN:{to:[148,163,9],k:1,kz:.3,f:116}, lF:{to:[148,163,9],k:1,kz:.3,f:116}},
+      {hip:[69,163], t:199, n:4, cv:-3, aN:{to:[79,126,9],pole:[-1,.5,.45]}, aF:{to:[79,126,9],pole:[-1,.5,.45]}, lN:{to:[148,163,9],k:1,kz:.3,f:116}, lF:{to:[148,163,9],k:1,kz:.3,f:116}}], tAB:1.3, tBA:2, hA:0, hB:.2, lAB:'Drive', lBA:'Recover'}},
 
 /* cool-down stretches */
 quad_stretch:{name:'Standing quad stretch', cat:'Stretch', ph:'cool', warm:1, eq:'bw', uni:1, type:'time', def:{sets:1,sec:30,wt:'bw'},
@@ -5235,9 +5160,8 @@ quad_stretch:{name:'Standing quad stretch', cat:'Stretch', ph:'cool', warm:1, eq
   why:'Eases tight thighs after squats and lunges.',
   steps:['Hold your ankle behind you, heel toward your glute. Then the other side.'],
   anim:{props:[{b:'sidewall',x:84,w:70,z:66}], db:'none', toes:'free', stepU:[1],
-    A:{hip:[118,94], t:181, aN:{to:[96,99,15],pole:[-1,0,.8]}, aF:{to:[122,52,64],pole:[-.2,1,0]}, lN:[-3,207,250,0], lF:{to:[121,176,10],k:1,f:90}},
-    B:{hip:[119,94], t:182, aN:{to:[94,97,15],pole:[-1,0,.8]}, aF:{to:[122,52,64],pole:[-.2,1,0]}, lN:[-8,204,246,0], lF:{to:[121,176,10],k:1,f:90}},
-    tAB:2, tBA:1.5, hA:.4, hB:3, lAB:'Ease in', lB:'Hold', lBA:'Relax'}},
+    A:{hip:[118,94], t:181, aN:{to:[97,98,15],pole:[-1,0,.8]}, aF:{to:[126,50,63],pole:[-.2,1,0],flat:1,fd:[0,-1,0],bn:[0,0,-1]}, lN:[-3,207,250,0], lF:{to:[121,176,10],k:1,f:90}},
+    B:{hip:[119.5,94], t:182, aN:{to:[95,95.5,15],pole:[-1,0,.8]}, aF:{to:[126,50,63],pole:[-.2,1,0],flat:1,fd:[0,-1,0],bn:[0,0,-1]}, lN:[-9,204,246,0], lF:{to:[121,176,10],k:1,f:90}}, tAB:2, tBA:1.5, hA:.4, hB:3, lAB:'Ease in', lB:'Hold', lBA:'Relax'}},
 
 hamstring_stretch:{name:'Standing hamstring stretch', cat:'Stretch', ph:'cool', warm:1, eq:'bw', uni:1, type:'time', def:{sets:1,sec:30,wt:'bw'},
   m:{}, hm:{hamstrings:1, calves:.25}, wk:['Hamstrings','Calves'], tempo:'Hold, breathe slowly',
@@ -5248,9 +5172,8 @@ hamstring_stretch:{name:'Standing hamstring stretch', cat:'Stretch', ph:'cool', 
   why:'Keeps the back of your legs from tightening up after hinges and deadlifts.',
   steps:['Heel forward, toes up. Hinge forward with a flat back. Then the other side.'],
   anim:{props:[], db:'none', toes:'free', stepU:[1],
-    A:{hip:[112,96], t:176, n:0, aN:{to:[130,106,15],pole:[0,-.3,1]}, aF:{to:[130,106,15],pole:[0,-.3,1]}, lN:{to:[152,175,10],k:1,f:139}, lF:{to:[104,176,10],k:1,f:90}},
-    B:{hip:[106,102], t:128, n:-14, aN:{to:[133,123,14],pole:[0,-.3,1]}, aF:{to:[133,123,-1],pole:[0,-.3,1]}, lN:{to:[152,175,10],k:1,f:142}, lF:{to:[104,176,10],k:1,f:90}},
-    tAB:2, tBA:1.5, hA:.4, hB:3, lAB:'Hinge', lB:'Hold', lBA:'Rise'}},
+    A:{hip:[112,96], t:176, n:0, cv:0, aN:{to:[128,97,16],pole:[-.6,-.2,1]}, aF:{to:[128,97,16],pole:[-.6,-.2,1]}, lN:{to:[152,175,10],k:1,f:139}, lF:{to:[104,176,10],k:1,f:90}},
+    B:{hip:[105,102], t:128, n:-10, cv:20, aN:{to:[134,122,14],pole:[-.6,-.2,1]}, aF:{to:[134,122,-1],pole:[-.6,-.2,1]}, lN:{to:[152,175,10],k:1,f:142}, lF:{to:[104,176,10],k:1,f:90}}, tAB:2, tBA:1.5, hA:.4, hB:3, lAB:'Hinge', lB:'Hold', lBA:'Rise'}},
 
 hip_flexor_stretch:{name:'Kneeling hip flexor stretch', cat:'Stretch', ph:'cool', warm:1, eq:'bw', uni:1, type:'time', def:{sets:1,sec:30,wt:'bw'},
   m:{}, hm:{quads:.5, abs:.25}, wk:['Front of the hip','Quads'], tempo:'Hold, breathe slowly',
@@ -5262,9 +5185,8 @@ hip_flexor_stretch:{name:'Kneeling hip flexor stretch', cat:'Stretch', ph:'cool'
   steps:['Kneel, squeeze your back glute and shift your hips forward. Then the other side.'],
   risk:{knee:'Kneeling can bother sore knees. Pad your knee with a folded towel or mat.'},
   anim:{props:[], db:'none', stepU:[1],
-    A:{hip:[114,134], t:181, aN:{rel:[1,44,21],e:-1,el:1.2}, aF:{rel:[1,44,21],e:-1,el:1.2}, lN:{to:[74,168,9],k:1,f:12}, lF:{to:[158,176,11],k:1,f:90}},
-    B:{hip:[122,134], t:183, aN:{rel:[1,44,21],e:-1,el:1.2}, aF:{rel:[1,44,21],e:-1,el:1.2}, lN:{to:[74,168,9],k:1,f:12}, lF:{to:[158,176,11],k:1,f:90}},
-    tAB:2, tBA:1.5, hA:.4, hB:3, lAB:'Shift forward', lB:'Hold', lBA:'Ease back'}},
+    A:{hip:[114,134], t:181, aN:{to:'hip',off:[1,-6,20],e:-1,el:1.2}, aF:{to:'hip',off:[1,-6,20],e:-1,el:1.2}, lN:{to:[74,168,9],k:1,f:12}, lF:{to:[158,176,11],k:1,f:90}},
+    B:{hip:[122,134.6], t:183, cv:-5, aN:{to:'hip',off:[1,-6,20],e:-1,el:1.2}, aF:{to:'hip',off:[1,-6,20],e:-1,el:1.2}, lN:{to:[74,168,9],k:1,f:12}, lF:{to:[158,176,11],k:1,f:90}}, tAB:2, tBA:1.5, hA:.4, hB:3, lAB:'Shift forward', lB:'Hold', lBA:'Ease back'}},
 
 figure_four_stretch:{name:'Figure-four stretch', cat:'Stretch', ph:'cool', warm:1, eq:'bw', uni:1, type:'time', def:{sets:1,sec:30,wt:'bw'},
   m:{}, hm:{glutes:1}, wk:['Glutes','Outer hip'], tempo:'Hold, breathe slowly',
@@ -5275,12 +5197,12 @@ figure_four_stretch:{name:'Figure-four stretch', cat:'Stretch', ph:'cool', warm:
   why:'Loosens your glutes and outer hips after lower-body work.',
   steps:['Ankle over knee, then pull that thigh toward your chest. Then the other side.'],
   anim:{props:[], db:'none', toes:'free', stepU:[1], best:'side',
+    // the arms lie long beside the body, then the hands come over the belly and reach through to hold behind the thigh
     keys:[
-      {hip:[112,168], t:273, n:-6, aN:{to:[80,176,30],pole:[0,-1,.3],flat:1}, aF:{to:[80,176,30],pole:[0,-1,.3],flat:1}, lF:{to:[150,176,11],k:1,kz:.22,f:90}, lN:{to:[129,135,-15],k:.4,kz:1.8,f:180}},
-      {hip:[112,168], t:273, n:-6.5, aN:{to:[84,168,28],pole:[0,-.6,.7],flat:.6}, aF:{to:[84,168,28],pole:[0,-.6,.7],flat:.6}, lF:{to:[148,158,11],k:1,kz:.15,f:120}, lN:{to:[111.7,128.7,-12],k:.01,kz:1.4,f:180}},
-      {hip:[112,168], t:273, n:-7, aN:{to:[90,152,24],pole:[0,-.3,1],flat:0}, aF:{to:[90,152,24],pole:[0,-.3,1],flat:0}, lF:{to:[146,140,11],k:1,kz:.1,f:150}, lN:{to:[98,131.5,-9],k:-.4,kz:1,f:180}},
-      {hip:[112,168], t:273, n:-10, aN:{to:[105.6,143.7,-3],pole:[0,-.3,1],flat:0}, aF:{to:[106,143,16.5],pole:[0,-.2,1],flat:0}, lF:{to:[124,124,11],k:1,kz:0,f:188}, lN:{to:[82,148,-9],k:-.4,kz:1,f:180}}],
-    tAB:2, tBA:1.5, hA:.4, hB:3, lAB:'Pull in', lB:'Hold', lBA:'Ease off'}},
+    {hip:[112,168], t:273, n:-6, cv:0, aN:{to:[117,177,31],pole:[0,.1,1],flat:1}, aF:{to:[117,177,31],pole:[0,.1,1],flat:1}, lF:{to:[150,176,11],k:1,kz:.22,f:90}, lN:{to:[129,135,-15],k:.4,kz:1.8,f:180}},
+    {hip:[112,168], t:273, n:-6.5, cv:2, aN:{to:[101,160,35],pole:[0,.1,1],flat:.5}, aF:{to:[115,164,31],pole:[0,.1,1],flat:.5}, lF:{to:[148,158,11],k:1,kz:.15,f:120}, lN:{to:[111.7,128.7,-12],k:.01,kz:1.4,f:180}},
+    {hip:[112,168], t:273, n:-7, cv:5, aN:{to:[86,142,13],pole:[0,.1,1],flat:0}, aF:{to:[112,149,25],pole:[0,.1,1],flat:0}, lF:{to:[146,140,11],k:1,kz:.1,f:150}, lN:{to:[98,131.5,-9],k:-.4,kz:1,f:180}},
+    {hip:[112,167], t:272, n:-10, cv:9, aN:{to:[104,142.5,-3],pole:[0,.1,1],flat:0}, aF:{to:[106,143,17],pole:[0,.1,1],flat:0}, lF:{to:[124,124,11],k:1,kz:0,f:188}, lN:{to:[82,148,-9],k:-.4,kz:1,f:180}}], tAB:2, tBA:1.8, hA:.4, hB:3, lAB:'Pull in', lB:'Hold', lBA:'Ease off'}},
 
 knee_to_chest:{name:'Knees to chest', cat:'Stretch', ph:'cool', warm:1, eq:'bw', type:'time', def:{sets:1,sec:30,wt:'bw'},
   m:{}, hm:{lower_back:1, glutes:.5}, wk:['Lower back','Glutes'], tempo:'Hold, breathe slowly',
@@ -5291,9 +5213,8 @@ knee_to_chest:{name:'Knees to chest', cat:'Stretch', ph:'cool', warm:1, eq:'bw',
   why:'A gentle way to unwind your lower back after a workout.',
   steps:['Hug both knees to your chest and breathe.'],
   anim:{props:[], db:'none', toes:'free', stepU:[1],
-    A:{hip:[112,168], t:273, n:-6, aN:{to:[101,123,15],pole:[0,-.5,1]}, aF:{to:[101,123,15],pole:[0,-.5,1]}, lN:[206,100,142,2], lF:[206,100,142,2]},
-    B:{hip:[112,166], t:273, n:-8, aN:{to:[90,129,15],pole:[0,-.5,1]}, aF:{to:[90,129,15],pole:[0,-.5,1]}, lN:[226,98,140,2], lF:[226,98,140,2]},
-    tAB:2, tBA:1.5, hA:.4, hB:3, lAB:'Pull in', lB:'Hold', lBA:'Ease off'}},
+    A:{hip:[112,168], t:273, n:-6, cv:0, aN:{to:[102,122,15],pole:[0,.3,1]}, aF:{to:[102,122,15],pole:[0,.3,1]}, lN:[203,100,142,2], lF:[203,100,142,2]},
+    B:{hip:[111,165], t:272, n:-10, cv:12, aN:{to:[91.5,126,15],pole:[0,.3,1]}, aF:{to:[91.5,126,15],pole:[0,.3,1]}, lN:[221,100,140,2], lF:[221,100,140,2]}, tAB:2, tBA:1.5, hA:.4, hB:3, lAB:'Pull in', lB:'Hold', lBA:'Ease off'}},
 
 calf_stretch:{name:'Wall calf stretch', cat:'Stretch', ph:'cool', warm:1, eq:'bw', uni:1, type:'time', def:{sets:1,sec:30,wt:'bw'},
   m:{}, hm:{calves:1}, wk:['Calves'], tempo:'Hold, breathe slowly',
@@ -5304,9 +5225,8 @@ calf_stretch:{name:'Wall calf stretch', cat:'Stretch', ph:'cool', warm:1, eq:'bw
   why:'Keeps your calves and ankles from getting stiff.',
   steps:['Back leg straight, heel down, lean into the wall. Then the other side.'],
   anim:{props:[{b:'wall',x:162}], db:'none', stepU:[1],
-    A:{hip:[120,95], t:174, aN:{to:[160,54,13],pole:[0,1,.2],flat:1}, aF:{to:[160,54,17],pole:[0,1,.2],flat:1}, lN:{to:[88,176,10],k:1,f:90}, lF:{to:[138,176,11],k:1,f:90}},
-    B:{hip:[126,98], t:166, aN:{to:[160,58,13],pole:[0,1,.2],flat:1}, aF:{to:[160,58,17],pole:[0,1,.2],flat:1}, lN:{to:[88,176,10],k:1,f:90}, lF:{to:[138,176,11],k:1,f:90}},
-    tAB:2, tBA:1.5, hA:.4, hB:3, lAB:'Lean in', lB:'Hold', lBA:'Ease back'}},
+    A:{hip:[120,95], t:174, aN:{to:[159,52,15],pole:[0,1,.2],flat:1,fd:[0,-1,0],bn:[-1,0,0]}, aF:{to:[159,52,15],pole:[0,1,.2],flat:1,fd:[0,-1,0],bn:[-1,0,0]}, lN:{to:[88,176,10],k:1,f:90}, lF:{to:[138,176,11],k:1,f:90}},
+    B:{hip:[126,98], t:166, aN:{to:[159,52,15],pole:[0,1,.2],flat:1,fd:[0,-1,0],bn:[-1,0,0]}, aF:{to:[159,52,15],pole:[0,1,.2],flat:1,fd:[0,-1,0],bn:[-1,0,0]}, lN:{to:[88,176,10],k:1,f:90}, lF:{to:[138,176,11],k:1,f:90}}, tAB:2, tBA:1.5, hA:.4, hB:3, lAB:'Lean in', lB:'Hold', lBA:'Ease back'}},
 
 chest_stretch:{name:'Chest opener', cat:'Stretch', ph:'cool', warm:1, eq:'bw', type:'time', def:{sets:1,sec:30,wt:'bw'},
   m:{}, hm:{chest:1, front_delts:.5, biceps:.25}, wk:['Chest','Front of the shoulders'], tempo:'Hold, breathe slowly',
@@ -5317,9 +5237,8 @@ chest_stretch:{name:'Chest opener', cat:'Stretch', ph:'cool', warm:1, eq:'bw', t
   why:'Undoes the hunch from pressing and sitting at a desk.',
   steps:['Hands clasped behind you. Squeeze your shoulder blades and lift your hands a little.'],
   anim:{props:[], db:'none', stepU:[1],
-    A:{hip:[118,94], t:180, n:0, aN:{to:[102,106,5],pole:[-1,0,.6]}, aF:{to:[102,106,5],pole:[-1,0,.6]}, lN:{to:[121,176,10],k:1,f:90}, lF:{to:[121,176,10],k:1,f:90}},
-    B:{hip:[118,94], t:182, n:6, aN:{to:[95,99,5],pole:[-1,0,.6]}, aF:{to:[95,99,5],pole:[-1,0,.6]}, lN:{to:[121,176,10],k:1,f:90}, lF:{to:[121,176,10],k:1,f:90}},
-    tAB:2, tBA:1.5, hA:.4, hB:3, lAB:'Open', lB:'Hold', lBA:'Relax'}},
+    A:{hip:[118,94], t:180, n:0, cv:2, aN:{to:[102,103,6],pole:[-1,0,.6]}, aF:{to:[102,103,6],pole:[-1,0,.6]}, lN:{to:[121,176,10],k:1,f:90}, lF:{to:[121,176,10],k:1,f:90}},
+    B:{hip:[119.5,94], t:182, n:7, cv:-11, aN:{to:[91,95,6],pole:[-1,0,.6]}, aF:{to:[91,95,6],pole:[-1,0,.6]}, lN:{to:[121,176,10],k:1,f:90}, lF:{to:[121,176,10],k:1,f:90}}, tAB:2, tBA:1.5, hA:.4, hB:3, lAB:'Open', lB:'Hold', lBA:'Relax'}},
 
 childs_pose:{name:'Child\'s pose', cat:'Stretch', ph:'cool', warm:1, eq:'bw', type:'time', def:{sets:1,sec:40,wt:'bw'},
   m:{}, hm:{lats:1, lower_back:.5, upper_back:.25}, wk:['Lats','Lower back'], tempo:'Hold, breathe slowly',
@@ -5330,9 +5249,8 @@ childs_pose:{name:'Child\'s pose', cat:'Stretch', ph:'cool', warm:1, eq:'bw', ty
   why:'Stretches your lats and back after pulling, and helps you calm down.',
   steps:['Hips back to your heels, arms reaching forward, chest sinking down.'],
   anim:{props:[], db:'none', stepU:[1],
-    A:{hip:[104,150], t:100, n:-12, aN:{to:[198,175.5,15],pole:[0,-.2,1],flat:1}, aF:{to:[198,175.5,15],pole:[0,-.2,1],flat:1}, lN:{to:[100,176,6],k:1,kz:1.1,f:270}, lF:{to:[100,176,6],k:1,kz:1.1,f:270}},
-    B:{hip:[100,160.5], t:88, n:-14, aN:{to:[198,175.5,15],pole:[0,-.2,1],flat:1}, aF:{to:[198,175.5,15],pole:[0,-.2,1],flat:1}, lN:{to:[100,176,6],k:1,kz:1.1,f:270}, lF:{to:[100,176,6],k:1,kz:1.1,f:270}},
-    tAB:2, tBA:1.5, hA:.4, hB:3, lAB:'Sink back', lB:'Hold', lBA:'Ease up'}},
+    A:{hip:[104,150], t:100, n:-12, cv:6, aN:{to:[196,175.5,15],pole:[0,-.2,1],flat:1}, aF:{to:[196,175.5,15],pole:[0,-.2,1],flat:1}, lN:{to:[100,176,6],k:1,kz:1.1,f:270}, lF:{to:[100,176,6],k:1,kz:1.1,f:270}},
+    B:{hip:[100,160], t:92, n:-8, cv:26, aN:{to:[196,175.5,15],pole:[0,-.2,1],flat:1}, aF:{to:[196,175.5,15],pole:[0,-.2,1],flat:1}, lN:{to:[100,176,6],k:1,kz:1.1,f:270}, lF:{to:[100,176,6],k:1,kz:1.1,f:270}}, tAB:2, tBA:1.5, hA:.4, hB:3, lAB:'Sink back', lB:'Hold', lBA:'Ease up'}},
 
 cobra_stretch:{name:'Cobra stretch', cat:'Stretch', ph:'cool', warm:1, eq:'bw', type:'time', def:{sets:1,sec:30,wt:'bw'},
   m:{}, hm:{abs:1, chest:.25}, wk:['Abs','Front of the hip'], tempo:'Hold, breathe slowly',
@@ -5343,9 +5261,8 @@ cobra_stretch:{name:'Cobra stretch', cat:'Stretch', ph:'cool', warm:1, eq:'bw', 
   why:'Stretches your abs and opens your hips after core work and sitting.',
   steps:['Hands under your shoulders, hips down, lift your chest.'],
   anim:{props:[], db:'none', stepU:[1],
-    A:{hip:[96,170], t:92, n:4, aN:{to:[140,177,15],pole:[-1,0,.5],flat:1}, aF:{to:[140,177,15],pole:[-1,0,.5],flat:1}, lN:[272,272,272,3], lF:[272,272,272,3]},
-    B:{hip:[96,170], t:124, n:10, aN:{to:[142,177,15],pole:[-1,0,.5],flat:1}, aF:{to:[142,177,15],pole:[-1,0,.5],flat:1}, lN:[272,272,272,3], lF:[272,272,272,3]},
-    tAB:2, tBA:1.5, hA:.4, hB:3, lAB:'Lift', lB:'Hold', lBA:'Lower'}},
+    A:{hip:[96,170], t:92, n:4, cv:0, aN:{to:[138,177,22],pole:[-1,-.65,.3],flat:1}, aF:{to:[138,177,22],pole:[-1,-.65,.3],flat:1}, lN:[272,272,272,3], lF:[272,272,272,3]},
+    B:{hip:[96,170], t:121, n:4, cv:-46, aN:{to:[138,177,22],pole:[-1,-.2,.3],flat:1}, aF:{to:[138,177,22],pole:[-1,-.2,.3],flat:1}, lN:[272,272,272,3], lF:[272,272,272,3]}, tAB:2, tBA:1.5, hA:.4, hB:3, lAB:'Lift', lB:'Hold', lBA:'Lower'}},
 
 cross_body_stretch:{name:'Cross-body shoulder stretch', cat:'Stretch', ph:'cool', warm:1, eq:'bw', uni:1, type:'time', def:{sets:1,sec:30,wt:'bw'},
   m:{}, hm:{rear_delts:1, upper_back:.5, side_delts:.25}, wk:['Back of the shoulder','Upper back'], tempo:'Hold, breathe slowly',
@@ -5356,9 +5273,8 @@ cross_body_stretch:{name:'Cross-body shoulder stretch', cat:'Stretch', ph:'cool'
   why:'Loosens the back of your shoulders after pulling and pressing.',
   steps:['One arm across your chest, the other pulls it in. Then the other side.'],
   anim:{best:'front', props:[], db:'none', stepU:[1],
-    A:{hip:[118,94], t:180, n:0, aN:{to:[150,54,-22],pole:[1,.3,0]}, aF:{to:[143,50,1],pole:[0,1,.3]}, lN:{to:[121,176,10],k:1,f:90}, lF:{to:[121,176,10],k:1,f:90}},
-    B:{hip:[118,94], t:180, n:0, aN:{to:[152,52,-31],pole:[1,.3,0]}, aF:{to:[138,47.5,0],pole:[0,1,.3]}, lN:{to:[121,176,10],k:1,f:90}, lF:{to:[121,176,10],k:1,f:90}},
-    tAB:2, tBA:1.5, hA:.4, hB:3, lAB:'Pull across', lB:'Hold', lBA:'Release'}},
+    A:{hip:[118,94], t:180, n:0, tw:0, aN:{to:[150,52,-24],pole:[.6,1,0]}, aF:{to:[146,53.5,-1],pole:[.35,1,.3]}, lN:{to:[121,176,10],k:1,f:90}, lF:{to:[121,176,10],k:1,f:90}},
+    B:{hip:[118,94], t:180, n:0, tw:-6, aN:{to:[149,51,-28],pole:[.6,1,0]}, aF:{to:[145,52.5,0],pole:[.35,1,.3]}, lN:{to:[121,176,10],k:1,f:90}, lF:{to:[121,176,10],k:1,f:90}}, tAB:2, tBA:1.5, hA:.4, hB:3, lAB:'Pull across', lB:'Hold', lBA:'Release'}},
 
 triceps_stretch:{name:'Overhead triceps stretch', cat:'Stretch', ph:'cool', warm:1, eq:'bw', uni:1, type:'time', def:{sets:1,sec:30,wt:'bw'},
   m:{}, hm:{triceps:1, lats:.25}, wk:['Triceps','Lats'], tempo:'Hold, breathe slowly',
@@ -5369,9 +5285,8 @@ triceps_stretch:{name:'Overhead triceps stretch', cat:'Stretch', ph:'cool', warm
   why:'Loosens your triceps after pressing.',
   steps:['Hand behind your head, other hand on the elbow. Then the other side.'],
   anim:{best:'front', props:[], db:'none', stepU:[1],
-    A:{hip:[118,94], t:180, n:-3, aN:{to:[108,36,8],pole:[.1,-1,.3]}, aF:{to:[122,10,-16],pole:[1,-.3,.8]}, lN:{to:[121,176,10],k:1,f:90}, lF:{to:[121,176,10],k:1,f:90}},
-    B:{hip:[118,94], t:180, n:-5, aN:{to:[106.5,39,6],pole:[0,-1,.3]}, aF:{to:[121,10,-16.5],pole:[1,-.3,.8]}, lN:{to:[121,176,10],k:1,f:90}, lF:{to:[121,176,10],k:1,f:90}},
-    tAB:2, tBA:1.5, hA:.4, hB:3, lAB:'Ease in', lB:'Hold', lBA:'Release'}},
+    A:{hip:[118,94], t:180, n:-9, sh:5, rl:0, aN:{to:[107,37,9],pole:[.2,-1,.3]}, aF:{to:[112,10,-15],pole:[.1,-1,.2]}, lN:{to:[121,176,10],k:1,f:90}, lF:{to:[121,176,10],k:1,f:90}},
+    B:{hip:[118,94], t:180, n:-11, sh:6, rl:-4, aN:{to:[106,41,7],pole:[.1,-1,.3]}, aF:{to:[111,10.5,-13],pole:[.1,-1,.2]}, lN:{to:[121,176,10],k:1,f:90}, lF:{to:[121,176,10],k:1,f:90}}, tAB:2, tBA:1.5, hA:.4, hB:3, lAB:'Ease in', lB:'Hold', lBA:'Release'}},
 
 butterfly_stretch:{name:'Butterfly stretch', cat:'Stretch', ph:'cool', warm:1, eq:'bw', type:'time', def:{sets:1,sec:40,wt:'bw'},
   m:{}, hm:{adductors:1, glutes:.25}, wk:['Inner thighs','Hips'], tempo:'Hold, breathe slowly',
@@ -5382,9 +5297,8 @@ butterfly_stretch:{name:'Butterfly stretch', cat:'Stretch', ph:'cool', warm:1, e
   why:'Loosens your inner thighs and hips.',
   steps:['Soles together, hold your feet, lean forward with a long back.'],
   anim:{best:'front', props:[], db:'none', stepU:[1],
-    A:{hip:[110,168], t:178, n:0, aN:{to:[138,166,7],pole:[0,0,1]}, aF:{to:[138,166,7],pole:[0,0,1]}, lN:{to:[136,175,5.5],k:.15,kz:2.4,f:90}, lF:{to:[136,175,5.5],k:.15,kz:2.4,f:90}},
-    B:{hip:[110,168], t:152, n:-10, aN:{to:[140,168,7],pole:[0,0,1]}, aF:{to:[140,168,7],pole:[0,0,1]}, lN:{to:[136,175,5.5],k:.15,kz:2.4,f:90}, lF:{to:[136,175,5.5],k:.15,kz:2.4,f:90}},
-    tAB:2, tBA:1.5, hA:.4, hB:3, lAB:'Lean in', lB:'Hold', lBA:'Sit up'}}
+    A:{hip:[110,168], t:178, n:0, cv:0, aN:{to:[138,166,7],pole:[0,0,1]}, aF:{to:[138,166,7],pole:[0,0,1]}, lN:{to:[136,175,5.5],k:.15,kz:2.4,f:90}, lF:{to:[136,175,5.5],k:.15,kz:2.4,f:90}},
+    B:{hip:[110,168], t:153, n:-8, cv:24, aN:{to:[138,166.5,7],pole:[0,0,1]}, aF:{to:[138,166.5,7],pole:[0,0,1]}, lN:{to:[136,175,5.5],k:.15,kz:2.4,f:90}, lF:{to:[136,175,5.5],k:.15,kz:2.4,f:90}}, tAB:2, tBA:1.5, hA:.4, hB:3, lAB:'Lean in', lB:'Hold', lBA:'Sit up'}}
 });
 for(const k of ['march_in_place','jumping_jacks','hip_circles','rock_back','inchworm','brisk_walk','easy_jog','high_knees','jump_rope','shadow_boxing','burpee','bike_ride','rowing',
   'quad_stretch','hamstring_stretch','hip_flexor_stretch','figure_four_stretch','knee_to_chest','calf_stretch','chest_stretch','childs_pose','cobra_stretch','cross_body_stretch','triceps_stretch','butterfly_stretch']) EX[k].anim.wt='bw';
@@ -7942,10 +7856,14 @@ const ANIM_GYM=(()=>{
   function chopKeys(A,pts,B){ const n=pts.length-1, pole=[0,1,.5];
     return pts.map((p,i)=>{ const P= i? {}: Object.assign({},A); P.aN={to:[p[0],p[1],4-p[2]],pole}; P.aF={to:[p[0],p[1],p[2]+4],pole};
       for(const f of Object.keys(B)) P[f]=mixN(A[f],B[f],i/n); return P; }); }
-  // the ab wheel: hips and torso glide out while the straight arms tilt just enough to keep the wheel on the floor
-  function wheelKeys(n){ return Array.from({length:n+1},(_,i)=>{ const k=i/n, hip=[112+12*k,134+12*k], t=114-18*k, sy=hip[1]+47.4*Math.cos(t*D2R);
-    const a=Math.acos(Math.max(-1,Math.min(1,(172-sy)/57)))/D2R, P={hip:hip.map(r1), t:r1(t), n:r1(-8+6*k), aN:[r1(a),r1(a),-11,-11]};
-    if(!i) Object.assign(P,{lN:{to:[76,174,10],k:-1,f:262}}); return P; }); }
+  const CHOP=[[142,28,34],[152,45,24],[160,64,8],[158,81,-6],[152,93,-18]];   // hand path of a high to low chop
+  // a rope handle: the cable ends in a knot in front of the hands, and two strands run from it to the fists
+  const ROPE=(p,d)=>{ const knot={r:'Hc',at:p,d}; return [cab(p,knot), {a:knot,b:'H-1',k:'rope'}, {a:knot,b:'H1',k:'rope'}]; };
+  // a 45 degree sled: a foot plate under both soles (from lo to hi along it, measured from the balls of the feet) and its two rails
+  const SLED=(hi,lo)=>{ const k=.7071, pt=(q,z)=>({r:'Bc',o:[k*q+2.6,k*q-2.6,z||0]}); return [{a:pt(hi),b:pt(lo),k:'slab',w:20,th:3.2}, bar([134,130,-28],[198,66,-28],1.4), bar([134,130,28],[198,66,28],1.4), bar(pt((hi+lo)/2,-28),pt((hi+lo)/2,28),1.4)]; };
+  // the ab wheel: from the knees, the hips and trunk glide out while the straight arms tilt just enough to keep the wheel on the floor
+  function wheelKeys(n){ return Array.from({length:n+1},(_,i)=>{ const k=i/n, q=-4+44*k, hip=[112+42*Math.sin(q*D2R),175.5-42*Math.cos(q*D2R)], t=112-14*k, sy=hip[1]+47.4*Math.cos(t*D2R);
+    const a=Math.acos(Math.max(-1,Math.min(1,(172-sy)/57)))/D2R; return {hip:hip.map(r1), t:r1(t), n:r1(-8+4*k), cv:r1(12-6*k), aN:[r1(a),r1(a),-11,-11], lN:[r1(-q),-90,-94,2]}; }); }
   const C={
 
 /* ==================== chest ==================== */
@@ -7955,21 +7873,22 @@ bb_incline_bench:Object.assign({palm:'away', yaw:-8, pitch:18, db:'bar',
   A:{hip:[112,134], t:240, n:4, aN:{to:[74,58,27],pole:[.3,1,1]}, lN:FT(160,15)},
   B:{t:238, n:7, aN:{to:[85,97,27],pole:[.3,1,1]}}}, T(2,1,.4,.2,'Lower','Press')),
 smith_incline_press:Object.assign({palm:'away', yaw:-8, pitch:18, db:'bar',
-  props:[SEAT(110,36), {b:'tilt',x:110,y:BT,len:78,ang:240,f:-1,post:[.62]}, RAIL(80,-44), RAIL(80,44), {b:'blk',x:78,w:8,y:10,h:5,d:46}],
+  props:[SEAT(110,36), {b:'tilt',x:110,y:BT,len:78,ang:240,f:-1,post:[.62]}, RAIL(80,-50), RAIL(80,50), {b:'blk',x:78,w:8,y:10,h:5,d:52}],
   A:{hip:[112,134], t:240, n:4, aN:{to:[82,57,27],pole:[.3,1,1]}, lN:FT(160,15)},
   B:{t:238, n:7, aN:{to:[83,96,27],pole:[.3,1,1]}}}, T(2,1,.4,.2,'Lower','Press')),
 // seated machine press: hands start by the chest and press straight forward; the machine's arms swing from above
 mach_chest_press:Object.assign({palm:'away', grip:'neut', db:'none',
   props:[SEAT(96,38), BACKV(94,52)],
-  lines:[arm([92,86,-42],'H-1'), arm([92,86,42],'H1')],
-  A:{hip:[106,134], t:184, n:0, aN:{to:[120,98,26],pole:[-.4,.7,.7]}, lN:FT(150,12)},
-  B:{t:186, n:3, aN:{to:[154,96,22],pole:[-.4,.7,.7]}}}, T(1,2,.3,.4,'Press','Return')),
+  // the levers pivot low in front, outside the legs, and swing the handles forward
+  lines:[arm([140,174,-37],'H-1'), arm([140,174,37],'H1')],
+  A:{hip:[108,134], t:184, n:0, aN:{to:[122,98,27],pole:[-.4,.7,.7]}, lN:FT(150,12)},
+  B:{t:185, n:3, aN:{to:[156,95,23],pole:[-.4,.7,.7]}}}, T(1,2,.3,.4,'Press','Return')),
 // plate-loaded incline: back reclined, hands press up and in along a converging arc
 plate_incline_press:Object.assign({palm:'away', grip:'neut', db:'none',
   props:[SEAT(100,40), {b:'tilt',x:100,y:BT,len:76,ang:205,f:-1}],
-  lines:[arm([86,150,-46],'H-1'), arm([86,150,46],'H1')],
-  A:{hip:[110,134], t:205, n:2, aN:{to:[110,92,28],pole:[-.4,.7,.7]}, lN:FT(152,12)},
-  B:{t:207, n:4, aN:{to:[136,74,14],pole:[-.4,.7,.7]}}}, T(2,1,.4,.2,'Lower','Press')),
+  lines:[arm([84,154,-55],'H-1'), arm([84,154,55],'H1')],
+  A:{hip:[111,134], t:206, n:4, aN:{to:[138,72,20],pole:[-.4,.7,.7]}, lN:FT(152,12)},
+  B:{t:205, n:2, aN:{to:[112,92,30],pole:[-.4,.7,.7]}}}, T(2,1,.4,.2,'Lower','Press')),
 // pec deck: seated tall, elbows soft, the handles open wide and hug together in front of the chest
 pec_deck_fly:Object.assign({grip:'neut', hfb:'t', db:'none',
   props:[SEAT(96,38), BACKV(94,52)],
@@ -8001,8 +7920,9 @@ weighted_chest_dip:Object.assign({grip:'neut', db:'none', v2:'back', toes:'free'
   B:{hip:[106,96], t:156, n:-8, sh:3, aN:{to:[118,76,25],pole:[-1,-.2,.3]}}}, T(2,1,.3,.2,'Lower','Press up')),
 // decline bench: head lower than the hips, knees hooked over a roller
 db_decline_press:Object.assign({palm:'away', yaw:-8, pitch:20, db:'pair', grip:'lat',
-  props:[{b:'tilt',x:150,y:128,len:108,ang:288,f:-1,post:[.15,.8]}, {b:'blk',x:166,w:6,y:118,h:10,d:13}],
-  A:{hip:[136,120], t:288, n:-2, aN:{to:[94,80,18],pole:[.5,.1,.6]}, lN:{to:[180,150,12],k:1,f:150}},
+  props:[{b:'tilt',x:150,y:128,len:108,ang:288,f:-1,post:[.15,.8]}, {b:'blk',x:187,w:4,y:140,h:41,d:3}],
+  lines:[pad({r:'A-1',o:[8,-9,-7]},{r:'A1',o:[8,-9,7]},3.4)],   // the shins hook under a roller
+  A:{hip:[136,120], t:288, n:-4, cv:-8, aN:{to:[94,80,18],pole:[.5,.1,.6]}, lN:{to:[180,150,12],k:1,f:128}},
   M:{n:-3, aN:{to:[99,100,33],pole:[.42,.6,.35]}},
   B:{n:-5, aN:{to:[104,120,38],pole:[.35,1,.15]}}}, T(2,1,.4,.2,'Lower','Press')),
 // landmine: the bar rises from a floor pivot in front to both hands at the chest; the press follows its arc
@@ -8014,22 +7934,22 @@ landmine_chest_press:Object.assign({palm:'in', grip:'neut', db:'handle',
 
 /* ==================== back & lats ==================== */
 lat_pulldown_neutral:Object.assign({palm:'in', grip:'neut', v2:'back', db:'handle',
-  props:[{b:'bench',x:76,w:66},{b:'blk',x:118,w:20,y:110,h:7,d:20},{b:'cable',x:166,y:-6,top:-12},{b:'pulley',x:122,y:-6}],
+  props:[{b:'bench',x:76,w:66},{b:'blk',x:118,w:20,y:117,h:7,d:20},{b:'cable',x:166,y:-6,top:-12},{b:'pulley',x:122,y:-6}],
   lines:[cab([166,-6,0],[122,-6,0]), cab([122,-6,0],'Hc')],
-  A:{hip:[110,135], t:184, n:5, sh:3, aN:[162,168,8,10], lN:FT(150,11)},
-  B:{t:190, n:-3, sh:-1, aN:[10,150,8,30]}}, T(1,2,.3,.4,'Pull down','Let up','Squeeze')),
+  A:{hip:[110,135], t:183, n:5, sh:4, cv:3, aN:[162,168,8,10], lN:FT(150,11)},
+  B:{t:190, n:-3, sh:-1, cv:-5, aN:[10,150,8,30]}}, T(1,2,.3,.4,'Pull down','Let up','Squeeze')),
 // half-kneeling, one arm reaching up to a high pulley and pulling the elbow down to the hip
 cable_pulldown_sa:Object.assign({palm:'in', grip:'neut', db:'none', nf:'arm', v2:'back',
   props:[{b:'cable',x:176,y:2,top:-6}],
   lines:[cab([172,2,0],'H-1')],
-  A:{hip:[110,134], t:178, n:4, sh:3, aN:[158,165,4,4], aF:{to:[128,110,14],pole:[-1,0,.4]}, lN:[6,272,262,3], lF:FT(150,11)},
-  B:{t:184, n:-2, sh:-1, aN:[-6,150,10,10]}}, T(1,2,.3,.4,'Pull down','Let up','Squeeze')),
+  A:{hip:[110,134], t:177, n:4, sh:4, tw:-10, rl:-4, aN:[158,165,4,4], aF:{to:[134,117,13],pole:[-1,0,.5]}, lN:[6,272,262,3], lF:FT(150,11)},
+  B:{t:184, n:-2, sh:-1, tw:9, rl:5, aN:[-6,150,10,10]}}, T(1,2,.3,.4,'Pull down','Let up','Squeeze')),
 // straight arms sweep the bar from overhead down to the thighs
 straight_arm_pulldown:Object.assign({palm:'away', db:'lbar',
   props:[{b:'cable',x:206,y:10,top:0}],
   lines:[cab([202,10,0],'Hc')],
-  A:{hip:[110,96], t:166, n:-6, sh:2, aN:[118,124,10,10], lN:FT(124,10)},
-  B:{t:170, n:-9, sh:-1, aN:[14,16,10,10]}}, T(1,2,.3,.4,'Sweep down','Return','Squeeze')),
+  A:{hip:[110,96], t:162, n:-4, sh:3, cv:0, aN:[118,124,10,10], lN:FT(124,10)},
+  B:{t:170, n:-9, sh:-1, cv:4, aN:[17,20,10,10]}}, T(1,2,.3,.4,'Sweep down','Return','Squeeze')),
 // assisted pull-up: kneeling on a pad that rides on a lever
 assisted_pull_up:Object.assign({v2:'back', db:'none',
   props:[{b:'pbar',x:120,y:-20}],
@@ -8044,8 +7964,8 @@ weighted_pull_up:Object.assign({v2:'back', db:'none', toes:'free',
 cable_row_wide:Object.assign({palm:'away', v2:'back', db:'lbar',
   props:[{b:'bench',x:62,w:80},{b:'blk',x:171,w:8,y:132,h:40,d:16},{b:'cable',x:220,y:150,top:110}],
   lines:[cab([216,150,0],'Hc')],
-  A:{hip:[96,134], t:170, n:2, sh:2, aN:{to:[150,104,24],pole:[-.4,.4,1]}, lN:{to:[164,150,10],k:1,f:178}},
-  B:{t:182, n:-2, sh:-1, aN:{to:[120,106,26],pole:[-.4,.4,1]}}}, T(1,2,.3,.6,'Pull','Return','Squeeze')),
+  A:{hip:[96,134], t:170, n:0, sh:1, cv:12, aN:{to:[150,104,24],pole:[-.4,.4,1]}, lN:{to:[164,150,10],k:1,f:178}},
+  B:{t:183, n:0, sh:-1, cv:-5, aN:{to:[121,106,26],pole:[-.4,.4,1]}}}, T(1,2,.3,.6,'Pull','Return','Squeeze')),
 // chest-supported machine row: chest on an upright pad, handles on arms that swing from above
 mach_chest_row:Object.assign({palm:'in', grip:'neut', v2:'back', db:'none',
   props:[SEAT(88,36), {b:'tilt',x:128,y:68,len:52,ang:0,f:-1}],
@@ -8054,34 +7974,35 @@ mach_chest_row:Object.assign({palm:'in', grip:'neut', v2:'back', db:'none',
   B:{t:178, n:2, sh:-1, aN:{to:[118,100,22],pole:[-.5,.6,.5]}}}, T(1,2,.3,.6,'Pull','Return','Squeeze')),
 // T-bar chest-supported: lying face down on an angled pad, rowing a lever handle up from straight arms
 tbar_chest_row:Object.assign({palm:'away', v2:'back', db:'lbar',
-  props:[{b:'tilt',x:106,y:137,len:62,ang:130,post:[.35]}, {b:'blk',x:50,w:30,y:174,h:7,d:18}],
+  props:[{b:'tilt',x:107,y:138,len:62,ang:130,post:[.35]}, {b:'blk',x:34,w:40,y:179,h:2,d:20}],
   lines:[bar([214,170,0],'Hc',1.6)],
-  A:{hip:[110,120], t:130, n:8, sh:2, aN:{to:[150,137,18],pole:[-1,-.6,.35]}, lN:FT(64,10)},
-  B:{n:11, sh:-1, aN:{to:[140,120,20],pole:[-1,-.6,.35]}}}, T(1,2,.3,.6,'Pull','Lower','Squeeze')),
+  A:{hip:[108,118], t:130, n:8, sh:2, cv:3, aN:{to:[151,137,18],pole:[-1,-.6,.35]}, lN:FT(53,10,84)},
+  B:{n:11, sh:-1, cv:-4, aN:{to:[140,119,20],pole:[-1,-.6,.35]}}}, T(1,2,.3,.6,'Pull','Lower','Squeeze')),
 bb_pendlay_row:Object.assign({noLift:1, v2:'back', db:'bar',
   // the bar rises close to straight up over the feet, clearing the knees, then curls in to the belly
   keys:keysAlong({hip:[86,112], t:98, n:12, lN:FT(120,10)}, [[127,160,21],[126,146,21],[122,134,22],[116,127,22],[111,124,22]], [-1,-.6,.3], {hip:[85,111], t:101, n:15})}, T(.9,1.2,.4,.2,'Row','Lower to floor')),
 cable_row_sa:Object.assign({palm:'in', grip:'neut', v2:'back', db:'none', nf:'arm',
   props:[{b:'bench',x:62,w:80},{b:'blk',x:171,w:8,y:132,h:40,d:16},{b:'cable',x:220,y:150,top:110}],
-  lines:[cab([216,150,0],'H-1')],
-  A:{hip:[96,134], t:172, n:2, sh:2, aN:{to:[150,106,12],pole:[-.5,.6,.5]}, aF:{to:[150,140,14],pole:[0,1,.4]}, lN:{to:[164,150,10],k:1,f:178}},
-  B:{t:180, n:-2, sh:-1, aN:{to:[114,108,20],pole:[-.5,.6,.5]}}}, T(1,2,.3,.6,'Pull','Return','Squeeze')),
+  lines:[{path:[[216,150,0],'H-1'],k:'cable',wrap:1}],
+  // the free hand rests on its thigh; the chest reaches with the cable, then turns as the elbow comes back
+  A:{hip:[96,134], t:171, n:0, sh:1, cv:10, tw:-10, aN:{to:[152,107,11],pole:[-.5,.6,.5]}, aF:{to:[126,114.5,12],pole:[-.4,.2,1]}, lN:{to:[164,150,10],k:1,f:178}},
+  B:{t:181, n:0, sh:-1, cv:-4, tw:12, aN:{to:[113,108,21],pole:[-.5,.6,.5]}}}, T(1,2,.3,.6,'Pull','Return','Squeeze')),
 // Meadows row: staggered and hinged, the near hand rows the end of a landmine bar; the far forearm rests on the front thigh
 landmine_meadows_row:Object.assign({noLift:1, palm:'away', db:'none', nf:'arm', v2:'back',
   props:[{b:'blk',x:262,w:8,y:174,h:7,d:8,z:-8}],
   lines:[bar([266,176,-8],'H-1',1.6)],
-  A:{hip:[96,100], t:112, n:10, aN:[4,4,4,4], aF:{to:[136,118,12],pole:[0,1,.3]}, lN:FT(84,12), lF:FT(140,10)},
-  B:{t:115, n:13, aN:[-110,-6,4,4]}}, T(1,2,.3,.4,'Row','Lower','Squeeze')),
+  A:{hip:[96,100], t:112, n:8, tw:-7, aN:[4,4,6,6], aF:{to:[136,118,12],pole:[0,1,.3]}, lN:FT(84,12), lF:FT(140,10)},
+  B:{t:114, n:9, tw:9, aN:[-106,-6,8,6]}}, T(1,2,.3,.4,'Row','Lower','Squeeze')),
 reverse_pec_deck:Object.assign({grip:'neut', hfb:'t', v2:'back', db:'none',
   props:[SEAT(88,36), {b:'tilt',x:128,y:68,len:52,ang:0,f:-1}],
   lines:[arm([140,28,-24],'H-1'), arm([140,28,24],'H1')],
   keys:keysAlong({hip:[104,134], t:176, n:0, sh:0, lN:FT(140,12)}, sweep(SHO([104,134],176),[156,90,12],[112,92,68],4), [0,1,.4], {t:178, n:2, sh:-1})}, T(1,2,.3,.4,'Open','Return','Squeeze')),
 // 45° back extension: thighs on the angled pad, heels under the roller; hinge down, then lift to a straight line
 back_ext_45:Object.assign({noLift:1, db:'none', v2:'back',
-  props:[{b:'tilt',x:126.5,y:102,len:26,ang:315,f:-1,th:8,post:[.7]}, {b:'tilt',x:72,y:153,len:22,ang:45,th:5,post:[.4]}, {b:'blk',x:55,w:40,y:176,h:5,d:16}],
-  lines:[pad([72,138,-12],[72,138,12],3.4)],
-  A:{hip:[125,92], t:135, n:-2, aN:{rel:[11,12,6],e:-1,el:.35}, lN:{to:[71.3,145.7,8],k:1,f:45}},
-  B:{t:12, n:-12}}, T(2,1,.4,.3,'Hinge down','Lift')),
+  props:[{b:'tilt',x:125,y:106,len:25,ang:315,f:-1,th:8,post:[.7]}, {b:'tilt',x:68.4,y:156.6,len:20,ang:45,th:5,post:[.4]}, {b:'blk',x:52,w:40,y:177,h:4,d:16}],
+  lines:[pad([68,142,-12],[68,142,12],3.4)],
+  A:{hip:[125,92], t:135, n:-2, cv:-3, aN:{rel:[15,12,5],e:-1,el:.8}, lN:{to:[67.7,149.3,8],k:1,f:45}},
+  B:{t:34, n:-8, cv:16}}, T(2,1,.4,.3,'Hinge down','Lift')),
 
 /* ==================== shoulders ==================== */
 bb_seated_ohp:Object.assign({palm:'away', best:'front', db:'bar',
@@ -8095,66 +8016,73 @@ mach_shoulder_press:Object.assign({palm:'away', grip:'neut', best:'front', db:'n
   A:{hip:[104,134], t:180, n:0, sh:0, aN:{to:[110,82,28],pole:[.5,.8,.6]}, lN:FT(148,12)},
   B:{t:182, n:-2, sh:3, aN:{to:[109,37,23],pole:[.5,.8,.6]}}}, T(1,2,.3,.3,'Press','Lower')),
 smith_ohp:Object.assign({palm:'away', best:'front', db:'bar',
-  props:[SEAT(94,40), BACKV(92,56), RAIL(122,-44), RAIL(122,44), {b:'blk',x:120,w:8,y:2,h:5,d:46}],
+  props:[SEAT(94,40), BACKV(92,56), RAIL(122,-50), RAIL(122,50), {b:'blk',x:120,w:8,y:2,h:5,d:52}],
   A:{hip:[104,134], t:180, n:0, sh:0, aN:{to:[124,84,22],pole:[.5,.8,.6]}, lN:FT(148,12)},
   M:{t:181, n:6, sh:1, aN:{to:[123,58,22],pole:[.5,.8,.6]}},
   B:{t:180, n:0, sh:3, aN:{to:[122,34,23],pole:[.5,.8,.6]}}}, T(1,2,.3,.3,'Press','Lower')),
 // behind-the-back cable raise: low pulley on the far side and behind, the cable runs behind the hips to the near hand
 cable_lat_raise_btb:Object.assign({grip:'neut', hfb:'a', best:'front', db:'none', nf:'arm',
-  props:[TOWER(84,166,70)],
-  lines:[cab([84,166,67],'H-1')],
-  A:{hip:[118,94], t:180, n:0, aN:[4,8,10,8], aF:{to:[126,96,14],pole:[-1,0,.4]}, lN:FT(121)},
+  props:[TOWER(74,166,66)],
+  // the cable runs behind the hips, round the body and never through it; the free hand sits on the hip
+  lines:[{path:[[74,166,63],'H-1'],k:'cable',wrap:1,over:[-8,0,0]}],
+  A:{hip:[118,94], t:180, n:0, sh:0, aN:[-7,-3,9,7], aF:{to:'hip',off:[1,-7,20],e:-1,el:1.2}, lN:FT(121)},
   B:{t:179, n:-2, sh:1.5, aN:[8,14,86,80]}}, T(1,2,.3,.4,'Raise','Lower')),
 // machine lateral raise: forearms forward on the pads, the elbows lift out to shoulder height
 mach_lat_raise:Object.assign({grip:'neut', best:'front', db:'none',
   props:[SEAT(94,40), BACKV(92,60)],
-  lines:[arm([102,84,-30],'H-1'), arm([102,84,30],'H1')],
-  A:{hip:[104,134], t:180, n:0, aN:[0,88,10,0], lN:FT(148,12)},
+  // each lever turns about the shoulder from behind the seat; its pad sits on the outside of the upper arm by the elbow
+  lines:[pad({r:'E-1',lc:[-12,0,8]},{r:'E-1',lc:[0,0,8]},3), pad({r:'E1',lc:[-12,0,8]},{r:'E1',lc:[0,0,8]},3),
+    arm([86,88,-22],{r:'E-1',lc:[-6,-10,8]}), arm([86,88,22],{r:'E1',lc:[-6,-10,8]}), bar({r:'E-1',lc:[-6,-10,8]},{r:'E-1',lc:[-6,0,8]},1.8), bar({r:'E1',lc:[-6,-10,8]},{r:'E1',lc:[-6,0,8]},1.8)],
+  A:{hip:[104,134], t:180, n:0, sh:0, aN:[0,88,12,0], lN:FT(148,12)},
   B:{n:-2, sh:1.5, aN:[0,88,84,0]}}, T(1,2,.3,.6,'Raise','Lower','Pause')),
 // one hand on an upright, the other raises the dumbbell out to the side (the rig can't lean sideways, so it stays upright)
 db_leaning_lat_raise:Object.assign({grip:'neut', hfb:'a', best:'front', db:'near', nf:'arm',
-  props:[RAIL(122,40,20)],
-  A:{hip:[118,94,-4], t:180, n:0, sh:0, aN:[2,6,8,6], aF:{to:[126,72,36],pole:[-1,.2,0]}, lN:FT(121,14), lF:FT(121,6)},
-  B:{hip:[118,94,-5.5], n:-2, sh:1, aN:[4,10,90,84]}}, T(1,2,.3,.4,'Raise','Lower')),
+  props:[RAIL(122,60,14)],
+  // feet by the upright, the body leans away from it on a long arm
+  A:{hip:[118,95,9], t:180, n:0, sh:0, rl:15, aN:[2,6,3,2], aF:{to:[124,58,58],pole:[0,1,0]}, lN:FT(121,-15), lF:FT(121,29)},
+  B:{n:-2, sh:1, rl:14, aN:[5,11,90,85]}}, T(1,2,.3,.4,'Raise','Lower')),
 // Y-raise: low cables crossed in front of the thighs, arms sweep up and out into a Y
 cable_y_raise:Object.assign({grip:'neut', hfb:'a', best:'front', db:'none',
-  props:[TOWER(118,166,-66), TOWER(118,166,66)],
-  lines:[cab([118,166,63],'H-1'), cab([118,166,-63],'H1')],
-  A:{hip:[118,94], t:178, n:0, sh:0, aN:[16,16,-22,-22], lN:FT(121)},
-  B:{t:181, n:4, sh:2, aN:[168,168,-34,-34]}}, T(1,2,.3,.4,'Raise','Lower')),
+  props:[TOWER(154,166,-62), TOWER(154,166,62)],
+  lines:[cab([154,166,59],'H-1'), cab([154,166,-59],'H1')],
+  A:{hip:[118,94], t:178, n:0, sh:0, cv:2, aN:[27,31,-13,-15], lN:FT(121)},
+  B:{t:181, n:4, sh:3, cv:-4, aN:[168,168,-34,-34]}}, T(1,2,.3,.4,'Raise','Lower')),
 // cross-cable rear delt fly: towers in front at eye height, hands start crossed and open out to the shoulder line
 cable_rear_delt_fly:Object.assign({grip:'neut', hfb:'t', v2:'back', db:'none',
-  props:[TOWER(160,40,-60), TOWER(160,40,60)],
-  lines:[cab([160,40,57],'H-1'), cab([160,40,-57],'H1')],
-  keys:keysAlong({hip:[118,94], t:180, n:0, sh:0, lN:FT(121)}, sweep(SHO([118,94],180),[166,48,-6],[124,50,70],4), [0,1,.6], {t:182, n:2, sh:-1})}, T(1,2,.3,.4,'Open','Return')),
+  props:[TOWER(182,40,-60), TOWER(182,40,60)],
+  lines:[cab([182,40,57],'H-1'), cab([182,40,-57],'H1')],
+  keys:keysAlong({hip:[118,94], t:179, n:0, sh:0, cv:4, lN:FT(121)}, sweep(SHO([118,94],180),[168,50,5],[124,50,70],4), [0,1,.6], {t:182, n:2, sh:-1, cv:-5})}, T(1,2,.3,.4,'Open','Return')),
 landmine_press_sa:Object.assign({palm:'in', grip:'neut', db:'none', nf:'arm',
   props:[{b:'blk',x:246,w:8,y:174,h:7,d:8,z:-8}],
   lines:[bar([250,176,-8],'H-1',1.6)],
-  A:{hip:[112,134], t:178, n:0, aN:[24,168,6,6], aF:{to:[126,120,14],pole:[-1,0,.4]}, lN:[6,272,262,3], lF:FT(152,11)},
-  B:{t:174, n:-2, aN:[128,132,6,6]}}, T(1,2,.3,.4,'Press','Lower')),
+  A:{hip:[112,134], t:178, n:0, tw:5, aN:[24,168,6,6], aF:{to:[126,120,14],pole:[-1,0,.4]}, lN:[6,272,262,3], lF:FT(152,11)},
+  B:{t:173, n:-2, tw:-12, aN:[128,132,4,2]}}, T(1,2,.3,.4,'Press','Lower')),
 bb_shrug:Object.assign({best:'front', db:'bar',
-  A:{hip:[118,94], t:180, aN:[8,8,6,6], lN:FT(121), sh:0},
+  A:{hip:[118,94], t:180, aN:[13,13,6,6], lN:FT(121), sh:0},
   B:{sh:7, t:179, n:-3}}, T(1,2,.3,1,'Shrug','Lower','Hold')),
 
 /* ==================== quads & glutes ==================== */
 // front squat: bar racked on the front of the shoulders, elbows high, torso stays tall
 bb_front_squat:Object.assign({toe:18, db:'bar', palm:'a',
-  A:{hip:[119,94], t:178, aN:{rel:[12,5,20],pole:[1,-.25,-.1]}, lN:{to:[121,176,16],k:1,f:90,kz:.4}},
-  B:{hip:[106,150], t:160, n:10}}, T(2,1,.4,.2,'Sit down','Drive up')),
+  A:{hip:[119,94], t:178, n:0, aN:{rel:[8.5,-6.5,22],pole:[1,1,0]}, lN:{to:[121,176,16],k:1,f:90,kz:.4}},
+  B:{hip:[106,150], t:160, n:10, aN:{rel:[8.5,-6.5,22],pole:[1,.6,0]}}}, T(2,1,.4,.2,'Sit down','Drive up')),
 // hack squat: back flat on a pad angled at 45°, the body slides down it as the knees bend
 hack_squat:Object.assign({toe:14, db:'none', grip:'neut',
   props:[{b:'tilt',x:140,y:140.6,len:112,ang:225,f:-1,th:8,d:16,post:[.25,.72]}, {b:'blk',x:126,w:48,y:178,h:3,d:24}],
-  A:{hip:[120,104], t:225, n:6, aN:{rel:[6,-4,24],pole:[0,1,.3]}, lN:{to:[150,175,14],k:1,f:90,kz:.3}},
+  // pads over the shoulders carry the sled; the hands hold the grips beside them
+  lines:[pad({r:'S-1',o:[-12,-3.6,-1]},{r:'S-1',o:[-2,-13.6,-1]},3.4), pad({r:'S1',o:[-12,-3.6,1]},{r:'S1',o:[-2,-13.6,1]},3.4)],
+  A:{hip:[120,104], t:225, n:6, aN:{rel:[19,4,23],pole:[.2,1,.5]}, lN:{to:[150,175,14],k:1,f:90,kz:.3}},
   B:{hip:[143,128], n:10}}, T(2,1,.4,.2,'Lower','Drive up')),
 // 45° leg press: reclined in the seat, feet on a sled that runs up and away at 45°
 leg_press_45:Object.assign({toe:12, db:'none', grip:'neut', toes:'free',
-  props:[{b:'tilt',x:115.8,y:170.5,len:74,ang:232,f:-1,th:8,d:18,post:[.25,.75]}],
-  lines:[pad({r:'B-1',o:[16,12,0]},{r:'B-1',o:[-8,-12,0]},3.2), pad({r:'B1',o:[16,12,0]},{r:'B1',o:[-8,-12,0]},3.2)],
+  props:[{b:'tilt',x:115.8,y:170.5,len:74,ang:232,f:-1,th:8,d:18,post:[.25,.75]}, {b:'blk',x:196,w:4,y:64,h:117,d:2,z:28}],
+  // one foot plate rides up and down a pair of 45 degree rails
+  lines:SLED(-9,18),
   A:{hip:[110,152], t:232, n:14, aN:{to:[122,150,26],pole:[0,1,.4]}, lN:{to:[164,98,13],k:1,f:225}},
   B:{t:231, n:17, lN:{to:[143,119,13],k:1,f:225}}}, T(2,1,.4,.2,'Lower','Press')),
 smith_squat:Object.assign({toe:18, db:'barback',
-  props:[RAIL(112,-44), RAIL(112,44), {b:'blk',x:110,w:8,y:8,h:5,d:46}],
-  A:{hip:[119,95.5], t:178, aN:{rel:[-5,-1,27],pole:[-.4,1,.3]}, lN:{to:[128,176,16],k:1,f:90,kz:.4}},
+  props:[RAIL(112,-50), RAIL(112,50), {b:'blk',x:110,w:8,y:8,h:5,d:52}],
+  A:{hip:[119,95.5], t:178, n:0, aN:{rel:[-5,-1,39],pole:[-.35,1,.1]}, lN:{to:[128,176,16],k:1,f:90,kz:.4}},
   B:{hip:[108,150], t:160, n:9}}, T(2,1,.4,.2,'Sit down','Stand')),
 // heels raised on a low wedge, a dumbbell held at the chest, torso tall and deep knees
 heel_elev_squat:Object.assign({toe:18, db:'two', grip:'vert',
@@ -8164,36 +8092,37 @@ heel_elev_squat:Object.assign({toe:18, db:'two', grip:'vert',
 // machine hip thrust: shoulders on the pad, a padded lever across the hips
 mach_hip_thrust:Object.assign({db:'none',
   props:[{b:'benchEnd',x:50,w:36}],
-  lines:[pad({r:'hip',o:[3,-11,-20]},{r:'hip',o:[3,-11,20]},4.2), arm([182,150,-24],{r:'hip',o:[3,-11,-22]}), arm([182,150,24],{r:'hip',o:[3,-11,22]})],
-  A:{hip:[126,166], t:229, n:-18, aN:{to:'hip',e:0,el:1,pole:[0,.5,1]}, lN:{to:[170,176,12],k:1,f:90}},
+  // a padded lever across the hips, hands resting on the ends of the pad
+  lines:[pad({r:'hip',o:[4,-12.5,-20]},{r:'hip',o:[4,-12.5,20]},4), arm([182,150,-25],{r:'hip',o:[4,-12.5,-22]}), arm([182,150,25],{r:'hip',o:[4,-12.5,22]})],
+  A:{hip:[126,166], t:229, n:-18, aN:{to:'hip',off:[2,-18,18],pole:[0,.4,1]}, lN:{to:[170,176,12],k:1,f:90}},
   B:{hip:[129,136], t:270, n:-25}}, T(1,2,.3,1,'Drive up','Lower','Squeeze')),
 smith_bss:Object.assign({db:'barback', nf:'leg',
-  props:[{b:'bench',x:10,w:60}, RAIL(110,-44), RAIL(110,44), {b:'blk',x:108,w:8,y:8,h:5,d:46}],
-  A:{hip:[116,100], t:177, aN:{rel:[-5,-1,27],pole:[-.4,1,.3]}, lN:{to:[140,176,9],k:1,f:90}, lF:{to:[68,139,7],k:1,f:272}},
+  props:[{b:'bench',x:10,w:60}, RAIL(110,-50), RAIL(110,50), {b:'blk',x:108,w:8,y:8,h:5,d:52}],
+  A:{hip:[116,100], t:177, n:0, aN:{rel:[-5,-1,39],pole:[-.35,1,.1]}, lN:{to:[140,176,9],k:1,f:90}, lF:{to:[68,139,7],k:1,f:272}},
   B:{hip:[110,141.5], t:170, n:5}}, T(2,1,.3,.2,'Lower','Drive up')),
 // pull-through: facing away from a low pulley, the rope comes between the legs; hips hinge back, then drive forward
-cable_pull_through:Object.assign({noLift:1, db:'handle', grip:'neut', palm:'in',
+cable_pull_through:Object.assign({noLift:1, db:'none', grip:'neut', palm:'in',
   props:[{b:'cable',x:40,y:166,top:110}],
-  lines:[cab([44,166,0],'Hc')],
-  A:{hip:[96,100], t:114, n:12, aN:{to:[124,136,5],pole:[0,1,.2]}, lN:{to:[118,176,17],k:1,f:90,kz:.4}},
-  B:{hip:[118,95.5], t:180, n:0, aN:{to:[124,122,5],pole:[0,1,.2]}}}, T(2,1,.3,.4,'Hinge back','Drive forward','Squeeze')),
+  lines:ROPE([44,166,0],16),
+  A:{hip:[96,100], t:114, n:12, aN:{to:[113,130,4],pole:[0,-.2,1]}, lN:{to:[118,176,19],k:1,f:90,kz:.4}},
+  B:{hip:[118,95.5], t:181, n:0, aN:{to:[135.5,99,7],pole:[-.3,0,1]}}}, T(2,1,.3,.4,'Hinge back','Drive forward','Squeeze')),
 // kickback: ankle strapped to a low pulley in front, hands on the frame, the working leg drives back
 cable_glute_kickback:Object.assign({db:'none', nf:'leg', toes:'free',
   props:[{b:'cable',x:160,y:166,top:20}],
   lines:[cab([156,166,0],'A-1')],
-  A:{hip:[116,96], t:170, n:-4, aN:{to:[156,72,14],pole:[0,1,.3]}, lN:[2,2,96,2], lF:FT(118,10)},
-  B:{hip:[117,96], t:165, n:-7, lN:[-36,-58,150,2]}}, T(1,2,.3,.6,'Kick back','Return','Squeeze')),
+  A:{hip:[116,96], t:170, n:-4, cv:0, aN:{to:[153,72,14],pole:[0,1,.3]}, lN:[2,2,96,2], lF:FT(118,10)},
+  B:{hip:[117,96], t:164, n:-6, cv:-6, lN:[-36,-52,30,2]}}, T(1,2,.3,.6,'Kick back','Return','Squeeze')),
 // abduction and adduction: seated, the pads on the knees swing them apart or together
 mach_hip_abduction:Object.assign({db:'none', best:'front', grip:'neut',
   props:[SEAT(84,48), BACKV(82,60)],
-  lines:[pad({r:'K-1',o:[-3,-6,-7]},{r:'K-1',o:[-3,8,-7]},3.6), pad({r:'K1',o:[-3,-6,7]},{r:'K1',o:[-3,8,7]},3.6), arm([116,168,0],{r:'K-1',o:[-3,8,-7]}), arm([116,168,0],{r:'K1',o:[-3,8,7]})],
-  A:{hip:[94,134], t:182, n:0, aN:{to:[100,140,22],pole:[-1,0,.3]}, lN:{to:[140,166,9],k:1,f:96,kz:.1}},
+  lines:[pad({r:'K-1',o:[-3,-6,-9]},{r:'K-1',o:[-3,8,-9]},3.4), pad({r:'K1',o:[-3,-6,9]},{r:'K1',o:[-3,8,9]},3.4), arm([116,168,0],{r:'K-1',o:[-3,10,-9]}), arm([116,168,0],{r:'K1',o:[-3,10,9]}), bar([92,142,-27],[106,142,-27],1.5), bar([92,142,27],[106,142,27],1.5)],
+  A:{hip:[94,134], t:182, n:0, aN:{to:[99,139.5,27],pole:[-1,0,.3]}, lN:{to:[140,166,9],k:1,f:96,kz:.1}},
   B:{t:179, n:-3, lN:{to:[140,166,30],k:1,f:96,kz:1.6}}}, T(1,2,.3,.5,'Press out','Return','Pause')),
 mach_hip_adduction:Object.assign({db:'none', best:'front', grip:'neut',
   props:[SEAT(84,48), BACKV(82,60)],
-  lines:[pad({r:'K-1',o:[-3,-6,7]},{r:'K-1',o:[-3,8,7]},3.6), pad({r:'K1',o:[-3,-6,-7]},{r:'K1',o:[-3,8,-7]},3.6), arm([116,168,0],{r:'K-1',o:[-3,8,7]}), arm([116,168,0],{r:'K1',o:[-3,8,-7]})],
-  A:{hip:[94,134], t:182, n:0, aN:{to:[100,140,22],pole:[-1,0,.3]}, lN:{to:[140,166,30],k:1,f:96,kz:1.6}},
-  B:{t:179, n:-3, lN:{to:[140,166,9],k:1,f:96,kz:.1}}}, T(1,2,.3,.5,'Squeeze in','Open','Pause')),
+  lines:[pad({r:'K-1',o:[-3,-6,9]},{r:'K-1',o:[-3,8,9]},3.2), pad({r:'K1',o:[-3,-6,-9]},{r:'K1',o:[-3,8,-9]},3.2), arm([116,168,0],{r:'K-1',o:[-3,10,9]}), arm([116,168,0],{r:'K1',o:[-3,10,-9]}), bar([92,142,-27],[106,142,-27],1.5), bar([92,142,27],[106,142,27],1.5)],
+  A:{hip:[94,134], t:182, n:0, aN:{to:[99,139.5,27],pole:[-1,0,.3]}, lN:{to:[140,166,30],k:1,f:96,kz:1.6}},
+  B:{t:179, n:-3, lN:{to:[140,166,13],k:1,f:96,kz:.2}}}, T(1,2,.3,.5,'Squeeze in','Open','Pause')),
 
 /* ==================== hamstrings & calves ==================== */
 // trap bar: a frame around the lifter, handles at the sides, plates out wide; stand up between the handles
@@ -8207,30 +8136,32 @@ trap_bar_deadlift:Object.assign({noLift:1, db:'none', grip:'neut', palm:'in', be
   B:{hip:[119,95], t:180, n:0, aN:{to:[119,108,25],pole:[-1,0,.2]}}}, T(1,2,.3,.4,'Stand up','Lower')),
 // seated leg curl: legs out on a roller, a lap pad over the thighs; heels curl down and back under the seat
 seated_leg_curl:Object.assign({db:'roller', roll:[-3,4],
-  props:[{b:'bench',x:66,w:58},{b:'blk',x:58,w:9,y:70,h:76,d:16}],
-  lines:[pad([114,124,-16],[114,124,16],4)],
-  A:{hip:[86,136], t:186, n:0, aN:{to:[92,146,22],pole:[-1,0,.3]}, lN:[90,84,170,2]},
+  props:[{b:'bench',x:66,w:50},{b:'blk',x:58,w:9,y:70,h:76,d:16}],
+  lines:[pad([112,123,-16],[112,123,16],3.6)],
+  A:{hip:[86,136], t:186, n:0, aN:{to:[92,144,24],pole:[-1,0,.3]}, lN:[90,84,170,2]},
   B:{t:183, n:-5, lN:[88,-12,76,2]}}, T(1,2,.3,.5,'Curl','Return','Pause')),
 // standing single-leg curl: thigh against the pad, roller above the heel, the heel curls toward the glute
 standing_leg_curl:Object.assign({db:'none', nf:'leg', toes:'free',
-  props:[{b:'blk',x:128,w:7,y:104,h:30,d:12}, {b:'blk',x:150,w:6,y:40,h:141,d:8}],
-  lines:[pad({r:'A-1',o:[-4,-4,-8]},{r:'A-1',o:[-4,-4,8]},3.4), arm([126,140,-10],{r:'A-1',o:[-4,-4,-8]})],
+  props:[{b:'blk',x:130,w:7,y:104,h:30,d:12}, {b:'blk',x:152,w:6,y:40,h:141,d:8}],
+  // the lever turns beside the knee, outside the leg
+  lines:[pad({r:'A-1',o:[-6,-4,-9]},{r:'A-1',o:[-6,-4,8]},3.2), arm([119,138,-21],{r:'A-1',o:[-6,-4,-11]})],
   A:{hip:[116,96], t:172, n:-2, aN:{to:[152,66,14],pole:[0,1,.3]}, lN:[2,-2,96,2], lF:FT(118,10)},
   B:{t:168, n:-5, lN:[4,-108,-18,2]}}, T(1,2,.3,.5,'Curl','Lower','Squeeze')),
 // assisted Nordic curl: kneeling, ankles anchored, the body falls forward as one straight line, a band helps
 assisted_nordic_curl:Object.assign({noLift:1, db:'none', grip:'neut',
-  props:[{b:'blk',x:100,w:34,y:177,h:4,d:16}],
-  lines:[pad([82,166,-14],[82,166,14],3.4), {a:[228,40,0],b:'Hc',k:'band'}],
-  A:{hip:[120,132], t:180, n:0, aN:{rel:[12,10,5],e:-1,el:.35}, lN:{to:[80,174,10],k:-1,f:262}},
-  B:{hip:[154,153], t:120, n:-8}}, T(3,1,.3,.3,'Lower slowly','Return')),
+  props:[{b:'blk',x:62,w:66,y:180,h:1,d:18}],
+  // kneeling with the ankles held down, the body falls as one straight line from the knees; a band round the chest helps
+  lines:[pad([72,168,-15],[72,168,15],3.4), {loop:'chest',t:.74,k:'band'}, {a:[44,4,0],b:{bk:.74},k:'band'}],
+  keys:[0,1,2,3].map(i=>{ const q=i/3*56, a=q*D2R; return {hip:[r1(112+42*Math.sin(a)),r1(175.5-42*Math.cos(a))], t:r1(180-q), n:r1(-i*2.5), aN:{rel:[17+i*1.5,9-i,19],pole:[-.3,1,.5]}, lN:[-r1(q),-90,-94,2]}; })}, T(3,1.4,.3,.3,'Lower slowly','Return')),
 bb_good_morning:Object.assign({noLift:1, db:'barback',
-  A:{hip:[119,96.5], t:180, aN:{rel:[-5,-1,27],pole:[-.4,1,.3]}, lN:{to:[122,176,10],k:1,f:90}},
-  B:{hip:[97,100], t:110, n:10}}, T(2,1,.3,.3,'Hinge','Stand')),
+  A:{hip:[119,96.5], t:180, n:0, aN:{rel:[-5,-1,39],pole:[-.35,1,.1]}, lN:{to:[122,176,10],k:1,f:90}},
+  B:{hip:[97,100], t:110, n:10, aN:{rel:[-5,-1,39],pole:[-1,.15,.1]}}}, T(2,1,.3,.3,'Hinge','Stand')),
 // standing calf machine: shoulders under the pads, balls of the feet on the block edge
 mach_standing_calf:Object.assign({db:'none', grip:'neut',
-  props:[{b:'step',x:100,w:44,h:16}, {b:'blk',x:84,w:8,y:20,h:161,d:22}],
-  lines:[arm([88,44,-28],'H-1'), arm([88,44,28],'H1')],
-  A:{hip:[107,84], t:180, aN:{rel:[3,-3,22],pole:[0,1,.3]}, lN:{to:[106,165,10],k:1,f:108}},
+  props:[{b:'step',x:111,w:36,h:16}, {b:'blk',x:80,w:8,y:20,h:161,d:10}],
+  // the shoulder pads ride up and down with the body
+  lines:[pad({r:'S-1',o:[-8,-11.5,1]},{r:'S-1',o:[7,-11.5,1]},3.4), pad({r:'S1',o:[-8,-11.5,-1]},{r:'S1',o:[7,-11.5,-1]},3.4), arm([86,44,-10],{r:'S-1',o:[-9,-11.5,1]}), arm([86,44,10],{r:'S1',o:[-9,-11.5,-1]})],
+  A:{hip:[107,84], t:180, n:0, aN:{rel:[17,-3,21],pole:[.3,1,.4]}, lN:{to:[106,165,10],k:1,f:108}},
   B:{hip:[109,74.8], t:181, n:-3, lN:{to:[108.2,155.8,10],k:1,f:45}}}, T(1,2,.6,1,'Rise','Lower','Pause')),
 mach_seated_calf:Object.assign({db:'none',
   props:[{b:'bench',x:30,w:80},{b:'step',x:128,w:36,h:12}],
@@ -8238,76 +8169,81 @@ mach_seated_calf:Object.assign({db:'none',
   A:{hip:[88,135], t:179, aN:{to:'knee',e:-1,el:.3}, lN:{to:[121,168,10],k:1,f:105,kz:0}},
   B:{t:177, n:-3, lN:{to:[122.3,160.5,10],k:1,f:55,kz:0}}}, T(1,2,.6,1,'Rise','Lower','Pause')),
 // calf press on the leg press: legs long, only the ankles move the sled
-leg_press_calf:Object.assign({toe:12, db:'none', grip:'neut',
-  props:[{b:'tilt',x:115.8,y:170.5,len:74,ang:232,f:-1,th:8,d:18,post:[.25,.75]}],
-  lines:[pad({r:'B-1',o:[16,12,0]},{r:'B-1',o:[-8,-12,0]},3.2), pad({r:'B1',o:[16,12,0]},{r:'B1',o:[-8,-12,0]},3.2)],
-  A:{hip:[110,152], t:232, n:14, aN:{to:[122,150,26],pole:[0,1,.4]}, lN:{to:[163,99,13],k:1,f:240}},
-  B:{n:16, lN:{to:[164.5,97.5,13],k:1,f:180}}}, T(1,2,.6,1,'Press','Stretch','Pause')),
+leg_press_calf:Object.assign({toe:12, db:'none', grip:'neut', toes:'free',
+  props:[{b:'tilt',x:115.8,y:170.5,len:74,ang:232,f:-1,th:8,d:18,post:[.25,.75]}, {b:'blk',x:196,w:4,y:64,h:117,d:2,z:28}],
+  // the balls of the feet on the low edge of the plate, heels free
+  lines:SLED(-24,4),
+  A:{hip:[110,152], t:232, n:14, aN:{to:[122,150,26],pole:[0,1,.4]}, lN:{to:[163,99,13],k:1,f:238}},
+  B:{n:16, lN:{to:[164.4,97,13],k:1,f:205}}}, T(1,2,.6,1,'Press','Stretch','Pause')),
 
 /* ==================== biceps & forearms ==================== */
 ez_bar_curl:Object.assign({palm:'sup', db:'ez',
-  A:{hip:[118,94], t:180, aN:[5,6,8,8], lN:FT(121)},
-  B:{hip:[117,94.5], t:182, n:-5, aN:[4,132,7,3]}}, T(1,2,.3,.4,'Curl','Lower','Squeeze')),
+  A:{hip:[118,94], t:180, n:0, sh:0, aN:[8,17,8,8], lN:FT(121)},
+  B:{hip:[117.4,94.3], t:182, n:-5, sh:.6, aN:[9,132,7,3]}}, T(1,2,.3,.4,'Curl','Lower','Squeeze')),
 // preacher curl: seated, the backs of the upper arms on an angled pad, the EZ bar curls up off it
 preacher_curl:Object.assign({palm:'sup', db:'ez',
   props:[SEAT(84,40), {b:'tilt',x:100,y:93.5,len:34,ang:45,th:7,d:18,post:[.6]}],
-  A:{hip:[96,134], t:174, n:6, aN:[45,52,7,7], lN:FT(140,12)},
+  A:{hip:[94.5,134], t:174, n:6, aN:[45,52,7,7], lN:FT(140,12)},
   B:{t:176, n:0, aN:[45,160,7,5]}}, T(1,2,.3,.4,'Curl','Lower')),
 // incline curl: back on a 50° incline, arms hang straight down behind the body line, then curl
 incline_db_curl:Object.assign({palm:'sup', db:'pair', grip:'lat', yaw:-6,
   props:[SEAT(110,36), {b:'tilt',x:110,y:BT,len:78,ang:230,f:-1,post:[.62]}],
-  A:{hip:[112,134], t:230, n:10, aN:[0,2,9,9], lN:FT(158,14)},
-  B:{n:16, aN:[0,140,9,6]}}, T(1,2,.3,.4,'Curl','Lower')),
+  A:{hip:[112,134], t:230, n:10, sh:0, aN:[-2,4,18,17], lN:FT(158,14)},
+  B:{n:16, sh:.6, aN:[2,138,20,-17]}}, T(1,2,.3,.4,'Curl','Lower')),
 // Bayesian curl: facing away from a low pulley, the working arm drawn back behind the hip, curl without moving the elbow
 bayesian_cable_curl:Object.assign({palm:'sup', db:'none', nf:'arm',
   props:[{b:'cable',x:58,y:160,top:40}],
-  lines:[cab([62,160,0],'H-1')],
+  lines:[{path:[[62,160,0],'H-1'],k:'cable',wrap:1,over:[0,0,-4]}],
   A:{hip:[118,94], t:174, n:0, aN:[-24,-18,6,6], aF:[4,8,8,8], lN:FT(136,10), lF:FT(102,10)},
   B:{t:176, n:-3, aN:[-24,125,6,4]}}, T(1,2,.3,.4,'Curl','Lower')),
-cable_rope_hammer_curl:Object.assign({palm:'in', grip:'neut', db:'handle',
+cable_rope_hammer_curl:Object.assign({palm:'in', grip:'neut', db:'none',
   props:[{b:'cable',x:184,y:166,top:110}],
-  lines:[cab([180,166,0],'Hc')],
-  A:{hip:[118,94], t:180, aN:[14,16,6,6], lN:FT(121)},
-  B:{t:182, n:-5, aN:[6,132,6,4]}}, T(1,2,.3,.4,'Curl','Lower')),
+  lines:ROPE([180,166,0],17),
+  A:{hip:[118,94], t:180, n:0, sh:0, aN:[14,18,1,-2], lN:FT(121)},
+  B:{t:182, n:-5, sh:.6, aN:[9,130,4,3]}}, T(1,2,.3,.4,'Curl','Lower')),
 // high double curl: arms straight out to the sides between two high pulleys, palms up, hands curl in toward the ears
 high_cable_double_curl:Object.assign({palm:'sup', best:'front', db:'none',
-  props:[TOWER(118,40,-70,0), TOWER(118,40,70,0)],
-  lines:[cab([118,40,-67],'H-1'), cab([118,40,67],'H1')],
-  A:{hip:[118,94], t:180, aN:[180,180,-90,-90], lN:FT(121,13)},
+  props:[TOWER(118,38,-98,0), TOWER(118,38,98,0)],
+  lines:[cab([118,38,-95],'H-1'), cab([118,38,95],'H1')],
+  A:{hip:[118,94], t:180, n:0, sh:0, aN:[180,180,-90,-88], lN:FT(121,13)},
   B:{t:181, n:3, sh:1, aN:[180,180,-90,22]}}, T(1,2,.3,.4,'Curl','Extend','Squeeze')),
 reverse_ez_curl:Object.assign({palm:'pro', db:'ez',
-  A:{hip:[118,94], t:180, aN:[5,6,8,8], lN:FT(121)},
-  B:{hip:[117,94.5], t:182, n:-5, aN:[4,128,7,3]}}, T(1,2,.3,.4,'Curl','Lower')),
+  A:{hip:[118,94], t:180, n:0, sh:0, aN:[8,17,8,8], lN:FT(121)},
+  B:{hip:[117.4,94.3], t:182, n:-5, sh:.6, aN:[9,128,7,3]}}, T(1,2,.3,.4,'Curl','Lower')),
 // concentration curl: seated and leaning in, the working elbow braced on the inside of the thigh
 concentration_curl:Object.assign({noLift:1, palm:'sup', db:'near', grip:'lat', nf:'arm',
   props:[{b:'bench',x:50,w:70}],
-  A:{hip:[96,134], t:150, n:-10, aN:[28,28,0,0], aF:{to:[142,130,14],pole:[0,1,.3]}, lN:{to:[148,176,20],k:1,f:90,kz:.6}},
-  B:{t:152, n:-5, aN:[28,152,0,6]}}, T(1,2,.6,.4,'Curl','Lower','Pause')),
+  // knees wide, the back of the upper arm braced on the inside of the thigh, the other hand on its own thigh
+  A:{hip:[96,134], t:146, n:-10, cv:14, tw:-8, aN:[20,12,-14,-6], aF:{to:[128,118,24],pole:[-.2,.2,1]}, lN:{to:[146,176,36],k:1,f:90,kz:1}},
+  B:{t:147, n:-6, aN:[20,146,-14,4]}}, T(1,2,.6,.4,'Curl','Lower','Pause')),
 // farmer's carry: heavy dumbbells at the sides, tall, short steady steps
 farmers_carry:{db:'pair', grip:'neut', toes:'free', cyc:1, loop:1.25, stepU:[0], keys:[
-  {hip:[118,94.5,1.2], t:179.5, n:-2, aN:[-3,-2,10,10], aF:[3,4,10,10], lN:{to:[134,175,10],k:1,f:100}, lF:{to:[104,173,10],k:1,f:62}},
-  {hip:[118,93,0], t:180, n:-1, aN:[0,0,10,10], aF:[0,0,10,10], lN:{to:[120,176,10],k:1,f:90}, lF:{to:[116,167,10],k:1,f:74}},
-  {hip:[118,94.5,-1.2], t:179.5, n:-2, aN:[3,4,10,10], aF:[-3,-2,10,10], lN:{to:[104,173,10],k:1,f:62}, lF:{to:[134,175,10],k:1,f:100}},
-  {hip:[118,93,0], t:180, n:-1, aN:[0,0,10,10], aF:[0,0,10,10], lN:{to:[116,167,10],k:1,f:74}, lF:{to:[120,176,10],k:1,f:90}}],
+  {hip:[118,94.5,1.2], tw:3, t:179.5, n:-2, aN:[-3,-2,10,10], aF:[3,4,10,10], lN:{to:[134,175,10],k:1,f:100}, lF:{to:[104,173,10],k:1,f:62}},
+  {hip:[118,93,0], tw:0, t:180, n:-1, aN:[0,0,10,10], aF:[0,0,10,10], lN:{to:[120,176,10],k:1,f:90}, lF:{to:[116,167,10],k:1,f:74}},
+  {hip:[118,94.5,-1.2], tw:-3, t:179.5, n:-2, aN:[3,4,10,10], aF:[-3,-2,10,10], lN:{to:[104,173,10],k:1,f:62}, lF:{to:[134,175,10],k:1,f:100}},
+  {hip:[118,93,0], tw:0, t:180, n:-1, aN:[0,0,10,10], aF:[0,0,10,10], lN:{to:[116,167,10],k:1,f:74}, lF:{to:[120,176,10],k:1,f:90}}],
   tAB:.62, tBA:.62, hA:0, hB:0, lAB:'Walk', lBA:'Walk'},
 
 /* ==================== triceps ==================== */
 // overhead rope extension: facing away from the pulley, leaning forward, elbows up by the head; extend forward and up
-cable_oh_rope_ext:Object.assign({palm:'in', grip:'neut', db:'handle',
-  props:[{b:'cable',x:62,y:66,top:20}],
-  lines:[cab([66,66,0],'Hc')],
-  A:{hip:[118,94], t:162, n:0, aN:[156,300,8,8], lN:FT(140,10), lF:FT(100,10)},
-  B:{t:158, n:-2, aN:[156,152,8,8]}}, T(1,2,.3,.4,'Extend','Stretch')),
+cable_oh_rope_ext:Object.assign({palm:'in', grip:'neut', db:'none',
+  props:[{b:'cable',x:58,y:60,top:14}],
+  lines:ROPE([62,60,0],15),
+  A:{hip:[118,94], t:162, n:0, sh:3, aN:[156,296,2,2], lN:FT(140,10), lF:FT(100,10)},
+  B:{t:158, n:-2, aN:[153,150,2,-4]}}, T(1,2,.3,.4,'Extend','Stretch')),
 // cross-body extension: pulley at shoulder height on the far side, the hand starts by the far shoulder and extends out wide
 cable_cross_tricep_ext:Object.assign({palm:'in', grip:'neut', best:'front', db:'none', nf:'arm',
-  props:[TOWER(120,46,72)],
-  lines:[cab([120,46,69],'H-1')],
-  keys:keysAlong({hip:[118,94], t:180, n:0, aF:{to:[126,96,14],pole:[-1,0,.4]}, lN:FT(121)}, sweep(SHO([118,94],180),[136,54,-12],[128,56,62],4,6), [.3,-.2,1], {t:182, n:-3})}, T(1,2,.3,.4,'Extend','Return')),
-cable_rope_pushdown:Object.assign({palm:'in', grip:'neut', db:'handle',
+  props:[TOWER(136,44,74)],
+  lines:[cab([136,44,71],'H-1')],
+  // the upper arm holds still at chest height; only the elbow opens, sweeping the hand across the chest and out
+  keys:[124,95,66,37,10].map((q,i)=>{ const a=q*D2R, S=SHO([118,94],180), u=[.74,.2,.642], v=[.65,0,-.76], c=Math.cos(a), s=Math.sin(a), e=vadd(S,vmul(u,30)), h=vadd(e,vmul(vadd(vmul(u,c),vmul(v,s)),27)).map(r1);
+    return Object.assign({hip:[118,94], t:r1(180+i*.5), n:-i*.7, tw:r1(-4+i*2), aN:{to:h,pole:u}}, i?{}:{aF:{to:'hip',off:[1,-7,20],e:-1,el:1.2}, lN:FT(121)}); })}, T(1,2,.3,.4,'Extend','Return')),
+cable_rope_pushdown:Object.assign({palm:'in', grip:'neut', db:'none',
   props:[{b:'cable',x:160,y:12,top:0}],
-  lines:[cab([156,12,0],'Hc')],
-  A:{hip:[116,95], t:174, n:-3, sh:0, aN:{to:[150,74,8],pole:[-.8,.55,.4]}, lN:FT(121,11)},
-  B:{t:172, n:-6, sh:-1, aN:{to:[137,104,11],pole:[-.8,.55,.4]}}}, T(1,2,.3,.4,'Push down','Let up','Squeeze')),
+  // the rope splits as the hands reach the thighs
+  lines:ROPE([156,12,0],16),
+  A:{hip:[116,95], t:174, n:-3, sh:0, aN:{to:[149,73,6],pole:[-.8,.55,.4]}, lN:FT(121,11)},
+  B:{t:172, n:-6, sh:-1, aN:{to:[136,103,14],pole:[-.8,.55,.4]}}}, T(1,2,.3,.4,'Push down','Let up','Squeeze')),
 ez_skullcrusher:Object.assign({yaw:-8, pitch:20, db:'ez',
   props:[{b:'bench',x:40,w:115}],
   A:{hip:[118,134], t:272, n:-1, aN:[192,196,-4,-4], lN:{to:[166,176,15],k:1,f:90}},
@@ -8315,8 +8251,8 @@ ez_skullcrusher:Object.assign({yaw:-8, pitch:20, db:'ez',
 // incline overhead extension: seated back on an incline, the bar lowers behind the head and presses back up
 incline_ez_oh_ext:Object.assign({yaw:-8, pitch:16, db:'ez', palm:'away',
   props:[SEAT(110,36), {b:'tilt',x:110,y:BT,len:80,ang:218,f:-1,post:[.62]}],
-  A:{hip:[112,134], t:218, n:8, aN:[186,186,6,6], lN:FT(158,14)},
-  B:{n:12, aN:[188,300,6,6]}}, T(2,1,.3,.3,'Lower','Extend')),
+  A:{hip:[112,134], t:218, n:8, sh:0, aN:[186,186,6,6], lN:FT(158,14)},
+  B:{n:10, sh:1, aN:[188,300,6,6]}}, T(2,1,.3,.3,'Lower','Extend')),
 bb_close_grip_bench:Object.assign({palm:'away', yaw:-8, pitch:20, db:'bar',
   props:[{b:'bench',x:40,w:115}],
   A:{hip:[118,134], t:272, n:-1, aN:{to:[72,80,17],pole:[.9,1,.3]}, lN:{to:[166,176,15],k:1,f:90}},
@@ -8329,7 +8265,7 @@ mach_tricep_dip:Object.assign({palm:'in', grip:'neut', db:'none',
   B:{t:177, n:-3, sh:-1, aN:{to:[108,141,24],pole:[-1,0,.2]}}}, T(1,2,.3,.4,'Press down','Rise')),
 // JM press on a Smith bar: lying, elbows point toward the feet as the bar lowers toward the upper chest
 jm_press:Object.assign({palm:'away', yaw:-8, pitch:20, db:'bar',
-  props:[{b:'bench',x:40,w:115}, RAIL(66,-44), RAIL(66,44), {b:'blk',x:64,w:8,y:14,h:5,d:46}],
+  props:[{b:'bench',x:40,w:115}, RAIL(66,-50), RAIL(66,50), {b:'blk',x:64,w:8,y:14,h:5,d:52}],
   A:{hip:[118,134], t:272, n:-1, aN:{to:[70,80,16],pole:[1,.3,.2]}, lN:{to:[166,176,15],k:1,f:90}},
   B:{t:271, n:-3, aN:{to:[69,112,16],pole:[1,.4,.2]}}}, T(2,1,.3,.2,'Lower','Press')),
 assisted_tricep_dip:Object.assign({grip:'neut', db:'none', v2:'back',
@@ -8340,57 +8276,58 @@ assisted_tricep_dip:Object.assign({grip:'neut', db:'none', v2:'back',
 
 /* ==================== core & bracing ==================== */
 // rope crunch: kneeling under a high pulley, rope by the temples, ribs curl down toward the hips
-cable_rope_crunch:Object.assign({noLift:1, palm:'in', grip:'neut', db:'handle',
+cable_rope_crunch:Object.assign({noLift:1, palm:'in', grip:'neut', db:'none',
   props:[{b:'cable',x:198,y:4,top:-4}],
-  lines:[cab([194,4,0],'Hc')],
-  A:{hip:[112,134], t:172, n:4, aN:{rel:[8,-12,8],pole:[1,.2,.6]}, lN:[2,272,262,3]},
-  B:{t:110, n:18}}, T(1,2,.3,.5,'Crunch','Return','Squeeze')),
+  // the hips stay put while the spine curls the ribs down toward them; the rope runs either side of the head
+  lines:ROPE([194,4,0],27),
+  A:{hip:[112,134], t:173, n:2, cv:4, aN:{rel:[9,-13,14],pole:[1,.5,.6]}, lN:[2,272,262,3]},
+  B:{hip:[109,134.5], t:132, n:-6, cv:64, aN:{rel:[9,-13,14],pole:[.6,1,.6]}}}, T(1,2,.3,.5,'Crunch','Return','Squeeze')),
 hanging_leg_raise:Object.assign({props:[{b:'pbar',x:120,y:-20}], db:'none', toes:'free',
-  A:{hip:[118,84], t:181, aN:{to:[120,-20,18],pole:[0,0,1]}, lN:[4,-4,30,3]},
-  B:{hip:[112,80], t:190, lN:[96,94,176,3]}}, T(1,2,.3,.4,'Raise','Lower')),
+  A:{hip:[118,84], t:181, n:0, sh:3, cv:0, aN:{to:[120,-20,18],pole:[0,0,1]}, lN:[4,-4,30,3]},
+  B:{hip:[113,79], t:193, n:-4, cv:24, lN:[96,94,176,3]}}, T(1,2,.3,.4,'Raise','Lower')),
 // captain's chair: back on the pad, forearms on the armrests, knees lift to the chest
 captains_chair_raise:Object.assign({db:'none', toes:'free', grip:'neut',
   props:[{b:'tilt',x:96,y:28,len:84,ang:0}, {b:'blk',x:98,w:34,y:70,h:6,d:5,z:-24}, {b:'blk',x:98,w:34,y:70,h:6,d:5,z:24}, RAIL(100,-24,70), RAIL(100,24,70), RAIL(92,-14,112), RAIL(92,14,112)],
-  A:{hip:[108,86], t:182, n:0, aN:[2,90,10,6], lN:[4,-2,40,3]},
-  B:{hip:[110,84], t:186, n:-6, lN:[98,6,40,3]}}, T(1,2,.3,.4,'Raise','Lower')),
+  A:{hip:[109,86], t:181, n:0, cv:0, aN:[2,90,10,6], lN:[4,-2,40,3]},
+  B:{hip:[112,83.5], t:184, n:-6, cv:18, lN:[98,6,40,3]}}, T(1,2,.3,.4,'Raise','Lower')),
 // ab wheel: kneeling, hands on the wheel under the shoulders, roll out long with a flat back, then pull back
 ab_wheel_rollout:Object.assign({noLift:1, db:'none', grip:'lat', palm:'f',
   lines:[bar('H-1','H1',1.2), {a:{r:'Hc',o:[0,0,-2.2]},b:{r:'Hc',o:[0,0,2.2]},k:'plate',r:9}],
   keys:wheelKeys(4)}, T(2,1,.3,.3,'Roll out','Pull back')),
 // Pallof press: side-on to a chest-height pulley, press the handle straight out and hold it there without turning
 cable_pallof_press:Object.assign({palm:'in', grip:'neut', db:'handle',
-  props:[TOWER(118,60,72)],
-  lines:[cab([118,60,69],'Hc')],
-  A:{hip:[118,95], t:180, n:0, aN:{to:[132,64,4],pole:[-1,.3,.4]}, lN:FT(121,15)},
-  B:{hip:[118,96,1.2], n:-2, aN:{to:[170,62,4],pole:[-.2,1,.3]}}}, T(1,1,.3,2,'Press out','Return','Hold')),
+  props:[TOWER(136,62,72)],
+  lines:[cab([136,62,69],'Hc')],
+  A:{hip:[118,95], t:180, n:0, aN:{to:[139,66,4],pole:[-.3,1,1]}, lN:FT(121,15)},
+  B:{hip:[118,96,1.2], n:-2, aN:{to:[170,62,4],pole:[-.2,1,.5]}}}, T(1,1,.3,2,'Press out','Return','Hold')),
 // woodchoppers: both hands on one handle, from a pulley on the far side across the body to the near side
 cable_chop_high_low:Object.assign({palm:'in', grip:'neut', best:'front', db:'handle',
-  props:[TOWER(118,12,72,0)],
-  lines:[cab([118,12,69],'Hc')],
-  keys:chopKeys({hip:[118,96], t:178, n:2, lN:FT(121,16)}, [[126,26,34],[146,42,22],[158,66,6],[156,84,-6],[150,96,-14]], {hip:[116,102], t:166, n:-6})}, T(1,2,.3,.4,'Chop','Return')),
+  props:[TOWER(126,12,72,0)],
+  lines:[{path:[[126,12,69],'Hc'],k:'cable',wrap:1}],
+  // the chest turns with the hands, from the pulley side round to the other
+  keys:chopKeys({hip:[118,96], t:178, n:2, cv:0, tw:-30, lN:FT(121,16)}, CHOP, {hip:[116,102], t:166, n:-4, cv:10, tw:30})}, T(1,2,.3,.4,'Chop','Return')),
 cable_chop_low_high:Object.assign({palm:'in', grip:'neut', best:'front', db:'handle',
-  props:[TOWER(118,164,72)],
-  lines:[cab([118,164,69],'Hc')],
-  keys:chopKeys({hip:[116,102], t:166, n:-6, lN:FT(121,16)}, [[150,96,14],[156,84,6],[158,66,-6],[146,42,-22],[126,26,-34]], {hip:[118,94], t:182, n:4})}, T(1,2,.3,.4,'Lift','Return')),
+  props:[TOWER(126,164,72)],
+  lines:[{path:[[126,164,69],'Hc'],k:'cable',wrap:1}],
+  keys:chopKeys({hip:[116,102], t:166, n:-4, cv:10, tw:-30, lN:FT(121,16)}, CHOP.map(p=>[p[0],p[1],-p[2]]).reverse(), {hip:[118,94.5], t:181, n:3, cv:0, tw:30})}, T(1,2,.3,.4,'Lift','Return')),
 // suitcase carry: one heavy dumbbell in the near hand, shoulders level, the free arm out a little for balance
 heavy_suitcase_carry:{db:'near', grip:'neut', toes:'free', nf:'arm', cyc:1, loop:1.25, stepU:[0], keys:[
-  {hip:[118,94.5,2.6], t:179.5, n:-2, aN:[-2,-1,9,9], aF:[6,10,18,16], lN:{to:[134,175,10],k:1,f:100}, lF:{to:[104,173,10],k:1,f:62}},
-  {hip:[118,93,1.6], t:180, n:-1, aN:[0,0,9,9], aF:[4,6,16,14], lN:{to:[120,176,10],k:1,f:90}, lF:{to:[116,167,10],k:1,f:74}},
-  {hip:[118,94.5,.6], t:179.5, n:-2, aN:[2,3,9,9], aF:[2,2,16,14], lN:{to:[104,173,10],k:1,f:62}, lF:{to:[134,175,10],k:1,f:100}},
-  {hip:[118,93,1.6], t:180, n:-1, aN:[0,0,9,9], aF:[4,6,16,14], lN:{to:[116,167,10],k:1,f:74}, lF:{to:[120,176,10],k:1,f:90}}],
+  {hip:[118,94.5,2.6], tw:3, t:179.5, n:-2, aN:[-2,-1,9,9], aF:[6,10,18,16], lN:{to:[134,175,10],k:1,f:100}, lF:{to:[104,173,10],k:1,f:62}},
+  {hip:[118,93,1.6], tw:0, t:180, n:-1, aN:[0,0,9,9], aF:[4,6,16,14], lN:{to:[120,176,10],k:1,f:90}, lF:{to:[116,167,10],k:1,f:74}},
+  {hip:[118,94.5,.6], tw:-3, t:179.5, n:-2, aN:[2,3,9,9], aF:[2,2,16,14], lN:{to:[104,173,10],k:1,f:62}, lF:{to:[134,175,10],k:1,f:100}},
+  {hip:[118,93,1.6], tw:0, t:180, n:-1, aN:[0,0,9,9], aF:[4,6,16,14], lN:{to:[116,167,10],k:1,f:74}, lF:{to:[120,176,10],k:1,f:90}}],
   tAB:.62, tBA:.62, hA:0, hB:0, lAB:'Walk', lBA:'Walk'},
   };
   return C;
 })();
 // every clip goes on its own move (a copy each, so cached framing never leaks between moves)
-// (and every rep moves on the minimum-jerk curve of a real reach, ease:'mj' in fig3d.js, instead of the snappier default).
 // Each clip is evened out first: the start pose gets a head tilt or shoulder lift (n, sh) of 0 when a later pose sets one,
 // and every hip carries its side offset, because the blend uses a field found in only one pose for the whole rep, and
 // jumps halfway between a hip given with a side offset and one without
 function gymEven(c){ const P=[c.A,c.M,c.B,...(c.keys||[])].filter(Boolean), A0=c.A||(c.keys&&c.keys[0]);
   for(const q of P) if(Array.isArray(q.hip)&&q.hip.length<3) q.hip=[q.hip[0],q.hip[1],0];
   if(A0) for(const f of ['n','sh']) if(A0[f]==null&&P.some(q=>q[f]!=null)) A0[f]=0;
-  if(!c.loop&&!c.ease) c.ease='mj'; return c; }
+  return c; }
 if(typeof EX!=='undefined') for(const [k,a] of Object.entries(ANIM_GYM)) if(EX[k]&&!EX[k].rec) EX[k].anim=gymEven(JSON.parse(JSON.stringify(a)));
 
 /* ---------- 3D form figure engine ----------
@@ -8417,6 +8354,9 @@ function smooth(pts){
   }
   return d+'Z';
 }
+/* An arm near full stretch: the elbow angle changes without limit as the hand nears the end of its reach, which reads as a snap.
+   The last bit of reach is eased, so a long arm straightens gradually and the hand gives up less than half a centimetre. */
+function softArm(R,T,pole){ const v=sub3(T,R), d=len3(v), k=1.4, a=L.UA+L.FA-k; return ik3(R, d>a? add3(R,mul3(v,(a+k*(1-Math.exp(-(d-a)/k)))/d)): T, L.UA,L.FA,pole); }
 function ik3(R,T,l1,l2,pole){
   const dir=nrm3(sub3(T,R)); const dist=Math.max(Math.abs(l1-l2)+.01, Math.min(l1+l2-.01, len3(sub3(T,R))));
   const al=Math.acos(Math.max(-1,Math.min(1,(l1*l1+dist*dist-l2*l2)/(2*l1*dist))));
@@ -8437,8 +8377,13 @@ function fillPose(P,base){
   if(O.lN&&(!O.lF||(P.lN&&!P.lF&&!(base&&base._lF)))) O.lF=JSON.parse(JSON.stringify(O.lN));
   return O;
 }
+// a body field (head tilt n, shoulder lift sh, spine curl cv, twist tw, side lean rl, head turn hy) that only a later pose sets
+// starts from 0; otherwise the blend would hold it for the whole rep
+const BODYF=['n','sh','cv','tw','rl','hy'];
 function poses(an){
   if(an._A) return an;
+  { const P=[an.A,an.M,an.B,...(an.keys||[])].filter(Boolean), A0=an.A||(an.keys&&an.keys[0]); if(A0) for(const f of BODYF) if(A0[f]==null&&P.some(q=>q[f]!=null)) A0[f]=0;
+    if(P.some(q=>Array.isArray(q.hip)&&q.hip.length>2)) for(const q of P) if(Array.isArray(q.hip)&&q.hip.length<3) q.hip=[q.hip[0],q.hip[1],0]; }
   if(an.keys){ const K=[]; an.keys.forEach((k,i)=>{ const P=fillPose(k,i?K[i-1]:null); if(!i){ P._aF=!!k.aF; P._lF=!!k.lF; } K.push(P); });
     an._K=K; an._A=K[0]; an._B=an.cyc? K[Math.floor(K.length/2)]: K[K.length-1]; if(!an.cyc&&K.length>2) an._M=K[Math.floor((K.length-1)/2)]; return an; }
   const A=fillPose(an.A,null); A._aF=!!an.A.aF; A._lF=!!an.A.lF; an._A=A; an._B=fillPose(an.B,A); if(an.M) an._M=fillPose(an.M,A);
@@ -8478,13 +8423,20 @@ function skeleton(an,P,bld){
   // shoulder joints sit where the frame and shoulder muscle put them; fat widens the body around them, not the joints
   const bw=bld.bw, bwS= bld.mus? (1.08+.09*(bld.mus.sh-.5)+.05*(bld.mus.back-.5)+.06*Math.max(0,bld.fat-.3))*(bld.shF||1): bw;
   const SW=(17.2*bwS+.6)*(bld.f?.91:1), HW=7.6*bw*(bld.f?1.07:1)*(bld.hpF||1);
-  const tdir=sag(P.t), ant=nrm3([-tdir[1],tdir[0],0]), hip=[P.hip[0],P.hip[1],P.hip[2]||0], BG=bodyGrowth(bld);
+  /* The spine. t is the line from hips to neck. cv curls it (degrees, + rounds forward the way a crunch does, - arches
+     back), tw turns the chest on the hips (+ toward the near side), rl leans the whole trunk sideways (+ toward the near
+     side). hy turns the head. All 0 gives the straight trunk every older pose was made with. */
+  const cv=P.cv||0, tw=P.tw||0, rl=P.rl||0, cvr=rad(cv), chord= Math.abs(cv)>.05? Math.sin(cvr/2)/(cvr/2): 1, frm=t=>{ const u=sag(t), f=[-u[1],u[0],0]; return rl? [rotX(u,rl),rotX(f,rl)]: [u,nrm3(f)]; };
+  const [tdir,ant]=frm(P.t), lat=rl? rotX([0,0,1],rl): [0,0,1], hip=[P.hip[0],P.hip[1],P.hip[2]||0], BG=bodyGrowth(bld);
   // lying down, a thicker back or belly lifts the body off the bench or floor instead of sinking into it
   // (noLift: a clip hinged forward or kneeling with nothing under the body, its feet or knees on the floor, keeps its hips put)
-  if(BG&&!(an&&an.noLift)){ const up=-ant[1]; if(up>.5) hip[1]-=BG.back*smo01((up-.5)/.35); else if(up<-.5) hip[1]-=BG.front*smo01((-up-.5)/.35); }
-  const neckB=add3(hip,mul3(tdir,L.T)), shC=add3(neckB,mul3(tdir,(P.sh||0)-4.6));
-  const hd=sag(P.t+(P.n||0)), headC=add3(neckB,mul3(hd,L.NECK+L.HR*.85)), headAnt=nrm3([-hd[1],hd[0],0]);
-  const S={bw,hip,tdir,ant,neckB,headC,headAnt,arms:{},legs:{},ru:P._u||0};
+  // (on the feet and hinged forward there is nothing under the body either, so it fades out as the hips come up to standing height)
+  if(BG&&!(an&&an.noLift)){ const up=-ant[1], low=smo01((hip[1]-106)/10); if(up>.5) hip[1]-=BG.back*low*smo01((up-.5)/.35); else if(up<-.5) hip[1]-=BG.front*low*smo01((-up-.5)/.35); }
+  const [tU,antU0]=frm(P.t-cv/2), [pdir,pant]=frm(P.t+cv/2), antU= tw? rotAx(antU0,tU,-tw): antU0, latU= tw? rotAx(lat,tU,-tw): lat;   // chest and pelvis frames
+  const neckB=add3(hip,mul3(tdir,L.T*chord)), shC=add3(neckB,mul3(tU,(P.sh||0)-4.6));
+  let hd=sag(P.t-cv/2+(P.n||0)); if(rl) hd=rotX(hd,rl*.4); const headC=add3(neckB,mul3(hd,L.NECK+L.HR*.85)); let headAnt=nrm3([-hd[1],hd[0],0]); { const hy= P.hy!=null&&P.hy? P.hy: tw*.35; if(hy) headAnt=rotAx(headAnt,hd,-hy); }
+  const S={bw,bld,hip,tdir,ant,lat,tU,antU,latU,pdir,pant,cv,tw,rl,neckB,headC,headAnt,arms:{},legs:{},ru:P._u||0};
+  if(cv||tw||rl){ const q=spineAt(S,.01); S.pdir=q.u; S.pant=q.f; S.pc=q.c; }   // the hip end of the trunk, where the legs join
   for(const s of [-1,1]){
     const hipJ=[hip[0],hip[1],hip[2]+s*HW], spec=s<0? P.lN: P.lF;
     if(spec){ let K,A,fa;
@@ -8501,18 +8453,20 @@ function skeleton(an,P,bld){
   if(an&&(an.db==='hip'||an.db==='barhip')&&S.legs[-1]){ // dumbbell resting in the hip crease, clear of belly and thighs
     const K=lerp3(S.legs[-1].K,S.legs[1]?S.legs[1].K:S.legs[-1].K,.5), th=nrm3([K[0]-hip[0],K[1]-hip[1],0]);
     const c=Math.max(-1,Math.min(1,dot3(th,tdir))), half=Math.acos(c)/2, dir=nrm3(add3(add3(tdir,th),mul3(ant,.25)));
-    S.dbc=add3(hip,mul3(dir,17.2*bw/Math.max(.5,Math.sin(half)))); }
+    S.dbc=add3(hip,mul3(dir,(an.db==='barhip'? 13.2: 17.2)*bw/Math.max(.5,Math.sin(half)))); }
   for(const s of [-1,1]){
-    const sh=add3(shC,[0,0,s*SW]), spec=s<0? P.aN: P.aF; if(!spec) continue;
+    const sh=add3(shC,mul3(latU,s*SW)), spec=s<0? P.aN: P.aF; if(!spec) continue;
     let E,H,fU,fF;
     const angArm=(a)=>{ const [u,f,ab,abf]=a; const du=rotX(sag(u),s*(ab||0)), df=rotX(sag(f),s*(abf||0));
       return {E:add3(sh,mul3(du,L.UA)), H:add3(add3(sh,mul3(du,L.UA)),mul3(df,L.FA)), fU:rotX(sag(u+90),s*(ab||0)), fF:rotX(sag(f+90),s*(abf||0))}; };
     if(Array.isArray(spec)){ ({E,H,fU,fF}=angArm(spec)); }
-    else if(spec.ang){ ({E,H,fU,fF}=angArm(spec.ang)); if(spec.hz!=null){ const T=[H[0],H[1],s*spec.hz], e0=sub3(E,lerp3(sh,T,.5)); [E,H]=ik3(sh,T,L.UA,L.FA,add3(len3(e0)>1e-3? nrm3(e0): e0,mul3(fU,-.6))); } }
+    else if(spec.ang){ ({E,H,fU,fF}=angArm(spec.ang)); if(spec.hz!=null){ const T=[H[0],H[1],s*spec.hz], e0=sub3(E,lerp3(sh,T,.5)); [E,H]=softArm(sh,T,add3(len3(e0)>1e-3? nrm3(e0): e0,mul3(fU,-.6))); } }
     else {
       let T;
-      if(spec.rel){ const t0=Math.max(0,Math.min(1,(L.T-4.6-spec.rel[1])/L.T)); T=add3(add3(shC,mul3(ant,spec.rel[0]+(BG? BG.frontAt(t0): 0))),mul3(tdir,-spec.rel[1])); T[2]=shC[2]+s*(spec.rel[2]!=null? spec.rel[2]: SW); }
-      else if(spec.to==='hip'){ T= S.dbc? add3(S.dbc,[0,0,s*6]): add3(hip,mul3(ant,13*bw)); if(!S.dbc) T[2]=s*12; }
+      if(spec.rel){ const t0=Math.max(0,Math.min(1,(L.T-4.6-spec.rel[1])/L.T)); T=add3(add3(add3(shC,mul3(antU,spec.rel[0]+(BG? BG.frontAt(t0): 0))),mul3(tU,-spec.rel[1])),mul3(latU,s*(spec.rel[2]!=null? spec.rel[2]: SW))); }
+      // off: a hand that stays a fixed distance from the hips (a pad or bar resting there), z counted outward
+      else if(spec.to==='hip'&&spec.off) T=[hip[0]+spec.off[0],hip[1]+spec.off[1],hip[2]+s*(spec.off[2]+(BG? BG.sideAt(-spec.off[1]/L.T): 0))];
+      else if(spec.to==='hip'){ T= S.dbc? add3(S.dbc,[0,0,s*(an.db==='barhip'? 25: spec.w||6)]): add3(hip,mul3(ant,13*bw)); if(!S.dbc) T[2]=s*12; }
       // knee: both hands hold the handle of a dumbbell resting across the lower thighs, just behind the knees
       else if(spec.to==='knee'){ const lg=S.legs[-1]; T=lg? [lg.K[0]-8,lg.K[1]-8*bw-6,s*5.5]: H; }
       else T=[spec.to[0],spec.to[1],s*(spec.to[2]!=null? spec.to[2]: SW)];
@@ -8520,7 +8474,7 @@ function skeleton(an,P,bld){
       // through the body; ow blends from the world target (0, e.g. hands planted on the floor) to the orb (1)
       if(spec.orb){ const w=Math.max(0,Math.min(1,spec.ow==null?1:spec.ow)), d=sag(spec.orb[0]), O=[sh[0]+d[0]*spec.orb[1],sh[1]+d[1]*spec.orb[1],T[2]]; T=lerp3(T,O,w); }
       const dir=nrm3(sub3(T,sh)), pole= spec.pole? [spec.pole[0],spec.pole[1],s*spec.pole[2]]: add3(mul3([dir[1],-dir[0],0],spec.e||1),[0,0,s*(spec.el==null?.25:spec.el)]);
-      [E,H]=ik3(sh,T,L.UA,L.FA,pole); fU=mul3(pole,-1);
+      [E,H]=softArm(sh,T,pole); fU=mul3(pole,-1);
     }
     // which way the front of each arm part faces, the way a real arm works: the biceps and the front of the forearm
     // face the inside of the elbow bend. A nearly straight arm keeps the front it would have bent toward, so the arm
@@ -8528,9 +8482,12 @@ function skeleton(an,P,bld){
     [fU,fF]=armFront(nrm3(sub3(E,sh)),nrm3(sub3(H,E)),fU);
     const fl= Array.isArray(spec)? 0: spec.flat===true? 1: Math.max(0,Math.min(1,+spec.flat||0));
     S.arms[s]={sh,E,H,fU,fF,flat:fl>=.5,fl};
+    // fd, bn: a flat hand on something other than the floor (a wall): which way the fingers point and the back of the hand faces
+    if(spec.fd){ S.arms[s].fd=spec.fd; S.arms[s].bn=spec.bn; }
   }
   // hands that share one weight or handle stay on it; only free arms and single hands are moved
-  if(bld.mus&&typeof GL!=='undefined'&&GL.torsoDims&&!(an&&(['two','kb','kbn','bar','barhip','barback','lbar','handle'].includes(an.db)||(an.lines||[]).length))) clearArms(S,P,bld);
+  // (on a shared weight, handle or cable only the elbows give way: the hands stay where they are)
+  if(bld.mus&&typeof GL!=='undefined'&&GL.torsoDims) clearArms(S,P,bld,!!(an&&(['two','kb','kbn','bar','barhip','barback','lbar','handle','ez'].includes(an.db)||(an.lines||[]).length)), an&&(['two','kb','kbn','bar','lbar','handle','ez','pair','near','far'].includes(an.db)? an.db: (an.lines||[]).some(l=>l.k==='rope')&&'rope'));
   return S;
 }
 /* Keep the arms outside the body. A bigger chest, wider lats or a belly would otherwise swallow arms posed for an
@@ -8541,21 +8498,49 @@ const smo01=x=>{ x=Math.max(0,Math.min(1,x)); return x*x*(3-2*x); };
 function bodyGrowth(bld){ if(!bld.mus||typeof GL==='undefined'||!GL.torsoDims) return null; const k='bg'+(bld.key||'')+bld.bw; if(bodyGrowth.c&&bodyGrowth.c.k===k) return bodyGrowth.c.v;
   const N={bw:1.08,waist:1.08,f:bld.f,fat:.3,mus:{arms:.5,sh:.5,chest:.5,back:.5,core:.5,glutes:.5,legs:.5,calves:.5},belly:1,hips:1,shF:1,hpF:1,key:'neutral'};
   const A=GL.torsoDims(bld), B=GL.torsoDims(N); let back=0, front=0; for(let i=3;i<=17;i++){ if(i>=11) back=Math.max(back,(B[i][3]-A[i][3])); if(i>=4&&i<=15) front=Math.max(front,A[i][2]-B[i][2]); }
-  const v={back:Math.max(0,back), front:Math.max(0,front), frontAt:t=>{ const x=Math.max(0,Math.min(1,t))*20, i=Math.min(19,Math.floor(x)), q=x-i; return Math.max(0,(A[i][2]-B[i][2])*(1-q)+(A[i+1][2]-B[i+1][2])*q); }};
+  const v={back:Math.max(0,back), front:Math.max(0,front), sideAt:t=>{ const x=Math.max(0,Math.min(1,t))*20, i=Math.min(19,Math.floor(x)), q=x-i; return Math.max(0,(A[i][1]-B[i][1])*(1-q)+(A[i+1][1]-B[i+1][1])*q); }, frontAt:t=>{ const x=Math.max(0,Math.min(1,t))*20, i=Math.min(19,Math.floor(x)), q=x-i; return Math.max(0,(A[i][2]-B[i][2])*(1-q)+(A[i+1][2]-B[i+1][2])*q); }};
   bodyGrowth.c={k,v}; return v; }
 const rotAx=(v,k,deg)=>{ const a=rad(deg), c=Math.cos(a), s2=Math.sin(a), d=dot3(k,v); return add3(add3(mul3(v,c),mul3(cross3(k,v),s2)),mul3(k,d*(1-c))); };
-function clearArms(S,P,bld){ const D=GL.torsoDims(bld), lat=[0,0,1], fat=Math.max(0,bld.fat-.3);
+// the trunk at a point along the spine (0 hips, 1 base of the neck): its centre, direction, front and side
+// leaning sideways: the pelvis stays level over the legs and the lean comes in through the waist (how much is still to come at s,
+// and how far the centre line sits off the straight line from hips to neck)
+const leanAt=(S,s)=>{ if(!S.rl) return [0,0]; const r=rad(S.rl)*Math.max(0,-S.tdir[1]), x=Math.max(0,Math.min(1,s/.35)), F=x>=1? .175: .35*(x-x*x*x+x*x*x*x/2); return [r*(1-smo01(x)), L.T*r*(F-.175*Math.max(0,Math.min(1,s)))]; };
+function spineAt(S,s){ const L0=L.T; if(!S.cv&&!S.tw&&!S.rl) return {c:add3(S.hip,mul3(S.tdir,s*L0)),u:S.tdir,f:S.ant,l:S.lat};
+  const c=rad(S.cv), q=Math.max(0,Math.min(1,s)), a=-c/2+c*q; let y,z; if(Math.abs(c)<.001){ y=L0*q; z=0; } else { y=L0*(Math.sin(a)+Math.sin(c/2))/c; z=L0*(Math.cos(c/2)-Math.cos(a))/c; }
+  let u=add3(mul3(S.tdir,Math.cos(a)),mul3(S.ant,Math.sin(a))); let f=sub3(mul3(S.ant,Math.cos(a)),mul3(S.tdir,Math.sin(a))), l=S.lat; let p=add3(add3(add3(S.hip,mul3(S.tdir,y)),mul3(S.ant,z)),mul3(u,(s-q)*L0));
+  if(S.rl){ const [h,o]=leanAt(S,s), u0=u; p=add3(p,mul3(l,o)); u=add3(mul3(u0,Math.cos(h)),mul3(l,Math.sin(h))); l=sub3(mul3(l,Math.cos(h)),mul3(u0,Math.sin(h))); }
+  const w=S.tw*smo01((q-.05)/.8); if(w){ f=rotAx(f,u,-w); l=rotAx(l,u,-w); } return {c:p,u,f,l}; }
+// how far along the spine a point is, and where it sits across it: [along, side, front]
+function onSpine(S,p){ let s=dot3(sub3(p,S.hip),S.tdir)/L.T; for(let k=0;k<(S.cv||S.rl?3:0);k++){ const q=spineAt(S,s); s+=dot3(sub3(p,q.c),q.u)/L.T; } const q=spineAt(S,s), d=sub3(p,q.c); return [s,dot3(d,q.l),dot3(d,q.f),q]; }
+function clearArms(S,P,bld,hold,kit){ const D=GL.torsoDims(bld), fat=Math.max(0,bld.fat-.3);
   const dims=t=>{ const x=Math.max(0,Math.min(1,t))*20, i=Math.min(19,Math.floor(x)), k=x-i, A=D[i], B=D[i+1]; return [A[1]+(B[1]-A[1])*k, A[2]+(B[2]-A[2])*k, A[3]+(B[3]-A[3])*k]; };
-  const pen=(p,r)=>{ const d=sub3(p,S.hip), t=dot3(d,S.tdir)/L.T; if(t<-.04||t>.8) return 0; const [sd,fr,bk]=dims(t), x=Math.abs(dot3(d,lat)), z=dot3(d,S.ant)-(z=>z)(0);
+  const pen=(p,r)=>{ const [t,x0,z]=onSpine(S,p); if(t<-.04||t>.8) return 0; const [sd,fr,bk]=dims(t), x=Math.abs(x0);
     const zz= z>=0? z/(fr+r): z/(bk-r), q=(x/(sd+r))**2.4+Math.abs(zz)**2.4; return q<1? 1-q: 0; };
+  /* A bar, handle or weight in the hands stops at the skin: on a bigger chest or belly the hands move straight out from it (both
+     together when they share it), just far enough, and the elbows follow. */
+  if(kit){ const own=s=>{ const q=s<0? P.aN: P.aF; return S.arms[s]&&q&&!(S.arms[s].fl>0)&&!(kit==='near'&&s>0)&&!(kit==='far'&&s<0)&&(Array.isArray(q)? hold: Array.isArray(q.to)&&!q.orb); }, sets= own(-1)&&own(1)&&hold? [[-1,1]]: [-1,1].filter(own).map(s=>[s]);
+    // how deep a point is under the skin, faded out past the hips and up at the shoulders so nothing ever jumps
+    const deep=p=>{ const [t,x0,z]=onSpine(S,p), [sd,fr,bk]=dims(t), r=2.6, zz= z>=0? z/(fr+r): z/(bk-r), q=(Math.abs(x0)/(sd+r))**2.4+Math.abs(zz)**2.4; return [q<1?1-q:0,t,x0,z]; };
+    for(const g of sets){ const H0=g.map(s=>S.arms[s].H), mid= g.length>1? lerp3(H0[0],H0[1],.5): H0[0], [,t,x0,z]=deep(mid); if(z<=0) continue;
+      const fade=smo01((t+.12)/.12)*smo01((1-t)/.2)*(g.length>1? 1: smo01((z/(Math.abs(x0)+1)-.3)/.5)); if(fade<=0) continue;
+      // arms set by angles swing forward from the shoulder, arms reaching for a point move their hand straight out
+      const swing=Array.isArray(g[0]<0? P.aN: P.aF), mv=(p,i,k)=> swing? add3(S.arms[g[i]].sh,rotAx(sub3(p,S.arms[g[i]].sh),S.latU,-k*1.1)): add3(p,mul3(S.antU,k));
+      const pts=k=>{ const h=H0.map((p,i)=>mv(p,i,k)); return g.length>1? [h[0],h[1],lerp3(h[0],h[1],.5),lerp3(h[0],h[1],.25),lerp3(h[0],h[1],.75)]: h; }, out=k=>pts(k).some(p=>deep(p)[0]>0); if(!out(0)) continue;
+      let hi=0; while(hi<16){ hi+=2; if(!out(hi)) break; } let lo=hi-2; for(let k=0;k<7;k++){ const m=(lo+hi)/2; if(out(m)) lo=m; else hi=m; }
+      g.forEach((s,i)=>{ const a=S.arms[s]; if(swing){ a.E=mv(a.E,i,hi*fade); a.H=mv(a.H,i,hi*fade); a.fU=rotAx(a.fU,S.latU,-hi*fade*1.1); a.fF=rotAx(a.fF,S.latU,-hi*fade*1.1); return; } const e0=add3(sub3(a.E,lerp3(a.sh,a.H,.5)),mul3(a.fU,-3)); [a.E,a.H]=softArm(a.sh,add3(H0[i],mul3(S.antU,hi*fade)),e0); [a.fU,a.fF]=armFront(nrm3(sub3(a.E,a.sh)),nrm3(sub3(a.H,a.E)),a.fU); }); } }
   for(const s of [-1,1]){ const a=S.arms[s], spec=s<0? P.aN: P.aF; if(!a||!spec||a.fl>0) continue;
     const rU=5.2+1.6*fat, rF=4.4+1.1*fat, hit=()=>pen(lerp3(a.sh,a.E,.6),rU)+pen(a.E,rU*.9)+pen(lerp3(a.E,a.H,.5),rF)+pen(a.H,3.4);
     if(!hit()) continue;
-    const free= Array.isArray(spec)||!!spec.ang;
-    if(free){ let ax=S.ant; const probe=rotAx(sub3(a.H,a.sh),ax,5); if(probe[2]*s<sub3(a.H,a.sh)[2]*s) ax=mul3(ax,-1);
-      for(let k=0;k<24&&hit();k++){ a.E=add3(a.sh,rotAx(sub3(a.E,a.sh),ax,2)); a.H=add3(a.sh,rotAx(sub3(a.H,a.sh),ax,2)); } }
-    else if(Array.isArray(spec.to)||spec.to==='hip'||spec.to==='knee'){ const H=a.H, e0=nrm3(sub3(a.E,lerp3(a.sh,H,.5)));
-      for(let k=1;k<=10&&hit();k++){ const pole=add3(e0,[0,0,s*.3*k]); [a.E,a.H]=ik3(a.sh,H,L.UA,L.FA,pole); } }
+    const free= Array.isArray(spec)||!!spec.ang; if(free&&hold) continue;
+    if(free){ // (a hanging arm swings out sideways, an arm held out in front swings out level)
+      let ax=cross3(nrm3(sub3(a.E,a.sh)),mul3(S.latU,s)); ax= len3(ax)>.15? nrm3(ax): S.antU; const probe=rotAx(sub3(a.H,a.sh),ax,5); if(probe[2]*s<sub3(a.H,a.sh)[2]*s) ax=mul3(ax,-1);
+      // the smallest swing that clears, found to a small fraction of a degree so the arm glides instead of stepping
+      const E0=sub3(a.E,a.sh), H0=sub3(a.H,a.sh), set=d=>{ a.E=add3(a.sh,rotAx(E0,ax,d)); a.H=add3(a.sh,rotAx(H0,ax,d)); }; let hi=0; while(hi<48){ hi+=4; set(hi); if(!hit()) break; }
+      let lo=hi-4; for(let k=0;k<7;k++){ const m=(lo+hi)/2; set(m); if(hit()) lo=m; else hi=m; } set(hi); }
+    else if(Array.isArray(spec.to)||spec.to==='hip'||spec.to==='knee'||spec.rel){ const H=a.H, e0=nrm3(add3(sub3(a.E,lerp3(a.sh,H,.5)),mul3(a.fU,-.6)));
+      const set=k=>{ [a.E,a.H]=ik3(a.sh,H,L.UA,L.FA,add3(e0,mul3(S.latU,s*k))); }, hitE=()=>pen(lerp3(a.sh,a.E,.6),rU)+pen(a.E,rU*.9)+pen(lerp3(a.E,a.H,.4),rF); if(!hitE()) continue;   // the hand stays put, so only the elbow side counts
+      let hi=0; while(hi<3){ hi+=.3; set(hi); if(!hitE()) break; }
+      let lo=hi-.3; for(let k=0;k<7;k++){ const m=(lo+hi)/2; set(m); if(hitE()) lo=m; else hi=m; } set(hi); }
     else continue;
     [a.fU,a.fF]=armFront(nrm3(sub3(a.E,a.sh)),nrm3(sub3(a.H,a.E)),a.fU); } }
 
@@ -8692,13 +8677,47 @@ function roller(c,u,r,half,cam,tags){ const pa=proj(add3(c,mul3(u,-half)),cam), 
   if(DBEXT) for(const p of [pa,pb]) DBEXT.push([p[0],p[1],r*sc+1]);
   return [{d:depthOf(c,cam)-.4, s:`<line x1="${r1(pa[0])}" y1="${r1(pa[1])}" x2="${r1(pb[0])}" y2="${r1(pb[1])}" stroke-width="${r1(2*r*sc)}" stroke-linecap="round" class="rol"/>`, g:{a:add3(c,mul3(u,-half)),b:add3(c,mul3(u,half)),r,tags:tags||['roller'],kind:'handle'}}]; }
 // what a line is drawn as: thickness (r, or a fixed stroke sw in the flat drawing) and look
-const LINEK={cable:{r:.55,sw:1.1,cl:'cbl'}, band:{r:1.1,sw:2.2,cl:'bnd'}, bar:{r:1.3,cl:'dbh2'}, plate:{r:9,cl:'kbh'}, pad:{r:3.2,cl:'rol'}};
+const LINEK={cable:{r:.55,sw:1.1,cl:'cbl'}, band:{r:1.1,sw:2.2,cl:'bnd'}, rope:{r:1,sw:2,cl:'cbl'}, bar:{r:1.3,cl:'dbh2'}, plate:{r:9,cl:'kbh'}, pad:{r:3.2,cl:'rol'}, slab:{r:2,cl:'rol'}};
+/* ---- lines that bend: bands and cables that go round the body instead of through it ----
+   path: a run of body points (a band down from the hand, under both feet and up to the other hand).
+   wrap: pulled tight between its ends, then pushed off the skin wherever it would cut in, so it lies across the body.
+   loop: a closed band round both legs (knees, ankles) or round the chest. */
+const lineBends=ln=>!!(ln.path||ln.wrap||ln.loop);
+function limbR(S,t,kind){ const b=1+.18*((S.bld&&S.bld.mus)? S.bld.fat: .3); return kind==='th'? (7.6-2.6*t)*b: (t<.35? 5.4: 6.4-3.2*t)*1.05; }
+function offBody(S,p,r,own){ let q=p;
+  if(typeof GL!=='undefined'&&GL.torsoDims&&S.bld&&S.bld.mus){ const D=GL.torsoDims(S.bld), [t,x,z,fr]=onSpine(S,q); if(t>-.05&&t<1.02){ const i=Math.max(0,Math.min(19,Math.floor(t*20))), k=Math.max(0,Math.min(1,t*20-i)), A=D[i], B=D[i+1], sd=A[1]+(B[1]-A[1])*k+r, f=A[2]+(B[2]-A[2])*k+r, b=A[3]+(B[3]-A[3])*k-r, zc=(f+b)/2, hz=(f-b)/2, n=2.3;
+      const e=Math.pow(Math.pow(Math.abs(x)/sd,n)+Math.pow(Math.abs(z-zc)/hz,n),1/n); if(e<1){ if(e<.02) q=add3(fr.c,mul3(fr.f,f)); else q=add3(add3(add3(fr.c,mul3(fr.u,0)),mul3(fr.l,x/e)),mul3(fr.f,zc+(z-zc)/e)); } } }
+  { const up=nrm3(sub3(S.headC,S.neckB)), c=add3(S.headC,S.headAnt), d=sub3(q,c), R=8.8+r, m=len3(d); if(m<R&&m>.01) q=add3(c,mul3(d,R/m)); }
+  for(const s of [-1,1]){ const lg=S.legs[s]; if(!lg) continue; for(const [k,a,b] of [['th',lg.hipJ,lg.K],['sh',lg.K,lg.A]]){ const ab=sub3(b,a), t=Math.max(0,Math.min(1,dot3(sub3(q,a),ab)/dot3(ab,ab))), c=add3(a,mul3(ab,t)), d=sub3(q,c), R=limbR(S,t,k)+r, m=len3(d); if(m<R&&m>.01) q=add3(c,mul3(d,R/m)); } }
+  for(const s of [-1,1]){ const ar=S.arms[s]; if(!ar) continue; const ab=sub3(ar.E,ar.sh), t=Math.max(0,Math.min(1,dot3(sub3(q,ar.sh),ab)/dot3(ab,ab))), c=add3(ar.sh,mul3(ab,t)), d=sub3(q,c), R=(t<.35? 7.4-6*t: 5.7-1.2*t)+r, m=len3(d); if(m<R&&m>.01) q=add3(c,mul3(d,R/m)); }
+  return q; }
+function linePts(S,ln){
+  if(ln.loop){ const l=S.legs, r0=(ln.r||LINEK.band.r); if(ln.loop==='chest'){ const t=ln.t||.76, q=spineAt(S,t), D=GL.torsoDims? GL.torsoDims(S.bld)[Math.round(t*20)]: [0,13,9,-9], out=[], n=2.3, f=D[2]+r0, b=D[3]-r0, zc=(f+b)/2, hz=(f-b)/2, sd=D[1]+r0;
+      for(let k=0;k<32;k++){ const a=k/32*2*Math.PI, c=Math.cos(a), s=Math.sin(a), x=Math.sign(s)*Math.pow(Math.abs(s),2/n)*sd, z=zc+Math.sign(c)*Math.pow(Math.abs(c),2/n)*hz; out.push(add3(add3(q.c,mul3(q.l,x)),mul3(q.f,z))); } out.closed=1; return out; }
+    if(!l[-1]||!l[1]) return [S.hip,S.hip]; const kn=ln.loop!=='ankles', t=ln.t||(kn?.84:.8), C=[-1,1].map(s=>kn? lerp3(l[s].hipJ,l[s].K,t): lerp3(l[s].K,l[s].A,t)), R=limbR(S,t,kn?'th':'sh')+r0*.6;
+    const d=nrm3(sub3(C[1],C[0])), ax=nrm3(kn? add3(sub3(l[-1].K,l[-1].hipJ),sub3(l[1].K,l[1].hipJ)): add3(sub3(l[-1].A,l[-1].K),sub3(l[1].A,l[1].K))), f=nrm3(cross3(d,ax)), out=[];
+    for(let k=0;k<=12;k++){ const a=Math.PI/2+Math.PI*k/12; out.push(add3(C[0],add3(mul3(d,R*Math.cos(a)),mul3(f,R*Math.sin(a))))); } for(let k=0;k<=12;k++){ const a=-Math.PI/2+Math.PI*k/12; out.push(add3(C[1],add3(mul3(d,R*Math.cos(a)),mul3(f,R*Math.sin(a))))); }
+    out.closed=1; return out; }
+  let P=(ln.path||[ln.a,ln.b]).map(x=>ptRef(S,x)); if(!ln.wrap) return P;
+  // every named point stays put (a hand, a foot standing on the band); between them the cord pulls tight and lies over the skin
+  const out=[P[0]]; for(let i=1;i<P.length;i++){ const s=len3(sub3(P[i],P[i-1]))<14? [P[i-1],P[i]]: tautOver(S,ln,P[i-1],P[i]); for(let k=1;k<s.length;k++) out.push(s[k]); } return out; }
+function tautOver(S,ln,p0,p1){ const r=(ln.r||(LINEK[ln.k]||LINEK.cable).r)+.35, N=22, seg=[]; let pen=0;
+  for(let i=0;i<=N;i++){ const q=lerp3(p0,p1,i/N); seg.push(q); if(i&&i<N) pen=Math.max(pen,len3(sub3(offBody(S,q,r),q))); } if(pen<.05) return [p0,p1];
+  // over:[x,y,z] says which side it goes round, for a cord that would otherwise lie dead centre in the body; it comes in with the
+  // overlap, so the cord never jumps
+  if(ln.over) for(let i=1;i<N;i++) seg[i]=add3(seg[i],mul3(ln.over,Math.sin(Math.PI*i/N)*Math.min(1,pen/4)));
+  for(let it=0;it<24;it++) for(let i=1;i<N;i++) seg[i]=offBody(S,lerp3(seg[i],lerp3(seg[i-1],seg[i+1],.5),.85),r);
+  return seg; }
 // a barbell, a short cable handle or a lat bar, all held across both hands
 const BARS={bar:{size:13,half:60,pw:4.5}, barback:{size:13,half:60,pw:4.5}, ez:{size:11,half:40,pw:4}, handle:{size:0,half:10,pw:0}, lbar:{size:0,half:44,pw:0}};
 // fixed points named in a pose: the hands, knees and ankles, or a point in the room
 function ptRef(S,ref){ if(Array.isArray(ref)) return ref;
   // a point offset from another (world units): {r:'A-1', o:[dx,dy,dz]}, for a footplate under the soles or a frame off a hand
-  if(ref&&typeof ref==='object') return add3(ptRef(S,ref.r),ref.o||[0,0,0]);
+  // at + d: a point that far along the way from the body point toward another point (the knot of a rope handle)
+  if(ref&&typeof ref==='object'){ if(ref.bk!=null){ const q=spineAt(S,ref.bk), D=GL.torsoDims? GL.torsoDims(S.bld)[Math.round(ref.bk*20)]: [0,13,9,-9]; return add3(q.c,mul3(q.f,(ref.front? D[2]+1.4: D[3]-1.4))); }
+    let p=ptRef(S,ref.r); if(ref.at){ const q=ptRef(S,ref.at), v=sub3(q,p); p=add3(p,mul3(nrm3(v),Math.min(ref.d||14,len3(v)))); }
+    if(ref.lc){ const m=/^([SE])(-?1)$/.exec(ref.r), s=m? +m[2]: 1, ar=S.arms[s]; if(ar){ const u=nrm3(sub3(ar.E,ar.sh)), f=nrm3(orth3(ar.fU,u)); let o=cross3(u,f); if(o[2]*s<0||(Math.abs(o[2])<.3&&o[1]>0)) o=mul3(o,-1); p=add3(add3(add3(p,mul3(u,ref.lc[0])),mul3(f,ref.lc[1])),mul3(o,ref.lc[2])); } }
+    return add3(p,ref.o||[0,0,0]); }
   const a=S.arms, l=S.legs, mid=(x,y)=>lerp3(x,y,.5);
   // a skipping rope: R0..R16 run from the near handle, round the body, to the far handle; it turns once per hop,
   // over the head at the start of the hop and under the feet at the top of it
@@ -8707,6 +8726,12 @@ function ptRef(S,ref){ if(Array.isArray(ref)) return ref;
       const top=S.headC[1]-L.HR-9, bot=GY-.8, M=[S.hip[0]+2+44*sn, (top+bot)/2-(bot-top)/2*c];
       return [M[0]+(base[0]-M[0])*e*e, M[1]+(base[1]-M[1])*e*e, base[2]*Math.sin(e*Math.PI/2)]; } }
   if(ref==='Hc'&&a[-1]&&a[1]) return mid(a[-1].H,a[1].H);
+  if(ref==='Bc'&&l[-1]&&l[1]) return mid(l[-1].ball,l[1].ball);   // between the balls of the feet
+  // lc: an offset in a limb's own frame (along it, out of its front, out of its outer side) instead of world units
+  // S shoulder, E elbow; Fo, Fi the outer and inner edge of a sole; U under the arch
+  { const q=/^(S|E|Fo|Fi|U)(-?1)$/.exec(ref); if(q){ const s=+q[2], ar=a[s], lg=l[s]; if(q[1]==='S'&&ar) return ar.sh; if(q[1]==='E'&&ar) return ar.E;
+      if(lg&&/^[FU]/.test(q[1])){ const fd=nrm3(sub3(lg.ball,lg.heel)); let sd=orth3([0,0,s],fd); sd=nrm3(sd); let dn=nrm3(cross3(fd,sd)); const sh=nrm3(sub3(lg.A,lg.K)); if(dot3(dn,sh)<0) dn=mul3(dn,-1);
+        const m=add3(lerp3(lg.heel,lg.ball,.62),mul3(dn,4.2)); if(m[1]>GY-.8) m[1]=GY-.8; return add3(m,mul3(sd,q[1]==='Fo'? 4.6: q[1]==='Fi'? -4.2: 0)); } } }
   // H a hand (the grip), K a knee, A an ankle, B the ball of a foot (a footplate presses there)
   const m=/^([HKAB])(-?1)$/.exec(ref); if(m){ const s=+m[2]; if(m[1]==='H'&&a[s]) return add3(a[s].H,mul3(nrm3(sub3(a[s].H,a[s].E)),2)); if(m[1]==='K'&&l[s]) return l[s].K; if(m[1]==='A'&&l[s]) return l[s].A; if(m[1]==='B'&&l[s]) return l[s].ball; }
   return S.hip; }
@@ -8782,11 +8807,11 @@ function gripOf(an,S,s){ const a=S.arms[s], df=nrm3(sub3(a.H,a.E)), grip=an.grip
   let h;
   // neut: with the arm swinging out to the side (raises, flys) the handle keeps pointing along a body axis (hfb: a the
   // way the chest faces, t along the body); otherwise it stays square to the forearm in the arm's own swing
-  if(grip==='neut'){ if(an.hfb){ h=orth3(an.hfb==='t'? S.tdir: S.ant,df); if(len3(h)<.2) h=add3(h,mul3(cross3(df,Z),.2)); }
+  if(grip==='neut'){ if(an.hfb){ h=orth3(an.hfb==='t'? S.tU: S.antU,df); if(len3(h)<.2) h=add3(h,mul3(cross3(df,Z),.2)); }
     else { h=cross3(df,Z); if(len3(h)<.2) h=add3(h,mul3(orth3(S.ant,df),.2)); } h=nrm3(h); }
-  // z: dead level across the body, the wrists bend to keep it there (upright row).
+  // z: across the body, tipping about half way with the forearm as the elbows lift (upright row).
   // lat: across the body; the wrists tip a little so the handles stay close to level even when the forearms lean in
-  else if(grip==='z') h=Z;
+  else if(grip==='z') h=nrm3(sub3(Z,mul3(df,dot3(Z,df)*.45)));
   else { h=sub3(Z,mul3(df,dot3(Z,df)*.4)); if(len3(h)<.2) h=add3(h,mul3(orth3(S.ant,df),.2)); h=nrm3(h); }
   const pm= an.palm||(grip==='neut'? 'in': grip==='z'? 'b': 'pro'), med=[0,0,-s];
   const hint= Array.isArray(pm)? add3(add3(mul3(S.ant,pm[0]),mul3(S.tdir,pm[1])),mul3(med,pm[2])): pm==='sup'? a.fF: pm==='in'? med: pm==='a'? S.ant: pm==='b'? mul3(S.ant,-1)
@@ -8809,10 +8834,10 @@ function dbPlace(an,S,size){
     // hangs under it, pulled straight down by its weight; when the hands speed up or slow down it swings a little
     else { const v=hangDir(), Tp=add3(add3(H,mul3(df,4)),mul3(v,-2.5)); out.push({c:add3(Tp,mul3(v,half)),u:v,tags:tg}); } }
   if(BARS[db]){ const sp=BARS[db], tg=['db-1','db1','hd-1','hd1','wr-1','wr1'];
-    if(db==='barback'){ out.push({c:add3(add3(S.neckB,mul3(S.tdir,-4)),mul3(S.ant,-7*S.bw)),u:[0,0,1],tags:tg.concat(['torso','neck','sh-1','sh1']),kind:'bar',size:sp.size,half:sp.half,pw:sp.pw}); }
+    if(db==='barback'){ out.push({c:add3(add3(S.neckB,mul3(S.tU,-4)),mul3(S.antU,-7*S.bw)),u:S.latU,tags:tg.concat(['torso','neck','sh-1','sh1']),kind:'bar',size:sp.size,half:sp.half,pw:sp.pw}); }
     else if(S.arms[-1]&&S.arms[1]){ const H=lerp3(S.arms[-1].H,S.arms[1].H,.5), d=sub3(S.arms[1].H,S.arms[-1].H), u= len3(d)>2? nrm3(d): [0,0,1];
       out.push({c:H,u,tags:tg,kind:'bar',size:sp.size,half:sp.half,pw:sp.pw}); } }
-  if(db==='barhip'&&S.dbc){ const sp=BARS.bar; out.push({c:add3(S.dbc,mul3(S.ant,3)),u:[0,0,1],tags:['db-1','db1','hd-1','hd1','wr-1','wr1','dbh','torso'],kind:'bar',size:sp.size,half:sp.half,pw:sp.pw}); }
+  if(db==='barhip'&&S.dbc){ const sp=BARS.bar; out.push({c:S.dbc,u:[0,0,1],tags:['db-1','db1','hd-1','hd1','wr-1','wr1','dbh','torso'],kind:'bar',size:sp.size,half:sp.half,pw:sp.pw}); }
   if(db==='roller'&&S.legs[-1]&&S.legs[1]){ const A=lerp3(S.legs[-1].A,S.legs[1].A,.5), o=an.roll||[0,0]; out.push({c:add3(A,[o[0],o[1],0]),u:[0,0,1],tags:['an-1','an1','ft-1','ft1','roller'],kind:'roller',size:4.2,half:15}); }
   if(db==='kb'||db==='kbn'){ const ss= db==='kbn'? [-1]: [-1,1]; if(ss.every(k=>S.arms[k])){ const H=ss.map(k=>S.arms[k].H).reduce((x,y)=>lerp3(x,y,.5)), E=ss.map(k=>S.arms[k].E).reduce((x,y)=>lerp3(x,y,.5)), df=nrm3(sub3(H,E)), r=KBR;
     const dn= grip==='bell'? hangDir(): df; out.push({c:add3(H,mul3(dn,r+3.5)),u:mul3(dn,-1),tags:['db-1','db1','hd-1','hd1','wr-1','wr1'],kind:'kb',size:r}); } }
@@ -8829,7 +8854,7 @@ function drawView(an,P,m,cam,bld,props){
   parts.push(T(limb3(S.hip,S.neckB,'torso',S.ant,1,m,cam,{prof:tp,sc:bw}),['torso','neck','head','hp-1','hp1','gl-1','gl1','sh-1','sh1'],'core',{ell:S.ant}));
   // upper traps: neck to each shoulder
   for(const s of [-1,1]){ const a=S.arms[s]; const sh=a? a.sh: add3(S.neckB,[0,0,s*15*bw]);
-    parts.push(T(limb3(add3(S.neckB,mul3(S.tdir,3)),sh,'trap',S.tdir,s,m,cam,{sc:bw,bias:3}),['torso','neck','sh'+s],'core')); }
+    parts.push(T(limb3(add3(S.neckB,mul3(S.tU,3)),sh,'trap',S.tU,s,m,cam,{sc:bw,bias:3}),['torso','neck','sh'+s],'core')); }
   // glutes
   for(const s of [-1,1]){ const c=add3(add3([S.hip[0],S.hip[1],S.hip[2]+s*7.6*bw],mul3(S.ant,-4.8*bw)),mul3(S.tdir,-1.2));
     const g1=sphere(c,8*bw,'',cam), w=m.glutes||0;
@@ -8857,13 +8882,15 @@ function drawView(an,P,m,cam,bld,props){
     parts.push(T(limb3(a.sh,a.E,'uarm',a.fU,s,m,cam,{sc:bw,mute}),['sh'+s,'el'+s],ch,{oc:ch+'u'}));
     const du=nrm3(sub3(a.E,a.sh)); parts.push(T(limb3(add3(a.sh,mul3(du,-3.5)),add3(a.sh,mul3(du,11)),'delt',a.fU,s,m,cam,{sc:bw,mute,bias:30}),['sh'+s,'dl'+s],ch,{oc:ch+'u'}));
     parts.push(T(limb3(a.E,a.H,'farm',a.fF,s,m,cam,{sc:bw,mute,bias:.3}),['el'+s,'wr'+s],ch,{oc:ch+'l'}));
-    const df= a.flat? [1,0,0]: nrm3(sub3(a.H,a.E)); parts.push(T(limb3(add3(a.H,mul3(df,-1)),add3(a.H,mul3(df,a.flat?7:5.5)),'hand',a.flat?[0,-1,0]:a.fF,s,{},cam,{sc:bw,regs:[],bias:.6}),['wr'+s,'db'+s,'hd'+s],ch,{oc:ch+'l'}));
+    const df= a.flat? (a.fd||[1,0,0]): nrm3(sub3(a.H,a.E)); parts.push(T(limb3(add3(a.H,mul3(df,-1)),add3(a.H,mul3(df,a.flat?7:5.5)),'hand',a.flat?(a.bn||[0,-1,0]):a.fF,s,{},cam,{sc:bw,regs:[],bias:.6}),['wr'+s,'db'+s,'hd'+s],ch,{oc:ch+'l'}));
     parts.push(T(sphere(a.E,4.5*bw,'',cam,-30),['el'+s],ch,{oc:ch+'l'}), T(sphere(a.H,2.9*bw,'',cam,-30),['wr'+s],ch,{oc:ch+'l'}));
   }
   for(const q of dbPlace(an,S,size)) parts.push(...(q.kind==='roller'? roller(q.c,q.u,q.size,q.half,cam,q.tags): q.kind==='kb'? kettlebell(q.c,q.u,q.size,cam,q.tags): q.kind==='bar'? dumbbell(q.c,q.u,q.size,cam,q.tags,q.half,q.pw): dumbbell(q.c,q.u,size,cam,q.tags)));
   // cables and bands: a cord from one point to another
   // (k: cable, band, or for gym kit bar (a metal rod: landmine, machine arm, trap bar), plate (a weight plate, r its radius) and pad)
-  for(const ln of (an.lines||[])){ const A=ptRef(S,ln.a), B=ptRef(S,ln.b), pa=proj(A,cam), pb=proj(B,cam), lk=LINEK[ln.k]||LINEK.cable, rr=ln.r||lk.r, sw=lk.sw||2*rr*(cam.s||1); if(DBEXT) for(const p of [pa,pb]) DBEXT.push([p[0],p[1],lk.sw? 1: rr*(cam.s||1)]);
+  for(const ln of (an.lines||[])) if(lineBends(ln)){ const lk=LINEK[ln.k]||LINEK.cable, Q=linePts(S,ln), n=Q.length, m=Q.closed? n: n-1; for(let i=0;i<m;i++){ const A=Q[i], B=Q[(i+1)%n], pa=proj(A,cam), pb=proj(B,cam); if(DBEXT) DBEXT.push([pa[0],pa[1],1],[pb[0],pb[1],1]);
+      parts.push({d:depthOf(lerp3(A,B,.5),cam), s:`<line x1="${r1(pa[0])}" y1="${r1(pa[1])}" x2="${r1(pb[0])}" y2="${r1(pb[1])}" stroke-width="${r1(lk.sw||2*lk.r*(cam.s||1))}" stroke-linecap="round" class="${lk.cl}"/>`, g:{a:A,b:B,r:lk.r,tags:['line'],kind:'line'}}); } }
+  for(const ln of (an.lines||[])) if(!lineBends(ln)){ const A=ptRef(S,ln.a), B=ptRef(S,ln.b), pa=proj(A,cam), pb=proj(B,cam), lk=LINEK[ln.k]||LINEK.cable, rr=ln.r||lk.r, sw=lk.sw||2*rr*(cam.s||1); if(DBEXT) for(const p of [pa,pb]) DBEXT.push([p[0],p[1],lk.sw? 1: rr*(cam.s||1)]);
     parts.push({d:depthOf(lerp3(A,B,.5),cam), s:`<line x1="${r1(pa[0])}" y1="${r1(pa[1])}" x2="${r1(pb[0])}" y2="${r1(pb[1])}" stroke-width="${r1(sw)}" stroke-linecap="${ln.k==='plate'?'butt':'round'}" class="${lk.cl}"/>`, g:{a:A,b:B,r:rr,tags:['db-1','db1','hd-1','hd1','wr-1','wr1','line'],kind:'line'}}); }
   parts.forEach((p,i)=>{ if(!p.ch){ p.ch='x'+i; p.oc=p.ch; } });
   const ord=orderParts(parts,cam);
@@ -9023,12 +9050,12 @@ function standSVG(bld,m,view){ view=view||'front';
   if(typeof GL!=='undefined'&&GL.ok) return `<canvas class="figsvg figc stand" data-fig="STAND" data-mode="${view}" data-bld='${esc(JSON.stringify(bld))}'${m?` data-m='${JSON.stringify(m)}'`:''} style="aspect-ratio:${view==='side'?'100 / 170':'124 / 170'}" aria-hidden="true"></canvas>`; C0=mkCtx('s'+(++FIGN)+'_'); C0.defs+=HB(C0.p); const P=poseAt(STAND,0), cam=camera('front',120,STAND); const {body,shadow}=drawView(STAND,P,m||{},cam,bld);
   return `<svg viewBox="0 0 150 190" class="figsvg stand" aria-hidden="true"><defs>${C0.defs}</defs>${floorAndShadow(cam,100,140)}${shadow}${body}</svg>`; }
 const ease = x => x<.5? 4*x*x*x : 1-((-2*x+2)**3)/2;
-// a clip with ease:'mj' moves on the minimum-jerk curve a real reach follows: a gentler start and finish than ease, and a
-// peak speed of about 1.9 times the average instead of 3, so a limb never looks like it snaps through the middle of a rep
+// reps move on the minimum-jerk curve a real reach follows: a gentler start and finish than ease, and a peak speed of about
+// 1.9 times the average instead of 3, so a limb never looks like it snaps through the middle of a rep (ease:'cubic' keeps the old one)
 const easeMJ = x => x*x*x*(10+x*(6*x-15));
 function phaseAt(an,sec){
   if(an.loop) return {u:(sec%an.loop)/an.loop, lab:an.lAB, n:0};
-  const hA=an.hA||0, hB=an.hB||0, c=hA+an.tAB+hB+an.tBA, ez= an.ease==='mj'? easeMJ: ease;
+  const hA=an.hA||0, hB=an.hB||0, c=hA+an.tAB+hB+an.tBA, ez= an.ease==='cubic'? ease: easeMJ;
   let t=sec % c;
   if(t<hA) return {u:0, lab:an.lA||an.lAB, n:0};
   t-=hA; if(t<an.tAB) return {u:ez(t/an.tAB), lab:an.lAB, n:an.tAB};
@@ -9120,6 +9147,7 @@ const GL={ok:false};
     floor:new THREE.MeshBasicMaterial({color:'#ece5dc'}),
     cable:new THREE.MeshStandardMaterial({color:'#4a4541',roughness:.5,metalness:.4}),
     band:new THREE.MeshStandardMaterial({color:'#C8693F',roughness:.7}),
+    rope:new THREE.MeshStandardMaterial({color:'#3b3531',roughness:.95}),
   };
   // soft contact shadow
   const shTex=(()=>{ const c=document.createElement('canvas'); c.width=c.height=64; const x=c.getContext('2d'), g=x.createRadialGradient(32,32,2,32,32,31);
@@ -9439,7 +9467,7 @@ const GL={ok:false};
      the front, outer side and back of the leg start on the torso's edge, and the inner side starts on a seam that runs
      under the body from the back to the front. Going down, the leg grows out of the shape the body would have had
      (hips and seat carried on below the edge) into the leg itself, so hip, seat, groin and thigh are one surface. */
-  function joinPelvis(p,tor,k1,hipJ){ const z=p.cz, P=p.o.geometry.attributes.position, C=z.C, e=tor.o.matrix.elements, tz=tor.tz, L0=tor.L0, tc=tz.cut, bw=tz.bw;
+  function joinPelvis(p,tor,k1,hipJ){ const z=p.cz, P=p.o.geometry.attributes.position, C=z.C, e=tor.pm||tor.o.matrix.elements, tz=tor.tz, L0=tor.L0, tc=tz.cut, bw=tz.bw;
     const X=[e[0],e[1],e[2]], Yk=[e[4],e[5],e[6]], Zt=[e[8],e[9],e[10]], o=[e[12],e[13],e[14]];
     const W=(lx,ly,lz)=>[o[0]+X[0]*lx+Yk[0]*ly+Zt[0]*lz, o[1]+X[1]*lx+Yk[1]*ly+Zt[1]*lz, o[2]+X[2]*lx+Yk[2]*ly+Zt[2]*lz];
     const hv=V(hipJ), side= dot3([hv.x-o[0],hv.y-o[1],hv.z-o[2]],X)>=0? 1: -1;
@@ -9534,7 +9562,7 @@ const GL={ok:false};
     const chain=(id,s,mute,capA,capB,A,B,angs)=>{ const z=chainGeo({prof:A.prof,L0:A.L0,bl:BUMPS[A.key]},{prof:B.prof,L0:B.L0,bl:BUMPS[B.key]},A.key==='uarm'?bwA:bwL,s>0,A.key==='uarm'?defA:defL,capA,capB,angs);
       const o=new THREE.Mesh(z.g,matFor(chainTex(A.key,B.key,m,mute,z.vA))); o.matrixAutoUpdate=false; o.frustumCulled=false; scene.add(o); parts.push({id,kind:'chain',o,cz:z,s}); };
     const rf=x=>x&&typeof x==='object'&&!Array.isArray(x)? x.r: x;   // a line end given as an offset from a hand still means the hand holds it
-    const holds= (an.db&&an.db!=='none'&&an.db!=='hip'&&an.db!=='knee'&&an.db!=='barback'&&an.db!=='roller')||(an.props||[]).some(p=>p.b==='pbar')||(an.lines||[]).some(l=>/^[HR]/.test(rf(l.a))||/^[HR]/.test(rf(l.b)));
+    const holds= (an.db&&an.db!=='none'&&an.db!=='hip'&&an.db!=='knee'&&an.db!=='barback'&&an.db!=='roller')||(an.props||[]).some(p=>p.b==='pbar')||(an.lines||[]).some(l=>(l.path||[l.a,l.b]).some(x=>/^[HR]/.test(rf(x))));
     const ball=(id,r,w,ell)=>{ const gg=new THREE.SphereGeometry(r,28,18); if(ell) gg.scale(...ell); parts.push({id,kind:'ball',o:mesh(gg,matFor(w>0? gluteTex(w): null))}); };
     // the torso stops just above the hip joints. Each leg's top ring follows half of that edge (front middle, round the outer hip,
     // to the back middle) and then a seam back to the front along the middle, so its angles are those of the edge seen from the hip joint
@@ -9566,8 +9594,11 @@ const GL={ok:false};
     else if(an.db==='roller'){ const g=new THREE.Group(); g.matrixAutoUpdate=false; g.add(new THREE.Mesh(new THREE.CylinderGeometry(4.2,4.2,30,20),MAT.pad)); scene.add(g); dbs.push(g); }
     else { const nDb= an.db==='pair'? 2: (an.db&&an.db!=='none')? 1: 0; for(let i=0;i<nDb;i++) dbs.push(dbGroup(size,size*1.25+4,size*.62)); }
     // cables and bands
-    const cords=(an.lines||[]).map(ln=>{ const lk=LINEK[ln.k]||LINEK.cable, r=ln.r||lk.r, gg=new THREE.CylinderGeometry(r,r,1,ln.k==='plate'?28:ln.k==='bar'||ln.k==='pad'?14:8); gg.translate(0,.5,0);
-      const o=new THREE.Mesh(gg,{band:MAT.band,bar:MAT.bar,plate:MAT.iron,pad:MAT.pad}[ln.k]||MAT.cable); o.matrixAutoUpdate=false; scene.add(o); return {o,ln}; });
+    const cords=(an.lines||[]).map(ln=>{ if(lineBends(ln)){ const o=new THREE.Mesh(new THREE.BufferGeometry(),{band:MAT.band,rope:MAT.rope}[ln.k]||MAT.cable); o.matrixAutoUpdate=false; o.frustumCulled=false; scene.add(o); return {o,ln,tube:1}; }
+      // slab: a flat plate between two points, w wide each way (a leg press sled under both feet)
+      if(ln.k==='slab'){ const gg=new THREE.BoxGeometry(2*(ln.w||16),1,ln.th||4); gg.translate(0,.5,0); const o=new THREE.Mesh(gg,MAT.pad); o.matrixAutoUpdate=false; scene.add(o); return {o,ln}; }
+      const lk=LINEK[ln.k]||LINEK.cable, r=ln.r||lk.r, gg=new THREE.CylinderGeometry(r,r,1,ln.k==='plate'?28:ln.k==='bar'||ln.k==='pad'?14:8); gg.translate(0,.5,0);
+      const o=new THREE.Mesh(gg,{band:MAT.band,rope:MAT.rope,bar:MAT.bar,plate:MAT.iron,pad:MAT.pad}[ln.k]||MAT.cable); o.matrixAutoUpdate=false; scene.add(o); return {o,ln}; });
     // props
     const props=[], box=(a,b,mat,tag)=>{ const o=new THREE.Mesh(new THREE.BoxGeometry(b[0]-a[0],b[1]-a[1],b[2]-a[2]),mat); o.position.copy(V([(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2])); scene.add(o); props.push({o,tag}); };
     for(const p of (an.props||[])){
@@ -9582,7 +9613,7 @@ const GL={ok:false};
       // a block or cable tower off to one side (z) hides only when it's between the camera and the body
       else if(p.b==='blk'&&p.z) box([p.x,p.y,p.z-(p.d||13)],[p.x+p.w,p.y+p.h,p.z+(p.d||13)],MAT.pad,{zs:Math.sign(p.z)});
       else if(p.b==='cable'&&p.z){ box([p.x-5,p.top||22,p.z-9],[p.x+5,GY,p.z+9],MAT.leg,{zs:Math.sign(p.z)}); const o=new THREE.Mesh(new THREE.CylinderGeometry(3.6,3.6,3,20),MAT.iron); o.rotation.x=Math.PI/2; o.position.copy(V([p.x,p.y,p.z])); scene.add(o); props.push({o,tag:{zs:Math.sign(p.z)}}); }
-      else if(p.b==='blk') box([p.x,p.y,-(p.d||13)],[p.x+p.w,p.y+p.h,p.d||13],MAT.pad,{wall:p.x+p.w/2});
+      else if(p.b==='blk') box([p.x,p.y,-(p.d||13)],[p.x+p.w,p.y+p.h,p.d||13],MAT.pad,(p.d||13)<=6||p.y>=150? undefined: {wall:p.x+p.w/2});   // thin or low ones never block the view, so they always show
       else if(p.b==='pulley'){ const o=new THREE.Mesh(new THREE.CylinderGeometry(3.6,3.6,3,20),MAT.iron); o.rotation.x=Math.PI/2; o.position.copy(V([p.x,p.y,0])); scene.add(o); props.push({o}); }
       else if(p.b==='pbar'){ box([p.x-2,p.y-16,-44],[p.x+2,p.y+2,-39],MAT.leg); box([p.x-2,p.y-16,39],[p.x+2,p.y+2,44],MAT.leg);
         const o=new THREE.Mesh(new THREE.CylinderGeometry(1.4,1.4,82,14),MAT.bar); o.rotation.x=Math.PI/2; o.position.copy(V([p.x,p.y,0])); scene.add(o); props.push({o}); }
@@ -9602,6 +9633,24 @@ const GL={ok:false};
 
   const SHARED=new Set(Object.values(MAT)), isShared=mt=>SHARED.has(mt);
   function disposeRig(r){ r.scene.traverse(o=>{ if(o.geometry) o.geometry.dispose(); const mt=o.material; if(mt&&!isShared(mt)){ if(mt.map) mt.map.dispose(); mt.dispose(); } }); }
+  // a bent cord: a thin tube through a run of points, rounded where it turns, rebuilt in place each frame
+  function tubeGeo(cd,Q,r){ const closed=!!Q.closed, NR=7; let P=Q;
+    if(!closed&&Q.length<8){ P=[Q[0]]; for(let i=1;i<Q.length-1;i++){ const a=Q[i-1], b=Q[i], c=Q[i+1], d=Math.min(2.2,len3(sub3(a,b))*.45,len3(sub3(c,b))*.45), p=add3(b,mul3(nrm3(sub3(a,b)),d)), q=add3(b,mul3(nrm3(sub3(c,b)),d)); for(const t of [0,.33,.67,1]) P.push(add3(add3(mul3(p,(1-t)*(1-t)),mul3(b,2*t*(1-t))),mul3(q,t*t))); } P.push(Q[Q.length-1]); }
+    const n=P.length+(closed?1:0), pos=[], nor=[]; let f=null;
+    for(let i=0;i<n;i++){ const k=i%P.length, a=P[closed? (k-1+P.length)%P.length: Math.max(0,k-1)], b=P[closed? (k+1)%P.length: Math.min(P.length-1,k+1)], u=nrm3(sub3(b,a)); let g= f? orth3(f,u): orth3(Math.abs(u[1])<.9? [0,1,0]: [1,0,0],u); if(len3(g)<1e-3) g=orth3([0,0,1],u); f=nrm3(g); const h=cross3(u,f);
+      for(let j=0;j<=NR;j++){ const t=j/NR*2*Math.PI, d=add3(mul3(f,Math.cos(t)),mul3(h,Math.sin(t))), w=add3(P[k],mul3(d,r)); pos.push(w[0],-w[1],-w[2]); nor.push(d[0],-d[1],-d[2]); } }
+    const G=cd.o.geometry; if(cd.n!==n){ cd.n=n; G.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); G.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3)); const ix=[], C=NR+1; for(let i=0;i<n-1;i++) for(let j=0;j<NR;j++){ const a=i*C+j; ix.push(a,a+1,a+C,a+1,a+C+1,a+C, a,a+C,a+1,a+1,a+C,a+C+1); } G.setIndex(ix); }
+    else { G.attributes.position.array.set(pos); G.attributes.normal.array.set(nor); G.attributes.position.needsUpdate=true; G.attributes.normal.needsUpdate=true; } }
+  /* Curl and turn the trunk: every point of its surface is carried along the bent centre line (spineAt in fig3d.js), the
+     pelvis staying square to the legs. Runs last, on the shape the neck bend and the shrug have already made. */
+  function restTrunk(p){ if(!p.bent) return; const g=p.o.geometry.attributes; g.position.array.set(p.r0); g.normal.array.set(p.n0); p.bent=false; }
+  function bendTrunk(p,S){ if(!S.cv&&!S.tw&&!S.rl) return; const P=p.o.geometry.attributes.position, N=p.o.geometry.attributes.normal, L0=p.L0, c=rad(S.cv), ch=len3(sub3(S.neckB,S.hip))/L0, X=V(S.tdir).cross(V(S.ant)), sg=X.dot(V(S.lat))>=0? 1: -1, n=P.count;
+    for(let i=0;i<n;i++){ const x=P.getX(i), y=P.getY(i), z=P.getZ(i), s=y/L0, q=Math.max(0,Math.min(1,s)), a=-c/2+c*q, w=-rad(S.tw)*smo01((q-.05)/.8), cw=Math.cos(w), sw=Math.sin(w), ca=Math.cos(a), sa=Math.sin(a);
+      const lx=x*cw+sg*z*sw, lz=z*cw-sg*x*sw; let cy,cz; if(Math.abs(c)<.001){ cy=L0*q; cz=0; } else { cy=L0*(Math.sin(a)+Math.sin(c/2))/c; cz=L0*(Math.cos(c/2)-Math.cos(a))/c; } cy+=(s-q)*L0*ca; cz+=(s-q)*L0*sa;
+      const [h,off]=leanAt(S,s), ch2=Math.cos(h), sh2=Math.sin(h), o=sg*lx, uC=-o*sh2;
+      P.setXYZ(i,sg*(o*ch2+off),(cy-lz*sa+uC*ca)/ch,cz+lz*ca+uC*sa);
+      const nx=N.getX(i), ny=N.getY(i), nz=N.getZ(i), mx=nx*cw+sg*nz*sw, mz=nz*cw-sg*nx*sw; const mo=sg*mx, nl=mo*ch2+ny*sh2, nu=ny*ch2-mo*sh2; N.setXYZ(i,sg*nl,nu*ca-mz*sa,mz*ca+nu*sa); }
+    P.needsUpdate=true; N.needsUpdate=true; p.bent=true; }
   /* place every part for a pose */
   const M4=new THREE.Matrix4(), tmpS=new THREE.Vector3();
   function frame(o,A,B,fHint,L0){ // limb from A to B, front toward fHint
@@ -9614,28 +9663,33 @@ const GL={ok:false};
     const S=skeleton(an,P,bld), bw=S.bw, get={}; for(const p of rig.parts) get[p.id]=p; TB=(get.torso.tz&&get.torso.tz.tb)||NEUT;
     const lf=(id,A,B,f)=>{ const p=get[id]; p.o.visible=true; frame(p.o,A,B,f,p.L0); };
     const bl=(id,c)=>{ const p=get[id]; p.o.visible=true; tmpS.set(1,0,0); place(p.o,V(c),new THREE.Vector3(1,0,0),new THREE.Vector3(0,1,0),new THREE.Vector3(0,0,1)); };
+    { const tr=get.torso; if(!tr.r0){ tr.r0=Float32Array.from(tr.o.geometry.attributes.position.array); tr.n0=Float32Array.from(tr.o.geometry.attributes.normal.array); } restTrunk(tr); }
     lf('torso',S.hip,S.neckB,S.ant); get.torso.bnAcc=null;
-    bendAt(get.torso,S.neckB,nrm3(sub3(S.headC,S.neckB)),1,0,8,'tail',2.5);
-    shrug(get.torso,P.sh||0,bw);
+    // the neck turns toward the head as seen from the chest (the same thing as the plain direction while the trunk is straight)
+    { const hu=nrm3(sub3(S.headC,S.neckB)), hv= S.cv||S.tw||S.rl? add3(add3(mul3(S.tdir,dot3(hu,S.tU)),mul3(S.ant,dot3(hu,S.antU))),mul3(S.lat,dot3(hu,S.latU))): hu;
+      bendAt(get.torso,S.neckB,hv,1,0,8,'tail',2.5); }
+    shrug(get.torso,P.sh||0,bw); bendTrunk(get.torso,S);
+    // the pelvis end of the trunk, square to the legs, for the join at the hips
+    { const X=new THREE.Vector3().crossVectors(V(S.pdir),V(S.pant)); get.torso.pm= S.pc? [X.x,X.y,X.z,0, ...V(S.pdir).toArray(),0, ...V(S.pant).toArray(),0, ...V(sub3(S.pc,mul3(S.pdir,.01*L.T))).toArray(),1]: null; }
     { const hUp=nrm3(sub3(S.headC,S.neckB)), Y=V(hUp), Z=V(S.headAnt), X=new THREE.Vector3().crossVectors(Y,Z).normalize(); Z.crossVectors(X,Y).normalize();
       place(get.head.o,V(add3(add3(S.headC,mul3(hUp,-.4)),mul3(S.headAnt,1.0*bw))),X,Y,Z); }
     for(const s of [-1,1]){
-      const a=S.arms[s], sh=a? a.sh: add3(S.neckB,[0,0,s*15*bw]);
+      const a=S.arms[s];
       if(a){ const du=nrm3(sub3(a.E,a.sh));
         // the shoulder cap sits a little in from the joint, over the top corner of the chest, so the two read as one rounded shoulder
-        poseChain(get['arm'+s],add3(add3(a.sh,mul3(du,.2)),[0,0,-s*1.1*bw]),a.E,a.H,a.fU,a.fF,4.5*bw);
+        poseChain(get['arm'+s],add3(add3(a.sh,mul3(du,.2)),mul3(S.latU,-s*1.1*bw)),a.E,a.H,a.fU,a.fF,4.5*bw);
         // a hand flat on the floor points forward; an empty hand hangs relaxed with the palm toward the body; a hand on a
         // handle wraps it the way the grip says. fl blends flat and free so a hand lifting off the floor turns smoothly.
         const fl=a.fl||0, dfa=nrm3(sub3(a.H,a.E)), hp=get['hand'+s], relax=!rig.holds&&fl<1;
         const lat= relax? nrm3(cross3(dfa,a.fF)): null, fr= rig.holds&&fl<.5? gripOf(an,S,s).palm: relax? mul3(lat,(lat[2]*s<0?-1:1)): [0,-1,0];
-        const df= fl>0? nrm3(add3(mul3([1,0,0],fl),mul3(dfa,1-fl))): dfa, front= fl>0? add3(mul3([0,-1,0],fl),mul3(fr,1-fl)): fr;
+        const df= fl>0? nrm3(add3(mul3(a.fd||[1,0,0],fl),mul3(dfa,1-fl))): dfa, front= fl>0? add3(mul3(a.bn||[0,-1,0],fl),mul3(fr,1-fl)): fr;
         lf('hand'+s,add3(a.H,mul3(df,-1.2)),add3(a.H,mul3(df,hp.L0-1.2)),front);
         if(hp.o.userData.relax){ const r2=relax&&fl<.5; for(const o of hp.o.userData.open) o.visible=!r2; for(const o of hp.o.userData.relax) o.visible=r2; }
         bl('wri'+s,a.H); }
       else for(const id of ['arm','hand','wri']) get[id+s].o.visible=false;
       const lg=S.legs[s];
       if(lg){ const ta=nrm3(sub3(lg.K,lg.hipJ)), sa=nrm3(sub3(lg.A,lg.K));
-        get['leg'+s].fA=[ta[1],-ta[0],0]; poseChain(get['leg'+s],lg.hipJ,lg.K,lg.A,[ta[1],-ta[0],0],[sa[1],-sa[0],0],6*bw,{dir:S.tdir,f:S.ant,r:8*bw,join:get.torso}); lf('foot'+s,lg.heel,lg.ball,[0,-1,0]); lf('toes'+s,lg.ball,lg.toe,[0,-1,0]);
+        get['leg'+s].fA=[ta[1],-ta[0],0]; poseChain(get['leg'+s],lg.hipJ,lg.K,lg.A,[ta[1],-ta[0],0],[sa[1],-sa[0],0],6*bw,{dir:S.pdir,f:S.pant,r:8*bw,join:get.torso}); lf('foot'+s,lg.heel,lg.ball,[0,-1,0]); lf('toes'+s,lg.ball,lg.toe,[0,-1,0]);
         bl('ank'+s,lg.A); }
     }
     joinNormals(get.torso,[get['leg-1'],get['leg1']]);
@@ -9643,7 +9697,7 @@ const GL={ok:false};
     rig.dbs.forEach((g,i)=>{ const q=dp[i]; if(!q){ g.visible=false; return; } g.visible=true;
       const Y=V(q.u).normalize(), ref=Math.abs(Y.y)<.9? new THREE.Vector3(0,1,0): new THREE.Vector3(1,0,0), X=new THREE.Vector3().crossVectors(Y,ref).normalize(), Z=new THREE.Vector3().crossVectors(X,Y);
       place(g,V(q.c),X,Y,Z); });
-    for(const cd of rig.cords){ const A=ptRef(S,cd.ln.a), B=ptRef(S,cd.ln.b); frame(cd.o,A,B,[0,0,1],1); }
+    for(const cd of rig.cords){ if(cd.tube){ tubeGeo(cd,linePts(S,cd.ln),cd.ln.r||(LINEK[cd.ln.k]||LINEK.cable).r); continue; } const A=ptRef(S,cd.ln.a), B=ptRef(S,cd.ln.b); frame(cd.o,A,B,cd.ln.k==='slab'? orth3([1,0,0],nrm3(sub3(B,A))): [0,0,1],1); }
     // contact shadow under whatever is near the floor
     const pts=[]; for(const s of [-1,1]){ const lg=S.legs[s]; if(lg) pts.push(lg.toe,lg.heel,lg.K); const a=S.arms[s]; if(a) pts.push(a.H); } pts.push(S.hip,S.neckB);
     const low=pts.filter(p=>p[1]>GY-30); rig.sh.visible=low.length>0; let x0=1e9,x1=-1e9; for(const p of low){ x0=Math.min(x0,p[0]); x1=Math.max(x1,p[0]); }
