@@ -6,7 +6,7 @@
    three.js gets (x, -y, -z), which is a rotation, so all the camera maths carries over. */
 const GL={ok:false};
 (function(){
-  if(typeof THREE==='undefined'||!FB.make) return;
+  if(typeof THREE==='undefined'||!FB.make||!KIT) return;
   let R=null;
   try{ const cv=document.createElement('canvas'); R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,preserveDrawingBuffer:true,powerPreference:'low-power'}); }catch(e){ R=null; }
   if(!R||!R.getContext()) return;
@@ -14,7 +14,8 @@ const GL={ok:false};
   GL.ok=true; GL.R=R;
   const V=(p)=>new THREE.Vector3(p[0],-p[1],-p[2]);
   // the body comes from figbody.js; everything else in the picture shares its matte studio finish
-  const MAT={ iron:FB.plain('#34343f',.42), bar:FB.plain('#a9abb8',.8), pad:FB.plain('#4a4757',.12), leg:FB.plain('#6d6c7c',.35), step:FB.plain('#5b5866',.08), wall:FB.plain('#d9d3cf',0), cable:FB.plain('#2f2f3a',.4), band:FB.plain('#e0744a',.1), rope:FB.plain('#3a3a46',.03) };
+  // and the kit from figkit.js
+  const MAT=KIT.M;
   /* the parts of one exercise, built once and re-posed every frame */
   const RIGS=new Map(), FC={value:new THREE.Color('#ece5dc')};
   GL.torsoDims=FB.torsoDims;
@@ -36,43 +37,31 @@ const GL={ok:false};
     const fig=FB.make(scene,bld,{lod:FB.lodFor(bld,px||500)}); fig.heat(m,/arm|both/.test(nf),/leg|both/.test(nf));
     // what the hands hold: dumbbells, a barbell or handle, or a kettlebell
     const size=DBSIZE[an.wt||'25']||7.6, dbs=[];
-    const dbGroup=(sz,half,pw)=>{ const g=new THREE.Group(); g.matrixAutoUpdate=false;
-      const hd=new THREE.Mesh(new THREE.CylinderGeometry(sz?1.25:1.1,sz?1.25:1.1,sz? 2*half-pw: 2*half,12),MAT.bar); g.add(hd);
-      if(sz) for(const sg of [-1,1]){ const pl=new THREE.Mesh(new THREE.CylinderGeometry(sz,sz,pw,28),MAT.iron); pl.position.y=sg*(half-pw/2); g.add(pl);
-        const hub=new THREE.Mesh(new THREE.CylinderGeometry(sz*.42,sz*.42,pw+.6,16),MAT.bar); hub.position.y=sg*(half-pw/2); g.add(hub); }
-      scene.add(g); return g; };
-    const kbGroup=r=>{ const g=new THREE.Group(); g.matrixAutoUpdate=false; g.add(new THREE.Mesh(new THREE.SphereGeometry(r,28,20),MAT.iron));
-      const hd=new THREE.Mesh(new THREE.TorusGeometry(r*.55,1.15,10,24,Math.PI),MAT.iron); hd.position.y=r*.62; g.add(hd); scene.add(g); return g; };
-    if(BARS[an.db]){ const sp=BARS[an.db]; dbs.push(dbGroup(sp.size,sp.half,sp.pw)); }
-    else if(an.db==='kb'||an.db==='kbn') dbs.push(kbGroup(KBR));
-    else if(an.db==='barhip') dbs.push(dbGroup(BARS.bar.size,BARS.bar.half,BARS.bar.pw));
-    else if(an.db==='roller'){ const g=new THREE.Group(); g.matrixAutoUpdate=false; g.add(new THREE.Mesh(new THREE.CylinderGeometry(4.2,4.2,30,20),MAT.pad)); scene.add(g); dbs.push(g); }
-    else { const nDb= an.db==='pair'? 2: (an.db&&an.db!=='none')? 1: 0; for(let i=0;i<nDb;i++) dbs.push(dbGroup(size,size*1.25+4,size*.62)); }
+    const hold=g=>{ const o=new THREE.Group(); o.matrixAutoUpdate=false; o.add(g); scene.add(o); dbs.push(o); return o; };
+    if(BARS[an.db]) hold(an.db==='ez'? KIT.ezbar(BARS.ez): BARS[an.db].size? KIT.barbell(BARS[an.db]): KIT.handle(BARS[an.db]));
+    else if(KBS[an.db]) for(let i=0;i<KBS[an.db];i++) hold(KIT.kettlebell(an.kbr||KBR));
+    else if(an.db==='barhip') hold(KIT.barbell(BARS.bar));
+    else if(an.db==='roller') hold(KIT.roller(4.2,15));
+    else { const nDb= an.db==='pair'? 2: (an.db&&an.db!=='none')? 1: 0; for(let i=0;i<nDb;i++) hold(KIT.dumbbell(size)); }
     // cables and bands
     const cords=(an.lines||[]).map(ln=>{ if(lineBends(ln)){ const o=new THREE.Mesh(new THREE.BufferGeometry(),{band:MAT.band,rope:MAT.rope}[ln.k]||MAT.cable); o.matrixAutoUpdate=false; o.frustumCulled=false; scene.add(o); return {o,ln,tube:1}; }
       // slab: a flat plate between two points, w wide each way (a leg press sled under both feet)
-      if(ln.k==='slab'){ const gg=new THREE.BoxGeometry(2*(ln.w||16),1,ln.th||4); gg.translate(0,.5,0); const o=new THREE.Mesh(gg,MAT.pad); o.matrixAutoUpdate=false; scene.add(o); return {o,ln}; }
-      const lk=LINEK[ln.k]||LINEK.cable, r=ln.r||lk.r, gg=new THREE.CylinderGeometry(r,r,1,ln.k==='plate'?28:ln.k==='bar'||ln.k==='pad'?14:8); gg.translate(0,.5,0);
+      if(ln.k==='slab'){ const gg=KIT.rbox(2*(ln.w||16),1,ln.th||4,.3); gg.translate(0,.5,0); const o=new THREE.Mesh(gg,MAT.pad); o.matrixAutoUpdate=false; scene.add(o); return {o,ln}; }
+      const lk=LINEK[ln.k]||LINEK.cable, r=ln.r||lk.r, gg=KIT.rod(ln.k,r,ln.len);
       const o=new THREE.Mesh(gg,{band:MAT.band,rope:MAT.rope,bar:MAT.bar,plate:MAT.iron,pad:MAT.pad}[ln.k]||MAT.cable); o.matrixAutoUpdate=false; scene.add(o); return {o,ln}; });
-    // props
-    const props=[], box=(a,b,mat,tag)=>{ const o=new THREE.Mesh(new THREE.BoxGeometry(b[0]-a[0],b[1]-a[1],b[2]-a[2]),mat); o.position.copy(V([(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2])); scene.add(o); props.push({o,tag}); };
+    // benches, machines and frames (figkit.js); a tag says when a part would block the view and has to go
+    const props=[], put=(o,at,tag,sc)=>{ o.position.copy(V(at)); if(sc) o.scale.set(...sc); scene.add(o); props.push({o,tag}); }, box=(a,b,mat,tag)=>put(new THREE.Mesh(new THREE.BoxGeometry(b[0]-a[0],b[1]-a[1],b[2]-a[2]),mat),[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2],tag);
     for(const p of (an.props||[])){
-      if(p.b==='bench'){ box([p.x,BT,-13],[p.x+p.w,BT+7,13],MAT.pad); box([p.x+5,BT+7,-10],[p.x+11,GY,10],MAT.leg); box([p.x+p.w-11,BT+7,-10],[p.x+p.w-5,GY,10],MAT.leg); }
-      else if(p.b==='benchEnd'){ box([p.x,BT,-46],[p.x+p.w,BT+7,46],MAT.pad); box([p.x+p.w/2-3,BT+7,-30],[p.x+p.w/2+3,GY,-24],MAT.leg); box([p.x+p.w/2-3,BT+7,24],[p.x+p.w/2+3,GY,30],MAT.leg); }
-      else if(p.b==='step') box([p.x,GY-p.h,-15],[p.x+p.w,GY,15],MAT.step);
+      if(p.b==='bench') KIT.bench(put,p,BT,GY); else if(p.b==='benchEnd') KIT.benchEnd(put,p,BT,GY); else if(p.b==='step') KIT.step(put,p,GY);
       else if(p.b==='wall') box([p.x,24,-40],[p.x+6,GY,40],MAT.wall,{wall:p.x});
       else if(p.b==='sidewall') box([p.x,24,p.z],[p.x+p.w,GY,p.z+6],MAT.wall,{side:1});
       // a pad at an angle (see tiltGeo in fig3d.js), with its legs
-      else if(p.b==='tilt'){ const g=tiltGeo(p), o=new THREE.Mesh(new THREE.BoxGeometry(g.len,g.th,2*g.d),p.m==='leg'?MAT.leg:MAT.pad); o.matrixAutoUpdate=false;
-        place(o,V(g.c),V(g.u),V(g.n),V(cross3(g.u,g.n))); scene.add(o); props.push({o}); for(const q of g.posts) box([q[0]-3,q[1],q[2]-g.d*.6],[q[0]+3,GY,q[2]+g.d*.6],MAT.leg); }
-      // a block or cable tower off to one side (z) hides only when it's between the camera and the body
-      else if(p.b==='blk'&&p.z) box([p.x,p.y,p.z-(p.d||13)],[p.x+p.w,p.y+p.h,p.z+(p.d||13)],MAT.pad,{zs:Math.sign(p.z)});
-      else if(p.b==='cable'&&p.z){ box([p.x-5,p.top||22,p.z-9],[p.x+5,GY,p.z+9],MAT.leg,{zs:Math.sign(p.z)}); const o=new THREE.Mesh(new THREE.CylinderGeometry(3.6,3.6,3,20),MAT.iron); o.rotation.x=Math.PI/2; o.position.copy(V([p.x,p.y,p.z])); scene.add(o); props.push({o,tag:{zs:Math.sign(p.z)}}); }
-      else if(p.b==='blk') box([p.x,p.y,-(p.d||13)],[p.x+p.w,p.y+p.h,p.d||13],MAT.pad,(p.d||13)<=6||p.y>=150? undefined: {wall:p.x+p.w/2});   // thin or low ones never block the view, so they always show
-      else if(p.b==='pulley'){ const o=new THREE.Mesh(new THREE.CylinderGeometry(3.6,3.6,3,20),MAT.iron); o.rotation.x=Math.PI/2; o.position.copy(V([p.x,p.y,0])); scene.add(o); props.push({o}); }
-      else if(p.b==='pbar'){ box([p.x-2,p.y-16,-44],[p.x+2,p.y+2,-39],MAT.leg); box([p.x-2,p.y-16,39],[p.x+2,p.y+2,44],MAT.leg);
-        const o=new THREE.Mesh(new THREE.CylinderGeometry(1.4,1.4,82,14),MAT.bar); o.rotation.x=Math.PI/2; o.position.copy(V([p.x,p.y,0])); scene.add(o); props.push({o}); }
-      else if(p.b==='cable'){ box([p.x-5,p.top||22,-9],[p.x+5,GY,9],MAT.leg,{wall:p.x}); const o=new THREE.Mesh(new THREE.CylinderGeometry(3.6,3.6,3,20),MAT.iron); o.rotation.x=Math.PI/2; o.position.copy(V([p.x,p.y,0])); scene.add(o); props.push({o,tag:{wall:p.x}}); }
+      else if(p.b==='tilt') KIT.tilt((o,g)=>{ o.matrixAutoUpdate=false; place(o,V(g.c),V(g.u),V(g.n),V(cross3(g.u,g.n))); scene.add(o); props.push({o}); },put,p,tiltGeo(p),GY);
+      // a block or cable tower off to one side (z) hides only when it's between the camera and the body; thin or low ones never block the view
+      else if(p.b==='blk') KIT.block(put,p,p.z? ((p.d||13)<=8&&p.w<=14? {at:[p.x+p.w/2,p.z],r:Math.max(p.w/2,p.d||13)}: {zs:Math.sign(p.z)}): (p.d||13)<=6||p.y>=150? undefined: {wall:p.x+p.w/2});
+      else if(p.b==='cable') KIT.tower(put,p,GY,{at:[p.x,p.z||0],r:11});
+      else if(p.b==='pulley') KIT.pulley(put,p); else if(p.b==='pbar') KIT.pullbar(put,p);
+      else if(KIT[p.b]&&p.b!=='M') KIT[p.b](put,p,GY);
     }
     // the floor: a soft pool of light with the body's own shadow on it (see FLOOR)
     const ext=extentOf(an), cx=(ext[0]+ext[1])/2, rx=(ext[1]-ext[0])/2+34, sh=new THREE.Mesh(new THREE.PlaneGeometry(2,2),FLOOR());
@@ -82,7 +71,7 @@ const GL={ok:false};
 
   const SHARED=new Set(Object.values(MAT)), isShared=mt=>SHARED.has(mt);
   // the body and hand meshes are shared between figures, so a figure that is forgotten frees only what is its own
-  function disposeRig(r){ r.scene.traverse(o=>{ if(o.geometry&&!FB.owns(o.geometry)) o.geometry.dispose(); const mt=o.material; if(mt&&!isShared(mt)&&!FB.ownsMat(mt)) mt.dispose(); }); }
+  function disposeRig(r){ r.scene.traverse(o=>{ if(o.geometry&&!o.geometry.userData.keep&&!FB.owns(o.geometry)) o.geometry.dispose(); const mt=o.material; if(mt&&!isShared(mt)&&!FB.ownsMat(mt)) mt.dispose(); }); }
   // a bent cord: a thin tube through a run of points, rounded where it turns, rebuilt in place each frame
   function tubeGeo(cd,Q,r){ const closed=!!Q.closed, NR=7; let P=Q;
     if(!closed&&Q.length<8){ P=[Q[0]]; for(let i=1;i<Q.length-1;i++){ const a=Q[i-1], b=Q[i], c=Q[i+1], d=Math.min(2.2,len3(sub3(a,b))*.45,len3(sub3(c,b))*.45), p=add3(b,mul3(nrm3(sub3(a,b)),d)), q=add3(b,mul3(nrm3(sub3(c,b)),d)); for(const t of [0,.33,.67,1]) P.push(add3(add3(mul3(p,(1-t)*(1-t)),mul3(b,2*t*(1-t))),mul3(q,t*t))); } P.push(Q[Q.length-1]); }
@@ -111,7 +100,7 @@ const GL={ok:false};
     rig.fig.pose(S,P,H);
     const dp=dbPlace(an,S,rig.size);
     rig.dbs.forEach((g,i)=>{ const q=dp[i]; if(!q){ g.visible=false; return; } g.visible=true;
-      const Y=V(q.u).normalize(), ref=Math.abs(Y.y)<.9? new THREE.Vector3(0,1,0): new THREE.Vector3(1,0,0), X=new THREE.Vector3().crossVectors(Y,ref).normalize(), Z=new THREE.Vector3().crossVectors(X,Y);
+      const Y=V(q.u).normalize(), ref=Math.abs(Y.y)<.9? new THREE.Vector3(0,1,0): new THREE.Vector3(1,0,0), X=q.x? V(orth3(q.x,nrm3(q.u))).normalize(): new THREE.Vector3().crossVectors(Y,ref).normalize(), Z=new THREE.Vector3().crossVectors(X,Y);
       place(g,V(q.c),X,Y,Z); });
     for(const cd of rig.cords){ if(cd.tube){ tubeGeo(cd,linePts(S,cd.ln),cd.ln.r||(LINEK[cd.ln.k]||LINEK.cable).r); continue; } const A=ptRef(S,cd.ln.a), B=ptRef(S,cd.ln.b); frame(cd.o,A,B,cd.ln.k==='slab'? orth3([1,0,0],nrm3(sub3(B,A))): [0,0,1],1); }
     // the points of the body that shade the floor
@@ -158,7 +147,7 @@ const GL={ok:false};
     const k=W/vbw, X0=vb.ext[0].x0, Y0=vb.y;
     views.forEach((v,i)=>{ const e=vb.ext[i], cam=camera(v, id==='STAND'? 120: ox, an), off= i? vb.off: 0;
       const px=Math.round((e.x0+off-X0)*k), pw=Math.round((e.x1-e.x0)*k);
-      for(const pr of rig.props) if(pr.tag) pr.o.visible= pr.tag.zs? !(v==='side'&&pr.tag.zs<0): pr.tag.side? true: !((v==='front'&&pr.tag.wall>ox)||(v==='back'&&pr.tag.wall<ox));
+      for(const pr of rig.props) if(pr.tag) pr.o.visible= pr.tag.at? clearOf(pr.tag,cam,ox): pr.tag.zs? !(v==='side'&&pr.tag.zs<0): pr.tag.side? true: !((v==='front'&&pr.tag.wall>ox)||(v==='back'&&pr.tag.wall<ox));
       const lc=cam; const camO=cameraFor(lc,e.x0,e.x1,Y0,Y0+vbh);
       FB.light(lc.F,lc.R,lc.D);
       R.setViewport(px,0,pw,H); R.setScissor(px,0,pw,H); R.render(rig.scene,camO); });
@@ -168,6 +157,8 @@ const GL={ok:false};
       views.forEach((v,i)=>{ const e=vb.ext[i], off=i?vb.off:0; x.fillText(v==='side'?'Side':v==='back'?'Back':'Front',(e.x0+off-X0+5)*k,3*k); }); }
     if(key){ const c=document.createElement('canvas'); c.width=W; c.height=H; c.getContext('2d').drawImage(cv,0,0); PC.set(key,c); if(PC.size>160) PC.delete(PC.keys().next().value); }
   };
+  // a tower or a post goes only when it stands between the camera and the body; anywhere else it stays, so a cable always has somewhere to go
+  const clearOf=(t,cam,ox)=>{ const v=[t.at[0]-ox,0,t.at[1]]; return !(dot3(v,cam.F)<-8&&Math.abs(dot3(v,cam.R))<t.r+15); };
   const PC=new Map(); let cacheOK=true;
   GL.cached=(id,u,mode)=>{ const rk=figEx(id).id; for(const k of PC.keys()) if(k.startsWith(rk+'|'+u+'|'+mode+'|')) return true; return false; };
   GL.theme=()=>{ css=null; };
@@ -179,7 +170,8 @@ const GL={ok:false};
   function orbitBox(an){ if(an._ob) return an._ob; poses(an); const pts=[];
     for(let k=0;k<=8;k++){ const S=skeleton(an,poseAt(an,k/8),BUILD); pts.push(S.hip,S.neckB,add3(S.headC,[0,-L.HR,0]));
       for(const s of [-1,1]){ const a=S.arms[s], l=S.legs[s]; if(a) pts.push(a.sh,a.E,a.H); if(l) pts.push(l.K,l.toe,l.heel); }
-      for(const q of dbPlace(an,S,DBSIZE[an.wt||'25']||7.6)){ pts.push(q.c); if(q.half) pts.push(add3(q.c,mul3(q.u,q.half)),add3(q.c,mul3(q.u,-q.half))); } }
+      for(const ln of (an.lines||[])) if(ln.k!=='rope'&&!ln.path) for(const e of [ln.a,ln.b]){ const q=ptRef(S,e); if(q&&q[1]>-14) pts.push(q); }
+      for(const q of dbPlace(an,S,DBSIZE[an.wt||'25']||7.6)){ const r=q.size||DBSIZE[an.wt||'25']||7.6, h= q.half!=null? q.half: q.kind==='kb'? r*1.3: r*1.25+4; for(const k of [-1,1]){ const c=add3(q.c,mul3(q.u,k*h)); for(const v of [[r,0,0],[0,r,0],[0,0,r]]){ const w=orth3(v,q.u); pts.push(add3(c,w),sub3(c,w)); } } } }
     let x0=1e9,x1=-1e9; for(const p of pts){ x0=Math.min(x0,p[0]); x1=Math.max(x1,p[0]); } const cx=(x0+x1)/2;
     for(const p of (an.props||[])) if(p.b==='bench'||p.b==='benchEnd'||p.b==='step'){ for(const x of [p.x,p.x+p.w]) for(const z of [-14,14]) pts.push([x,p.b==='step'?GY-p.h:BT,z],[x,GY,z]); }
       else if(p.b==='pbar'){ for(const z of [-44,44]) pts.push([p.x,p.y-16,z],[p.x,p.y,z]); }
@@ -200,7 +192,7 @@ const GL={ok:false};
     const rig=rigFor(an,m,bld,F.id,H); FIGACC= sec!=null&&swings(an)? handAcc(an,sec,bld): null; pose(rig,an,poseAt(an,u),bld); FIGACC=null; if(!css) css=themeColors(); FC.value.set(css.floor);
     const cam=orbitCam(yaw,ob.cx,an), ox=ob.cx, camPos=mul3(cam.F,-1);
     // a wall between the camera and the figure is hidden so it never blocks the view
-    for(const pr of rig.props) if(pr.tag){ pr.o.visible= pr.tag.zs? camPos[2]*pr.tag.zs<.35: pr.tag.side? camPos[2]<.35: !((pr.tag.wall>ox&&camPos[0]>.2)||(pr.tag.wall<ox&&camPos[0]<-.2)); }
+    for(const pr of rig.props) if(pr.tag){ pr.o.visible= pr.tag.at? clearOf(pr.tag,cam,ox): pr.tag.zs? camPos[2]*pr.tag.zs<.35: pr.tag.side? camPos[2]<.35: !((pr.tag.wall>ox&&camPos[0]>.2)||(pr.tag.wall<ox&&camPos[0]<-.2)); }
     const camO=cameraFor(cam,-ob.hw,ob.hw,ob.y0,ob.y1);
     FB.light(cam.F,cam.R,cam.D);
     R.setViewport(0,0,W,H); R.setScissorTest(false); R.clear(); R.render(rig.scene,camO);

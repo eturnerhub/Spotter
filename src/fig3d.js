@@ -68,7 +68,9 @@ function crV(p0,p1,p2,p3,t){
   return t<.5? p1: p2;
 }
 // every pose remembers where in the move it was taken, for things that follow the move's clock, like a skipping rope
-function poseAt(an,u){ const P=poseAt0(an,u); return an.rope&&P? Object.assign({},P,{_u:u}): P; }
+function poseAt(an,u){ const P=poseAt0(an,u); if(!P) return P;
+  // breathing goes with the rep: in while the weight comes down, out while it goes up
+  return Object.assign({},P,{_u:an.rope?u:undefined, br:an.loop? .4: tempoOf(an).first==='lift'? 1-u: u}); }
 function poseAt0(an,u){ poses(an);
   // arm circles: the hand traces a real circle around the shoulder line
   if(an.circ){ const th=2*Math.PI*u, r=an.circ, P=Object.assign({},an._A), v=[r*Math.sin(th),r*Math.sin(th),90+r*Math.cos(th),90+r*Math.cos(th)]; P.aN=v; P.aF=v.slice(); return P; }
@@ -122,10 +124,13 @@ function skeleton(an,P,bld){
   if(an&&(an.db==='hip'||an.db==='barhip')&&S.legs[-1]){ // dumbbell resting in the hip crease, clear of belly and thighs
     const K=lerp3(S.legs[-1].K,S.legs[1]?S.legs[1].K:S.legs[-1].K,.5), th=nrm3([K[0]-hip[0],K[1]-hip[1],0]);
     const c=Math.max(-1,Math.min(1,dot3(th,tdir))), half=Math.acos(c)/2, dir=nrm3(add3(add3(tdir,th),mul3(ant,.25)));
-    S.dbc=add3(hip,mul3(dir,(an.db==='barhip'? 13.2: 17.2)*bw/Math.max(.5,Math.sin(half)))); }
+    // resting on the front of the hips: as far out as the body is deep there, plus the thickness of the bar or dumbbell
+    const D=bld.mus&&typeof GL!=='undefined'&&GL.torsoDims? GL.torsoDims(bld)[1][2]: 0, off= D? D+(an.db==='barhip'? 1.9: 7.4): (an.db==='barhip'? 13.2: 17.2)*bw;
+    S.dbc=add3(hip,mul3(dir,off/Math.max(.5,Math.sin(half)))); }
   for(const s of [-1,1]){
-    const sh=add3(shC,mul3(latU,s*SW)), spec=s<0? P.aN: P.aF; if(!spec) continue;
-    let E,H,fU,fF;
+    const sh0=add3(shC,mul3(latU,s*SW)), spec=s<0? P.aN: P.aF; if(!spec) continue;
+    let E,H,fU,fF,sh=sh0;
+    const solve=()=>{
     const angArm=(a)=>{ const [u,f,ab,abf]=a; const du=rotX(sag(u),s*(ab||0)), df=rotX(sag(f),s*(abf||0));
       return {E:add3(sh,mul3(du,L.UA)), H:add3(add3(sh,mul3(du,L.UA)),mul3(df,L.FA)), fU:rotX(sag(u+90),s*(ab||0)), fF:rotX(sag(f+90),s*(abf||0))}; };
     if(Array.isArray(spec)){ ({E,H,fU,fF}=angArm(spec)); }
@@ -144,7 +149,11 @@ function skeleton(an,P,bld){
       if(spec.orb){ const w=Math.max(0,Math.min(1,spec.ow==null?1:spec.ow)), d=sag(spec.orb[0]), O=[sh[0]+d[0]*spec.orb[1],sh[1]+d[1]*spec.orb[1],T[2]]; T=lerp3(T,O,w); }
       const dir=nrm3(sub3(T,sh)), pole= spec.pole? [spec.pole[0],spec.pole[1],s*spec.pole[2]]: add3(mul3([dir[1],-dir[0],0],spec.e||1),[0,0,s*(spec.el==null?.25:spec.el)]);
       [E,H]=softArm(sh,T,pole); fU=mul3(pole,-1);
-    }
+    } };
+    solve();
+    // the shoulder blade moves with the arm: up as it goes overhead, round the ribs as it reaches forward, back as the elbow is
+    // drawn behind the body. The joint shifts first and the arm is solved again from there, so hands stay on what they hold.
+    if(bld.mus){ const d=nrm3(sub3(E,sh0)), e=dot3(d,tU), f=dot3(d,antU); sh=add3(add3(sh0,mul3(tU,2.1*smo01((e+.15)/1.05))),mul3(antU,f>0? 1.7*smo01(f)*(1-.5*smo01(e)): -1.5*smo01(-f))); solve(); }
     // which way the front of each arm part faces, the way a real arm works: the biceps and the front of the forearm
     // face the inside of the elbow bend. A nearly straight arm keeps the front it would have bent toward, so the arm
     // never spins about itself as it straightens or as the joints pass through awkward angles.
@@ -346,7 +355,7 @@ function roller(c,u,r,half,cam,tags){ const pa=proj(add3(c,mul3(u,-half)),cam), 
   if(DBEXT) for(const p of [pa,pb]) DBEXT.push([p[0],p[1],r*sc+1]);
   return [{d:depthOf(c,cam)-.4, s:`<line x1="${r1(pa[0])}" y1="${r1(pa[1])}" x2="${r1(pb[0])}" y2="${r1(pb[1])}" stroke-width="${r1(2*r*sc)}" stroke-linecap="round" class="rol"/>`, g:{a:add3(c,mul3(u,-half)),b:add3(c,mul3(u,half)),r,tags:tags||['roller'],kind:'handle'}}]; }
 // what a line is drawn as: thickness (r, or a fixed stroke sw in the flat drawing) and look
-const LINEK={cable:{r:.55,sw:1.1,cl:'cbl'}, band:{r:1.1,sw:2.2,cl:'bnd'}, rope:{r:1,sw:2,cl:'cbl'}, bar:{r:1.3,cl:'dbh2'}, plate:{r:9,cl:'kbh'}, pad:{r:3.2,cl:'rol'}, slab:{r:2,cl:'rol'}};
+const LINEK={cable:{r:.62,sw:1.1,cl:'cbl'}, band:{r:1.1,sw:2.2,cl:'bnd'}, rope:{r:1,sw:2,cl:'cbl'}, bar:{r:1.3,cl:'dbh2'}, plate:{r:9,cl:'kbh'}, pad:{r:3.2,cl:'rol'}, slab:{r:2,cl:'rol'}};
 /* ---- lines that bend: bands and cables that go round the body instead of through it ----
    path: a run of body points (a band down from the hand, under both feet and up to the other hand).
    wrap: pulled tight between its ends, then pushed off the skin wherever it would cut in, so it lies across the body.
@@ -405,7 +414,7 @@ function ptRef(S,ref){ if(Array.isArray(ref)) return ref;
   const m=/^([HKAB])(-?1)$/.exec(ref); if(m){ const s=+m[2]; if(m[1]==='H'&&a[s]) return add3(a[s].H,mul3(nrm3(sub3(a[s].H,a[s].E)),2)); if(m[1]==='K'&&l[s]) return l[s].K; if(m[1]==='A'&&l[s]) return l[s].A; if(m[1]==='B'&&l[s]) return l[s].ball; }
   return S.hip; }
 let DBEXT=null;
-const KBR=8.2;
+const KBR=8.2, KBS={kb:1,kbn:1};   // how many kettlebells each way of holding them needs
 const DBSIZE={'5':4.6,'8':5.2,'10':5.6,'12':6,'15':6.4,'20':7,'25':7.6,'30':8,'35':8.3,'40':8.6,'45':8.9,'50':9.2};
 
 /* ---------- props ---------- */
@@ -722,12 +731,22 @@ const ease = x => x<.5? 4*x*x*x : 1-((-2*x+2)**3)/2;
 // reps move on the minimum-jerk curve a real reach follows: a gentler start and finish than ease, and a peak speed of about
 // 1.9 times the average instead of 3, so a limb never looks like it snaps through the middle of a rep (ease:'cubic' keeps the old one)
 const easeMJ = x => x*x*x*(10+x*(6*x-15));
+// The two halves of a rep move differently. Lowering is held back: it settles into a steady pace and stays there. Lifting is
+// crisp: it gets going early and eases into the squeeze at the top. Which half is which comes from the clip's own tempo (the
+// longer half is the controlled one); quick moves like swings and jumps, and even ones like stretches, keep the plain curve.
+const easeLower=x=>{ const e=.2, v=1/(1-e); return x<e? v*(x*x*x/(e*e)-x*x*x*x/(2*e*e*e)): x>1-e? 1-easeLower(1-x): v*(x-e/2); };
+const easeLift=x=>easeMJ(Math.pow(x,.84));
+function tempoOf(an){ if(an._T) return an._T; const T={hA:an.hA||0,tAB:an.tAB,hB:an.hB||0,tBA:an.tBA}, q=an.tAB/an.tBA, cub=an.ease==='cubic', slow=Math.max(an.tAB,an.tBA)>=1.15;
+  T.first= !slow||cub||(q>.87&&q<1.15)? '': q>1? 'lower': 'lift';
+  T.eAB= cub? ease: T.first==='lower'? easeLower: T.first==='lift'? easeLift: easeMJ; T.eBA= cub? ease: T.first==='lower'? easeLift: T.first==='lift'? easeLower: easeMJ;
+  // a beat at the top of a lift to squeeze, and a short one at the bottom before it turns round
+  if(T.first==='lift'){ T.hB=Math.max(T.hB,.35); T.hA=Math.max(T.hA,.3); } else if(T.first==='lower'){ T.hA=Math.max(T.hA,.35); T.hB=Math.max(T.hB,.22); }
+  return an._T=T; }
 function phaseAt(an,sec){
   if(an.loop) return {u:(sec%an.loop)/an.loop, lab:an.lAB, n:0};
-  const hA=an.hA||0, hB=an.hB||0, c=hA+an.tAB+hB+an.tBA, ez= an.ease==='cubic'? ease: easeMJ;
-  let t=sec % c;
-  if(t<hA) return {u:0, lab:an.lA||an.lAB, n:0};
-  t-=hA; if(t<an.tAB) return {u:ez(t/an.tAB), lab:an.lAB, n:an.tAB};
-  t-=an.tAB; if(t<hB) return {u:1, lab:an.lB||an.lBA, n:0};
-  t-=hB; return {u:1-ez(t/an.tBA), lab:an.lBA, n:an.tBA};
+  const T=tempoOf(an); let t=sec % (T.hA+T.tAB+T.hB+T.tBA);
+  if(t<T.hA) return {u:0, lab:an.lA||an.lAB, n:0};
+  t-=T.hA; if(t<T.tAB) return {u:T.eAB(t/T.tAB), lab:an.lAB, n:an.tAB};
+  t-=T.tAB; if(t<T.hB) return {u:1, lab:an.lB||an.lBA, n:0};
+  t-=T.hB; return {u:1-T.eBA(t/T.tBA), lab:an.lBA, n:an.tBA};
 }

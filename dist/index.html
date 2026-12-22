@@ -8817,6 +8817,8 @@ const ANIM_GYM=(()=>{
   const BACKV=(x,top,bot)=>({b:'tilt',x,y:top,len:(bot||BT)-top,ang:0});              // an upright back pad, its face at x
   const RAIL=(x,z,top)=>({b:'blk',x,w:4,y:top||14,h:GY-(top||14),d:2,z});            // a Smith machine or frame upright
   const TOWER=(x,y,z,top)=>({b:'cable',x,y,z,top:top==null?6:top});                   // a cable tower, pulley at y, off to side z
+  // the loaded end of a landmine: a plate and collar on the bar a little way down from the hand
+  const LM=(p,h)=>[bar(p,h,1.5), {a:{r:h,at:p,d:9},b:{r:h,at:p,d:12.4},k:'plate',r:11}, {a:{r:h,at:p,d:0},b:{r:h,at:p,d:14.4},k:'bar',r:2}];
   const cab=(a,b)=>({a,b,k:'cable'}), bar=(a,b,r)=>({a,b,k:'bar',r}), pad=(a,b,r)=>({a,b,k:'pad',r});
   const arm=(p,h)=>({a:p,b:h,k:'bar',r:2.2});                                          // a machine's lever arm, pivot to hand
   const T=(a,b,ha,hb,la,lb,lab)=>Object.assign({tAB:a,tBA:b,hA:ha,hB:hb,lAB:la,lBA:lb},lab?{lB:lab}:{});
@@ -8911,7 +8913,7 @@ db_decline_press:Object.assign({palm:'away', yaw:-8, pitch:20, db:'pair', grip:'
 // landmine: the bar rises from a floor pivot in front to both hands at the chest; the press follows its arc
 landmine_chest_press:Object.assign({palm:'in', grip:'neut', db:'handle',
   props:[{b:'blk',x:236,w:8,y:174,h:7,d:8}],
-  lines:[bar([240,176,0],'Hc',1.6)],
+  lines:LM([240,176,0],'Hc'),
   A:{hip:[110,96], t:174, n:0, aN:{to:[130,76,6],pole:[-.4,1,.6]}, lN:FT(130,10), lF:FT(92,10)},
   B:{hip:[112,97], t:170, n:-2, aN:{to:[160,50,6],pole:[-.2,1,.4]}}}, T(1,2,.3,.4,'Press','Lower')),
 
@@ -8973,7 +8975,7 @@ cable_row_sa:Object.assign({palm:'in', grip:'neut', v2:'back', db:'none', nf:'ar
 // Meadows row: staggered and hinged, the near hand rows the end of a landmine bar; the far forearm rests on the front thigh
 landmine_meadows_row:Object.assign({noLift:1, palm:'away', db:'none', nf:'arm', v2:'back',
   props:[{b:'blk',x:262,w:8,y:174,h:7,d:8,z:-8}],
-  lines:[bar([266,176,-8],'H-1',1.6)],
+  lines:LM([266,176,-8],'H-1'),
   A:{hip:[96,100], t:112, n:8, tw:-7, aN:[4,4,6,6], aF:{to:[136,118,12],pole:[0,1,.3]}, lN:FT(84,12), lF:FT(140,10)},
   B:{t:114, n:9, tw:9, aN:[-106,-6,8,6]}}, T(1,2,.3,.4,'Row','Lower','Squeeze')),
 reverse_pec_deck:Object.assign({grip:'neut', hfb:'t', v2:'back', db:'none',
@@ -9037,7 +9039,7 @@ cable_rear_delt_fly:Object.assign({grip:'neut', hfb:'t', v2:'back', db:'none',
   keys:keysAlong({hip:[118,94], t:179, n:0, sh:0, cv:4, lN:FT(121)}, sweep(SHO([118,94],180),[168,50,5],[124,50,70],4), [0,1,.6], {t:182, n:2, sh:-1, cv:-5})}, T(1,2,.3,.4,'Open','Return')),
 landmine_press_sa:Object.assign({palm:'in', grip:'neut', db:'none', nf:'arm',
   props:[{b:'blk',x:246,w:8,y:174,h:7,d:8,z:-8}],
-  lines:[bar([250,176,-8],'H-1',1.6)],
+  lines:LM([250,176,-8],'H-1'),
   A:{hip:[112,134], t:178, n:0, tw:5, aN:[24,168,6,6], aF:{to:[126,120,14],pole:[-1,0,.4]}, lN:[6,272,262,3], lF:FT(152,11)},
   B:{t:173, n:-2, tw:-12, aN:[128,132,4,2]}}, T(1,2,.3,.4,'Press','Lower')),
 bb_shrug:Object.assign({best:'front', db:'bar',
@@ -9383,7 +9385,9 @@ function crV(p0,p1,p2,p3,t){
   return t<.5? p1: p2;
 }
 // every pose remembers where in the move it was taken, for things that follow the move's clock, like a skipping rope
-function poseAt(an,u){ const P=poseAt0(an,u); return an.rope&&P? Object.assign({},P,{_u:u}): P; }
+function poseAt(an,u){ const P=poseAt0(an,u); if(!P) return P;
+  // breathing goes with the rep: in while the weight comes down, out while it goes up
+  return Object.assign({},P,{_u:an.rope?u:undefined, br:an.loop? .4: tempoOf(an).first==='lift'? 1-u: u}); }
 function poseAt0(an,u){ poses(an);
   // arm circles: the hand traces a real circle around the shoulder line
   if(an.circ){ const th=2*Math.PI*u, r=an.circ, P=Object.assign({},an._A), v=[r*Math.sin(th),r*Math.sin(th),90+r*Math.cos(th),90+r*Math.cos(th)]; P.aN=v; P.aF=v.slice(); return P; }
@@ -9437,10 +9441,13 @@ function skeleton(an,P,bld){
   if(an&&(an.db==='hip'||an.db==='barhip')&&S.legs[-1]){ // dumbbell resting in the hip crease, clear of belly and thighs
     const K=lerp3(S.legs[-1].K,S.legs[1]?S.legs[1].K:S.legs[-1].K,.5), th=nrm3([K[0]-hip[0],K[1]-hip[1],0]);
     const c=Math.max(-1,Math.min(1,dot3(th,tdir))), half=Math.acos(c)/2, dir=nrm3(add3(add3(tdir,th),mul3(ant,.25)));
-    S.dbc=add3(hip,mul3(dir,(an.db==='barhip'? 13.2: 17.2)*bw/Math.max(.5,Math.sin(half)))); }
+    // resting on the front of the hips: as far out as the body is deep there, plus the thickness of the bar or dumbbell
+    const D=bld.mus&&typeof GL!=='undefined'&&GL.torsoDims? GL.torsoDims(bld)[1][2]: 0, off= D? D+(an.db==='barhip'? 1.9: 7.4): (an.db==='barhip'? 13.2: 17.2)*bw;
+    S.dbc=add3(hip,mul3(dir,off/Math.max(.5,Math.sin(half)))); }
   for(const s of [-1,1]){
-    const sh=add3(shC,mul3(latU,s*SW)), spec=s<0? P.aN: P.aF; if(!spec) continue;
-    let E,H,fU,fF;
+    const sh0=add3(shC,mul3(latU,s*SW)), spec=s<0? P.aN: P.aF; if(!spec) continue;
+    let E,H,fU,fF,sh=sh0;
+    const solve=()=>{
     const angArm=(a)=>{ const [u,f,ab,abf]=a; const du=rotX(sag(u),s*(ab||0)), df=rotX(sag(f),s*(abf||0));
       return {E:add3(sh,mul3(du,L.UA)), H:add3(add3(sh,mul3(du,L.UA)),mul3(df,L.FA)), fU:rotX(sag(u+90),s*(ab||0)), fF:rotX(sag(f+90),s*(abf||0))}; };
     if(Array.isArray(spec)){ ({E,H,fU,fF}=angArm(spec)); }
@@ -9459,7 +9466,11 @@ function skeleton(an,P,bld){
       if(spec.orb){ const w=Math.max(0,Math.min(1,spec.ow==null?1:spec.ow)), d=sag(spec.orb[0]), O=[sh[0]+d[0]*spec.orb[1],sh[1]+d[1]*spec.orb[1],T[2]]; T=lerp3(T,O,w); }
       const dir=nrm3(sub3(T,sh)), pole= spec.pole? [spec.pole[0],spec.pole[1],s*spec.pole[2]]: add3(mul3([dir[1],-dir[0],0],spec.e||1),[0,0,s*(spec.el==null?.25:spec.el)]);
       [E,H]=softArm(sh,T,pole); fU=mul3(pole,-1);
-    }
+    } };
+    solve();
+    // the shoulder blade moves with the arm: up as it goes overhead, round the ribs as it reaches forward, back as the elbow is
+    // drawn behind the body. The joint shifts first and the arm is solved again from there, so hands stay on what they hold.
+    if(bld.mus){ const d=nrm3(sub3(E,sh0)), e=dot3(d,tU), f=dot3(d,antU); sh=add3(add3(sh0,mul3(tU,2.1*smo01((e+.15)/1.05))),mul3(antU,f>0? 1.7*smo01(f)*(1-.5*smo01(e)): -1.5*smo01(-f))); solve(); }
     // which way the front of each arm part faces, the way a real arm works: the biceps and the front of the forearm
     // face the inside of the elbow bend. A nearly straight arm keeps the front it would have bent toward, so the arm
     // never spins about itself as it straightens or as the joints pass through awkward angles.
@@ -9661,7 +9672,7 @@ function roller(c,u,r,half,cam,tags){ const pa=proj(add3(c,mul3(u,-half)),cam), 
   if(DBEXT) for(const p of [pa,pb]) DBEXT.push([p[0],p[1],r*sc+1]);
   return [{d:depthOf(c,cam)-.4, s:`<line x1="${r1(pa[0])}" y1="${r1(pa[1])}" x2="${r1(pb[0])}" y2="${r1(pb[1])}" stroke-width="${r1(2*r*sc)}" stroke-linecap="round" class="rol"/>`, g:{a:add3(c,mul3(u,-half)),b:add3(c,mul3(u,half)),r,tags:tags||['roller'],kind:'handle'}}]; }
 // what a line is drawn as: thickness (r, or a fixed stroke sw in the flat drawing) and look
-const LINEK={cable:{r:.55,sw:1.1,cl:'cbl'}, band:{r:1.1,sw:2.2,cl:'bnd'}, rope:{r:1,sw:2,cl:'cbl'}, bar:{r:1.3,cl:'dbh2'}, plate:{r:9,cl:'kbh'}, pad:{r:3.2,cl:'rol'}, slab:{r:2,cl:'rol'}};
+const LINEK={cable:{r:.62,sw:1.1,cl:'cbl'}, band:{r:1.1,sw:2.2,cl:'bnd'}, rope:{r:1,sw:2,cl:'cbl'}, bar:{r:1.3,cl:'dbh2'}, plate:{r:9,cl:'kbh'}, pad:{r:3.2,cl:'rol'}, slab:{r:2,cl:'rol'}};
 /* ---- lines that bend: bands and cables that go round the body instead of through it ----
    path: a run of body points (a band down from the hand, under both feet and up to the other hand).
    wrap: pulled tight between its ends, then pushed off the skin wherever it would cut in, so it lies across the body.
@@ -9720,7 +9731,7 @@ function ptRef(S,ref){ if(Array.isArray(ref)) return ref;
   const m=/^([HKAB])(-?1)$/.exec(ref); if(m){ const s=+m[2]; if(m[1]==='H'&&a[s]) return add3(a[s].H,mul3(nrm3(sub3(a[s].H,a[s].E)),2)); if(m[1]==='K'&&l[s]) return l[s].K; if(m[1]==='A'&&l[s]) return l[s].A; if(m[1]==='B'&&l[s]) return l[s].ball; }
   return S.hip; }
 let DBEXT=null;
-const KBR=8.2;
+const KBR=8.2, KBS={kb:1,kbn:1};   // how many kettlebells each way of holding them needs
 const DBSIZE={'5':4.6,'8':5.2,'10':5.6,'12':6,'15':6.4,'20':7,'25':7.6,'30':8,'35':8.3,'40':8.6,'45':8.9,'50':9.2};
 
 /* ---------- props ---------- */
@@ -10037,14 +10048,24 @@ const ease = x => x<.5? 4*x*x*x : 1-((-2*x+2)**3)/2;
 // reps move on the minimum-jerk curve a real reach follows: a gentler start and finish than ease, and a peak speed of about
 // 1.9 times the average instead of 3, so a limb never looks like it snaps through the middle of a rep (ease:'cubic' keeps the old one)
 const easeMJ = x => x*x*x*(10+x*(6*x-15));
+// The two halves of a rep move differently. Lowering is held back: it settles into a steady pace and stays there. Lifting is
+// crisp: it gets going early and eases into the squeeze at the top. Which half is which comes from the clip's own tempo (the
+// longer half is the controlled one); quick moves like swings and jumps, and even ones like stretches, keep the plain curve.
+const easeLower=x=>{ const e=.2, v=1/(1-e); return x<e? v*(x*x*x/(e*e)-x*x*x*x/(2*e*e*e)): x>1-e? 1-easeLower(1-x): v*(x-e/2); };
+const easeLift=x=>easeMJ(Math.pow(x,.84));
+function tempoOf(an){ if(an._T) return an._T; const T={hA:an.hA||0,tAB:an.tAB,hB:an.hB||0,tBA:an.tBA}, q=an.tAB/an.tBA, cub=an.ease==='cubic', slow=Math.max(an.tAB,an.tBA)>=1.15;
+  T.first= !slow||cub||(q>.87&&q<1.15)? '': q>1? 'lower': 'lift';
+  T.eAB= cub? ease: T.first==='lower'? easeLower: T.first==='lift'? easeLift: easeMJ; T.eBA= cub? ease: T.first==='lower'? easeLift: T.first==='lift'? easeLower: easeMJ;
+  // a beat at the top of a lift to squeeze, and a short one at the bottom before it turns round
+  if(T.first==='lift'){ T.hB=Math.max(T.hB,.35); T.hA=Math.max(T.hA,.3); } else if(T.first==='lower'){ T.hA=Math.max(T.hA,.35); T.hB=Math.max(T.hB,.22); }
+  return an._T=T; }
 function phaseAt(an,sec){
   if(an.loop) return {u:(sec%an.loop)/an.loop, lab:an.lAB, n:0};
-  const hA=an.hA||0, hB=an.hB||0, c=hA+an.tAB+hB+an.tBA, ez= an.ease==='cubic'? ease: easeMJ;
-  let t=sec % c;
-  if(t<hA) return {u:0, lab:an.lA||an.lAB, n:0};
-  t-=hA; if(t<an.tAB) return {u:ez(t/an.tAB), lab:an.lAB, n:an.tAB};
-  t-=an.tAB; if(t<hB) return {u:1, lab:an.lB||an.lBA, n:0};
-  t-=hB; return {u:1-ez(t/an.tBA), lab:an.lBA, n:an.tBA};
+  const T=tempoOf(an); let t=sec % (T.hA+T.tAB+T.hB+T.tBA);
+  if(t<T.hA) return {u:0, lab:an.lA||an.lAB, n:0};
+  t-=T.hA; if(t<T.tAB) return {u:T.eAB(t/T.tAB), lab:an.lAB, n:an.tAB};
+  t-=T.tAB; if(t<T.hB) return {u:1, lab:an.lB||an.lBA, n:0};
+  t-=T.hB; return {u:1-T.eBA(t/T.tBA), lab:an.lBA, n:an.tBA};
 }
 
 /* ---------- body heat map ---------- */
@@ -10448,7 +10469,7 @@ const FB={};
           if(q.kind==='grip'){ ext[s>0?1:0]=q.off-GRIP[0]*hs+.3; o0=sub3(sub3(add3(a.H,mul3(q.df,q.off)),mul3(Y,GRIP[0]*hs)),mul3(Z,GRIP[1]*hs)); }
           else { ext[s>0?1:0]=q.ext||0; o0=add3(add3(a.H,mul3(q.df,q.ext||0)),mul3(Z,-(q.drop||0))); }
           const c=p=>new THREE.Vector3(p[0],-p[1],-p[2]).multiplyScalar(hs); M.makeBasis(c(X),c(Y),c(Z)).setPosition(o0[0],-o0[1],-o0[2]); m.matrix.copy(M); m.matrixWorldNeedsUpdate=true; }
-        poseU(U,S,P,{ext}); },
+        if(P.br!=null) U.uBr.value=P.br*.9; poseU(U,S,P,{ext}); },
       lod(px){ const l=FB.lodFor(bld,px), g=FB.geo(bld,l); if(mesh.geometry!==g.g) mesh.geometry=g.g; },
       dispose(){ mat.dispose(); } };
     return fig; };
@@ -10465,6 +10486,67 @@ const FB={};
     if(TD.size>40) TD.clear(); TD.set(k,rows); return rows; };
 })();
 
+/* ---------- gym kit ----------
+   Every weight, bar, bench and machine part the figure uses, built here from a few simple shapes so they all look like one set:
+   rounded edges, matte black iron, brushed steel and soft pads, lit by the same studio light as the body. No textures, no files.
+   Sizes are in the figure's own units (see fig3d.js). Shapes that every clip shares are made once and kept (userData.keep). */
+const KIT=(()=>{
+  if(typeof THREE==='undefined'||typeof FB==='undefined'||!FB.plain) return null;
+  const M={iron:FB.plain('#33343f',.30), face:FB.plain('#454755',.22), bar:FB.plain('#a4a7b6',.72), grip:FB.plain('#7f8292',.45), pad:FB.plain('#46435a',.10), padlt:FB.plain('#5a566f',.10), leg:FB.plain('#6b6c80',.38), frame:FB.plain('#565869',.34), step:FB.plain('#54516a',.08), mat:FB.plain('#3b394d',.04), wall:FB.plain('#b9b3bd',0), cable:FB.plain('#8b8ea3',.35), band:FB.plain('#e0744a',.1), rope:FB.plain('#3a3a46',.03), pin:FB.plain('#e8743f',.2)};
+  const GEO={}, keep=(k,f)=>{ if(!GEO[k]){ GEO[k]=f(); GEO[k].userData.keep=1; } return GEO[k]; }, mesh=(g,m)=>new THREE.Mesh(g,m);
+  // a shape turned on a lathe: pts are [radius, height] from bottom to top; hard corners stay crisp because each gets its own small bevel
+  const lathe=(pts,n)=>new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(Math.max(0,p[0]),p[1])),n||40);
+  const tube=(pts,r,n,s)=>new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p)),false,'centripetal'),n||48,r,s||12,false);
+  // a box with rounded edges
+  function rbox(w,h,d,r){ r=Math.min(r==null?1.2:r,w*.48,h*.48,d*.48); const g=new THREE.BoxGeometry(w,h,d,8,8,8), p=g.attributes.position, n=g.attributes.normal, H=[w/2,h/2,d/2], v=[0,0,0];
+    // the outer rows of points make the curve, the inner ones the flat
+    const map=(t,half)=>{ const a=Math.abs(t)/half, s=Math.sign(t)||1, k=a*4; return s*(k<=1? k*(half-r): half-r+r*Math.tan(Math.min(1,(k-1)/3)*Math.PI/4)); };
+    for(let i=0;i<p.count;i++){ v[0]=map(p.getX(i),H[0]); v[1]=map(p.getY(i),H[1]); v[2]=map(p.getZ(i),H[2]); const c=v.map((x,j)=>Math.max(-H[j]+r,Math.min(H[j]-r,x))), q=v.map((x,j)=>x-c[j]), l=Math.hypot(...q)||1; p.setXYZ(i,c[0]+q[0]/l*r,c[1]+q[1]/l*r,c[2]+q[2]/l*r); n.setXYZ(i,q[0]/l,q[1]/l,q[2]/l); }
+    return g; }
+  // ---- weights: long axis along y ----
+  // a round dumbbell: bevelled heads with a lighter end face, and a handle that swells a little in the middle
+  function dumbbell(r){ const g=new THREE.Group(), half=r*1.25+4, pw=r*.80, i=half-pw; g.add(mesh(keep('dbh'+r,()=>lathe([[0,-i-.5],[1.12,-i-.5],[1.15,-i*.7],[1.36,0],[1.15,i*.7],[1.12,i+.5],[0,i+.5]],20)),M.bar));
+    for(const s of [-1,1]){ const y=q=>s*(i+q*pw), P=[[0,y(0)],[r*.5,y(0)],[r*.86,y(.02)],[r*.97,y(.10)],[r,y(.24)],[r,y(.76)],[r*.97,y(.90)],[r*.86,y(.985)],[r*.66,y(1)],[r*.64,y(.95)]]; g.add(mesh(keep('dbw'+r+s,()=>lathe(s>0?P:P.slice().reverse(),40)),M.iron));
+      const F=[[r*.66,y(.95)],[r*.3,y(.96)],[r*.26,y(1)],[0,y(1)]]; g.add(mesh(keep('dbf'+r+s,()=>lathe(s>0?F:F.slice().reverse(),32)),M.face)); }
+    return g; }
+  // one plate, centred on y=0: raised rim, dished face, steel hub
+  const plate=(r,th,k)=>{ const g=new THREE.Group(), h=th/2, d=h*.62; g.add(mesh(keep('pl'+r+'|'+th,()=>lathe([[r*.18,-h],[r*.30,-h],[r*.34,-d],[r*.74,-d],[r*.80,-h],[r*.95,-h],[r*.99,-h*.7],[r,-h*.3],[r,h*.3],[r*.99,h*.7],[r*.95,h],[r*.80,h],[r*.74,d],[r*.34,d],[r*.30,h],[r*.18,h]],48)),M.iron)); g.add(mesh(keep('ph'+r+'|'+th,()=>lathe([[0,-h*1.12],[r*.19,-h*1.12],[r*.19,h*1.12],[0,h*1.12]],24)),M.bar)); return g; };
+  // a loaded barbell: thin shaft, thick sleeves, a big and a small plate each side and a clip
+  function barbell(sp){ const g=new THREE.Group(), H=sp.half, R=sp.size, sl=H-(R>12? 13: 11); g.add(mesh(keep('bs'+H,()=>new THREE.CylinderGeometry(1.15,1.15,2*sl,18)),M.bar));
+    for(const s of [-1,1]){ const at=(o,y)=>{ o.position.y=s*y; g.add(o); }; at(mesh(keep('sl'+(H-sl),()=>new THREE.CylinderGeometry(1.75,1.75,H-sl,18)),M.bar),(H+sl)/2); at(mesh(keep('co',()=>lathe([[0,-.8],[2.5,-.8],[2.7,-.5],[2.7,.5],[2.5,.8],[0,.8]],22)),M.bar),sl+.4); at(plate(R,3.1),sl+3.0); at(plate(R*.72,2.5),sl+6.0); at(mesh(keep('cl',()=>lathe([[0,-.9],[2.5,-.9],[2.6,-.6],[2.6,.6],[2.5,.9],[0,.9]],22)),M.pin),sl+8.4); }
+    return g; }
+  // the cambered bar for curls: same ends, and a shaft with the shallow W the hands sit on
+  function ezbar(sp){ const g=barbell(sp), sl=sp.half-11, y=[0,5,11,17,22,sl]; g.children[0].geometry=keep('ez'+sp.half,()=>{ const x=[1.3,1.3,-1.3,1.0,0,0], P=[]; for(let i=5;i>0;i--) P.push([x[i],-y[i],0]); for(let i=0;i<6;i++) P.push([x[i],y[i],0]); return tube(P,1.2,80,12); }); return g; }
+  // a cable handle, and the long lat bar with its turned-down ends
+  function handle(sp){ const g=new THREE.Group(), H=sp.half; if(H>30) g.add(mesh(keep('lat'+H,()=>tube([[0,-H,-3.4],[0,-H+6,-1.2],[0,-H+11,0],[0,-H/2,0],[0,0,0],[0,H/2,0],[0,H-11,0],[0,H-6,-1.2],[0,H,-3.4]],1.15,70,12)),M.bar));
+    else g.add(mesh(keep('hd'+H,()=>lathe([[0,-H],[1.2,-H],[1.5,-H+.5],[1.5,-H+1.2],[1.15,-H+1.7],[1.3,0],[1.15,H-1.7],[1.5,H-1.2],[1.5,H-.5],[1.2,H],[0,H]],18)),M.grip)); return g; }
+  // a kettlebell: a ball with a flat foot, shoulders rising into a handle wide enough for two hands. y is up through the handle, the handle runs along x
+  function kettlebell(r){ const g=new THREE.Group(), k=r/8.2, B=[[0,-7.1],[4.4,-7.1],[5.0,-6.9]]; for(let a=-52;a<=52;a+=8) B.push([8.2*Math.cos(a*Math.PI/180),8.2*Math.sin(a*Math.PI/180)]); B.push([4.4,7.0],[3.2,7.5],[0,7.7]);
+    const b=mesh(keep('kb',()=>lathe(B,40)),M.iron), h=mesh(keep('kbh',()=>tube([[-3.7,5.2,0],[-5.0,7.6,0],[-5.3,9.6,0],[-4.2,11.3,0],[-1.6,11.95,0],[1.6,11.95,0],[4.2,11.3,0],[5.3,9.6,0],[5.0,7.6,0],[3.7,5.2,0]],1.2,60,12)),M.grip), c=mesh(keep('kbc',()=>lathe([[8.24*Math.cos(.11),-.9],[8.3,-.7],[8.3,.7],[8.24*Math.cos(.11),.9]],40)),M.pin); g.add(b,h,c); g.scale.setScalar(k); return g; }
+  const roller=(r,H)=>mesh(keep('ro'+r+'|'+H,()=>lathe([[0,-H],[r*.62,-H],[r*.9,-H+r*.12],[r,-H+r*.45],[r,H-r*.45],[r*.9,H-r*.12],[r*.62,H],[0,H]],26)),M.pad);
+  // straight parts drawn between two points: one unit long from y=0 to y=1, stretched to fit
+  function rod(kind,r,len){ const L=Math.max(1,len||10); if(kind==='plate') return lathe([[r*.2,0],[r*.3,0],[r*.36,.2],[r*.74,.2],[r*.8,0],[r*.95,0],[r,.18],[r,.82],[r*.95,1],[r*.8,1],[r*.74,.8],[r*.36,.8],[r*.3,1],[r*.2,1]],40);
+    if(kind==='pad'){ const e=Math.min(.3,r*.5/L); return lathe([[0,0],[r*.62,0],[r*.9,e*.3],[r,e],[r,1-e],[r*.9,1-e*.3],[r*.62,1],[0,1]],22); }
+    const g=new THREE.CylinderGeometry(r,r,1,kind==='bar'?16:8); g.translate(0,.5,0); return g; }
+  /* ---- benches, machines and frames: put(mesh, where, tag) adds one part; where is in rig units (y down) ---- */
+  const wheel=put=>(x,y,z,tag)=>{ const o=mesh(keep('wh',()=>lathe([[0,-1.4],[3.4,-1.4],[3.7,-1.1],[3.0,-.35],[3.0,.35],[3.7,1.1],[3.4,1.4],[0,1.4]],26)),M.grip), h=mesh(keep('whc',()=>new THREE.CylinderGeometry(1.1,1.1,3.6,14)),M.bar); for(const q of [o,h]){ q.rotation.x=Math.PI/2; put(q,[x,y,z],tag); } };
+  function legsX(put,x0,x1,top,floor,w,tag){ const cx=(x0+x1)/2, len=x1-x0, inset=Math.min(9,len*.2); put(mesh(rbox(len-inset*1.2,3.4,4.6,.9),M.frame),[cx,top+1.7,0],tag); for(const x of [x0+inset,x1-inset]){ put(mesh(rbox(3.6,floor-top-3,4.2,.9),M.frame),[x,(top+3+floor-1)/2,0],tag); put(mesh(rbox(4.6,2.6,w,1.1),M.leg),[x,floor-1.3,0],tag); } }
+  const kit={
+    bench(put,p,BT,GY){ put(mesh(rbox(p.w,6.6,26,2.6),M.pad),[p.x+p.w/2,BT+3.3,0]); put(mesh(rbox(p.w-3,1.6,23,.7),M.mat),[p.x+p.w/2,BT+7.1,0]); legsX(put,p.x+2,p.x+p.w-2,BT+7.6,GY,24); },
+    benchEnd(put,p,BT,GY){ const cx=p.x+p.w/2; put(mesh(rbox(p.w,6.6,92,2.6),M.pad),[cx,BT+3.3,0]); put(mesh(rbox(p.w-3,1.6,89,.7),M.mat),[cx,BT+7.1,0]); put(mesh(rbox(4.6,3.4,74,.9),M.frame),[cx,BT+9.3,0]); for(const z of [-30,30]){ put(mesh(rbox(4.2,GY-BT-11,3.6,.9),M.frame),[cx,(BT+11+GY-1)/2,z]); put(mesh(rbox(p.w,2.6,4.6,1.1),M.leg),[cx,GY-1.3,z]); } },
+    step(put,p,GY){ const cx=p.x+p.w/2, h=p.h; if(h>5){ put(mesh(rbox(p.w,h-1.6,30,1.6),M.step),[cx,GY-(h-1.6)/2,0]); put(mesh(rbox(p.w-1.6,2.4,28.6,.9),M.mat),[cx,GY-h+1.2,0]); } else put(mesh(rbox(p.w,h,30,1),M.step),[cx,GY-h/2,0]); },
+    tilt(place,put,p,g,GY){ const o=mesh(rbox(g.len,g.th,2*g.d,Math.min(2.6,g.th*.42)),p.m==='leg'?M.leg:M.pad); place(o,g); for(const q of g.posts){ const h=GY-q[1]; put(mesh(rbox(4.2,h+3,4.6,.9),M.frame),[q[0],(q[1]+GY)/2-1.5,q[2]]); if(h>8) put(mesh(rbox(4.8,2.6,Math.max(12,g.d*1.7),1.1),M.leg),[q[0],GY-1.3,q[2]]); } },
+    block(put,p,tag){ const thin=p.w<=5&&(p.d||13)<=3||p.h<=6&&p.w<=9, m= thin? M.frame: p.h>70&&p.w<=14? M.frame: M.pad; put(mesh(rbox(p.w,p.h,2*(p.d||13),thin? .9: 1.8),m),[p.x+p.w/2,p.y+p.h/2,p.z||0],tag); if(thin&&p.h>60) put(mesh(rbox(p.w+9,2.6,2*(p.d||13)+3,1.1),M.leg),[p.x+p.w/2,p.y+p.h-1.3,p.z||0],tag); },
+    // a cable tower: two guide posts, a stack of plates with its pin, cross pieces, and the pulley on its carriage
+    tower(put,p,GY,tag){ const z=p.z||0, top=p.top==null?22:p.top, H=GY-top, x=p.x; for(const s of [-1,1]) put(mesh(rbox(3.6,H,3.2,.9),M.frame),[x,(top+GY)/2,z+s*8.2],tag);
+      put(mesh(rbox(6.4,4.2,22,1.2),M.leg),[x,top+2.1,z],tag); put(mesh(rbox(13,3,23,1.2),M.leg),[x,GY-1.5,z],tag); const n=11, h=3.1; for(let i=0;i<n;i++) put(mesh(keep('stk',()=>rbox(7.4,2.8,12,.7)),i===6?M.face:M.iron),[x,GY-5-i*h,z],tag); put(mesh(keep('sr',()=>new THREE.CylinderGeometry(.55,.55,1,8)),M.bar),[x,(top+GY-5-n*h)/2,z],tag,[1,GY-5-n*h-top,1]); put(mesh(keep('pn',()=>rbox(2.4,1.3,2.4,.5)),M.pin),[x-4.2,GY-5-6*h,z],tag);
+      put(mesh(rbox(5.6,7,14.4,1.2),M.leg),[x,p.y,z],tag); wheel(put)(x-(z? 0: Math.sign(x-118))*3.4,p.y,z? z-Math.sign(z)*8.6: 0,tag); },
+    pulley(put,p){ wheel(put)(p.x,p.y,0); put(mesh(rbox(2,9,4.6,.8),M.leg),[p.x,p.y-4.6,0]); },
+    // a pull-up bar hung from two short arms, with darker grips where the hands go
+    pullbar(put,p){ const c=(y,r,h,z,m)=>{ const o=mesh(new THREE.CylinderGeometry(r,r,h,18),m); o.rotation.x=Math.PI/2; put(o,[p.x,y,z]); }; c(p.y,1.3,84,0,M.bar); for(const s of [-1,1]){ c(p.y,1.5,17,s*22,M.grip); put(mesh(rbox(3.6,19,3.4,1),M.frame),[p.x,p.y-7.6,s*42.4]); put(mesh(rbox(9,2.6,6,1),M.leg),[p.x,p.y-16.2,s*42.4]); } }
+  };
+  return Object.assign(kit,{M,rbox,lathe,tube,dumbbell,barbell,ezbar,handle,kettlebell,plate,roller,rod}); })();
+
 /* ---------- 3D figure (WebGL) ----------
    The body is real 3D geometry, so the graphics card decides what is in front pixel by pixel:
    limbs connect at the joints and nothing can jump layers. Worked muscles are painted into the
@@ -10473,7 +10555,7 @@ const FB={};
    three.js gets (x, -y, -z), which is a rotation, so all the camera maths carries over. */
 const GL={ok:false};
 (function(){
-  if(typeof THREE==='undefined'||!FB.make) return;
+  if(typeof THREE==='undefined'||!FB.make||!KIT) return;
   let R=null;
   try{ const cv=document.createElement('canvas'); R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,preserveDrawingBuffer:true,powerPreference:'low-power'}); }catch(e){ R=null; }
   if(!R||!R.getContext()) return;
@@ -10481,7 +10563,8 @@ const GL={ok:false};
   GL.ok=true; GL.R=R;
   const V=(p)=>new THREE.Vector3(p[0],-p[1],-p[2]);
   // the body comes from figbody.js; everything else in the picture shares its matte studio finish
-  const MAT={ iron:FB.plain('#34343f',.42), bar:FB.plain('#a9abb8',.8), pad:FB.plain('#4a4757',.12), leg:FB.plain('#6d6c7c',.35), step:FB.plain('#5b5866',.08), wall:FB.plain('#d9d3cf',0), cable:FB.plain('#2f2f3a',.4), band:FB.plain('#e0744a',.1), rope:FB.plain('#3a3a46',.03) };
+  // and the kit from figkit.js
+  const MAT=KIT.M;
   /* the parts of one exercise, built once and re-posed every frame */
   const RIGS=new Map(), FC={value:new THREE.Color('#ece5dc')};
   GL.torsoDims=FB.torsoDims;
@@ -10503,43 +10586,31 @@ const GL={ok:false};
     const fig=FB.make(scene,bld,{lod:FB.lodFor(bld,px||500)}); fig.heat(m,/arm|both/.test(nf),/leg|both/.test(nf));
     // what the hands hold: dumbbells, a barbell or handle, or a kettlebell
     const size=DBSIZE[an.wt||'25']||7.6, dbs=[];
-    const dbGroup=(sz,half,pw)=>{ const g=new THREE.Group(); g.matrixAutoUpdate=false;
-      const hd=new THREE.Mesh(new THREE.CylinderGeometry(sz?1.25:1.1,sz?1.25:1.1,sz? 2*half-pw: 2*half,12),MAT.bar); g.add(hd);
-      if(sz) for(const sg of [-1,1]){ const pl=new THREE.Mesh(new THREE.CylinderGeometry(sz,sz,pw,28),MAT.iron); pl.position.y=sg*(half-pw/2); g.add(pl);
-        const hub=new THREE.Mesh(new THREE.CylinderGeometry(sz*.42,sz*.42,pw+.6,16),MAT.bar); hub.position.y=sg*(half-pw/2); g.add(hub); }
-      scene.add(g); return g; };
-    const kbGroup=r=>{ const g=new THREE.Group(); g.matrixAutoUpdate=false; g.add(new THREE.Mesh(new THREE.SphereGeometry(r,28,20),MAT.iron));
-      const hd=new THREE.Mesh(new THREE.TorusGeometry(r*.55,1.15,10,24,Math.PI),MAT.iron); hd.position.y=r*.62; g.add(hd); scene.add(g); return g; };
-    if(BARS[an.db]){ const sp=BARS[an.db]; dbs.push(dbGroup(sp.size,sp.half,sp.pw)); }
-    else if(an.db==='kb'||an.db==='kbn') dbs.push(kbGroup(KBR));
-    else if(an.db==='barhip') dbs.push(dbGroup(BARS.bar.size,BARS.bar.half,BARS.bar.pw));
-    else if(an.db==='roller'){ const g=new THREE.Group(); g.matrixAutoUpdate=false; g.add(new THREE.Mesh(new THREE.CylinderGeometry(4.2,4.2,30,20),MAT.pad)); scene.add(g); dbs.push(g); }
-    else { const nDb= an.db==='pair'? 2: (an.db&&an.db!=='none')? 1: 0; for(let i=0;i<nDb;i++) dbs.push(dbGroup(size,size*1.25+4,size*.62)); }
+    const hold=g=>{ const o=new THREE.Group(); o.matrixAutoUpdate=false; o.add(g); scene.add(o); dbs.push(o); return o; };
+    if(BARS[an.db]) hold(an.db==='ez'? KIT.ezbar(BARS.ez): BARS[an.db].size? KIT.barbell(BARS[an.db]): KIT.handle(BARS[an.db]));
+    else if(KBS[an.db]) for(let i=0;i<KBS[an.db];i++) hold(KIT.kettlebell(an.kbr||KBR));
+    else if(an.db==='barhip') hold(KIT.barbell(BARS.bar));
+    else if(an.db==='roller') hold(KIT.roller(4.2,15));
+    else { const nDb= an.db==='pair'? 2: (an.db&&an.db!=='none')? 1: 0; for(let i=0;i<nDb;i++) hold(KIT.dumbbell(size)); }
     // cables and bands
     const cords=(an.lines||[]).map(ln=>{ if(lineBends(ln)){ const o=new THREE.Mesh(new THREE.BufferGeometry(),{band:MAT.band,rope:MAT.rope}[ln.k]||MAT.cable); o.matrixAutoUpdate=false; o.frustumCulled=false; scene.add(o); return {o,ln,tube:1}; }
       // slab: a flat plate between two points, w wide each way (a leg press sled under both feet)
-      if(ln.k==='slab'){ const gg=new THREE.BoxGeometry(2*(ln.w||16),1,ln.th||4); gg.translate(0,.5,0); const o=new THREE.Mesh(gg,MAT.pad); o.matrixAutoUpdate=false; scene.add(o); return {o,ln}; }
-      const lk=LINEK[ln.k]||LINEK.cable, r=ln.r||lk.r, gg=new THREE.CylinderGeometry(r,r,1,ln.k==='plate'?28:ln.k==='bar'||ln.k==='pad'?14:8); gg.translate(0,.5,0);
+      if(ln.k==='slab'){ const gg=KIT.rbox(2*(ln.w||16),1,ln.th||4,.3); gg.translate(0,.5,0); const o=new THREE.Mesh(gg,MAT.pad); o.matrixAutoUpdate=false; scene.add(o); return {o,ln}; }
+      const lk=LINEK[ln.k]||LINEK.cable, r=ln.r||lk.r, gg=KIT.rod(ln.k,r,ln.len);
       const o=new THREE.Mesh(gg,{band:MAT.band,rope:MAT.rope,bar:MAT.bar,plate:MAT.iron,pad:MAT.pad}[ln.k]||MAT.cable); o.matrixAutoUpdate=false; scene.add(o); return {o,ln}; });
-    // props
-    const props=[], box=(a,b,mat,tag)=>{ const o=new THREE.Mesh(new THREE.BoxGeometry(b[0]-a[0],b[1]-a[1],b[2]-a[2]),mat); o.position.copy(V([(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2])); scene.add(o); props.push({o,tag}); };
+    // benches, machines and frames (figkit.js); a tag says when a part would block the view and has to go
+    const props=[], put=(o,at,tag,sc)=>{ o.position.copy(V(at)); if(sc) o.scale.set(...sc); scene.add(o); props.push({o,tag}); }, box=(a,b,mat,tag)=>put(new THREE.Mesh(new THREE.BoxGeometry(b[0]-a[0],b[1]-a[1],b[2]-a[2]),mat),[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2],tag);
     for(const p of (an.props||[])){
-      if(p.b==='bench'){ box([p.x,BT,-13],[p.x+p.w,BT+7,13],MAT.pad); box([p.x+5,BT+7,-10],[p.x+11,GY,10],MAT.leg); box([p.x+p.w-11,BT+7,-10],[p.x+p.w-5,GY,10],MAT.leg); }
-      else if(p.b==='benchEnd'){ box([p.x,BT,-46],[p.x+p.w,BT+7,46],MAT.pad); box([p.x+p.w/2-3,BT+7,-30],[p.x+p.w/2+3,GY,-24],MAT.leg); box([p.x+p.w/2-3,BT+7,24],[p.x+p.w/2+3,GY,30],MAT.leg); }
-      else if(p.b==='step') box([p.x,GY-p.h,-15],[p.x+p.w,GY,15],MAT.step);
+      if(p.b==='bench') KIT.bench(put,p,BT,GY); else if(p.b==='benchEnd') KIT.benchEnd(put,p,BT,GY); else if(p.b==='step') KIT.step(put,p,GY);
       else if(p.b==='wall') box([p.x,24,-40],[p.x+6,GY,40],MAT.wall,{wall:p.x});
       else if(p.b==='sidewall') box([p.x,24,p.z],[p.x+p.w,GY,p.z+6],MAT.wall,{side:1});
       // a pad at an angle (see tiltGeo in fig3d.js), with its legs
-      else if(p.b==='tilt'){ const g=tiltGeo(p), o=new THREE.Mesh(new THREE.BoxGeometry(g.len,g.th,2*g.d),p.m==='leg'?MAT.leg:MAT.pad); o.matrixAutoUpdate=false;
-        place(o,V(g.c),V(g.u),V(g.n),V(cross3(g.u,g.n))); scene.add(o); props.push({o}); for(const q of g.posts) box([q[0]-3,q[1],q[2]-g.d*.6],[q[0]+3,GY,q[2]+g.d*.6],MAT.leg); }
-      // a block or cable tower off to one side (z) hides only when it's between the camera and the body
-      else if(p.b==='blk'&&p.z) box([p.x,p.y,p.z-(p.d||13)],[p.x+p.w,p.y+p.h,p.z+(p.d||13)],MAT.pad,{zs:Math.sign(p.z)});
-      else if(p.b==='cable'&&p.z){ box([p.x-5,p.top||22,p.z-9],[p.x+5,GY,p.z+9],MAT.leg,{zs:Math.sign(p.z)}); const o=new THREE.Mesh(new THREE.CylinderGeometry(3.6,3.6,3,20),MAT.iron); o.rotation.x=Math.PI/2; o.position.copy(V([p.x,p.y,p.z])); scene.add(o); props.push({o,tag:{zs:Math.sign(p.z)}}); }
-      else if(p.b==='blk') box([p.x,p.y,-(p.d||13)],[p.x+p.w,p.y+p.h,p.d||13],MAT.pad,(p.d||13)<=6||p.y>=150? undefined: {wall:p.x+p.w/2});   // thin or low ones never block the view, so they always show
-      else if(p.b==='pulley'){ const o=new THREE.Mesh(new THREE.CylinderGeometry(3.6,3.6,3,20),MAT.iron); o.rotation.x=Math.PI/2; o.position.copy(V([p.x,p.y,0])); scene.add(o); props.push({o}); }
-      else if(p.b==='pbar'){ box([p.x-2,p.y-16,-44],[p.x+2,p.y+2,-39],MAT.leg); box([p.x-2,p.y-16,39],[p.x+2,p.y+2,44],MAT.leg);
-        const o=new THREE.Mesh(new THREE.CylinderGeometry(1.4,1.4,82,14),MAT.bar); o.rotation.x=Math.PI/2; o.position.copy(V([p.x,p.y,0])); scene.add(o); props.push({o}); }
-      else if(p.b==='cable'){ box([p.x-5,p.top||22,-9],[p.x+5,GY,9],MAT.leg,{wall:p.x}); const o=new THREE.Mesh(new THREE.CylinderGeometry(3.6,3.6,3,20),MAT.iron); o.rotation.x=Math.PI/2; o.position.copy(V([p.x,p.y,0])); scene.add(o); props.push({o,tag:{wall:p.x}}); }
+      else if(p.b==='tilt') KIT.tilt((o,g)=>{ o.matrixAutoUpdate=false; place(o,V(g.c),V(g.u),V(g.n),V(cross3(g.u,g.n))); scene.add(o); props.push({o}); },put,p,tiltGeo(p),GY);
+      // a block or cable tower off to one side (z) hides only when it's between the camera and the body; thin or low ones never block the view
+      else if(p.b==='blk') KIT.block(put,p,p.z? ((p.d||13)<=8&&p.w<=14? {at:[p.x+p.w/2,p.z],r:Math.max(p.w/2,p.d||13)}: {zs:Math.sign(p.z)}): (p.d||13)<=6||p.y>=150? undefined: {wall:p.x+p.w/2});
+      else if(p.b==='cable') KIT.tower(put,p,GY,{at:[p.x,p.z||0],r:11});
+      else if(p.b==='pulley') KIT.pulley(put,p); else if(p.b==='pbar') KIT.pullbar(put,p);
+      else if(KIT[p.b]&&p.b!=='M') KIT[p.b](put,p,GY);
     }
     // the floor: a soft pool of light with the body's own shadow on it (see FLOOR)
     const ext=extentOf(an), cx=(ext[0]+ext[1])/2, rx=(ext[1]-ext[0])/2+34, sh=new THREE.Mesh(new THREE.PlaneGeometry(2,2),FLOOR());
@@ -10549,7 +10620,7 @@ const GL={ok:false};
 
   const SHARED=new Set(Object.values(MAT)), isShared=mt=>SHARED.has(mt);
   // the body and hand meshes are shared between figures, so a figure that is forgotten frees only what is its own
-  function disposeRig(r){ r.scene.traverse(o=>{ if(o.geometry&&!FB.owns(o.geometry)) o.geometry.dispose(); const mt=o.material; if(mt&&!isShared(mt)&&!FB.ownsMat(mt)) mt.dispose(); }); }
+  function disposeRig(r){ r.scene.traverse(o=>{ if(o.geometry&&!o.geometry.userData.keep&&!FB.owns(o.geometry)) o.geometry.dispose(); const mt=o.material; if(mt&&!isShared(mt)&&!FB.ownsMat(mt)) mt.dispose(); }); }
   // a bent cord: a thin tube through a run of points, rounded where it turns, rebuilt in place each frame
   function tubeGeo(cd,Q,r){ const closed=!!Q.closed, NR=7; let P=Q;
     if(!closed&&Q.length<8){ P=[Q[0]]; for(let i=1;i<Q.length-1;i++){ const a=Q[i-1], b=Q[i], c=Q[i+1], d=Math.min(2.2,len3(sub3(a,b))*.45,len3(sub3(c,b))*.45), p=add3(b,mul3(nrm3(sub3(a,b)),d)), q=add3(b,mul3(nrm3(sub3(c,b)),d)); for(const t of [0,.33,.67,1]) P.push(add3(add3(mul3(p,(1-t)*(1-t)),mul3(b,2*t*(1-t))),mul3(q,t*t))); } P.push(Q[Q.length-1]); }
@@ -10578,7 +10649,7 @@ const GL={ok:false};
     rig.fig.pose(S,P,H);
     const dp=dbPlace(an,S,rig.size);
     rig.dbs.forEach((g,i)=>{ const q=dp[i]; if(!q){ g.visible=false; return; } g.visible=true;
-      const Y=V(q.u).normalize(), ref=Math.abs(Y.y)<.9? new THREE.Vector3(0,1,0): new THREE.Vector3(1,0,0), X=new THREE.Vector3().crossVectors(Y,ref).normalize(), Z=new THREE.Vector3().crossVectors(X,Y);
+      const Y=V(q.u).normalize(), ref=Math.abs(Y.y)<.9? new THREE.Vector3(0,1,0): new THREE.Vector3(1,0,0), X=q.x? V(orth3(q.x,nrm3(q.u))).normalize(): new THREE.Vector3().crossVectors(Y,ref).normalize(), Z=new THREE.Vector3().crossVectors(X,Y);
       place(g,V(q.c),X,Y,Z); });
     for(const cd of rig.cords){ if(cd.tube){ tubeGeo(cd,linePts(S,cd.ln),cd.ln.r||(LINEK[cd.ln.k]||LINEK.cable).r); continue; } const A=ptRef(S,cd.ln.a), B=ptRef(S,cd.ln.b); frame(cd.o,A,B,cd.ln.k==='slab'? orth3([1,0,0],nrm3(sub3(B,A))): [0,0,1],1); }
     // the points of the body that shade the floor
@@ -10625,7 +10696,7 @@ const GL={ok:false};
     const k=W/vbw, X0=vb.ext[0].x0, Y0=vb.y;
     views.forEach((v,i)=>{ const e=vb.ext[i], cam=camera(v, id==='STAND'? 120: ox, an), off= i? vb.off: 0;
       const px=Math.round((e.x0+off-X0)*k), pw=Math.round((e.x1-e.x0)*k);
-      for(const pr of rig.props) if(pr.tag) pr.o.visible= pr.tag.zs? !(v==='side'&&pr.tag.zs<0): pr.tag.side? true: !((v==='front'&&pr.tag.wall>ox)||(v==='back'&&pr.tag.wall<ox));
+      for(const pr of rig.props) if(pr.tag) pr.o.visible= pr.tag.at? clearOf(pr.tag,cam,ox): pr.tag.zs? !(v==='side'&&pr.tag.zs<0): pr.tag.side? true: !((v==='front'&&pr.tag.wall>ox)||(v==='back'&&pr.tag.wall<ox));
       const lc=cam; const camO=cameraFor(lc,e.x0,e.x1,Y0,Y0+vbh);
       FB.light(lc.F,lc.R,lc.D);
       R.setViewport(px,0,pw,H); R.setScissor(px,0,pw,H); R.render(rig.scene,camO); });
@@ -10635,6 +10706,8 @@ const GL={ok:false};
       views.forEach((v,i)=>{ const e=vb.ext[i], off=i?vb.off:0; x.fillText(v==='side'?'Side':v==='back'?'Back':'Front',(e.x0+off-X0+5)*k,3*k); }); }
     if(key){ const c=document.createElement('canvas'); c.width=W; c.height=H; c.getContext('2d').drawImage(cv,0,0); PC.set(key,c); if(PC.size>160) PC.delete(PC.keys().next().value); }
   };
+  // a tower or a post goes only when it stands between the camera and the body; anywhere else it stays, so a cable always has somewhere to go
+  const clearOf=(t,cam,ox)=>{ const v=[t.at[0]-ox,0,t.at[1]]; return !(dot3(v,cam.F)<-8&&Math.abs(dot3(v,cam.R))<t.r+15); };
   const PC=new Map(); let cacheOK=true;
   GL.cached=(id,u,mode)=>{ const rk=figEx(id).id; for(const k of PC.keys()) if(k.startsWith(rk+'|'+u+'|'+mode+'|')) return true; return false; };
   GL.theme=()=>{ css=null; };
@@ -10646,7 +10719,8 @@ const GL={ok:false};
   function orbitBox(an){ if(an._ob) return an._ob; poses(an); const pts=[];
     for(let k=0;k<=8;k++){ const S=skeleton(an,poseAt(an,k/8),BUILD); pts.push(S.hip,S.neckB,add3(S.headC,[0,-L.HR,0]));
       for(const s of [-1,1]){ const a=S.arms[s], l=S.legs[s]; if(a) pts.push(a.sh,a.E,a.H); if(l) pts.push(l.K,l.toe,l.heel); }
-      for(const q of dbPlace(an,S,DBSIZE[an.wt||'25']||7.6)){ pts.push(q.c); if(q.half) pts.push(add3(q.c,mul3(q.u,q.half)),add3(q.c,mul3(q.u,-q.half))); } }
+      for(const ln of (an.lines||[])) if(ln.k!=='rope'&&!ln.path) for(const e of [ln.a,ln.b]){ const q=ptRef(S,e); if(q&&q[1]>-14) pts.push(q); }
+      for(const q of dbPlace(an,S,DBSIZE[an.wt||'25']||7.6)){ const r=q.size||DBSIZE[an.wt||'25']||7.6, h= q.half!=null? q.half: q.kind==='kb'? r*1.3: r*1.25+4; for(const k of [-1,1]){ const c=add3(q.c,mul3(q.u,k*h)); for(const v of [[r,0,0],[0,r,0],[0,0,r]]){ const w=orth3(v,q.u); pts.push(add3(c,w),sub3(c,w)); } } } }
     let x0=1e9,x1=-1e9; for(const p of pts){ x0=Math.min(x0,p[0]); x1=Math.max(x1,p[0]); } const cx=(x0+x1)/2;
     for(const p of (an.props||[])) if(p.b==='bench'||p.b==='benchEnd'||p.b==='step'){ for(const x of [p.x,p.x+p.w]) for(const z of [-14,14]) pts.push([x,p.b==='step'?GY-p.h:BT,z],[x,GY,z]); }
       else if(p.b==='pbar'){ for(const z of [-44,44]) pts.push([p.x,p.y-16,z],[p.x,p.y,z]); }
@@ -10667,7 +10741,7 @@ const GL={ok:false};
     const rig=rigFor(an,m,bld,F.id,H); FIGACC= sec!=null&&swings(an)? handAcc(an,sec,bld): null; pose(rig,an,poseAt(an,u),bld); FIGACC=null; if(!css) css=themeColors(); FC.value.set(css.floor);
     const cam=orbitCam(yaw,ob.cx,an), ox=ob.cx, camPos=mul3(cam.F,-1);
     // a wall between the camera and the figure is hidden so it never blocks the view
-    for(const pr of rig.props) if(pr.tag){ pr.o.visible= pr.tag.zs? camPos[2]*pr.tag.zs<.35: pr.tag.side? camPos[2]<.35: !((pr.tag.wall>ox&&camPos[0]>.2)||(pr.tag.wall<ox&&camPos[0]<-.2)); }
+    for(const pr of rig.props) if(pr.tag){ pr.o.visible= pr.tag.at? clearOf(pr.tag,cam,ox): pr.tag.zs? camPos[2]*pr.tag.zs<.35: pr.tag.side? camPos[2]<.35: !((pr.tag.wall>ox&&camPos[0]>.2)||(pr.tag.wall<ox&&camPos[0]<-.2)); }
     const camO=cameraFor(cam,-ob.hw,ob.hw,ob.y0,ob.y1);
     FB.light(cam.F,cam.R,cam.D);
     R.setViewport(0,0,W,H); R.setScissorTest(false); R.clear(); R.render(rig.scene,camO);

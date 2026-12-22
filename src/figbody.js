@@ -344,7 +344,7 @@ const FB={};
           if(q.kind==='grip'){ ext[s>0?1:0]=q.off-GRIP[0]*hs+.3; o0=sub3(sub3(add3(a.H,mul3(q.df,q.off)),mul3(Y,GRIP[0]*hs)),mul3(Z,GRIP[1]*hs)); }
           else { ext[s>0?1:0]=q.ext||0; o0=add3(add3(a.H,mul3(q.df,q.ext||0)),mul3(Z,-(q.drop||0))); }
           const c=p=>new THREE.Vector3(p[0],-p[1],-p[2]).multiplyScalar(hs); M.makeBasis(c(X),c(Y),c(Z)).setPosition(o0[0],-o0[1],-o0[2]); m.matrix.copy(M); m.matrixWorldNeedsUpdate=true; }
-        poseU(U,S,P,{ext}); },
+        if(P.br!=null) U.uBr.value=P.br*.9; poseU(U,S,P,{ext}); },
       lod(px){ const l=FB.lodFor(bld,px), g=FB.geo(bld,l); if(mesh.geometry!==g.g) mesh.geometry=g.g; },
       dispose(){ mat.dispose(); } };
     return fig; };
