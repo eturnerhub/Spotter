@@ -18,7 +18,7 @@ const EX_SKILLS = {
 
 /* ==================== 1. HORIZONTAL PUSH (`push_h`, 9 tiers) ==================== */
 
-wall_push_up:{name:'Wall push-up', cat:'Push', eq:'bw', slot:'hpush', pillar:'bodyweight', type:'reps', def:{sets:3,reps:12,wt:'bw'},
+wall_push_up:{name:'Wall push-up', cat:'Push', eq:'bw', slot:'hpush', pillar:'bodyweight', zone:'floor', portable:1, type:'reps', def:{sets:3,reps:12,wt:'bw'},
   tree:'push_h', tier:1, prereq:null, unlock:{sets:3,reps:15},
   m:{chest:1, triceps:.5, front_delts:.5}, tempo:'2 sec in, 1 sec press',
   setup:['Stand facing a wall about arm\'s length away with palms flat at chest height, slightly wider than shoulders.','Keep a straight line from heels to head with your abs lightly braced.'],
@@ -29,7 +29,7 @@ wall_push_up:{name:'Wall push-up', cat:'Push', eq:'bw', slot:'hpush', pillar:'bo
   steps:['Hands on wall at chest height, body straight.','Lower chest slowly toward wall, elbows 45°, then press back.'],
   safety:_bs([],{}), inc:_bi(0,0,0,1,1)},
 
-incline_push_up:{name:'Incline push-up', cat:'Push', eq:'bw', slot:'hpush', pillar:'bodyweight', type:'reps', def:{sets:3,reps:10,wt:'bw'},
+incline_push_up:{name:'Incline push-up', cat:'Push', eq:'bw', slot:'hpush', pillar:'bodyweight', zone:'floor', type:'reps', def:{sets:3,reps:10,wt:'bw'},
   tree:'push_h', tier:2, prereq:'wall_push_up', unlock:{sets:3,reps:12}, paraOk:1,
   m:{chest:1, triceps:.5, front_delts:.5, abs:.25}, tempo:'2 sec down, 1 sec press',
   setup:['Place hands shoulder-width on a sturdy bench, counter, or chair edge and step your feet back into a straight plank.','Tighten your glutes and abs before bending your elbows.'],
@@ -40,7 +40,7 @@ incline_push_up:{name:'Incline push-up', cat:'Push', eq:'bw', slot:'hpush', pill
   steps:['Hands on sturdy bench or table, body in a straight plank.','Lower chest to edge, elbows 45°, then press back up.'],
   safety:_bs([],{}), inc:_bi(0,0,0,1,1)},
 
-eccentric_push_up:{name:'Eccentric / knee push-up', cat:'Push', eq:'bw', slot:'hpush', pillar:'bodyweight', type:'reps', def:{sets:3,reps:8,wt:'bw'},
+eccentric_push_up:{name:'Eccentric / knee push-up', cat:'Push', eq:'bw', slot:'hpush', pillar:'bodyweight', zone:'floor', portable:1, type:'reps', def:{sets:3,reps:8,wt:'bw'},
   tree:'push_h', tier:3, prereq:'incline_push_up', unlock:{sets:3,reps:10}, paraOk:1,
   m:{chest:1, triceps:.5, front_delts:.5, abs:.5}, tempo:'3 sec lower, steady press',
   setup:['Start in a high plank on your toes (or knees on a folded mat) with hands right under your shoulders.','Brace your ribs down and squeeze your glutes.'],
@@ -53,7 +53,7 @@ eccentric_push_up:{name:'Eccentric / knee push-up', cat:'Push', eq:'bw', slot:'h
 
 /* Tier 4: push_up (upgraded in EX_SKILL_UPGRADES) */
 
-deficit_push_up:{name:'Deficit push-up', cat:'Push', eq:'bw', slot:'hpush', pillar:'bodyweight', type:'reps', def:{sets:3,reps:10,wt:'bw'},
+deficit_push_up:{name:'Deficit push-up', cat:'Push', eq:'bw', slot:'hpush', pillar:'bodyweight', zone:'floor', portable:1, type:'reps', def:{sets:3,reps:10,wt:'bw'},
   tree:'push_h', tier:5, prereq:'push_up', unlock:{sets:3,reps:12}, paraOk:1,
   m:{chest:1, front_delts:.75, triceps:.5, abs:.5}, tempo:'2 sec down, 1 sec press',
   setup:['Place your hands on parallettes, push-up handles, or two sturdy low blocks/books about shoulder width apart.','Step back into a tight plank with ribs stacked over hips.'],
@@ -67,7 +67,7 @@ deficit_push_up:{name:'Deficit push-up', cat:'Push', eq:'bw', slot:'hpush', pill
 /* Tier 6: diamond_push_up (upgraded in EX_SKILL_UPGRADES) */
 /* Tier 7: decline_push_up (upgraded in EX_SKILL_UPGRADES) */
 
-archer_push_up:{name:'Archer push-up', cat:'Push', eq:'bw', slot:'hpush', pillar:'bodyweight', type:'reps', def:{sets:3,reps:6,wt:'bw'},
+archer_push_up:{name:'Archer push-up', cat:'Push', eq:'bw', slot:'hpush', pillar:'bodyweight', zone:'floor', portable:1, type:'reps', def:{sets:3,reps:6,wt:'bw'},
   tree:'push_h', tier:8, prereq:'decline_push_up', unlock:{sets:3,reps:8}, uni:1, paraOk:1,
   m:{chest:1, triceps:.75, front_delts:.75, abs:.5}, tempo:'2 sec down, 1 sec press',
   setup:['Take a wide plank stance with your fingers angled slightly outward and feet wider than hips for balance.','Brace your core tight.'],
@@ -78,7 +78,7 @@ archer_push_up:{name:'Archer push-up', cat:'Push', eq:'bw', slot:'hpush', pillar
   steps:['Wide hands, straight plank, feet slightly wide.','Lower chest over one hand while keeping the other arm straight, then press up. Then the other side.'],
   safety:_bs(['shoulder','wrist'],{}), inc:_bi(0,1,0,0,1)},
 
-pseudo_planche_push_up:{name:'Pseudo-planche push-up', cat:'Push', eq:'bw', slot:'hpush', pillar:'bodyweight', type:'reps', def:{sets:3,reps:6,wt:'bw'},
+pseudo_planche_push_up:{name:'Pseudo-planche push-up', cat:'Push', eq:'bw', slot:'hpush', pillar:'bodyweight', zone:'floor', portable:1, type:'reps', def:{sets:3,reps:6,wt:'bw'},
   tree:'push_h', tier:9, prereq:'archer_push_up', unlock:null, paraOk:1,
   m:{front_delts:1, chest:1, triceps:.75, abs:.5}, tempo:'2 sec down, 1 sec press',
   setup:['Start in a plank with hands turned out 45° (or gripping parallettes) placed closer to your ribs than your shoulders.','Lean your shoulders well forward past your wrists while keeping your body hollow.'],
@@ -91,7 +91,7 @@ pseudo_planche_push_up:{name:'Pseudo-planche push-up', cat:'Push', eq:'bw', slot
 
 /* ==================== 2A. VERTICAL PUSH (`push_v`, 5 tiers) ==================== */
 
-elevated_pike_push_up:{name:'Hands-elevated pike push-up', cat:'Push', eq:'bw', slot:'vpush', pillar:'bodyweight', type:'reps', def:{sets:3,reps:10,wt:'bw'},
+elevated_pike_push_up:{name:'Hands-elevated pike push-up', cat:'Push', eq:'bw', slot:'vpush', pillar:'bodyweight', zone:'floor', type:'reps', def:{sets:3,reps:10,wt:'bw'},
   tree:'push_v', tier:1, prereq:null, unlock:{sets:3,reps:12}, paraOk:1,
   m:{front_delts:1, side_delts:.75, triceps:.75}, tempo:'2 sec down, 1 sec press',
   setup:['Place your hands shoulder-width on a sturdy bench or low box and walk your feet in so your hips lift into an inverted V.','Soften your knees slightly if your hamstrings are tight.'],
@@ -104,7 +104,7 @@ elevated_pike_push_up:{name:'Hands-elevated pike push-up', cat:'Push', eq:'bw', 
 
 /* Tier 2: pike_push_up (upgraded in EX_SKILL_UPGRADES) */
 
-feet_elevated_pike_push_up:{name:'Feet-elevated pike push-up', cat:'Push', eq:'bw', slot:'vpush', pillar:'bodyweight', type:'reps', def:{sets:3,reps:8,wt:'bw'},
+feet_elevated_pike_push_up:{name:'Feet-elevated pike push-up', cat:'Push', eq:'bw', slot:'vpush', pillar:'bodyweight', zone:'floor', type:'reps', def:{sets:3,reps:8,wt:'bw'},
   tree:'push_v', tier:3, prereq:'pike_push_up', unlock:{sets:3,reps:10}, paraOk:1,
   m:{front_delts:1, side_delts:.75, triceps:.75, upper_back:.25}, tempo:'2 sec down, 1 sec press',
   setup:['Place your feet on a sturdy bench or box and walk your hands back until your torso is nearly vertical over your wrists.','Brace your core tight.'],
@@ -115,7 +115,7 @@ feet_elevated_pike_push_up:{name:'Feet-elevated pike push-up', cat:'Push', eq:'b
   steps:['Feet on bench, hips stacked nearly over hands.','Lower head slightly forward of hands under control, then press up.'],
   safety:_bs(['shoulder','wrist'],{}), inc:_bi(0,0,0,0,1)},
 
-wall_handstand_hold:{name:'Chest-to-wall handstand hold', cat:'Push', eq:'bw', slot:'vpush', pillar:'bodyweight', type:'time', def:{sets:3,sec:10,wt:'bw'},
+wall_handstand_hold:{name:'Chest-to-wall handstand hold', cat:'Push', eq:'bw', slot:'vpush', pillar:'bodyweight', zone:'floor', portable:1, type:'time', def:{sets:3,sec:10,wt:'bw'},
   tree:'push_v', tier:4, prereq:'feet_elevated_pike_push_up', unlock:{sets:3,sec:15}, nc:1, paraOk:1,
   m:{front_delts:1, side_delts:.5, triceps:.5, abs:.5}, tempo:'Hold, steady breaths',
   setup:['Start in a push-up position with your feet against a clear wall.','Walk your feet up the wall while walking your hands closer until your body is stacked comfortably tall.'],
@@ -126,7 +126,7 @@ wall_handstand_hold:{name:'Chest-to-wall handstand hold', cat:'Push', eq:'bw', s
   steps:['Walk feet up wall and hands in until stacked tall.','Push floor away, ribs tucked, hold steady, then walk down cleanly.'],
   safety:_bs(['wrist','shoulder'],{sup:0,prn:1}), inc:_bi(0,0,0,0,1)},
 
-wall_handstand_push_up:{name:'Wall handstand push-up', cat:'Push', eq:'bw', slot:'vpush', pillar:'bodyweight', type:'reps', def:{sets:3,reps:5,wt:'bw'},
+wall_handstand_push_up:{name:'Wall handstand push-up', cat:'Push', eq:'bw', slot:'vpush', pillar:'bodyweight', zone:'floor', portable:1, type:'reps', def:{sets:3,reps:5,wt:'bw'},
   tree:'push_v', tier:5, prereq:'wall_handstand_hold', unlock:null, paraOk:1,
   m:{front_delts:1, side_delts:.75, triceps:1, upper_back:.5}, tempo:'2 sec lower, 1 sec press',
   setup:['Walk up into a controlled chest-to-wall handstand with hands just outside shoulder width and a folded mat beneath your head.','Brace your abs and glutes tight.'],
@@ -139,7 +139,7 @@ wall_handstand_push_up:{name:'Wall handstand push-up', cat:'Push', eq:'bw', slot
 
 /* ==================== 2B. DIPS (`dip`, 5 tiers) ==================== */
 
-dip_support_hold:{name:'Dip support hold', cat:'Push', eq:'bw', slot:'triceps', pillar:'bodyweight', type:'time', def:{sets:3,sec:20,wt:'bw'},
+dip_support_hold:{name:'Dip support hold', cat:'Push', eq:'bw', slot:'triceps', pillar:'bodyweight', zone:'pull_dip', type:'time', def:{sets:3,sec:20,wt:'bw'},
   tree:'dip', tier:1, prereq:null, unlock:{sets:3,sec:30}, paraOk:1,
   m:{triceps:.75, chest:.5, front_delts:.5, abs:.5}, tempo:'Hold, shoulders pressed down',
   setup:['Grip parallel dip bars (or two heavy, rock-steady chairs/parallettes) and press yourself up to straight arms.','Keep your chest tall and legs slightly tucked or straight.'],
@@ -150,7 +150,7 @@ dip_support_hold:{name:'Dip support hold', cat:'Push', eq:'bw', slot:'triceps', 
   steps:['Press up to straight arms on dip bars or steady supports.','Keep shoulders pushed low and core braced for the full hold.'],
   safety:_bs(['wrist'],{}), inc:_bi(0,0,0,1,1)},
 
-foot_assisted_dip:{name:'Foot / band-assisted dip', cat:'Push', eq:'bw', slot:'triceps', pillar:'bodyweight', type:'reps', def:{sets:3,reps:10,wt:'bw'},
+foot_assisted_dip:{name:'Foot / band-assisted dip', cat:'Push', eq:'bw', slot:'triceps', pillar:'bodyweight', zone:'pull_dip', type:'reps', def:{sets:3,reps:10,wt:'bw'},
   tree:'dip', tier:2, prereq:'dip_support_hold', unlock:{sets:3,reps:12},
   m:{chest:1, triceps:.75, front_delts:.5}, tempo:'2 sec down, 1 sec press',
   setup:['Set a loop band across parallel bars (or rest your toes lightly on a step behind/under you) and start in a strong support hold.','Keep shoulders pressed down and chest proud.'],
@@ -161,7 +161,7 @@ foot_assisted_dip:{name:'Foot / band-assisted dip', cat:'Push', eq:'bw', slot:'t
   steps:['Support hold with light toe or band assistance.','Lower smoothly to parallel upper arms, then press back up.'],
   safety:_bs(['shoulder'],{}), inc:_bi(0,0,0,1,1)},
 
-eccentric_bar_dip:{name:'Eccentric parallel bar dip', cat:'Push', eq:'bw', slot:'triceps', pillar:'bodyweight', type:'reps', def:{sets:3,reps:4,wt:'bw'},
+eccentric_bar_dip:{name:'Eccentric parallel bar dip', cat:'Push', eq:'bw', slot:'triceps', pillar:'bodyweight', zone:'pull_dip', type:'reps', def:{sets:3,reps:4,wt:'bw'},
   tree:'dip', tier:3, prereq:'foot_assisted_dip', unlock:{sets:3,reps:5},
   m:{chest:1, triceps:.75, front_delts:.5}, tempo:'5 sec lower, step back up',
   setup:['Step or hop lightly up into a locked-out support hold on parallel bars.','Set your shoulders low and lean slightly forward.'],
@@ -172,7 +172,7 @@ eccentric_bar_dip:{name:'Eccentric parallel bar dip', cat:'Push', eq:'bw', slot:
   steps:['Start locked out on parallel bars, shoulders down.','Lower slowly for 5 seconds to parallel, then step back to the top.'],
   safety:_bs(['shoulder','wrist'],{}), inc:_bi(0,0,0,0,1)},
 
-parallel_bar_dip:{name:'Parallel bar dip', cat:'Push', eq:'bw', slot:'hpush', pillar:'bodyweight', type:'reps', def:{sets:3,reps:8,wt:'bw'},
+parallel_bar_dip:{name:'Parallel bar dip', cat:'Push', eq:'bw', slot:'hpush', pillar:'bodyweight', zone:'pull_dip', type:'reps', def:{sets:3,reps:8,wt:'bw'},
   tree:'dip', tier:4, prereq:'eccentric_bar_dip', unlock:{sets:3,reps:12},
   m:{chest:1, triceps:1, front_delts:.5}, tempo:'2 sec down, 1 sec press',
   setup:['Press into a straight-arm support hold on parallel dip bars with shoulders pushed low.','Angle your torso slightly forward for chest or stay tall for triceps.'],
@@ -183,7 +183,7 @@ parallel_bar_dip:{name:'Parallel bar dip', cat:'Push', eq:'bw', slot:'hpush', pi
   steps:['Locked out on parallel bars, shoulders pressed down.','Lower to ~90° elbows under control, then press cleanly back up.'],
   safety:_bs(['shoulder','wrist','elbow'],{}), inc:_bi(0,0,0,0,1)},
 
-ring_dip:{name:'Ring dip', cat:'Push', eq:'bw', slot:'hpush', pillar:'bodyweight', type:'reps', def:{sets:3,reps:6,wt:'bw'},
+ring_dip:{name:'Ring dip', cat:'Push', eq:'bw', slot:'hpush', pillar:'bodyweight', zone:'pull_dip', type:'reps', def:{sets:3,reps:6,wt:'bw'},
   tree:'dip', tier:5, prereq:'parallel_bar_dip', unlock:null,
   m:{chest:1, triceps:1, front_delts:.75, abs:.5}, tempo:'2 sec down, 1 sec press',
   setup:['Hold gymnastic rings at straight arms with rings turned slightly out and hugging close to your hips.','Brace your whole body so the straps stay quiet.'],
@@ -196,7 +196,7 @@ ring_dip:{name:'Ring dip', cat:'Push', eq:'bw', slot:'hpush', pillar:'bodyweight
 
 /* ==================== 3. VERTICAL PULL (`pull_v`, 9 tiers) ==================== */
 
-dead_hang:{name:'Dead hang', cat:'Pull', eq:'bw', slot:'vpull', pillar:'bodyweight', type:'time', def:{sets:3,sec:20,wt:'bw'},
+dead_hang:{name:'Dead hang', cat:'Pull', eq:'bw', slot:'vpull', pillar:'bodyweight', zone:'pull_dip', type:'time', def:{sets:3,sec:20,wt:'bw'},
   tree:'pull_v', tier:1, prereq:null, unlock:{sets:3,sec:30}, nc:1,
   m:{forearms:1, lats:.5, upper_back:.25}, tempo:'Hold, steady breaths',
   setup:['Grip a pull-up bar (or high rings) slightly outside shoulder width with thumbs wrapped around.','Step off cleanly so your body hangs straight without swinging.'],
@@ -207,7 +207,7 @@ dead_hang:{name:'Dead hang', cat:'Pull', eq:'bw', slot:'vpull', pillar:'bodyweig
   steps:['Grip bar outside shoulder width, hang quietly.','Keep shoulders lightly engaged and breathe steadily for the hold.'],
   safety:_bs([],{}), inc:_bi(0,0,0,1,1)},
 
-scapular_pull_up:{name:'Scapular pull-up', cat:'Pull', eq:'bw', slot:'vpull', pillar:'bodyweight', type:'reps', def:{sets:3,reps:10,wt:'bw'},
+scapular_pull_up:{name:'Scapular pull-up', cat:'Pull', eq:'bw', slot:'vpull', pillar:'bodyweight', zone:'pull_dip', type:'reps', def:{sets:3,reps:10,wt:'bw'},
   tree:'pull_v', tier:2, prereq:'dead_hang', unlock:{sets:3,reps:12},
   m:{upper_back:1, lats:.75, forearms:.5}, tempo:'1 sec pull, pause, 2 sec lower',
   setup:['Hang from a pull-up bar with arms completely straight and legs quiet.','Start with shoulders relaxed slightly up toward your ears.'],
@@ -218,7 +218,7 @@ scapular_pull_up:{name:'Scapular pull-up', cat:'Pull', eq:'bw', slot:'vpull', pi
   steps:['Hang with arms straight.','Pull shoulder blades down without bending elbows, pause, then release slowly.'],
   safety:_bs([],{}), inc:_bi(0,0,0,1,1)},
 
-band_assisted_pull_up:{name:'Band / box-assisted pull-up', cat:'Pull', eq:'bw', slot:'vpull', pillar:'bodyweight', type:'reps', def:{sets:3,reps:8,wt:'bw'},
+band_assisted_pull_up:{name:'Band / box-assisted pull-up', cat:'Pull', eq:'bw', slot:'vpull', pillar:'bodyweight', zone:'pull_dip', type:'reps', def:{sets:3,reps:8,wt:'bw'},
   tree:'pull_v', tier:3, prereq:'scapular_pull_up', unlock:{sets:3,reps:10},
   m:{lats:1, upper_back:.75, biceps:.75}, tempo:'1 sec pull, 2 sec lower',
   setup:['Loop a sturdy resistance band over the bar under one foot/knee (or place a box under the bar to assist lightly with your toes).','Grip slightly outside shoulder width with chest tall.'],
@@ -229,7 +229,7 @@ band_assisted_pull_up:{name:'Band / box-assisted pull-up', cat:'Pull', eq:'bw', 
   steps:['Band or box set for light help, hang with straight arms.','Drive elbows down until chin clears bar, then lower slowly.'],
   safety:_bs([],{}), inc:_bi(0,0,0,1,1)},
 
-eccentric_pull_up:{name:'Eccentric (slow negative) pull-up', cat:'Pull', eq:'bw', slot:'vpull', pillar:'bodyweight', type:'reps', def:{sets:3,reps:4,wt:'bw'},
+eccentric_pull_up:{name:'Eccentric (slow negative) pull-up', cat:'Pull', eq:'bw', slot:'vpull', pillar:'bodyweight', zone:'pull_dip', type:'reps', def:{sets:3,reps:4,wt:'bw'},
   tree:'pull_v', tier:4, prereq:'band_assisted_pull_up', unlock:{sets:3,reps:5},
   m:{lats:1, upper_back:.75, biceps:.75, forearms:.5}, tempo:'5 sec lower, step back up',
   setup:['Use a box or bench to step smoothly up until your chin is over the bar, chest tall and elbows down.','Lift your feet cleanly off the box.'],
@@ -243,7 +243,7 @@ eccentric_pull_up:{name:'Eccentric (slow negative) pull-up', cat:'Pull', eq:'bw'
 /* Tier 5: chin_up (upgraded in EX_SKILL_UPGRADES) */
 /* Tier 6: pull_up (upgraded in EX_SKILL_UPGRADES) */
 
-chest_to_bar_pull_up:{name:'Chest-to-bar pull-up', cat:'Pull', eq:'bw', slot:'vpull', pillar:'bodyweight', type:'reps', def:{sets:3,reps:6,wt:'bw'},
+chest_to_bar_pull_up:{name:'Chest-to-bar pull-up', cat:'Pull', eq:'bw', slot:'vpull', pillar:'bodyweight', zone:'pull_dip', type:'reps', def:{sets:3,reps:6,wt:'bw'},
   tree:'pull_v', tier:7, prereq:'pull_up', unlock:{sets:3,reps:8},
   m:{lats:1, upper_back:1, biceps:.75, forearms:.5}, tempo:'Crisp pull, 2 sec lower',
   setup:['Hang from a pull-up bar just outside shoulder width with a tight hollow body.','Engage your shoulder blades before bending your elbows.'],
@@ -254,7 +254,7 @@ chest_to_bar_pull_up:{name:'Chest-to-bar pull-up', cat:'Pull', eq:'bw', slot:'vp
   steps:['Hang tall, set shoulder blades.','Pull smoothly until upper chest meets the bar, then lower all the way down.'],
   safety:_bs(['shoulder'],{}), inc:_bi(0,0,0,0,1)},
 
-lsit_pull_up:{name:'L-sit pull-up', cat:'Pull', eq:'bw', slot:'vpull', pillar:'bodyweight', type:'reps', def:{sets:3,reps:5,wt:'bw'},
+lsit_pull_up:{name:'L-sit pull-up', cat:'Pull', eq:'bw', slot:'vpull', pillar:'bodyweight', zone:'pull_dip', type:'reps', def:{sets:3,reps:5,wt:'bw'},
   tree:'pull_v', tier:8, prereq:'chest_to_bar_pull_up', unlock:{sets:3,reps:6},
   m:{lats:1, abs:1, upper_back:.75, biceps:.75, forearms:.5}, tempo:'1 sec pull, 2 sec lower',
   setup:['Hang from a pull-up bar and raise your straight legs forward to hip height so your body forms an L.','Keep your toes pointed and ribs braced down.'],
@@ -265,7 +265,7 @@ lsit_pull_up:{name:'L-sit pull-up', cat:'Pull', eq:'bw', slot:'vpull', pillar:'b
   steps:['Hang and hold straight legs at hip height in an L.','Pull cleanly up to the bar and lower slowly while keeping legs level.'],
   safety:_bs(['shoulder'],{}), inc:_bi(0,0,0,0,1)},
 
-archer_pull_up:{name:'Archer pull-up', cat:'Pull', eq:'bw', slot:'vpull', pillar:'bodyweight', type:'reps', def:{sets:3,reps:4,wt:'bw'},
+archer_pull_up:{name:'Archer pull-up', cat:'Pull', eq:'bw', slot:'vpull', pillar:'bodyweight', zone:'pull_dip', type:'reps', def:{sets:3,reps:4,wt:'bw'},
   tree:'pull_v', tier:9, prereq:'lsit_pull_up', unlock:null, uni:1,
   m:{lats:1, upper_back:1, biceps:1, forearms:.75}, tempo:'1 sec pull, 2 sec lower',
   setup:['Grip the pull-up bar wide (or use high rings) with a solid, quiet hang.','Brace your core to prevent twisting.'],
@@ -278,7 +278,7 @@ archer_pull_up:{name:'Archer pull-up', cat:'Pull', eq:'bw', slot:'vpull', pillar
 
 /* ==================== 4. HORIZONTAL PULL (`pull_h`, 6 tiers) ==================== */
 
-high_inverted_row:{name:'High-angle inverted row', cat:'Pull', eq:'bw', slot:'hpull', pillar:'bodyweight', type:'reps', def:{sets:3,reps:10,wt:'bw'},
+high_inverted_row:{name:'High-angle inverted row', cat:'Pull', eq:'bw', slot:'hpull', pillar:'bodyweight', zone:'pull_dip', type:'reps', def:{sets:3,reps:10,wt:'bw'},
   tree:'pull_h', tier:1, prereq:null, unlock:{sets:3,reps:12},
   m:{upper_back:1, lats:.75, rear_delts:.5, biceps:.5}, tempo:'1 sec pull, 2 sec lower',
   setup:['Hold high rings, a high rack bar, or a sturdy table edge and lean back at a gentle ~45–60° angle with feet flat.','Keep your body straight from heels to shoulders.'],
@@ -289,7 +289,7 @@ high_inverted_row:{name:'High-angle inverted row', cat:'Pull', eq:'bw', slot:'hp
   steps:['Lean back at a gentle angle holding rings, bar, or sturdy table.','Pull chest up, squeeze shoulder blades, then lower slowly.'],
   safety:_bs([],{}), inc:_bi(0,0,0,1,1)},
 
-mid_inverted_row:{name:'Mid-angle inverted row', cat:'Pull', eq:'bw', slot:'hpull', pillar:'bodyweight', type:'reps', def:{sets:3,reps:10,wt:'bw'},
+mid_inverted_row:{name:'Mid-angle inverted row', cat:'Pull', eq:'bw', slot:'hpull', pillar:'bodyweight', zone:'pull_dip', type:'reps', def:{sets:3,reps:10,wt:'bw'},
   tree:'pull_h', tier:2, prereq:'high_inverted_row', unlock:{sets:3,reps:12},
   m:{upper_back:1, lats:.75, rear_delts:.5, biceps:.5}, tempo:'1 sec pull, 2 sec lower',
   setup:['Walk your feet slightly farther forward under a waist-high bar, rings, or sturdy table so your torso sits around 30–40°.','Brace your glutes and abs straight.'],
@@ -302,7 +302,7 @@ mid_inverted_row:{name:'Mid-angle inverted row', cat:'Pull', eq:'bw', slot:'hpul
 
 /* Tier 3: inverted_row (upgraded in EX_SKILL_UPGRADES) */
 
-feet_elevated_inverted_row:{name:'Feet-elevated inverted row', cat:'Pull', eq:'bw', slot:'hpull', pillar:'bodyweight', type:'reps', def:{sets:3,reps:8,wt:'bw'},
+feet_elevated_inverted_row:{name:'Feet-elevated inverted row', cat:'Pull', eq:'bw', slot:'hpull', pillar:'bodyweight', zone:'pull_dip', type:'reps', def:{sets:3,reps:8,wt:'bw'},
   tree:'pull_h', tier:4, prereq:'inverted_row', unlock:{sets:3,reps:10},
   m:{upper_back:1, lats:1, rear_delts:.75, biceps:.75}, tempo:'1 sec pull, 2 sec lower',
   setup:['Prop your heels on a sturdy bench or chair under a low bar, rings, or sturdy table so your body starts horizontal.','Brace your glutes and abs into a rigid plank.'],
@@ -313,7 +313,7 @@ feet_elevated_inverted_row:{name:'Feet-elevated inverted row', cat:'Pull', eq:'b
   steps:['Heels on bench, body horizontal under bar or rings.','Pull chest all the way up, pause, then lower with control.'],
   safety:_bs([],{}), inc:_bi(0,0,0,0,1)},
 
-archer_inverted_row:{name:'Archer inverted row', cat:'Pull', eq:'bw', slot:'hpull', pillar:'bodyweight', type:'reps', def:{sets:3,reps:5,wt:'bw'},
+archer_inverted_row:{name:'Archer inverted row', cat:'Pull', eq:'bw', slot:'hpull', pillar:'bodyweight', zone:'pull_dip', type:'reps', def:{sets:3,reps:5,wt:'bw'},
   tree:'pull_h', tier:5, prereq:'feet_elevated_inverted_row', unlock:{sets:3,reps:8}, uni:1,
   m:{lats:1, upper_back:1, rear_delts:.75, biceps:.75, obliques:.5}, tempo:'1 sec pull, 2 sec lower',
   setup:['Hang under rings or a wide bar with your body straight and heels planted firmly.','Keep your shoulders set and hips square.'],
@@ -324,7 +324,7 @@ archer_inverted_row:{name:'Archer inverted row', cat:'Pull', eq:'bw', slot:'hpul
   steps:['Wide grip under rings or bar, body straight.','Row toward one hand while keeping the other arm straight, then lower slowly. Then the other side.'],
   safety:_bs(['shoulder'],{}), inc:_bi(0,1,0,0,1)},
 
-front_lever_tuck_hold:{name:'Front lever tuck hold', cat:'Pull', eq:'bw', slot:'hpull', pillar:'bodyweight', type:'time', def:{sets:3,sec:10,wt:'bw'},
+front_lever_tuck_hold:{name:'Front lever tuck hold', cat:'Pull', eq:'bw', slot:'hpull', pillar:'bodyweight', zone:'pull_dip', type:'time', def:{sets:3,sec:10,wt:'bw'},
   tree:'pull_h', tier:6, prereq:'archer_inverted_row', unlock:null,
   m:{lats:1, upper_back:1, abs:1, forearms:.5}, tempo:'Hold, straight arms',
   setup:['Hang from a pull-up bar or rings with straight arms and tuck your knees tightly toward your chest.','Engage your lats hard before lifting.'],
@@ -337,7 +337,7 @@ front_lever_tuck_hold:{name:'Front lever tuck hold', cat:'Pull', eq:'bw', slot:'
 
 /* ==================== 5A. SINGLE-LEG SQUAT (`squat_uni`, 7 tiers) ==================== */
 
-assisted_split_squat:{name:'Assisted split squat', cat:'Legs', eq:'bw', slot:'single', pillar:'bodyweight', type:'reps', def:{sets:3,reps:10,wt:'bw'},
+assisted_split_squat:{name:'Assisted split squat', cat:'Legs', eq:'bw', slot:'single', pillar:'bodyweight', zone:'floor', portable:1, type:'reps', def:{sets:3,reps:10,wt:'bw'},
   tree:'squat_uni', tier:1, prereq:null, unlock:{sets:3,reps:12}, uni:1,
   m:{quads:1, glutes:.75}, tempo:'2 sec down, 1 sec stand',
   setup:['Stand in a comfortable split stance beside a wall, counter, or sturdy chair with one hand resting lightly for balance.','Keep your chest tall and front foot flat.'],
@@ -350,7 +350,7 @@ assisted_split_squat:{name:'Assisted split squat', cat:'Legs', eq:'bw', slot:'si
 
 /* Tier 2: split_squat (upgraded in EX_SKILL_UPGRADES) */
 
-cossack_squat:{name:'Cossack squat', cat:'Legs', eq:'bw', slot:'single', pillar:'bodyweight', type:'reps', def:{sets:3,reps:8,wt:'bw'},
+cossack_squat:{name:'Cossack squat', cat:'Legs', eq:'bw', slot:'single', pillar:'bodyweight', zone:'floor', portable:1, type:'reps', def:{sets:3,reps:8,wt:'bw'},
   tree:'squat_uni', tier:3, prereq:'split_squat', unlock:{sets:3,reps:10}, uni:1,
   m:{quads:1, glutes:.75, adductors:1}, tempo:'2 sec down, 1 sec stand',
   setup:['Take a wide stance with toes turned slightly outward and arms out in front for counterbalance.','Keep your chest lifted and heels grounded.'],
@@ -361,7 +361,7 @@ cossack_squat:{name:'Cossack squat', cat:'Legs', eq:'bw', slot:'single', pillar:
   steps:['Wide stance, arms forward for balance.','Sit deep onto one flat-heeled leg while the other stays straight, then drive up. Then the other side.'],
   safety:_bs(['knee'],{}), inc:_bi(0,0,1,1,1)},
 
-shrimp_squat:{name:'Shrimp squat (elevated heel)', cat:'Legs', eq:'bw', slot:'single', pillar:'bodyweight', type:'reps', def:{sets:3,reps:6,wt:'bw'},
+shrimp_squat:{name:'Shrimp squat (elevated heel)', cat:'Legs', eq:'bw', slot:'single', pillar:'bodyweight', zone:'floor', portable:1, type:'reps', def:{sets:3,reps:6,wt:'bw'},
   tree:'squat_uni', tier:4, prereq:'cossack_squat', unlock:{sets:3,reps:8}, uni:1,
   m:{quads:1, glutes:1}, tempo:'2 sec down, 1 sec stand',
   setup:['Stand on one leg (elevating your standing heel slightly on a small mat/book if ankles are tight) with a folded pad behind you.','Bend your free knee behind you and hold your back ankle lightly with one hand.'],
@@ -372,7 +372,7 @@ shrimp_squat:{name:'Shrimp squat (elevated heel)', cat:'Legs', eq:'bw', slot:'si
   steps:['Stand on one leg, hold back ankle lightly, pad behind you.','Lower smoothly to a light knee tap, then stand cleanly. Then the other side.'],
   safety:_bs(['knee','knee_pad'],{}), inc:_bi(0,0,1,0,1)},
 
-box_pistol_squat:{name:'Box pistol squat', cat:'Legs', eq:'bw', slot:'single', pillar:'bodyweight', type:'reps', def:{sets:3,reps:6,wt:'bw'},
+box_pistol_squat:{name:'Box pistol squat', cat:'Legs', eq:'bw', slot:'single', pillar:'bodyweight', zone:'floor', type:'reps', def:{sets:3,reps:6,wt:'bw'},
   tree:'squat_uni', tier:5, prereq:'shrimp_squat', unlock:{sets:3,reps:8}, uni:1,
   m:{quads:1, glutes:1, abs:.25}, tempo:'2 sec down, 1 sec stand',
   setup:['Stand on one foot directly in front of a sturdy bench or chair with your free leg held straight out in front of you.','Reach both arms forward for counterbalance.'],
@@ -383,7 +383,7 @@ box_pistol_squat:{name:'Box pistol squat', cat:'Legs', eq:'bw', slot:'single', p
   steps:['Stand on one leg in front of bench, free leg straight ahead.','Sit slowly to a light touch, then stand cleanly. Then the other side.'],
   safety:_bs(['knee'],{}), inc:_bi(0,0,1,0,1)},
 
-assisted_pistol_squat:{name:'Assisted pistol squat', cat:'Legs', eq:'bw', slot:'single', pillar:'bodyweight', type:'reps', def:{sets:3,reps:6,wt:'bw'},
+assisted_pistol_squat:{name:'Assisted pistol squat', cat:'Legs', eq:'bw', slot:'single', pillar:'bodyweight', zone:'floor', portable:1, type:'reps', def:{sets:3,reps:6,wt:'bw'},
   tree:'squat_uni', tier:6, prereq:'box_pistol_squat', unlock:{sets:3,reps:8}, uni:1,
   m:{quads:1, glutes:1, abs:.5}, tempo:'2 sec down, 1 sec stand',
   setup:['Hold a sturdy rack upright, doorframe, or rings lightly at waist height and stand on one foot with the free leg extended forward.','Keep your standing heel flat on the floor.'],
@@ -394,7 +394,7 @@ assisted_pistol_squat:{name:'Assisted pistol squat', cat:'Legs', eq:'bw', slot:'
   steps:['Light grip on doorframe, rack, or rings; free leg straight ahead.','Squat all the way down with flat heel, then stand smoothly. Then the other side.'],
   safety:_bs(['knee'],{}), inc:_bi(0,0,1,0,1)},
 
-pistol_squat:{name:'Full pistol squat', cat:'Legs', eq:'bw', slot:'single', pillar:'bodyweight', type:'reps', def:{sets:3,reps:5,wt:'bw'},
+pistol_squat:{name:'Full pistol squat', cat:'Legs', eq:'bw', slot:'single', pillar:'bodyweight', zone:'floor', portable:1, type:'reps', def:{sets:3,reps:5,wt:'bw'},
   tree:'squat_uni', tier:7, prereq:'assisted_pistol_squat', unlock:null, uni:1,
   m:{quads:1, glutes:1, hamstrings:.25, abs:.5}, tempo:'2 sec down, 1 sec stand',
   setup:['Stand tall on one foot, extend your opposite leg straight out ahead, and reach both arms forward for counterbalance.','Grip the floor with your whole standing foot.'],
@@ -410,7 +410,7 @@ pistol_squat:{name:'Full pistol squat', cat:'Legs', eq:'bw', slot:'single', pill
 /* Tier 1: glute_bridge (upgraded in EX_SKILL_UPGRADES) */
 /* Tier 2: single_leg_glute_bridge (upgraded in EX_SKILL_UPGRADES) */
 
-feet_elevated_sl_bridge:{name:'Feet-elevated single-leg bridge', cat:'Legs', eq:'bw', slot:'hinge', pillar:'bodyweight', type:'reps', def:{sets:3,reps:10,wt:'bw'},
+feet_elevated_sl_bridge:{name:'Feet-elevated single-leg bridge', cat:'Legs', eq:'bw', slot:'hinge', pillar:'bodyweight', zone:'floor', type:'reps', def:{sets:3,reps:10,wt:'bw'},
   tree:'hinge_bw', tier:3, prereq:'single_leg_glute_bridge', unlock:{sets:3,reps:12}, uni:1,
   m:{glutes:1, hamstrings:1}, tempo:'1 sec lift, pause, 2 sec lower',
   setup:['Lie on your back with one heel planted on a sturdy bench, chair, or step (knee bent ~90°) and the other knee hugged toward your chest.','Rest your arms out at your sides for stability.'],
@@ -421,7 +421,7 @@ feet_elevated_sl_bridge:{name:'Feet-elevated single-leg bridge', cat:'Legs', eq:
   steps:['One heel on bench, other leg tucked, arms at sides.','Drive heel to lift hips to a straight line, then lower slowly. Then the other side.'],
   safety:_bs([],{sup:1}), inc:_bi(0,0,1,1,1)},
 
-sliding_hamstring_curl:{name:'Sliding hamstring curl', cat:'Legs', eq:'bw', slot:'hinge', pillar:'bodyweight', type:'reps', def:{sets:3,reps:8,wt:'bw'},
+sliding_hamstring_curl:{name:'Sliding hamstring curl', cat:'Legs', eq:'bw', slot:'hinge', pillar:'bodyweight', zone:'floor', type:'reps', def:{sets:3,reps:8,wt:'bw'},
   tree:'hinge_bw', tier:4, prereq:'feet_elevated_sl_bridge', unlock:{sets:3,reps:10},
   m:{hamstrings:1, glutes:.75}, tempo:'2 sec slide out, 1 sec curl in',
   setup:['Lie on your back on a smooth floor with heels on sliders or a folded towel, knees bent and hips bridged up off the floor.','Press your arms lightly into the floor for balance.'],
@@ -432,7 +432,7 @@ sliding_hamstring_curl:{name:'Sliding hamstring curl', cat:'Legs', eq:'bw', slot
   steps:['Heels on sliders or towel, hips bridged up.','Slide heels out slowly keeping hips high, then curl back in.'],
   safety:_bs([],{sup:1}), inc:_bi(0,0,1,1,1)},
 
-eccentric_nordic_curl:{name:'Eccentric Nordic hamstring curl', cat:'Legs', eq:'bw', slot:'hinge', pillar:'bodyweight', type:'reps', def:{sets:3,reps:5,wt:'bw'},
+eccentric_nordic_curl:{name:'Eccentric Nordic hamstring curl', cat:'Legs', eq:'bw', slot:'hinge', pillar:'bodyweight', zone:'floor', portable:1, type:'reps', def:{sets:3,reps:5,wt:'bw'},
   tree:'hinge_bw', tier:5, prereq:'sliding_hamstring_curl', unlock:null,
   m:{hamstrings:1, glutes:.5}, tempo:'3–4 sec lower, push back up',
   setup:['Kneel on a thick folded mat with your ankles anchored securely under a heavy sofa, low bar, or partner\'s hands.','Keep your body completely straight from knees to shoulders.'],
@@ -447,7 +447,7 @@ eccentric_nordic_curl:{name:'Eccentric Nordic hamstring curl', cat:'Legs', eq:'b
 
 /* Tier 1: dead_bug (upgraded in EX_SKILL_UPGRADES) */
 
-hollow_tuck_hold:{name:'Hollow body tuck hold', cat:'Core', eq:'bw', slot:'core', pillar:'bodyweight', type:'time', def:{sets:3,sec:20,wt:'bw'},
+hollow_tuck_hold:{name:'Hollow body tuck hold', cat:'Core', eq:'bw', slot:'core', pillar:'bodyweight', zone:'floor', portable:1, type:'time', def:{sets:3,sec:20,wt:'bw'},
   tree:'core_lsit', tier:2, prereq:'dead_bug', unlock:{sets:3,sec:30},
   m:{abs:1, obliques:.5}, tempo:'Hold, lower back flat',
   setup:['Lie on your back, tuck your knees over your hips, and press your lower back firmly into the floor.','Reach your arms straight forward beside your hips and lift your shoulder blades just off the mat.'],
@@ -460,7 +460,7 @@ hollow_tuck_hold:{name:'Hollow body tuck hold', cat:'Core', eq:'bw', slot:'core'
 
 /* Tier 3: hollow_hold (upgraded in EX_SKILL_UPGRADES) */
 
-seated_compression_lift:{name:'Seated compression lift', cat:'Core', eq:'bw', slot:'core', pillar:'bodyweight', type:'reps', def:{sets:3,reps:10,wt:'bw'},
+seated_compression_lift:{name:'Seated compression lift', cat:'Core', eq:'bw', slot:'core', pillar:'bodyweight', zone:'floor', portable:1, type:'reps', def:{sets:3,reps:10,wt:'bw'},
   tree:'core_lsit', tier:4, prereq:'hollow_hold', unlock:{sets:3,reps:12},
   m:{abs:1, quads:.5}, tempo:'1 sec lift, pause, 1 sec lower',
   setup:['Sit tall on the floor with legs straight out in front of you and hands pressed lightly on the floor beside your thighs (farther forward is harder).','Keep your knees completely straight and toes pointed.'],
@@ -471,7 +471,7 @@ seated_compression_lift:{name:'Seated compression lift', cat:'Core', eq:'bw', sl
   steps:['Sit tall, legs straight, hands on floor beside thighs.','Lift straight legs smoothly without leaning back, pause, then lower softly.'],
   safety:_bs([],{}), inc:_bi(1,0,0,1,1)},
 
-tuck_l_sit:{name:'Floor / parallette tuck L-sit', cat:'Core', eq:'bw', slot:'core2', pillar:'bodyweight', type:'time', def:{sets:3,sec:10,wt:'bw'},
+tuck_l_sit:{name:'Floor / parallette tuck L-sit', cat:'Core', eq:'bw', slot:'core2', pillar:'bodyweight', zone:'floor', portable:1, type:'time', def:{sets:3,sec:10,wt:'bw'},
   tree:'core_lsit', tier:5, prereq:'seated_compression_lift', unlock:{sets:3,sec:15}, paraOk:1,
   m:{abs:1, triceps:.5, front_delts:.5}, tempo:'Hold, shoulders pushed down',
   setup:['Sit on the floor or between parallettes/push-up handles with hands planted right beside your hips and fingers pointing forward.','Push the floor firmly away with straight arms so your shoulders drop down away from your ears.'],
@@ -482,7 +482,7 @@ tuck_l_sit:{name:'Floor / parallette tuck L-sit', cat:'Core', eq:'bw', slot:'cor
   steps:['Hands beside hips on floor or parallettes, arms locked straight.','Push shoulders down and lift hips and tucked knees off the floor.'],
   safety:_bs(['wrist'],{}), inc:_bi(1,0,0,0,1)},
 
-one_leg_l_sit:{name:'One-leg extended L-sit', cat:'Core', eq:'bw', slot:'core2', pillar:'bodyweight', type:'time', def:{sets:3,sec:10,wt:'bw'},
+one_leg_l_sit:{name:'One-leg extended L-sit', cat:'Core', eq:'bw', slot:'core2', pillar:'bodyweight', zone:'floor', portable:1, type:'time', def:{sets:3,sec:10,wt:'bw'},
   tree:'core_lsit', tier:6, prereq:'tuck_l_sit', unlock:{sets:3,sec:15}, uni:1, paraOk:1,
   m:{abs:1, quads:.5, triceps:.5, front_delts:.5}, tempo:'Hold, switch sides halfway',
   setup:['Press up into a crisp tuck L-sit on parallettes or the floor with shoulders pushed low and elbows straight.','Brace your abs tight.'],
@@ -493,7 +493,7 @@ one_leg_l_sit:{name:'One-leg extended L-sit', cat:'Core', eq:'bw', slot:'core2',
   steps:['Press into a tuck L-sit on floor or parallettes.','Extend one leg straight ahead and hold, then switch sides.'],
   safety:_bs(['wrist'],{}), inc:_bi(1,0,0,0,1)},
 
-floor_l_sit:{name:'Full floor / parallette L-sit', cat:'Core', eq:'bw', slot:'core2', pillar:'bodyweight', type:'time', def:{sets:3,sec:10,wt:'bw'},
+floor_l_sit:{name:'Full floor / parallette L-sit', cat:'Core', eq:'bw', slot:'core2', pillar:'bodyweight', zone:'floor', portable:1, type:'time', def:{sets:3,sec:10,wt:'bw'},
   tree:'core_lsit', tier:7, prereq:'one_leg_l_sit', unlock:{sets:3,sec:15}, paraOk:1,
   m:{abs:1, quads:.5, triceps:.5, front_delts:.5}, tempo:'Hold, legs locked straight',
   setup:['Sit with legs straight on the floor or between parallettes, hands flat beside your upper thighs.','Lock your elbows and depress your shoulders strongly.'],
@@ -504,7 +504,7 @@ floor_l_sit:{name:'Full floor / parallette L-sit', cat:'Core', eq:'bw', slot:'co
   steps:['Hands beside hips on floor or parallettes, arms straight.','Push shoulders down and lift hips and both straight legs into an L.'],
   safety:_bs(['wrist'],{}), inc:_bi(1,0,0,0,1)},
 
-dragon_flag_negative:{name:'Dragon flag negative', cat:'Core', eq:'bw', slot:'core', pillar:'bodyweight', type:'reps', def:{sets:3,reps:4,wt:'bw'},
+dragon_flag_negative:{name:'Dragon flag negative', cat:'Core', eq:'bw', slot:'core', pillar:'bodyweight', zone:'floor', type:'reps', def:{sets:3,reps:4,wt:'bw'},
   tree:'core_lsit', tier:8, prereq:'floor_l_sit', unlock:null,
   m:{abs:1, obliques:.75, lats:.5}, tempo:'5 sec lower, tuck to reset',
   setup:['Lie on a sturdy bench (or floor holding a heavy anchor behind your head) and grip the sides behind your ears.','Keep your weight strictly on your upper back and shoulder blades—never on your neck.'],
@@ -517,7 +517,7 @@ dragon_flag_negative:{name:'Dragon flag negative', cat:'Core', eq:'bw', slot:'co
 
 /* ==================== 6B. ROTATION & BALANCE (`balance`, 2 tiers) ==================== */
 
-side_plank_reach:{name:'Side plank reach-through', cat:'Core', eq:'bw', slot:'core2', pillar:'bodyweight', type:'reps', def:{sets:3,reps:8,wt:'bw'},
+side_plank_reach:{name:'Side plank reach-through', cat:'Core', eq:'bw', slot:'core2', pillar:'bodyweight', zone:'floor', portable:1, type:'reps', def:{sets:3,reps:8,wt:'bw'},
   tree:'balance', tier:1, prereq:null, unlock:{sets:3,reps:10}, uni:1,
   m:{obliques:1, abs:.75, side_delts:.25}, tempo:'2 sec reach, 1 sec open',
   setup:['Set up in a strong forearm side plank with your elbow stacked right under your shoulder and hips lifted straight.','Reach your top arm toward the ceiling.'],
@@ -528,7 +528,7 @@ side_plank_reach:{name:'Side plank reach-through', cat:'Core', eq:'bw', slot:'co
   steps:['Forearm side plank, hips lifted, top arm up.','Thread top arm smoothly under ribs, then open back up. Then the other side.'],
   safety:_bs(['shoulder'],{}), inc:_bi(0,1,0,1,1)},
 
-crow_pose:{name:'Crow pose balance hold', cat:'Core', eq:'bw', slot:'core2', pillar:'bodyweight', type:'time', def:{sets:3,sec:10,wt:'bw'},
+crow_pose:{name:'Crow pose balance hold', cat:'Core', eq:'bw', slot:'core2', pillar:'bodyweight', zone:'floor', portable:1, type:'time', def:{sets:3,sec:10,wt:'bw'},
   tree:'balance', tier:2, prereq:'side_plank_reach', unlock:null, nc:1, paraOk:1,
   m:{abs:.75, forearms:.75, front_delts:.5, triceps:.5}, tempo:'Hold, eyes forward',
   setup:['Squat low with hands planted shoulder-width on the floor (or parallettes), fingers spread wide and a folded pillow ahead for confidence.','Nestle your knees high against the backs of your upper arms and look forward—not straight down.'],

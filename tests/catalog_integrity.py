@@ -78,7 +78,6 @@ with sync_playwright() as p:
       const pilSet=new Set(PILLAR_IDS);
       const zoneSet=new Set(ZONES);
       const kindSet=new Set(EX_KINDS);
-      const packCZ=new Set([...Object.keys(EX_KB_BAND),...Object.keys(EX_KB_BAND_UPGRADES),...Object.keys(EX_CARDIO_REC),...Object.keys(EX_CARDIO_REC_UPGRADES)]);
       const packDIds=new Set([...Object.keys(EX_CARDIO_REC),...Object.keys(EX_CARDIO_REC_UPGRADES)]);
       const badM=[], badEq=[], badPil=[], badZone=[], badKind=[], badTime=[], badMeta=[], badAnim=[], banned=[];
       for(const [k,ex] of Object.entries(EX)){
@@ -89,8 +88,7 @@ with sync_playwright() as p:
         for(const grp of (nd.need||[])) for(const ek of grp) if(!eqSet.has(ek)) badEq.push(k+':'+ek);
         if(nd.load&&!ldSet.has(nd.load)) badEq.push(k+':load:'+nd.load);
         if(!pilSet.has(ex.pillar)) badPil.push(k+':'+ex.pillar);
-        if(ex.zone&&!zoneSet.has(ex.zone)) badZone.push(k+':'+ex.zone);
-        if(packCZ.has(k)&&!zoneSet.has(ex.zone)) badZone.push(k+':missing_zone');
+        if(!zoneSet.has(ex.zone)) badZone.push(k+':'+(ex.zone||'missing'));
         if(packDIds.has(k)&&(!kindSet.has(ex.kind)||!(ex.met>0))) badKind.push(k+':'+ex.kind+':'+ex.met);
         if(ex.type==='time'){ const s=+(ex.def&&ex.def.sec)||0; if(s<=0||s>3600) badTime.push(k+':'+s); }
         else { const r=+(ex.def&&ex.def.reps)||0; if(r<=0||r>100) badTime.push(k+':reps:'+r); }
@@ -115,7 +113,7 @@ with sync_playwright() as p:
     ok(not audit['badM'], f"All muscle keys & weights valid ({audit['badM'][:5]})")
     ok(not audit['badEq'], f"All equipment keys & load ladders valid ({audit['badEq'][:5]})")
     ok(not audit['badPil'], f"All 7-pillar tags valid ({audit['badPil'][:5]})")
-    ok(not audit['badZone'], f"All station zone tags valid on Pack C & Pack D moves ({audit['badZone'][:5]})")
+    ok(not audit['badZone'], f"100% of catalog ({audit['total']} moves) carry valid canonical station zones ({audit['badZone'][:5]})")
     ok(not audit['badKind'], f"All Pack D kind & MET tags valid ({audit['badKind'][:5]})")
     ok(not audit['badTime'], f"All rep & time bounds valid (<=3600s) ({audit['badTime'][:5]})")
     ok(not audit['badMeta'], f"Complete safety + Batch 3 inclusive metadata on every move ({audit['badMeta'][:5]})")
