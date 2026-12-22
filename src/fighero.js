@@ -45,6 +45,7 @@ function heroMake(){
     return `<section class="card mmodel">${ttl('flame','Muscle map','push','Drag to turn. Tap a muscle to look closer.')}
       <div class="seg sm" role="group" aria-label="Color the muscles by">${seg.map(([k,n])=>`<button data-hero="${k}" aria-pressed="${mode===k}">${n}</button>`).join('')}</div>
       <div class="hstage" tabindex="0" role="application" aria-label="3D body. Left and right arrow keys turn it, up and down arrow keys move between muscles."><canvas class="hcv" aria-hidden="true"></canvas>
+        <div class="hview hwho" role="group" aria-label="Figure">${[['m','Male'],['f','Female']].map(([k,n])=>`<button data-hero="fig" data-f="${k}" aria-pressed="${(BUILD.f?'f':'m')===k}">${n}</button>`).join('')}</div>
         <div class="hview"><button data-hero="front">Front</button><button data-hero="back">Back</button></div></div>
       ${legend()}<div class="hcap" aria-live="polite">${cap()}</div></section>`; }
   const redraw=()=>{ const c=$('.mmodel'); if(!c) return; $('.hcap',c).innerHTML=cap(); const l=$('.hleg',c); if(l) l.outerHTML=legend(); for(const b of $$('.seg button',c)) b.setAttribute('aria-pressed',String(b.dataset.hero===mode)); if(H){ H.D=null; wake(); } };
@@ -101,6 +102,7 @@ function heroMake(){
   document.addEventListener('keydown',e=>{ if(!H||!(e.target.classList&&e.target.classList.contains('hstage'))) return; const k=e.key; if(k==='ArrowLeft'||k==='ArrowRight'){ H.to=(H.to==null?H.yaw:H.to)+(k==='ArrowLeft'?-30:30); wake(); } else if(k==='ArrowUp'||k==='ArrowDown') step(k==='ArrowDown'?1:-1); else if(k==='Escape'&&sel) choose(null); else return; e.preventDefault(); });
   const step=d=>{ const i=sel? ORDER.indexOf(sel): (d>0?-1:0); choose(ORDER[(i+d+ORDER.length)%ORDER.length]); };
   document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-hero]'); if(!b) return; const a=b.dataset.hero; if(a==='next') step(1); else if(a==='prev') step(-1); else if(a==='clear') choose(null); else if(a==='week'||a==='ready'){ mode=a; redraw(); }
+    else if(a==='fig'){ const f=b.dataset.f; if((BUILD.f?'f':'m')===f) return; S.body.fig=f; bodyChanged(); toast(`${f==='f'?'Female':'Male'} figure, here and in every exercise.`); const n=$(`.hwho [data-f="${f}"]`); if(n) n.focus({preventScroll:true}); }
     else if(H){ sel=null; H.to=H.yaw+near(H.yaw,a==='back'?180:0); redraw(); } });
   document.addEventListener('visibilitychange',wake); addEventListener('resize',wake); RM.addEventListener&&RM.addEventListener('change',wake);
   // leaving the page takes the canvas with it: free everything then, not at the next visit

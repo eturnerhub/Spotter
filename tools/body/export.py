@@ -38,16 +38,31 @@ for _ in range(2):
         if nb[i]: n[i]=.5*w[i]+.5*np.mean([w[j] for j in nb[i]],0)
     w=n
 P=S['m']
-# the seat moves as one: the strip between the two sides takes its pull from them, not from the trunk
-Rg=(P[:,0]<7)&(P[:,1]>-15)&(P[:,1]<9)&(P[:,2]<-1.5)&(np.arange(NV)<nB); I=np.where(Rg)[0]
-for _ in range(400): w[I,2]=np.array([np.mean([w[j,2] for j in nb[i]]) for i in I])
 al=(P-np.array([rest.SW0,47.4,0.]))@rest.AD; c=lambda x:np.clip(x,0,1); fix=lambda x:np.where(x<.02,0,np.where(x>.98,1,x))
-near=rest.ss(6.5,11.5,P[:,0])*rest.ss(57,52.5,P[:,1]-.35*(P[:,0]-10)); arm=fix((w[:,0]+w[:,1])*np.where(al>9,1,near)); leg=fix(w[:,2]+w[:,3]+w[:,4]+w[:,5]); kind=np.where(arm>leg,1,np.where(leg>0,2,0))
+half=rest.ss(0,4.5,P[:,0]+np.maximum(0,-9.5-P[:,1])*1.2); near=rest.ss(6.5,11.5,P[:,0])*rest.ss(57,52.5,P[:,1]-.35*(P[:,0]-10)); y0=P[:,1]; arm=fix((w[:,0]+w[:,1])*np.where(al>9,1,near)); leg=fix((w[:,2]+w[:,3]+w[:,4]+w[:,5])*half); hd0=(y0>49)&(rest.ss(50,61.5,y0+np.where(P[:,2]<0,-1.2,.6))*rest.ss(10,4.6,np.abs(P[:,0])-np.where(y0>57,20,0))>.001)&(arm<.02); far=np.where(hd0,0,99)
+for _k in range(1,7):
+    for _i in range(nB):
+        if far[_i]==99 and any(far[_j]==_k-1 for _j in nb[_i]): far[_i]=_k
+arm=np.minimum(arm,np.array([0,0,.05,.13,.26,.45,.7])[np.minimum(far,6)]+(far>6)*1.); arm=fix(arm)   # beside the neck the arm's pull fades in slowly
+kind=np.where(arm>leg,1,np.where(leg>0,2,0))
 aL=np.zeros((NV,4)); A=kind==1; Lg=kind==2
 aL[A,0]=arm[A]; aL[A,1]=np.where(arm[A]>=1,fix(w[A,1]),0); aL[A,2]=c((al[A]-1)/14); aL[A,3]=c((al[A]-33)/20)
 aL[Lg,0]=leg[Lg]; aL[Lg,1]=np.where(leg[Lg]>=1,fix(w[Lg,3]+w[Lg,4]+w[Lg,5]),0); aL[Lg,2]=np.where(aL[Lg,1]>=1,fix(w[Lg,4]+w[Lg,5]),0); aL[Lg,3]=np.where(aL[Lg,2]>=1,fix(w[Lg,5]),0)
 y=P[:,1]; z=P[:,2]; x=P[:,0]; hd=(kind==0)&(y>49); wh=rest.ss(50,61.5,y+np.where(z<0,-1.2,.6))*rest.ss(10,4.6,np.abs(x)-np.where(y>57,20,0)); kind=np.where(hd&(wh>.001),3,kind); aL[kind==3]=0; aL[kind==3,0]=wh[kind==3]
 print('kinds',np.bincount(kind)); out['w']=b64(np.round(aL*255).astype(np.uint8)); out['k']=b64(kind.astype(np.uint8))
+# what the soft tissue does at each joint (flesh.py and friends), for both bodies
+import joints
+def facing(V):
+    V2,T2=cage.mirror(V,cage.faces); n=np.zeros_like(V2); fn=np.cross(V2[T2[:,1]]-V2[T2[:,0]],V2[T2[:,2]]-V2[T2[:,0]])
+    for i in range(3): np.add.at(n,T2[:,i],fn)
+    return (n/np.maximum(1e-9,np.linalg.norm(n,axis=1,keepdims=True)))[:NV]
+out['j']={}
+for sx,V in (('m',S['m']+.45*S['mM']),('f',S['m']+S['f']+.3*S['fM'])):
+    C=joints.corrections({'m':'male','f':'female'}[sx],V,cage.faces,nB,aL[:,0]*(kind==1),aL[:,1]*(kind==1),aL[:,0]*(kind==2),aL[:,1]*(kind==2),facing(V)); o={}
+    for k,ds in C.items():
+        A=np.array(ds); keep=np.where(np.linalg.norm(A,axis=2).max(0)>.05)[0]; sc=[max(1e-3,float(np.abs(a[keep]).max()/127)) for a in A]; o[k]=[b64(keep.astype('<u2')),[round(x,6) for x in sc],b64(np.array([np.clip(np.round(a[keep]/x),-127,127) for a,x in zip(A,sc)]).astype(np.int8))]; print(sx,k,len(keep),'points, largest',np.abs(A).max((1,2)).round(1))
+    out['j'][sx]=o
+out['jd']={k:[([round(float(x),5) for x in d] if hasattr(d,'__len__') else d) for d in v] for k,v in joints.DIRS.items()}
 # occlusion on the average athletic body
 lib=ctypes.CDLL(SO)
 def ao(V,T,mx,nr=160):

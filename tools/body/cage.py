@@ -100,9 +100,35 @@ def modest(b,it=14):
     for _ in range(it):
         a=_NB@b; a[_mid,0]=0; b=b+(a-b)*(.5*w)[:,None]
     return b
+# the whole body (this half and its mirror image) for smoothing across the middle line
+_mp=np.where(_mid,np.arange(nB),np.arange(nB)+nB); _Lf=sp.lil_matrix((2*nB,2*nB))
+for i in range(nB):
+    for own in (0,1):
+        a=i if not own else _mp[i]
+        if own and _mid[i]: continue
+        q=set((_mp[j] if own else j) for j in GN[i])|(set(_mp[j] for j in GN[i]) if _mid[i] else set())
+        if q:
+            _Lf[a,a]=1
+            for j in q: _Lf[a,j]=-1/len(q)
+_Lf=_Lf.tocsr(); _BLf=(_Lf.T@_Lf).tocsr()
+def ease(b,w,k=6.):
+    # run the skin smoothly through wherever w is near 1, and leave it alone where w is 0
+    m2=np.concatenate([b,b*[-1,1,1]]); W=np.concatenate([w,w]); W[nB:][_mid]=0; I=np.where(W>.002)[0]; Bm=(_Lf.T@sp.diags(W)@_Lf)*k; d=(1-W)**3+2e-4; M=(Bm+sp.diags(d)).tocsr(); O=np.setdiff1d(np.arange(2*nB),I); r=(d[:,None]*m2)[I]-M[I][:,O]@m2[O]; m2[I]=sl.spsolve(M[I][:,I].tocsc(),r); o=m2[:nB]; o[_mid,0]=0; return o
+def sheet(b,i0,R,deg=2,Ro=2.):
+    # cap(), then spread the points out evenly on that sheet: the mesh is folded over itself there
+    c=b[i0].copy(); m2=np.concatenate([b,b*[-1,1,1]]); d=np.linalg.norm(m2-c,axis=1); A=np.where((d>R*.95)&(d<R*Ro))[0]; u,s_,vt=np.linalg.svd(m2[A]-m2[A].mean(0)); n=vt[2]; n=n if n[2]>0 else -n; e=vt[0]; f=np.cross(n,e)
+    B=lambda u,v:np.stack([u**i*v**j for i in range(deg+1) for j in range(deg+1-i)],1); q=m2-c; U,V,H=q@e/R,q@f/R,q@n; w=1/(d[A]/R)**2; co,*_=np.linalg.lstsq(B(U[A],V[A])*w[:,None],H[A]*w,rcond=None)
+    W=rest.ss(R*1.3,R*.7,d); H=H+(B(U,V)@co-H)*W; I=np.where((d<R*.72)&(_Lf.diagonal()>0))[0]; O=np.setdiff1d(np.arange(len(m2)),I); Lp=_Lf[I]; K=Lp[:,I].tocsc(); g=sl.splu(K); U[I]=g.solve(-(Lp[:,O]@U[O])); V[I]=g.solve(-(Lp[:,O]@V[O])); H[I]=B(U[I],V[I])@co
+    o=(c+np.outer(U*R,e)+np.outer(V*R,f)+np.outer(H,n))[:nB]; o[_mid,0]=0; return np.where((W[:nB]>0)[:,None],o,b)
+def spot(b,c,R,z=1.): return rest.ss(R,R*.45,np.linalg.norm((b-c)*[1,1,z],axis=1))
 def plain(b,sex):
-    b=modest(b,2 if sex=='female' else 14)
-    b=cap(b,NIPI,2.9 if sex=='female' else 2.4,3 if sex=='female' else 2,2.3); x=b[:,0].copy(); m2=np.concatenate([b,b*[-1,1,1]]); m=cap(m2,NAVI,2.2,2,2.2,.8)[:nB]; m[:,0]=np.where(x<1e-6,x,m[:,0]); return m
+    # a mannequin's skin: no nipples or navel, soft collarbones, nothing between the legs
+    f=sex=='female'; b=modest(b,2 if f else 14); x,y,z=b.T
+    b=sheet(sheet(b,NIPI,2.9 if f else 2.5,3 if f else 2,2.3),NAVI,2.6,2,2.2); w=np.zeros(nB)
+    neck=rest.ss(1.2,3,x)*rest.ss(13,9,x)*rest.ss(44.5,47,y)*rest.ss(56,52,y)*rest.ss(1,3,z)*.86
+    w=np.maximum(w,neck)
+    if f: w=np.maximum(w,rest.ss(26,29,y)*rest.ss(36.5,33,y)*rest.ss(5,7.5,z)*rest.ss(17,14,x)*.45); w=np.maximum(w,rest.ss(26.5,29.5,y)*rest.ss(41,37,y)*rest.ss(4,7,z)*rest.ss(6.5,3,x)*.7)
+    return ease(b,w*.97)
 _len=np.array([np.mean([np.linalg.norm(_fb[i]-_fb[j]) for j in GN[i]]) if GN[i] else 9 for i in range(nB)])
 _c=[i for i in range(nB) if 26<_fb[i,1]<42 and 4<_fb[i,0]<14 and _fb[i,2]>5]; NIPI=min(_c,key=lambda i:_len[i])
 _c=[i for i in range(nB) if 6<_b0[i,1]<20 and _b0[i,0]<1.2 and _b0[i,2]>4]; NAVI=min(_c,key=lambda i:_len[i]+abs(_b0[i,0]))

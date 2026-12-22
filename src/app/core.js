@@ -457,7 +457,7 @@ const SORE={chest:{n:'Chest',m:['chest','front_delts']},back:{n:'Back',m:['lats'
   arms:{n:'Arms',m:['biceps','triceps','forearms']},legs:{n:'Legs',m:['quads','hamstrings','adductors','calves']},glutes:{n:'Glutes',m:['glutes']},core:{n:'Core',m:['abs','obliques']}};
 const DEF_PROF={done:0, disc:{}, sports:{}, discO:'', sportO:'', pfocus:'strength', variety:'balanced', dietMode:'off', dietHome:1, cyc:0, cycCtx:'', stage:'', due:'', born:'', clear:0, lact:0, bone:0, rti:{leak:0,heavy:0,pain:0}, impactOv:0, kind:'full', life:0, lifeT:[], exp:'back', days:3, mins:30, limits:[], sex:'', age:0, name:'', split:'auto', sleep:'ok', move:'mix', eat:'same', pro:'some', cardio:'auto', stretch:1, push:'', pull:'', jog:'', stress:'mid', sport:'none', tight:[], dow:[], mob:{}, mobAt:''};
 const BREGS={arms:['biceps','triceps'], sh:['side_delts','rear_delts'], chest:['chest'], back:['lats','upper_back'], core:['abs'], glutes:['glutes'], legs:['quads','hamstrings'], calves:['calves']};
-const DEF_BODY={hIn:69, lb:170, goal:170, fat:'avg', goalName:'', goalDate:'', focus:[], bfm:'pic', bf:0, waistIn:0, neckIn:0, hipIn:0, shF:0, hpF:0, dist:'', tune:{}};
+const DEF_BODY={hIn:69, lb:170, goal:170, fig:'', fat:'avg', goalName:'', goalDate:'', focus:[], bfm:'pic', bf:0, waistIn:0, neckIn:0, hipIn:0, shF:0, hpF:0, dist:'', tune:{}};
 
 /* ---------- state ---------- */
 function mkItem(it){
@@ -612,7 +612,7 @@ function sanitize(d){
   if(d.body&&typeof d.body==='object'){ const b=d.body;
     s.body={hIn:Math.min(90,Math.max(54,+b.hIn||69)), lb:Math.min(450,Math.max(80,+b.lb||170)), goal:Math.min(450,Math.max(80,+b.goal||+b.lb||170)),
       fat:['lean','avg','soft'].includes(b.fat)? b.fat:'avg', focus:Array.isArray(b.focus)? b.focus.filter(f=>FOCUS[f]).slice(0,6): [],
-      goalName:'', goalDate:'',
+      goalName:'', goalDate:'', fig:['m','f'].includes(b.fig)? b.fig: '',
       bfm:['est','pic','pct','waist','navy'].includes(b.bfm)? b.bfm: 'pic', bf:+b.bf>=3&&+b.bf<=60? Math.round(+b.bf*10)/10: 0,
       waistIn:+b.waistIn>=20&&+b.waistIn<=70? Math.round(+b.waistIn*4)/4: 0,
       neckIn:+b.neckIn>=9&&+b.neckIn<=30? Math.round(+b.neckIn*4)/4: 0,
@@ -716,7 +716,7 @@ function loggedDays(o){ const P=o&&typeof o==='object'&&o.progress; if(!P||typeo
    hips), where you tend to carry fat, and how each area's muscle compares to the rest of you.
    The figure is drawn from the result, and the Body page moves it forward in time from your plan. */
 const BREG_N={arms:'Arms', sh:'Shoulders', chest:'Chest', back:'Back', core:'Stomach', glutes:'Glutes', legs:'Thighs', calves:'Calves'};
-const sexOf=p=>p&&p.sex==='f'? 'f': p&&p.sex==='m'? 'm': 'x';
+const sexOf=p=>p&&p.sex==='f'? 'f': p&&p.sex==='m'? 'm': 'x', figOf=(b,p)=>b&&b.fig||sexOf(p);
 // typical fat-free mass index: 0 = very little muscle, 1 = about the most most people build without drugs
 const FFMI_R={m:[16.5,24], f:[14,20], x:[15.2,22]}, HREF={m:1.8,f:1.65,x:1.72}, BF_R={m:[8,32], f:[15,42], x:[11.5,37]}, BF_MIN={m:5,f:12,x:8};
 // body fat from BMI, age and sex (Deurenberg et al. 1991), nudged by how long you've been lifting
@@ -746,10 +746,11 @@ function bodyModel(b,p,o){ o=o||{}; p=p||S.prof; const sx=sexOf(p), lb=o.lb!=nul
   // part of the extra lean mass of a much heavier body is bigger organs, bone and skin, not muscle you'd see
   const F0=(bf-b0)/(b1-b0), m=Math.max(-.35,Math.min(1.25,(ffmi-f0)/(f1-f0)-.3*Math.max(0,F0-.45))), F=Math.max(-.12,Math.min(1.7,(bf-b0)/(b1-b0))), tune=b.tune||{}, gain=o.gain||{};
   const mus={}; for(const r in BREGS) mus[r]=Math.max(-.4,Math.min(1.45,m+.14*(tune[r]||0)+(gain[r]||0)));
-  const dist=b.dist||(sx==='f'?'hips':sx==='m'?'belly':'even'), DW={belly:[1.3,.75],even:[1,1],hips:[.7,1.35]}[dist]||[1,1];
+  // the figure is the one you picked on the Muscle map, or the one that goes with your sex; your numbers stay your own either way
+  const fg=figOf(b,p), dist=b.dist||(fg==='f'?'hips':fg==='m'?'belly':'even'), DW={belly:[1.3,.75],even:[1,1],hips:[.7,1.35]}[dist]||[1,1];
   const shF=1+.045*(b.shF||0), hpF=1+.05*(b.hpF||0), mAvg=Object.values(mus).reduce((a,x)=>a+x,0)/8;
   const bw=Math.max(.9,Math.min(1.36,(1.08+.17*(mAvg-.5)+.19*(F-.3))*(.6+.4*shF)));
-  return {bw, waist:bw*(1+.04*(F-.3)), sx:1+.12*(bw-1.08), f: sx==='f'?1:0, fat:F, mus, belly:DW[0], hips:DW[1], shF, hpF,
+  return {bw, waist:bw*(1+.04*(F-.3)), sx:1+.12*(bw-1.08), f: fg==='f'?1:0, fat:F, mus, belly:DW[0], hips:DW[1], shF, hpF,
     bf:Math.round(bf*10)/10, ffmi:Math.round(ffmi*10)/10, m, lb, lean:lb*(1-bf/100), key:''}; }
 // a short key that changes whenever the shape does (figures are cached by it)
 const bodyKey=B=> B? [B.bw,B.fat,B.shF,B.hpF,B.belly,B.f,...Object.values(B.mus||{})].map(x=>(+x||0).toFixed(3)).join(','): '';

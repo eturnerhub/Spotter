@@ -15,8 +15,8 @@ const FB={};
   function paramsOf(bld){ const m=bld.mus||{}, g=k=>clp((m[k]==null?.5:m[k])-.5,-.9,1), f=bld.f?1:0, fl=clp((bld.mus? bld.fat: .3)-.3,-.34,1.4);
     const P={f,fl,fp:Math.max(0,fl),arms:g('arms'),sh:g('sh'),chest:g('chest'),back:g('back'),core:g('core'),glutes:g('glutes'),legs:g('legs'),calves:g('calves'),belly:bld.belly||1,hips:bld.hips||1,shF:bld.shF||1,hpF:bld.hpF||1};
     const av=(P.arms+P.sh+P.chest+P.back+P.core+P.glutes+P.legs+P.calves)/8;
-    P.def=clp((.82-1.0*fl)*(1+.35*av),.08,1.05)*(f?.72:1);                                         // how crisply the muscles separate
-    const bwS=(1.08+.09*P.sh+.05*P.back+.06*P.fp)*P.shF; P.SW= bld.mus? (17.2*bwS+.6)*(f?.91:1): (17.2*bld.bw+.6)*(f?.91:1); P.HW=7.6*(bld.bw||1.08)*(f?1.07:1)*P.hpF;
+    P.def=clp((.82-1.0*fl)*(1+.35*av),.08,1.05)*(f?.58:1);                                         // how crisply the muscles separate
+    const bwS=(1.08+.09*P.sh+.05*P.back+.06*P.fp)*P.shF; P.SW= bld.mus? (17.2*bwS+.6)*(f?FSW:1): (17.2*bld.bw+.6)*(f?FSW:1); P.HW=7.6*(bld.bw||1.08)*(f?1.07:1)*P.hpF;
     P.bw=bld.bw||1.08; return P; }
 
   /* ---- unpacking the shape ---- */
@@ -36,7 +36,7 @@ const FB={};
     for(let f=0;f<nq;f++){ const a=[Q[f*4],Q[f*4+1],Q[f*4+2]]; if(Q[f*4+3]!==65535) a.push(Q[f*4+3]); faces.push(a); }
     const T=[]; const done=(o)=>{ // the outlines, and which area each point grows with
       o.mus=paintAll(o.ref,o.K); return NETS[fine]=o; };
-    if(!fine){ for(const a of faces){ T.push(a[0],a[1],a[2]); if(a.length>3) T.push(a[0],a[2],a[3]); } return done({n,T:Uint32Array.from(T),pick:null,mid:R.mid,ref:R.ref,K:R.K,W:R.W,O:R.O}); }
+    if(!fine){ for(const a of faces){ T.push(a[0],a[1],a[2]); if(a.length>3) T.push(a[0],a[2],a[3]); } return done({n,T:Uint32Array.from(T),pick:null,pair:null,mid:R.mid,ref:R.ref,K:R.K,W:R.W,O:R.O}); }
     // S: lists of [point, share, mirrored]. A point on the middle line also counts its neighbours on the other side
     const E=new Map(), ek=(a,b)=>a<b? a*8192+b: b*8192+a, VF=Array.from({length:n},()=>[]), VE=Array.from({length:n},()=>[]); let ne=0; const EV=[];
     faces.forEach((a,f)=>{ for(let i=0;i<a.length;i++){ const p=a[i], q=a[(i+1)%a.length], k=ek(p,q); let e=E.get(k); if(e==null){ e=ne++; E.set(k,e); EV.push([p,q,[]]); VE[p].push(e); VE[q].push(e); } EV[e][2].push(f); VF[p].push(f); } });
@@ -50,11 +50,13 @@ const FB={};
     faces.forEach((a,f)=>{ const c=n+ne+f, L=a.length; for(let i=0;i<L;i++){ const v=a[i], e1=n+E.get(ek(v,a[(i+1)%L])), e0=n+E.get(ek(a[(i+L-1)%L],v)); T.push(v,e1,c,v,c,e0); } });
     const IA=Uint32Array.from(I), WA=Float32Array.from(Wt), XA=Float32Array.from(Wx), mid=new Uint8Array(N); for(let v=0;v<n;v++) mid[v]=R.mid[v]; EV.forEach(([p,q],e)=>{ if(R.mid[p]&&R.mid[q]) mid[n+e]=1; });
     const pick=(src,k)=>{ const o=new Float32Array(N*k); for(let v=0;v<N;v++) for(let j=off[v];j<off[v+1];j++){ const s=IA[j]*k; for(let c=0;c<k;c++) o[v*k+c]+=src[s+c]*(k===3&&c===0? XA[j]: WA[j]); } if(k===3) for(let v=0;v<N;v++) if(mid[v]) o[v*3]=0; return o; };
+    // the same for a few points only, handing each one over: a is this side's move, b the one the other side's points make
+    const pair=(rows,a,b,out)=>{ for(let r=0;r<rows.length;r++){ const v=rows[r]; let x=0, y=0, z=0; for(let j=off[v];j<off[v+1];j++){ const s=IA[j]*3, w=WA[j]; if(b===a){ x+=a[s]*XA[j]; y+=a[s+1]*w; z+=a[s+2]*w; } else { const o=(w+XA[j])/2, m=w-o; x+=a[s]*o-b[s]*m; y+=a[s+1]*o+b[s+1]*m; z+=a[s+2]*o+b[s+2]*m; } } out(r,x,y,z); } };
     // a point belongs to a limb when most of what it's made of does
     const K=new Uint8Array(N), W=new Float32Array(N*4); for(let v=0;v<N;v++){ const c=[0,0,0,0]; for(let j=off[v];j<off[v+1];j++) c[R.K[IA[j]]]+=WA[j]*R.W[IA[j]*4]; let b=0; for(let k=1;k<4;k++) if(c[k]>.001&&c[k]>=(b? c[b]: 0)) b=k; K[v]=b; for(let j=off[v];j<off[v+1];j++) if(R.K[IA[j]]===b) for(let k=0;k<4;k++) W[v*4+k]+=WA[j]*R.W[IA[j]*4+k];
       if(b===1||b===2){ // the shader takes the joints in order: the next one only counts once a point is all on the one before
         if(W[v*4]<.985){ W[v*4+1]=0; if(b===2) W[v*4+2]=W[v*4+3]=0; } else { W[v*4]=1; if(b===2){ if(W[v*4+1]<.985) W[v*4+2]=W[v*4+3]=0; else { W[v*4+1]=1; if(W[v*4+2]<.985) W[v*4+3]=0; else W[v*4+2]=1; } } } } }
-    return done({n:N,T:Uint32Array.from(T),pick,mid,ref:pick(R.ref,3),K,W,O:pick(R.O,1)}); }
+    return done({n:N,T:Uint32Array.from(T),pick,pair,mid,ref:pick(R.ref,3),K,W,O:pick(R.O,1)}); }
 
   /* ---- the muscles ----
      Each one is drawn as an outline on the skin. f and b: seen from the front or the back, points are [x, y]. t: round the trunk,
@@ -77,7 +79,7 @@ const FB={};
     glutes:[['t',[[177,3.5],[168,8.5],[150,11.5],[126,11],[104,7],[94,0],[100,-6],[120,-10],[146,-12],[170,-10.5],[177,-7]]]],
     quads:[['l',[[-14,9],[2,2.5],[20,4],[32,14],[32,27],[18,36.5],[-2,35.5],[-15,23]]],['l',[[30,4.5],[56,6],[84,13],[94,24],[80,33],[52,38.5],[20,37],[22,28],[28,16]]],['l',[[-20,18],[-8,28],[8,36],[-2,40],[-30,41],[-58,37],[-58,30],[-42,23]]]],
     hamstrings:[['l',[[178,10],[150,9],[124,14],[112,24],[116,34],[134,40],[152,37],[168,30],[178,20]]],['l',[[184,10],[210,10],[232,16],[242,26],[238,36],[222,41],[204,38],[190,30],[183,20]]]],
-    adductors:[['l',[[-34,8],[-50,4],[-72,1.5],[-100,0],[-124,5],[-122,14],[-108,24],[-86,28],[-64,22],[-44,15]]]],
+    adductors:[['l',[[-34,8.5],[-50,6.5],[-72,8],[-98,10.5],[-120,11.5],[-124,15],[-108,24],[-86,28],[-64,22],[-44,15]]]],
     calves:[['l',[[183,44],[212,43],[246,45.5],[262,52],[252,60],[222,64],[190,62],[182,54]]],['l',[[177,44],[148,43.5],[116,46],[100,52],[112,59],[146,61.5],[172,59],[178,53]]]]};
   const wrap=(a,c)=>{ while(a-c>180) a-=360; while(a-c<-180) a+=360; return a; };
   // round off the outline: a closed curve through its points
@@ -110,7 +112,7 @@ const FB={};
     let B=A; for(let it=0;it<7;it++){ const C=new Float32Array(n*8); for(let v=0;v<n;v++){ const l=nb[v], k=l.size||1; for(let c=0;c<8;c++){ let q=0; for(const u of l) q+=B[u*8+c]; C[v*8+c]=B[v*8+c]*.4+.6*q/k; } } B=C; }
     return GROW=B; }
   function shape(P){ const R=raw(), n=R.n, D=R.D, f=P.f, p=new Float32Array(n*3), G=growth(), L=f? D.fL: D.mL, F=f? D.fF: D.mF, M=f? D.fM: D.mM, W=f? D.fW: D.mW;
-    const lv=AK.map(k=>.42+1.45*P[k]), fat=(P.fl-.1)*1.7, dS=P.SW-FIGMESH.SW, dH=P.HW-FIGMESH.HW;
+    const lv=AK.map(k=>.42+1.45*P[k]), fat=(P.fl-.1)*(f&&P.fl>.1?3.1:1.7), dS=P.SW-FIGMESH.SW, dH=P.HW-FIGMESH.HW;
     for(let v=0;v<n;v++){ let t=0, q=0; for(let c=0;c<8;c++){ const w=G[v*8+c]; t+=w*lv[c]; q+=w; } t/=q||1; const i=v*3, y=R.m[i+1], z=R.m[i+2], k=R.K[v], a=R.W[v*4];
       let ft=fat; if(fat>0&&k!==1){ const bl=ss(2,9,y)*ss(30,22,y)*ss(-6,4,z), hp=ss(16,6,y)*ss(-30,-12,y); ft*=1+(P.belly*1.35-1)*bl*Math.min(1,P.fp*1.2)+(P.hips-1)*1.3*hp; }
       for(let c=0;c<3;c++){ const j=i+c; p[j]=R.m[j]+(f? D.f[j]: 0)+(t>0? M[j]*t: -W[j]*t)+(ft>0? F[j]*ft: -L[j]*ft); }
@@ -126,13 +128,49 @@ const FB={};
     // the lines between muscles: each one stands a little proud of the seams round it, more on a lean, trained body
     const amp=.85*P.def; for(let v=0;v<n;v++){ const h=mu.rel[v]*amp, i=v*3; p[i]+=nr[i]*h; p[i+1]+=nr[i+1]*h; p[i+2]+=nr[i+2]*h; if(S.mid[v]) p[i]=0; } normals();
     const map=new Int32Array(n); let N=n; for(let v=0;v<n;v++) map[v]= S.mid[v]? v: N++;
-    const pos=new Float32Array(N*3), nor=new Float32Array(N*3), aL=new Float32Array(N*4), aK=new Float32Array(N*2), ms=Array.from({length:5},()=>new Int8Array(N*4));
-    const put=(o,v,s)=>{ const i=v*3; pos[o*3]=p[i]*s; pos[o*3+1]=p[i+1]; pos[o*3+2]=p[i+2]; nor[o*3]=nr[i]*s; nor[o*3+1]=nr[i+1]; nor[o*3+2]=nr[i+2]; for(let k=0;k<4;k++) aL[o*4+k]=S.W[v*4+k]; const k=S.K[v]; aK[o*2]=k*(k===3?1:s); aK[o*2+1]=clp(mixn(1,S.O[v]*1.12,.8)-mu.gro[v]*.27*P.def,0,1);
+    const pos=new Float32Array(N*3), nor=new Float32Array(N*3), aL=new Float32Array(N*4), aK=new Float32Array(N*3), Jt=joints(P.f,fine), ms=Array.from({length:5},()=>new Int8Array(N*4));
+    const put=(o,v,s)=>{ const i=v*3; pos[o*3]=p[i]*s; pos[o*3+1]=p[i+1]; pos[o*3+2]=p[i+2]; nor[o*3]=nr[i]*s; nor[o*3+1]=nr[i+1]; nor[o*3+2]=nr[i+2]; for(let k=0;k<4;k++) aL[o*4+k]=S.W[v*4+k]; const k=S.K[v]; aK[o*3]=k*(k===3?1:s); aK[o*3+2]=Jt.row[v]; aK[o*3+1]=clp(mixn(1,S.O[v]*1.12,.8)-mu.gro[v]*.27*P.def,0,1);
       for(let g=0;g<NG;g++) ms[g>>2][o*4+(g&3)]=Math.round(clp(mu.d[v*NG+g]/4,-1,1)*127); };
     for(let v=0;v<n;v++){ put(v,v,1); if(map[v]!==v) put(map[v],v,-1); }
     const L=T.length, idx=new Uint32Array(L*2); for(let i=0;i<L;i+=3){ const a=T[i], b=T[i+1], d=T[i+2]; idx[i]=a; idx[i+1]=b; idx[i+2]=d; idx[L+i]=map[a]; idx[L+i+1]=map[d]; idx[L+i+2]=map[b]; }
-    return {pos,nor,aL,aK,ms,idx,n:N,sc:P,half:p,S}; }
+    return {pos,nor,aL,aK,ms,idx,n:N,sc:P,half:p,S,J:Jt}; }
   FB.bake=bake;
+
+  /* ---- the joints ----
+     Turning skin with a bone is only half of it: over a raised shoulder the muscle bunches up, a bent hip rounds the seat, a bent
+     knee squares off. figmesh.js holds how far the skin moves for a set of poses, worked out by simulating the soft tissue. Here
+     they are laid out in a small texture, and each frame the shader mixes the ones nearest to the pose. */
+  const NS={S:FIGMESH.jd.S.length-1,H:FIGMESH.jd.H.length-1,E:FIGMESH.jd.E.length-1,K:FIGMESH.jd.K.length-1}, NA=NS.S+NS.E, NL=NS.H*2+NS.K, TW=1024;
+  // how much of each stored pose a direction calls for: smooth in between, exact on each one, nothing at rest
+  function mixer(P){ const n=P.length, one=typeof P[0]==='number', dist= one? (a,b)=>rad(Math.abs(a-b)): (a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]), f=(a,b)=>Math.sqrt(dist(a,b)**2+.05), N=n+1, A=[];
+    for(let i=0;i<N;i++){ A.push(new Float64Array(2*N)); for(let j=0;j<N;j++) A[i][j]= i<n&&j<n? f(P[i],P[j]): i===j? 0: 1; A[i][N+i]=1; }
+    for(let c=0;c<N;c++){ let b=c; for(let r=c+1;r<N;r++) if(Math.abs(A[r][c])>Math.abs(A[b][c])) b=r; const t=A[c]; A[c]=A[b]; A[b]=t; const d=A[c][c]; for(let j=c;j<2*N;j++) A[c][j]/=d; for(let r=0;r<N;r++) if(r!==c){ const k=A[r][c]; if(k) for(let j=c;j<2*N;j++) A[r][j]-=k*A[c][j]; } }
+    return d=>{ const v=P.map(q=>f(d,q)), o=[]; v.push(1); for(let i=1;i<n;i++){ let q=0; for(let j=0;j<N;j++) q+=A[i][N+j]*v[j]; o.push(clp(q,-.3,1.15)); } return o; }; }
+  const MIX={S:mixer(FIGMESH.jd.S),H:mixer(FIGMESH.jd.H),E:mixer(FIGMESH.jd.E),K:mixer(FIGMESH.jd.K)};
+  FB.MIX=MIX;
+  const cr3=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]], swing=(a,b)=>{ const c=cr3(a,b), s=Math.hypot(...c); return s<1e-9? [0,0,1,0]: [c[0]/s,c[1]/s,c[2]/s,Math.atan2(s,a[0]*b[0]+a[1]*b[1]+a[2]*b[2])]; };
+  // turn point i of p about an axis through c
+  const turnTo=(o,p,i,q,a,cx,cy,cz)=>{ const x=p[i]-cx, y=p[i+1]-cy, z=p[i+2]-cz, c=Math.cos(a), s=Math.sin(a), d=(q[0]*x+q[1]*y+q[2]*z)*(1-c); o[i]=x*c+(q[1]*z-q[2]*y)*s+q[0]*d+cx; o[i+1]=y*c+(q[2]*x-q[0]*z)*s+q[1]*d+cy; o[i+2]=z*c+(q[0]*y-q[1]*x)*s+q[2]*d+cz; };
+  const JT={};
+  function joints(f,fine){ const id=(f?'f':'m')+fine; if(JT[id]) return JT[id]; const R=raw(), n=R.n, S=net(fine), J=FIGMESH.j[f?'f':'m'], TQ=net(0).T, W=R.W, K=R.K, D=R.D, p=new Float32Array(n*3); for(let i=0;i<n*3;i++) p[i]=R.m[i]+(f? D.f[i]+.3*D.fM[i]: .45*D.mM[i]);
+    const un=(k,q)=>{ const [ix,sc,b]=J[k], I=u16(ix), d=new Int8Array(bytes(b).buffer), o=new Float32Array(n*3), m=I.length*3*q; for(let i=0;i<I.length;i++) for(let c=0;c<3;c++) o[I[i]*3+c]=d[m+i*3+c]*sc[q]; return o; };
+    // the direction the skin faces: this half, plus what the other half (A2, seen in the mirror) adds along the middle line
+    const face=(A,A2)=>{ const N=new Float32Array(n*3), half=(P,only)=>{ for(let i=0;i<TQ.length;i+=3){ const t=[TQ[i],TQ[i+1],TQ[i+2]]; if(only&&!R.mid[t[0]]&&!R.mid[t[1]]&&!R.mid[t[2]]) continue; const a=t[0]*3, b=t[1]*3, c=t[2]*3, ux=P[b]-P[a], uy=P[b+1]-P[a+1], uz=P[b+2]-P[a+2], vx=P[c]-P[a], vy=P[c+1]-P[a+1], vz=P[c+2]-P[a+2], X=uy*vz-uz*vy, Y=uz*vx-ux*vz, Z=ux*vy-uy*vx; for(const v of t) if(!only||R.mid[v]){ N[v*3]+= only? -X: X; N[v*3+1]+=Y; N[v*3+2]+=Z; } } }; half(A,false); half(A2,true); for(let i=0;i<n*3;i+=3){ const l=Math.hypot(N[i],N[i+1],N[i+2])||1; N[i]/=l; N[i+1]/=l; N[i+2]/=l; } return N; };
+    const n0=face(p,p), sw=FIGMESH.SW, hw=FIGMESH.HW, zero=[0,0,0], sets={S:[],H:[],O:[],E:[],K:[]};
+    const posed=(d,q,kind,wi,c,sh)=>{ const o=new Float32Array(n*3); for(let i=0;i<n*3;i++) o[i]=p[i]+d[i]; if(q) for(let v=0;v<n;v++) if(K[v]===kind){ const w=W[v*4+wi]; if(w>0){ turnTo(o,o,v*3,q,q[3]*w,c[0],c[1],c[2]); if(sh) for(let k=0;k<3;k++) o[v*3+k]+=sh[k]*w; } } return o; };
+    const back=(N,q,kind,wi)=>{ const o=new Float32Array(n*3); for(let v=0;v<n;v++){ const i=v*3, w= q&&K[v]===kind? W[v*4+wi]: 0; if(w>0) turnTo(o,N,i,q,-q[3]*w,0,0,0); else { o[i]=N[i]; o[i+1]=N[i+1]; o[i+2]=N[i+2]; } o[i]-=n0[i]; o[i+1]-=n0[i+1]; o[i+2]-=n0[i+2]; } return o; };
+    for(let k=0;k<NS.S;k++){ const d=un('S',k), b=FIGMESH.jd.S[k+1], q=swing(AD,b), P=posed(d,q,1,0,[sw,47.4,0],shGive(b[1],b[2])); sets.S.push([d,back(face(P,P),q,1,0)]); }
+    for(let k=0;k<NS.H;k++){ const d=un('H',k), e=un('O',k), q=swing(LD,FIGMESH.jd.H[k+1]), A=posed(d,q,2,0,[hw,0,0]), B=posed(e,null); sets.H.push([d,back(face(A,B),q,2,0)]); sets.O.push([e,back(face(B,A),null)]); }
+    for(const [k,kind,ax,at] of [['E',1,[-AO[0],-AO[1],0],[sw+30*S2,47.4-30*S2,0]],['K',2,LO,[hw+42*LD[0],42*LD[1],0]]]) for(let i=0;i<NS[k];i++){ const d=un(k,i), q=[...ax,rad(FIGMESH.jd[k][i+1])], P=posed(d,q,kind,1,at); sets[k].push([d,back(face(P,P),q,kind,1)]); }
+    // spread to the smooth body. A point near the middle line also takes in its mirror image, where the two legs trade places
+    const has=(k)=>{ const h=new Float32Array(n); for(const i of u16(J[k][0])) h[i]=1; return S.pick? S.pick(h,1): h; }, hS=has('S'), hE=has('E'), hH=has('H'), hO=has('O'), hK=has('K');
+    const row=new Float32Array(S.n).fill(-1), A=[], L=[]; for(let v=0;v<S.n;v++){ const a=hS[v]+hE[v], l=hH[v]+hO[v]+hK[v]; if(a>0&&a>=l) A.push(v); else if(l>0) L.push(v); } A.forEach((v,i)=>row[v]=i); L.forEach((v,i)=>row[v]=A.length+i);
+    const tx=(A.length*NA+L.length*NL)*2, H=Math.ceil(tx/TW), px=new Uint16Array(TW*H*4), hf=THREE.DataUtils.toHalfFloat;
+    const pair=S.pair||((rows,a,b,out)=>rows.forEach((v,r)=>out(r,a[v*3],a[v*3+1],a[v*3+2])));
+    const fill=(rows,base,slot,per,d,g,d2,g2)=>{ const o0=(base+slot*2)*4, st=per*8, to=k=>(r,x,y,z)=>{ const o=o0+r*st+k; px[o]=hf(x); px[o+1]=hf(y); px[o+2]=hf(z); }; pair(rows,d,d2||d,to(0)); pair(rows,g,g2||g,to(4)); };
+    const lb=A.length*NA*2; sets.S.forEach(([d,g],k)=>fill(A,0,k,NA,d,g)); sets.E.forEach(([d,g],k)=>fill(A,0,NS.S+k,NA,d,g));
+    sets.H.forEach(([d,g],k)=>{ const [e,h]=sets.O[k]; fill(L,lb,k,NL,d,g,e,h); fill(L,lb,NS.H+NS.K+k,NL,e,h,d,g); }); sets.K.forEach(([d,g],k)=>fill(L,lb,NS.H+k,NL,d,g));
+    const t=new THREE.DataTexture(px,TW,H,THREE.RGBAFormat,THREE.HalfFloatType); t.minFilter=t.magFilter=THREE.NearestFilter; t.generateMipmaps=false; t.needsUpdate=true; return JT[id]={t,row,dim:[A.length,TW,H]}; }
 
   /* ---- hands: open, relaxed or closed round a handle. y runs from the wrist to the fingertips, z is the back of the hand ---- */
   const GRIP=FIGMESH.grip;   // where a held handle sits in the closed hand: along it, and toward the palm
@@ -146,11 +184,13 @@ const FB={};
   /* ---- the look: matte finish, studio light ----
      LOOK is the one place the model's appearance is set. A badge or theme can call FB.setLook('graphite') or pass its own
      {base, trim, band, rim}: base is the body, trim the colour of the bands or shorts when they are on, rim the edge light. */
-  FB.LOOKS={clay:{base:'#e2cbb4',trim:'#3b3f66',kit:'none',rim:'#ffe6cf'}, porcelain:{base:'#ece8e4',trim:'#6f7bd8',kit:'none',rim:'#ffffff'}, graphite:{base:'#7d8090',trim:'#ff9a5a',kit:'bands',rim:'#cfd6ff'}, bronze:{base:'#b98258',trim:'#2c2a3c',kit:'shorts',rim:'#ffd9a8'}};
+  FB.LOOKS={clay:{base:'#e2cbb4',trim:'#3b3f66',kit:'none',rim:'#ffe6cf',cloth:'#5a608c'}, porcelain:{base:'#ece8e4',trim:'#6f7bd8',kit:'none',rim:'#ffffff',cloth:'#7a84c4'}, graphite:{base:'#7d8090',trim:'#ff9a5a',kit:'bands',rim:'#cfd6ff',cloth:'#3c4060'}, bronze:{base:'#b98258',trim:'#2c2a3c',kit:'shorts',rim:'#ffd9a8',cloth:'#2c2a3c'}};
   FB.look=Object.assign({},FB.LOOKS.clay);
+  // what each figure wears: 0 nothing, the plain mannequin; 1 shorts; 2 a sports top and shorts
+  FB.FIT={m:1,f:2};
   const lin=FB.lin=h=>{ const c=new THREE.Color(h); return new THREE.Vector3(Math.pow(c.r,2.2),Math.pow(c.g,2.2),Math.pow(c.b,2.2)); };
-  const SHARE={uKey:{value:new THREE.Vector3(0,1,1)},uFill:{value:new THREE.Vector3(1,0,1)},uRimA:{value:new THREE.Vector3(1,0,-1)},uRimB:{value:new THREE.Vector3(-1,0,-1)},uView:{value:new THREE.Vector3(0,0,1)},uBase:{value:lin(FB.look.base)},uTrim:{value:lin(FB.look.trim)},uRimC:{value:lin(FB.look.rim)},uKit:{value:0}};
-  FB.setLook=l=>{ Object.assign(FB.look,typeof l==='string'? FB.LOOKS[l]||{}: l||{}); SHARE.uBase.value.copy(lin(FB.look.base)); SHARE.uTrim.value.copy(lin(FB.look.trim)); SHARE.uRimC.value.copy(lin(FB.look.rim)); SHARE.uKit.value={bands:1,shorts:2}[FB.look.kit]||0; };
+  const SHARE={uKey:{value:new THREE.Vector3(0,1,1)},uFill:{value:new THREE.Vector3(1,0,1)},uRimA:{value:new THREE.Vector3(1,0,-1)},uRimB:{value:new THREE.Vector3(-1,0,-1)},uView:{value:new THREE.Vector3(0,0,1)},uBase:{value:lin(FB.look.base)},uTrim:{value:lin(FB.look.trim)},uCloth:{value:lin(FB.look.cloth)},uRimC:{value:lin(FB.look.rim)},uKit:{value:0}};
+  FB.setLook=l=>{ Object.assign(FB.look,typeof l==='string'? FB.LOOKS[l]||{}: l||{}); SHARE.uBase.value.copy(lin(FB.look.base)); SHARE.uTrim.value.copy(lin(FB.look.trim)); SHARE.uCloth.value.copy(lin(FB.look.cloth)); SHARE.uRimC.value.copy(lin(FB.look.rim)); SHARE.uKit.value={bands:1,shorts:2}[FB.look.kit]||0; };
   // light for one camera: key from its upper left, fill from the right, two soft lights behind for the edges
   FB.light=(F,R,D)=>{ const v=p=>new THREE.Vector3(p[0],-p[1],-p[2]).normalize(), m=(a,b,c)=>v(add3(add3(mul3(F,a),mul3(R,b)),mul3(D,c))); SHARE.uView.value.copy(m(-1,0,0)); SHARE.uKey.value.copy(m(-.72,-.52,-.78)); SHARE.uFill.value.copy(m(-.8,.85,-.05)); SHARE.uRimA.value.copy(m(.72,.95,-.55)); SHARE.uRimB.value.copy(m(.8,-.9,-.35)); };
   const LIGHT=`uniform vec3 uKey,uFill,uRimA,uRimB,uView,uRimC;
@@ -163,56 +203,69 @@ const FB={};
     vec3 tone(vec3 c){ c=c*(1.+c*.16)/(1.+c*.42); return pow(clamp(c,0.,1.),vec3(1./2.2)); }`;
   const VQ=`vec3 qr(vec4 q,vec3 v){ return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v); } vec4 qm(vec4 a,vec4 b){ return vec4(a.w*b.xyz+b.w*a.xyz+cross(a.xyz,b.xyz),a.w*b.w-dot(a.xyz,b.xyz)); } vec4 qa(vec3 x,float a){ return vec4(x*sin(a*.5),cos(a*.5)); }`;
   const GA=FB.MUS.map((_,g)=>`vM${g>>2}.${'xyzw'[g&3]}`);
-  const VS=`attribute vec4 aL; attribute vec2 aK; attribute vec4 m0,m1,m2,m3,m4; varying vec3 vN,vR; varying vec4 vM0,vM1,vM2,vM3,vM4; varying vec2 vA;
+  const JC=(n,at)=>Array.from({length:n},(_,k)=>`w=${at}[b+${k>>2}].${'xyzw'[k&3]}; if(abs(w)>.004) dj(t+${k*2}.,w,sx,p,n);`).join(' '), JB=n=>Math.ceil(n/4), NO=NS.H+NS.K;
+  const VS=`attribute vec4 aL; attribute vec3 aK; attribute vec4 m0,m1,m2,m3,m4; varying vec3 vN,vR; varying vec4 vM0,vM1,vM2,vM3,vM4; varying vec2 vA;
     uniform vec3 uHip,uTd,uAn,uLa,uTu,uNeck; uniform vec4 uSp; uniform vec2 uSb; uniform vec4 uQc,uQp,uHd; uniform float uSW,uHW,uBr;
-    uniform vec3 uAJ[2],uAE[2],uAX[2]; uniform vec4 uAS[2],uAQ[2],uES[2]; uniform vec3 uAT[2];
+    uniform vec3 uAJ[2],uAE[2],uAX[2],uAD[2]; uniform vec4 uAS[2],uAQ[2],uES[2]; uniform vec3 uAT[2];
     uniform vec3 uLJ[2],uLK[2],uLA[2]; uniform vec4 uLS[2],uLQ[2],uKS[2],uSQ[2],uFS[2],uFQ[2],uTS[2]; uniform vec3 uLT[2]; uniform vec2 uMute;
+    uniform highp sampler2D uDX; uniform vec3 uDM; uniform vec4 uJA[${2*JB(NA)}],uJL[${2*JB(NO)}];
     ${VQ}
+    void dj(float t,float w,float sx,inout vec3 p,inout vec3 n){ float y=floor(t/uDM.y), x=t-y*uDM.y; vec3 a=texture2D(uDX,vec2((x+.5)/uDM.y,(y+.5)/uDM.z)).xyz, b=texture2D(uDX,vec2((x+1.5)/uDM.y,(y+.5)/uDM.z)).xyz; a.x*=sx; b.x*=sx; p+=a*w; n+=b*w; }
     void spine(float s,out vec3 c,out vec3 u,out vec3 f,out vec3 l){ float cv=uSp.x,q=clamp(s,0.,1.),a=cv*(q-.5),y,z; const float T=52.;
       if(abs(cv)<.001){ y=T*q; z=0.; } else { y=T*(sin(a)+sin(cv*.5))/cv; z=T*(cos(cv*.5)-cos(a))/cv; }
       u=uTd*cos(a)+uAn*sin(a); f=uAn*cos(a)-uTd*sin(a); l=uLa; c=uHip+uTd*y+uAn*z+u*(s-q)*T;
       if(uSp.z!=0.){ float x=clamp(s/.35,0.,1.),F=x>=1.?.175:.35*(x-x*x*x+x*x*x*x*.5),h=uSp.z*(1.-x*x*(3.-2.*x)); vec3 u0=u; c+=l*(T*uSp.z*(F-.175*q)); u=u0*cos(h)+l*sin(h); l=l*cos(h)-u0*sin(h); }
       if(uSp.y!=0.){ float x=clamp((q-.05)/.8,0.,1.),w=-uSp.y*x*x*(3.-2.*x); vec4 r=qa(u,w); f=qr(r,f); l=qr(r,l); } }
-    void main(){ vec3 p=position,n=normal,c,u,f,l; float s=p.y/52.; int i=aK.x>0.?1:0; float sg=aK.x>0.?1.:-1., kd=abs(aK.x);
+    void main(){ vec3 p=position,n=normal,c,u,f,l; float sx=p.x<0.?-1.:1.; int i=p.x<0.?0:1; float sg=aK.x>0.?1.:-1., kd=abs(aK.x), kn=floor(kd+.5);
+      // what the soft tissue does in this pose, added to the resting skin before it turns with the bones
+      if(aK.z>-.5){ float w; if(aK.z<uDM.x-.5){ float t=aK.z*${NA*2}.; int b=i*${JB(NA)}; ${JC(NA,'uJA')} }
+        else { float t=uDM.x*${NA*2}.+(aK.z-uDM.x)*${NL*2}.; int b=i*${JB(NO)}; ${JC(NO,'uJL')} t+=${NO*2}.; b=(1-i)*${JB(NO)}; ${JC(NS.H,'uJL')} } }
+      float s=p.y/52.;
       // breathing: the ribs widen a little and the belly follows
-      { float ch=smoothstep(.25,.6,s)*smoothstep(1.02,.8,s)*(kd<.5?1.:1.-aL.x), be=smoothstep(.02,.3,s)*smoothstep(.62,.35,s); p+=vec3(n.x*.5,0.,max(n.z,0.))*uBr*(ch*.9+be*.55); }
+      { float ch=smoothstep(.25,.6,s)*smoothstep(1.02,.8,s)*(kn==0.?1.:1.-aL.x), be=smoothstep(.02,.3,s)*smoothstep(.62,.35,s); p+=vec3(n.x*.5,0.,max(n.z,0.))*uBr*(ch*.9+be*.55); }
       spine(s,c,u,f,l); vec3 P=c+l*p.x+f*p.z, N=l*n.x+u*n.y+f*n.z;
-      // the shoulders and the muscle above them ride up with a shrug or an arm overhead
+      // a shrug takes the muscle above the shoulders with it
       { float wx=smoothstep(5.,17.,abs(p.x)), wy=smoothstep(.56,.95,s); P+=uTu*(p.x>0.?uSb.y:uSb.x)*wx*wy; }
-      if(kd>.5&&kd<1.5){ vec3 D=vec3(sg*.70710678,-.70710678,0.), J=vec3(sg*uSW,47.4,0.);
-        if(aL.y<=0.){ float down=smoothstep(-.72,-.97,qr(qa(uAS[i].xyz,uAS[i].w),D).y), ax=mix(aL.x,smoothstep(.2,1.,aL.x),down*.5);   // arm by the side: less of the ribs goes with it
-          { float tp=smoothstep(-2.5,3.,dot(p-J,vec3(sg*.70710678,.70710678,0.)))*smoothstep(1.,2.,uAS[i].w); ax=mix(ax,smoothstep(.45,1.,aL.x),tp); }   // arm overhead: the top of the shoulder stays put and the arm comes out of it
-          vec4 q=qm(uQc,qm(qa(uAS[i].xyz,uAS[i].w*ax),qa(D,uAT[i].x*aL.z*step(.001,ax)))); vec3 O=vec3(sg*.70710678,.70710678,0.), r0=p-J; float ot=dot(r0,O), up=smoothstep(1.2,2.1,uAS[i].w); r0+=D*(max(-dot(r0,D)+1.,0.)*.34*down);
-          r0-=O*(max(ot,0.)*.12*up*smoothstep(18.,8.,dot(r0,D)));   // a raised arm flattens the top of the shoulder
-          vec3 P1=uAJ[i]+qr(q,r0);
-          // under the arm the skin runs straight from the chest to the arm; swinging it round the joint would leave a pouch there
-          float k=.9*smoothstep(2.5,-4.5,ot)+.3*smoothstep(1.1,2.1,uAS[i].w)*smoothstep(-1.,4.,ot); vec4 q1=qm(uQc,qm(qa(uAS[i].xyz,uAS[i].w),qa(D,uAT[i].x*aL.z*step(.001,ax)))); vec3 P2=mix(P,uAJ[i]+qr(q1,r0),ax), N2=normalize(mix(N,qr(q1,n),ax)+vec3(0.,1e-5,0.));
-          P=mix(mix(P,P1,smoothstep(0.,.34,ax)),P2,k); N=normalize(mix(normalize(mix(N,qr(q,n),smoothstep(0.,.2,ax))),N2,k)); }
+      if(kn==1.){ vec3 D=vec3(sg*.70710678,-.70710678,0.), J=vec3(sg*uSW,47.4,0.);
+        // from chest to arm each point turns its own share of the way, and goes that share of the way with the joint
+        if(aL.y<=0.){ float w=aL.x; vec3 r=p-J, r1=qr(qa(uAS[i].xyz,uAS[i].w*w),qr(qa(D,uAT[i].x*aL.z*w),r)), n1=qr(qa(uAS[i].xyz,uAS[i].w*w),qr(qa(D,uAT[i].x*aL.z*w),n));
+          P=mix(P,uAJ[i]-uAD[i]+qr(uQc,r),w)+qr(uQc,r1-r)+uAD[i]*w; N=normalize(mix(N,qr(uQc,n),w)+qr(uQc,n1-n)); }
         else { vec4 q=qm(uAQ[i],qm(qa(uES[i].xyz,uES[i].w*aL.y),qa(D,uAT[i].y*aL.w))); vec3 r=p-J-D*30.; P=uAE[i]+qr(q,r)+uAX[i]*smoothstep(6.,25.,dot(r,D)); N=qr(q,n); } }
-      else if(kd>1.5&&kd<2.5){ vec3 D=vec3(sg*${Math.sin(LG).toFixed(8)},${(-Math.cos(LG)).toFixed(8)},0.), J=vec3(sg*uHW,0.,0.);
-        if(aL.y<=0.){ float md=abs(p.x)+max(0.,-p.y-9.)*1.6, own=.5+.5*smoothstep(0.,6.,md), lx=aL.x*mix(.6,1.,max(smoothstep(0.,5.5,md),smoothstep(1.,-3.,p.z))); vec4 q=qm(uQp,qm(qa(uLS[i].xyz,uLS[i].w*lx),qa(D,uLT[i].x*smoothstep(-2.,30.,dot(p-J,D))*lx))); vec3 P1=uLJ[i]+qr(q,p-J), N1=qr(q,n);
-          // the middle line, front and back, goes with both legs at once
-          if(own<.999){ vec4 q2=i==1? qm(uQp,qa(uLS[0].xyz,uLS[0].w*lx)): qm(uQp,qa(uLS[1].xyz,uLS[1].w*lx)); vec3 P2=(i==1?uLJ[0]:uLJ[1])+qr(q2,p-vec3(-J.x,0.,0.)); P1=mix(P2,P1,own); N1=normalize(mix(qr(q2,n),N1,own)); }
-          P=mix(P,P1,smoothstep(0.,.55,lx)); N=normalize(mix(N,N1,smoothstep(0.,.45,lx))); }
+      else if(kn==2.){ vec3 D=vec3(sg*${Math.sin(LG).toFixed(8)},${(-Math.cos(LG)).toFixed(8)},0.), J=vec3(sg*uHW,0.,0.);
+        if(aL.y<=0.){ float w=aL.x; vec3 r=p-J; float tw=uLT[i].x*smoothstep(-2.,30.,dot(position-J,D))*w; vec3 r1=qr(qa(uLS[i].xyz,uLS[i].w*w),qr(qa(D,tw),r)), n1=qr(qa(uLS[i].xyz,uLS[i].w*w),qr(qa(D,tw),n));
+          P=mix(P,uLJ[i]+qr(uQp,r),w)+qr(uQp,r1-r); N=normalize(mix(N,qr(uQp,n),w)+qr(uQp,n1-n)); }
         else if(aL.z<=0.){ vec4 q=qm(uLQ[i],qa(uKS[i].xyz,uKS[i].w*aL.y)); P=uLK[i]+qr(q,p-J-D*42.); N=qr(q,n); }
-        else { vec3 A=J+D*82.; vec4 q=qm(uSQ[i],qa(uFS[i].xyz,uFS[i].w*aL.z)); P=uLA[i]+qr(q,p-A)+uTu*0.; P+=qr(uFQ[i],vec3(0.,uLT[i].y*aL.z,0.));
+        else { vec3 A=J+D*82.; vec4 q=qm(uSQ[i],qa(uFS[i].xyz,uFS[i].w*aL.z)); P=uLA[i]+qr(q,p-A); P+=qr(uFQ[i],vec3(0.,uLT[i].y*aL.z,0.));
           N=qr(q,n); if(aL.w>0.){ vec3 B=vec3(0.,-2.4,10.); vec4 t=qm(uFQ[i],qa(uTS[i].xyz,uTS[i].w*aL.w)); P=uLA[i]+qr(uFQ[i],B+vec3(0.,uLT[i].y,0.))+qr(t,p-A-B); N=qr(t,n); } } }
-      else if(kd>2.5){ vec4 q=qm(uQc,qa(uHd.xyz,uHd.w*aL.x)); vec3 P1=uNeck+qr(q,p-vec3(0.,52.,0.)); P=mix(P,P1,smoothstep(0.,.3,aL.x)); N=normalize(mix(N,qr(q,n),smoothstep(0.,.2,aL.x))); }
-      vM0=m0*4.; vM1=m1*4.; vM2=m2*4.; vM3=m3*4.; vM4=m4*4.; vR=position; vA=vec2(aK.y, (kd>.5&&kd<1.5&&sg>0.)?1.-uMute.x*smoothstep(.2,.6,aL.x):(kd>1.5&&kd<2.5&&sg>0.)?1.-uMute.y*smoothstep(.45,.75,aL.x):1.);
+      else if(kn==3.){ vec4 q=qm(uQc,qa(uHd.xyz,uHd.w*aL.x)); vec3 P1=uNeck+qr(q,p-vec3(0.,52.,0.)); P=mix(P,P1,smoothstep(0.,.3,aL.x)); N=normalize(mix(N,qr(q,n),smoothstep(0.,.2,aL.x))); }
+      vM0=m0*4.; vM1=m1*4.; vM2=m2*4.; vM3=m3*4.; vM4=m4*4.; vR=position;
+      // skin folded against skin sits in its own shade: the front of a bent hip, the inside of an elbow, the back of a knee
+      float oc=1.; { vec3 q=position; q.x=abs(q.x); vec3 D=vec3(${Math.sin(LG).toFixed(8)},${(-Math.cos(LG)).toFixed(8)},0.); float fl=max(0.,-uLS[i].x)*uLS[i].w, a=dot(q-vec3(uHW,0.,0.),D);
+        if(kn==1.){ float b=dot(q-vec3(uSW,47.4,0.),vec3(.70710678,-.70710678,0.))-30.; oc=1.-.45*smoothstep(.8,2.2,uES[i].w)*smoothstep(6.,1.,abs(b))*smoothstep(-1.,2.5,q.z); }
+        else if(kn!=3.) oc=1.-.55*smoothstep(.6,1.8,fl)*smoothstep(6.5,1.,abs(a+1.))*smoothstep(-2.,2.,q.z)-.45*smoothstep(.9,2.3,uKS[i].w)*smoothstep(7.,1.5,abs(a-42.))*smoothstep(1.,-3.,q.z);
+        if(kn==0.||kn==2.){ float f2=min(max(0.,-uLS[0].x)*uLS[0].w,max(0.,-uLS[1].x)*uLS[1].w); oc*=1.-.6*smoothstep(1.4,2.1,f2)*smoothstep(8.,3.5,q.x)*smoothstep(-11.,-7.,q.y)*smoothstep(7.,2.,q.y)*smoothstep(0.,3.,q.z); } }
+      vA=vec2(aK.y*oc, (kn==1.&&sg>0.)?1.-uMute.x*smoothstep(.2,.6,aL.x):(kn==2.&&sg>0.)?1.-uMute.y*smoothstep(.45,.75,aL.x):1.);
       vN=vec3(N.x,-N.y,-N.z); gl_Position=projectionMatrix*viewMatrix*vec4(P.x,-P.y,-P.z,1.); }`;
-  const FS=`precision highp float; varying vec3 vN,vR; varying vec4 vM0,vM1,vM2,vM3,vM4; varying vec2 vA; uniform vec3 uBase,uTrim; uniform float uKit,uHW,uSW; uniform vec4 uHeat[${NG}]; uniform vec4 uPick; ${LIGHT}
-    void paint(float d,vec4 h,inout vec3 al,inout float gl,float mu,float sel){ if(h.a<=.002) return; float w=fwidth(d)*.8+.015, a=smoothstep(-w,w,d); if(a<=0.) return; float e=1.-smoothstep(0.,.55,d); vec3 c=mix(h.rgb,h.rgb*vec3(.62,.5,.5),e*.65); a*=h.a*mu; al=mix(al,c,a); gl+=a*(.16+uPick.z*sel); if(sel>0.){ float r=smoothstep(w*2.2+.30,w*.9+.12,d)*a; al=mix(al,vec3(1.,.90,.74),r*uPick.y*.9); gl+=r*uPick.y*.25; } }
+  const FS=`precision highp float; varying vec3 vN,vR; varying vec4 vM0,vM1,vM2,vM3,vM4; varying vec2 vA; uniform vec3 uBase,uTrim,uCloth; uniform float uKit,uFit,uHW,uSW; uniform vec4 uHeat[${NG}]; uniform vec4 uPick; ${LIGHT}
+    float cov=0.;
+    void paint(float d,vec4 h,inout vec3 al,inout float gl,float mu,float sel){ if(h.a<=.002) return; float w=fwidth(d)*.8+.015, a=smoothstep(-w,w,d); if(a<=0.) return; cov=max(cov,a*mu*smoothstep(.0,.3,h.a)); float e=1.-smoothstep(0.,.55,d); vec3 c=mix(h.rgb,h.rgb*vec3(.62,.5,.5),e*.65); a*=h.a*mu; al=mix(al,c,a); gl+=a*(.16+uPick.z*sel); if(sel>0.){ float r=smoothstep(w*2.2+.30,w*.9+.12,d)*a; al=mix(al,vec3(1.,.90,.74),r*uPick.y*.9); gl+=r*uPick.y*.25; } }
     void main(){ vec3 N=normalize(vN), al=uBase; float gl=0.;
       if(uKit>.5){ float w; if(uKit<1.5){ float ax=abs(vR.x), t=(ax-uSW)*.7071-(vR.y-47.4)*.7071, l=(ax-uHW)*.17365-vR.y*.98481; w=smoothstep(.12,-.12,abs(t-50.)-1.7)*step(uSW-6.,ax)*step(-40.,vR.y)+smoothstep(.12,-.12,abs(l-75.)-1.7)*step(vR.y,-40.); }
         else w=smoothstep(12.62,12.38,vR.y)*smoothstep(-17.2,-16.9,vR.y)*step(abs(vR.x),24.); al=mix(al,uTrim,clamp(w,0.,1.)); }
+      vec3 cl=vec3(0.); float cm=0.;
+      // shorts, and her sports top, drawn on the resting body: hem, neckline and straps in front, a racer back behind
+      if(uFit>.5){   // 1: shorts, 2: top and shorts
+         float x=abs(vR.x), y=vR.y, k=smoothstep(-3.5,2.5,vR.z), nk=mix(38.+1.55*pow(max(0.,x-1.5),1.6),40.4+1.0*pow(max(0.,x-2.2),1.5),k), ar=mix(9.3+6.4*smoothstep(43.,31.,y),10.6+5.8*smoothstep(46.5,34.5,y),k);
+        float top=min(min(y-27.4,nk-y),(ar-x)*.9), le=(x-uHW)*.17365-y*.98481, sho=min(min(12.6-.5*k-y,15.5-le),26.-x), d=uFit>1.5? max(top,sho): sho, w=fwidth(d)*.75+.02; float a=smoothstep(-w,w,d); cm=a; cl=uCloth*(1.-.28*smoothstep(w+.34,w*.5+.2,abs(d-.75))); }
       ${GA.map((a,g)=>`paint(${a},uHeat[${g}],al,gl,vA.y,step(abs(uPick.x-${g}.),.5));`).join(' ')}
+      al=mix(al,cl,cm*(1.-cov));   // the muscles show through what she wears
       gl_FragColor=vec4(tone(studio(al,N,vA.x,0.,gl)),1.); }`;
   // the same body with every muscle in a flat colour of its own (red is its number, counting from 1): used once per tap to find what was tapped
   const PICK=`precision highp float; varying vec4 vM0,vM1,vM2,vM3,vM4; void main(){ float b=-.3,i=0.; ${GA.map((a,g)=>`if(${a}>b){ b=${a}; i=${g+1}.; }`).join(' ')} gl_FragColor=vec4(i/255.,0.,0.,1.); }`;
   FB.pickMat=U=>new THREE.ShaderMaterial({uniforms:U,vertexShader:VS,fragmentShader:PICK});
   const blankU=()=>{ const v3=()=>[new THREE.Vector3(),new THREE.Vector3()], v4=()=>[new THREE.Vector4(0,0,1,0),new THREE.Vector4(0,0,1,0)], one=()=>({value:new THREE.Vector3()}), q=()=>({value:new THREE.Vector4(0,0,0,1)});
-    return Object.assign({uHip:one(),uTd:one(),uAn:one(),uLa:one(),uTu:one(),uNeck:one(),uSp:q(),uSb:{value:new THREE.Vector2()},uQc:q(),uQp:q(),uHd:q(),uSW:{value:19},uHW:{value:8},uBr:{value:0},uAJ:{value:v3()},uAE:{value:v3()},uAX:{value:v3()},uAS:{value:v4()},uAQ:{value:v4()},uES:{value:v4()},uAT:{value:v3()},
-      uLJ:{value:v3()},uLK:{value:v3()},uLA:{value:v3()},uLS:{value:v4()},uLQ:{value:v4()},uKS:{value:v4()},uSQ:{value:v4()},uFS:{value:v4()},uFQ:{value:v4()},uTS:{value:v4()},uLT:{value:v3()},uMute:{value:new THREE.Vector2()},uHeat:{value:FB.MUS.map(()=>new THREE.Vector4(0,0,0,0))},uPick:q()},SHARE); };
+    return Object.assign({uHip:one(),uTd:one(),uAn:one(),uLa:one(),uTu:one(),uNeck:one(),uSp:q(),uSb:{value:new THREE.Vector2()},uQc:q(),uQp:q(),uHd:q(),uSW:{value:19},uHW:{value:8},uBr:{value:0},uAJ:{value:v3()},uAE:{value:v3()},uAX:{value:v3()},uAD:{value:v3()},uDX:{value:null},uDM:one(),uJA:{value:Array.from({length:2*Math.ceil(NA/4)},()=>new THREE.Vector4())},uJL:{value:Array.from({length:2*Math.ceil((NS.H+NS.K)/4)},()=>new THREE.Vector4())},uAS:{value:v4()},uAQ:{value:v4()},uES:{value:v4()},uAT:{value:v3()},
+      uLJ:{value:v3()},uLK:{value:v3()},uLA:{value:v3()},uLS:{value:v4()},uLQ:{value:v4()},uKS:{value:v4()},uSQ:{value:v4()},uFS:{value:v4()},uFQ:{value:v4()},uTS:{value:v4()},uLT:{value:v3()},uMute:{value:new THREE.Vector2()},uHeat:{value:FB.MUS.map(()=>new THREE.Vector4(0,0,0,0))},uPick:q(),uFit:{value:0}},SHARE); };
   // a plain studio finish for hands, weights and kit (gl: how much it shines)
   FB.plain=(col,gl,skin)=>new THREE.ShaderMaterial({uniforms:Object.assign({uCol: skin? SHARE.uBase: {value:lin(col)},uGl:{value:gl||0},uA:{value:1}},SHARE),
     vertexShader:`${skin?'attribute vec2 aK;':''} varying vec3 vN; varying float vA; void main(){ vN=normalize(mat3(modelMatrix)*normal); vA=${skin?'aK.y':'1.'}; gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(position,1.); }`,
@@ -227,6 +280,7 @@ const FB={};
   function split(q,d0){ const v=new THREE.Vector3(...d0).applyQuaternion(q), a=new THREE.Vector3(...d0), sw=new THREE.Quaternion().setFromUnitVectors(a,v), tw=sw.clone().invert().multiply(q); let t=2*Math.atan2(tw.x*d0[0]+tw.y*d0[1]+tw.z*d0[2],tw.w); if(t>Math.PI) t-=2*Math.PI; if(t<-Math.PI) t+=2*Math.PI; return [axa(sw),t]; }
   function axa(q){ let {x,y,z,w}=q; if(w<0){ x=-x; y=-y; z=-z; w=-w; } const s=Math.hypot(x,y,z); return s<1e-6? [0,0,1,0]: [x/s,y/s,z/s,2*Math.atan2(s,w)]; }
   const setQ=(v,q)=>v.set(q.x,q.y,q.z,q.w);
+  const mixIn=(V,b,w)=>{ for(let k=0;k<w.length;k++) V[b+(k>>2)].setComponent(k&3,w[k]); };
   function poseU(U,S,P,o){ const hx=[S.cv,S.tw,S.rl]; U.uHip.value.set(...S.hip); U.uTd.value.set(...S.tdir); U.uAn.value.set(...S.ant); U.uLa.value.set(...S.lat); U.uTu.value.set(...S.tU); U.uNeck.value.set(...S.neckB);
     U.uSp.value.set(rad(S.cv),rad(S.tw),S.rl? rad(S.rl)*Math.max(0,S.up0==null? -S.tdir[1]: S.up0): 0,0);
     const qc=Q(S.latU,S.tU,S.antU), qcI=qc.clone().invert(), pf= S.pc? S.pant: S.ant, pd= S.pc? S.pdir: S.tdir, qp=Q(cross3(pd,pf),pd,pf), qpI=qp.clone().invert(); setQ(U.uQc.value,qc); setQ(U.uQp.value,qp);
@@ -234,10 +288,11 @@ const FB={};
     const sb=[0,0];
     for(const s of [-1,1]){ const i=s>0?1:0, a=S.arms[s], g=S.legs[s];
       if(a){ const d0=[s*S2,-S2,0], du=nrm3(sub3(a.E,a.sh)), df=nrm3(sub3(a.H,a.E)), q1=limbQ(d0,0,du,a.fU), q2=limbQ(d0,0,df,a.fF), [sw,tw]=split(qcI.clone().multiply(q1),d0), [e,et]=split(q1.clone().invert().multiply(q2),d0);
-        U.uAJ.value[i].set(...a.sh); U.uAE.value[i].set(...a.E); U.uAX.value[i].set(...(o.ext&&o.ext[i]||[0,0,0])); U.uAS.value[i].set(...sw); U.uAT.value[i].set(tw,et,0); setQ(U.uAQ.value[i],q1); U.uES.value[i].set(...e);
+        U.uAJ.value[i].set(...a.sh); U.uAD.value[i].set(...sub3(a.sh,add3(add3(S.neckB,mul3(S.tU,-4.6)),mul3(S.latU,s*U.uSW.value))));
+        mixIn(U.uJA.value,i*Math.ceil(NA/4),MIX.S([s*dot3(du,S.latU),dot3(du,S.tU),dot3(du,S.antU)]).concat(MIX.E(Math.min(150,e[3]*180/Math.PI)))); U.uAE.value[i].set(...a.E); U.uAX.value[i].set(...(o.ext&&o.ext[i]||[0,0,0])); U.uAS.value[i].set(...sw); U.uAT.value[i].set(tw,et,0); setQ(U.uAQ.value[i],q1); U.uES.value[i].set(...e);
         // the forearm turns with the hand, a little more the nearer the wrist
         const hd=o.H&&o.H[s]; if(hd){ const pm=orth3(mul3(hd.back,-1),df), ff=orth3(a.fF,df); if(len3(pm)>.15&&len3(ff)>.05){ const A=nrm3(ff), B=nrm3(pm); U.uAT.value[i].y+=Math.atan2(dot3(cross3(A,B),df),dot3(A,B)); } }
-        const el=dot3(du,S.tU); sb[i]=(P.sh||0)*.9+2.2*ss(-.1,.95,el); }   // reaching up lifts the shoulder blade and what's above it
+        sb[i]=(a.shUp||0)*.9; }
       if(g){ const d0=[s*LD[0],LD[1],0], dt=nrm3(sub3(g.K,g.hipJ)), ds=nrm3(sub3(g.A,g.K));
         // the knee is a hinge, so the front of the thigh faces away from where the shin folds; a straight leg keeps the plain front
         const hint=S.zx? cross3(dt,S.zx): [dt[1],-dt[0],0], sp=orth3(ds,dt), b=ss(.12,.5,len3(sp)); let ft= len3(hint)<.05? S.pant: nrm3(hint); if(b>0) ft=nrm3(add3(mul3(ft,1-b),mul3(nrm3(sp),-b)));
@@ -247,6 +302,7 @@ const FB={};
         U.uLJ.value[i].set(...g.hipJ); U.uLK.value[i].set(...g.K); U.uLA.value[i].set(...g.A); U.uLS.value[i].set(...sw); setQ(U.uLQ.value[i],q1); U.uKS.value[i].set(...axa(kr)); setQ(U.uSQ.value[i],q2);
         const fd=nrm3(sub3(g.ball,g.A)), up0=orth3(add3(mul3(ds,-1),fs),fd), up=nrm3(len3(up0)<1e-3? mul3(ds,-1): up0), qf=Q(cross3(up,fd),up,fd), hz=nrm3(sub3(g.toe,g.ball)), tu=nrm3(orth3(add3(up,mul3(fd,-.0)),hz)), qt=Q(cross3(tu,hz),tu,hz);
         U.uFS.value[i].set(...axa(q2.clone().invert().multiply(qf))); setQ(U.uFQ.value[i],qf); U.uTS.value[i].set(...axa(qf.clone().invert().multiply(qt)));
+        { const kl=axa(kr)[3]*180/Math.PI; mixIn(U.uJL.value,i*Math.ceil((NS.H+NS.K)/4),MIX.H([s*dot3(dt,cross3(pd,pf)),dot3(dt,pd),dot3(dt,pf)]).concat(MIX.K(Math.min(150,kl)))); }
         U.uLT.value[i].set(tw, 2.4*ss(.05,.6,fd[1])*ss(.6,.95,1-Math.abs(hz[1])), 0); } }
     U.uSb.value.set(sb[0],sb[1]); }
 
@@ -254,12 +310,12 @@ const FB={};
   const GEO=new Map(), geoKey=(bld,lod)=>[lod,bld.f?1:0,(bld.bw||1).toFixed(2),bld.key||'',bld.mus?'':(bld.waist||1).toFixed(2)].join('|');
   FB.geo=(bld,lod)=>{ const k=geoKey(bld,lod||0); if(GEO.has(k)){ const g=GEO.get(k); GEO.delete(k); GEO.set(k,g); return g; }
     while(GEO.size>=12){ const [ok,old]=GEO.entries().next().value; GEO.delete(ok); old.g.dispose(); }
-    const b=bake(bld,lod===2?0:1), g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(b.pos,3)); g.setAttribute('normal',new THREE.BufferAttribute(b.nor,3)); g.setAttribute('aL',new THREE.BufferAttribute(b.aL,4)); g.setAttribute('aK',new THREE.BufferAttribute(b.aK,2)); b.ms.forEach((m,i)=>g.setAttribute('m'+i,new THREE.BufferAttribute(m,4,true))); g.setIndex(new THREE.BufferAttribute(b.idx,1));
-    const e={g,SW:b.sc.SW,HW:b.sc.HW,bld}; GEO.set(k,e); return e; };
+    const b=bake(bld,lod===2?0:1), g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(b.pos,3)); g.setAttribute('normal',new THREE.BufferAttribute(b.nor,3)); g.setAttribute('aL',new THREE.BufferAttribute(b.aL,4)); g.setAttribute('aK',new THREE.BufferAttribute(b.aK,3)); b.ms.forEach((m,i)=>g.setAttribute('m'+i,new THREE.BufferAttribute(m,4,true))); g.setIndex(new THREE.BufferAttribute(b.idx,1));
+    const e={g,SW:b.sc.SW,HW:b.sc.HW,bld,J:b.J}; GEO.set(k,e); return e; };
   // the lightest mesh that still looks smooth at this height in pixels (a finer one that's already built is used instead)
   FB.lodFor=(bld,px)=>{ const w= px>900? 1: px>430? 0: 2; for(const l of [1,0,2]){ if(l===w) return w; if((w===2||l===1&&w===0)&&GEO.has(geoKey(bld,l))) return l; } return w; };
   FB.make=function(scene,bld,o){ o=o||{}; const G=FB.geo(bld,o.lod), U=blankU(), mat=new THREE.ShaderMaterial({uniforms:U,vertexShader:VS,fragmentShader:FS}), mesh=new THREE.Mesh(G.g,mat); mesh.frustumCulled=false; mesh.matrixAutoUpdate=false; scene.add(mesh);
-    U.uSW.value=G.SW; U.uHW.value=G.HW; if(!SKIN) SKIN=FB.plain('#fff',0,true); const hs=(bld.f?.88:1)*(1+.03*((bld.mus&&bld.mus.arms||.5)-.5));
+    const joined=g=>{ U.uDX.value=g.J.t; U.uDM.value.set(...g.J.dim); }; joined(G); U.uFit.value=FB.FIT[bld.f?'f':'m']; U.uSW.value=G.SW; U.uHW.value=G.HW; if(!SKIN) SKIN=FB.plain('#fff',0,true); const hs=(bld.f?.88:1)*(1+.03*((bld.mus&&bld.mus.arms||.5)-.5));
     const hands={}; for(const s of [-1,1]){ hands[s]={}; for(const k of ['grip','open','relax']){ const m=new THREE.Mesh(handGeo(k,s<0),SKIN); m.matrixAutoUpdate=false; m.visible=false; m.frustumCulled=false; scene.add(m); hands[s][k]=m; } }
     const M=new THREE.Matrix4(), fig={mesh,U,hands,mat,
       heat(m,muteA,muteL,colFn){ U.uMute.value.set(muteA?1:0,muteL?1:0); FB.MUS.forEach((k,g)=>{ const w=m[k]||0, c= colFn? colFn(k,w): FB.workCol(w); if(!c) U.uHeat.value[g].set(0,0,0,0); else { const q=lin(c[0]); U.uHeat.value[g].set(q.x,q.y,q.z,c[1]==null?1:c[1]); } }); },
@@ -269,7 +325,7 @@ const FB={};
           else { o0=add3(add3(a.H,mul3(q.df,q.ext||0)),mul3(Z,-(q.drop||0))); }
           ext[s>0?1:0]=sub3(o0,a.H); const c=p=>new THREE.Vector3(p[0],-p[1],-p[2]).multiplyScalar(hs); M.makeBasis(c(X),c(Y),c(Z)).setPosition(o0[0],-o0[1],-o0[2]); m.matrix.copy(M); m.matrixWorldNeedsUpdate=true; }
         if(P.br!=null) U.uBr.value=P.br*.9; poseU(U,S,P,{ext,H}); },
-      lod(px){ const l=FB.lodFor(bld,px), g=FB.geo(bld,l); if(mesh.geometry!==g.g) mesh.geometry=g.g; },
+      lod(px){ const l=FB.lodFor(bld,px), g=FB.geo(bld,l); if(mesh.geometry!==g.g){ mesh.geometry=g.g; joined(g); } },
       dispose(){ mat.dispose(); } };
     return fig; };
   FB.owns=g=>{ for(const e of GEO.values()) if(e.g===g) return true; for(const k in HANDS) if(HANDS[k]===g) return true; return false; };

@@ -104,10 +104,13 @@ function skeleton(an,P,bld){ if(!P.rx&&!P.ry){ const S=skeleton0(an,P,bld); S.zx
   for(const k of ['tdir','ant','lat','tU','antU','latU','pdir','pant','headAnt']) if(S[k]) S[k]=R(S[k]); for(const k of ['hip','neckB','headC','pc','dbc']) if(S[k]) S[k]=pt(S[k]);
   for(const s of [-1,1]){ const a=S.arms[s], l=S.legs[s]; if(a){ for(const k of ['sh','E','H']) a[k]=pt(a[k]); a.fU=R(a.fU); a.fF=R(a.fF); } if(l) for(const k of ['hipJ','K','A','heel','ball','toe']) l[k]=pt(l[k]); }
   return S; }
+// where the shoulder joint goes as the arm points up (e) and forward (f): outward, up, forward. The body's shape was worked out with this
+const FSW=.87;   // her shoulders, next to his
+const shGive=(e,f)=>{ const k=smo01((e+.15)/1.05); return [-2*k,4.8*k,f>0? 1.7*smo01(f)*(1-.5*smo01(e)): -1.5*smo01(-f)]; };
 function skeleton0(an,P,bld){
   // shoulder joints sit where the frame and shoulder muscle put them; fat widens the body around them, not the joints
   const bw=bld.bw, bwS= bld.mus? (1.08+.09*(bld.mus.sh-.5)+.05*(bld.mus.back-.5)+.06*Math.max(0,bld.fat-.3))*(bld.shF||1): bw;
-  const SW=(17.2*bwS+.6)*(bld.f?.91:1), HW=7.6*bw*(bld.f?1.07:1)*(bld.hpF||1);
+  const SW=(17.2*bwS+.6)*(bld.f?FSW:1), HW=7.6*bw*(bld.f?1.07:1)*(bld.hpF||1);
   /* The spine. t is the line from hips to neck. cv curls it (degrees, + rounds forward the way a crunch does, - arches
      back), tw turns the chest on the hips (+ toward the near side), rl leans the whole trunk sideways (+ toward the near
      side). hy turns the head. All 0 gives the straight trunk every older pose was made with. */
@@ -144,7 +147,7 @@ function skeleton0(an,P,bld){
     S.dbc=add3(hip,mul3(dir,off/Math.max(.5,Math.sin(half)))); }
   for(const s of [-1,1]){
     const sh0=add3(shC,mul3(latU,s*SW)), spec=s<0? P.aN: P.aF; if(!spec) continue;
-    let E,H,fU,fF,sh=sh0;
+    let E,H,fU,fF,sh=sh0,shUp=P.sh||0;
     const solve=()=>{
     const angArm=(a)=>{ const [u,f,ab,abf]=a; const du=rotX(sag(u),s*(ab||0)), df=rotX(sag(f),s*(abf||0));
       return {E:add3(sh,mul3(du,L.UA)), H:add3(add3(sh,mul3(du,L.UA)),mul3(df,L.FA)), fU:rotX(sag(u+90),s*(ab||0)), fF:rotX(sag(f+90),s*(abf||0))}; };
@@ -168,13 +171,14 @@ function skeleton0(an,P,bld){
     solve();
     // the shoulder blade moves with the arm: up as it goes overhead, round the ribs as it reaches forward, back as the elbow is
     // drawn behind the body. The joint shifts first and the arm is solved again from there, so hands stay on what they hold.
-    if(bld.mus){ const d=nrm3(sub3(E,sh0)), e=dot3(d,tU), f=dot3(d,antU); sh=add3(add3(sh0,mul3(tU,2.1*smo01((e+.15)/1.05))),mul3(antU,f>0? 1.7*smo01(f)*(1-.5*smo01(e)): -1.5*smo01(-f))); solve(); }
+    if(bld.mus){ const d=nrm3(sub3(E,sh0)), e=dot3(d,tU), f=dot3(d,antU); g=shGive(e,f), up=g[1]*(1-.85*Math.max(0,Math.min(1,(P.sh||0)/5)));   // a shrug and a raised arm lift the same shoulder blade, so they don't add up
+      sh=add3(add3(add3(sh0,mul3(tU,up)),mul3(antU,g[2])),mul3(latU,s*g[0])); shUp=(P.sh||0)+up-g[1]; solve(); }
     // which way the front of each arm part faces, the way a real arm works: the biceps and the front of the forearm
     // face the inside of the elbow bend. A nearly straight arm keeps the front it would have bent toward, so the arm
     // never spins about itself as it straightens or as the joints pass through awkward angles.
     [fU,fF]=armFront(nrm3(sub3(E,sh)),nrm3(sub3(H,E)),fU);
     const fl= Array.isArray(spec)? 0: spec.flat===true? 1: Math.max(0,Math.min(1,+spec.flat||0));
-    S.arms[s]={sh,E,H,fU,fF,flat:fl>=.5,fl};
+    S.arms[s]={sh,shUp,E,H,fU,fF,flat:fl>=.5,fl};
     // fd, bn: a flat hand on something other than the floor (a wall): which way the fingers point and the back of the hand faces
     if(spec.fd){ S.arms[s].fd=spec.fd; S.arms[s].bn=spec.bn; }
   }
