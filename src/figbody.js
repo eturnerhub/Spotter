@@ -179,7 +179,7 @@ const FB={};
       if(isArm&&wa>.001){ kd=1; w=[wa,ss(25,35,al),clp((al-1)/21,0,1),clp((al-33)/20,0,1)]; }
       // at the wrist the skin is shaded straight across, as the hand's is, so the two run together
       if(kd===1&&al>45.5){ const k=ss(45.5,50,al), q=dot3(n,AD)*k; n=nrm3(sub3(n,mul3(AD,q))); oc+=(.97-oc)*k; }
-      if(kd) ; else if(y<15&&y>-100){ const c=.78*(x-.8)-.625*(y+6.6), wl=ss(-6.5,8,c)*ss(0,5.5,x+Math.max(0,-y-7)*.9); if(wl>.001){ kd=2; const fy=y-(LD[1]*82), fz=z; const an=ss(3.4,-2,fy-.7*Math.max(0,fz-1.2)+.25*Math.min(0,fz)), to=ss(8.4,11.8,fz)*(fy<2?1:0); w=[wl,ss(36,48,la),an*(la>70?1:0),to]; } }
+      if(kd) ; else if(y<15&&y>-100){ /* the leg's pull fades out up the flank; stopping it short leaves a step at the waist */ const c=.78*(x-.8)-.625*(y+6.6), wl=ss(-6.5,8,c)*ss(0,5.5,x+Math.max(0,-y-7)*.9)*ss(15,1,y)*(1-ss(-9,-3,z)*ss(6,13,x)*(1-ss(11,-7,y))); if(wl>.001){ kd=2; const fy=y-(LD[1]*82), fz=z; const an=ss(3.4,-2,fy-.7*Math.max(0,fz-1.2)+.25*Math.min(0,fz)), to=ss(8.4,11.8,fz)*(fy<2?1:0); w=[wl,ss(36,48,la),an*(la>70?1:0),to]; } }
       if(!kd&&y>49){ const wh=ss(50,61.5,y+(z<0?-1.2:.6))*ss(9,5.2,Math.abs(x)-(y>58?20:0)); if(wh>.001){ kd=3; w=[wh,0,0,0]; } }
       // the muscles: how far inside each one's outline this point is (in body units, + inside)
       const m=new Float32Array(NG).fill(-8); for(const p of sc.paint){ if(p.z==='a'? al<-7||kd===2: p.z==='l'? kd!==2&&y>2: al>16&&kd===1) continue; if(Math.hypot(x-p.q[0],y-p.q[1],z-p.q[2])>p.B*1.15+8) continue; const v2=dPaint(p,x,y,z,n); if(v2>m[p.g]) m[p.g]=v2; }
