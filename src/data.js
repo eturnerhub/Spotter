@@ -31,7 +31,7 @@ const TARGET = {chest:[10,20], front_delts:[6,14], side_delts:[10,20], triceps:[
  anim angles: 0 = down, 90 = forward (right), 180 = up, 270 = back
 */
 const EX = {
-db_bench_press:{name:'Dumbbell bench press', cat:'Push', eq:'pair', type:'reps', def:{sets:3,reps:12,wt:'25'},
+db_bench_press:{name:'Dumbbell bench press', cat:'Push', eq:'pair', zone:'db', type:'reps', def:{sets:3,reps:12,wt:'25'},
   m:{chest:1, front_delts:.5, triceps:.5}, tempo:'2 sec down, 1 sec up',
   setup:['Sit on the end of the bench with the dumbbells standing on your thighs.','Lie back and use your knees to kick the weights up to your chest.','Feet flat on the floor, shoulder blades pinched together and pushed down into the bench.'],
   cues:['Lower the dumbbells to the sides of your chest with elbows about 45° from your body.','Stop when the dumbbells are level with your chest and you feel a stretch.','Press up and slightly in until your arms are straight over your chest.','Keep your shoulder blades pinned the whole set.'],
@@ -44,7 +44,7 @@ db_bench_press:{name:'Dumbbell bench press', cat:'Push', eq:'pair', type:'reps',
     M:{aN:{to:[79,100,33],pole:[.42,.6,.35]}}, B:{aN:{to:[84,120,39],pole:[.35,1,.15]}},
     tAB:2, tBA:1, hA:.4, hB:.2, lAB:'Lower', lBA:'Press'}},
 
-push_up:{name:'Push-up', cat:'Push', eq:'bw', type:'reps', def:{sets:3,reps:12,wt:'bw'},
+push_up:{name:'Push-up', cat:'Push', eq:'bw', zone:'floor', portable:1, type:'reps', def:{sets:3,reps:12,wt:'bw'},
   m:{chest:1, triceps:.5, front_delts:.5, abs:.25}, tempo:'2 sec down, 1 sec up',
   setup:['Hands on the floor a little wider than your shoulders.','Walk your feet back until your body is one straight line from head to heels.','Squeeze your glutes and brace your abs.'],
   cues:['Lower your chest toward the floor with elbows about 45° out.','Go until your chest is a fist away from the floor.','Push the floor away until your arms are straight.','Hips stay in line, never sagging or piking.'],
@@ -57,7 +57,7 @@ push_up:{name:'Push-up', cat:'Push', eq:'bw', type:'reps', def:{sets:3,reps:12,w
     B:{hip:[122,167], t:93},
     tAB:2, tBA:1, hA:.4, hB:.2, lAB:'Lower', lBA:'Push'}},
 
-decline_push_up:{name:'Decline push-up', cat:'Push', eq:'bw', type:'reps', def:{sets:3,reps:10,wt:'bw'},
+decline_push_up:{name:'Decline push-up', cat:'Push', eq:'bw', zone:'floor', type:'reps', def:{sets:3,reps:10,wt:'bw'},
   m:{chest:1, front_delts:.5, triceps:.5, abs:.25}, tempo:'2 sec down, 1 sec up',
   setup:['Feet on the bench, hands on the floor under your shoulders.','Body straight from head to heels, abs tight.'],
   cues:['Lower your chest toward the floor between your hands.','Elbows about 45° out.','Press back up to straight arms.'],
@@ -70,7 +70,7 @@ decline_push_up:{name:'Decline push-up', cat:'Push', eq:'bw', type:'reps', def:{
     B:{hip:[131,150], t:83},
     tAB:2, tBA:1, hA:.4, hB:.2, lAB:'Lower', lBA:'Push'}},
 
-db_pullover:{name:'Dumbbell pullover', cat:'Pull', eq:'one', type:'reps', def:{sets:3,reps:12,wt:'25'},
+db_pullover:{name:'Dumbbell pullover', cat:'Pull', eq:'one', zone:'db', type:'reps', def:{sets:3,reps:12,wt:'25'},
   m:{lats:1, chest:.5, triceps:.25}, tempo:'3 sec down, 1 sec up',
   setup:['Lie on the bench holding one dumbbell with both hands cupping the top plate.','Start with the weight over your chest, arms almost straight.'],
   cues:['Lock a slight bend in your elbows and keep it.','Lower the weight back behind your head in an arc until you feel a big stretch.','Pull it back over your chest using your lats, the big muscles down the sides of your back.','Keep your ribs down so your lower back stays flat.'],
@@ -83,7 +83,7 @@ db_pullover:{name:'Dumbbell pullover', cat:'Pull', eq:'one', type:'reps', def:{s
     B:{cv:-8, sh:3, aN:{ang:[272,276],hz:5.5}},
     tAB:3, tBA:1, hA:.4, hB:.3, lAB:'Lower back', lBA:'Pull over'}},
 
-one_arm_row:{name:'One-arm dumbbell row', cat:'Pull', eq:'one', uni:1, type:'reps', def:{sets:3,reps:12,wt:'25'},
+one_arm_row:{name:'One-arm dumbbell row', cat:'Pull', eq:'one', uni:1, zone:'db', type:'reps', def:{sets:3,reps:12,wt:'25'},
   m:{lats:1, upper_back:1, rear_delts:.5, biceps:.5, traps:.25, forearms:.25}, tempo:'1 sec up, squeeze, 2 sec down',
   setup:['Put your left knee and left hand on the bench.','Right foot on the floor, back flat like a table.','Hold the dumbbell in your right hand with the arm hanging straight.'],
   cues:['Pull the dumbbell toward your hip, not your chest.','Drive your elbow up and back past your body.','Squeeze your shoulder blade toward your spine for a second.','Lower slowly until the arm is straight and you feel a stretch.','Finish the set, then switch sides.'],
@@ -95,7 +95,7 @@ one_arm_row:{name:'One-arm dumbbell row', cat:'Pull', eq:'one', uni:1, type:'rep
     // the resting arm is long and straight under its shoulder; the chest opens a little toward the working side at the top
     A:{hip:[95,98.5], t:104, n:-6, tw:-5, hy:0, aN:[0,0,9,9], aF:{to:[146,143.2,14],pole:[-1,.1,.3],flat:1}, lN:{to:[76,176,27],k:1,f:90}, lF:[2,268,272]}, B:{t:105, tw:7, aN:[-108,8,10,9]}, tAB:1, tBA:2, hA:.4, hB:.8, lAB:'Pull', lB:'Squeeze', lBA:'Lower'}},
 
-db_bent_row:{name:'Bent-over dumbbell row', cat:'Pull', eq:'pair', type:'reps', def:{sets:3,reps:10,wt:'25'},
+db_bent_row:{name:'Bent-over dumbbell row', cat:'Pull', eq:'pair', zone:'db', type:'reps', def:{sets:3,reps:10,wt:'25'},
   m:{lats:1, upper_back:1, rear_delts:.5, biceps:.5, traps:.25, lower_back:.25}, tempo:'1 sec up, squeeze, 2 sec down',
   setup:['Stand with a dumbbell in each hand, feet about hip width.','Soften your knees and bend forward from your hips until your chest is close to parallel with the floor.','Let the dumbbells hang under your shoulders, palms facing each other.'],
   cues:['Pull both dumbbells toward your hips.','Drive your elbows up and back past your body.','Squeeze your shoulder blades together for a second.','Lower slowly until your arms are straight.','Keep your back flat the whole set.'],
@@ -108,7 +108,7 @@ db_bent_row:{name:'Bent-over dumbbell row', cat:'Pull', eq:'pair', type:'reps', 
     B:{t:107, cv:-4, aN:[-112,8,9,9]},
     tAB:1, tBA:2, hA:.4, hB:.6, lAB:'Pull', lB:'Squeeze', lBA:'Lower'}},
 
-rear_delt_fly:{name:'Bent-over rear delt fly', cat:'Pull', eq:'pair', type:'reps', def:{sets:3,reps:15,wt:'8'},
+rear_delt_fly:{name:'Bent-over rear delt fly', cat:'Pull', eq:'pair', zone:'db', type:'reps', def:{sets:3,reps:15,wt:'8'},
   m:{rear_delts:1, upper_back:.5, traps:.25}, tempo:'1 sec up, 2 sec down',
   setup:['Hold the 8s and bend forward from your hips until your chest is almost parallel to the floor.','Soft knees, flat back, arms hanging under your chest.'],
   cues:['Raise the dumbbells out to your sides with a slight bend in the elbows.','Lead with your elbows and stop at shoulder height.','Lower slowly.'],
@@ -121,7 +121,7 @@ rear_delt_fly:{name:'Bent-over rear delt fly', cat:'Pull', eq:'pair', type:'reps
     B:{t:107, cv:-4, aN:[2,8,82,74]},
     tAB:1, tBA:2, hA:.3, hB:.3, lAB:'Raise', lBA:'Lower'}},
 
-seated_ohp:{name:'Seated overhead press', cat:'Push', eq:'pair', type:'reps', def:{sets:3,reps:10,wt:'25'},
+seated_ohp:{name:'Seated overhead press', cat:'Push', eq:'pair', zone:'db', type:'reps', def:{sets:3,reps:10,wt:'25'},
   m:{front_delts:1, side_delts:.5, triceps:.5, traps:.25}, tempo:'1 sec up, 2 sec down',
   setup:['Sit on the end of the bench, feet planted.','Bring the dumbbells to shoulder height, palms forward, elbows under the weights.','Brace your abs and sit tall.'],
   cues:['Press straight up until your arms are straight overhead.','Let the dumbbells drift slightly together at the top.','Lower under control back to shoulder height.','Don’t lean back to finish a rep.'],
@@ -134,7 +134,7 @@ seated_ohp:{name:'Seated overhead press', cat:'Push', eq:'pair', type:'reps', de
     M:{sh:1.5, aN:{to:[97,50,36],pole:[.25,.6,.8]}}, B:{t:179, sh:4, aN:{to:[92,32,23],pole:[.2,.2,1]}},
     tAB:1, tBA:2, hA:.3, hB:.3, lAB:'Press', lBA:'Lower'}},
 
-standing_ohp:{name:'Standing dumbbell press', cat:'Push', eq:'pair', type:'reps', def:{sets:3,reps:10,wt:'20'},
+standing_ohp:{name:'Standing dumbbell press', cat:'Push', eq:'pair', zone:'db', type:'reps', def:{sets:3,reps:10,wt:'20'},
   m:{front_delts:1, side_delts:.5, triceps:.5, traps:.25, abs:.25}, tempo:'1 sec up, 2 sec down',
   setup:['Stand with feet about hip width, knees soft.','Bring the dumbbells to shoulder height, palms forward, elbows under the weights.','Squeeze your glutes and brace your abs.'],
   cues:['Press straight up until your arms are straight overhead.','Let the dumbbells drift slightly together at the top.','Lower under control back to shoulder height.','Keep your ribs down instead of leaning back.'],
@@ -147,7 +147,7 @@ standing_ohp:{name:'Standing dumbbell press', cat:'Push', eq:'pair', type:'reps'
     M:{sh:1.5, aN:{to:[127,9,36],pole:[.25,.6,.8]}}, B:{t:179, sh:4, aN:{to:[122,-9,23],pole:[.2,.2,1]}},
     tAB:1, tBA:2, hA:.3, hB:.3, lAB:'Press', lBA:'Lower'}},
 
-lateral_raise:{name:'Lateral raise', cat:'Push', eq:'pair', type:'reps', def:{sets:3,reps:15,wt:'8'},
+lateral_raise:{name:'Lateral raise', cat:'Push', eq:'pair', zone:'db', type:'reps', def:{sets:3,reps:15,wt:'8'},
   m:{side_delts:1, traps:.5, front_delts:.25}, tempo:'1 sec up, 2 sec down',
   setup:['Stand tall with the 8s at your sides, palms facing in.','Keep a slight bend in your elbows.'],
   cues:['Raise your arms out to the sides, leading with your elbows.','Think about pushing the weights out wide, not up.','Stop at shoulder height.','Lower slowly over 2 seconds.'],
@@ -157,7 +157,7 @@ lateral_raise:{name:'Lateral raise', cat:'Push', eq:'pair', type:'reps', def:{se
   steps:["Stand tall, dumbbells at your sides, slight bend in the elbows.", "Raise your arms out to shoulder height, slightly in front of you, elbows leading. Lower slowly."],
   anim:{hfb:'a', best:'front', props:[], db:'pair', grip:'neut', A:{hip:[118,94], t:180, n:0, sh:0, aN:[12,18,9,9], lN:{to:[121,176,10],k:1,f:90}}, B:{t:178.6, sh:1.5, aN:[22,30,86,79]}, tAB:1, tBA:2, hA:.3, hB:.3, lAB:'Raise', lBA:'Lower'}},
 
-db_shrug:{name:'Dumbbell shrug', cat:'Pull', eq:'pair', type:'reps', def:{sets:3,reps:15,wt:'25'},
+db_shrug:{name:'Dumbbell shrug', cat:'Pull', eq:'pair', zone:'db', type:'reps', def:{sets:3,reps:15,wt:'25'},
   m:{traps:1, forearms:.5}, tempo:'1 sec up, hold 1, 2 sec down',
   setup:['Stand holding the dumbbells at your sides, palms facing in.'],
   cues:['Lift your shoulders straight up toward your ears.','Hold for a second at the top.','Lower all the way down.'],
@@ -167,7 +167,7 @@ db_shrug:{name:'Dumbbell shrug', cat:'Pull', eq:'pair', type:'reps', def:{sets:3
   steps:["Stand tall, arms straight, dumbbells at your sides.", "Lift your shoulders straight up toward your ears, hold a second, then lower."],
   anim:{best:'front', props:[], db:'pair', grip:'neut', A:{hip:[118,94], t:180, n:0, aN:[3,3,8,8], lN:{to:[121,176,10],k:1,f:90}, sh:0}, B:{n:-2, sh:7}, tAB:1, tBA:2, hA:.3, hB:1, lAB:'Shrug', lB:'Hold', lBA:'Lower'}},
 
-db_curl:{name:'Dumbbell curl', cat:'Pull', eq:'pair', type:'reps', def:{sets:3,reps:12,wt:'25'},
+db_curl:{name:'Dumbbell curl', cat:'Pull', eq:'pair', zone:'db', type:'reps', def:{sets:3,reps:12,wt:'25'},
   m:{biceps:1, forearms:.5}, tempo:'1 sec up, 2 sec down',
   setup:['Stand tall with the dumbbells at your sides, palms forward.'],
   cues:['Pin your elbows to your sides.','Curl until the dumbbells are in front of your shoulders.','Squeeze at the top, then lower over 2 seconds.','Straighten your arms fully at the bottom.'],
@@ -177,7 +177,7 @@ db_curl:{name:'Dumbbell curl', cat:'Pull', eq:'pair', type:'reps', def:{sets:3,r
   steps:["Stand tall, arms straight, palms forward.", "Curl the dumbbells up in front of your shoulders, elbows staying at your sides. Lower slowly."],
   anim:{palm:'sup', props:[], db:'pair', grip:'lat', A:{hip:[118,94], t:180, sh:0, aN:[4,8,15,15], lN:{to:[121,176,10],k:1,f:90}}, B:{hip:[118.4,94], t:181, sh:.6, aN:[8,132,8,3]}, tAB:1, tBA:2, hA:.3, hB:.4, lAB:'Curl', lB:'Squeeze', lBA:'Lower'}},
 
-hammer_curl:{name:'Hammer curl', cat:'Pull', eq:'pair', type:'reps', def:{sets:3,reps:12,wt:'25'},
+hammer_curl:{name:'Hammer curl', cat:'Pull', eq:'pair', zone:'db', type:'reps', def:{sets:3,reps:12,wt:'25'},
   m:{biceps:1, forearms:1}, tempo:'1 sec up, 2 sec down',
   setup:['Stand tall with the dumbbells at your sides, palms facing in like holding hammers.'],
   cues:['Pin your elbows to your sides.','Curl with your palms facing in the whole time.','Lower over 2 seconds to straight arms.'],
@@ -187,7 +187,7 @@ hammer_curl:{name:'Hammer curl', cat:'Pull', eq:'pair', type:'reps', def:{sets:3
   steps:["Stand tall, arms straight, palms facing your legs.", "Curl up with your palms still facing in, elbows at your sides. Lower slowly."],
   anim:{props:[], db:'pair', grip:'neut', A:{hip:[118,94], t:180, sh:0, aN:[3,7,10,10], lN:{to:[121,176,10],k:1,f:90}}, B:{hip:[118.4,94], t:181, sh:.6, aN:[8,128,8,4]}, tAB:1, tBA:2, hA:.3, hB:.3, lAB:'Curl', lBA:'Lower'}},
 
-oh_tricep_ext:{name:'Overhead triceps extension', cat:'Push', eq:'one', type:'reps', def:{sets:3,reps:12,wt:'25'},
+oh_tricep_ext:{name:'Overhead triceps extension', cat:'Push', eq:'one', zone:'db', type:'reps', def:{sets:3,reps:12,wt:'25'},
   m:{triceps:1}, tempo:'2 sec down, 1 sec up',
   setup:['Sit on the bench holding one dumbbell with both hands under the top plate.','Press it straight overhead.'],
   cues:['Keep your elbows pointing forward and close to your head.','Lower the dumbbell behind your head until you feel a stretch.','Straighten your arms back to the top.'],
@@ -200,7 +200,7 @@ oh_tricep_ext:{name:'Overhead triceps extension', cat:'Push', eq:'one', type:'re
     B:{aN:{ang:[183,300],hz:6}},
     tAB:2, tBA:1, hA:.3, hB:.3, lAB:'Lower', lBA:'Extend'}},
 
-skull_crusher:{name:'Lying triceps extension', cat:'Push', eq:'pair', type:'reps', def:{sets:3,reps:12,wt:'12'},
+skull_crusher:{name:'Lying triceps extension', cat:'Push', eq:'pair', zone:'db', type:'reps', def:{sets:3,reps:12,wt:'12'},
   m:{triceps:1}, tempo:'2 sec down, 1 sec up',
   setup:['Lie on the bench with the dumbbells pressed up over your chest, palms facing in.'],
   cues:['Tilt your upper arms slightly back toward your head and keep them still.','Bend at the elbows and lower the dumbbells beside your head.','Straighten your arms back up.'],
@@ -213,7 +213,7 @@ skull_crusher:{name:'Lying triceps extension', cat:'Push', eq:'pair', type:'reps
     B:{aN:[192,288,-6,-6]},
     tAB:2, tBA:1, hA:.3, hB:.3, lAB:'Lower', lBA:'Extend'}},
 
-bench_dip:{name:'Bench dip', cat:'Push', eq:'bw', type:'reps', def:{sets:3,reps:12,wt:'bw'},
+bench_dip:{name:'Bench dip', cat:'Push', eq:'bw', zone:'floor', type:'reps', def:{sets:3,reps:12,wt:'bw'},
   m:{triceps:1, chest:.5, front_delts:.5}, tempo:'2 sec down, 1 sec up',
   setup:['Sit on the side of the bench, hands beside your hips, fingers forward.','Slide your butt off the bench with knees bent and heels on the floor.'],
   cues:['Bend your elbows straight back to lower your body.','Stop when your upper arms are about parallel to the floor.','Press back up to straight arms.','Keep your back close to the bench.'],
@@ -223,7 +223,7 @@ bench_dip:{name:'Bench dip', cat:'Push', eq:'bw', type:'reps', def:{sets:3,reps:
   steps:["Hands on the bench edge behind you, fingers forward, hips just in front of the bench.", "Bend your elbows straight back to about 90°, back close to the bench. Press back up."],
   anim:{props:[{b:'bench',x:40,w:78}], db:'none', A:{hip:[133,142], t:180, sh:0, aN:{to:[115,143.4,13],e:-1,el:.08,flat:1}, lN:{to:[176,176,10],k:1,f:80}}, B:{hip:[133,156.5], t:177, sh:2}, tAB:2, tBA:1, hA:.3, hB:.2, lAB:'Lower', lBA:'Press up'}},
 
-goblet_squat:{name:'Goblet squat', cat:'Legs', eq:'one', type:'reps', def:{sets:3,reps:15,wt:'25'},
+goblet_squat:{name:'Goblet squat', cat:'Legs', eq:'one', zone:'db', type:'reps', def:{sets:3,reps:15,wt:'25'},
   m:{quads:1, glutes:.5, adductors:.5, abs:.25, lower_back:.25}, tempo:'3 sec down, 1 sec pause, 1 sec up',
   setup:['Hold one 25 vertically against your chest, hands cupping the top plate.','Feet shoulder width, toes turned out a little.'],
   cues:['Sit down between your heels with knees tracking over your toes.','Chest up, dumbbell glued to your chest.','Go as deep as you can with heels down and pause 1 second.','Drive up through your whole foot.'],
@@ -236,7 +236,7 @@ goblet_squat:{name:'Goblet squat', cat:'Legs', eq:'one', type:'reps', def:{sets:
     B:{hip:[104,152], t:158},
     tAB:3, tBA:1, hA:.4, hB:1, lAB:'Sit down', lB:'Pause', lBA:'Stand'}},
 
-bulgarian_split_squat:{name:'Bulgarian split squat', cat:'Legs', eq:'pair', uni:1, type:'reps', def:{sets:4,reps:12,wt:'25'},
+bulgarian_split_squat:{name:'Bulgarian split squat', cat:'Legs', eq:'pair', uni:1, zone:'db', type:'reps', def:{sets:4,reps:12,wt:'25'},
   m:{quads:1, glutes:1, adductors:.5, hamstrings:.25}, tempo:'2 sec down, 1 sec up',
   setup:['Stand about two feet in front of the bench, facing away from it.','Put the top of your back foot on the bench.','Hold dumbbells at your sides if you have them.'],
   cues:['Drop your back knee straight down toward the floor.','Front knee travels forward over your toes, front heel stays down.','Go until your front thigh is about parallel to the floor.','Push through the front foot to stand. Finish all reps, then switch legs.'],
@@ -249,7 +249,7 @@ bulgarian_split_squat:{name:'Bulgarian split squat', cat:'Legs', eq:'pair', uni:
     B:{hip:[110,141.5], t:170},
     tAB:2, tBA:1, hA:.3, hB:.2, lAB:'Lower', lBA:'Drive up'}},
 
-db_rdl:{name:'Romanian deadlift', cat:'Legs', eq:'pair', type:'reps', def:{sets:4,reps:12,wt:'25'},
+db_rdl:{name:'Romanian deadlift', cat:'Legs', eq:'pair', zone:'db', type:'reps', def:{sets:4,reps:12,wt:'25'},
   m:{hamstrings:1, glutes:1, lower_back:.5, adductors:.5, forearms:.25}, tempo:'3 sec down, 1 sec up',
   setup:['Feet hip width, dumbbells in front of your thighs.','Unlock your knees slightly, then keep that knee bend the whole set.'],
   cues:['Push your hips straight back like closing a car door with your butt.','Slide the dumbbells down your thighs, close to your legs.','Back flat, chest proud.','Stop at a strong hamstring stretch (around the knee or mid shin), then drive your hips forward.'],
@@ -262,7 +262,7 @@ db_rdl:{name:'Romanian deadlift', cat:'Legs', eq:'pair', type:'reps', def:{sets:
     B:{hip:[95,100], t:122, aN:[-6,-6,4,4]},
     tAB:3, tBA:1, hA:.3, hB:.3, lAB:'Hips back', lBA:'Drive hips'}},
 
-step_up:{name:'Step-up', cat:'Legs', eq:'pair', uni:1, type:'reps', def:{sets:3,reps:10,wt:'25'},
+step_up:{name:'Step-up', cat:'Legs', eq:'pair', uni:1, zone:'db', type:'reps', def:{sets:3,reps:10,wt:'25'},
   m:{quads:1, glutes:1, hamstrings:.25, calves:.25, adductors:.25}, tempo:'1 sec up, 2 sec down',
   setup:['Stand facing the bench, with dumbbells at your sides if you have them.','Put your whole right foot on the bench.'],
   cues:['Lean forward slightly and drive through the heel on the bench.','Stand all the way up without pushing off the floor foot.','Lower slowly back down.','Do all reps on one leg, then switch.'],
@@ -279,7 +279,7 @@ step_up:{name:'Step-up', cat:'Legs', eq:'pair', uni:1, type:'reps', def:{sets:3,
       {hip:[157,62], t:178, lF:{to:[150,140,9],k:1,f:90}}],
     tAB:1.5, tBA:2, hA:.3, hB:.4, lAB:'Step up', lBA:'Step down'}},
 
-reverse_lunge:{name:'Reverse lunge', cat:'Legs', eq:'pair', uni:1, type:'reps', def:{sets:3,reps:10,wt:'25'},
+reverse_lunge:{name:'Reverse lunge', cat:'Legs', eq:'pair', uni:1, zone:'db', type:'reps', def:{sets:3,reps:10,wt:'25'},
   m:{quads:1, glutes:1, adductors:.5, hamstrings:.25}, tempo:'2 sec down, 1 sec up',
   setup:['Stand tall, feet hip width.','Hold dumbbells at your sides if you have them.'],
   cues:['Step one foot back and lower your back knee toward the floor.','Keep the front shin fairly vertical.','Push through the front heel to step back up.'],
@@ -294,7 +294,7 @@ reverse_lunge:{name:'Reverse lunge', cat:'Legs', eq:'pair', uni:1, type:'reps', 
       {hip:[99,133], t:177, aN:[0,0,10,10], lF:{to:[57,167,9],k:1,f:38}}],
     tAB:2, tBA:1, hA:.3, hB:.2, lAB:'Step back', lBA:'Drive up'}},
 
-hip_thrust:{name:'Hip thrust', cat:'Legs', eq:'one', type:'reps', def:{sets:3,reps:15,wt:'25'},
+hip_thrust:{name:'Hip thrust', cat:'Legs', eq:'one', zone:'db', type:'reps', def:{sets:3,reps:15,wt:'25'},
   m:{glutes:1, hamstrings:.5, quads:.25}, tempo:'1 sec up, squeeze 1, 2 sec down',
   setup:['Sit on the floor with your upper back against the side of the bench.','Rest a dumbbell across your hips if you have one.','Feet flat about hip width, knees bent.'],
   cues:['Drive through your heels and lift your hips until you\'re flat from shoulders to knees.','Tuck your chin and keep your ribs down.','Squeeze your glutes hard for a second at the top.','Lower until your butt nearly touches the floor.'],
@@ -307,7 +307,7 @@ hip_thrust:{name:'Hip thrust', cat:'Legs', eq:'one', type:'reps', def:{sets:3,re
     B:{hip:[129,136], t:270, n:-25},
     tAB:1, tBA:2, hA:.3, hB:1, lAB:'Drive up', lB:'Squeeze', lBA:'Lower'}},
 
-glute_bridge:{name:'Glute bridge', cat:'Legs', eq:'bw', type:'reps', def:{sets:3,reps:15,wt:'bw'},
+glute_bridge:{name:'Glute bridge', cat:'Legs', eq:'bw', zone:'floor', portable:1, type:'reps', def:{sets:3,reps:15,wt:'bw'},
   m:{glutes:1, hamstrings:.5}, tempo:'1 sec up, squeeze 1, 2 sec down',
   setup:['Lie on your back with knees bent and feet flat near your butt.','Arms on the floor by your sides.'],
   cues:['Drive through your heels and lift your hips.','Squeeze your glutes at the top for a second.','Lower slowly.'],
@@ -317,7 +317,7 @@ glute_bridge:{name:'Glute bridge', cat:'Legs', eq:'bw', type:'reps', def:{sets:3
   steps:["Lie on your back, knees bent, feet flat near your hips.", "Push through your heels and lift your hips until shoulders, hips and knees line up. Squeeze, then lower."],
   anim:{props:[], db:'none', A:{hip:[112,168], t:275, n:-8.5, aN:{to:[119,177,30],pole:[0,.2,1],flat:1}, lN:{to:[158,176,11],k:1,f:90}}, B:{hip:[108,152], t:293, n:-28}, tAB:1, tBA:2, hA:.3, hB:1, lAB:'Lift', lB:'Squeeze', lBA:'Lower'}},
 
-single_leg_rdl:{name:'Single-leg Romanian deadlift', cat:'Legs', eq:'one', uni:1, type:'reps', def:{sets:3,reps:10,wt:'12'},
+single_leg_rdl:{name:'Single-leg Romanian deadlift', cat:'Legs', eq:'one', uni:1, zone:'db', type:'reps', def:{sets:3,reps:10,wt:'12'},
   m:{hamstrings:1, glutes:1, lower_back:.5, adductors:.25}, tempo:'2 sec down, 1 sec up',
   setup:['Stand on one leg with a soft knee.','If you have a dumbbell, hold it in the hand opposite your standing leg.'],
   cues:['Bend forward from your hips as your free leg reaches straight back.','Keep your hips square to the floor.','Lower until your torso is near parallel, then stand.'],
@@ -330,7 +330,7 @@ single_leg_rdl:{name:'Single-leg Romanian deadlift', cat:'Legs', eq:'one', uni:1
     B:{hip:[114,96], t:100, n:-6, tw:-3, aN:[-1,-1,9,9], lF:[-84,-86,0]},
     tAB:2, tBA:1, hA:.3, hB:.3, lAB:'Hinge', lBA:'Stand'}},
 
-single_leg_calf_raise:{name:'Single-leg calf raise', cat:'Legs', eq:'one', uni:1, type:'reps', def:{sets:3,reps:15,wt:'25'},
+single_leg_calf_raise:{name:'Single-leg calf raise', cat:'Legs', eq:'one', uni:1, zone:'db', type:'reps', def:{sets:3,reps:15,wt:'25'},
   m:{calves:1}, tempo:'1 sec up, pause, 2 sec down',
   setup:['Stand on the edge of a step or a stack of books with the ball of one foot on the edge.','Hold a dumbbell in the same-side hand if you have one, and touch a wall with the other.'],
   cues:['Lower your heel as far as it goes and pause in the stretch.','Rise as high as you can onto the ball of your foot.','Pause at the top, then lower over 2 seconds.'],
@@ -343,7 +343,7 @@ single_leg_calf_raise:{name:'Single-leg calf raise', cat:'Legs', eq:'one', uni:1
     B:{hip:[109,74.8], lN:{to:[108.2,155.8,8],k:1,f:45}},
     tAB:1, tBA:2, hA:.6, hB:1, lA:'Stretch', lAB:'Rise', lB:'Pause', lBA:'Lower'}},
 
-seated_calf_raise:{name:'Seated calf raise', cat:'Legs', eq:'one', type:'reps', def:{sets:3,reps:15,wt:'25'},
+seated_calf_raise:{name:'Seated calf raise', cat:'Legs', eq:'one', zone:'db', type:'reps', def:{sets:3,reps:15,wt:'25'},
   m:{calves:1}, tempo:'1 sec up, pause, 2 sec down',
   setup:['Sit on the end of the bench with the balls of your feet on a step or a stack of books.','Rest a dumbbell across your thighs, just behind your knees, and hold the handle.'],
   cues:['Let your heels drop as far as they go.','Push up onto the balls of your feet as high as you can.','Pause at the top, then lower over 2 seconds.'],
@@ -356,7 +356,7 @@ seated_calf_raise:{name:'Seated calf raise', cat:'Legs', eq:'one', type:'reps', 
     B:{lN:{to:[122.3,160.5,10],k:1,f:55,kz:0}},
     tAB:1, tBA:2, hA:.6, hB:1, lA:'Stretch', lAB:'Rise', lB:'Pause', lBA:'Lower'}},
 
-wall_sit:{name:'Wall sit', cat:'Legs', eq:'bw', type:'time', def:{sets:3,sec:45,wt:'bw'},
+wall_sit:{name:'Wall sit', cat:'Legs', eq:'bw', zone:'floor', portable:1, type:'time', def:{sets:3,sec:45,wt:'bw'},
   m:{quads:1, glutes:.25}, tempo:'Hold',
   setup:['Lean your back flat against a wall and walk your feet out.'],
   cues:['Slide down until your thighs are parallel to the floor and knees are over your ankles.','Cross your arms. No hands on your thighs.','Hold and keep breathing.'],
@@ -369,7 +369,7 @@ wall_sit:{name:'Wall sit', cat:'Legs', eq:'bw', type:'time', def:{sets:3,sec:45,
     B:{hip:[72,135]},
     tAB:1.5, tBA:1.5, hA:0, hB:0, lAB:'Hold', lBA:'Hold'}},
 
-lying_leg_raise:{name:'Lying leg raise', cat:'Core', eq:'bw', type:'reps', def:{sets:3,reps:12,wt:'bw'},
+lying_leg_raise:{name:'Lying leg raise', cat:'Core', eq:'bw', zone:'floor', type:'reps', def:{sets:3,reps:12,wt:'bw'},
   m:{abs:1, obliques:.5}, tempo:'1 sec up, 2 sec down',
   setup:['Lie on the bench and grab it behind your head.'],
   cues:['Keep your legs straight and together.','Raise them until they point at the ceiling.','Lower slowly to just below bench level without your lower back arching.'],
@@ -382,7 +382,7 @@ lying_leg_raise:{name:'Lying leg raise', cat:'Core', eq:'bw', type:'reps', def:{
     B:{lN:[180,180,180,2]},
     tAB:1, tBA:2, hA:.3, hB:.3, lAB:'Raise', lBA:'Lower'}},
 
-plank:{name:'Plank', cat:'Core', eq:'bw', type:'time', def:{sets:3,sec:40,wt:'bw'},
+plank:{name:'Plank', cat:'Core', eq:'bw', zone:'floor', portable:1, type:'time', def:{sets:3,sec:40,wt:'bw'},
   m:{abs:1, obliques:.5, front_delts:.25}, tempo:'Hold',
   setup:['Forearms on the floor with elbows under your shoulders.','Body straight from head to heels.'],
   cues:['Squeeze your glutes and pull your belly button in.','Push the floor away with your forearms.','Breathe steadily.'],
@@ -395,7 +395,7 @@ plank:{name:'Plank', cat:'Core', eq:'bw', type:'time', def:{sets:3,sec:40,wt:'bw
     B:{hip:[121,155.5]},
     tAB:1.5, tBA:1.5, hA:0, hB:0, lAB:'Hold', lBA:'Hold'}},
 
-dead_bug:{name:'Dead bug', cat:'Core', eq:'bw', type:'reps', def:{sets:3,reps:10,wt:'bw'}, uni:1,
+dead_bug:{name:'Dead bug', cat:'Core', eq:'bw', zone:'floor', portable:1, type:'reps', def:{sets:3,reps:10,wt:'bw'}, uni:1,
   m:{abs:1, obliques:.5}, tempo:'2 sec out, 1 sec back',
   setup:['Lie on your back with arms straight up and knees bent 90° over your hips.'],
   cues:['Press your lower back into the floor.','Lower one arm overhead and the opposite leg toward the floor.','Return and switch sides.'],
@@ -408,7 +408,7 @@ dead_bug:{name:'Dead bug', cat:'Core', eq:'bw', type:'reps', def:{sets:3,reps:10
     B:{aN:[262,262], lF:[93,93,93]},
     tAB:2, tBA:1, hA:.3, hB:.3, lAB:'Reach out', lBA:'Return'}},
 
-superman:{name:'Superman', cat:'Core', eq:'bw', type:'reps', def:{sets:3,reps:12,wt:'bw'},
+superman:{name:'Superman', cat:'Core', eq:'bw', zone:'floor', portable:1, type:'reps', def:{sets:3,reps:12,wt:'bw'},
   m:{lower_back:1, glutes:.5, upper_back:.25}, tempo:'1 sec up, hold 1, 2 sec down',
   setup:['Lie face down with arms stretched overhead.'],
   cues:['Lift your arms, chest and legs a few inches off the floor.','Hold a second and squeeze your glutes.','Lower slowly.'],
@@ -418,7 +418,7 @@ superman:{name:'Superman', cat:'Core', eq:'bw', type:'reps', def:{sets:3,reps:12
   steps:["Lie face down, arms reaching overhead.", "Lift your arms, chest and legs a few inches off the floor, hold a second, then lower."],
   anim:{v2:'back', props:[], db:'none', A:{hip:[96,172], t:90, cv:0, aN:[90,90,14,14], lN:[271,271,271,4]}, B:{hip:[96,171], t:98, n:0, cv:-18, aN:[106,108,14,14], lN:[258,258,258,4]}, tAB:1, tBA:2, hA:.3, hB:1, lAB:'Lift', lB:'Hold', lBA:'Lower'}},
 
-arm_circles:{name:'Arm circles', cat:'Warm-up', eq:'bw', type:'time', warm:1, def:{sets:1,sec:30,wt:'bw'},
+arm_circles:{name:'Arm circles', cat:'Warm-up', eq:'bw', zone:'floor', portable:1, type:'time', warm:1, def:{sets:1,sec:30,wt:'bw'},
   m:{}, tempo:'Steady',
   setup:['Stand tall with your arms straight out to the sides.'],
   cues:['Make small circles that slowly get bigger.','Switch direction halfway through.'],
@@ -432,7 +432,7 @@ arm_circles:{name:'Arm circles', cat:'Warm-up', eq:'bw', type:'time', warm:1, de
     B:{aN:[12,12,96,96]},
     tAB:.45, tBA:.45, hA:0, hB:0, lAB:'Circle', lBA:'Circle'}},
 
-leg_swings:{name:'Leg swings', cat:'Warm-up', eq:'bw', type:'time', warm:1, def:{sets:1,sec:40,wt:'bw'},
+leg_swings:{name:'Leg swings', cat:'Warm-up', eq:'bw', zone:'floor', portable:1, type:'time', warm:1, def:{sets:1,sec:40,wt:'bw'},
   m:{}, tempo:'Steady',
   setup:['Stand beside a wall and hold it for balance.'],
   cues:['Swing one leg forward and back in a relaxed arc.','Do 20 seconds per leg.'],
@@ -448,7 +448,7 @@ leg_swings:{name:'Leg swings', cat:'Warm-up', eq:'bw', type:'time', warm:1, def:
     {hip:[116,94.6], t:183, aN:[-14,-6,8,8], lN:[58,52,135,0]},
     {hip:[118,94.4], t:180, aN:[2,4,8,8], lN:[2,-20,84,0]}], tAB:.85, tBA:.85, hA:0, hB:0, lAB:'Swing', lBA:'Swing'}},
 
-bodyweight_squat:{name:'Bodyweight squat', cat:'Warm-up', eq:'bw', type:'reps', warm:1, def:{sets:1,reps:15,wt:'bw'},
+bodyweight_squat:{name:'Bodyweight squat', cat:'Warm-up', eq:'bw', zone:'floor', portable:1, type:'reps', warm:1, def:{sets:1,reps:15,wt:'bw'},
   m:{}, tempo:'2 sec down, 1 sec up',
   setup:['Feet shoulder width, toes turned out a little.'],
   cues:['Reach your arms forward as you sit down.','Go as deep as is comfortable.','Stand back up.'],

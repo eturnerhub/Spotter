@@ -240,6 +240,7 @@ document.addEventListener('click',e=>{
     case 'fxopen': ui.fx= ui.fx===id? null: id; ui.fxSwap=null; ui.edit=null; render(); break;
     case 'fxswap': ui.fxSwap=id; render(); break;
     case 'swap': openSwap(id); break;
+    case 'skipstation': skipStation(id); break;
     // the review at the end of a workout
     case 'weff': { const d=ui.date, v=t.dataset.v; if(effOf(S.wfb[d]||null)===v) delete S.wfb[d]; else S.wfb[d]={r:0, why: v==='ok'? []: [v]}; persist(); render(); } break;
     case 'wfav': { const k=t.dataset.ex; if(S.pref.like[k]) delete S.pref.like[k]; else { S.pref.like[k]=1; delete S.pref.no[k]; } persist(); render(); } break;
