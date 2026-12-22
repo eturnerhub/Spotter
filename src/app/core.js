@@ -236,13 +236,14 @@ const LIMITS={
    And dynamically merges explicit safety flags into LIMITS, SUPINE, PRONE, JUMPS and BONE_FLEX. */
 const PILLAR_IDS=['strength','bodyweight','cardio','conditioning','mobility','mindbody','sports'];
 const ZONES=['rack','db','cable','machine','pull_dip','floor','cardio','recovery'];
+const EX_KINDS=['steady','int','cond','mob','rec'];
 (function normCatalog(){
   const addU=(arr,k)=>{ if(Array.isArray(arr)&&!arr.includes(k)) arr.push(k); };
   const hasAny=(arr,k)=>Array.isArray(arr)&&arr.includes(k);
   const inferPillar=(k,ex)=>{
     if(PILLAR_IDS.includes(ex.pillar)) return ex.pillar;
     if(ex.rec||ex.ph==='cool'||ex.cat==='Stretch') return 'mobility';
-    if(ex.ph==='cardio'||ex.cardio) return ex.kind==='int'? 'conditioning': 'cardio';
+    if(ex.ph==='cardio'||ex.cardio) return ex.kind==='int'||ex.kind==='cond'? 'conditioning': 'cardio';
     if(/^(yog_|pil_|bal_)/.test(k)) return 'mindbody';
     if(/^(ply_|ath_|lnd_|rot_)/.test(k)||ex.pw) return 'sports';
     if(/^(mob_)/.test(k)||ex.ph==='warm') return 'mobility';
@@ -254,6 +255,8 @@ const ZONES=['rack','db','cable','machine','pull_dip','floor','cardio','recovery
     ex.pillar=inferPillar(k,ex);
     if(ex.zone&&!ZONES.includes(ex.zone)) delete ex.zone;
     if(ex.portable!=null) ex.portable=ex.portable? 1: 0;
+    if(ex.kind&&!EX_KINDS.includes(ex.kind)) delete ex.kind;
+    if(ex.met!=null){ const mv=+ex.met; if(mv>0&&mv<=20) ex.met=Math.round(mv*10)/10; else delete ex.met; }
     // safety flags: merge existing table membership with explicit ex.safety tags
     const s=ex.safety&&typeof ex.safety==='object'? ex.safety: {};
     const lims=new Set(Array.isArray(s.limits)? s.limits: []);
@@ -262,6 +265,7 @@ const ZONES=['rack','db','cable','machine','pull_dip','floor','cardio','recovery
     const prn= s.prone_preg!=null? (s.prone_preg?1:0): (hasAny(PRONE,k)?1:0);
     const imp= s.high_impact!=null? (s.high_impact?1:0): (hasAny(JUMPS,k)?1:0);
     const bone= s.bone_caution!=null? (s.bone_caution?1:0): (hasAny(BONE_FLEX,k)?1:0);
+    if(imp&&ex.ph!=='warm') lims.add('knee');
     ex.safety={limits:[...lims], supine_late_preg:sup, prone_preg:prn, high_impact:imp, bone_caution:bone};
     // push back into runtime limit tables so every filter/swap respects single-source tagging
     for(const lk of ex.safety.limits) if(LIMITS[lk]) addU(LIMITS[lk].ex, k);
@@ -269,6 +273,8 @@ const ZONES=['rack','db','cable','machine','pull_dip','floor','cardio','recovery
     if(prn) addU(PRONE, k);
     if(imp) addU(JUMPS, k);
     if(bone) addU(BONE_FLEX, k);
+    if(ex.heat) addU(HEATX, k);
+    if(ex.cold) addU(COLDX, k);
     // Batch 3 inclusive metadata defaults (preserved if explicitly tagged)
     const inc=ex.inc&&typeof ex.inc==='object'? ex.inc: {};
     const upperOnly=!ex.warm&&Object.keys(ex.m||{}).length>0&&Object.keys(ex.m).every(m=>!['quads','hamstrings','glutes','calves','adductors'].includes(m));

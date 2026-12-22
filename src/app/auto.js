@@ -24,6 +24,7 @@ const FAM={bb_bench_press:'flat',db_bench_press:'flat',db_floor_press:'flat',bb_
 if(typeof FAM_GYM!=='undefined') Object.assign(FAM,FAM_GYM);
 if(typeof FAM_SKILLS!=='undefined') Object.assign(FAM,FAM_SKILLS);
 if(typeof FAM_KB_BAND!=='undefined') Object.assign(FAM,FAM_KB_BAND);
+if(typeof FAM_CARDIO_REC!=='undefined') Object.assign(FAM,FAM_CARDIO_REC);
 const hsh=s=>{ let h=7; for(const c of String(s)) h=(h*31+c.charCodeAt(0))>>>0; return h; };
 const gid=(i,k)=>'g'+i.toString(36)+(hsh(k)%1679616).toString(36).padStart(4,'0');
 

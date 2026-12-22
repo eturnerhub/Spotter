@@ -720,7 +720,7 @@ const liftDay=d=> itemsFor(d).some(x=>!exOf(x).warm);
 // the next day cold fits: a rest day, or a day with no lifting
 function nextColdDay(d){ for(let k=1;k<=7;k++){ const dt=addD(d,k); if(!planOf(dt).L||!liftDay(dt)) return dt; } return null; }
 // the guardrail for cold after lifting: what's wrong with now, what to do today instead, when it fits, and your choice
-function coldGuard(it,k,d){ const g=gearOf(d), lim=limSet(d), heat=['rec_sauna','rec_steam_room','rec_hot_bath'].find(x=>avail(x,g)&&!lim.has(x)), nd=nextColdDay(d), nm=EX[k].name, lc=s=>s.charAt(0).toLowerCase()+s.slice(1);
+function coldGuard(it,k,d){ const g=gearOf(d), lim=limSet(d), heat=['rec_sauna','sauna_session','rec_steam_room','rec_hot_bath'].find(x=>EX[x]&&avail(x,g)&&!lim.has(x)), nd=nextColdDay(d), nm=EX[k].name, lc=s=>s.charAt(0).toLowerCase()+s.slice(1);
   const when= nd? `${cap1(lc(nm))} fits ${nd===addD(d,1)? 'tomorrow': nice(nd,{weekday:'long'})} (${planOf(nd).L? 'no lifting that day': 'your rest day'}). How long to wait after lifting isn't known yet, so a day without lifting is the safe bet.`: `Save it for a day without lifting. How long to wait after lifting isn't known yet.`;
   const today= heat? `For today, ${lc(EX[heat].name)} is fine right after lifting and helps you relax.`: `For today, keep ${lc(exOf(it).name)}.`;
   return `<div class="swnote guard"><span class="gi" aria-hidden="true">${ico('coldplunge')}</span><div><b>Cold right after lifting can blunt muscle growth</b><p>${esc(today)}</p><p>${esc(when)}</p></div></div>
@@ -749,10 +749,10 @@ function finPane(items,p,d){ const s=daySummary(d), left=s.total-s.sets, mins=p.
    and no study has shown how long a gap is enough, so it waits for a day without lifting. */
 function recAfter(items,d){ const g=gearOf(d), lim=limSet(d), lift=items.some(x=>!exOf(x).warm), have=new Set(items.map(x=>x.ex)), rows=[], lc=s=>s.charAt(0).toLowerCase()+s.slice(1);
   // (through your limits for the day: pregnant, no sauna, steam room, hot bath or cold plunge)
-  const heat=['rec_sauna','rec_steam_room','rec_hot_bath'].find(k=>avail(k,g)&&!have.has(k)&&!lim.has(k)), cold=avail('rec_ice_bath',g)&&!have.has('rec_ice_bath')&&!lim.has('rec_ice_bath');
-  if(heat) rows.push([EX[heat].tool,`${EX[heat].name}: ${EX[heat].tempo.toLowerCase()}`,'Good after a workout. Drink water after.']);
+  const heat=['rec_sauna','sauna_session','rec_steam_room','rec_hot_bath'].find(k=>EX[k]&&avail(k,g)&&!have.has(k)&&!lim.has(k)), cold=['rec_ice_bath','cold_plunge'].find(k=>EX[k]&&avail(k,g)&&!have.has(k)&&!lim.has(k));
+  if(heat) rows.push([EX[heat].tool||'sauna',`${EX[heat].name}: ${EX[heat].tempo.toLowerCase()}`,'Good after a workout. Drink water after.']);
   if(cold&&lift){ const nd=nextColdDay(d); rows.push(['coldplunge','Save the cold plunge',`Right after lifting it can blunt muscle growth. It fits ${nd? (nd===addD(d,1)?'tomorrow':nice(nd,{weekday:'long'})): 'a rest day'}, a day without lifting.`]); }
-  else if(cold) rows.push(['coldplunge',`Cold plunge: ${EX.rec_ice_bath.tempo.toLowerCase()}`,'No lifting today, so it fits.']);
+  else if(cold) rows.push(['coldplunge',`Cold plunge: ${EX[cold].tempo.toLowerCase()}`,'No lifting today, so it fits.']);
   return rows.length? `<div class="recaft"><h4>After this, if you have time</h4>${rows.map(([ic,t,n])=>`<div class="ra"><span class="rai ${ic==='coldplunge'?'cold':'warm'}" aria-hidden="true">${ico(ic)}</span><div><b>${esc(t)}</b><small>${esc(n)}</small></div></div>`).join('')}</div>`: ''; }
 // each exercise in the finish list: what you logged, and (tap Edit) its sets to change and other moves to swap to
 function finRows(items,p,d){ const work=items.filter(x=>!exOf(x).warm||doneOf(p,x));

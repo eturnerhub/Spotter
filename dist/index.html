@@ -8196,6 +8196,17 @@ if(typeof NEED_MORE!=='undefined'){
   Object.assign(NEED_MORE, NEED_KB_BAND);
 }
 
+/* ---------- Pack D: Cardio Machines, Turf Conditioning & Recovery ----------
+   Registered in build.py immediately after data_kb_band.js.
+   Populated in Commit 2 with ~60 vetted cardio, turf conditioning, mobility, myofascial & recovery moves. */
+
+const EX_CARDIO_REC = {};
+const NEED_CARDIO_REC = {};
+const EX_CARDIO_REC_UPGRADES = {};
+const NEED_CARDIO_REC_UPGRADES = {};
+const SLOT_CARDIO_REC = {};
+const FAM_CARDIO_REC = {};
+
 /* ---------- Pack A gym animations ----------
    The 3D figure clip for every Commercial Gym move in data_gym.js, keyed by the same exercise id. Same rig and units as the
    poses in data.js and data_more.js (fig3d.js: x forward, y down, floor GY 181, bench top BT 146; standing hip [118,94];
@@ -10878,13 +10889,14 @@ const LIMITS={
    And dynamically merges explicit safety flags into LIMITS, SUPINE, PRONE, JUMPS and BONE_FLEX. */
 const PILLAR_IDS=['strength','bodyweight','cardio','conditioning','mobility','mindbody','sports'];
 const ZONES=['rack','db','cable','machine','pull_dip','floor','cardio','recovery'];
+const EX_KINDS=['steady','int','cond','mob','rec'];
 (function normCatalog(){
   const addU=(arr,k)=>{ if(Array.isArray(arr)&&!arr.includes(k)) arr.push(k); };
   const hasAny=(arr,k)=>Array.isArray(arr)&&arr.includes(k);
   const inferPillar=(k,ex)=>{
     if(PILLAR_IDS.includes(ex.pillar)) return ex.pillar;
     if(ex.rec||ex.ph==='cool'||ex.cat==='Stretch') return 'mobility';
-    if(ex.ph==='cardio'||ex.cardio) return ex.kind==='int'? 'conditioning': 'cardio';
+    if(ex.ph==='cardio'||ex.cardio) return ex.kind==='int'||ex.kind==='cond'? 'conditioning': 'cardio';
     if(/^(yog_|pil_|bal_)/.test(k)) return 'mindbody';
     if(/^(ply_|ath_|lnd_|rot_)/.test(k)||ex.pw) return 'sports';
     if(/^(mob_)/.test(k)||ex.ph==='warm') return 'mobility';
@@ -10896,6 +10908,8 @@ const ZONES=['rack','db','cable','machine','pull_dip','floor','cardio','recovery
     ex.pillar=inferPillar(k,ex);
     if(ex.zone&&!ZONES.includes(ex.zone)) delete ex.zone;
     if(ex.portable!=null) ex.portable=ex.portable? 1: 0;
+    if(ex.kind&&!EX_KINDS.includes(ex.kind)) delete ex.kind;
+    if(ex.met!=null){ const mv=+ex.met; if(mv>0&&mv<=20) ex.met=Math.round(mv*10)/10; else delete ex.met; }
     // safety flags: merge existing table membership with explicit ex.safety tags
     const s=ex.safety&&typeof ex.safety==='object'? ex.safety: {};
     const lims=new Set(Array.isArray(s.limits)? s.limits: []);
@@ -10904,6 +10918,7 @@ const ZONES=['rack','db','cable','machine','pull_dip','floor','cardio','recovery
     const prn= s.prone_preg!=null? (s.prone_preg?1:0): (hasAny(PRONE,k)?1:0);
     const imp= s.high_impact!=null? (s.high_impact?1:0): (hasAny(JUMPS,k)?1:0);
     const bone= s.bone_caution!=null? (s.bone_caution?1:0): (hasAny(BONE_FLEX,k)?1:0);
+    if(imp&&ex.ph!=='warm') lims.add('knee');
     ex.safety={limits:[...lims], supine_late_preg:sup, prone_preg:prn, high_impact:imp, bone_caution:bone};
     // push back into runtime limit tables so every filter/swap respects single-source tagging
     for(const lk of ex.safety.limits) if(LIMITS[lk]) addU(LIMITS[lk].ex, k);
@@ -10911,6 +10926,8 @@ const ZONES=['rack','db','cable','machine','pull_dip','floor','cardio','recovery
     if(prn) addU(PRONE, k);
     if(imp) addU(JUMPS, k);
     if(bone) addU(BONE_FLEX, k);
+    if(ex.heat) addU(HEATX, k);
+    if(ex.cold) addU(COLDX, k);
     // Batch 3 inclusive metadata defaults (preserved if explicitly tagged)
     const inc=ex.inc&&typeof ex.inc==='object'? ex.inc: {};
     const upperOnly=!ex.warm&&Object.keys(ex.m||{}).length>0&&Object.keys(ex.m).every(m=>!['quads','hamstrings','glutes','calves','adductors'].includes(m));
@@ -11701,6 +11718,7 @@ SLOT.traps=['db_shrug','upright_row'];
 if(typeof SLOT_GYM!=='undefined') for(const [sk,arr] of Object.entries(SLOT_GYM)){ SLOT[sk]=SLOT[sk]||[]; for(const k of arr) if(EX[k]&&!SLOT[sk].includes(k)) SLOT[sk].push(k); }
 if(typeof SLOT_SKILLS!=='undefined') for(const [sk,arr] of Object.entries(SLOT_SKILLS)){ SLOT[sk]=SLOT[sk]||[]; for(const k of arr) if(EX[k]&&!SLOT[sk].includes(k)) SLOT[sk].push(k); }
 if(typeof SLOT_KB_BAND!=='undefined') for(const [sk,arr] of Object.entries(SLOT_KB_BAND)){ SLOT[sk]=SLOT[sk]||[]; for(const k of arr) if(EX[k]&&!SLOT[sk].includes(k)) SLOT[sk].push(k); }
+if(typeof SLOT_CARDIO_REC!=='undefined') for(const [sk,arr] of Object.entries(SLOT_CARDIO_REC)){ SLOT[sk]=SLOT[sk]||[]; for(const k of arr) if(EX[k]&&!SLOT[sk].includes(k)) SLOT[sk].push(k); }
 const SPLIT={2:[['fullA',0],['fullB',3]],3:[['fullA',0],['fullB',2],['fullA',4]],4:[['upA',0],['loA',1],['upB',3],['loB',4]],
   5:[['upA',0],['loA',1],['upB',3],['loB',4],['fullA',5]],6:[['upA',0],['loA',1],['upB',2],['loB',3],['upA',4],['loA',5]]};
 const DAYMAP={1:[0],2:[0,3],3:[0,2,4],4:[0,1,3,4],5:[0,1,2,3,4],6:[0,1,2,3,4,5],7:[0,1,2,3,4,5,6]};
@@ -12221,22 +12239,43 @@ function cardioWhy(){ const R=RX(), fatJob= !pregOn(S.prof)&&(R.fat>=.5||eatLess
 // which cardio this day gets: whatever machine you have, else something for the space you're in; for those fit enough,
 // short bursts every other day, taking turns between the burst moves so it isn't the same one every time
 // after a heavy leg workout (o.legs): no running and no jumping; the bike, rower or a walk is easier on tired legs
-function cardioPick(g,R,d,role,o){ const lim=limSet(d), legs=!!(o&&o.legs), ok=k=>avail(k,g)&&!lim.has(k)&&!(legs&&['easy_jog','high_knees','jump_rope','burpee'].includes(k)), h=g&&g.has||{};
+// offline 2024 Adult Compendium MET fueling for completed cardio/conditioning logged on date d
+function cardioFuel(d){ const p=S.progress&&S.progress[d||todayISO()]; if(!p||!p.l) return {min:0,kcal:0,carb:0,waterL:0,waterOz:0};
+  const kg=(S.body.lb||170)*KG; let sec=0, kcal=0;
+  for(const id in p.l) for(const x of (p.l[id]||[])){ const ex=x&&EX[x.e]; if(!ex) continue;
+    const isCardio=ex.ph==='cardio'||ex.cardio||ex.kind==='steady'||ex.kind==='int'||ex.kind==='cond';
+    if(!isCardio) continue;
+    const s=x.s>0? x.s: (x.r>0? x.r*3: 0); if(s<=0) continue;
+    const met=ex.met||(ex.kind==='int'||ex.kind==='cond'? 8.0: 5.5);
+    sec+=s; kcal+=Math.max(0,met-1)*kg*(s/3600); }
+  if(!sec) return {min:0,kcal:0,carb:0,waterL:0,waterOz:0};
+  const k=Math.round(kcal/5)*5, min=Math.round(sec/60), wL=Math.round(sec/3600*.55*100)/100;
+  return {min, kcal:k, carb:Math.round(k*.12), waterL:wL, waterOz:Math.round(wL*33.814)}; }
+function cardioPick(g,R,d,role,o){ const lim=limSet(d), legs=!!(o&&o.legs), h=g&&g.has||{};
+  const hiImp=k=>JUMPS.includes(k)||RUNS.includes(k)||['easy_jog','high_knees','jump_rope','burpee'].includes(k)||!!(EX[k]&&EX[k].safety&&EX[k].safety.high_impact);
+  const ok=k=>EX[k]&&avail(k,g)&&!lim.has(k)&&!(R.cardio.low&&hiImp(k))&&!(legs&&hiImp(k));
   const fav=a=>a.filter(k=>liked(k)).concat(a.filter(k=>!liked(k)));
-  const ST=lifeStage(d), meno=!!(ST&&ST.s==='meno'), wb=[(h.tread||h.out)&&'brisk_walk',(h.tread||h.out)&&!R.cardio.low&&'easy_jog'], sit=[h.bike&&'bike_ride',h.rower&&'rowing'];
-  // menopause: cardio on your feet first (weight-bearing; the bone work itself comes from lifting and impact)
-  const steady=fav((meno? wb.concat(sit): sit.concat(wb)).filter(Boolean));
+  const ST=lifeStage(d), meno=!!(ST&&ST.s==='meno');
+  // commercial cardio machines (low-impact staples first so knee/bone/joint-cushion users always land on smooth machines)
+  const commFeet=[h.treadmill&&'incline_treadmill_walk', h.elliptical&&'elliptical_cruise', h.stair_climber&&'stair_climber_steady', h.skierg&&'skierg_z2', (h.tread||h.out)&&'brisk_walk', !R.cardio.low&&(h.treadmill||h.tread)&&'treadmill_easy_run', !R.cardio.low&&(h.tread||h.out)&&'easy_jog'];
+  const commSit=[h.bike&&'spin_bike_z2', h.bike&&'recumbent_bike_flush', h.rower&&'rower_z2', h.bike&&'air_bike_steady', h.bike&&'bike_ride', h.rower&&'rowing'];
+  const commLow=[h.treadmill&&'incline_treadmill_walk', h.elliptical&&'elliptical_cruise', h.bike&&'spin_bike_z2', h.bike&&'recumbent_bike_flush', h.rower&&'rower_z2', h.skierg&&'skierg_z2', h.sled&&'backward_sled_drag', h.bike&&'bike_ride', h.rower&&'rowing', (h.tread||h.out)&&'brisk_walk'];
+  const uniq=a=>[...new Set(a.filter(Boolean))];
+  // menopause: weight-bearing cardio on your feet first; low-impact profiles lead with smooth low-impact machines
+  const steady=fav(uniq(R.cardio.low? commLow.concat(commFeet,commSit): meno? commFeet.concat(commSit): commSit.concat(commFeet)));
   if(role==='warm'&&meno&&!R.cardio.low&&S.prof.exp!=='new'&&ok('jumping_jacks')) return 'jumping_jacks';
-  if(role==='warm') return steady.find(k=>EX[k].lo&&ok(k))||(R.cardio.low||S.prof.exp==='new'||!ok('jumping_jacks')? 'march_in_place': 'jumping_jacks');
+  if(role==='warm') return steady.find(k=>EX[k]&&EX[k].lo&&ok(k))||(R.cardio.low||S.prof.exp==='new'||!ok('jumping_jacks')? 'march_in_place': 'jumping_jacks');
   // you asked for easier cardio: steady and low impact, never bursts
   if(fbBias().easy||(S.dayx[d]||{}).per) return steady.find(k=>ok(k))||['march_in_place','shadow_boxing'].find(ok)||'march_in_place';
   // combat as a main focus: shadow boxing is the cardio (sprinkled in: every other time)
   { const cb=dLv('combat'); if(cb==='main'&&ok('shadow_boxing')&&daysBetween('2024-01-01',d)%2===0) return 'shadow_boxing'; }
   if(dLv('endurance')==='main'&&dLv('cardio')!=='main'){ const s0=steady.find(ok); if(s0) return s0; }
-  const odd=(dowOf(d)%2)===1, bw0= R.cardio.low? ['shadow_boxing','march_in_place']: R.cardio.ints? ['shadow_boxing','high_knees','jump_rope','burpee']: ['shadow_boxing','high_knees','jump_rope'];
+  const odd=(dowOf(d)%2)===1;
+  const machInt=uniq([h.rower&&'rower_500m_int', h.bike&&'spin_bike_climb_int', h.bike&&'air_bike_sprint_int', h.skierg&&'skierg_int', h.stair_climber&&'stair_climber_int', h.sled&&'backward_sled_drag', h.ropes&&'battle_rope_waves', !R.cardio.low&&h.treadmill&&'treadmill_hill_int']);
+  const bw0= R.cardio.low? ['shadow_boxing','march_in_place']: R.cardio.ints? ['shadow_boxing','high_knees','jump_rope','burpee']: ['shadow_boxing','high_knees','jump_rope'];
   // athletic power picked: quick feet and side shuffles lead the bursts
   const ath=dLv('athletic'), bw= ath==='main'||ath==='some'? (R.cardio.low? ['ath_lateral_shuffle']: ['ath_fast_feet','ath_lateral_shuffle']).concat(bw0): bw0;
-  const bok=fav(bw.filter(ok)), turn=Math.floor(daysBetween('2024-01-01',d)/2), rot=bok.length? bok.slice(turn%bok.length).concat(bok.slice(0,turn%bok.length)): [];
+  const bok=fav(uniq(machInt.concat(bw)).filter(ok)), turn=Math.floor(daysBetween('2024-01-01',d)/2), rot=bok.length? bok.slice(turn%bok.length).concat(bok.slice(0,turn%bok.length)): [];
   let pool=(R.cardio.ints&&odd? rot.concat(steady): steady.concat(rot)).filter(ok);
   if(dLv('combat')&&dLv('combat')!=='demand'&&rot.includes(pool[0])&&ok('shadow_boxing')) pool=['shadow_boxing'];
   return pool[0]||'march_in_place'; }
@@ -12244,20 +12283,23 @@ function cardioPick(g,R,d,role,o){ const lim=limSet(d), legs=!!(o&&o.legs), ok=k
 function burstLast(ex,d){ for(const k of Object.keys(S.progress).filter(x=>x<d).sort().reverse()){ const p=S.progress[k], L=p.l&&p.l['c-'+ex]; if(!L||!L.length) continue;
   const done=(p.d||{})['c-'+ex]||L.length, of=L[0].of||done; return {done:Math.min(done,of),of,sec:L[0].ps||L[0].s||0,reps:L[0].pr||0}; } return null; }
 /* hard bursts: a few rounds, sized to how fit you are, then one more each time you finish them all, up to about six
-   minutes of work and rest. Miss rounds and it steps back to what you managed. */
+   minutes of work and rest. Miss rounds and it steps back to what you managed. Respects maxSec caps on high-impact/turf drills. */
 function cardioItem(ex,mins,d){ const e=EX[ex], p=S.prof, fit= p.jog==='twenty'? 2: p.jog==='ten'&&p.exp!=='new'? 1: 0;
-  if((e.kind==='int'||e.type==='reps'||ex==='jump_rope')&&!(fbBias().easy&&e.type==='time')){
-    const reps=e.type==='reps', rope=ex==='jump_rope', rest= reps? 45: fit===2? 30: 40;
-    const w0= reps? [5,6,8][fit]: rope? [30,40,50][fit]: [20,25,30][fit], wMax= reps? 10: rope? 60: 40;
+  if((e.kind==='int'||e.kind==='cond'||e.type==='reps'||ex==='jump_rope')&&!(fbBias().easy&&e.type==='time')){
+    const reps=e.type==='reps', rope=ex==='jump_rope'||ex==='jump_rope_int', rest= reps? 45: fit===2? 30: 40;
+    const rawMax= reps? 10: rope? 60: e.maxSec? Math.min(90,e.maxSec): 40;
+    const w0= reps? [5,6,8][fit]: Math.min(rawMax, rope? [30,40,50][fit]: [20,25,30][fit]);
     let n=[4,4,5][fit], w=w0; const L=d&&burstLast(ex,d);
     if(L){ w= reps? (L.reps||w0): (L.sec||w0);
       if(L.done<L.of){ n=Math.max(3,L.done); if(L.done<=L.of/2) w=Math.max(reps?4:15,w-(reps?1:5)); }
-      else { n=L.of+1; if(n>6){ n=Math.max(4,L.of-1); w=Math.min(wMax,w+(reps?1:5)); } } }
+      else { n=L.of+1; if(n>6){ n=Math.max(4,L.of-1); w=Math.min(rawMax,w+(reps?1:5)); } } }
+    if(!reps&&e.maxSec) w=Math.min(w,e.maxSec);
     // about six minutes at most, and never more than the time the day has for cardio
     const cap=Math.max(3,Math.min(Math.floor(390/((reps?w*3:w)+rest)),Math.floor(mins*60/((reps?w*3:w)+rest))));
     n=Math.max(3,Math.min(n,cap,8));
     return reps? blkItem('c-',ex,n,0,{reps:w,rs:rest}): blkItem('c-',ex,n,w,{rs:rest}); }
-  return blkItem('c-',ex,1,mins*60); }
+  const sec=Math.min(TMAX, e.maxSec? Math.min(mins*60, e.maxSec): mins*60);
+  return blkItem('c-',ex,1,sec); }
 // one cool-down item: a hold for most stretches, or slow reps for a moving one (open book, thread the needle)
 const coolItem=(k,hold)=>{ const e=EX[k]; return e.type==='reps'? blkItem('k-',k,1,0,{reps:e.def.reps}): blkItem('k-',k,1,Math.max(e.def.sec,hold)); };
 // build the warm-up, cardio and cool-down around a day's lifting (main may already hold warm-ups saved in the workout)
@@ -12328,8 +12370,8 @@ function recTool(vol,g,lim,have,LV){ const sc=Object.assign({},vol); if(LV>=5) s
   let best=null, bv=0; for(const [m,v] of Object.entries(sc)){ if(v<=bv) continue; const k=(m==='feet'? ['rec_ball_plantar']: REC_AREA[m]||[]).find(x=>EX[x]&&avail(x,g)&&!lim.has(x)&&!(have&&have.has(x)));
     if(k){ best=k; bv=v; } } return best; }
 // heat or cold to finish a day without lifting: cold fits best on a day off, so a cold plunge comes first when you have one
-// (on a stretching-only plan with both, heat and cold take turns day to day)
-function recTherm(g,lim,turn){ const ok=k=>avail(k,g)&&!lim.has(k), cold=ok('rec_ice_bath')? 'rec_ice_bath': null, heat=['rec_sauna','rec_steam_room','rec_hot_bath'].find(ok)||null;
+// (on a stretching-only plan with both, heat and cold take turns day to day; pregnancy strictly locks all heat/cold via limSet)
+function recTherm(g,lim,turn){ const ok=k=>EX[k]&&avail(k,g)&&!lim.has(k), cold=['rec_ice_bath','cold_plunge'].find(ok)||null, heat=['rec_sauna','sauna_session','rec_steam_room','rec_hot_bath'].find(ok)||null;
   return cold&&heat&&turn%2? heat: cold||heat; }
 // a day's full session in order: warm-up, the lifting, cardio, cool-down
 function withBlocks(d,out,g,r,full){ const B=dayBlocks(d,out,g,{light:r&&r.light&&!full,recover:r&&r.L&&r.L.rec,mins:r&&r.L&&r.L.mins,plan:r&&r.L&&r.L.rx}), sub=S.subs[d]||{}, mod=S.mods[d]||{};
@@ -12496,6 +12538,7 @@ const FAM={bb_bench_press:'flat',db_bench_press:'flat',db_floor_press:'flat',bb_
 if(typeof FAM_GYM!=='undefined') Object.assign(FAM,FAM_GYM);
 if(typeof FAM_SKILLS!=='undefined') Object.assign(FAM,FAM_SKILLS);
 if(typeof FAM_KB_BAND!=='undefined') Object.assign(FAM,FAM_KB_BAND);
+if(typeof FAM_CARDIO_REC!=='undefined') Object.assign(FAM,FAM_CARDIO_REC);
 const hsh=s=>{ let h=7; for(const c of String(s)) h=(h*31+c.charCodeAt(0))>>>0; return h; };
 const gid=(i,k)=>'g'+i.toString(36)+(hsh(k)%1679616).toString(36).padStart(4,'0');
 
@@ -13529,7 +13572,15 @@ function wkStretch(ws){ const m={}, area={}, today=todayISO(); let tot=0;
   return {m,area,tot}; }
 const blueOf=v=>{ v=Math.max(0,Math.min(1,v)); const a=[44,62,120], b=[79,209,232]; return `rgb(${a.map((x,i)=>Math.round(x+(b[i]-x)*v)).join(',')})`; };
 const minsTxt=sec=>{ const n=Math.round(sec/60); return n>=1? `${n} min`: `${Math.round(sec)} sec`; };
-function cardioWeek(ws){ let sec=0; const today=todayISO(); for(const d of wkDates(ws)){ if(d<today&&!hasWork(d)) continue; for(const it of itemsFor(d)) if(phaseOf(it)==='cardio') sec+=(it.sec||0)*it.sets+(it.rs||0)*Math.max(0,it.sets-1)+(it.reps? it.reps*3*it.sets: 0); } return sec; }
+function cardioWeek(ws){ let sec=0; const today=todayISO();
+  for(const d of wkDates(ws)){
+    const p=S.progress[d]; let logged=0;
+    if(p&&p.l) for(const id in p.l) for(const x of (p.l[id]||[])){ const ex=x&&EX[x.e]; if(!ex) continue;
+      if(ex.ph==='cardio'||ex.cardio||ex.kind==='steady'||ex.kind==='int'||ex.kind==='cond') logged+=(x.s>0? x.s: (x.r>0? x.r*3: 0)); }
+    if(logged>0){ sec+=logged; continue; }
+    if(d<today&&!hasWork(d)) continue;
+    for(const it of itemsFor(d)) if(phaseOf(it)==='cardio') sec+=(it.sec||0)*it.sets+(it.rs||0)*Math.max(0,it.sets-1)+(it.reps? it.reps*3*it.sets: 0); }
+  return sec; }
 
 function weekCard(ws,days,dows){ const today=todayISO(), doneN=days.filter(x=>x.st==='done').length, planned=days.filter(x=>x.r.L||x.st==='done').length;
   const next=d=>days.filter(x=>x.d>d&&x.d>=today&&x.r.L&&x.st!=='done').map(x=>DOW[dowOf(x.d)]);
@@ -14542,7 +14593,7 @@ const liftDay=d=> itemsFor(d).some(x=>!exOf(x).warm);
 // the next day cold fits: a rest day, or a day with no lifting
 function nextColdDay(d){ for(let k=1;k<=7;k++){ const dt=addD(d,k); if(!planOf(dt).L||!liftDay(dt)) return dt; } return null; }
 // the guardrail for cold after lifting: what's wrong with now, what to do today instead, when it fits, and your choice
-function coldGuard(it,k,d){ const g=gearOf(d), lim=limSet(d), heat=['rec_sauna','rec_steam_room','rec_hot_bath'].find(x=>avail(x,g)&&!lim.has(x)), nd=nextColdDay(d), nm=EX[k].name, lc=s=>s.charAt(0).toLowerCase()+s.slice(1);
+function coldGuard(it,k,d){ const g=gearOf(d), lim=limSet(d), heat=['rec_sauna','sauna_session','rec_steam_room','rec_hot_bath'].find(x=>EX[x]&&avail(x,g)&&!lim.has(x)), nd=nextColdDay(d), nm=EX[k].name, lc=s=>s.charAt(0).toLowerCase()+s.slice(1);
   const when= nd? `${cap1(lc(nm))} fits ${nd===addD(d,1)? 'tomorrow': nice(nd,{weekday:'long'})} (${planOf(nd).L? 'no lifting that day': 'your rest day'}). How long to wait after lifting isn't known yet, so a day without lifting is the safe bet.`: `Save it for a day without lifting. How long to wait after lifting isn't known yet.`;
   const today= heat? `For today, ${lc(EX[heat].name)} is fine right after lifting and helps you relax.`: `For today, keep ${lc(exOf(it).name)}.`;
   return `<div class="swnote guard"><span class="gi" aria-hidden="true">${ico('coldplunge')}</span><div><b>Cold right after lifting can blunt muscle growth</b><p>${esc(today)}</p><p>${esc(when)}</p></div></div>
@@ -14571,10 +14622,10 @@ function finPane(items,p,d){ const s=daySummary(d), left=s.total-s.sets, mins=p.
    and no study has shown how long a gap is enough, so it waits for a day without lifting. */
 function recAfter(items,d){ const g=gearOf(d), lim=limSet(d), lift=items.some(x=>!exOf(x).warm), have=new Set(items.map(x=>x.ex)), rows=[], lc=s=>s.charAt(0).toLowerCase()+s.slice(1);
   // (through your limits for the day: pregnant, no sauna, steam room, hot bath or cold plunge)
-  const heat=['rec_sauna','rec_steam_room','rec_hot_bath'].find(k=>avail(k,g)&&!have.has(k)&&!lim.has(k)), cold=avail('rec_ice_bath',g)&&!have.has('rec_ice_bath')&&!lim.has('rec_ice_bath');
-  if(heat) rows.push([EX[heat].tool,`${EX[heat].name}: ${EX[heat].tempo.toLowerCase()}`,'Good after a workout. Drink water after.']);
+  const heat=['rec_sauna','sauna_session','rec_steam_room','rec_hot_bath'].find(k=>EX[k]&&avail(k,g)&&!have.has(k)&&!lim.has(k)), cold=['rec_ice_bath','cold_plunge'].find(k=>EX[k]&&avail(k,g)&&!have.has(k)&&!lim.has(k));
+  if(heat) rows.push([EX[heat].tool||'sauna',`${EX[heat].name}: ${EX[heat].tempo.toLowerCase()}`,'Good after a workout. Drink water after.']);
   if(cold&&lift){ const nd=nextColdDay(d); rows.push(['coldplunge','Save the cold plunge',`Right after lifting it can blunt muscle growth. It fits ${nd? (nd===addD(d,1)?'tomorrow':nice(nd,{weekday:'long'})): 'a rest day'}, a day without lifting.`]); }
-  else if(cold) rows.push(['coldplunge',`Cold plunge: ${EX.rec_ice_bath.tempo.toLowerCase()}`,'No lifting today, so it fits.']);
+  else if(cold) rows.push(['coldplunge',`Cold plunge: ${EX[cold].tempo.toLowerCase()}`,'No lifting today, so it fits.']);
   return rows.length? `<div class="recaft"><h4>After this, if you have time</h4>${rows.map(([ic,t,n])=>`<div class="ra"><span class="rai ${ic==='coldplunge'?'cold':'warm'}" aria-hidden="true">${ico(ic)}</span><div><b>${esc(t)}</b><small>${esc(n)}</small></div></div>`).join('')}</div>`: ''; }
 // each exercise in the finish list: what you logged, and (tap Edit) its sets to change and other moves to swap to
 function finRows(items,p,d){ const work=items.filter(x=>!exOf(x).warm||doneOf(p,x));
@@ -15005,7 +15056,7 @@ function exRow(id,g,lim){ const ex=EX[id], ok=avail(id,g), lm=lim.has(id), main=
     ${tb?`<span class="tbadge">${esc(tb)}</span>`:''}
     ${help.length?`<span class="helps">${help.map(k=>`<i style="${mStyle(k)}">${esc(MUSCLES[k].name)}</i>`).join('')}</span>`:ex.warm&&ex.wk?`<small>${esc(ex.wk.join(', '))}</small>`:''}
     <small class="eq">${esc(gearText(id))}${gearOpt(id)?', weights optional':''}</small>${!ok?`<em>Not with ${esc(g.name)}</em>`:lm?'<em>Not in your plan for now</em>':''}</span></button>`; }
-function libResults(){ const g=gearOf(todayISO()), lim=limSet(), ids=Object.keys(EX).filter(id=>libMatch(id,ui.libQ)&&(!ui.libG||libFam(id)===ui.libG)&&(ui.libAll||avail(id,g)));
+function libResults(){ const g=gearOf(todayISO()), lim=limSet(), preg=pregOn(S.prof), ids=Object.keys(EX).filter(id=>libMatch(id,ui.libQ)&&(!ui.libG||libFam(id)===ui.libG)&&(ui.libAll||avail(id,g))&&!(preg&&(HEATX.includes(id)||COLDX.includes(id))));
   if(!ids.length) return `<p class="empty">No exercises match${ui.libAll?'':` with ${esc(g.name)}`}.${ui.libAll?'':' <button class="btn sm ghost" data-act="liball">Show everything</button>'}</p>`;
   return LFAM.map(([f,n])=>{ const list=ids.filter(id=>libFam(id)===f); if(!list.length) return '';
     if(['warm','cardio','cool'].includes(f)) return `<section class="lfam f-${f}"><h2>${n}<small>${list.length}</small></h2><div class="lmus lph"><div class="lgrid">${list.map(id=>exRow(id,g,lim)).join('')}</div></div></section>`;
@@ -15691,17 +15742,19 @@ function foodTargets(d){ const b=S.body, p=S.prof, kg=b.lb*KG, cm=b.hIn*2.54, ag
   const sexAdj= p.sex==='m'? 5: p.sex==='f'? -161: -78, bmr=10*kg+6.25*cm-5*(age||30)+sexAdj, bf=bodyFat(b,p), ffm=kg*(1-Math.max(5,Math.min(60,bf))/100);
   const sl=sportLoad(p), act=Math.max(1.2,Math.min(2.2,1.2+(lifeOf(p)-1)*.055+.085*days+(sl==='lots'? .12: sl==='some'? .05: 0))), maint=bmr*act;
   const AF= typeof actFuel==='function'? actFuel(d||todayISO()): {kcal:0,carb:0,waterL:0,waterOz:0};
+  const CF= typeof cardioFuel==='function'? cardioFuel(d||todayISO()): {min:0,kcal:0,carb:0,waterL:0,waterOz:0};
+  const extraKcal=AF.kcal+CF.kcal, extraWaterL=AF.waterL+CF.waterL;
   // pregnant or lactating: safety fueling buffer, never an aggressive deficit
   const T=lifeStage(d||todayISO(),p), preg=!!(T&&T.s==='preg'), lact=lactOn(p), add=preg? pregKcal(T): 0, lactAdd=lact? 350: 0;
   const lose=eatLess(p), gain=!preg&&!lact&&p.eat==='more', wiNudge=weighNudge(p);
   const baseCal= preg? maint+add+lactAdd: lact? maint+lactAdd: lose? maint*.82: gain? maint+300: maint;
-  let cal= Math.max(30*ffm, baseCal + wiNudge) + AF.kcal; const r=x=>Math.round(x/10)*10;
+  let cal= Math.max(30*ffm, baseCal + wiNudge) + extraKcal; const r=x=>Math.round(x/10)*10;
   const pro=[Math.round(ffm*2.0/5)*5, Math.round(ffm*2.4/5)*5], pm=(pro[0]+pro[1])/2, cMin=3*ffm;
-  let fat=(cal-AF.kcal)*.27/9, carb=(cal-pm*4-fat*9)/4;
+  let fat=(cal-extraKcal)*.27/9, carb=(cal-pm*4-fat*9)/4;
   if(carb<cMin){ fat=Math.max(.6*kg,(cal-pm*4-cMin*4)/9); carb=(cal-pm*4-fat*9)/4; if(carb<cMin){ carb=cMin; cal=pm*4+fat*9+carb*4; } }
   fat=Math.round(fat); carb=Math.round(carb);
-  const water= Math.round(((p.sex==='f'? 2.7: 3.7) + (lact? .7: 0) + AF.waterL)*10)/10, fiber=Math.round(cal/1000*14);
-  return {cal:r(cal), maint:r(maint), pro, fat, carb, water, fiber, lose, gain, preg, lact, add, lactAdd, wiNudge, actKcal:AF.kcal, actCarb:AF.carb, actWaterOz:AF.waterOz, rough:!age||!p.sex}; }
+  const water= Math.round(((p.sex==='f'? 2.7: 3.7) + (lact? .7: 0) + extraWaterL)*10)/10, fiber=Math.round(cal/1000*14);
+  return {cal:r(cal), maint:r(maint), pro, fat, carb, water, fiber, lose, gain, preg, lact, add, lactAdd, wiNudge, actKcal:AF.kcal, actCarb:AF.carb, actWaterOz:AF.waterOz, cardioKcal:CF.kcal, cardioMin:CF.min, cardioWaterOz:CF.waterOz, rough:!age||!p.sex}; }
 
 /* ----- the page ----- */
 // the timeline at the top of the Body page: you now, and you after 1, 3, 6 or 12 months of this plan

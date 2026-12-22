@@ -6,8 +6,8 @@ APP=['icons','disc','stage','core','plan','coach','auto','planner','builder','bu
 # stage.js, so those must come first; events.js starts the app, so it comes last. (December 2026: core loaded before stage
 # and every open failed to read saved data.)
 assert APP.index('disc')<APP.index('core') and APP.index('stage')<APP.index('core') and APP[-1]=='events', 'app load order'
-DATA_FILES=['data.js','data_more.js','data_flow.js','data_rec.js','data_next.js','data_gym.js','data_skills.js','data_kb_band.js']
-assert DATA_FILES[0]=='data.js' and DATA_FILES.index('data_more.js')<DATA_FILES.index('data_gym.js') and DATA_FILES.index('data_gym.js')<DATA_FILES.index('data_skills.js') and DATA_FILES.index('data_skills.js')<DATA_FILES.index('data_kb_band.js'), 'data load order'
+DATA_FILES=['data.js','data_more.js','data_flow.js','data_rec.js','data_next.js','data_gym.js','data_skills.js','data_kb_band.js','data_cardio_rec.js']
+assert DATA_FILES[0]=='data.js' and DATA_FILES.index('data_more.js')<DATA_FILES.index('data_gym.js') and DATA_FILES.index('data_gym.js')<DATA_FILES.index('data_skills.js') and DATA_FILES.index('data_skills.js')<DATA_FILES.index('data_kb_band.js') and DATA_FILES.index('data_kb_band.js')<DATA_FILES.index('data_cardio_rec.js'), 'data load order'
 parts={'DATA':'\n'.join(open('src/'+f).read() for f in DATA_FILES),
        'FIG':'\n'.join(open('src/'+f).read() for f in ('fig3d.js','heatmap.js','figgl.js')),
        'APP':'\n'.join(open('src/app/%s.js'%f).read() for f in APP),

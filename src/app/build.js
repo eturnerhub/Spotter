@@ -84,7 +84,15 @@ function wkStretch(ws){ const m={}, area={}, today=todayISO(); let tot=0;
   return {m,area,tot}; }
 const blueOf=v=>{ v=Math.max(0,Math.min(1,v)); const a=[44,62,120], b=[79,209,232]; return `rgb(${a.map((x,i)=>Math.round(x+(b[i]-x)*v)).join(',')})`; };
 const minsTxt=sec=>{ const n=Math.round(sec/60); return n>=1? `${n} min`: `${Math.round(sec)} sec`; };
-function cardioWeek(ws){ let sec=0; const today=todayISO(); for(const d of wkDates(ws)){ if(d<today&&!hasWork(d)) continue; for(const it of itemsFor(d)) if(phaseOf(it)==='cardio') sec+=(it.sec||0)*it.sets+(it.rs||0)*Math.max(0,it.sets-1)+(it.reps? it.reps*3*it.sets: 0); } return sec; }
+function cardioWeek(ws){ let sec=0; const today=todayISO();
+  for(const d of wkDates(ws)){
+    const p=S.progress[d]; let logged=0;
+    if(p&&p.l) for(const id in p.l) for(const x of (p.l[id]||[])){ const ex=x&&EX[x.e]; if(!ex) continue;
+      if(ex.ph==='cardio'||ex.cardio||ex.kind==='steady'||ex.kind==='int'||ex.kind==='cond') logged+=(x.s>0? x.s: (x.r>0? x.r*3: 0)); }
+    if(logged>0){ sec+=logged; continue; }
+    if(d<today&&!hasWork(d)) continue;
+    for(const it of itemsFor(d)) if(phaseOf(it)==='cardio') sec+=(it.sec||0)*it.sets+(it.rs||0)*Math.max(0,it.sets-1)+(it.reps? it.reps*3*it.sets: 0); }
+  return sec; }
 
 function weekCard(ws,days,dows){ const today=todayISO(), doneN=days.filter(x=>x.st==='done').length, planned=days.filter(x=>x.r.L||x.st==='done').length;
   const next=d=>days.filter(x=>x.d>d&&x.d>=today&&x.r.L&&x.st!=='done').map(x=>DOW[dowOf(x.d)]);
