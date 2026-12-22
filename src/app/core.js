@@ -392,8 +392,48 @@ const wkNo=ws=>{ try{ const w=S.pref.wkno; return w&&w.ws===ws? w.ex: []; }catch
 function fbBias(){ let v=0,c=0,n=0,ez=false; const t=todayISO(); try{ for(const d of Object.keys(S.wfb||{}).sort().reverse()){ if(daysBetween(d,t)>42||n++>=6) break;
   const W=S.wfb[d]; for(const x of W.why){ if(x==='hard') v-=1; else if(x==='easy') v+=1; else if(x==='long') v-=.5; else if(x==='cardio'){ if(W.c==='less') c-=1; else if(W.c==='easy') ez=true; } } } }catch(e){}
   return {vol:Math.max(-3,Math.min(2,v)), card:Math.max(-2,Math.min(0,c)), easy:ez}; }
-// moves set aside: your limits, positions, dislikes and life stage (for day d: weeks pregnant or since birth change by date)
-const limFor=(p,d)=>new Set((p.limits||[]).flatMap(l=>LIMITS[l]? LIMITS[l].ex: []).concat(notYet(p),posLim(p),prefNo(),stageLim(p,d)));
+// active main muscles: Seated / Wheelchair mode focuses weekly targets & bars on upper body + core
+const SEATED_MAIN=['chest','lats','upper_back','side_delts','rear_delts','biceps','triceps','abs'];
+const activeMain=p=> seatedOn(p)? SEATED_MAIN: MAIN;
+const UPPER_M=new Set(['chest','front_delts','side_delts','rear_delts','lats','upper_back','traps','biceps','triceps','forearms']);
+const LOWER_M=new Set(['quads','hamstrings','glutes','calves','adductors']);
+function exRegion(k){ const ex=EX[k]; if(!ex) return 'other';
+  const ms=Object.keys(ex.m||{}).length? Object.keys(ex.m): Object.keys(ex.hm||{});
+  const hasU=ms.some(m=>UPPER_M.has(m)), hasL=ms.some(m=>LOWER_M.has(m));
+  if(hasU&&!hasL) return 'upper'; if(hasL&&!hasU) return 'lower';
+  if(hasU&&hasL) return LOWER_M.has(topM(k))? 'lower': 'upper';
+  return 'core'; }
+function isSingleSideAdapt(k,p){ p=p||(typeof S!=='undefined'&&S?S.prof:{}); const ad=adaptOf(p), ex=EX[k]; if(!ex||ad==='none'||ad==='seated') return false;
+  if(ad==='one_arm') return exRegion(k)==='upper'||ex.cat==='Push'||ex.cat==='Pull';
+  if(ad==='one_leg') return exRegion(k)==='lower'||ex.cat==='Legs';
+  return false; }
+function isTwoSided(exOrId,p){ const k=typeof exOrId==='string'? exOrId: (exOrId&&exOrId.ex)||'';
+  const ex=typeof exOrId==='string'? EX[exOrId]: (exOrId&&exOrId.ex? EX[exOrId.ex]: exOrId);
+  if(!ex||!ex.uni) return false;
+  const id=k||Object.keys(EX).find(x=>EX[x]===ex)||'';
+  return !(id&&isSingleSideAdapt(id,p)); }
+const SEATED_NO=new Set(['bike_ride','rowing','rower_z2','rower_500m_int','spin_bike_z2','spin_bike_climb_int','air_bike_steady','air_bike_sprint_int','recumbent_bike_flush','seated_hip_ham_mob','bal_foot_doming','lacrosse_ball_foot','rec_ball_plantar','rec_theragun_calves','rec_theragun_quads','rec_theragun_hamstrings','rec_theragun_glutes','bb_incline_bench','smith_incline_press','landmine_chest_press','tuck_l_sit','one_leg_l_sit','floor_l_sit']);
+const ONE_ARM_NO=new Set(['bb_deadlift','back_squat','bb_front_squat','bb_rdl','bb_good_morning','trap_bar_deadlift','bb_hip_thrust','smith_squat','smith_bss','db_bent_row','plank','mountain_climber','burpee','inchworm','rock_back','yog_downward_dog','jump_rope','battle_rope_slams','heavy_sled_push','farmers_carry','bear_hug_carry','ab_wheel_rollout','hanging_leg_raise','hanging_knee_raise','captains_chair_raise']);
+const ONE_LEG_NO=new Set(['bb_ohp','standing_ohp','bb_row','bb_pendlay_row','db_bent_row','landmine_chest_press','landmine_meadows_row','landmine_press_sa','jumping_jacks','march_in_place','easy_jog','treadmill_easy_run','treadmill_hill_int','outdoor_tempo_run','high_knees','jump_rope','burpee','stair_climber_steady','stair_climber_int','elliptical_cruise','heavy_sled_push','backward_sled_drag','farmers_carry','farmers_walk_shuttle','bear_hug_carry','box_jump_step_down','ply_squat_jump','ply_broad_jump','ply_lateral_skater','ply_box_jump','ath_pogo_hop','ath_fast_feet','ath_lateral_shuffle','lnd_snap_down','lnd_step_off_stick','lnd_mini_jump_stick','lnd_broad_hop_stick','lnd_lateral_hop_stick','lnd_quarter_turn_stick']);
+function inclusiveLim(p){ p=p||(typeof S!=='undefined'&&S?S.prof:{}); const out=[];
+  const teen=teenOn(p), sen=seniorOn(p)&&!seniorCapable(p)&&!p.impactOv, ad=adaptOf(p);
+  if(!teen&&!sen&&ad==='none') return out;
+  for(const [k,ex] of Object.entries(EX)){
+    const ic=ex.inc||{};
+    if(teen&&p.exp!=='reg'&&ic.teen_ok!==1){ out.push(k); continue; }
+    if(sen&&ic.senior_ok!==1){ out.push(k); continue; }
+    if(ad==='seated'){ if(ic.seated_ok!==1||SEATED_NO.has(k)||exRegion(k)==='lower'||ex.cat==='Legs'){ out.push(k); continue; } }
+    else if(ad==='one_arm'){
+      const reg=exRegion(k), isUp=reg==='upper'||ex.cat==='Push'||ex.cat==='Pull';
+      if((isUp&&ic.one_arm_ok!==1)||ONE_ARM_NO.has(k)){ out.push(k); continue; }
+    } else if(ad==='one_leg'){
+      const reg=exRegion(k), isLo=reg==='lower'||ex.cat==='Legs';
+      if((isLo&&ic.one_leg_ok!==1)||ONE_LEG_NO.has(k)){ out.push(k); continue; }
+    }
+  }
+  return out; }
+// moves set aside: your limits, positions, dislikes, life stage, and active inclusive/adaptive modes
+const limFor=(p,d)=>new Set((p.limits||[]).flatMap(l=>LIMITS[l]? LIMITS[l].ex: []).concat(notYet(p),posLim(p),prefNo(),stageLim(p,d),inclusiveLim(p)));
 const limSet=d=>limFor(S.prof,d);
 // a starting rep cap for push-ups and pull-ups from what you can do in a row; your logged sets take over once you have them
 const REPCAP={pull_up:{p:'pull',c:{few:3,some:6}},chin_up:{p:'pull',c:{few:3,some:6}},push_up:{p:'push',c:{lo:5,mid:8}},diamond_push_up:{p:'push',c:{mid:6}},decline_push_up:{p:'push',c:{mid:6}}};
@@ -798,18 +838,18 @@ async function initDb(){
 
 /* ---------- plan math ---------- */
 const exOf=it=>EX[it.ex];
-function addVol(o,it,f){ const ex=exOf(it); if(!ex||ex.warm||ex.nc) return o; for(const k in ex.m) o[k]=(o[k]||0)+ex.m[k]*it.sets*(f||1); return o; }
+function addVol(o,it,f){ const ex=exOf(it); if(!ex||ex.warm||ex.nc||it.nc) return o; for(const k in ex.m) o[k]=(o[k]||0)+ex.m[k]*it.sets*(f||1); return o; }
 const loVol=items=>items.reduce((o,it)=>addVol(o,it,1),{});
 function weekVol(pl){ const o={}; for(const lo of pl.week){ const L=lo&&pl.loadouts[lo]; if(L) for(const it of L.items) addVol(o,it,1); } return o; }
 const freqOf=(pl,lo)=>pl.week.filter(x=>x===lo).length;
 const repSec=ex=>ex.anim.tAB+ex.anim.tBA+(ex.anim.hA||0)+(ex.anim.hB||0);
-function itemMin(it){ const ex=exOf(it), sides=ex.uni?2:1, rest=it.rs!=null? it.rs: restSec(ex), work= ex.type==='time'? (it.sec+5)*sides: it.reps*repSec(ex)*sides; return it.sets*(work+rest)/60; }
+function itemMin(it){ const ex=exOf(it), sides=isTwoSided(it)?2:1, rest=it.rs!=null? it.rs: restSec(ex), work= ex.type==='time'? (it.sec+5)*sides: it.reps*repSec(ex)*sides; return it.sets*(work+rest)/60; }
 const minsOf=items=>Math.max(1,Math.round(items.reduce((a,it)=>a+itemMin(it),0)));
 const setsOf=items=>items.reduce((a,it)=>a+it.sets,0);
 // the lifting in a day: what counts as the workout's sets (warm-up, cardio and stretches are extras around it)
 const work=items=>{ const w=items.filter(x=>!exOf(x).warm); return w.length? w: items; };
-function wtTxt(it){ const ex=exOf(it); if(it.wt==='bw') return ex.eq==='band'? 'band': ex.eq==='bw'||!NEED[it.ex].load? 'bodyweight': 'no weight'; return ex.eq==='pair'? wDisp(+it.wt)+' each': ex.eq==='one'? 'one '+wDisp(+it.wt): wDisp(+it.wt); }
-function rxTxt(it){ const ex=exOf(it), tm= it.sec>=120? `${Math.round(it.sec/60*10)/10} min`: `${it.sec} sec${ex.uni?' each side':''}`; return (ex.type==='time'? (it.sets>1? `${it.sets} × ${tm}`: tm): `${it.sets} × ${it.reps}${ex.uni?' each side':''}`)+(ex.warm? (it.rs? ` · ${it.rs} sec easy between`: ''): ' · '+wtTxt(it)); }
+function wtTxt(it){ const ex=exOf(it); if(it.wt==='bw') return ex.eq==='band'? 'band': ex.eq==='bw'||!NEED[it.ex].load? 'bodyweight': 'no weight'; return ex.eq==='pair'&&!isSingleSideAdapt(it.ex)? wDisp(+it.wt)+' each': ex.eq==='one'||isSingleSideAdapt(it.ex)? 'one '+wDisp(+it.wt): wDisp(+it.wt); }
+function rxTxt(it){ const ex=exOf(it), two=isTwoSided(it), tm= it.sec>=120? `${Math.round(it.sec/60*10)/10} min`: `${it.sec} sec${two?' each side':''}`; return (ex.type==='time'? (it.sets>1? `${it.sets} × ${tm}`: tm): `${it.sets} × ${it.reps}${two?' each side':''}`)+(ex.warm? (it.rs? ` · ${it.rs} sec easy between`: ''): ' · '+wtTxt(it)); }
 const daysUsing=(pl,lo)=>pl.week.map((x,i)=>x===lo?DOW[i]:null).filter(Boolean);
 function autoLight(date){
   if(S.light.every4&&S.light.start){ const w=Math.floor(daysBetween(S.light.start,wkStart(date))/7); if(w>=0&&w%4===3) return true; }
@@ -978,11 +1018,11 @@ const TIERN={none:'Not trained',light:'Light',close:'Close',on:'On target',above
 // the plan's typical muscle: half the main muscles get more, half less
 function planMid(v){ const a=MAIN.map(m=>v[m]||0).sort((x,y)=>x-y); return (a[5]+a[6])/2; }
 // muscles clearly short of their target, or with nothing at all
-function lagging(v){ return MAIN.filter(m=>{ const x=v[m]||0, t=tgt(m); return x<.75||(x<t*.6&&t-x>=1.5); }).sort((a,b)=>(v[a]||0)/tgt(a)-(v[b]||0)/tgt(b)); }
+function lagging(v){ return activeMain().filter(m=>{ const x=v[m]||0, t=tgt(m); return x<.75||(x<t*.6&&t-x>=1.5); }).sort((a,b)=>(v[a]||0)/tgt(a)-(v[b]||0)/tgt(b)); }
 // muscles getting far more than their target (not counting priorities), or more than anyone recovers from
 // far above target: past 20 sets a week (or twice the target on a long week). Compound lifts hit glutes and back hard, so
 // a muscle somewhat over its target is normal and not worth a note
-function heavyM(v){ return MAIN.filter(m=>{ const x=v[m]||0, t=tgt(m); return x>26||(!isFocus(m)&&x>Math.max(t*2,20)); }); }
+function heavyM(v){ return activeMain().filter(m=>{ const x=v[m]||0, t=tgt(m); return x>26||(!isFocus(m)&&x>Math.max(t*2,20)); }); }
 // one warm scale for how much a muscle gets: pale sand (little) to deep red (a lot)
 const doseCol=v=> v<.25? 'var(--mbase)': heat(Math.min(1,v/22));
 

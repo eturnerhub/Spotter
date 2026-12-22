@@ -90,10 +90,11 @@ function stageOf(c){ if(!c.n) return STAGES[0]; let s=STAGES[1]; for(const x of 
 const REG_W={legs:2,back:1.5,glutes:1.2,chest:1,sh:.8,arms:.8,calves:.4,core:.4};
 function planStim(){ const vol={};
   // Spotter's plan: the weekly sets it aims each muscle at; your own workouts: the weeks you rotate through
-  if(AUTO()){ const T=autoTargets(wkStart(todayISO())); for(const m of MAIN) vol[m]=T[m]||0; }
+  if(AUTO()){ const T=autoTargets(wkStart(todayISO())); for(const m of activeMain()) vol[m]=T[m]||0; }
   else { const T= S.rot.seq.length? S.rot.seq.map(id=>S.weeks[id]).filter(Boolean): [tplFor(wkStart(todayISO()))]; for(const t of T){ const v=tplVol(t); for(const k in v) vol[k]=(vol[k]||0)+v[k]/T.length; } }
-  const st={}; for(const r in BREGS){ const sets=BREGS[r].reduce((a,k)=>a+(vol[k]||0),0)/BREGS[r].length; st[r]=Math.min(1.15,sets/10)**.6; }
-  const avg=Object.keys(st).reduce((a,r)=>a+st[r]*REG_W[r],0)/Object.values(REG_W).reduce((a,x)=>a+x,0);
+  const st={}, seated=seatedOn(); for(const r in BREGS){ const sets=BREGS[r].reduce((a,k)=>a+(vol[k]||0),0)/BREGS[r].length; st[r]=Math.min(1.15,sets/10)**.6; }
+  const actRegs=Object.keys(st).filter(r=>!seated||!['legs','glutes','calves'].includes(r));
+  const avg=actRegs.reduce((a,r)=>a+st[r]*REG_W[r],0)/Math.max(1,actRegs.reduce((a,r)=>a+REG_W[r],0));
   return {st,avg,vol}; }
 function projectBody(months){ const b=S.body, p=S.prof, sx=sexOf(p), ad=adherence(28), k= ad&&ad.trained? Math.max(.3,Math.min(1,ad.overall)): .8;
   const {st,avg}=planStim(), h=b.hIn*.0254, [f0,f1]=FFMI_R[sx], perM=(f1-f0)*h*h*2.2046;   // lb of lean mass per step of the muscle scale
@@ -129,13 +130,13 @@ const PAIN_RULE='A little discomfort, up to about 3 out of 10, that settles by t
    2.4 g per kg of everything but fat), so a heavier frame isn't asked for protein its fat doesn't use. Floors: never under
    30 calories per kg of lean mass (below that, energy for normal body function runs short), and carbs at least 3 g per kg
    of lean mass for training (fat gives way first, then calories rise to meet it). */
-// weekly weigh-in trend & gentle calorie nudge after 2+ weeks of data (NEVER overrides pregnancy or lactation)
+// weekly weigh-in trend & gentle calorie nudge after 2+ weeks of data (NEVER overrides pregnancy, lactation, or Teen Mode)
 function weighTrend(){ const W=Array.isArray(S&&S.weighIns)? S.weighIns: []; if(W.length<2) return null;
   const recent=W.slice(-8), first=recent[0], last=recent[recent.length-1], days=daysBetween(first.d,last.d);
   if(days<14) return {days, n:W.length, ready:false, first, last, perWk:0};
   const perWk=(last.lb-first.lb)/(days/7);
   return {days, n:W.length, ready:true, first, last, perWk:Math.round(perWk*100)/100}; }
-function weighNudge(p){ p=p||S.prof; if(pregOn(p)||lactOn(p)) return 0;
+function weighNudge(p){ p=p||S.prof; if(pregOn(p)||lactOn(p)||teenOn(p)) return 0;
   const tr=weighTrend(); if(!tr||!tr.ready) return 0;
   const lb=tr.last.lb||S.body.lb||170, pctWk=tr.perWk/lb;
   if(eatLess(p)){
@@ -156,8 +157,8 @@ function foodTargets(d){ const b=S.body, p=S.prof, kg=b.lb*KG, cm=b.hIn*2.54, ag
   const AF= typeof actFuel==='function'? actFuel(d||todayISO()): {kcal:0,carb:0,waterL:0,waterOz:0};
   const CF= typeof cardioFuel==='function'? cardioFuel(d||todayISO()): {min:0,kcal:0,carb:0,waterL:0,waterOz:0};
   const extraKcal=AF.kcal+CF.kcal, extraWaterL=AF.waterL+CF.waterL;
-  // pregnant or lactating: safety fueling buffer, never an aggressive deficit
-  const T=lifeStage(d||todayISO(),p), preg=!!(T&&T.s==='preg'), lact=lactOn(p), add=preg? pregKcal(T): 0, lactAdd=lact? 350: 0;
+  // pregnant, lactating, or Teen Mode: safety fueling buffer, never an aggressive deficit
+  const T=lifeStage(d||todayISO(),p), preg=!!(T&&T.s==='preg'), lact=lactOn(p), teen=teenOn(p), add=preg? pregKcal(T): 0, lactAdd=lact? 350: 0;
   const lose=eatLess(p), gain=!preg&&!lact&&p.eat==='more', wiNudge=weighNudge(p);
   const baseCal= preg? maint+add+lactAdd: lact? maint+lactAdd: lose? maint*.82: gain? maint+300: maint;
   let cal= Math.max(30*ffm, baseCal + wiNudge) + extraKcal; const r=x=>Math.round(x/10)*10;
@@ -166,7 +167,7 @@ function foodTargets(d){ const b=S.body, p=S.prof, kg=b.lb*KG, cm=b.hIn*2.54, ag
   if(carb<cMin){ fat=Math.max(.6*kg,(cal-pm*4-cMin*4)/9); carb=(cal-pm*4-fat*9)/4; if(carb<cMin){ carb=cMin; cal=pm*4+fat*9+carb*4; } }
   fat=Math.round(fat); carb=Math.round(carb);
   const water= Math.round(((p.sex==='f'? 2.7: 3.7) + (lact? .7: 0) + extraWaterL)*10)/10, fiber=Math.round(cal/1000*14);
-  return {cal:r(cal), maint:r(maint), pro, fat, carb, water, fiber, lose, gain, preg, lact, add, lactAdd, wiNudge, actKcal:AF.kcal, actCarb:AF.carb, actWaterOz:AF.waterOz, cardioKcal:CF.kcal, cardioMin:CF.min, cardioWaterOz:CF.waterOz, rough:!age||!p.sex}; }
+  return {cal:r(cal), maint:r(maint), pro, fat, carb, water, fiber, lose, gain, preg, lact, teen, add, lactAdd, wiNudge, actKcal:AF.kcal, actCarb:AF.carb, actWaterOz:AF.waterOz, cardioKcal:CF.kcal, cardioMin:CF.min, cardioWaterOz:CF.waterOz, rough:!age||!p.sex}; }
 
 /* ----- the page ----- */
 // the timeline at the top of the Body page: you now, and you after 1, 3, 6 or 12 months of this plan
@@ -174,9 +175,14 @@ const BTL={1:'1 month',3:'3 months',6:'6 months',12:'1 year'};
 /* the one place your figure lives: where your plan is taking you, or your build as it is now (and the controls to fit it) */
 const bodyTop=m=>`${ttl('body','Your body','legs',m==='build'?'Change anything and the figure follows':'Now, and where your plan takes you')}
   <div class="seg sm bmodes" role="group" aria-label="Show"><button data-act="bmode" data-v="ahead" aria-pressed="${m==='ahead'}">Where you're headed</button><button data-act="bmode" data-v="build" aria-pressed="${m==='build'}">Your build now</button></div>`;
-function bodyHero(c){ const N=ui.bodyT||3, view=ui.bodyV||'front', P=projectBody(12), q=P[N], now=calcBuild(S.body,false), fut=futureBody(q), today=todayISO();
-  const {st,avg}=planStim(), ps=S.prof, ad=adherence(28), k= ad&&ad.trained? Math.round(Math.max(.3,Math.min(1,ad.overall))*100): 80;
-  const top=Object.keys(BREGS).filter(r=>r!=='core').sort((a,b)=>st[b]*REG_W[b]-st[a]*REG_W[a]), even=Object.keys(BREGS).filter(r=>r!=='core').every(r=>st[r]>=.95*Math.max(...Object.values(st)));
+function bodyHero(c){ const ps=S.prof;
+  if(teenOn(ps)) return `<section class="card bhero zfig">${bodyTop('ahead')}
+    <p class="bproj">Teen Mode (ages 13–17) is active. Growing bodies prioritize fuel, strength, skill, and recovery — Spotter focuses on steady technique and consistency rather than weight-loss body projections.</p>
+    <p class="note">Tap "Your build now" above any time if you want to adjust your figure.</p></section>`;
+  const N=ui.bodyT||3, view=ui.bodyV||'front', P=projectBody(12), q=P[N], now=calcBuild(S.body,false), fut=futureBody(q), today=todayISO();
+  const {st,avg}=planStim(), ad=adherence(28), k= ad&&ad.trained? Math.round(Math.max(.3,Math.min(1,ad.overall))*100): 80, seated=seatedOn(ps);
+  const regs=Object.keys(BREGS).filter(r=>r!=='core'&&(!seated||!['legs','glutes','calves'].includes(r)));
+  const top=regs.slice().sort((a,b)=>st[b]*REG_W[b]-st[a]*REG_W[a]), mxSt=Math.max(...regs.map(r=>st[r]||0)), even=regs.every(r=>(st[r]||0)>=.95*mxSt);
   const dW=q.lb-S.body.lb, dBF=q.bf-bodyFat(S.body,ps), when=nice(addD(today,Math.round(N*30.4)),{month:'short',year:addD(today,Math.round(N*30.4)).slice(0,4)!==today.slice(0,4)?'numeric':undefined});
   const sgn=(x,d)=> (x>0?'+':x<0?'−':'')+fmt(Math.abs(Math.round(x*(d||1))/(d||1)));
   const where= avg<.15? 'Your plan has little weekly work yet, so not much changes. Add a workout or two in Build and this updates.'
@@ -222,6 +228,7 @@ function dietAndWeighCard(ft){ const dm=S.prof.dietMode||'off', W=Array.isArray(
   const modeSeg=`<div class="seg sm dmodes" role="group" aria-label="Diet mode">${[['off','Off'],['simple','Simple'],['full','Full macros']].map(([k,n])=>`<button data-act="dietmode" data-v="${k}" aria-pressed="${dm===k}">${n}</button>`).join('')}</div>`;
   const calSub= ft.preg? (ft.add? `about +${ft.add} kcal for this trimester`: 'maintenance, no cutting back')
     : ft.lact? `includes +${ft.lactAdd} kcal lactation buffer (no deficit)`
+    : ft.teen? 'maintenance and growth fueling — growing bodies prioritize fuel, strength, and recovery'
     : ft.lose? `about ${Math.max(0,ft.maint-ft.cal+ft.actKcal).toLocaleString()} under maintenance`
     : ft.gain? 'about +300 kcal for building': 'around maintenance';
   const extras=[ft.actKcal? `+${ft.actKcal} kcal logged activity`: '', ft.wiNudge? `${ft.wiNudge>0?'+':''}${ft.wiNudge} kcal weigh-in trend nudge`: ''].filter(Boolean).join(' · ');
@@ -233,14 +240,15 @@ function dietAndWeighCard(ft){ const dm=S.prof.dietMode||'off', W=Array.isArray(
         <li class="t-gold"><b>Protein first</b><span>3 or 4 meals of 25 to 40 g: eggs, chicken, Greek yogurt, fish or tofu</span></li>
         ${dm==='full'?'<li class="t-push"><b>Carbs fuel the work</b><span>Rice, potatoes, oats, fruit and bread refill your muscles</span></li>':''}
         <li class="t-pull"><b>Fiber and water</b><span>About ${ft.fiber} g of fiber and ${S.unit==='kg'?ft.water+' L':Math.round(ft.water*33.8)+' oz'} of water a day</span></li></ul>`;
-  const wTrendTxt= !W.length? 'Log once a week on the same morning. After 2+ weeks, Spotter gently nudges daily calories if your trend stalls (never overriding pregnancy or lactation).'
+  const wTrendTxt= ft.teen? 'Teen Mode is active: calorie nudges stay paused so growing bodies get steady fuel for training and recovery.'
+    : !W.length? 'Log once a week on the same morning. After 2+ weeks, Spotter gently nudges daily calories if your trend stalls (never overriding pregnancy or lactation).'
     : !tr||!tr.ready? `${plural(W.length,'weigh-in')} logged. Add another after 2 weeks to unlock gentle calorie trend nudges.`
     : `Trend: ${tr.perWk>0?'+':''}${fmt(toU(tr.perWk))} ${unit()}/week over ${Math.round(tr.days/7)} weeks.${ft.wiNudge?` Target nudged ${ft.wiNudge>0?'+':''}${ft.wiNudge} kcal.`:''}`;
   const wiHTML=`<div class="wbox"><p class="lbl">Weekly weigh-in<small>Optional</small></p>
     <div class="wrow"><input id="winp" type="number" inputmode="decimal" step=".2" value="${fmt(toU(S.body.lb))}" aria-label="Weight in ${unit()}"><span>${unit()}</span><button class="btn sm mint" data-act="wlog">Log today</button></div>
     <p class="note sm">${esc(wTrendTxt)}</p>
     ${W.length?`<ul class="wlist">${W.slice(-4).reverse().map(x=>`<li><span>${esc(nice(x.d,{month:'short',day:'numeric'}))}</span><b>${fmt(toU(x.lb))} ${unit()}</b><button class="btn xs ghost" data-act="wdel" data-d2="${x.d}" aria-label="Remove">×</button></li>`).join('')}</ul>`:''}</div>`;
-  return `<section class="card zone">${ttl('leaf','Diet & weekly weigh-ins','gold',ft.preg?'Daily targets for pregnancy':ft.lact?'Lactation fueling active':dm==='off'?'Off — tap Simple or Full macros to turn on':'Daily fueling & weight trend')}
+  return `<section class="card zone">${ttl('leaf','Diet & weekly weigh-ins','gold',ft.preg?'Daily targets for pregnancy':ft.lact?'Lactation fueling active':ft.teen?'Growth-safe fueling active':dm==='off'?'Off — tap Simple or Full macros to turn on':'Daily fueling & weight trend')}
     ${modeSeg}${targetsHTML}${wiHTML}
     <p class="note sm">${ft.rough?'Add your age and sex in Body & Measurements for a closer estimate. ':''}Estimates from your height, weight, and training — not medical advice.</p></section>`; }
 function viewBody(){ const c=trainCtx(), st=stageOf(c), today=todayISO(), ft=foodTargets(today);
