@@ -618,6 +618,8 @@ document.addEventListener('click',e=>{
     case 'trainopen': openTrain(); break;
     case 'rescuedl': downloadBackup(LOADRAW||readRaw(KEY+':rescue')); break;
     case 'stageopen': openLifeStage(); break;
+    case 'adaptset': { const v=t.dataset.v; if(!ADAPT_N[v]||adaptOf()===v) break; const u=snapshot(); S.prof.adapt=v; unlockDay(todayISO()); GENV++; persist(); render(); reSheet(openSafetySheet); toast(v==='none'?'Switched back to Standard training.':`${ADAPT_N[v]} mode active.`,u); } break;
+    case 'adaptside': { const v=t.dataset.v==='l'?'l':'r'; if(S.prof.adaptSide===v) break; const u=snapshot(); S.prof.adaptSide=v; persist(); render(); reSheet(openSafetySheet); toast(`Training side set to ${v==='l'?'Left':'Right'}.`,u); } break;
     case 'kindset': setKind(t.dataset.v); break;
     case 'lifeopen': openLife(); break;
     case 'pllt': { const k=t.dataset.v, a2=S.prof.lifeT||[]; S.prof.lifeT= a2.includes(k)? a2.filter(x=>x!==k): a2.concat(k); persist(); render(); reSheet(openLife); } break;
@@ -733,6 +735,8 @@ document.addEventListener('change',e=>{
   else if(a==='sound'){ S.sound=t.checked; persist(); if(S.sound){ unlockAudio(); sfx('go'); } }
   else if(a==='diethome'){ S.prof.dietHome=t.checked?1:0; persist(); render(); }
   else if(a==='impactov'){ S.prof.impactOv=t.checked?1:0; GENV++; persist(); render(); }
+  else if(a==='teenmode'){ const u=snapshot(); S.prof.teenMode=t.checked?1:0; unlockDay(todayISO()); GENV++; persist(); render(); reSheet(openSafetySheet); toast(t.checked?'Teen Mode on: controlled rep ranges and growth-safe fueling.':'Teen Mode turned off.',u); }
+  else if(a==='seniormode'){ const u=snapshot(); const age=+S.prof.age||0; if(t.checked){ S.prof.seniorMode=1; S.prof.seniorOff=0; } else { S.prof.seniorMode=0; S.prof.seniorOff=age>=60?1:0; } unlockDay(todayISO()); GENV++; persist(); render(); reSheet(openSafetySheet); toast(t.checked?'Senior / Longevity Mode on.':'Senior / Longevity Mode turned off.',u); }
   else if(a==='dxnewgear'){ const d=t.dataset.d2||ui.adjD||ui.date, on=t.checked?1:0, u=snapshot(); setDx(d,'newGear',on?null:0); render(); reSheet(()=>openTodayAdj(d)); toast(on?'Prioritizing newly available gym gear for unstarted lifts.':'Keeping your usual baseline lifts today.',u); }
   else if(a==='eqnewgear'){ if(ui.eq){ ui.eq.newGear=t.checked?1:0; reSheet(()=>openEquip(ui.eq.d)); } }
   else if(a==='lgoal'){ S.light.goal=t.checked; persist(); render(); }

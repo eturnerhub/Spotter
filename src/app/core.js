@@ -455,7 +455,20 @@ const TIGHT={hips:{n:'Hips',str:['hip_flexor_stretch','figure_four_stretch'],mob
 // what feels sore today, and the muscles behind each answer
 const SORE={chest:{n:'Chest',m:['chest','front_delts']},back:{n:'Back',m:['lats','upper_back','traps','lower_back']},shoulders:{n:'Shoulders',m:['side_delts','rear_delts','front_delts']},
   arms:{n:'Arms',m:['biceps','triceps','forearms']},legs:{n:'Legs',m:['quads','hamstrings','adductors','calves']},glutes:{n:'Glutes',m:['glutes']},core:{n:'Core',m:['abs','obliques']}};
-const DEF_PROF={done:0, disc:{}, sports:{}, discO:'', sportO:'', pfocus:'strength', variety:'balanced', dietMode:'off', dietHome:1, cyc:0, cycCtx:'', stage:'', due:'', born:'', clear:0, lact:0, bone:0, rti:{leak:0,heavy:0,pain:0}, impactOv:0, kind:'full', life:0, lifeT:[], exp:'back', days:3, mins:30, limits:[], sex:'', age:0, name:'', split:'auto', sleep:'ok', move:'mix', eat:'same', pro:'some', cardio:'auto', stretch:1, push:'', pull:'', jog:'', stress:'mid', sport:'none', tight:[], dow:[], mob:{}, mobAt:''};
+const DEF_PROF={done:0, disc:{}, sports:{}, discO:'', sportO:'', pfocus:'strength', variety:'balanced', dietMode:'off', dietHome:1, cyc:0, cycCtx:'', stage:'', due:'', born:'', clear:0, lact:0, bone:0, rti:{leak:0,heavy:0,pain:0}, impactOv:0, teenMode:0, seniorMode:0, seniorOff:0, adapt:'none', adaptSide:'r', kind:'full', life:0, lifeT:[], exp:'back', days:3, mins:30, limits:[], sex:'', age:0, name:'', split:'auto', sleep:'ok', move:'mix', eat:'same', pro:'some', cardio:'auto', stretch:1, push:'', pull:'', jog:'', stress:'mid', sport:'none', tight:[], dow:[], mob:{}, mobAt:''};
+const ADAPT_N={none:'Standard', seated:'Seated / Wheelchair', one_arm:'One-Arm', one_leg:'One-Leg'};
+function teenOn(p){ p=p||(typeof S!=='undefined'&&S?S.prof:{}); const a=+p.age||0; return (a>=13&&a<=17)||!!p.teenMode; }
+function seniorOn(p){ p=p||(typeof S!=='undefined'&&S?S.prof:{}); const a=+p.age||0; return !!p.seniorMode||(a>=60&&!p.seniorOff); }
+function seniorCapable(p){ p=p||(typeof S!=='undefined'&&S?S.prof:{}); return p.exp==='reg'||p.jog==='twenty'||(p.jog==='ten'&&['mid','hi','top'].includes(p.push)&&p.pull!=='none'); }
+function adaptOf(p){ p=p||(typeof S!=='undefined'&&S?S.prof:{}); return ['seated','one_arm','one_leg'].includes(p.adapt)? p.adapt: 'none'; }
+const seatedOn=p=>adaptOf(p)==='seated';
+const oneArmOn=p=>adaptOf(p)==='one_arm';
+const oneLegOn=p=>adaptOf(p)==='one_leg';
+function inclusiveLine(p){ p=p||(typeof S!=='undefined'&&S?S.prof:{}); const a=[];
+  if(teenOn(p)) a.push('Teen (13–17)');
+  if(seniorOn(p)) a.push('Senior');
+  const ad=adaptOf(p); if(ad!=='none') a.push(ADAPT_N[ad]+(ad==='one_arm'||ad==='one_leg'? ` (${p.adaptSide==='l'?'Left':'Right'})`: ''));
+  return a.length? a.join(' · '): 'Standard'; }
 const BREGS={arms:['biceps','triceps'], sh:['side_delts','rear_delts'], chest:['chest'], back:['lats','upper_back'], core:['abs'], glutes:['glutes'], legs:['quads','hamstrings'], calves:['calves']};
 const DEF_BODY={hIn:69, lb:170, goal:170, fat:'avg', goalName:'', goalDate:'', focus:[], bfm:'pic', bf:0, waistIn:0, neckIn:0, hipIn:0, shF:0, hpF:0, dist:'', tune:{}};
 
@@ -643,9 +656,11 @@ function sanitize(d){
       variety:['focused','balanced','explorer'].includes(p.variety)? p.variety: 'balanced',
       dietMode:['off','simple','full'].includes(p.dietMode)? p.dietMode: 'off',
       dietHome:p.dietHome===0? 0: 1,
-      // cycle, life stage, lactation, bone-caution, return-to-impact checklist, and impact override
+      // cycle, life stage, lactation, bone-caution, return-to-impact checklist, impact override & Batch 3 inclusive modes
       cyc:p.cyc?1:0, cycCtx:['','foll','lut','per'].includes(p.cycCtx)? p.cycCtx: '', stage:LSTAGE[p.stage]? p.stage: '', due:DATERE.test(p.due||'')? p.due: '', born:DATERE.test(p.born||'')? p.born: '', clear:p.clear?1:0,
-      lact:p.lact?1:0, bone:p.bone?1:0, rti:{leak:rti0.leak?1:0, heavy:rti0.heavy?1:0, pain:rti0.pain?1:0}, impactOv:p.impactOv?1:0}; if(s.prof.dow.length) s.prof.days=s.prof.dow.length; if(p.legacy&&!p.done) s.prof.legacy=1; }
+      lact:p.lact?1:0, bone:p.bone?1:0, rti:{leak:rti0.leak?1:0, heavy:rti0.heavy?1:0, pain:rti0.pain?1:0}, impactOv:p.impactOv?1:0,
+      teenMode:p.teenMode?1:0, seniorMode:p.seniorMode?1:0, seniorOff:p.seniorOff?1:0,
+      adapt:['none','seated','one_arm','one_leg'].includes(p.adapt)? p.adapt: 'none', adaptSide:p.adaptSide==='l'? 'l': 'r'}; if(s.prof.dow.length) s.prof.days=s.prof.dow.length; if(p.legacy&&!p.done) s.prof.legacy=1; }
   else { // a saved plan from before profiles: keep it, and fill what we can from it
     const days=s.week.filter(x=>x&&s.loadouts[x]).length; s.prof.days=Math.min(6,Math.max(2,days||3));
     const avg=days? s.week.filter(x=>x&&s.loadouts[x]).reduce((a,x)=>a+minsOfRaw(s.loadouts[x].items,+d.rest||60),0)/days: 30;
