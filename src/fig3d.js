@@ -113,6 +113,7 @@ function skeleton(an,P,bld){
         const pole=add3(mul3([dir[1],-dir[0],0],spec.k||1),[0,0,s*(spec.kz==null?.22:spec.kz)]); [K,A]=ik3(hipJ,T,L.TH,L.SH,pole); fa=spec.f==null?90:spec.f; }
       // foot = heel to ball; the toes bend at the ball and stay flat on whatever the foot stands on
       const toe=(an&&an.toe)||8, fd=nrm3(rotY(sag(fa),-s*toe)), ball=add3(A,mul3(fd,10)); let hz=[fd[0],0,fd[2]]; hz= len3(hz)>.15? nrm3(hz): nrm3(rotY([1,0,0],-s*toe));
+      if(fd[1]<-.05){ const w=smo01((-fd[1]-.05)/.3); hz=nrm3(add3(mul3(hz,1-w),mul3(fd,w))); }   // toes pointing up: in line with the foot
       // a foot off the floor: the toes relax in line with the foot, curling slightly, instead of staying flat on nothing
       if(an&&an.toes==='free'&&ball[1]<GY-4){ const tilt=Math.min(1,(GY-4-ball[1])/6); hz=nrm3(add3(mul3(hz,1-tilt),mul3(nrm3(add3(fd,mul3(sub3(mul3([0,1,0],1),mul3(fd,fd[1])),.18))),tilt))); }
       S.legs[s]={hipJ,K,A,heel:add3(A,mul3(fd,-3.5)),ball,toe:add3(ball,mul3(hz,5.5))};

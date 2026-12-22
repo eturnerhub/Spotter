@@ -9,9 +9,9 @@ assert APP.index('disc')<APP.index('core') and APP.index('stage')<APP.index('cor
 DATA_FILES=['data.js','data_more.js','data_flow.js','data_rec.js','data_next.js','data_gym.js','data_skills.js','data_kb_band.js','data_cardio_rec.js']
 assert DATA_FILES[0]=='data.js' and DATA_FILES.index('data_more.js')<DATA_FILES.index('data_gym.js') and DATA_FILES.index('data_gym.js')<DATA_FILES.index('data_skills.js') and DATA_FILES.index('data_skills.js')<DATA_FILES.index('data_kb_band.js') and DATA_FILES.index('data_kb_band.js')<DATA_FILES.index('data_cardio_rec.js'), 'data load order'
 parts={'DATA':'\n'.join(open('src/'+f).read() for f in DATA_FILES),
-       'FIG':'\n'.join(open('src/'+f).read() for f in ('fig3d.js','heatmap.js','figgl.js')),
+       'FIG':'\n'.join(open('src/'+f).read() for f in ('fig3d.js','heatmap.js','figbody.js','figgl.js','fighero.js')),
        'APP':'\n'.join(open('src/app/%s.js'%f).read() for f in APP),
-       'THEME':open('src/theme.css').read()}
+       'THEME':open('src/theme.css').read()+'\n'+open('src/fighero.css').read()}
 parts['DATA']+='\n'+open('src/anim_gym.js').read()   # Pack A gym animations: after every data file, before core.js stubs moves with none
 for k,v in parts.items(): t=t.replace('/*%s*/'%k, v)
 open('dist/index.html','w').write(t)

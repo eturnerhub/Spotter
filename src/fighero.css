@@ -1,0 +1,26 @@
+/* ---------- Muscle map: the big model on the Body page (src/fighero.js) ---------- */
+:root .mmodel .hstage{position:relative;height:clamp(300px,50vh,520px);margin:12px 0 0;border-radius:22px;overflow:hidden;touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;
+  background:radial-gradient(62% 46% at 50% 40%,color-mix(in srgb,#ffb27a 17%,transparent),transparent 100%),linear-gradient(180deg,#20244f,#161939)}
+:root .mmodel .hstage:active{cursor:grabbing}
+:root .mmodel .hstage:focus-visible{outline:2px solid var(--mint2);outline-offset:2px}
+:root .mmodel .hcv{display:block;width:100%;height:100%}
+:root .mmodel .hview{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:6px}
+:root .mmodel .hview button{min-width:62px;min-height:40px;padding:0 12px;border:0;border-radius:13px;background:color-mix(in srgb,var(--card2) 82%,transparent);color:var(--ink);font:600 14px/1 var(--body)}
+:root .mmodel .hview button:active{transform:scale(.96)}
+:root .hleg{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;margin:12px 0 0;padding:0;list-style:none;font-size:13.5px;color:var(--mut)}
+:root .hleg li{display:flex;align-items:center;gap:7px}
+:root .hleg i{width:13px;height:13px;border-radius:50%;background:#bd9f88}
+:root .hleg .h-up{background:#ecc18d}:root .hleg .h-a{background:#f0a263}:root .hleg .h-z{background:#d4452f}
+:root .hcap{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px 12px;margin:14px 0 0;min-height:64px}
+:root .hcap .htxt{text-align:center;min-width:0}
+:root .hcap .htxt b{display:block;font:700 19px/1.15 var(--disp);font-stretch:var(--dstr)}
+:root .hcap .htxt span{display:block;margin-top:4px;font-size:14.5px;line-height:1.4;color:var(--mut)}
+:root .hcap .hnav{width:44px;height:44px;flex:none}
+:root .hcap .hacts{grid-column:1/-1;display:flex;gap:8px}
+:root .hcap .hacts .btn{flex:1 1 0;min-height:44px}
+/* a phone on its side: the model stands beside its controls */
+@media (orientation:landscape) and (max-height:520px){
+  :root .card.mmodel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);grid-template-rows:auto auto auto 1fr;column-gap:20px;align-items:start}
+  :root .mmodel .hstage{grid-column:2;grid-row:1/5;height:clamp(230px,72vh,340px);margin:0}
+  :root .mmodel>.seg{justify-self:start}
+  :root .mmodel .hleg{justify-content:flex-start} }
