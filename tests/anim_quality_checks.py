@@ -49,6 +49,10 @@ with sync_playwright() as p:
         E(pg,"HERO.choose(null)"); pg.click('[data-hero=front]'); pg.wait_for_timeout(1500); pg.mouse.click(cx+dx,bb['y']+bb['height']*fy); pg.wait_for_timeout(250); ok('tapping the %s picks the %s'%(n,n),st()['sel']==n,st()['sel'])
     cap=pg.inner_text('.hcap'); ok('the picked muscle says what it has done','Abs' in cap and 'set' in cap,cap.replace('\n',' | ')[:80])
     E(pg,"HERO.choose(null)"); pg.click('[data-hero=back]'); pg.wait_for_timeout(1700); s=st(); ok('Back turns it round',abs(abs(((s['yaw']+180)%360)-180)-180)<6,round(s['yaw']))
+    # the body follows the finger: drag right and the front of the body moves right
+    pg.click('[data-hero=front]'); pg.wait_for_timeout(1600); ab=lambda: json.loads(E(pg,"JSON.stringify((()=>{ const l=[]; for(let x=%f;x<%f;x+=4) if(HERO.pick(x,%f).m==='abs') l.push(x); return l; })())"%(bb['x']+10,bb['x']+bb['width']-10,bb['y']+bb['height']*.36))); mean=lambda l: sum(l)/max(1,len(l)); x0=mean(ab())
+    pg.mouse.move(cx,bb['y']+bb['height']*.5); pg.mouse.down(); pg.mouse.move(cx+30,bb['y']+bb['height']*.5); pg.mouse.move(cx+60,bb['y']+bb['height']*.5); pg.wait_for_timeout(200); pg.mouse.up(); pg.wait_for_timeout(200); x1=mean(ab()); ok('drag right and the front of the body moves right',x1>x0+4,'%d to %d'%(x0,x1))
+    pg.click('[data-hero=back]'); pg.wait_for_timeout(1700)
     y=bb['y']+bb['height']*.5; a=st()['yaw']; pg.mouse.move(cx,y); pg.mouse.down()
     for i in range(9): pg.mouse.move(cx-9*i,y); pg.wait_for_timeout(12)
     pg.mouse.up(); c=st()['yaw']; pg.wait_for_timeout(1500); d=st()['yaw']; ok('dragging turns it and it coasts to a stop',abs(c-a)>25 and st()['v']==0,'%d to %d to %d'%(a,c,d))

@@ -91,12 +91,12 @@ function heroMake(){
     return {m:best,body}; }
   function choose(m){ sel=m; if(m) aim(m); redraw(); }
 
-  /* ---- hands on it ---- */
+  /* ---- hands on it: the side you touch follows your finger ---- */
   document.addEventListener('pointerdown',e=>{ const st=e.target.closest&&e.target.closest('.hstage'); if(!st||!H||e.button>0||e.target.closest('button')) return; H.drag={id:e.pointerId,x:e.clientX,y:e.clientY,x0:e.clientX,t:performance.now(),yaw:H.yaw,h:[]}; H.to=null; H.v=0; try{ st.setPointerCapture(e.pointerId); }catch(_){} wake(); });
-  document.addEventListener('pointermove',e=>{ const g=H&&H.drag; if(!g||g.id!==e.pointerId) return; const now=performance.now(); H.yaw=g.yaw-(e.clientX-g.x0)*.5; g.h.push([now,e.clientX]); while(g.h.length>2&&now-g.h[0][0]>90) g.h.shift(); wake(); });
+  document.addEventListener('pointermove',e=>{ const g=H&&H.drag; if(!g||g.id!==e.pointerId) return; const now=performance.now(); H.yaw=g.yaw+(e.clientX-g.x0)*.5; g.h.push([now,e.clientX]); while(g.h.length>2&&now-g.h[0][0]>90) g.h.shift(); wake(); });
   const up=e=>{ const g=H&&H.drag; if(!g||g.id!==e.pointerId) return; H.drag=null; const now=performance.now(), dx=e.clientX-g.x0, dy=e.clientY-g.y;
     if(e.type==='pointerup'&&Math.hypot(dx,dy)<7&&now-g.t<450){ const p=pick(e.clientX,e.clientY); choose(p.m&&p.m!==sel? p.m: null); return; }
-    const a=g.h[0], b=g.h[g.h.length-1]; if(a&&b&&b[0]>a[0]&&now-b[0]<90) H.v=clamp(-(b[1]-a[1])/(b[0]-a[0])*500,-520,520); wake(); };
+    const a=g.h[0], b=g.h[g.h.length-1]; if(a&&b&&b[0]>a[0]&&now-b[0]<90) H.v=clamp((b[1]-a[1])/(b[0]-a[0])*500,-520,520); wake(); };
   document.addEventListener('pointerup',up); document.addEventListener('pointercancel',up);
   document.addEventListener('keydown',e=>{ if(!H||!(e.target.classList&&e.target.classList.contains('hstage'))) return; const k=e.key; if(k==='ArrowLeft'||k==='ArrowRight'){ H.to=(H.to==null?H.yaw:H.to)+(k==='ArrowLeft'?-30:30); wake(); } else if(k==='ArrowUp'||k==='ArrowDown') step(k==='ArrowDown'?1:-1); else if(k==='Escape'&&sel) choose(null); else return; e.preventDefault(); });
   const step=d=>{ const i=sel? ORDER.indexOf(sel): (d>0?-1:0); choose(ORDER[(i+d+ORDER.length)%ORDER.length]); };

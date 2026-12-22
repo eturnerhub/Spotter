@@ -89,7 +89,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>paint
 let OR=null;
 document.addEventListener('pointerdown',e=>{ const st=e.target.closest('.stage.orbit'); if(!st||e.target.closest('button')) return;
   OR={id:e.pointerId,x:e.clientX,yaw:+st.dataset.yaw,el:st}; st.dataset.auto='0'; try{ st.setPointerCapture(e.pointerId); }catch(_){}});
-document.addEventListener('pointermove',e=>{ if(!OR||e.pointerId!==OR.id) return; ui.yaw=((OR.yaw-(e.clientX-OR.x)*.55)%360+360)%360; OR.el.dataset.yaw=ui.yaw; });
+document.addEventListener('pointermove',e=>{ if(!OR||e.pointerId!==OR.id) return; ui.yaw=((OR.yaw+(e.clientX-OR.x)*.55)%360+360)%360; OR.el.dataset.yaw=ui.yaw; });
 const orEnd=e=>{ if(OR&&e.pointerId===OR.id) OR=null; }; document.addEventListener('pointerup',orEnd); document.addEventListener('pointercancel',orEnd);
 // swipe the exercise card to move one exercise forward or back; the next card slides in under your finger
 let SW=null, swallow=false;
