@@ -12,7 +12,7 @@ E=lambda pg,c: pg.evaluate("c=>window.__t(c)",c)
 JS="""(()=>{ const ids=%s, out={}, B0=%s; const ang=(a,b)=>{ const c=Math.max(-1,Math.min(1,dot3(nrm3(a),nrm3(b)))); return Math.acos(c)*180/Math.PI; };
   for(const id of ids){ const an=EX[id].anim; if(!an||an.np) continue;
     const dur= an.loop? an.loop: (an.hA||0)+an.tAB+(an.hB||0)+an.tBA, N=Math.round(dur*60), fr=[];
-    for(let i=0;i<=N;i++){ const ph=phaseAt(an,i/60), S=skeleton(an,poseAt(an,ph.u),B0), f={t:S.tdir, n:sub3(S.headC,S.neckB), hip:S.hip, ph:ph.lab};
+    for(let i=0;i<=N;i++){ const ph=phaseAt(an,i/60), S=skeleton(an,poseAt(an,ph.u),B0), f={t:S.tU, n:sub3(S.headC,S.neckB), tw:S.antU, hip:S.hip, ph:ph.lab};
       for(const s of [-1,1]){ const a=S.arms[s]; if(a){ f['u'+s]=sub3(a.E,a.sh); f['f'+s]=sub3(a.H,a.E); f['e'+s]=ang(sub3(a.sh,a.E),sub3(a.H,a.E)); f['h'+s]=a.H; }
         const l=S.legs[s]; if(l){ f['th'+s]=sub3(l.K,S.hip); f['sh'+s]=sub3(l.A,l.K); } } fr.push(f); }
     const segs={}, R={dur:+dur.toFixed(2), segs};
@@ -25,7 +25,7 @@ JS="""(()=>{ const ids=%s, out={}, B0=%s; const ang=(a,b)=>{ const c=Math.max(-1
     for(const s of [-1,1]){ if(fr[0]['e'+s]==null) continue; let pk=0, pf=0, path=0; for(let i=1;i<fr.length;i++){ const d=Math.abs(fr[i]['e'+s]-fr[i-1]['e'+s])*60; path+=d/60; if(d>pk){ pk=d; pf=i; } }
       let hp=0; for(let i=1;i<fr.length;i++){ hp=Math.max(hp,len3(sub3(fr[i]['h'+s],fr[i-1]['h'+s]))*60); }
       segs['elbow'+s]={path:+path.toFixed(1), peak:+pk.toFixed(0), at:+(pf/60).toFixed(2), hand:+hp.toFixed(0)}; }
-    let hipM=0, tM=0, nM=0; for(const f of fr){ hipM=Math.max(hipM,len3(sub3(f.hip,fr[0].hip))); tM=Math.max(tM,ang(fr[0].t,f.t)); nM=Math.max(nM,ang(fr[0].n,f.n)); }
+    let hipM=0, tM=0, nM=0; for(const f of fr){ hipM=Math.max(hipM,len3(sub3(f.hip,fr[0].hip))); tM=Math.max(tM,ang(fr[0].t,f.t),ang(fr[0].tw,f.tw)); nM=Math.max(nM,ang(fr[0].n,f.n)); }
     R.body={hip:+hipM.toFixed(1), torso:+tM.toFixed(1), head:+nM.toFixed(1)}; out[id]=R; }
   return JSON.stringify(out); })()"""
 with sync_playwright() as p:

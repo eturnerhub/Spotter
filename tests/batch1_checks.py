@@ -109,7 +109,7 @@ with sync_playwright() as p:
     # (a bonus workout today, so the checks don't depend on the weekday: goblet squat, then a timed wall sit for the same
     #  main muscle, then two more lifts)
     b,pg,errs=mk(p); d=E(pg,"todayISO()")
-    E(pg,"""(()=>{ const d=todayISO(); S.bonus[d]={name:'Test',rec:0,mins:40,items:[{id:'bx1',ex:'goblet_squat',sets:3,reps:10,wt:'25'},{id:'bx2',ex:'wall_sit',sets:2,sec:30,wt:'bw'},{id:'bx3',ex:'db_rdl',sets:3,reps:10,wt:'25'},{id:'bx4',ex:'reverse_lunge',sets:2,reps:10,wt:'12'}]}; GENV++; persist(); return 0; })()""")
+    E(pg,"""(()=>{ const d=todayISO(); S.bonus[d]={name:'Test',rec:0,mins:40,items:[{id:'bx1',ex:'goblet_squat',sets:3,reps:10,wt:'25'},{id:'bx2',ex:'wall_sit',sets:2,sec:30,wt:'bw'},{id:'bx3',ex:'db_rdl',sets:3,reps:10,wt:'25'},{id:'bx4',ex:'reverse_lunge',sets:2,reps:10,wt:'12'}]}; S.gen[d]={name:'Test',type:'full',mins:40,items:S.bonus[d].items}; GENV++; persist(); return 0; })()""")
     print('   bonus today', E(pg,"JSON.stringify(itemsFor(todayISO()).filter(x=>!exOf(x).warm&&!x.blk).map(x=>x.ex))")); start_day(pg,d)
     r=J(pg,"""JSON.stringify((()=>{ const items=itemsFor(ui.date).filter(x=>!exOf(x).warm&&!x.blk); const a=items[0];
       const shared=(x,y)=>Object.keys(exOf(x).m).some(m=>exOf(x).m[m]>=1&&(exOf(y).m[m]||0)>=1);
