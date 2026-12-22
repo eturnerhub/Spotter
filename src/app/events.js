@@ -586,6 +586,8 @@ document.addEventListener('click',e=>{
     case 'eqpick': ui.eq={d:ui.eq.d,g:t.dataset.g,subs:{},to:ui.eq.to||ui.eq.d,newGear:1}; reSheet(()=>openEquip(ui.eq.d)); break;
     case 'eqgym': { const u=snapshot(), id='gym'+newId().slice(0,5); S.gear.sets[id]=cleanGearSet(id,GEAR_PRESETS.gym); persist();
       ui.eq={d:(ui.eq&&ui.eq.d)||ui.date,g:id,subs:{},to:(ui.eq&&ui.eq.to)||ui.date,newGear:1}; reSheet(()=>openEquip(ui.eq.d)); toast('Commercial Gym loadout added.',u); } break;
+    case 'eqtravel': { const u=snapshot(), id='trv'+newId().slice(0,5); S.gear.sets[id]=cleanGearSet(id,GEAR_PRESETS.travel); persist();
+      ui.eq={d:(ui.eq&&ui.eq.d)||ui.date,g:id,subs:{},to:(ui.eq&&ui.eq.to)||ui.date,newGear:1}; reSheet(()=>openEquip(ui.eq.d)); toast('Travel / Bands Only loadout added.',u); } break;
     case 'skillgo': { const d=t.dataset.d2||ui.date, exId=t.dataset.ex, id=t.dataset.id, ex=EX[exId]; if(!ex) break;
       const u=snapshot(); S.pref.tree=S.pref.tree||{}; if(ex.tree) S.pref.tree[ex.tree]=exId;
       if(id){ S.subs[d]=S.subs[d]||{}; S.subs[d][id]=exId; if(S.mods[d]&&S.mods[d][id]){ delete S.mods[d][id].reps; delete S.mods[d][id].sec; } }

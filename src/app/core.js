@@ -126,14 +126,18 @@ const LADDER={
   bb:{lb:rng(45,405,5), kg:rng(20,180,2.5)},
   ez:{lb:rng(25,205,5), kg:rng(10,90,2.5)},
   smith:{lb:rng(25,365,5), kg:rng(10,165,2.5)},
-  kb:{lb:[10,15,20,25,30,35,40,45,50,53,60,70,80], kg:[4,6,8,10,12,14,16,20,24,28,32,36]},
+  kb:{lb:[10,15,20,25,35,45,53,62,70,80,88], kg:[4,8,12,16,20,24,28,32,36,40]},
   stack:{lb:rng(5,100,5).concat(rng(110,300,10)), kg:rng(2.5,50,2.5).concat(rng(55,140,5))},
   mach:{lb:rng(10,100,5).concat(rng(110,500,10)), kg:rng(5,50,2.5).concat(rng(55,230,5))}};
 const ladder=ld=>{ const L=LADDER[ld]; if(!L) return []; return S.unit==='kg'? L.kg.map(v=>Math.round(v/KG*100)/100): L.lb.slice(); };
-// the weights this person can pick for an exercise: their own dumbbells, or the standard steps for a barbell, EZ-bar, Smith, kettlebells, cable or machine
+// the weights this person can pick for an exercise: their own dumbbells/kettlebells, or the standard steps for barbells, kettlebells, cables or machines
 const pairOnly=exId=>EX[exId]&&EX[exId].eq==='pair';
 const dbPairs=g=>(g&&g.db||[]).filter(w=>!(g.one||[]).some(o=>Math.abs(o-w)<.01));
-function ownW(exId,g){ const ld=(NEED[exId]||{}).load; return ld==='db'? (pairOnly(exId)? dbPairs(g): (g&&g.db||[])).slice().sort((a,b)=>a-b): ladder(ld); }
+const kbPairs=g=>(g&&g.kb||[]).filter(w=>!(g.kbOne||[]).some(o=>Math.abs(o-w)<.01));
+function ownW(exId,g){ const ld=(NEED[exId]||{}).load;
+  if(ld==='db') return (pairOnly(exId)? dbPairs(g): (g&&g.db||[])).slice().sort((a,b)=>a-b);
+  if(ld==='kb'&&Array.isArray(g&&g.kb)&&g.kb.length){ const a=pairOnly(exId)? kbPairs(g): g.kb; return (a.length? a: g.kb).slice().sort((a,b)=>a-b); }
+  return ladder(ld); }
 const GEAR_PRESETS={
   home:{name:'Home',icon:'home',has:{db:1,bench:1,out:1},db:[10,15,20,25],note:'A few pairs of dumbbells and a bench'},
   apt:{name:'Apartment gym',icon:'apt',has:{db:1,bench:1,step:1,cable:1,treadmill:1,tread:1,bike:1},db:[5,10,15,20,25,30,35,40,45,50],note:'Dumbbells to 50, a bench and a cable machine'},
@@ -144,6 +148,7 @@ const GEAR_PRESETS={
       treadmill:1,tread:1,stair_climber:1,elliptical:1,bike:1,rower:1,skierg:1,sled:1,ropes:1,foam_roller:1,foam:1},
     db:[5,10,15,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95,100,110,120],
     note:'Full dumbbells 5–120 lb, barbells/rack, EZ-bar, Smith, cables, machines, pull-up/dip & cardio'},
+  travel:{name:'Travel / Bands Only',icon:'hotel',has:{bands:1,out:1},db:[],note:'Resistance bands, bodyweight and room to walk or run'},
   park:{name:'Park',icon:'park',has:{pullup:1,bench:1,step:1,out:1},db:[],note:'A pull-up bar, a bench, steps and room to run'},
   bw:{name:'Bodyweight',icon:'bw',has:{chair:1,table:1,out:1},db:[],note:'Just you, a sturdy chair and a table'}
 };
@@ -230,6 +235,7 @@ const LIMITS={
    - anim:   safe timing-only stub {np:1,...} when no 3D pose exists yet
    And dynamically merges explicit safety flags into LIMITS, SUPINE, PRONE, JUMPS and BONE_FLEX. */
 const PILLAR_IDS=['strength','bodyweight','cardio','conditioning','mobility','mindbody','sports'];
+const ZONES=['rack','db','cable','machine','pull_dip','floor','cardio','recovery'];
 (function normCatalog(){
   const addU=(arr,k)=>{ if(Array.isArray(arr)&&!arr.includes(k)) arr.push(k); };
   const hasAny=(arr,k)=>Array.isArray(arr)&&arr.includes(k);
@@ -246,6 +252,8 @@ const PILLAR_IDS=['strength','bodyweight','cardio','conditioning','mobility','mi
   };
   for(const [k,ex] of Object.entries(EX)){
     ex.pillar=inferPillar(k,ex);
+    if(ex.zone&&!ZONES.includes(ex.zone)) delete ex.zone;
+    if(ex.portable!=null) ex.portable=ex.portable? 1: 0;
     // safety flags: merge existing table membership with explicit ex.safety tags
     const s=ex.safety&&typeof ex.safety==='object'? ex.safety: {};
     const lims=new Set(Array.isArray(s.limits)? s.limits: []);
@@ -447,9 +455,9 @@ const DEF_BODY={hIn:69, lb:170, goal:170, fat:'avg', goalName:'', goalDate:'', f
 
 /* ---------- state ---------- */
 function mkItem(it){
-  const ex=EX[it.ex], w=String(it.wt);
+  const ex=EX[it.ex], w=String(it.wt), noLoad=ex.eq==='band'||ex.eq==='bw'||!(NEED[it.ex]||{}).load;
   const o={id: typeof it.id==='string'&&IDRE.test(it.id)? it.id: newId(), ex:it.ex,
-    sets:Math.min(10,Math.max(1,Math.round(+it.sets)||ex.def.sets)), wt: w==='bw'||(+w>0&&+w<=600)? w: ex.def.wt};
+    sets:Math.min(10,Math.max(1,Math.round(+it.sets)||ex.def.sets)), wt: noLoad? 'bw': (w==='bw'||(+w>0&&+w<=600)? w: ex.def.wt)};
   if(ex.type==='time') o.sec=Math.min(TMAX,Math.max(5,Math.round(+it.sec)||ex.def.sec)); else o.reps=Math.min(50,Math.max(1,Math.round(+it.reps)||ex.def.reps));
   return o;
 }
@@ -483,8 +491,16 @@ function cleanGearSet(id,g){ const has={}; for(const [k] of EQUIP) if(g&&g.has&&
   if(!db.length) delete has.db; else has.db=1;
   // weights you have just one of (the rest are pairs)
   const one=(Array.isArray(g&&g.one)? g.one: []).map(Number).filter(v=>db.some(w=>Math.abs(w-v)<.01)).map(v=>Math.round(v*100)/100);
+  // optional owned kettlebell weights (falls back to standard 4 kg / ~8-10 lb ladder when empty)
+  const kb=[...new Set((Array.isArray(g&&g.kb)? g.kb: []).map(Number).filter(v=>v>0&&v<=200).map(v=>Math.round(v*100)/100))].sort((a,b)=>a-b).slice(0,24);
+  if(kb.length){ has.kb=1; has.kettlebell=1; }
+  const kbOne=(Array.isArray(g&&g.kbOne)? g.kbOne: []).map(Number).filter(v=>kb.some(w=>Math.abs(w-v)<.01)).map(v=>Math.round(v*100)/100);
   const name=String((g&&g.name)||'Equipment').slice(0,24)||'Equipment';
-  const o={id, name, icon: g&&LO_KINDS[g.icon]? g.icon: guessIcon(name), has, db}; if(one.length) o.one=[...new Set(one)]; return o; }
+  const o={id, name, icon: g&&LO_KINDS[g.icon]? g.icon: guessIcon(name), has, db};
+  if(one.length) o.one=[...new Set(one)];
+  if(kb.length) o.kb=kb;
+  if(kbOne.length) o.kbOne=[...new Set(kbOne)];
+  return o; }
 // colours for week templates, so Week A and Week B are told apart at a glance
 const WCOL=['ac','gold','pull','legs','push','good'];
 const DAYTYPES=['full','upper','lower','push','pull','legs'];
@@ -833,6 +849,7 @@ function fitGear(x,g,lim,used,d){
     const prim=Object.keys(EX[from].m).filter(m=>EX[from].m[m]>=1), c= warm? cs[0]: (cs.find(z=>prim.includes(topM(z[0])))||cs.find(z=>z[1]>=.6));
     if(!c) return null; x=swapItem(x,c[0],d); x.auto={from,why:a?'limit':'gear'}; a=avail(x.ex,g); }
   const own=ownW(x.ex,g);
+  if(EX[x.ex]&&EX[x.ex].eq==='band'){ x.wt='bw'; return x; }
   if(a==='bw'&&x.wt!=='bw'){ x.wtFrom=x.wt; x.wt='bw'; if(exOf(x).type==='reps') x.reps=Math.min(30,Math.max(x.reps+4,15)); }
   // (bodyweight on a move that can be done either way stays bodyweight: you or Spotter chose it)
   else if((a==='db'||LADDER[a])&&!(x.wt==='bw'&&(NEED[x.ex]||{}).bwOk)){ const w= x.wt==='bw'? +exOf(x).def.wt: +x.wt, timed=exOf(x).type!=='reps';
