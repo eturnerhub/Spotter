@@ -57,7 +57,7 @@ def main():
      pg.click('[data-act=start]'); pg.wait_for_timeout(300)
      shot(pg,'c0_today')
      fid=E(pg,"itemsFor(ui.date).find(x=>!exOf(x).warm&&exOf(x).type==='reps').id"); pg.dispatch_event(f"#ses .xt[data-id='{fid}']",'click'); pg.wait_for_timeout(250)
-     pg.click('[data-act=set]'); pg.wait_for_timeout(300); shot(pg,'c1_logged')
+     pg.click('#ses .pane:not(.peek) [data-act=begin]'); pg.wait_for_timeout(200); pg.click('[data-act=set]'); pg.wait_for_timeout(300); shot(pg,'c1_logged')
      def rov_edit():   # the set just done is in the card while you rest: open the full editor from it
          pg.click('#ses .pane:not(.peek) .sxl-p [data-act=qopen] >> nth=0'); pg.wait_for_timeout(150)
      def skip_rest():

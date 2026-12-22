@@ -197,7 +197,8 @@ with sync_playwright() as p:
        f"Logged exercise (sq01, done={t3_after['sqDone']}) preserved untouched at index 0")
     ok(t3_after['restRunning'] and t3_after['restNid'] == 'lp01',
        f"Active rest timer keeps running and re-targets new move (nid={t3_after['restNid']})")
-    ok(t3_after['savedOrder'] == t3_after['afterIds'] and t3_after['toastHasUndo'],
+    # (S.order holds the whole session's order now, warm-up to cool-down: the lifts sit in it in their new order)
+    ok([i for i in (t3_after['savedOrder'] or []) if i in t3_after['afterIds']] == t3_after['afterIds'] and t3_after['toastHasUndo'],
        f"Reordered queue saved in S.order[d] and Undo toast shown")
 
     # Verify reload persistence

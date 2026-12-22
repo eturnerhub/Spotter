@@ -584,9 +584,9 @@ function sanitize(d){
     for(const id in d.mods[k]){ const v=d.mods[k][id]; if(!okId(id)||!v||typeof v!=='object') continue;
       if(v.skip) o[id]={skip:1}; else { const r={}; if(+v.sets) r.sets=Math.min(10,Math.max(1,Math.round(+v.sets))); if(+v.reps) r.reps=Math.min(50,Math.max(1,Math.round(+v.reps))); if(+v.sec) r.sec=Math.min(TMAX,Math.max(5,Math.round(+v.sec))); if(+v.wt>0&&+v.wt<=600) r.wt=String(+v.wt); else if(v.wt==='bw') r.wt='bw'; if(Object.keys(r).length){ if(MUSCLES[v.damp]) r.damp=v.damp; o[id]=r; } } }
     if(Object.keys(o).length) s.mods[k]=o; }
-  // per-day reordered exercise queue (e.g. from "Station taken — do next")
+  // the day's exercises in the order you put them (the pulled-down list, or "Station taken — do next")
   if(d.order&&typeof d.order==='object') for(const k in d.order){ if(!DATERE.test(k)||daysBetween(k,today)>60||!Array.isArray(d.order[k])) continue;
-    const ids=[...new Set(d.order[k].filter(id=>typeof id==='string'&&okId(id)))].slice(0,30);
+    const ids=[...new Set(d.order[k].filter(id=>typeof id==='string'&&okId(id)))].slice(0,40);
     if(ids.length) s.order[k]=ids; }
   // a workout built for a day off (train anyway)
   if(d.bonus&&typeof d.bonus==='object') for(const k in d.bonus){ const B=d.bonus[k]; if(!DATERE.test(k)||!B||daysBetween(k,today)>60) continue;
@@ -659,6 +659,11 @@ function sanitize(d){
     if(+v.s) o.s=+v.s; if(+v.e) o.e=+v.e; if(+v.fin) o.fin=+v.fin; if(+v.la) o.la=+v.la; if(DATERE.test(v.g||'')||IDRE.test(v.g||'')) o.g=v.g;
     if(typeof v.n==='string') o.n=v.n.slice(0,24); if(+v.t) o.t=Math.min(200,Math.round(+v.t));
     if(v.f&&typeof v.f==='object'){ o.f={}; for(const e in v.f) if(EX[e]&&['e','r','h'].includes(v.f[e])) o.f[e]=v.f[e]; }
+    // the exercise clock: which move it's running on (c), since when (at), and the seconds already spent on others (t).
+    // Only the last day or so matters; one left running for hours has stopped
+    if(v.xt&&typeof v.xt==='object'&&!v.fin&&daysBetween(k,today)<=1){ const X=v.xt, now=Date.now(), at=+X.at, t={}; let n=0;
+      for(const id in (X.t&&typeof X.t==='object'? X.t: {})) if(okId(id)&&+X.t[id]>=0&&n++<40) t[id]=Math.min(21600,Math.round(+X.t[id]));
+      const on=typeof X.c==='string'&&okId(X.c)&&at>now-6*3600000&&at<=now+5000; if(on||Object.keys(t).length) o.xt={c:on? X.c: '', at:on? at: 0, t}; }
     if(Array.isArray(v.sw)){ const a=[...new Set(v.sw.filter(e=>typeof e==='string'&&EX[e]))].slice(-12); if(a.length) o.sw=a; }
     s.progress[k]=o;
   }
@@ -844,13 +849,17 @@ const loVol=items=>items.reduce((o,it)=>addVol(o,it,1),{});
 function weekVol(pl){ const o={}; for(const lo of pl.week){ const L=lo&&pl.loadouts[lo]; if(L) for(const it of L.items) addVol(o,it,1); } return o; }
 const freqOf=(pl,lo)=>pl.week.filter(x=>x===lo).length;
 const repSec=ex=>ex.anim.tAB+ex.anim.tBA+(ex.anim.hA||0)+(ex.anim.hB||0);
-function itemMin(it){ const ex=exOf(it), sides=isTwoSided(it)?2:1, rest=it.rs!=null? it.rs: restSec(ex), work= ex.type==='time'? (it.sec+5)*sides: it.reps*repSec(ex)*sides; return it.sets*(work+rest)/60; }
+// cardio done in rounds (same test as phaseOf==='cardio'), and the rest between its rounds: the seconds the move asks for,
+// or 30 to 60 matched to how long a round is. Never none, even with the rest timer off: it's part of the intervals
+const cardioIt=it=>{ const ex=exOf(it); return it.blk? it.blk==='cardio': !!ex.warm&&ex.ph==='cardio'; };
+const roundRest=it=> it.rs>0? it.rs: Math.max(30,Math.min(60,Math.round((exOf(it).type==='time'? it.sec: 45)/5)*5));
+function itemMin(it){ const ex=exOf(it), sides=isTwoSided(it)?2:1, rest= it.sets>1&&cardioIt(it)? roundRest(it): it.rs!=null? it.rs: restSec(ex), work= ex.type==='time'? (it.sec+5)*sides: it.reps*repSec(ex)*sides; return it.sets*(work+rest)/60; }
 const minsOf=items=>Math.max(1,Math.round(items.reduce((a,it)=>a+itemMin(it),0)));
 const setsOf=items=>items.reduce((a,it)=>a+it.sets,0);
 // the lifting in a day: what counts as the workout's sets (warm-up, cardio and stretches are extras around it)
 const work=items=>{ const w=items.filter(x=>!exOf(x).warm); return w.length? w: items; };
 function wtTxt(it){ const ex=exOf(it); if(it.wt==='bw') return ex.eq==='band'? 'band': ex.eq==='bw'||!NEED[it.ex].load? 'bodyweight': 'no weight'; return ex.eq==='pair'&&!isSingleSideAdapt(it.ex)? wDisp(+it.wt)+' each': ex.eq==='one'||isSingleSideAdapt(it.ex)? 'one '+wDisp(+it.wt): wDisp(+it.wt); }
-function rxTxt(it){ const ex=exOf(it), two=isTwoSided(it), tm= it.sec>=120? `${Math.round(it.sec/60*10)/10} min`: `${it.sec} sec${two?' each side':''}`; return (ex.type==='time'? (it.sets>1? `${it.sets} × ${tm}`: tm): `${it.sets} × ${it.reps}${two?' each side':''}`)+(ex.warm? (it.rs? ` · ${it.rs} sec easy between`: ''): ' · '+wtTxt(it)); }
+function rxTxt(it){ const ex=exOf(it), two=isTwoSided(it), tm= it.sec>=120? `${Math.round(it.sec/60*10)/10} min`: `${it.sec} sec${two?' each side':''}`; return (ex.type==='time'? (it.sets>1? `${it.sets} × ${tm}`: tm): `${it.sets} × ${it.reps}${two?' each side':''}`)+(ex.warm? (it.sets>1&&cardioIt(it)? ` · ${roundRest(it)} sec rest between`: it.rs? ` · ${it.rs} sec easy between`: ''): ' · '+wtTxt(it)); }
 const daysUsing=(pl,lo)=>pl.week.map((x,i)=>x===lo?DOW[i]:null).filter(Boolean);
 function autoLight(date){
   if(S.light.every4&&S.light.start){ const w=Math.floor(daysBetween(S.light.start,wkStart(date))/7); if(w>=0&&w%4===3) return true; }
@@ -931,16 +940,16 @@ function itemsFor(date,full){ const r=planOf(date); if(!r.L) return []; const su
     if(md){ for(const f of ['sets','reps','sec']) if(md[f]&&f in x) x[f]=md[f]; if(md.wt&&x.wt!=='bw'){ x.wtWas=x.wt; x.wt=md.wt; } }
     if(r.light&&!full&&x.sets>2) x.sets=2;
     x=fitGear(x,g,lim,used,date); if(!x) continue; repCap(x); used.add(x.ex); out.push(x); }
+  // the order you put today in, if you changed it: the moves it names trade places among the spots they hold, anywhere in
+  // the session (warm-up, lifting, cardio, cool-down); a move it doesn't name (added since) stays where the plan put it
   const ord=S.order&&S.order[date];
   const applyOrd=arr=>{ if(!Array.isArray(ord)||!ord.length||arr.length<=1) return arr;
-    const byId=new Map(arr.map(x=>[x.id,x])), seen=new Set(), res=[];
-    for(const id of ord){ const x=byId.get(id); if(x&&!seen.has(id)){ res.push(x); seen.add(id); } }
-    for(const x of arr) if(!seen.has(x.id)) res.push(x);
-    return res; };
+    const byId=new Map(arr.map(x=>[x.id,x])), q=[...new Set(ord)].filter(id=>byId.has(id)), named=new Set(q); let i=0; if(byId.size!==arr.length) return arr;
+    return arr.map(x=> named.has(x.id)? byId.get(q[i++]): x); };
   // moves folded in from a missed day go before any ab work at the end, so the session still finishes on its finisher
   const f=S.fold&&S.fold[date]; if(f){ const ids=new Set(f.add.filter(a=>!a.bump).map(a=>a.id)), fx=out.filter(x=>ids.has(x.id)), rest=out.filter(x=>!ids.has(x.id));
-    let k=rest.length; while(k>0&&topM(rest[k-1].ex)==='abs') k--; return withBlocks(date,applyOrd(rest.slice(0,k).concat(fx,rest.slice(k))),g,r,full); }
-  return withBlocks(date,applyOrd(out),g,r,full); }
+    let k=rest.length; while(k>0&&topM(rest[k-1].ex)==='abs') k--; return applyOrd(withBlocks(date,rest.slice(0,k).concat(fx,rest.slice(k)),g,r,full)); }
+  return applyOrd(withBlocks(date,out,g,r,full)); }
 // move the work of one exercise onto a similar one that is already in the workout:
 // sets go up to 5 (more per session adds little), anything left over becomes extra reps or seconds
 function mergeInto(src,dst){ const room=Math.max(0,5-dst.sets), add=Math.min(room,src.sets), left=src.sets-add, o={sets:dst.sets+add};
