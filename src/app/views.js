@@ -127,10 +127,10 @@ const badgeSVG=b=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[b
 // your best set on each exercise, by estimated strength (Epley) or most reps or seconds
 function bestLifts(){ const B={};
   for(const d of Object.keys(S.progress).sort()){ const l=S.progress[d].l; if(!l) continue;
-    for(const id in l) for(const x of l[id]){ if(!EX[x.e]||EX[x.e].warm) continue; const s=strengthOf(x), b=B[x.e];
-      if(!b){ B[x.e]={e:x.e,x,d,s,first:s,ups:0}; } else if(s>b.s+.01){ b.x=x; b.d=d; b.s=s; b.ups++; } } }
+    for(const id in l) for(const x of l[id]){ if(!EX[x.e]||EX[x.e].warm) continue; const s=strengthOf(x), bk=x.e+(x.lv?'|lv':''), b=B[bk];
+      if(!b){ B[bk]={e:x.e,x,d,s,first:s,ups:0}; } else if(s>b.s+.01){ b.x=x; b.d=d; b.s=s; b.ups++; } } }
   return Object.values(B).sort((a,b)=>b.d.localeCompare(a.d)); }
-const bestTxt=x=> x.s!=null? `${x.s} sec`: x.w>0? `${wDisp(x.w)} × ${x.r}`: `${x.r} reps`;
+const bestTxt=x=> x.lv? `Level ${x.lv} × ${x.r}`: x.s!=null? `${x.s} sec`: x.w>0? `${wDisp(x.w)} × ${x.r}`: `${x.r} reps`;
 /* ---------- Progress: how consistent you've been, and whether you're getting stronger ---------- */
 // each week of the month: one square per planned workout (done, missed, today or still to come), plus any extra workouts
 function monthWeeks(a,b,L){ const today=todayISO(), out=[];

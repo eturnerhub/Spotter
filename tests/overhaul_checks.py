@@ -66,7 +66,68 @@ def bugs(b):
     s=J(pg,"(()=>{ const g=cleanGearSet('gx01',{name:'x',icon:'gym',has:{stair_climber:1,elliptical:1,skierg:1,sled:1,ropes:1},db:[]}); return {soon:[...SOON],html:/coming soon/.test(slotsHTML(g,'lo',false,true)),n:['stair_climber','elliptical','skierg','sled','ropes'].map(k=>Object.keys(EX).filter(x=>((NEED[x]||{}).need||[]).flat().includes(k)).length)}; })()"); ok(not s['html'] and all(s['n']),f"no piece of cardio kit says its moves are coming soon when they're already here {s}")
     ok(not errs,f'no errors {errs[:2]}'); ctx.close()
 
-RUN={'bugs':bugs}
+GYM="(()=>{ S.gear.sets={gx01:cleanGearSet('gx01',Object.assign({},GEAR_PRESETS.gym,{name:'City Gym'})),gx02:cleanGearSet('gx02',Object.assign({},GEAR_PRESETS.gym,{name:'Work Gym'}))}; S.gear.def='gx01'; S.loadoutInputModes={}; S.progress={}; S.gen={}; S.subs={}; S.mods={}; S.dayx={}; GENV++; persist(); return 1; })()"
+def go(pg,items):
+    """today is this lift list; opens it, warm-up done"""
+    E(pg,"(()=>{ const d=todayISO(); S.bonus[d]={name:'Test',rec:0,mins:40,items:normItems(%s)}; S.gen[d]={name:'Test',type:'full',mins:40,items:S.bonus[d].items}; GENV++; ui.date=d; persist(); go('today'); return 1; })()"%json.dumps(items)); pg.wait_for_timeout(200)
+    pg.click('[data-act=start]'); pg.wait_for_timeout(500); E(pg,"(document.querySelector('.sesburst')||{click(){}}).click(),1"); pg.wait_for_timeout(700)
+    E(pg,"(()=>{ const d=ui.date,p=prog(d); for(const x of itemsFor(d)) if(phaseOf(x)==='warm') p.d[x.id]=x.sets; persist(); ui.active=null; render(); return 1; })()"); pg.wait_for_timeout(250)
+P='#ses .pane:not(.peek) '
+def modes(b):
+    print('--- a row for strength, a rower for cardio')
+    ctx,pg,errs=new(b); E(pg,GYM)
+    n=J(pg,"({row:EQN.row_mach,erg:EQN.rower,grp:[SLOT_GROUPS.find(g=>g[1].includes('row_mach'))[0],SLOT_GROUPS.find(g=>g[1].includes('rower'))[0]]})"); ok(n['row']=='Seated Row Machine' and n['erg']=='Rowing Machine (Erg)' and n['grp']==['Cables & machines','Cardio & turf'],f"named apart, in their own groups {n}")
+    r=J(pg,"""(()=>{ const o={}; for(const [w,k] of [['row','row_mach'],['erg','rower']]){ const g=cleanGearSet('gx03',{name:'x',icon:'home',has:{[k]:1},db:[]}); if(MACH_KEYS.includes(k)) g.has.machines=1; o[w]=Object.keys(EX).filter(x=>((NEED[x]||{}).need||[]).length&&avail(x,g)&&!avail(x,{id:'none',has:{},db:[]})).map(x=>[x,partOf(EX[x]),(NEED[x]||{}).load||'']); } return o; })()""")
+    ok(all(x[1]=='cardio' and not x[2] for x in r['erg']) and all(x[1]=='main' for x in r['row']) and not any(x[0] in('leg_extension','lat_pulldown','leg_curl') for x in r['row']),f"a rower only unlocks cardio, a row machine only rows {r}")
+    c=J(pg,"""(()=>{ const bad=[], cards=Object.keys(EX).filter(k=>partOf(EX[k])==='cardio'); for(const k of cards){ const i=mkItem({ex:k,sets:3,reps:10,wt:'90'}); if(i.wt!=='bw'||(NEED[k]||{}).load||Object.values(SLOT).some(a=>a.includes(k))) bad.push(k); } const d=todayISO(); S.dayx={}; for(let q=0;q<14;q++) for(const x of itemsFor(addD(d,q))) if(phaseOf(x)==='cardio'&&(x.wt!=='bw'||x.lv)) bad.push(x.ex+x.wt); return bad; })()"""); ok(not c,f"no cardio machine is ever given sets of pounds or a lifting slot {c}")
+
+    print('--- how each machine counts')
+    m=J(pg,"(()=>{ const g=S.gear.sets.gx01, f=k=>modeOf(k,g); return {rower:f('rower_z2'),ski:f('skierg_z2'),press:f('leg_press_45'),cable:f('cable_row'),bench:f('bb_bench_press'),db:f('db_curl'),band:f('band_pull_apart'),push:f('push_up'),walk:f('incline_treadmill_walk'),all:Object.keys(EX).every(k=>IMODES[f(k)])}; })()"); ok(m=={'rower':'dial_time','ski':'dial_time','press':'weight','cable':'weight','bench':'weight','db':'weight','band':'band','push':'bw','walk':'bw','all':True},f"sensible defaults {m}")
+    go(pg,[{'id':'lega01','ex':'leg_press_45','sets':3,'reps':10,'wt':'180'},{'id':'bnch01','ex':'bb_bench_press','sets':2,'reps':8,'wt':'135'}])
+    ok('Weight' in pg.inner_text(P+'.sxs') and '180' in pg.inner_text(P+'.sxs'),'a leg press opens in pounds')
+    pg.click(P+'[data-act=modeopen]'); pg.wait_for_timeout(400); t=pg.inner_text('#sheet'); ok('Pin or level' in t and 'Plates each side' in t and 'City Gym' in t,'tap the weight: how this machine counts, saved for this gym'); pg.screenshot(path=_os.path.join(_T,'out','ov_mode.png'))
+    pg.click('#sheet [data-act=modeset][data-v=plates_per_side]'); pg.wait_for_timeout(300); a=pg.inner_text('#sheet .modev').replace('\n',' '); ok('90 lb a side' in a,f"plates: 90 a side {a}")
+    pg.click('#sheet [data-act=modeset][data-v=level]'); pg.wait_for_timeout(300); it=J(pg,"itemsFor(ui.date).find(x=>x.id==='lega01')"); ok(it.get('lv')==4 and it['wt']=='bw' and it['reps']==10,f"level, straight away, keeping the reps {it}")
+    pg.click('#sheet [data-act=modeadj][data-d="1"]'); pg.wait_for_timeout(250); pg.click('#sheet [data-act=close]'); pg.wait_for_timeout(500); a=pg.inner_text(P+'.sxs').replace('\n',' '); ok('Level' in a and '5' in a and 'lb' not in a,f"one up: level 5, no pounds anywhere {a}")
+    for k in range(3):
+        if pg.locator(P+'[data-act=begin]').count(): pg.click(P+'[data-act=begin]'); pg.wait_for_timeout(200)
+        pg.click(P+'[data-act=set]'); pg.wait_for_timeout(1200)
+        if k==0: ok('Level 5' in pg.inner_text(P+'.sdone'),'the set is logged at level 5')
+        if pg.locator(P+'[data-act=rskip]').count(): pg.click(P+'[data-act=rskip]'); pg.wait_for_timeout(500)
+    l=J(pg,"S.progress[ui.date].l.lega01"); s=J(pg,"daySummary(ui.date)"); ok(len(l)==3 and all(x.get('lv')==5 and x['w']==0 for x in l) and s['lbs']==0,f"three sets at level 5, and none of it counts as pounds lifted {l[0]}")
+    pg.reload(); pg.wait_for_timeout(700); r=J(pg,"({m:S.loadoutInputModes,l:S.progress[todayISO()].l.lega01[2],it:itemsFor(todayISO()).find(x=>x.id==='lega01')})"); ok(r['m']=={'gx01':{'leg_press_45':'level'}} and r['l']['lv']==5 and r['it']['lv']==5,f"all of it is still there after a reload {r['m']}")
+    ok(J(pg,"[modeOf('leg_press_45',S.gear.sets.gx01),modeOf('leg_press_45',S.gear.sets.gx02)]")==['level','weight'],'only at this gym: the other one still shows pounds')
+    d=J(pg,"sanitize({loadouts:{},prof:{done:1},gear:{sets:{gx01:S.gear.sets.gx01},def:'gx01'},loadoutInputModes:{gx01:{leg_press_45:'nonsense',nope:'level',cable_row:'level'},gone:{cable_row:'level'}}}).loadoutInputModes"); ok(d=={'gx01':{'cable_row':'level'}},f"junk doesn't load {d}")
+
+    print('--- moving up by level')
+    E(pg,"(()=>{ S.progress={}; S.gen={}; S.mods={}; S.bonus={}; GENV++; persist(); return 1; })()"); R="(()=>{ const g=S.gear.sets.gx01, d=todayISO(), H=%s; S.progress={}; H.forEach((h,i)=>{ const x=addD(d,-7*(i+1)); S.progress[x]={d:{a1aa:3},l:{a1aa:h.r.map(r=>({e:'leg_press_45',r,w:h.w||0,pr:h.pr||10,ns:3,...(h.lv?{lv:h.lv}:{})}))},f:h.f?{leg_press_45:h.f}:{}}; }); GENV++; HIST=null; const q=presc('leg_press_45','comp',d,g,{phase:0,energy:'%s'}); return q; })()"
+    rx=lambda H,en='': J(pg,R%(json.dumps(H),en)); lo,hi=J(pg,"repRange('comp','leg_press_45',0)")
+    q=rx([{'lv':5,'r':[hi]*3,'pr':hi}]); ok(q['lv']==6 and q['reps']==lo and q['pg'][0]=='up' and q['wt']=='bw',f"every set at the top of the range: up to level 6, reps start over {q}")
+    q=rx([{'lv':5,'r':[lo+1]*3,'pr':lo+1}]); ok(q['lv']==5 and q['reps']==lo+2,f"inside the range: same level, one more rep {q}")
+    q=rx([{'lv':5,'r':[lo-3]*3,'pr':lo}]); ok(q['lv']==4 and q['pg'][0]=='down',f"well short: a level down {q}")
+    q=rx([{'lv':20,'r':[hi]*3,'pr':hi}]); ok(q['lv']==20 and q['reps']>hi,f"top of the stack: more reps instead {q}")
+    q=rx([{'lv':5,'r':[hi]*3,'pr':hi}],'lo'); ok(q['lv']==5,f"low energy: no jump {q}")
+    q=rx([]); ok(q['lv']>=3 and q['pg'][0]=='new',f"never done: a careful start {q}")
+    E(pg,"(setInputMode('gx01','leg_press_45','weight'),1)"); q=rx([{'lv':5,'r':[hi]*3,'pr':hi},{'w':180,'r':[hi]*3,'pr':hi}]); ok('lv' not in q and float(q['wt'])>=180,f"switched back to pounds: it picks up from the last time you logged pounds {q}")
+    k=J(pg,"(()=>{ const d=todayISO(); S.progress={}; S.progress[addD(d,-3)]={d:{a1aa:1},l:{a1aa:[{e:'leg_press_45',r:10,w:180}]}}; return [bestBefore('leg_press_45',d,'l'),bestBefore('leg_press_45',d,'w')>180]; })()"); ok(k==[0,True],f"a level is never called a new best over a weight {k}")
+
+    print('--- the rower: dial, time and distance')
+    E(pg,GYM); E(pg,"(()=>{ const d=todayISO(); S.dayx[d]={type:'full'}; GENV++; const c=itemsFor(d).find(x=>phaseOf(x)==='cardio'); S.dayx={}; return 1; })()"); go(pg,[{'id':'sqat01','ex':'goblet_squat','sets':1,'reps':8,'wt':'25'}])
+    c=J(pg,"(()=>{ const d=ui.date, c=itemsFor(d).find(x=>phaseOf(x)==='cardio'); if(!c) return null; (S.subs[d]=S.subs[d]||{})[c.id]='rower_z2'; S.mods[d]={[c.id]:{sets:1,sec:300}}; const p=prog(d); p.d.sqat01=1; persist(); ui.active=c.id; render(); return itemsFor(d).find(x=>x.id===c.id); })()"); pg.wait_for_timeout(300)
+    a=pg.inner_text(P+'.sxs').replace('\n',' '); ok(c and c['ex']=='rower_z2' and c['dl']==5 and c['wt']=='bw' and 'Dial' in a and 'lb' not in a and 'Weight' not in a,f"dial and minutes, no pounds {a}")
+    pg.click(P+'[data-act=modeopen]'); pg.wait_for_timeout(300); pg.click('#sheet [data-act=modeadj][data-d="1"]'); pg.wait_for_timeout(200); pg.click('#sheet [data-act=close]'); pg.wait_for_timeout(400); ok(J(pg,"itemsFor(ui.date).find(x=>phaseOf(x)==='cardio').dl")==6,'the dial goes to 6')
+    E(pg,"(completeSet('%s',300),1)"%c['id']); pg.wait_for_timeout(2600); E(pg,"(()=>{ ui.active='%s'; render(); return 1; })()"%c['id']); pg.wait_for_timeout(300); pg.click(P+'[data-act=logv]'); pg.wait_for_timeout(300); pg.click(P+'[data-act=sedit]'); pg.wait_for_timeout(300)
+    for _ in range(3): pg.click(P+'[data-act=qadj][data-f=dm][data-d="100"]'); pg.wait_for_timeout(120)
+    x=J(pg,"S.progress[ui.date].l['%s'][0]"%c['id']); ok(x['dl']==6 and x['dm']==300 and x['s']==300,f"logged with its dial and distance {x}"); pg.reload(); pg.wait_for_timeout(600); x=J(pg,"S.progress[todayISO()].l['%s'][0]"%c['id']); ok(x['dl']==6 and x['dm']==300,'and kept after a reload')
+    n=J(pg,"(()=>{ const d=addD(todayISO(),2), y=stampDial({ex:'rower_z2'},gearOf(d),d); return [y.dl,lastDist('rower_z2',d,300).dm]; })()"); ok(n==[6,300],f"next time: the same dial, and a distance to beat {n}")
+    ok(not errs,f'no errors {errs[:2]}'); ctx.close()
+
+    print('--- fits on small and wide screens')
+    for w,h in ((320,640),(844,390)):
+        ctx,pg,errs=new(b,None,w,h); E(pg,GYM); E(pg,"(setInputMode('gx01','leg_press_45','plates_per_side'),1)"); go(pg,[{'id':'lega01','ex':'leg_press_45','sets':3,'reps':10,'wt':'270'}]); cut=J(pg,"[...document.querySelectorAll('#ses .pane:not(.peek) .sxs *')].filter(e=>e.children.length===0&&e.textContent.trim()&&(e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).display!=='inline')).map(e=>e.textContent)")
+        pg.click(P+'[data-act=modeopen]'); pg.wait_for_timeout(400); r=J(pg,"(()=>{ const s=document.querySelector('#sheet').getBoundingClientRect(); return [...document.querySelectorAll('#sheet .chip,#sheet .qrow,#sheet h2')].every(e=>{ const r=e.getBoundingClientRect(); return r.left>=-1&&r.right<=innerWidth+1&&e.scrollWidth<=e.clientWidth+1; }); })()"); pg.screenshot(path=_os.path.join(_T,'out',f'ov_mode_{w}.png')); ok(not cut and r and not errs,f"{w}x{h}: nothing cut off {cut} {errs[:1]}"); ctx.close()
+
+RUN={'bugs':bugs,'modes':modes}
 if __name__=='__main__':
     with sync_playwright() as p:
         b,_c,_p,_e=page(p,w=390,h=844,dpr=1); _c.close()

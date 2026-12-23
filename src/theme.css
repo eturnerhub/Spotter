@@ -2139,3 +2139,5 @@ html:has(body.ses-on),body.ses-on{overscroll-behavior-y:contain}
 #ses .vseg button[aria-pressed=true]{background:rgba(255,255,255,.15);color:#fff}
 /* Equipment: what the move count covers, on its own line */
 .unl span em{display:block;font-style:normal;font-weight:500;font-size:13px}
+/* how a machine counts (modes.js): the value you're setting, big enough to read at arm's length */
+.modev{margin-top:14px} .modev .stepper output{font-size:20px;font-weight:800;color:var(--ink)}

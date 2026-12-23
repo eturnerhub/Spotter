@@ -294,15 +294,24 @@ document.addEventListener('click',e=>{
       // a part after the first (data-p) is changed the same way as the first part
       const pi=t.dataset.p, o= pi!=null&&lg.dp&&lg.dp[+pi]? (lg.dp=lg.dp.map(y=>Object.assign({},y)))[+pi]: lg;
       if(f==='r') o.r=Math.max(0,Math.min(100,o.r+dd)); else if(f==='s') o.s=tStep(o.s,dd,0,TMAX);
+      else if(f==='lv') o.lv=Math.max(1,Math.min(LV_MAX,(o.lv||1)+dd)); else if(f==='dl') o.dl=Math.max(1,Math.min(DIAL_MAX,(o.dl||5)+dd));
+      else if(f==='dm'){ const last=lastDist(it.ex,ui.date,o.s); o.dm=Math.max(0,Math.min(100000,(o.dm||(dd>0&&last? last.dm-dd: 0))+dd)); if(!o.dm) delete o.dm; }
       else { const ws=wSteps(it,ui.date), w0=o.w; let i=ws.findIndex(w=>Math.abs(w-o.w)<.01); if(i<0) i=ws.filter(w=>w<o.w).length-(dd>0?1:0); o.w=ws[Math.max(0,Math.min(ws.length-1,i+dd))];
         // a lighter (or heavier) weight for the part done after switching: its reps follow, so the work it covers stays the same
         if(pi!=null&&w0>0&&o.w>0&&o.w!==w0) o.r=Math.max(1,Math.min(50,Math.round(o.r*w0/o.w))); }
       lg.fx=1; setLog(ui.date,it,E.k,lg); E.auto=0;
+      // the same for a level or a dial: the sets still to come follow the one just done
+      if((f==='lv'||f==='dl')&&E.k===doneOf(p,it)-1&&doneOf(p,it)<it.sets){ const m=S.mods[ui.date]=S.mods[ui.date]||{}; m[it.id]=Object.assign({},m[it.id],{[f]:o[f]}); }
       // the weight of the set just done changed with sets still to go: they move to it, with reps that keep them as hard
       if(f==='w'&&pi==null&&E.k===doneOf(p,it)-1&&doneOf(p,it)<it.sets&&lg.w>0){ const m=S.mods[ui.date]=S.mods[ui.date]||{}, nl=logOf(p,it,E.k);
         m[it.id]=Object.assign({},m[it.id],{wt:String(lg.w)}, lg.w<(+it.wt||0)? {reps:litePlan(it,nl,lg.w)}: {}); }
       snapVol(ui.date); persist(); render(); } break;
     case 'qok': closeEdit(true); break;
+    // how a machine counts here (modes.js): saved for this place, and today's move follows at once
+    case 'modeopen': openMode(id); break;
+    case 'modeset': { const d=ui.date, it=itemsFor(d).find(x=>x.id===ui.modeId); if(!it||t.dataset.v===modeOf(it.ex,gearOf(d))) break; const g=gearOf(d); setInputMode(g.id,it.ex,t.dataset.v);
+      const m=S.mods[d]&&S.mods[d][it.id]; if(m){ delete m.wt; delete m.lv; delete m.dl; if(!Object.keys(m).length) delete S.mods[d][it.id]; } persist(); render(); reSheet(()=>openMode(ui.modeId)); } break;
+    case 'modeadj': modeStep(ui.modeId,+t.dataset.d); persist(); render(); reSheet(()=>openMode(ui.modeId)); break;
     // the reps you got, from the chips under a set just done; two or more short with sets to go: offer a lighter weight
     case 'rpick': { const x=editTarget(); if(!x) break; const [E,it]=x, d=ui.date, p=prog(d), r=+t.dataset.r;
       const was=logOf(p,it,E.k)||{}; setLog(d,it,E.k,Object.assign({r,dp:undefined}, r!==(was.pr||it.reps)? {fx:1}: {})); E.picked=1; const lg=logOf(p,it,E.k);

@@ -90,7 +90,7 @@ with sync_playwright() as p:
 
     # ---------- 3. Smart Activity Logger: Golf 18 cart vs walking, zero fake sets, reload & Undo ----------
     r3 = J(pg, """(()=>{
-      const d = '2026-12-22'; // Tuesday = Lower body
+      const d = addD(wkStart(addD(todayISO(),7)),1); // next Tuesday = Lower body (a fixed date here failed once it was in the past)
       S.prof.days=4; S.prof.mins=45; S.prof.cardio='auto'; S.prof.stretch=1; S.prof.pfocus='strength'; S.prof.variety='balanced';
       delete S.acts[d]; delete S.gen[d]; GENV++;
       const baseIts = itemsFor(d);
@@ -137,9 +137,9 @@ with sync_playwright() as p:
 
     # Reload persistence for logged activity
     pg.reload(); pg.wait_for_timeout(1200)
-    reloaded_act = J(pg, "actsFor('2026-12-22').map(a=>a.preset)")
+    reloaded_act = J(pg, "actsFor(addD(wkStart(addD(todayISO(),7)),1)).map(a=>a.preset)")
     ok(reloaded_act == ['18_walk'], f'Logged activity survives full page reload ({reloaded_act})')
-    E(pg, "delete S.acts['2026-12-22']; persist()")
+    E(pg, "delete S.acts[addD(wkStart(addD(todayISO(),7)),1)]; persist()")
 
     # ---------- 4. Capability-First Joint Cushion (no standalone BMI/weight cutoff) ----------
     r4 = J(pg, """(()=>{

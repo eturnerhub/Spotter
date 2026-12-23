@@ -90,9 +90,9 @@ const EQUIP=[['db','Dumbbells'],['bench','Bench'],['chair','Sturdy chair'],['ste
   ['barbell','Barbell'],['bb','Barbell'],['ez_bar','EZ-bar'],['rack','Squat rack'],['smith','Smith machine'],
   ['kettlebell','Kettlebells'],['kb','Kettlebells'],['bands','Resistance bands'],['pullup','Pull-up bar'],['dip_bar','Dip station'],['landmine','Landmine'],
   ['rings','Gymnastic rings / suspension'],['parallettes','Parallettes / push-up handles'],['sliders','Sliders (or towel on smooth floor)'],['table','Sturdy table or desk'],
-  ['cable','Cable machine'],['lat_pull','Lat pulldown'],['chest_mach','Chest & pec deck'],['shoulder_mach','Shoulder machine'],['row_mach','Row machine'],
+  ['cable','Cable machine'],['lat_pull','Lat pulldown'],['chest_mach','Chest & pec deck'],['shoulder_mach','Shoulder machine'],['row_mach','Seated Row Machine'],
   ['leg_press','Leg press / hack squat'],['leg_ext_curl','Leg extension & curl'],['calf_mach','Calf machine'],['hip_abd','Hip abductor / adductor'],['back_ext','Back extension bench'],['machines','Weight machines'],
-  ['out','Room to walk or run'],['treadmill','Treadmill'],['tread','Treadmill'],['stair_climber','Stair climber'],['elliptical','Elliptical'],['bike','Exercise bike'],['rower','Rowing machine'],['skierg','SkiErg'],['sled','Sled / turf'],['ropes','Battle ropes'],['rope','Jump rope'],
+  ['out','Room to walk or run'],['treadmill','Treadmill'],['tread','Treadmill'],['stair_climber','Stair climber'],['elliptical','Elliptical'],['bike','Exercise bike'],['rower','Rowing Machine (Erg)'],['skierg','SkiErg'],['sled','Sled / turf'],['ropes','Battle ropes'],['rope','Jump rope'],
   // recovery tools, and the extras some places have: none of these add moves to a workout, they shape the cool-down and rest days
   ['foam_roller','Foam roller'],['foam','Foam roller'],['massageball','Massage ball'],['massagegun','Massage gun'],
   ['sauna','Sauna'],['steam','Steam room'],['coldplunge','Cold plunge or ice bath'],['tub','Bathtub'],['pool','Pool']];
@@ -137,6 +137,8 @@ const kbPairs=g=>(g&&g.kb||[]).filter(w=>!(g.kbOne||[]).some(o=>Math.abs(o-w)<.0
 function ownW(exId,g){ const ld=(NEED[exId]||{}).load;
   if(ld==='db') return (pairOnly(exId)? dbPairs(g): (g&&g.db||[])).slice().sort((a,b)=>a-b);
   if(ld==='kb'&&Array.isArray(g&&g.kb)&&g.kb.length){ const a=pairOnly(exId)? kbPairs(g): g.kb; return (a.length? a: g.kb).slice().sort((a,b)=>a-b); }
+  // plates go on in pairs, so a plate loaded machine steps by 5 a side
+  if(ld==='mach'&&g&&g.id&&modeOf(exId,g)==='plates_per_side') return S.unit==='kg'? rng(5,250,5).map(v=>Math.round(v/KG*100)/100): rng(10,600,10);
   return ladder(ld); }
 const GEAR_PRESETS={
   home:{name:'Home',icon:'home',has:{db:1,bench:1,out:1},db:[10,15,20,25],note:'A few pairs of dumbbells and a bench'},
@@ -158,10 +160,10 @@ const EQA={db:'dumbbells',bench:'a bench',chair:'a sturdy chair',table:'a sturdy
   bands:'a resistance band',pullup:'a pull-up bar',dip_bar:'a dip station',landmine:'a landmine attachment',
   rings:'gymnastic rings or a suspension trainer',parallettes:'parallettes or push-up handles',sliders:'sliders or a towel on a smooth floor',
   cable:'a cable machine',lat_pull:'a lat pulldown machine',chest_mach:'a chest press or pec deck machine',shoulder_mach:'a shoulder press machine',
-  row_mach:'a chest-supported row machine',leg_press:'a leg press or hack squat',leg_ext_curl:'a leg extension or curl machine',
+  row_mach:'a seated row machine',leg_press:'a leg press or hack squat',leg_ext_curl:'a leg extension or curl machine',
   calf_mach:'a calf raise machine',hip_abd:'a hip abductor/adductor machine',back_ext:'a 45° back extension bench',machines:'a weight machine',
   out:'somewhere to walk or run',treadmill:'a treadmill',tread:'a treadmill',stair_climber:'a stair climber',elliptical:'an elliptical',
-  bike:'an exercise bike',rower:'a rowing machine',skierg:'a SkiErg',sled:'a turf sled',ropes:'battle ropes',rope:'a jump rope',
+  bike:'an exercise bike',rower:'a rowing machine (erg)',skierg:'a SkiErg',sled:'a turf sled',ropes:'battle ropes',rope:'a jump rope',
   foam_roller:'a foam roller',foam:'a foam roller',massageball:'a massage ball',massagegun:'a massage gun',
   sauna:'a sauna',steam:'a steam room',coldplunge:'a cold plunge or ice bath',tub:'a bathtub',pool:'a pool'};
 const orList=a=> a.length<2? a[0]: a.slice(0,-1).join(', ')+' or '+a[a.length-1];
@@ -172,9 +174,10 @@ function gearText(id){ const p=gearNeed(id); return p.length? cap1(listJoin(p)):
 function figMap(id){ const ex=EX[id], n=NEED[id]; if(!ex||!n||!gearOpt(id)||!ex.anim||!ex.anim.db||ex.anim.db==='none') return id;
   let g=null; try{ g=gearOf((typeof ui!=='undefined'&&ui.date)||todayISO()); }catch(e){ return id; } return g&&avail(id,g)==='bw'? bwVar(id): id; }
 // check whether gear set g satisfies equipment key k (handles legacy aliases & umbrella `machines`)
-function hasEq(g,k){ if(!g||!g.has) return false; if(g.has[k]) return true;
+// ("machines" on its own is an old save's answer, any weight machine. Once a place lists its machines one by one, only those
+// count: a seated row machine doesn't mean there's a leg extension)
+function hasEq(g,k){ if(!g||!g.has) return false; if(k==='machines') return !!g.has.machines&&!MACH_KEYS.some(m=>g.has[m]); if(g.has[k]) return true;
   for(const [a,b] of EQ_ALIAS) if((k===a&&g.has[b])||(k===b&&g.has[a])) return true;
-  if(k==='machines'&&MACH_KEYS.some(m=>g.has[m])) return true;
   // legacy gym profiles saved with `machines:1` before granular machine keys existed still unlock machine moves
   if(MACH_KEYS.includes(k)&&g.has.machines&&!MACH_KEYS.some(m=>g.has[m])) return true;
   return false; }
@@ -519,6 +522,7 @@ function mkItem(it){
   const ex=EX[it.ex], w=String(it.wt), noLoad=ex.eq==='band'||ex.eq==='bw'||!(NEED[it.ex]||{}).load;
   const o={id: typeof it.id==='string'&&IDRE.test(it.id)? it.id: newId(), ex:it.ex,
     sets:Math.min(10,Math.max(1,Math.round(+it.sets)||ex.def.sets)), wt: noLoad? 'bw': (w==='bw'||(+w>0&&+w<=600)? w: ex.def.wt)};
+  if(+it.lv>=1&&(NEED[it.ex]||{}).load){ o.lv=Math.min(LV_MAX,Math.round(+it.lv)); o.wt='bw'; }
   if(ex.type==='time') o.sec=Math.min(TMAX,Math.max(5,Math.round(+it.sec)||ex.def.sec)); else o.reps=Math.min(50,Math.max(1,Math.round(+it.reps)||ex.def.reps));
   return o;
 }
@@ -569,7 +573,7 @@ function sanitize(d){
   if(d && !d.loadouts && d.plan) d=migrateV1(d);
   const today=todayISO(), fresh=!d||!d.loadouts;
   const s={v:4, loadouts:{}, week:[null,null,null,null,null,null,null], overrides:{}, subs:{}, mods:{}, extra:{}, order:{}, bonus:{}, focus:null, progress:{}, pref:{no:{},like:{},vol:0,card:0,mus:{},skip:{},str:0,tree:{}}, wfb:{},
-    body:clone(DEF_BODY), prof:clone(DEF_PROF), gear:{sets:{},def:''}, gearDay:{}, weeks:{}, wmain:'', rot:{seq:[],start:''}, weekSet:{}, weekGear:{}, unit:'lb',
+    body:clone(DEF_BODY), prof:clone(DEF_PROF), gear:{sets:{},def:''}, loadoutInputModes:{}, gearDay:{}, weeks:{}, wmain:'', rot:{seq:[],start:''}, weekSet:{}, weekGear:{}, unit:'lb',
     light:{goal:true, every4:false, start:''}, rest:60, sound:true, since:today, missed:{}, fold:{}, sore:{}, acts:{}, food:{}, weighIns:[], mode:'auto', gen:{}, dayx:{}, updatedAt:+(d&&d.updatedAt)||0};
   if(fresh){ s.mode='auto'; s.light.start=wkStart(today); const g=cleanGearSet('home01',GEAR_PRESETS.home); s.gear={sets:{[g.id]:g},def:g.id}; const id=newId(); s.weeks[id]={id,name:'Week A',days:s.week,gear:null,c:'ac'}; s.wmain=id; s.rot={seq:[id],start:wkStart(today)}; return s; }
   for(const k in d.loadouts){ const L=d.loadouts[k]; if(!IDRE.test(k)||!L) continue; s.loadouts[k]={id:k, name:String(L.name||'Workout').slice(0,24), items:normItems(L.items)}; if(Object.keys(s.loadouts).length>=60) break; }
@@ -584,7 +588,7 @@ function sanitize(d){
   if(d.subs&&typeof d.subs==='object') for(const k in d.subs){ if(!DATERE.test(k)||daysBetween(k,today)>60) continue; const o={}; for(const id in d.subs[k]) if(okId(id)&&EX[d.subs[k][id]]) o[id]=d.subs[k][id]; if(Object.keys(o).length) s.subs[k]=o; }
   if(d.mods&&typeof d.mods==='object') for(const k in d.mods){ if(!DATERE.test(k)||daysBetween(k,today)>60) continue; const o={};
     for(const id in d.mods[k]){ const v=d.mods[k][id]; if(!okId(id)||!v||typeof v!=='object') continue;
-      if(v.skip) o[id]={skip:1}; else { const r={}; if(+v.sets) r.sets=Math.min(10,Math.max(1,Math.round(+v.sets))); if(+v.reps) r.reps=Math.min(50,Math.max(1,Math.round(+v.reps))); if(+v.sec) r.sec=Math.min(TMAX,Math.max(5,Math.round(+v.sec))); if(+v.wt>0&&+v.wt<=600) r.wt=String(+v.wt); else if(v.wt==='bw') r.wt='bw'; if(Object.keys(r).length){ if(MUSCLES[v.damp]) r.damp=v.damp; o[id]=r; } } }
+      if(v.skip) o[id]={skip:1}; else { const r={}; if(+v.sets) r.sets=Math.min(10,Math.max(1,Math.round(+v.sets))); if(+v.reps) r.reps=Math.min(50,Math.max(1,Math.round(+v.reps))); if(+v.sec) r.sec=Math.min(TMAX,Math.max(5,Math.round(+v.sec))); if(+v.wt>0&&+v.wt<=600) r.wt=String(+v.wt); else if(v.wt==='bw') r.wt='bw'; if(+v.lv>=1) r.lv=Math.min(LV_MAX,Math.round(+v.lv)); if(+v.dl>=1) r.dl=Math.min(DIAL_MAX,Math.round(+v.dl)); if(Object.keys(r).length){ if(MUSCLES[v.damp]) r.damp=v.damp; o[id]=r; } } }
     if(Object.keys(o).length) s.mods[k]=o; }
   // the day's exercises in the order you put them (the pulled-down list, or "Station taken — do next")
   if(d.order&&typeof d.order==='object') for(const k in d.order){ if(!DATERE.test(k)||daysBetween(k,today)>60||!Array.isArray(d.order[k])) continue;
@@ -654,7 +658,7 @@ function sanitize(d){
     if(!DATERE.test(k)||daysBetween(k,today)>800) continue; const v=d.progress[k]; if(!v||typeof v!=='object') continue;
     const o={d:{}}; for(const id in (v.d||{})) if(okId(id)) o.d[id]=Math.max(0,Math.min(10,Math.round(+v.d[id])||0));
     if(v.l&&typeof v.l==='object'){ o.l={}; for(const id in v.l){ if(!okId(id)||!Array.isArray(v.l[id])) continue;
-      o.l[id]=v.l[id].slice(0,10).filter(x=>x&&EX[x.e]).map(x=>{ const r={e:x.e}; if(x.s!=null){ r.s=Math.max(0,Math.min(TMAX,Math.round(+x.s)||0)); if(+x.ps) r.ps=Math.min(TMAX,Math.round(+x.ps)); if(+x.of) r.of=Math.min(20,Math.round(+x.of)); } else { r.r=Math.max(0,Math.min(100,Math.round(+x.r)||0)); r.w=Math.max(0,Math.min(600,+x.w||0)); if(+x.pr) r.pr=Math.min(100,Math.round(+x.pr)); if(+x.ns) r.ns=Math.min(10,Math.round(+x.ns)); if(x.fx) r.fx=1;
+      o.l[id]=v.l[id].slice(0,10).filter(x=>x&&EX[x.e]).map(x=>{ const r={e:x.e}; if(x.s!=null){ r.s=Math.max(0,Math.min(TMAX,Math.round(+x.s)||0)); if(+x.ps) r.ps=Math.min(TMAX,Math.round(+x.ps)); if(+x.of) r.of=Math.min(20,Math.round(+x.of)); if(+x.dl>=1) r.dl=Math.min(DIAL_MAX,Math.round(+x.dl)); if(+x.dm>0) r.dm=Math.min(100000,Math.round(+x.dm)); } else { r.r=Math.max(0,Math.min(100,Math.round(+x.r)||0)); r.w=Math.max(0,Math.min(600,+x.w||0)); if(+x.pr) r.pr=Math.min(100,Math.round(+x.pr)); if(+x.ns) r.ns=Math.min(10,Math.round(+x.ns)); if(+x.lv>=1&&!r.w) r.lv=Math.min(LV_MAX,Math.round(+x.lv)); if(x.fx) r.fx=1;
         if(Array.isArray(x.dp)&&x.dp.length) r.dp=x.dp.slice(0,3).filter(y=>y&&typeof y==='object').map(y=>Object.assign({r:Math.max(0,Math.min(100,Math.round(+y.r)||0)),w:Math.max(0,Math.min(600,+y.w||0))}, +y.pr? {pr:Math.min(100,Math.round(+y.pr))}: {})); } return r; });
       o.d[id]=Math.max(o.d[id]||0,o.l[id].length); } }
     if(v.v&&typeof v.v==='object'){ o.v={}; for(const m in v.v) if(MUSCLES[m]) o.v[m]=Math.max(0,Math.min(60,+v.v[m]||0)); }
@@ -718,6 +722,8 @@ function sanitize(d){
     const g=cleanGearSet('home01',Object.assign({},GEAR_PRESETS.home, ws.length? {db:ws}: {})); s.gear.sets[g.id]=g; }
   if(!d.gear&&!S_BW(s)) s.gear.sets.bwonly=cleanGearSet('bwonly',GEAR_PRESETS.bw);
   s.gear.def= d.gear&&s.gear.sets[d.gear.def]? d.gear.def: Object.keys(s.gear.sets)[0];
+  // how each machine counts, place by place (modes.js)
+  if(d.loadoutInputModes&&typeof d.loadoutInputModes==='object') for(const g in d.loadoutInputModes){ if(!s.gear.sets[g]||!d.loadoutInputModes[g]) continue; const o={}; for(const k in d.loadoutInputModes[g]){ const v=d.loadoutInputModes[g][k]; if(EX[k]&&IMODES[v]) o[k]=v; } if(Object.keys(o).length) s.loadoutInputModes[g]=o; }
   // equipment somewhere else for a few days: which set, and its last day. Gone once that day has passed
   if(d.gearTmp&&typeof d.gearTmp==='object'&&s.gear.sets[d.gearTmp.g]&&DATERE.test(d.gearTmp.to||'')&&d.gearTmp.to>=today&&daysBetween(today,d.gearTmp.to)<=31) s.gearTmp={g:d.gearTmp.g,to:d.gearTmp.to};
   if(d.gearDay&&typeof d.gearDay==='object') for(const k in d.gearDay) if(DATERE.test(k)&&s.gear.sets[d.gearDay[k]]&&daysBetween(k,today)<=60) s.gearDay[k]=d.gearDay[k];
@@ -869,8 +875,8 @@ const minsOf=items=>Math.max(1,Math.round(items.reduce((a,it)=>a+itemMin(it),0))
 const setsOf=items=>items.reduce((a,it)=>a+it.sets,0);
 // the lifting in a day: what counts as the workout's sets (warm-up, cardio and stretches are extras around it)
 const work=items=>{ const w=items.filter(x=>!exOf(x).warm); return w.length? w: items; };
-function wtTxt(it){ const ex=exOf(it); if(it.wt==='bw') return ex.eq==='band'? 'band': ex.eq==='bw'||!NEED[it.ex].load? 'bodyweight': 'no weight'; return ex.eq==='pair'&&!isSingleSideAdapt(it.ex)? wDisp(+it.wt)+' each': ex.eq==='one'||isSingleSideAdapt(it.ex)? 'one '+wDisp(+it.wt): wDisp(+it.wt); }
-function rxTxt(it){ const ex=exOf(it), two=isTwoSided(it), tm= it.sec>=120? `${Math.round(it.sec/60*10)/10} min`: `${it.sec} sec${two?' each side':''}`; return (ex.type==='time'? (it.sets>1? `${it.sets} × ${tm}`: tm): `${it.sets} × ${it.reps}${two?' each side':''}`)+(ex.warm? (it.sets>1&&cardioIt(it)? ` · ${roundRest(it)} sec rest between`: it.rs? ` · ${it.rs} sec easy between`: ''): ' · '+wtTxt(it)); }
+function wtTxt(it){ const ex=exOf(it); if(it.lv) return `level ${it.lv}`; if(+it.wt>0&&platesOn(it.ex)) return plateTxt(it.ex,+it.wt); if(it.wt==='bw') return ex.eq==='band'? 'band': ex.eq==='bw'||!NEED[it.ex].load? 'bodyweight': 'no weight'; return ex.eq==='pair'&&!isSingleSideAdapt(it.ex)? wDisp(+it.wt)+' each': ex.eq==='one'||isSingleSideAdapt(it.ex)? 'one '+wDisp(+it.wt): wDisp(+it.wt); }
+function rxTxt(it){ const ex=exOf(it), two=isTwoSided(it), tm= it.sec>=120? `${Math.round(it.sec/60*10)/10} min`: `${it.sec} sec${two?' each side':''}`; return (ex.type==='time'? (it.sets>1? `${it.sets} × ${tm}`: tm): `${it.sets} × ${it.reps}${two?' each side':''}`)+(ex.warm? (it.sets>1&&cardioIt(it)? ` · ${roundRest(it)} sec rest between`: it.rs? ` · ${it.rs} sec easy between`: '')+(it.dl? ` · dial ${it.dl}`: ''): ' · '+wtTxt(it)); }
 const daysUsing=(pl,lo)=>pl.week.map((x,i)=>x===lo?DOW[i]:null).filter(Boolean);
 function autoLight(date){
   if(S.light.every4&&S.light.start){ const w=Math.floor(daysBetween(S.light.start,wkStart(date))/7); if(w>=0&&w%4===3) return true; }
@@ -910,7 +916,7 @@ function swapItem(it,exId,d){ const ne=EX[exId], oe=exOf(it), o={id:it.id, ex:ex
   // moveWt), never carried over from the old move; a move without weights (bodyweight or band) is bodyweight
   o.wt= (NEED[exId]||{}).load? moveWt(exId,d||todayISO()): 'bw';
   return o; }
-function moveWt(k,d){ const g=gearOf(d), own=ownW(k,g), h=lastExp(k,d), w0=h? Math.max(0,...h.sets.map(x=>x.w||0)): 0;
+function moveWt(k,d){ const g=gearOf(d), own=ownW(k,g), h=lastWt(k,d), w0=h? Math.max(0,...h.sets.map(x=>x.w||0)): 0;
   if(w0>0) return String(own.length? snapW(w0,own): w0);
   return String(guessW(k,d,g,own)); }
 // same effort at a different weight: estimated strength stays put, reps move (Epley's estimate)
@@ -934,6 +940,8 @@ function fitGear(x,g,lim,used,d){
     // a stand-in has to work the same main muscle (a row stays a back move), or be very close overall
     const prim=Object.keys(EX[from].m).filter(m=>EX[from].m[m]>=1), c= warm? cs[0]: (cs.find(z=>prim.includes(topM(z[0])))||cs.find(z=>z[1]>=.6));
     if(!c) return null; x=swapItem(x,c[0],d); x.auto={from,why:a?'limit':'gear'}; a=avail(x.ex,g); }
+  // a numbered stack goes by level here, not by weight
+  if(x.lv||levelOn(x.ex,g)){ stampLevel(x,g,d); if(x.lv) return x; }
   const own=ownW(x.ex,g);
   if(EX[x.ex]&&EX[x.ex].eq==='band'){ x.wt='bw'; return x; }
   if(a==='bw'&&x.wt!=='bw'){ x.wtFrom=x.wt; x.wt='bw'; if(exOf(x).type==='reps') x.reps=Math.min(30,Math.max(x.reps+4,15)); }
@@ -948,22 +956,22 @@ function itemsFor(date,full){ const r=planOf(date); if(!r.L) return []; const su
   const list=r.L.items.concat(S.extra[date]||[]).filter(it=>!(mod[it.id]&&mod[it.id].skip)).map(it=>sub[it.id]? swapItem(it,sub[it.id],date): Object.assign({},it));
   const used=new Set(list.map(x=>x.ex)), out=[];
   for(let x of list){ const md=mod[x.id];
-    if(md){ for(const f of ['sets','reps','sec']) if(md[f]&&f in x) x[f]=md[f]; if(md.wt&&x.wt!=='bw'){ x.wtWas=x.wt; x.wt=md.wt; } }
+    if(md){ for(const f of ['sets','reps','sec']) if(md[f]&&f in x) x[f]=md[f]; if(md.wt&&x.wt!=='bw'){ x.wtWas=x.wt; x.wt=md.wt; } if(md.lv&&levelOn(x.ex,g)) x.lv=md.lv; }
     if(r.light&&!full&&x.sets>2) x.sets=2;
     x=fitGear(x,g,lim,used,date); if(!x) continue; repCap(x); used.add(x.ex); out.push(x); }
   // the order you put today in, if you changed it: the moves it names trade places among the spots they hold; a move it
   // doesn't name (added since) stays where the plan put it. They trade inside their own part (warm-up, lifting, cardio,
   // cool-down), so the order can't outlive the workout it was made for and put a stretch first. Only a move you picked from
   // another part in the pulled-down list (p.jp, see queueJump) crosses over, and only until that workout starts afresh
-  const ord=S.order&&S.order[date];
+  const ord=S.order&&S.order[date], dials=a=>a.map(x=>{ if(mod[x.id]&&mod[x.id].dl) x.dl=mod[x.id].dl; return stampDial(x,g,date); });
   const applyOrd=arr=> !Array.isArray(ord)||!ord.length? arr: P&&P.jp? seat(arr): PHASES.flatMap(ph=>seat(arr.filter(x=>phaseOf(x)===ph)));
   const seat=arr=>{ if(arr.length<=1) return arr;
     const byId=new Map(arr.map(x=>[x.id,x])), q=[...new Set(ord)].filter(id=>byId.has(id)), named=new Set(q); let i=0; if(byId.size!==arr.length) return arr;
     return arr.map(x=> named.has(x.id)? byId.get(q[i++]): x); };
   // moves folded in from a missed day go before any ab work at the end, so the session still finishes on its finisher
   const f=S.fold&&S.fold[date]; if(f){ const ids=new Set(f.add.filter(a=>!a.bump).map(a=>a.id)), fx=out.filter(x=>ids.has(x.id)), rest=out.filter(x=>!ids.has(x.id));
-    let k=rest.length; while(k>0&&topM(rest[k-1].ex)==='abs') k--; return applyOrd(withBlocks(date,rest.slice(0,k).concat(fx,rest.slice(k)),g,r,full)); }
-  return applyOrd(withBlocks(date,out,g,r,full)); }
+    let k=rest.length; while(k>0&&topM(rest[k-1].ex)==='abs') k--; return dials(applyOrd(withBlocks(date,rest.slice(0,k).concat(fx,rest.slice(k)),g,r,full))); }
+  return dials(applyOrd(withBlocks(date,out,g,r,full))); }
 // move the work of one exercise onto a similar one that is already in the workout:
 // sets go up to 5 (more per session adds little), anything left over becomes extra reps or seconds
 function mergeInto(src,dst){ const room=Math.max(0,5-dst.sets), add=Math.min(room,src.sets), left=src.sets-add, o={sets:dst.sets+add};
@@ -976,13 +984,13 @@ function similarIn(items,it){ const m=exOf(it).m; return items.filter(x=>x.id!==
 function prog(date){ if(!S.progress[date]) S.progress[date]={d:{}}; return S.progress[date]; }
 const doneOf=(p,it)=>Math.min(it.sets,(p&&p.d[it.id])||0);
 // what was logged for set k (sets from before logging existed count as done as planned)
-function logOf(p,it,k){ const L=p&&p.l&&p.l[it.id]; const x=L&&L[k]; if(x) return x; if(k<doneOf(p,it)) return exOf(it).type==='time'? {e:it.ex,s:it.sec}: {e:it.ex,r:it.reps,w:it.wt==='bw'?0:+it.wt}; return null; }
+function logOf(p,it,k){ const L=p&&p.l&&p.l[it.id]; const x=L&&L[k]; if(x) return x; if(k<doneOf(p,it)) return exOf(it).type==='time'? {e:it.ex,s:it.sec}: Object.assign({e:it.ex,r:it.reps,w:it.wt==='bw'?0:+it.wt},it.lv?{lv:it.lv}:{}); return null; }
 // a set counts once it was actually done (reps or seconds logged); it counts for the muscles of the exercise that was logged
 const didSet=x=>x&&((x.r||0)>0||(x.s||0)>0);
 // a set can finish at a lighter weight: x.r and x.w are the first part, x.dp the parts after it
 const xReps=x=>(x.r||0)+(x.dp||[]).reduce((a,y)=>a+(y.r||0),0);
 const xLoad=x=>(x.r||0)*(x.w||0)+(x.dp||[]).reduce((a,y)=>a+(y.r||0)*(y.w||0),0);
-const setTxt=x=>[x].concat(x.dp||[]).map(y=>y.w>0? `${wDisp(y.w)} × ${y.r}`: `${y.r} reps`).join(' then ');
+const setTxt=x=> x.lv? `Level ${x.lv} × ${x.r}`: [x].concat(x.dp||[]).map(y=>y.w>0? `${wDisp(y.w)} × ${y.r}`: `${y.r} reps`).join(' then ');
 function snapVol(date){ const p=S.progress[date]; if(!p) return; const o={};
   if(p.l&&Object.keys(p.l).length){ for(const id in p.l) for(const x of p.l[id]){ const ex=EX[x.e]; if(!ex||ex.warm||ex.nc||!didSet(x)) continue; for(const k in ex.m) o[k]=(o[k]||0)+ex.m[k]; } }
   else for(const it of itemsFor(date)){ const n=doneOf(p,it); if(n) addVol(o,Object.assign({},it,{sets:n}),1); }

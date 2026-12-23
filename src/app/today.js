@@ -185,17 +185,17 @@ function recoveryCard(d){ const P=recoveryPlan(d), B=dayBlocks(d,[],gearOf(d),{p
     <ul class="rwhy">${P.why.map(w=>`<li>${esc(w)}</li>`).join('')}<li>${esc(basics)}</li></ul>
     ${past?'':`<button class="btn go" data-act="recstart">${ico('check')}Start recovery</button>`}</section>`; }
 /* the plan for a day, in its parts: visual exercise cards with interactive phase tabs instead of a long dull list */
-function rxLine(it){ const ex=exOf(it), n=x=>`<b>${x}</b>`, side=isTwoSided(it)?' each side':isSingleSideAdapt(it.ex)?(S.prof.adaptSide==='l'?' (left side)':' (right side)'):'', wd=+it.wt>0&&!ex.warm? esc(wDisp(+it.wt)): '', w= !wd? '': ex.eq==='pair'&&!isSingleSideAdapt(it.ex)? ` at ${wd} each`: ex.eq==='one'? ` with one ${wd}`: ` at ${wd}`;
+function rxLine(it){ const ex=exOf(it), n=x=>`<b>${x}</b>`, side=isTwoSided(it)?' each side':isSingleSideAdapt(it.ex)?(S.prof.adaptSide==='l'?' (left side)':' (right side)'):'', wd=it.lv? `level ${it.lv}`: +it.wt>0&&!ex.warm? esc(loadTxt(it.ex,+it.wt)): '', w= !wd? (it.dl? `, dial ${it.dl}`: ''): ex.eq==='pair'&&!isSingleSideAdapt(it.ex)? ` at ${wd} each`: ex.eq==='one'? ` with one ${wd}`: ` at ${wd}`;
   const unitN= cardioIt(it)&&it.sets>1? ['round','rounds']: ['set','sets'];
   const amt= ex.type==='time'? (it.sec>=120? `${n(Math.round(it.sec/60*10)/10)} min`: `${n(it.sec)} sec`): `${n(it.reps)} ${it.reps===1?'rep':'reps'}`;
   return it.sets>1? `${n(it.sets)} ${unitN[1]} <i>×</i> ${amt}${side}${w}`: `${amt}${side}${w}`; }
 // compact card prescription badge: "3 × 6 · 15 lb" or "45 sec"
-function rxChip(it){ const ex=exOf(it), wd=+it.wt>0&&!ex.warm? wDisp(+it.wt): '';
+function rxChip(it){ const ex=exOf(it), wd=it.lv? `Level ${it.lv}`: it.dl? `Dial ${it.dl}`: +it.wt>0&&!ex.warm? loadTxt(it.ex,+it.wt): '';
   const amt= ex.type==='time'? (it.sec>=120? `${Math.round(it.sec/60*10)/10} min`: `${it.sec}s`): `${it.reps}`;
   const base= it.sets>1? `${it.sets} × ${amt}`: amt;
   return base + (wd? ` · ${wd}`: !ex.warm&&ex.eq==='bw'? ' · BW': ''); }
 function rxSub(it,d){ const ex=exOf(it), ff=d&&foldFrom(d,it.id), fb=ff&&S.fold[d].add.find(a=>a.id===it.id).bump;
-  const bits=[ex.warm? (it.sets>1&&cardioIt(it)? `${roundRest(it)} sec rest between`: it.rs? `${it.rs} sec easy between`: ''): (+it.wt>0? '': wtTxt(it)), it.auto?'swapped for your equipment':'', ff? `${fb?'extra set from':'from'} ${dayName(ff)}`: ''].filter(Boolean);
+  const bits=[ex.warm? (it.sets>1&&cardioIt(it)? `${roundRest(it)} sec rest between`: it.rs? `${it.rs} sec easy between`: ''): (+it.wt>0||it.lv? '': wtTxt(it)), it.auto?'swapped for your equipment':'', ff? `${fb?'extra set from':'from'} ${dayName(ff)}`: ''].filter(Boolean);
   const t=bits.join(', '); return t? t[0].toUpperCase()+t.slice(1): ''; }
 // calm, non-pushy skill level-up banner when a bodyweight ladder tier's mastery target was cleanly met
 function skillReadyCards(d,items){ const g=gearOf(d), lim=limSet(d), p=S.progress[d]||{d:{}}, out=[];
@@ -480,13 +480,15 @@ function statRow(it,p,d){ const F=finOn(it,d), twoS=isTwoSided(it); if(F) return
   // the set: which one you're on, and a bar of all of them (tap it to see or fix the ones done)
   const segs= it.sets>1&&it.sets<=10? `<span class="sxd" aria-hidden="true">${Array.from({length:it.sets},(_,q)=>`<i class="${q<done?'d':q===done&&!end?'c':''}"></i>`).join('')}</span>`: SXD0;
   const cele=celeOn(it,d), sv= cele? `<span class="sxv"><b class="was">${it.sets>1?`${it.sets}<span>of ${it.sets}</span>`:'1'}</b><b class="ok now"><i class="okw">Complete</i></b></span>`: end? `<b class="ok"><i class="okw">Complete</i></b>`: it.sets>1? `<b>${sn}<span>of ${it.sets}</span></b>`: `<b>1</b>`;
-  const setT= done>0? `<button class="sxt sxt-s${end&&!cele?' all':''}" data-act="logv" data-id="${it.id}" aria-label="${rwd} ${end?'s all done':`${sn} of ${it.sets}`}. Tap to see or change the ${done===1?'one':done} you've done"><small>${it.sets>1?rwd:'Sets'}<em>Edit</em></small>${sv}${segs}</button>`
+  const setT= done>0? `<button class="sxt sxt-s${end&&!cele?' all':''}" data-act="logv" data-id="${it.id}" aria-label="${rwd}${end?'s all done':` ${sn} of ${it.sets}`}. Tap to see or change the ${done===1?'one':done} you've done"><small>${it.sets>1?rwd:'Sets'}<em>Edit</em></small>${sv}${segs}</button>`
     : `<div class="sxt sxt-s"><small>${it.sets>1?rwd:'Sets'}</small>${sv}${segs}</div>`;
   // the target: reps (or time), and the weight
   const amt= time? tile(twoS? 'Each side': X.ph==='cool'&&!X.rec? 'Hold': 'Time', `${long? Math.round(it.sec/60*10)/10: it.sec}<span>${long?'min':'sec'}</span>`)
     : tile(twoS? 'Reps each side': 'Reps', String(it.reps));
-  const w= +it.wt>0&&!X.warm? wDisp(+it.wt).split(' '): null;
-  const wt= w? tile(X.eq==='pair'&&!isSingleSideAdapt(it.ex)? 'Each hand': 'Weight', `${w[0]}<span>${w[1]}</span>`): !X.warm&&X.eq!=='bw'&&!time? tile('Weight','Body','w'): '';
+  // the weight, level or dial: tap it to change it, or to say how this machine counts
+  const pl=+it.wt>0&&!X.warm&&platesOn(it.ex,d), w= +it.wt>0&&!X.warm? (pl? wDisp(plateSide(it.ex,+it.wt)): wDisp(+it.wt)).split(' '): null, many=!end&&!cele&&modesFor(it.ex).length>1;
+  const mtile=(lab,val)=> many? `<button class="sxt sxt-s" data-act="modeopen" data-id="${it.id}" aria-label="${lab}. Tap to change it"><small>${lab}<em>Set</em></small><b>${val}</b>${SXD0}</button>`: tile(lab,val);
+  const wt= it.lv? mtile('Level',String(it.lv)): it.dl? mtile('Dial',String(it.dl)): w&&many? mtile(pl?'Each side':'Weight',`${w[0]}<span>${w[1]}</span>`): w? tile(X.eq==='pair'&&!isSingleSideAdapt(it.ex)? 'Each hand': 'Weight', `${w[0]}<span>${w[1]}</span>`): !X.warm&&X.eq!=='bw'&&!time? tile('Weight','Body','w'): X.warm&&many&&HASDIAL(it.ex)? mtile('Dial','–'): '';
   return `<div class="sxs" style="--n:${wt?3:2}">${setT}${amt}${wt}</div>`; }
 // the set you just did, to check while you rest: reps one tap away, the weight, and (after the last set) how it felt
 function setDone(it,p,E,d){ const lg=logOf(p,it,E.k); if(!lg) return ''; const X=exOf(it), reps=lg.s==null&&!X.warm, ask=doneOf(p,it)>=it.sets&&!X.warm, fv=((S.progress[d]||{}).f||{})[it.ex]||'';
@@ -494,8 +496,8 @@ function setDone(it,p,E,d){ const lg=logOf(p,it,E.k); if(!lg) return ''; const X
   const P=(lg.dp||[]).slice(-1)[0], head=(nx? `<p class="sdnx"><small>Next up</small><b>${esc(exOf(nx).name)}</b></p>`: '')
     +`<div class="sdh"><p><b>${it.sets>1? `${cardioIt(it)?'Round':'Set'} ${E.k+1} done`: 'Done'}</b>${reps? `<span>${P? `How many at ${esc(wDisp(P.w))}?`: `How many ${isTwoSided(it)?'reps each side':'reps'}?`}</span>`: ''}</p><button class="btn sm mint sdok" data-act="sdok">Confirm</button></div>`
     +(P? `<p class="sparts">${lg.r} at ${esc(wDisp(lg.w))}${lg.dp.map(y=>`, then ${y.r} at ${esc(wDisp(y.w))}`).join('')}</p>`: '');
-  const wt= lg.w>0? esc(wDisp(lg.w))+(lg.dp&&lg.dp.length? lg.dp.map(y=>`, then ${y.r} at ${esc(wDisp(y.w))}`).join(''): ''): '';
-  const body= reps? repPick(it,p,E,d,true)+(wt&&!P? `<p class="sdw"><span>Weight</span><b>${wt}</b><button class="btn xs" data-act="qopen">Change</button></p>`: P? `<p class="sdw"><span>Weights</span><b>${[lg.w].concat(lg.dp.map(y=>y.w)).map(w=>esc(wDisp(w))).join(', ')}</b><button class="btn xs" data-act="qopen">Change</button></p>`: '')
+  const wt= lg.lv? `Level ${lg.lv}`: lg.w>0? esc(loadTxt(it.ex,lg.w,d))+(lg.dp&&lg.dp.length? lg.dp.map(y=>`, then ${y.r} at ${esc(wDisp(y.w))}`).join(''): ''): '';
+  const body= reps? repPick(it,p,E,d,true)+(wt&&!P? `<p class="sdw"><span>${lg.lv?'Machine':'Weight'}</span><b>${wt}</b><button class="btn xs" data-act="qopen">Change</button></p>`: P? `<p class="sdw"><span>Weights</span><b>${[lg.w].concat(lg.dp.map(y=>y.w)).map(w=>esc(wDisp(w))).join(', ')}</b><button class="btn xs" data-act="qopen">Change</button></p>`: '')
     : `<p class="sdw"><span>Time</span><b>${lg.s!=null? lg.s+' sec': esc(setTxt(lg))}</b><button class="btn xs" data-act="qopen">Change</button></p>`;
   return `<div class="sdone">${head}${body}${ask? effChips(it,fv): ''}</div>`; }
 // between rounds of cardio: the same calm panel as a rest between sets, with what's next (the round is logged as timed;
@@ -505,7 +507,7 @@ function roundCard(it,p){ const n=doneOf(p,it), X=exOf(it), amt= X.type==='time'
 // every set done so far, to fix one that was missed
 function logList(it,p,d){ const n=doneOf(p,it), X=exOf(it), fv=((S.progress[d]||{}).f||{})[it.ex]||'';
   const rows=Array.from({length:n},(_,q)=>{ const lg=logOf(p,it,q)||{}, short= lg.s==null&&lg.pr&&xReps(lg)<lg.pr;
-    const what= lg.s!=null? `<b>${lg.s}</b><i>sec</i>`: `<b>${lg.r||0}</b><i>${(lg.r||0)===1?'rep':'reps'}</i>${lg.w>0?`<i class="at">${esc(wDisp(lg.w))}</i>`:''}${(lg.dp||[]).map(y=>`<i class="then">then ${y.r} at ${esc(wDisp(y.w))}</i>`).join('')}`;
+    const what= lg.s!=null? `<b>${lg.s}</b><i>sec</i>${lg.dl?`<i class="at">dial ${lg.dl}</i>`:''}${lg.dm?`<i class="at">${distTxt(lg.dm)}</i>`:''}`: `<b>${lg.r||0}</b><i>${(lg.r||0)===1?'rep':'reps'}</i>${lg.lv?`<i class="at">level ${lg.lv}</i>`:lg.w>0?`<i class="at">${esc(loadTxt(it.ex,lg.w,d))}</i>`:''}${(lg.dp||[]).map(y=>`<i class="then">then ${y.r} at ${esc(wDisp(y.w))}</i>`).join('')}`;
     return `<button class="slg${short?' short':''}" data-act="sedit" data-id="${it.id}" data-k="${q}" aria-label="${cardioIt(it)?'Round':'Set'} ${q+1}: ${esc(lg.s!=null? lg.s+' seconds': setTxt(lg))}. Tap to change"><span>${cardioIt(it)?'Round':'Set'} ${q+1}</span><span class="slv">${what}</span><em>Change</em></button>`; }).join('');
   return `<div class="sdone"><p class="sdh"><b>Your sets</b><span class="sdb"><button class="btn xs ghost" data-act="sclear" data-id="${it.id}">Clear all</button><button class="btn xs" data-act="logv" data-id="${it.id}">Done</button></span></p><div class="slgs">${rows}</div>${n>=it.sets&&!X.warm? effChips(it,fv): ''}</div>`; }
 // the main action at the bottom: the set button, Next when the sets are done, or what a running timer needs
@@ -589,7 +591,7 @@ function setLabel(it,done){ if(exOf(it).type==='time') return `Start set ${done+
 /* one exercise fills the screen without scrolling: what to do at the top, the stage in the middle (the moving figure,
    or a big timer while a timed set or a rest runs, or the set editor), and the sets with the main button at the bottom */
 const CAL_CUE='Machine and cable weights vary by gym — pick a weight that leaves ~2 reps in reserve; Spotter locks onto your number after Set 1.';
-function calNote(it,p,d){ const ld=(NEED[it.ex]||{}).load; if(ld!=='stack'&&ld!=='mach') return '';
+function calNote(it,p,d){ const ld=(NEED[it.ex]||{}).load; if((ld!=='stack'&&ld!=='mach')||it.lv) return '';
   if(doneOf(p,it)>0) return ''; return lastExp(it.ex,d)? '': CAL_CUE; }
 function skillCue(it,p,d){ const ex=exOf(it); if(!ex||!ex.tree||it.wt!=='bw'||doneOf(p,it)>0) return '';
   const ev= it.treeUp? {state:'up',target:it.treeUp}: treeEval(it.ex,d,gearOf(d),limSet(d));
@@ -678,10 +680,10 @@ function repNote(it,lg,E){ if(E.auto) return 'Logged as planned'; const g=gearOf
   if(lg.r>0&&lg.r<=it.reps-3) return `That's fine. Stay here until you hit ${it.reps}.`;
   if(lg.r===0) return 'No reps counted';
   return 'Logged'; }
-function qEditor(it,p,E){ const lg=logOf(p,it,E.k)||{}, timed=lg.s!=null, ws=wSteps(it,ui.date), hasW=ws.length>1||ws[0]>0, dp=lg.dp||[], rl=isTwoSided(it)?'Reps each side':'Reps';
+function qEditor(it,p,E){ const lg=logOf(p,it,E.k)||{}, timed=lg.s!=null, ws=wSteps(it,ui.date), hasW=!lg.lv&&(ws.length>1||ws[0]>0), dp=lg.dp||[], rl=isTwoSided(it)?'Reps each side':'Reps';
   const row=(lab,f,d,val,more,less,pi)=>{ const pa= pi!=null? ` data-p="${pi}"`: ''; return `<div class="qrow"><span>${lab}</span><span class="stepper"><button data-act="qadj" data-f="${f}" data-d="${-d}"${pa} aria-label="${less}">${PM(-1)}</button><output>${val}</output><button data-act="qadj" data-f="${f}" data-d="${d}"${pa} aria-label="${more}">${PM(1)}</button></span></div>`; };
-  const wv=x=> x>0? wDisp(x): 'None', rw=(o,pi)=> row(rl,'r',1,o.r,'One rep more','One rep less',pi)+(hasW? row('Weight','w',1,wv(o.w),'Heavier','Lighter',pi): '');
-  const main= timed? row('Time','s',5,tLen(lg.s),'More time','Less time'): rw(lg);
+  const wv=x=> x>0? loadTxt(it.ex,x,ui.date): 'None', rw=(o,pi)=> row(rl,'r',1,o.r,'One rep more','One rep less',pi)+(hasW? row('Weight','w',1,wv(o.w),'Heavier','Lighter',pi): '');
+  const main= timed? row('Time','s',5,tLen(lg.s),'More time','Less time')+(lg.dl? row('Dial','dl',1,lg.dl,'Higher','Lower')+row('Distance','dm',100,lg.dm? distTxt(lg.dm): 'Add','Further','Less far'): ''): rw(lg)+(lg.lv? row('Level','lv',1,lg.lv,'A level higher','A level lower'): '');
   const parts= timed||!hasW? '': dp.map((x,q)=>`<div class="qpt dp"><p class="qpl"><b>Then, lighter${dp.length>1?` (${q+2})`:''}</b><button class="btn xs ghost" data-act="qpdel" data-p="${q}">Remove</button></p>${rw(x,q)}</div>`).join('')
     + (dp.length<3? `<button class="qadd" data-act="qpadd">${PM(1)}<span>${dp.length?'Switched weights again? Add another part':'Switched weights mid-set? Add the rest of the set'}</span></button>`: '');
   return `<div class="qedit" role="group" aria-label="${cardioIt(it)?'Round':'Set'} ${E.k+1}"><div class="qh"><p><b>${cardioIt(it)?'Round':'Set'} ${E.k+1}</b><small>${esc(repNote(it,lg,E))}</small></p><button class="btn xs ghost qnd" data-act="qdel">Not done</button></div>
@@ -798,19 +800,21 @@ function coldGuard(it,k,d){ const g=gearOf(d), lim=limSet(d), heat=['rec_sauna',
     <div class="lrow gch">${heat? `<button class="btn mint" data-act="swuse" data-ex="${heat}">Use ${esc(lc(EX[heat].name))} instead</button>`: `<button class="btn mint" data-act="close">Keep ${esc(lc(exOf(it).name))}</button>`}<button class="btn ghost" data-act="swuse" data-ex="${k}" data-ok="1">Keep ${esc(lc(nm))}</button></div>`; }
 
 /* ---------- finishing a workout: summary and personal bests ---------- */
-const strengthOf=x=> x.s!=null? x.s: x.w>0? x.w*(1+x.r/30): x.r;
-function bestBefore(exId,date){ let b=0; for(const k in S.progress){ if(k>=date) continue; const l=S.progress[k].l; if(!l) continue; for(const id in l) for(const x of l[id]) if(x.e===exId) b=Math.max(b,strengthOf(x)); } return b; }
+// (a level isn't a weight: bests on a numbered stack are only ever compared with each other)
+const logKind=x=> x.s!=null? 's': x.lv? 'l': x.w>0? 'w': 'r';
+const strengthOf=x=> x.s!=null? x.s: x.lv? x.lv*(1+x.r/30): x.w>0? x.w*(1+x.r/30): x.r;
+function bestBefore(exId,date,kd){ let b=0; for(const k in S.progress){ if(k>=date) continue; const l=S.progress[k].l; if(!l) continue; for(const id in l) for(const x of l[id]) if(x.e===exId&&(!kd||(logKind(x)==='l')===(kd==='l'))) b=Math.max(b,strengthOf(x)); } return b; }
 function daySummary(d){ const items=itemsFor(d), p=S.progress[d]||{d:{}}; let sets=0, reps=0, lbs=0; const rows=[], bests=[];
   for(const it of items){ const n=doneOf(p,it); if(!n) continue; const logs=[]; for(let k=0;k<n;k++) logs.push(logOf(p,it,k));
     if(!exOf(it).warm||!work(items).some(x=>!exOf(x).warm)) sets+=n; for(const x of logs){ reps+=xReps(x); lbs+=xLoad(x)*(exOf(it).eq==='pair'?2:1); }
-    if(!exOf(it).warm){ const top=logs.reduce((a,x)=>strengthOf(x)>strengthOf(a)?x:a,logs[0]), prev=bestBefore(it.ex,d);
+    if(!exOf(it).warm){ const top=logs.reduce((a,x)=>strengthOf(x)>strengthOf(a)?x:a,logs[0]), prev=bestBefore(it.ex,d,logKind(top));
       if(prev>0&&strengthOf(top)>prev+.01) bests.push({it,top,up:Math.round((strengthOf(top)/prev-1)*100)}); }
     rows.push({it,logs}); }
   return {items,p,sets,reps,lbs,rows,bests,total:setsOf(work(items))}; }
-const logTxt=(it,logs)=> logs[0].s!=null? logs.map(x=>x.s+' sec').join(', '): logs.some(x=>x.dp&&x.dp.length)? logs.map(setTxt).join(', '): (()=>{ const ws=[...new Set(logs.map(x=>x.w))]; return ws.length===1? `${logs.map(x=>x.r).join(', ')} reps${ws[0]>0?' at '+wDisp(ws[0]):''}`: logs.map(x=>x.w>0? `${wDisp(x.w)} × ${x.r}`: `${x.r} reps`).join(', '); })();
+const logTxt=(it,logs)=> logs[0].s!=null? logs.map(x=>x.s+' sec').join(', '): logs.some(x=>(x.dp&&x.dp.length)||x.lv)? logs.map(setTxt).join(', '): (()=>{ const ws=[...new Set(logs.map(x=>x.w))]; return ws.length===1? `${logs.map(x=>x.r).join(', ')} reps${ws[0]>0?' at '+wDisp(ws[0]):''}`: logs.map(x=>x.w>0? `${wDisp(x.w)} × ${x.r}`: `${x.r} reps`).join(', '); })();
 function finPane(items,p,d){ const s=daySummary(d), left=s.total-s.sets, mins=p.s? Math.max(1,workMins(p)): null;
   const stats=`<ul class="fstats"><li><b>${s.sets}<small>/${s.total}</small></b><span>sets</span></li><li><b>${s.reps}</b><span>reps</span></li>${s.lbs?`<li><b>${Math.round(toU(s.lbs)).toLocaleString()}</b><span>${unit()} lifted</span></li>`:''}${mins?`<li><b>${mins}</b><span>${mins===1?'minute':'minutes'}</span></li>`:''}</ul>`;
-  const bests=s.bests.length? `<div class="bests"><h4>New bests</h4><ul>${s.bests.map(b=>`<li><b>${esc(exOf(b.it).name)}</b><span>${esc(b.top.s!=null?b.top.s+' sec':`${b.top.r} reps${b.top.w>0?' at '+wDisp(b.top.w):''}`)}${b.top.w>0?` · strength up about ${b.up}%`:''}</span></li>`).join('')}</ul></div>`:'';
+  const bests=s.bests.length? `<div class="bests"><h4>New bests</h4><ul>${s.bests.map(b=>`<li><b>${esc(exOf(b.it).name)}</b><span>${esc(b.top.s!=null?b.top.s+' sec':b.top.lv?setTxt(b.top):`${b.top.r} reps${b.top.w>0?' at '+wDisp(b.top.w):''}`)}${b.top.w>0?` · strength up about ${b.up}%`:''}</span></li>`).join('')}</ul></div>`:'';
   const rows=finRows(items,p,d);
   // each part of the session, in its colour: how much of it you did
   const parts=`<ul class="fph" aria-label="What you did in each part">${['warm','main','cardio','cool'].map(ph=>{ const L=items.filter(x=>phaseOf(x)===ph); if(!L.length) return ''; const m= ph==='main', n=m? setsOf(L): L.length, k=m? L.reduce((a,x)=>a+Math.min(x.sets,doneOf(p,x)),0): L.filter(x=>doneOf(p,x)>=x.sets).length; return `<li>${phPill(ph,k>=n? '✓': `${k} of ${n}${m?' sets':''}`)}</li>`; }).join('')}</ul>`;
@@ -892,7 +896,7 @@ function completeSet(id,secs,quiet){ ui.logv=null; ui.rested=null;
   if(!ex.warm&&!it.blk&&k===0) for(const x of items) if(x.id!==id&&!exOf(x).warm&&!x.blk){ const n=doneOf(p,x); if(n>0&&n<x.sets) damp(d,x); }
   // what was planned goes in too (reps, sets, rounds), so the next session can tell a short set or a stopped move from a full one
   const of= cardioIt(it)? {of:it.sets}: {};
-  setLog(d,it,k, ex.type==='time'? Object.assign({s:Math.round(secs!=null?secs:it.sec), ps:it.sec},of): Object.assign({r:it.reps, w:it.wt==='bw'?0:+it.wt, pr:it.reps, ns:it.sets},of));
+  setLog(d,it,k, ex.type==='time'? Object.assign({s:Math.round(secs!=null?secs:it.sec), ps:it.sec},it.dl?{dl:it.dl}:{},of): Object.assign({r:it.reps, w:it.wt==='bw'?0:+it.wt, pr:it.reps, ns:it.sets},it.lv?{lv:it.lv}:{},of));
   p.d[id]=k+1;
   if(!p.xt||p.xt.c!==id) xStart(d,id);
   const itemDone=p.d[id]>=it.sets, allDone=work(items).every(x=>doneOf(p,x)>=x.sets);

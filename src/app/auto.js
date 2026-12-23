@@ -98,8 +98,10 @@ function exHist(){ const k=(S.updatedAt||0)+'|'+GENV; if(HIST&&HISTK===k) return
       (HIST[e]=HIST[e]||[]).push({d,sets:by[e],f:(p.f||{})[e]||'',miss}); } }
   return HIST; }
 const lastExp=(k,d)=>(exHist()[k]||[]).find(h=>h.d<d)||null;
+// the last time in pounds: sessions logged by level on a numbered stack say nothing about a weight
+const lastWt=(k,d)=>(exHist()[k]||[]).find(h=>h.d<d&&!h.sets.some(x=>x.lv))||null;
 // estimated best single rep (Epley); for bodyweight moves, simply the reps
-const e1=x=> (x.w||0)>0? x.w*(1+(x.r||0)/30): xReps(x);
+const e1=x=> x.lv? x.lv*(1+(x.r||0)/30): (x.w||0)>0? x.w*(1+(x.r||0)/30): xReps(x);
 const bestE1=h=>Math.max(...h.sets.map(e1));
 // stalled: four or more sessions in six weeks, and the last three no better than the ones before them
 function stalled(k,d){ const H=(exHist()[k]||[]).filter(h=>h.d<d&&daysBetween(h.d,d)<=42); if(H.length<4) return false;
@@ -141,8 +143,10 @@ function repRange(role,k,phase){ const m=EX[k]? topM(k): ''; let r;
   if(S.prof.exp==='new') r=[r[0]+2,r[1]+2];
   return r; }
 const avgOf=a=>a.reduce((p,q)=>p+q,0)/Math.max(1,a.length);
-function presc(k,role,d,g,ctx){ const ex=EX[k], H=lastExp(k,d), a=avail(k,g), [lo,hi]=repRange(role,k,ctx.phase), lowE=ctx.energy==='lo'||stageHold(d);
+function presc(k,role,d,g,ctx){ const ex=EX[k], H=lastWt(k,d), a=avail(k,g), [lo,hi]=repRange(role,k,ctx.phase), lowE=ctx.energy==='lo'||stageHold(d);
   const teen=teenOn(), senGentle=seniorOn()&&!seniorCapable();
+  // a numbered stack: levels instead of weights (modes.js)
+  if(ex.type==='reps'&&levelOn(k,g)) return levelRx(k,role,d,ctx);
   // jumps, landings and quick power moves: short, crisp sets of 5 to 8, never climbing toward 15 or 20
   if(ex.pw&&!((NEED[k]||{}).load)) return {reps:Math.max(5,Math.min(8,ex.def.reps||6)),wt:'bw',pg:['hold','crisp reps']};
   if(ex.type==='time'){ let s=ex.def.sec, pg=['new','new'];
@@ -225,7 +229,7 @@ function guessW(k,d,g,own){ const ex=EX[k], nd=NEED[k]||{}, ld=nd.load||'', def=
     if(isBar){ const b=snapBar(T,ld); return own.length? Math.max(BAR_MIN[ld], snapW(b,own)): b; }
     const w=T/per; if(!own.length) return Math.max(isStackMach||isKB? 10: 1, Math.round(w/5)*5||Math.round(w));
     if(own[0]>w*1.15&&nd.bwOk) return 'bw'; return snapW(w,own); };
-  const ref=j=>{ const h=lastExp(j,d); if(!h) return 0; const wj=Math.max(0,...h.sets.map(x=>x.w||0)), short=h.sets.some(x=>x.pr&&(x.r||0)<=x.pr-2); return wj>0? TOTW(j,wj)*(h.miss>0||h.f==='h'||short? .85: 1): 0; };
+  const ref=j=>{ const h=lastWt(j,d); if(!h) return 0; const wj=Math.max(0,...h.sets.map(x=>x.w||0)), short=h.sets.some(x=>x.pr&&(x.r||0)<=x.pr-2); return wj>0? TOTW(j,wj)*(h.miss>0||h.f==='h'||short? .85: 1): 0; };
   // kettlebell ballistic & skill moves: start conservatively on first exposure so heavy barbell/DB logs never overshoot
   if(isKBBal){
     const baseT=Math.max(10, (def||20)*per*expF);
@@ -565,6 +569,7 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
         items.unshift(it); used.add(pk);
         why.push(`${EX[pk].name} opens before lifting: crisp low-fatigue primer that stays separate from your weekly muscle sets.`); } } }
   // 3-rule science-first + station-clustered sequencing (physiological tiers -> station clustering -> same-station interleaving)
+  for(const it of items) stampLevel(it,g,d);
   const ordered=sequenceWorkout(items);
   items.length=0; items.push(...ordered);
   if(!items.length) return {type,name:ATYPES[type].n,items:[],why:[`Nothing for ${ATYPES[type].n.toLowerCase()} works with ${g.name} today.`],W,planned};
