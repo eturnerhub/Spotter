@@ -349,8 +349,8 @@ document.addEventListener('click',e=>{
     case 'finish': { const d=ui.date, p=prog(d); if(!p.s) p.s=Date.now(); p.fin=Date.now(); delete p.xt; stopRest(true); ui.edit=null; ui.live=null; ui.ovr=null; snapVol(d); freezeDay(d); persist(); sfx('finish'); buzz([80,60,80,60,200]);
       leaveSes(()=>{ render(); window.scrollTo(0,0); }); } break;
     case 'reopen': { const p=S.progress[ui.date]; if(p){ delete p.fin; delete p.n; delete p.t; persist(); } if(!SES) sesFrom(t); ui.live=ui.date; ui.ovr=null; render(); } break;
-    case 'start': case 'golive': lockDay(ui.date); sesFrom(t); ui.live=ui.date; ui.ovr=null; unlockAudio(); sfx('start'); wake(); render(); break;
-    case 'overview': if(!T&&!R) xStop(ui.date); leaveSes(()=>{ ui.ovr=ui.date; ui.live=null; ui.edit=null; render(); }); break;
+    case 'start': case 'golive': if(t.dataset.act==='start') fromTop(ui.date); lockDay(ui.date); sesFrom(t); ui.live=ui.date; ui.ovr=null; unlockAudio(); sfx('start'); wake(); render(); break;
+    case 'overview': if(!T&&!R) xStop(ui.date); leaveSes(()=>{ ui.ovr=ui.date; ui.live=null; ui.edit=null; if(!hasWork(ui.date)) fromTop(ui.date); render(); }); break;
     case 'gearday': setGearDay(t.dataset.g,t.dataset.d2); break;
     case 'goplan': openDay(ui.date); break;
     // train anyway: a workout built for a day off, to look over before starting
@@ -402,7 +402,7 @@ document.addEventListener('click',e=>{
       if(ex2){ S.extra[d]=S.extra[d].filter(x=>x.id!==id); if(!S.extra[d].length) delete S.extra[d]; } else (S.mods[d]=S.mods[d]||{})[id]={skip:1};
       ui.dayT=null; persist(); render(); if(inSheet) reSheet(()=>openDay(d)); toast(`Skipped for ${d===todayISO()?'today':nice(d,{weekday:'long'})}.`,u); } break;
     case 'unskip': { const d=t.dataset.d2||ui.date, m=S.mods[d]; if(m){ delete m[id]; if(!Object.keys(m).length) delete S.mods[d]; } persist(); render(); if(inSheet) reSheet(()=>openDay(d)); } break;
-    case 'reset': { const d=t.dataset.d2||ui.date; confirmTap('reset'+d,()=>{ const u=snapshot(); for(const k of ['progress','subs','mods','extra','gearDay','overrides']) delete S[k][d]; if(d===ui.date){ ui.active=null; ui.edit=null; stopRest(true); } persist(); closeAll(); render(); toast(`${d===todayISO()?'Today':nice(d,{weekday:'long'})} is back to the plan.`,u); }, ()=>{ render(); if(!$('#sheet').hidden) reSheet(()=>openDay(d)); }); } break;
+    case 'reset': { const d=t.dataset.d2||ui.date; confirmTap('reset'+d,()=>{ const u=snapshot(); for(const k of ['progress','subs','mods','extra','order','gearDay','overrides']) delete S[k][d]; if(d===ui.date){ ui.active=null; ui.edit=null; stopRest(true); } persist(); closeAll(); render(); toast(`${d===todayISO()?'Today':nice(d,{weekday:'long'})} is back to the plan.`,u); }, ()=>{ render(); if(!$('#sheet').hidden) reSheet(()=>openDay(d)); }); } break;
     case 'dayT': ui.dayT= ui.dayT===+t.dataset.t? null: +t.dataset.t; reSheet(()=>openDay(t.dataset.d2)); break;
     case 'applyT': { const d=t.dataset.d2||ui.date, tp=timePlan(d,ui.dayT), u=snapshot(), m=S.mods[d]=S.mods[d]||{};
       for(const o of tp.ops) m[o.id]= o.to===0? {skip:1}: Object.assign({},m[o.id]&&!m[o.id].skip?m[o.id]:{},{sets:o.to});
