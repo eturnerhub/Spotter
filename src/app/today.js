@@ -65,11 +65,11 @@ function checkIns(d){ const today=todayISO(), p=S.progress[d], rows=[]; if(d!==t
   const T=tmpOn(d); if(T) rows.push([S.gear.sets[T.g].icon||'custom',`${S.gear.sets[T.g].name} ${T.to===d?'today':'through '+nice(T.to,{weekday:'long'})}`,`Then back to ${S.gear.sets[S.gear.def].name}. Tap to change or end it`,'data-act="gearpick"']);
   return rows.map(([ic,h,t,go])=>`<button class="ckin" ${go}>${ico(ic)}<span><b>${esc(h)}</b><small>${esc(t)}</small></span><i class="chev" aria-hidden="true">›</i></button>`).join(''); }
 // Home daily check-in + Log Activity action bar (placed directly below Today's Workout)
-function homeQuickBar(d){ const r=roughOf(d), acts= typeof actsFor==='function'? actsFor(d): [];
+function homeQuickBar(d){ const V=appView().home, r=roughOf(d), acts= typeof actsFor==='function'? actsFor(d): [];
   const cLabel= r? ROUGH[r].n: "How's today going?";
   const cSub= r? 'Lighter plan active': 'Energy, shift, or cramps';
   const aSub= acts.length? `${plural(acts.length,'activity')} logged`: 'Golf, hike, sport, chores';
-  return `<div class="hquick"><button class="hqb mood${r?' on':''}" data-act="rough"><span class="hqi">${ico('body')}</span><span><b>${esc(cLabel)}</b><small>${esc(cSub)}</small></span></button><button class="hqb act${acts.length?' on':''}" data-act="actopen" data-d2="${d}"><span class="hqi">${ico('out')}</span><span><b>Log activity</b><small>${esc(aSub)}</small></span></button></div>`; }
+  return `<div class="hquick${V.mood?'':' one'}">${V.mood? `<button class="hqb mood${r?' on':''}" data-act="rough"><span class="hqi">${ico('body')}</span><span><b>${esc(cLabel)}</b><small>${esc(cSub)}</small></span></button>`: ''}<button class="hqb act${acts.length?' on':''}" data-act="actopen" data-d2="${d}"><span class="hqi">${ico('out')}</span><span><b>Log activity</b><small>${esc(aSub)}</small></span></button></div>`; }
 // optional Daily Fueling card on Home (distinct warm-emerald nutrition surface; aligned 4-column bar so nothing dangles)
 function homeDietStrip(d){ const dm=S.prof.dietMode||'off'; if(dm==='off'||S.prof.dietHome===0) return '';
   const ft=foodTargets(d), tag= ft.burnKcal? `+${ft.burnKcal} workout`: ft.actKcal? `+${ft.actKcal} activity`: ft.lact? 'Lactation buffer': ft.preg? 'Pregnancy': ft.teen? 'Growth fueling': ft.lose? 'Fat-loss': 'Training';
@@ -102,7 +102,10 @@ function notesCard(rows,title){
 // saved data that couldn't be opened: say so, and offer it as a backup file (it's never written over)
 const loadFailCard=()=> LOADERR? `<section class="card loadfail"><h3>Your saved data couldn't be opened</h3><p>It's kept safe on this device, and nothing will be saved over it. Save it as a backup file now, then restore it after Spotter updates.</p><div class="lrow"><button class="btn mint" data-act="rescuedl">Save it as a backup file</button><button class="btn ghost" data-act="bkopen">Restore a backup</button></div></section>`: '';
 // fixed-height swipeable Hero Window on Home: Workout | Diet (both panes share one CSS Grid row so height never shifts on swipe)
-function homeHeroDeck(d,woHTML){ const tab= ui.homeTab==='diet'? 'diet': 'workout', isD=tab==='diet';
+function homeHeroDeck(d,woHTML){ const V=appView().home;
+  // only one side in use: that pane on its own, with no tabs to swipe between
+  if(V.hero.length<2) return `<section class="hdeck solo" data-tab="${V.hero[0]}"><div class="hpane">${V.hero[0]==='diet'? dietHeroPane(d): woHTML}</div></section>${V.fuel? fuelLine(d): ''}`;
+  const tab= ui.homeTab==='diet'? 'diet': 'workout', isD=tab==='diet';
   const tot= typeof foodTotals==='function'? foodTotals(d): {cal:0,n:0};
   const dMeta= tot.n? `${tot.cal.toLocaleString()} kcal`: 'Calories & macros';
   const dietHTML= typeof dietHeroPane==='function'? dietHeroPane(d): '';
@@ -124,6 +127,8 @@ function viewToday(){
   const total=setsOf(work(items)), done=work(items).reduce((a,it)=>a+doneOf(p,it),0), ws=wkStart(d);
   const strip=`<header class="thd">${weekStrip(d)}</header>`+loadFailCard();
   const actBanner= typeof actDayBanner==='function'? actDayBanner(d): '';
+  // food only: no workout cards, unless one is already underway
+  if(!appView().home.hero.includes('workout')&&!(logCount(p)&&!p.fin)&&ui.live!==d){ SES=null; return strip+`<div class="tview">${homeHeroDeck(d,'')}${homeQuickBar(d)}${actBanner}</div>`; }
   // rest day: swipeable Workout/Diet hero at top, check-in + log activity right underneath
   if(!r.L){ let nx=null; for(let k=1;k<8;k++){ const dt=addD(d,k); if(planOf(dt).L){ nx=dt; break; } }
     const wo=`<section class="hero rest hhero">${scene('night')}<p class="eyebrow">${greet(d)}</p><h1>Rest day</h1><p class="meta">${nx?`Next up: ${esc(dayTitle(nx))}, ${esc(nice(nx,{weekday:'long'}))}`:'Nothing planned this week'}</p>${restKept(d)}

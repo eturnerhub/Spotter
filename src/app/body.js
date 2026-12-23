@@ -225,15 +225,15 @@ function healthRecoveryCard(){ const ws=wkStart(todayISO()), st=wkStretch(ws), l
     <ul class="bstats"><li><b>${Math.round(st.tot/60)}</b><span>min stretching</span></li><li><b>${lv}/10</b><span>daily life load</span></li><li><b>${posDone}/3</b><span>move checks</span></li></ul>
     <p class="note sm">${esc(b.n)}: ${esc(b.a)}${tight.length? ` Tight spots: ${esc(listJoin(tight))}.`:''}${lims.length? ` Protecting: ${esc(listJoin(lims))}.`:''}</p>
     <div class="lrow"><button class="btn ghost sm" data-act="lifeopen">Daily life</button><button class="btn ghost sm" data-act="mobopen">Movement checks</button><button class="btn ghost sm" data-act="pq" data-q="tight">Tight spots</button></div></section>`; }
-function dietAndWeighCard(ft){ const dm=S.prof.dietMode||'off', W=Array.isArray(S.weighIns)? S.weighIns: [], tr=weighTrend();
-  const modeSeg=`<div class="seg sm dmodes" role="group" aria-label="Diet mode">${[['off','Off'],['simple','Simple'],['full','Full macros']].map(([k,n])=>`<button data-act="dietmode" data-v="${k}" aria-pressed="${dm===k}">${n}</button>`).join('')}</div>`;
+function dietAndWeighCard(ft,show){ show=show||'full'; const dm= show==='light'? 'simple': show==='off'? 'off': S.prof.dietMode||'off', W=Array.isArray(S.weighIns)? S.weighIns: [], tr=weighTrend();
+  const modeSeg= show!=='full'? '': `<div class="seg sm dmodes" role="group" aria-label="Diet mode">${[['off','Off'],['simple','Simple'],['full','Full macros']].map(([k,n])=>`<button data-act="dietmode" data-v="${k}" aria-pressed="${dm===k}">${n}</button>`).join('')}</div>`;
   const calSub= ft.preg? (ft.add? `about +${ft.add} kcal for this trimester`: 'maintenance, no cutting back')
     : ft.lact? `includes +${ft.lactAdd} kcal lactation buffer (no deficit)`
     : ft.teen? 'maintenance and growth fueling — growing bodies prioritize fuel, strength, and recovery'
     : ft.lose? `about ${Math.max(0,ft.maint-ft.cal+ft.actKcal+ft.burnKcal).toLocaleString()} under maintenance`
     : ft.gain? 'about +300 kcal for building': 'around maintenance';
   const extras=[ft.burnKcal? `+${ft.burnKcal} kcal from today's workout`: '', ft.actKcal? `+${ft.actKcal} kcal logged activity`: '', ft.wiNudge? `${ft.wiNudge>0?'+':''}${ft.wiNudge} kcal weigh-in trend nudge`: ''].filter(Boolean).join(' · ');
-  const targetsHTML= dm==='off'? `<p class="note">Diet tracking is off. Switch to Simple (Calories &amp; Protein) or Full Macros anytime.</p>`
+  const targetsHTML= show==='off'? '': show==='light'? `<div class="food"><div class="fcal"><b>${ft.cal.toLocaleString()}</b><span>calories a day</span><small>${esc(calSub)}</small></div><ul class="fmac"><li class="p"><b>${ft.pro[0]}–${ft.pro[1]} g</b><span>protein</span></li></ul></div>`: dm==='off'? `<p class="note">Diet tracking is off. Switch to Simple (Calories &amp; Protein) or Full Macros anytime.</p>`
     : `<div class="food"><div class="fcal"><b>${ft.cal.toLocaleString()}</b><span>calories a day</span><small>${esc(calSub)}${extras?` · ${esc(extras)}`:''}</small></div>
         <ul class="fmac"><li class="p"><b>${ft.pro[0]}–${ft.pro[1]} g</b><span>protein</span></li>${dm==='full'?`<li class="c"><b>${ft.carb} g</b><span>carbs</span></li><li class="f"><b>${ft.fat} g</b><span>fat</span></li>`:`<li class="c"><b>${S.unit==='kg'?ft.water+' L':Math.round(ft.water*33.8)+' oz'}</b><span>water</span></li><li class="f"><b>${ft.fiber} g</b><span>fiber</span></li>`}</ul></div>
       <label class="tgl"><input type="checkbox" data-act="diethome"${S.prof.dietHome!==0?' checked':''}><span><b>Show compact fueling strip on Home</b><small>One quiet line at the top of Home</small></span></label>
@@ -250,7 +250,7 @@ function dietAndWeighCard(ft){ const dm=S.prof.dietMode||'off', W=Array.isArray(
     <div class="wrow"><input id="winp" type="number" inputmode="decimal" step=".2" value="${fmt(toU(S.body.lb))}" aria-label="Weight in ${unit()}"><span>${unit()}</span><button class="btn sm mint" data-act="wlog">Log today</button></div>
     <p class="note sm">${esc(wTrendTxt)}</p>
     ${W.length?`<ul class="wlist">${W.slice(-4).reverse().map(x=>`<li><span>${esc(nice(x.d,{month:'short',day:'numeric'}))}</span><b>${fmt(toU(x.lb))} ${unit()}</b><button class="btn xs ghost" data-act="wdel" data-d2="${x.d}" aria-label="Remove">×</button></li>`).join('')}</ul>`:''}</div>`;
-  return `<section class="card zone">${ttl('leaf','Diet & weekly weigh-ins','gold',ft.preg?'Daily targets for pregnancy':ft.lact?'Lactation fueling active':ft.teen?'Growth-safe fueling active':dm==='off'?'Off — tap Simple or Full macros to turn on':'Daily fueling & weight trend')}
+  return `<section class="card zone">${ttl('leaf',show==='off'? 'Weekly weigh-ins': 'Diet & weekly weigh-ins','gold',show==='off'? 'Your weight trend': ft.preg?'Daily targets for pregnancy':ft.lact?'Lactation fueling active':ft.teen?'Growth-safe fueling active':dm==='off'?'Off — tap Simple or Full macros to turn on':'Daily fueling & weight trend')}
     ${modeSeg}${targetsHTML}${wiHTML}
     <p class="note sm">${ft.rough?'Add your age and sex in Body & Measurements for a closer estimate. ':''}Estimates from your height, weight, and training — not medical advice.</p></section>`; }
 function healthModesCard(){ const p=S.prof, sub=inclusiveLine(p), lims=(p.limits||[]).map(k=>LIMITS[k]?LIMITS[k].n:k);
@@ -263,7 +263,7 @@ function healthModesCard(){ const p=S.prof, sub=inclusiveLine(p), lims=(p.limits
     <p class="note">${pills.length?'Active adaptations automatically filter moves, pacing, and fueling to match your needs.':'Tailor workouts for ages 13–17, 60+ longevity, seated / wheelchair training, single-limb training, or joint limits.'}</p>
     ${pills.length?`<div class="chips sm">${pills.map(f=>`<span class="chip" aria-pressed="true">${esc(f)}</span>`).join('')}</div>`:''}
     <div class="lrow"><button class="btn ghost sm" data-act="safetyopen">Manage modes &amp; limits</button></div></section>`; }
-function viewBody(){ const c=trainCtx(), st=stageOf(c), today=todayISO(), ft=foodTargets(today);
+function viewBody(){ const V=appView().progress, c=trainCtx(), st=stageOf(c), today=todayISO(), ft=foodTargets(today);
   const pos=stagePos(c.weeks);
   const stageBar=`<div class="stg"><i class="stgf" style="width:${pos}%"></i>${STAGE_MARKS.map(([w,l],i)=>`<span style="left:${STAGE_AT[i]}%"><b></b><small>${l}</small></span>`).join('')}<em style="left:${pos}%"></em></div>`;
   const stats= c.n? `<ul class="bstats"><li><b>${c.n}</b><span>${c.n===1?'workout':'workouts'}</span></li>${c.mins?`<li><b>${hmTxt(c.mins)}</b><span>training</span></li>`:`<li><b>${plural(Math.max(1,Math.ceil(c.weeks)),'week')}</b><span>training</span></li>`}<li><b>${c.strength!=null&&c.strength>.005?'+'+Math.round(c.strength*100)+'%':c.tr.length?'Steady':'–'}</b><span>${c.tr.length?'average lift strength':'strength trend'}</span></li></ul>`: '';
@@ -271,17 +271,17 @@ function viewBody(){ const c=trainCtx(), st=stageOf(c), today=todayISO(), ft=foo
     <div class="cols"><div>
       ${typeof heroCard==='function'? heroCard(): ''}
       ${ui.bmode==='build'? buildCard(): bodyHero(c)}
-      ${healthRecoveryCard()}
-      <section class="card">${ttl('chart','Your progress','good',c.n?'Your training so far, and what to expect at this stage':'Before your first workout')}
+      ${V.recovery? healthRecoveryCard(): ''}
+      ${V.training? `<section class="card">${ttl('chart','Your progress','good',c.n?'Your training so far, and what to expect at this stage':'Before your first workout')}
         ${stats}
         <div class="bstage"><p class="eyebrow">${c.n?`Week ${Math.max(1,Math.ceil(c.weeks))} · ${plural(c.recent,'workout')} in the last 4 weeks`:'Before your first workout'}</p><h2>${esc(st.h)}</h2><p>${esc(st.t)}</p>
           ${S.prof.exp==='back'&&c.weeks<12?'<details class="more"><summary>Coming back after a break?</summary><p class="bnote">Muscle you built before comes back faster than it took to build. Your muscle fibers keep the extra control centers (nuclei) they gained the first time, a real kind of muscle memory, so they\'re ready to grow again.</p></details>':''}
           ${c.gap!=null&&c.gap>=14?`<p class="bnote">It's been ${plural(c.gap,'day')} since your last workout. Strength and muscle fade slowly, so picking back up now loses very little.</p>`:''}
           ${stageBar}</div>
-        </section>
-      ${liftsCard()}</div>
+        </section>`: ''}
+      ${V.lifts? liftsCard(): ''}</div>
     <div>
-      ${dietAndWeighCard(ft)}
+      ${dietAndWeighCard(ft,V.diet)}
       ${healthModesCard()}
       ${healthStageCard()}
       <details class="card sup bsrc"><summary>Sources</summary><ul class="src">

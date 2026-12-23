@@ -478,11 +478,11 @@ function drawerHTML(){ const g=gearOf(todayISO()), pf=PFOCUS[pfocusOf()], vr=VAR
   return `<div class="drpan" role="dialog" aria-modal="true" aria-label="Menu">
     <div class="drhd"><div class="brand">${LOGO}Spotter</div><button class="iconb sm" data-act="drawer-close" aria-label="Close menu">${ico('x')}</button></div>
     <div class="drbody">
-      <section class="drgrp"><h4>Training Setup</h4>
+      ${appView().menu.training? `<section class="drgrp"><h4>Training Setup</h4>
         ${row('gear','home','Equipment & Loadouts',`${g.name} · ${plural(Object.keys(S.gear.sets).length,'setup')}`)}
         ${row('focus','spark','Focus & Variety',`${pf.n} · ${vr.n}`)}
         ${row('sched','cal','Weekly Schedule & Mode',`${plural(dows.length,'day')} · ${S.prof.mins||30} min · ${AUTO()?"Spotter's plan":'Build my own'}`)}
-      </section>
+      </section>`: ''}
       <section class="drgrp"><h4>Body &amp; Safety</h4>
         ${row('body','body','Body & Measurements',`${hTxt(S.body.hIn)} · ${fmt(toU(S.body.lb))} ${unit()}`)}
         ${row('safety','heart','Limits, Age & Adaptive Modes',`${(S.prof.limits||[]).length? plural(S.prof.limits.length,'limit'): 'No joint limits'} · ${inclusiveLine()!=='Standard'? inclusiveLine(): lifeLine()}`)}
@@ -548,6 +548,7 @@ function openSafetySheet(){ const p=S.prof, age=+p.age||0, teenAuto=age>=13&&age
     <p class="note sm">${esc(PAIN_RULE)}</p>`); }
 function openDisplayPrefs(){
   openSheet(`<div class="shh"><h2>Display &amp; Coaching Preferences</h2><button class="btn ghost sm" data-act="close">Done</button></div>
+    <p class="lbl">What you use Spotter for</p><div class="chips sm" role="group" aria-label="What you use Spotter for">${Object.entries(APPFOCI).map(([k,n])=>`<button class="chip" data-act="appfocus" data-v="${k}" aria-pressed="${(S.appFocus||'both')===k}">${n}</button>`).join('')}</div>
     <div class="setl"><span>Units</span><div class="seg sm" role="group" aria-label="Units"><button data-act="unit" data-v="lb" aria-pressed="${S.unit==='lb'}">lb</button><button data-act="unit" data-v="kg" aria-pressed="${S.unit==='kg'}">kg</button></div></div>
     <div class="setl"><span>Rest between sets<small>Big lifts ~${restSec({m:{quads:1,glutes:1},type:'reps'})}s, smaller moves ~${restSec({m:{biceps:1},type:'reps'})}s</small></span><span class="stepper"><button data-act="rest" data-d="-15" aria-label="Less rest">${PM(-1)}</button><output>${restLab()}</output><button data-act="rest" data-d="15" aria-label="More rest">${PM(1)}</button></span></div>
     <label class="tgl"><input type="checkbox" data-act="sound"${S.sound?' checked':''}><span><b>Sounds</b><small>Countdowns, rest, side changes and moving between moves</small></span></label>

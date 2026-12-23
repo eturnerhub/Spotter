@@ -3564,7 +3564,7 @@ body[data-view=loadouts]{--pg:#43DE9A;--pg2:#45C8E8}
 }
 @media(max-width:899px){
   :root .top{background:none}
-  :root .tabbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}
+  :root .tabbar{display:grid;grid-template-columns:repeat(var(--tabs,4),minmax(0,1fr));gap:2px}
   :root .tab{justify-content:center;min-width:0}
   :root .tabbar .menub{flex-direction:column;gap:3px;font-size:11.5px;padding:6px 4px;border-radius:12px;min-width:0}
   :root .tabbar .menub::before{content:'';position:absolute;left:0;top:22%;bottom:22%;width:1px;background:rgba(255,255,255,.1)}
@@ -3939,6 +3939,25 @@ html:has(body.ses-on),body.ses-on{overscroll-behavior-y:contain}
 .unl span em{display:block;font-style:normal;font-weight:500;font-size:13px}
 /* how a machine counts (modes.js): the value you're setting, big enough to read at arm's length */
 .modev{margin-top:14px} .modev .stepper output{font-size:20px;font-weight:800;color:var(--ink)}
+
+/* ---------- muscle focus, autopilot and what the app shows (autopilot.js, appview.js) ---------- */
+.tab[hidden]{display:none!important}
+:root .mrw.pr .chev{flex:none;width:14px;text-align:center;color:var(--mut);font-style:normal}
+:root .mrw.pr .mrn{flex:1;min-width:0}
+:root .mdial.n2{grid-template-columns:repeat(2,1fr)}
+:root .msec small{font-weight:500;color:var(--mut);margin-left:8px}
+.ptime{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.ptime button{padding:11px 12px;border:1px solid var(--line);border-radius:16px;background:var(--well);color:var(--ink);text-align:left;font:inherit;cursor:pointer;min-width:0}
+.ptime button b{display:block;font-size:15px}.ptime button small{display:block;color:var(--mut);font-size:13px;line-height:1.3;margin-top:2px}
+.ptime button[aria-pressed=true]{border-color:var(--volt);background:color-mix(in srgb,var(--volt) 10%,var(--well))}
+.prl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:16px;background:var(--well)}
+.prl p{margin:0;flex:1 1 180px;font-size:14px;line-height:1.4}
+.apl li{align-items:center}.apl .apd{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--well);color:var(--good)}
+.apl .apd svg{width:20px;height:20px}
+.apl li>div{flex:1;min-width:0}.apl .btn{flex:none;white-space:normal;max-width:96px;line-height:1.2}
+.hdeck.solo .hpane{width:100%}
+:root .hd-grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+:root .hquick.one{grid-template-columns:1fr}
 
 /* ---------- Muscle map: the big model on the Body page (src/fighero.js) ---------- */
 :root .mmodel .hstage{position:relative;height:clamp(300px,50vh,520px);margin:12px 0 0;border-radius:22px;overflow:hidden;touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;
@@ -11899,6 +11918,12 @@ function lifeLine(p){ p=p||S.prof; const T=lifeStage(todayISO(),p), a=[];
 const IMODES={weight:'Weight', plates_per_side:'Plates each side', level:'Pin or level', dial_time:'Dial and time', band:'Band', bw:'No setting'};
 const LV_MAX=20, DIAL_MAX=10;   // numbered stacks go to about 20; dials and dampers go to 10
 
+/* what someone opened Spotter for (S.appFocus): both sides, only training, only food, or lifting with a light food target.
+   appview.js turns this into what shows on each page. */
+const APPFOCI={both:'Training and food', workout:'Training only', diet:'Food only', lifting_light_fuel:'Lifting, light on food'};
+// how a muscle is treated for this 4-week block (S.musclePriority): left to Spotter, brought up, or kept where it is
+const PRIOS={auto:'Auto', focus:'Focus', maintain:'Maintain'}, PRIO_MAX=2;
+
 /* ---------- helpers ---------- */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -12282,14 +12307,17 @@ const mobDue=()=>{ const p=S.prof; return Object.keys(POS).some(k=>['tight','wea
 const prefNo=()=>{ try{ return S&&S.pref? Object.keys(S.pref.no||{}): []; }catch(e){ return []; } };
 const liked=k=>{ try{ return !!(S&&S.pref&&S.pref.like&&S.pref.like[k]); }catch(e){ return false; } };
 /* how much of each muscle you want. Main muscles: skip this week, less, normal, more, most. The smaller ones get their
-   work from other moves unless you ask for more, which adds a move that works them directly. */
+   work from other moves unless you ask for more, which adds a move that works them directly. (autopilot.js) */
 const MINOR={front_delts:{days:['push','upper','full'],moves:['front_raise','seated_ohp','standing_ohp','pike_push_up']},
   traps:{days:['pull','upper','full'],moves:['db_shrug','upright_row']}, forearms:{days:['pull','upper','full'],moves:['hammer_curl']},
   obliques:{days:['full','lower','legs','upper','push','pull'],moves:['plank','dead_bug','lying_leg_raise']},
   lower_back:{days:['lower','legs','full','pull'],moves:['superman','bird_dog']}, adductors:{days:['lower','legs','full'],moves:['sumo_squat','lateral_lunge']}};
-const LVN={'-2':'Skip this week','-1':'Less','0':'Normal','1':'More','2':'Most'};
+const LVN={'-2':'Skip this week','-1':'Maintain','0':'Auto','2':'Focus'};
 // -2 means skipped for the week that starts on ws; a skip lasts one week, then the muscle catches up
-function mLevel(m,ws){ const P=(typeof S!=='undefined'&&S&&S.pref)||{}; ws=ws||wkStart(todayISO()); if((P.skip||{})[m]===ws) return -2; return (P.mus||{})[m]||0; }
+function mLevel(m,ws){ const P=(typeof S!=='undefined'&&S&&S.pref)||{}; ws=ws||wkStart(todayISO()); if((P.skip||{})[m]===ws) return -2; const v=prioOf(m,ws); return v==='focus'? 2: v==='maintain'? -1: 0; }
+// a focus lasts for the 4-week block it was picked in, then everything is back on Auto
+function prioOn(ws){ const P=typeof S!=='undefined'&&S&&S.priorityPlan; if(!P||!P.blk) return false; const n=daysBetween(P.blk,ws||wkStart(todayISO())); return n>=0&&n<28; }
+function prioOf(m,ws){ return prioOn(ws)&&S.musclePriority[m]||'auto'; }
 const wkNo=ws=>{ try{ const w=S.pref.wkno; return w&&w.ws===ws? w.ex: []; }catch(e){ return []; } };
 // how your last few workout ratings shift things: each "too hard" or "too long" trims the weekly sets a little, each
 // "too easy" adds a little, "too much cardio" trims cardio. Only the last six ratings in six weeks count, so it eases back.
@@ -12475,7 +12503,7 @@ function sanitize(d){
   const today=todayISO(), fresh=!d||!d.loadouts;
   const s={v:4, loadouts:{}, week:[null,null,null,null,null,null,null], overrides:{}, subs:{}, mods:{}, extra:{}, order:{}, bonus:{}, focus:null, progress:{}, pref:{no:{},like:{},vol:0,card:0,mus:{},skip:{},str:0,tree:{}}, wfb:{},
     body:clone(DEF_BODY), prof:clone(DEF_PROF), gear:{sets:{},def:''}, loadoutInputModes:{}, gearDay:{}, weeks:{}, wmain:'', rot:{seq:[],start:''}, weekSet:{}, weekGear:{}, unit:'lb',
-    light:{goal:true, every4:false, start:''}, rest:60, sound:true, since:today, missed:{}, fold:{}, sore:{}, acts:{}, food:{}, weighIns:[], mode:'auto', gen:{}, dayx:{}, updatedAt:+(d&&d.updatedAt)||0};
+    light:{goal:true, every4:false, start:''}, rest:60, sound:true, since:today, missed:{}, fold:{}, sore:{}, acts:{}, food:{}, weighIns:[], mode:'auto', appFocus:'both', musclePriority:{}, priorityPlan:{blk:'',time:'cap'}, autoKeep:{ex:{},mus:{}}, gen:{}, dayx:{}, updatedAt:+(d&&d.updatedAt)||0};
   if(fresh){ s.mode='auto'; s.light.start=wkStart(today); const g=cleanGearSet('home01',GEAR_PRESETS.home); s.gear={sets:{[g.id]:g},def:g.id}; const id=newId(); s.weeks[id]={id,name:'Week A',days:s.week,gear:null,c:'ac'}; s.wmain=id; s.rot={seq:[id],start:wkStart(today)}; return s; }
   for(const k in d.loadouts){ const L=d.loadouts[k]; if(!IDRE.test(k)||!L) continue; s.loadouts[k]={id:k, name:String(L.name||'Workout').slice(0,24), items:normItems(L.items)}; if(Object.keys(s.loadouts).length>=60) break; }
   if(Array.isArray(d.week)) for(let i=0;i<7;i++){ const v=d.week[i]; s.week[i]= v&&s.loadouts[v]? v: null; }
@@ -12640,7 +12668,6 @@ function sanitize(d){
   // what you told Spotter about moves and workouts: set aside (didn't like it, or it hurt), liked, more or less work, more or less cardio
   if(d.pref&&typeof d.pref==='object'){ const P=d.pref; for(const k in (P.no||{})) if(EX[k]&&['dis','hurt','pos'].includes(P.no[k])) s.pref.no[k]=P.no[k];
     for(const k in (P.like||{})) if(EX[k]&&!s.pref.no[k]) s.pref.like[k]=1;
-    for(const m in (P.mus||{})) if(MAIN.includes(m)&&[-1,1,2].includes(+P.mus[m])||MINOR[m]&&[1,2].includes(+P.mus[m])) s.pref.mus[m]=+P.mus[m];
     s.pref.skip={}; for(const m in (P.skip||{})) if(MAIN.includes(m)&&DATERE.test(P.skip[m])&&daysBetween(P.skip[m],today)<=14) s.pref.skip[m]=P.skip[m];
     s.pref.str=[-1,1].includes(+P.str)? +P.str: 0;
     if(P.wkno&&DATERE.test(P.wkno.ws||'')&&daysBetween(P.wkno.ws,today)<=7) s.pref.wkno={ws:P.wkno.ws,ex:(Array.isArray(P.wkno.ex)?P.wkno.ex:[]).filter(k=>EX[k]).slice(0,20)};
@@ -12655,6 +12682,16 @@ function sanitize(d){
   const pk=Object.keys(s.progress).sort();
   s.since= DATERE.test(d.since||'')? d.since : (pk[0]&&pk[0]<today? pk[0]: today);
   if(!s.light.start) s.light.start=wkStart(s.since);
+  // what the app shows, and the muscles picked to bring up or hold for this 4-week block (two at most to bring up).
+  // The old dials (less, more, most) become Maintain and Focus for the block in progress
+  if(APPFOCI[d.appFocus]) s.appFocus=d.appFocus;
+  { const blkNow=addD(s.light.start,Math.max(0,Math.floor(daysBetween(s.light.start,today)/28))*28), old=(d.pref||{}).mus||{};
+    let mp=d.musclePriority&&typeof d.musclePriority==='object'? d.musclePriority: null, pp=d.priorityPlan&&typeof d.priorityPlan==='object'? d.priorityPlan: {};
+    if(!mp){ mp={}; pp={blk:blkNow}; for(const m of Object.keys(old).sort((a,b)=>+old[b]-+old[a])) mp[m]= +old[m]>0? 'focus': +old[m]<0? 'maintain': 'auto'; }
+    let n=0; if(DATERE.test(pp.blk||'')&&daysBetween(pp.blk,today)<28) for(const m in mp) if(MAIN.includes(m)||MINOR[m]){ if(mp[m]==='focus'&&n<PRIO_MAX){ s.musclePriority[m]='focus'; n++; } else if(mp[m]==='maintain'&&MAIN.includes(m)) s.musclePriority[m]='maintain'; }
+    s.priorityPlan={blk:Object.keys(s.musclePriority).length? pp.blk: '', time:pp.time==='add'? 'add': 'cap'}; }
+  // the automatic changes you turned down: by exercise and by muscle
+  { const K=d.autoKeep&&typeof d.autoKeep==='object'? d.autoKeep: {}; for(const [f,ok] of [['ex',k=>EX[k]],['mus',m=>MAIN.includes(m)]]) for(const k of Object.keys(K[f]&&typeof K[f]==='object'? K[f]: {}).slice(0,60)) if(ok(k)&&DATERE.test(K[f][k]||'')) s.autoKeep[f][k]=K[f][k]; }
   return s;
 }
 // minutes before S exists (used while migrating)
@@ -13008,7 +13045,7 @@ function toast(msg,undo,more){ const el=$('#toast');
   el.classList.toggle('two',!!more); el.hidden=false; toast.undo=undo||null; toast.at=performance.now(); clearTimeout(toast.t);
   toast.t=setTimeout(hideToast,(undo?4500:2600)+(more?1500:0)); }
 function hideToast(){ const el=$('#toast'); clearTimeout(toast.t); toast.undo=null; if(!el||el.hidden) return; el.hidden=true; }
-function snapshot(){ const b=clone({dayx:S.dayx,gearTmp:S.gearTmp||null,mode:S.mode,loadouts:S.loadouts,weeks:S.weeks,wmain:S.wmain,rot:S.rot,weekSet:S.weekSet,weekGear:S.weekGear,overrides:S.overrides,subs:S.subs,mods:S.mods,extra:S.extra,order:S.order,missed:S.missed,fold:S.fold,focus:S.focus,light:S.light,gearDay:S.gearDay,gear:S.gear,progress:S.progress,prof:S.prof,body:S.body,pref:S.pref,wfb:S.wfb,gen:S.gen,bonus:S.bonus,sore:S.sore,acts:S.acts,weighIns:S.weighIns,food:S.food}); return ()=>{ Object.assign(S,b); S.week=S.weeks[S.wmain].days; BUILD=calcBuild(S.body,false); persist(); render(); }; }
+function snapshot(){ const b=clone({dayx:S.dayx,gearTmp:S.gearTmp||null,mode:S.mode,loadouts:S.loadouts,weeks:S.weeks,wmain:S.wmain,rot:S.rot,weekSet:S.weekSet,weekGear:S.weekGear,overrides:S.overrides,subs:S.subs,mods:S.mods,extra:S.extra,order:S.order,missed:S.missed,fold:S.fold,focus:S.focus,light:S.light,gearDay:S.gearDay,gear:S.gear,progress:S.progress,prof:S.prof,body:S.body,pref:S.pref,wfb:S.wfb,gen:S.gen,bonus:S.bonus,sore:S.sore,acts:S.acts,weighIns:S.weighIns,food:S.food,appFocus:S.appFocus,musclePriority:S.musclePriority,priorityPlan:S.priorityPlan,autoKeep:S.autoKeep,loadoutInputModes:S.loadoutInputModes}); return ()=>{ Object.assign(S,b); S.week=S.weeks[S.wmain].days; BUILD=calcBuild(S.body,false); persist(); render(); }; }
 
 /* ---------- alternatives ---------- */
 function alts(exId,n,skip,g,d){ const cur=EX[exId], dt=d||(typeof ui!=='undefined'&&ui.date)||todayISO(), lim=limSet(dt);
@@ -13956,23 +13993,31 @@ function genFresh(){ const k=(S.updatedAt||0)+'|'+todayISO()+'|'+GENV; if(k!==GE
    Most muscle is built on about 10 to 20 hard sets a muscle a week. New lifters need fewer; recovery (sleep, food,
    stress, age) scales the number; muscles you want to bring up get about 20% more. The week can only hold what your
    sessions have time for, so the targets shrink to fit, with your focus muscles shrinking least. */
-function autoTargets(ws){ genFresh(); if(TGTC[ws]) return TGTC[ws];
+function autoTargets(ws,plain){ genFresh(); const TK=ws+(plain?'|p':''); if(TGTC[TK]) return TGTC[TK];
   const R=RX(), p=S.prof, base={new:10,back:12,reg:14}[p.exp]||12, W=waveOf(ws), per={abs:.8,calves:.8,side_delts:.9,rear_delts:.85}, o={};
   const vb=1+.08*fbBias().vol, am=activeMain(p), amSet=new Set(am);
   // how much you asked for each muscle; a muscle skipped last week catches up this week (half of what it missed, up to 30% more)
-  const LM={'-1':.8,'1':1.2,'2':1.4}, lv=m=>mLevel(m,ws), prev=addD(ws,-7), pv= am.some(m=>mLevel(m,prev)===-2)? wkDoneVol(prev): null; o._cu={};
+  // (a focus adds its sets further down, once it's clear what the week has time for)
+  const LM={'-1':.7}, lv=m=>mLevel(m,ws), on0=m=>amSet.has(m)&&lv(m)===0, prev=addD(ws,-7), pv= am.some(m=>mLevel(m,prev)===-2)? wkDoneVol(prev): null; o._cu={};
   for(const m of MAIN) o[m]= amSet.has(m)? base*R.rec*vb*(R.F.includes(m)?1.15:1)*(per[m]||1)*(LM[lv(m)]||1): 0;
   if(pv) for(const m of am) if(mLevel(m,prev)===-2&&lv(m)!==-2){ o[m]+=Math.min(o[m]*.3,Math.max(0,o[m]-(pv[m]||0))*.5); o._cu[m]=1; }
+  // Autopilot: a muscle that trailed a little over the block gets that bit more (autopilot.js)
+  o._ab={}; if(!plain&&!W.deload) for(const r of trailing(ws)) if(on0(r.m)){ o[r.m]*=1+r.add; o._ab[r.m]=r; }
   // what your training days have time for: about 2.5 minutes a working set (rest included), each set landing on about
   // 1.9 muscles' worth of work (a press works chest, and triceps at half weight)
   let cap=0; for(const i of trainDows()){ const dt=addD(ws,i), X=S.dayx[dt]||{}; if(X.type==='rest') continue; const mins=X.mins||p.mins||30; cap+=Math.max(0,mins-blockMins(mins,false,R))/2.5*1.9; }
   const on=am.filter(m=>lv(m)!==-2), sum=on.reduce((a,m)=>a+o[m],0), fit= cap>0&&sum>cap? cap/sum: 1;
   for(const m of MAIN) o[m]= (!amSet.has(m)||lv(m)===-2)? 0: Math.max(2,Math.round(o[m]*(R.F.includes(m)? Math.min(1,fit*1.15): fit)*W.mult*2)/2);
   // the smaller muscles: only a target of their own when you ask for more (otherwise other moves cover them)
-  for(const m in MINOR){ const l=lv(m); if(l>0&&!(seatedOn(p)&&['adductors','lower_back'].includes(m))) o[m]=Math.round(TARGET[m][0]*(l===1?1.25:1.6)*W.mult*2)/2; }
+  for(const m in MINOR){ const l=lv(m); if(l>0&&!(seatedOn(p)&&['adductors','lower_back'].includes(m))) o[m]=Math.round(TARGET[m][0]*1.4*W.mult*2)/2; }
+  // a focus: about a third more for that muscle, at least 2 sets each day that trains it. The room comes from the smaller moves first, or from a few more minutes
+  o._need=0; o._addMin=0; { const fm=on.filter(m=>lv(m)===2), tot=()=>on.reduce((a,m)=>a+o[m],0), t0=tot(); if(fm.length){ const sq=autoSeq(trainDows().length); for(const m of fm) o[m]=Math.round((o[m]+Math.min(o[m]*.5,Math.max(o[m]*.3,2*sq.filter(t=>ATYPES[t]&&ATYPES[t].ms.includes(m)).length)))*2)/2;
+      const over=Math.max(0,tot()-Math.max(t0,cap>0? cap*W.mult: t0)); o._need=Math.min(12,Math.ceil(over*2.5/Math.max(1,trainDows().length)));
+      if(prioTime()==='add') o._addMin=o._need;
+      else { const b0=Object.assign({},o); let left=over; for(const grp of [on.filter(m=>!fm.includes(m)&&ISO_MUS.has(m)),on.filter(m=>!fm.includes(m)&&!ISO_MUS.has(m))]) for(let g=0; g<40&&left>.4; g++){ const c=grp.filter(m=>o[m]>Math.max(2,b0[m]*.7)).sort((a,b)=>o[b]/b0[b]-o[a]/b0[a])[0]; if(!c) break; o[c]-=.5; left-=.5; } } } }
   const a=on.map(m=>o[m]).sort((x,y)=>x-y), mid=a.length? (a[Math.floor((a.length-1)/2)]+a[Math.ceil((a.length-1)/2)])/2: 0;
   o._mid=mid; o._top=a.length? a[a.length-1]: 0; o._fit=fit; o._ideal=Math.round(base*R.rec);
-  return TGTC[ws]=o; }
+  return TGTC[TK]=o; }
 
 /* ----- what you've done: every logged set of every move, newest first ----- */
 function exHist(){ const k=(S.updatedAt||0)+'|'+GENV; if(HIST&&HISTK===k) return HIST; HIST={}; HISTK=k;
@@ -14328,7 +14373,7 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
   const slotsIn=m=>Math.max(1,dows.filter(x=>ATYPES[seq[dows.indexOf(x)]].ms.includes(m)||(seated&&m==='abs')).length), asked=!!ATYPES[X.type];
   // and never less than a couple of sets for each muscle the day trains: short weeks still cover every main move, and time decides the rest
   for(const m of ms){ const share=(T[m]||0)/(asked? 2: slotsIn(m)), floor=(done[m]||0)>=wk(m)? 0: ['abs','calves'].includes(m)? 1.5: 2; dose[m]=Math.min(cap,Math.max(urg(m),share*.8,floor))*ready[m]*en*(LOWER.includes(m)?legE:1); }
-  const mins=X.mins||S.prof.mins||30, lowE=X.energy==='lo', lift=Math.max(8,(mins-blockMins(mins,false,R))*(lowE?.8:1)*(X.hard===2?.75:X.hard===1?.85:1)*(STg&&STg.s==='post'? STg.ramp: 1)), phase=W.blk%2;   // building back after birth: applied once, here (sets follow time)
+  const mins=X.mins||(S.prof.mins||30)+(T._addMin||0), lowE=X.energy==='lo', lift=Math.max(8,(mins-blockMins(mins,false,R))*(lowE?.8:1)*(X.hard===2?.75:X.hard===1?.85:1)*(STg&&STg.s==='post'? STg.ramp: 1)), phase=W.blk%2;   // building back after birth: applied once, here (sets follow time)
   // standing all day (or heavy calf activity) already worked your calves: skip direct calves today
   if(X.hard||(AG&&AG.legCut>=.3)) dose.calves=0;
   const rem=Object.assign({},dose), used=new Set(), items=[];
@@ -14340,6 +14385,7 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
   const fams=()=>new Set(items.map(x=>FAM[x.ex]).filter(Boolean));
   const HINGE_SPINE=new Set(['bb_rdl','db_rdl','bb_deadlift','kb_deadlift','single_leg_rdl','good_morning','bb_good_morning','kb_swing','bb_row','bb_pendlay_row','db_bent_row']);
   const baseG=S.gear&&S.gear.sets[S.gear.def], delta=deltaGearBetween(g,baseG), useNew=delta.size>0&&!(X.newGear===0);
+  const upd=[];
   const add=(slot,force)=>{ const fm=fams(), tPref=new Set(Object.values((S.pref&&S.pref.tree)||{}));
     const treeLocked=k=>{ const ex=EX[k]; if(!ex||!ex.tree||(ex.tier||1)<5||ex.eq!=='bw') return false;
       if(tPref.has(k)) return false;
@@ -14369,6 +14415,9 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
       const pv=treePrevValid(k,g,lim);
       if(pv&&!used.has(pv)){ why.push(`Stepped down from ${EX[k].name} to ${EX[pv].name} after a tough last session so your reps stay clean.`); k=pv; }
     }
+    // Autopilot: outgrown the heaviest weight here for this one, so a harder version of it takes over from this week
+    { const old=pinned? null: Object.keys(S.autoKeep.ex).find(x=>(STEP_UP[x]||[]).includes(k)&&active.includes(x)); if(old) k=old; }
+    const nu= pinned? null: autoUp(k,d,g,ws); if(nu&&active.includes(nu.to)){ upd.push(nu); k=nu.to; }
     const m=Object.entries(EX[k].m).filter(([x])=>dose[x]!=null).sort((a,b)=>b[1]-a[1]).map(x=>x[0])[0]||topM(k), w=EX[k].m[m]||1, mx= role==='iso'? Math.min(4,R.maxSets): R.maxSets;
     const P=presc(k,role,d,g,{phase,deload:W.deload,energy:X.energy});
     const it={id:gid(items.length,k),ex:k,sets:Math.max(2,Math.min(mx,perMove,Math.round((rem[m]||0)/w))),wt:P.wt,role,pg:P.pg};
@@ -14381,9 +14430,13 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
   const frac=m=>((done[m]||0)+(dose[m]||0)-(rem[m]||0))/Math.max(1,T[m]||1), mOf=slot=>Object.keys(MSLOT).find(m=>MSLOT[m]===slot);
   // the day's moves in order of importance, leaving room for the main lifts' third sets; smaller moves only for muscles still short this week
   for(const slot of daySlots){ if(items.length>=8||(items.length>=3&&minsOf(items)>=lift*.65)) break; const m0=mOf(slot); if(m0&&!ANCH_SLOTS.has(slot)&&frac(m0)>=1) continue; add(slot); }
+  // a muscle in focus gets a move of its own on every day that trains it, even when the big lifts already cover its sets
+  if(!W.deload) for(const m of focusMs(ws)) if(ms.includes(m)&&MSLOT[m]&&(ready[m]==null||ready[m]>=.6)&&!items.some(x=>topM(x.ex)===m&&!ANCH_SLOTS.has(MSLOT[m]))){ const keep=rem[m]; rem[m]=Math.max(rem[m]||0,3); if(!add(MSLOT[m],1)) rem[m]=keep; }
+  // (a muscle you're maintaining keeps its two sets a move: the time goes to the rest)
+  const hold=new Set(MAIN.filter(m=>prioOf(m,ws)==='maintain')), foc=new Set(focusMs(ws));
   // the main lifts get a third set before the day adds more moves
   // (a lighter week keeps its lower set count: none of the time-filling below runs)
-  if(!W.deload) for(const x of items) if(x.role!=='iso'&&x.sets<3&&(ready[topM(x.ex)]==null||ready[topM(x.ex)]>=.6)&&!(AG&&AG.legCut>=.3&&LOWER.includes(topM(x.ex)))){ x.sets++; if(minsOf(items)>lift-3){ x.sets--; break; } for(const [mm,ww] of Object.entries(EX[x.ex].m)) rem[mm]=(rem[mm]||0)-ww; }
+  if(!W.deload) for(const x of items) if(x.role!=='iso'&&x.sets<3&&!hold.has(topM(x.ex))&&(ready[topM(x.ex)]==null||ready[topM(x.ex)]>=.6)&&!(AG&&AG.legCut>=.3&&LOWER.includes(topM(x.ex)))){ x.sets++; if(minsOf(items)>lift-3){ x.sets--; break; } for(const [mm,ww] of Object.entries(EX[x.ex].m)) rem[mm]=(rem[mm]||0)-ww; }
   // time left: a move for whatever is furthest behind today, then extra sets where the need is still open
   for(const m of ms.filter(m=>(rem[m]||0)>=2).sort((a,b)=>rem[b]-rem[a])) if(items.length<8&&minsOf(items)<lift-4) add(MSLOT[m],1);
   // still time: another move from the day's list rather than a fifth set of one (different angles grow a muscle more evenly)
@@ -14396,11 +14449,14 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
       // a hard day or heavy leg activity leaves the legs at what they got: no extra leg moves to fill the time
       if(m0&&(X.hard||(AG&&AG.legCut>=.3))&&LOWER.includes(m0)) continue;
       const keep=rem[m0]; if(m0) rem[m0]=Math.max(rem[m0]||0,2.5); if(!add(slot)&&m0) rem[m0]=keep; } }
-  let guard= W.deload? 99: 0; while(guard++<30){ const c=items.filter(x=>x.sets<(x.role==='iso'?3:4)&&(rem[topM(x.ex)]||0)>=.6).sort((a,b)=>(rem[topM(b.ex)]-b.sets*.6)-(rem[topM(a.ex)]-a.sets*.6))[0]; if(!c) break;
+  let guard= W.deload? 99: 0; while(guard++<30){ const c=items.filter(x=>x.sets<(x.role==='iso'?3:4)&&!hold.has(topM(x.ex))&&(rem[topM(x.ex)]||0)>=.6).sort((a,b)=>(rem[topM(b.ex)]-b.sets*.6)-(rem[topM(a.ex)]-a.sets*.6))[0]; if(!c) break;
     c.sets++; if(minsOf(items)>lift){ c.sets--; break; } for(const [mm,ww] of Object.entries(EX[c.ex].m)) rem[mm]=(rem[mm]||0)-ww; }
   const ideal=m=>(T[m]||1)/Math.max(.4,T._fit||1), short=m=>((done[m]||0)+(dose[m]||0)-(rem[m]||0))/ideal(m);
-  guard= lowE||W.deload||X.hard? 99: 0; while(guard++<30){ const c=items.filter(x=>x.sets<(x.role==='iso'?4:R.maxSets)&&ms.includes(topM(x.ex))&&topM(x.ex)!=='abs'&&ready[topM(x.ex)]>=.6).sort((a,b)=>(short(topM(a.ex))+a.sets*.12)-(short(topM(b.ex))+b.sets*.12))[0]; if(!c) break;
+  guard= lowE||W.deload||X.hard? 99: 0; while(guard++<30){ const c=items.filter(x=>x.sets<(x.role==='iso'?4:R.maxSets)&&!hold.has(topM(x.ex))&&ms.includes(topM(x.ex))&&topM(x.ex)!=='abs'&&ready[topM(x.ex)]>=.6).sort((a,b)=>(short(topM(a.ex))+a.sets*.12)-(short(topM(b.ex))+b.sets*.12))[0]; if(!c) break;
     c.sets++; if(minsOf(items)>lift){ c.sets--; break; } for(const [mm,ww] of Object.entries(EX[c.ex].m)) rem[mm]=(rem[mm]||0)-ww; }
+  // a focus always shows: its moves get one more set, taken from a smaller move when the time is full
+  if(!W.deload) for(const m of foc){ const x=items.filter(q=>topM(q.ex)===m&&(ready[m]==null||ready[m]>=.6)&&q.sets<(q.role==='iso'?4:R.maxSets)).sort((a,b)=>a.sets-b.sets)[0]; if(!x) continue; x.sets++;
+    if(minsOf(items)>lift+1){ const c=items.filter(q=>q!==x&&!foc.has(topM(q.ex))&&q.sets>2).sort((a,b)=>(a.role==='iso'?0:1)-(b.role==='iso'?0:1)||b.sets-a.sets)[0]; if(c) c.sets--; else x.sets--; } }
   // a position you can't hold yet: one move that builds the strength for it, on days that train those muscles
   if(!W.deload) for(const pk in POS){ const P=POS[pk]; if(!['weak','hard'].includes(mobOf(null,pk))||!P.days.includes(type)) continue;
     const k=P.build.find(x=>EX[x]&&!used.has(x)&&!lim.has(x)&&avail(x,g)&&!(FAM[x]&&fams().has(FAM[x]))); if(!k) continue;
@@ -14466,6 +14522,7 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
   if(sore.length) why.push(`Nothing today loads your sore ${mList(sore.slice(0,4))}.`);
   const dnIt=items.find(x=>x.pg&&x.pg[0]==='down');
   if(dnIt&&!W.deload) why.push(`${EX[dnIt.ex].name} ${/reps$/.test(dnIt.pg[1])? 'asks for fewer reps': 'goes a step lighter'}: last time fell short of the target. Clean reps at a weight you control build you faster than grinding out bad ones${/slow/.test(dnIt.pg[1])?', and going slow keeps the lighter weight challenging':''}.`);
+  for(const u of upd) if(items.some(x=>x.ex===u.to)) why.push(`${EX[u.to].name} takes over from ${EX[u.from].name}: ${u.did} was clean, and this one asks more of the same weight.`);
   const upIt=items.find(x=>x.pg&&x.pg[0]==='up');
   if(upIt&&!W.deload) why.push(`${EX[upIt.ex].name} goes up ${upIt.pg[1].replace('+','')}: you beat last time's target.`);
   if(W.deload) why.push(W.auto? 'A lighter week: your sets fell short often lately, a sign fatigue is building. Fewer sets at slightly lighter weights let you recover and come back stronger.'
@@ -14489,7 +14546,7 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
   else if(ad==='one_leg') why.unshift(`One-Leg Mode (${S.prof.adaptSide==='l'?'Left':'Right'}): lower-body lifts tailored for single-leg and supported machine training; upper body trains normally.`);
   if(teen) why.unshift('Teen Mode (13–17): technique-first 8–15 rep ranges and steady form before adding weight.');
   else if(sen) why.unshift(senCap? 'Senior / Longevity Mode: longer warm-up and brief balance primer while keeping your full training progression.': 'Senior / Longevity Mode: joint-friendly lifts, controlled tempo, longer warm-up, and a brief balance primer.');
-  return {type,name:dayNameFor(type,items),items,why,W,planned,mins}; }
+  return {type,name:dayNameFor(type,items),items,why,W,planned,mins,upd:upd.filter(u=>items.some(x=>x.ex===u.to))}; }
 // the day's name follows what it actually trains: a "push" day that ended up half pulling is an upper body day
 function dayNameFor(type,items){ const v=loVol(items), sm=ms=>ms.reduce((a,m)=>a+(v[m]||0),0);
   const P=sm(['chest','side_delts','triceps','front_delts']), Q=sm(['lats','upper_back','rear_delts','biceps','traps']), U=P+Q, L=sm(['quads','hamstrings','glutes','calves','adductors']), t=U+L||1;
@@ -14714,6 +14771,197 @@ const kcalTxt=k=> k<1? '0': `~${(k<100? Math.max(5,Math.round(k/5)*5): Math.roun
    adding a workout's calories on top would count it twice. With this on, the average comes out and what you actually burn
    goes in on the day: less on rest days, more after a workout. Never in Teen Mode, pregnancy or while breastfeeding. */
 const burnCredOn=(p,d)=>{ p=p||S.prof; const T=lifeStage(d||todayISO(),p); return !!p.burnCredit&&calOn(p)&&!(T&&T.s==='preg')&&!lactOn(p); };
+
+/* ---------- what the app shows ----------
+   One place decides which tabs, Home cards and Health cards appear for what someone uses Spotter for (S.appFocus). Pages ask
+   appView() and never check S.appFocus themselves. Nothing is deleted by switching: hidden pages keep their data. A workout
+   that's underway always stays in reach. */
+function appView(f){ f=APPFOCI[f]? f: APPFOCI[S.appFocus]? S.appFocus: 'both'; const lift=f!=='diet', food=f==='both'||f==='diet', light=f==='lifting_light_fuel';
+  return {focus:f,
+    tabs:{today:true, plan:lift, progress:true},
+    // hero: which panes the card at the top of Home has. fuel: one line with calories and protein instead of the food pane
+    home:{hero:[lift&&'workout',food&&'diet'].filter(Boolean), fuel:light, mood:lift, activity:true, coach:lift, list:lift, week:lift, recovery:lift},
+    progress:{lifts:lift, training:lift, recovery:lift, body:true, diet:food? 'full': light? 'light': 'off'},
+    menu:{training:lift}}; }
+function setAppFocus(f){ if(!APPFOCI[f]||S.appFocus===f) return; S.appFocus=f; const V=appView(); if(!V.tabs.plan&&['plan','builder','exercises'].includes(ui.view)) ui.view='today'; ui.homeTab=V.home.hero[0]; }
+// lifting with a light food target: the two numbers that matter, and nothing to log
+function fuelLine(d){ const ft=foodTargets(d); return `<button class="hdiet lite" data-go="progress"><div class="hd-top"><span class="hd-t">${ico('leaf')}<b>Food today</b></span></div><div class="hd-grid two"><span><b>${ft.cal.toLocaleString()}</b><small>kcal</small></span><span><b>${ft.pro[0]}–${ft.pro[1]}g</b><small>protein</small></span></div></button>`; }
+
+/* ---------- what you want more of, and what Spotter changes by itself ----------
+   MUSCLE FOCUS  S.musclePriority says focus or maintain (nothing saved = auto) for the 4-week block it was picked in, two in
+   focus at most; after that everything is back on auto by itself. autoTargets (auto.js) turns it into sets: about a third
+   more for a focus, 30% fewer to maintain. When the week is already full the room comes from the smaller moves (priorityPlan.time
+   'cap') or from a few more minutes ('add').
+   AUTOPILOT     Nothing here is saved: it's read from what you logged, so it can't drift from it. Each new week can bring
+   a harder version of a lift you've outgrown (autoUp) and a little more for a muscle that trailed (trailing).
+   autopilotReceipt(week) lists it all; keepPreviousExercise(move) turns one down for good, no questions asked. */
+const prioTime=()=> S.priorityPlan&&S.priorityPlan.time==='add'? 'add': 'cap';
+const focusMs=ws=>[...MAIN,...Object.keys(MINOR)].filter(m=>prioOf(m,ws)==='focus');
+const prioMs=ws=>[...MAIN,...Object.keys(MINOR)].filter(m=>prioOf(m,ws)!=='auto');
+const prioEnds=()=> S.priorityPlan&&S.priorityPlan.blk? addD(S.priorityPlan.blk,27): '';
+// false when it can't be: a third focus
+function setPriority(m,v){ if(!PRIOS[v]||!(MAIN.includes(m)||(MINOR[m]&&v!=='maintain'))) return false; const ws=wkStart(todayISO());
+  if(v==='focus'&&prioOf(m,ws)!=='focus'&&focusMs(ws).length>=PRIO_MAX) return false;
+  // left over from an earlier block: start clean
+  if(!prioOn(ws)) S.musclePriority={};
+  if(v==='auto') delete S.musclePriority[m]; else S.musclePriority[m]=v;
+  S.priorityPlan={blk:Object.keys(S.musclePriority).length? blockStart(waveOf(ws)): '', time:prioTime()}; GENV++; return true; }
+function resetPriority(){ S.musclePriority={}; S.priorityPlan={blk:'',time:prioTime()}; GENV++; }
+// minutes a session would need to keep everything and still bring the focus up
+const prioMin=ws=>(autoTargets(ws||wkStart(todayISO()))._need)||0;
+
+/* ----- outgrown a lift -----
+   The heaviest weight you have for a move, every set at the top of its reps or past it (15 or more), nothing missed and not
+   marked hard. More reps still work, but a harder version of the same lift gets more from the same weight. In Teen Mode it
+   takes two sessions like that in a row; joint-friendly senior plans stay with the moves they know. Bodyweight skills climb
+   their own ladder (treeEval, core.js). Decided by what was logged before the week starts, so a week never changes midway. */
+const STEP_UP={goblet_squat:['kb_double_front_squat','bulgarian_split_squat','reverse_lunge'], kb_goblet_squat:['kb_double_front_squat','kb_rack_split_squat','bulgarian_split_squat'], heel_elev_squat:['bulgarian_split_squat','reverse_lunge'], sumo_squat:['bulgarian_split_squat','reverse_lunge'],
+  split_squat:['bulgarian_split_squat'], reverse_lunge:['bulgarian_split_squat'], step_up:['bulgarian_split_squat'], kb_reverse_lunge:['kb_rack_split_squat','bulgarian_split_squat'],
+  db_rdl:['single_leg_rdl'], kb_deadlift:['kb_rdl','kb_single_leg_rdl','single_leg_rdl'], kb_rdl:['kb_single_leg_rdl','single_leg_rdl'],
+  standing_calf_raise:['single_leg_calf_raise'], seated_calf_raise:['single_leg_calf_raise'],
+  db_curl:['incline_db_curl','concentration_curl'], hammer_curl:['incline_db_curl','concentration_curl'], lateral_raise:['db_leaning_lat_raise'], db_floor_press:['db_bench_press']};
+// one session's sets of a move: all of them on the heaviest weight, clean, at or past n reps
+const sesClean=(h,n)=> !!h&&!h.miss&&h.f!=='h'&&h.sets.length>=2&&h.sets.every(x=>(x.r||0)>=Math.max(n,x.pr||0)&&Math.abs((x.w||0)-h.sets[0].w)<.01);
+function maxedOut(k,ws,g){ const ex=EX[k], ld=(NEED[k]||{}).load; if(!ex||ex.type!=='reps'||!ld||ex.pw||levelOn(k,g)) return null;
+  const own=ownW(k,g), H=(exHist()[k]||[]).filter(h=>h.d<ws&&h.sets.some(x=>x.w>0)), h=H[0]; if(!own.length||!h||daysBetween(h.d,ws)>42) return null;
+  const n=Math.max(15,repRange('anchor',k,0)[1]), top=h.sets[0].w; if(own.some(w=>w>top+.01)||!sesClean(h,teenOn()? 15: n)) return null;
+  if(teenOn()&&!sesClean(H[1],15)) return null;
+  return {w:top, r:Math.min(...h.sets.map(x=>x.r)), d:h.d, n:H.filter(x=>sesClean(x,n)).length}; }
+function autoUp(k,d,g,ws){ if(!STEP_UP[k]||(S.autoKeep.ex||{})[k]||(seniorOn()&&!seniorCapable())) return null; ws=ws||wkStart(d);
+  const m=maxedOut(k,ws,g); if(!m) return null; const lim=limSet(d);
+  const to=STEP_UP[k].find(x=>{ if(!EX[x]||lim.has(x)||!avail(x,g)||avail(x,g)==='bw') return false;
+    // tried and too much last time: stay with the one you had for a few weeks
+    const h=lastExp(x,ws); return !(h&&(h.f==='h'||h.miss)&&daysBetween(h.d,ws)<=21); });
+  return to? {from:k,to,did:`${wDisp(m.w)} × ${m.r}`,d:m.d}: null; }
+
+/* ----- a muscle that trails -----
+   Over the finished weeks of this block (or the last one, early in a new block): a muscle that got 60 to 90% of its sets
+   while the rest of the body got theirs. Weeks with missed workouts don't count, since then everything is behind. */
+function trailing(ws){ if(!AUTO()) return []; const W=waveOf(ws), b0=blockStart(W), now=wkStart(todayISO());
+  const wks=(from,n)=>Array.from({length:n},(_,i)=>addD(from,i*7)).filter(w=>w<ws&&w>=wkStart(S.since)&&(w<now||(w===now&&weekDone(w)))&&weekFull(w));
+  let use=wks(b0,W.wib); if(use.length<2&&W.wib<2) use=wks(addD(b0,-28),4); if(use.length<2) return [];
+  const got={}, asked={}; for(const w of use){ const T=autoTargets(w,1), v=wkDoneVol(w); for(const m of MAIN) if(T[m]>0){ got[m]=(got[m]||0)+Math.min(v[m]||0,T[m]*1.3); asked[m]=(asked[m]||0)+T[m]; } }
+  const f=Object.keys(asked).map(m=>({m,f:got[m]/asked[m]})), mid=f.map(x=>x.f).sort((a,b)=>a-b)[Math.floor(f.length/2)]||0;
+  if(mid<.8) return [];
+  return f.filter(x=>x.f>=.6&&x.f<.9&&x.f<mid-.08&&!(S.autoKeep.mus||{})[x.m]).sort((a,b)=>a.f-b.f).slice(0,3)
+    .map(x=>({m:x.m, f:Math.round(x.f*100)/100, add:Math.round(Math.min(.2,Math.max(.08,.95-x.f))*100)/100, weeks:use.length})); }
+// (counted from your training days, without building any past workouts: those would ask for their own targets, and so on back)
+const weekFull=w=> wkDates(w).filter(hasWork).length>=.75*trainDows().length;
+const weekDone=w=>{ const t=todayISO(); return !trainDows().some(i=>addD(w,i)>=t&&!hasWork(addD(w,i))); };
+
+/* ----- the receipt -----
+   What changed by itself for a week: next week by default once this one is underway. autoUpgrades holds new versions of a lift
+   (kind 'move') and heavier weights ('weight'); autoRebalances the muscles that got a bit more, in sets a week. */
+function autopilotReceipt(ws){ const now=wkStart(todayISO()); ws=ws||addD(now,7); const R={ws, autoUpgrades:[], autoRebalances:[]}; if(!AUTO()) return R; const seen=new Set();
+  for(const d of wkDates(ws)){ if(hasWork(d)) continue; const L=planOf(d).L; if(!L||!L.auto||L.rec) continue; const g=gearOf(d);
+    for(const u of ((L.A||{}).upd||[])) if(!seen.has(u.from)){ seen.add(u.from); R.autoUpgrades.push({kind:'move',d,from:u.from,to:u.to,fromName:EX[u.from].name,toName:EX[u.to].name,did:u.did,keep:u.from,
+      why:`You did ${u.did} cleanly. ${EX[u.to].name} makes the same weight count for more.`}); }
+    for(const it of L.items){ if(!it.pg||it.pg[0]!=='up'||seen.has(it.ex)) continue; seen.add(it.ex); const h=lastExp(it.ex,d), lv=it.lv!=null, w0=h? Math.max(...h.sets.map(x=>lv? x.lv||0: x.w||0)): 0; if(!(w0>0)) continue;
+      const a=lv? `level ${w0}`: wDisp(w0), b=lv? `level ${it.lv}`: wDisp(+it.wt); if(a===b) continue;
+      R.autoUpgrades.push({kind:'weight',d,ex:it.ex,from:a,to:b,fromName:a,toName:b,name:EX[it.ex].name,did:`${a} × ${Math.min(...h.sets.map(x=>x.r||0))}`,keep:null,why:`You hit every rep at ${a}.`}); } }
+  const T=autoTargets(ws), P=autoTargets(ws,1); for(const m in (T._ab||{})) if(T[m]>P[m]) R.autoRebalances.push({muscle:m,name:mName(m),from:P[m],to:T[m],add:Math.round((T[m]-P[m])*2)/2,weeks:T._ab[m].weeks,keep:m,why:`Got about ${Math.round(T._ab[m].f*100)}% of its sets over the last ${plural(T._ab[m].weeks,'week')}.`});
+  return R; }
+// turn an automatic change down: the lift stays as it was, or the muscle keeps its usual sets. Undone the same way
+function keepPreviousExercise(k,on){ const f=EX[k]? 'ex': 'mus'; if(on===false) delete S.autoKeep[f][k]; else S.autoKeep[f][k]=todayISO(); unlockUpcoming(); GENV++; }
+// the choice a focus brings when the week is already full, and what's in focus right now
+function prioTimeHTML(ws){ const T=autoTargets(ws), n=T._need||0, t=prioTime(), min=S.prof.mins||30; if(!n) return `<p class="note sm">It fits in your ${min} minutes.</p>`;
+  return `<div class="ptime" role="group" aria-label="How to make room"><button data-act="priotime" data-v="cap" aria-pressed="${t==='cap'}"><b>Keep ${min} minutes</b><small>Smaller moves give up a few sets</small></button><button data-act="priotime" data-v="add" aria-pressed="${t==='add'}"><b>Add ${n} min</b><small>Everything stays</small></button></div>`; }
+function prioLine(ws){ const f=focusMs(ws), k=prioMs(ws).filter(m=>prioOf(m,ws)==='maintain'); if(!f.length&&!k.length) return '';
+  return `<div class="prl"><p>${f.length? `<b>In focus:</b> ${esc(mList(f))}. `: ''}${k.length? `<b>Maintaining:</b> ${esc(mList(k))}. `: ''}Until ${esc(nice(prioEnds(),{month:'short',day:'numeric'}))}.</p><button class="btn xs ghost" data-act="prioreset">Back to Auto</button></div>`; }
+// one quiet card on the Train page: this week's changes and what's lined up, or nothing at all
+function autopilotCard(){ if(!AUTO()) return ''; const now=wkStart(todayISO()), A=autopilotReceipt(now), B=autopilotReceipt(addD(now,7)), key=u=>(u.keep||u.ex)+u.kind+u.to, had=new Set(A.autoUpgrades.map(key)), hadM=new Set(A.autoRebalances.map(r=>r.muscle));
+  const up=u=>`<li><span class="athumb sm">${figSVG(u.kind==='move'? u.to: u.ex,1)}</span><div><b>${esc(u.kind==='move'? u.toName: u.name)}</b><small>${u.kind==='move'? `Instead of ${esc(u.fromName)}. ${esc(u.why)}`: `${esc(u.from)} to ${esc(u.to)}. ${esc(u.why)}`}</small></div>${u.keep? `<button class="btn xs ghost" data-act="apkeep" data-v="${u.keep}">Keep old</button>`: ''}</li>`;
+  const rb=r=>`<li><span class="apd g-${GRP(r.muscle)}" aria-hidden="true">${ico('up')}</span><div><b>${esc(r.name)}, ${fmt(r.add)} more ${r.add===1?'set':'sets'}</b><small>${esc(r.why)}</small></div><button class="btn xs ghost" data-act="apkeep" data-v="${r.muscle}">Leave as is</button></li>`;
+  const sec=(h,R,f)=>{ const L=[...R.autoUpgrades.filter(f[0]).sort((a,b)=>(a.kind==='move'? 0: 1)-(b.kind==='move'? 0: 1)).slice(0,4).map(up),...R.autoRebalances.filter(f[1]).map(rb)]; return L.length? `<h4 class="msec">${h}</h4><ul class="mmoves apl">${L.join('')}</ul>`: ''; };
+  const all=()=>true, body=sec('This week',A,[all,all])+sec('Lined up for next week',B,[u=>!had.has(key(u)),r=>!hadM.has(r.muscle)]);
+  const kept=Object.keys(S.autoKeep.ex).length+Object.keys(S.autoKeep.mus).length;
+  return body||kept? `<section class="card zone apcard">${ttl('spark','Moving up on its own','good','From what you logged. Nothing to tap.')}${body}${kept? `<button class="btn ghost sm" data-act="apreset">Let Spotter change ${plural(kept,'thing')} you kept</button>`: ''}</section>`: ''; }
+
+/* ---------- what a change would do to your plan ----------
+   previewPlanImpact(state, patch) answers "what happens if I change this?" before anything is saved. It never touches the
+   state it's given: it builds the next 7 days with and without the change and compares them.
+   patch, any mix of:  dow [0-6] or days, mins, split          the schedule
+                       gear {id, add:[...], remove:[...], db:[...], one:[...]}   equipment in one place
+                       pfocus, variety, sports, disc           what you train for
+                       life, lifeT                             daily strain
+                       limits                                  joints to look after
+                       musclePriority {muscle:'focus'}, priorityTime 'cap'|'add'
+   Returns {changed, minutesDelta:'+4 min/session', minutes:{before,after,delta}, swaps:[{from,to,reason,...}], added, dropped,
+   gains:[...], tradeoffs:[...], undoSnapshot}. commitPlan(patch) saves the same change and hands back that undoSnapshot;
+   revertPlan(undoSnapshot) puts everything back. */
+const PLAN_KEYS=['prof','body','gear','gearDay','pref','light','dayx','gen','mode','appFocus','musclePriority','priorityPlan','autoKeep','loadoutInputModes','pendingNewGear'];
+const PROF_PATCH=['mins','split','pfocus','variety','sports','disc','life','lifeT','limits'];
+// run something as if st were your data, then put everything back however it ends
+function withState(st,fn){ const keep=S; S=st; GENV++; try{ return fn(); } finally { S=keep; GENV++; } }
+// a copy that's safe to build plans from: what a change can touch is copied through, the long history only at its top level
+function planCopy(st){ const o=Object.assign({},st); for(const k of PLAN_KEYS) if(st[k]!==undefined) o[k]=clone(st[k]);
+  o.progress={}; for(const d in st.progress) o.progress[d]=Object.assign({},st.progress[d]); return o; }
+// apply a patch to a copy, cleaned the same way saved data is
+function patchPlan(st,patch){ const o=planCopy(st), P=Object.assign({},patch), p=o.prof;
+  for(const k of PROF_PATCH) if(P[k]!==undefined) p[k]=clone(P[k]); if(P.prof) Object.assign(p,clone(P.prof));
+  if(Array.isArray(P.dow)) p.dow=P.dow.slice(); else if(P.days) p.dow=DAYMAP[Math.max(1,Math.min(7,Math.round(P.days)))].slice();
+  if(P.gear){ const id=P.gear.id||o.gear.def, g=o.gear.sets[id]; if(g){ const T=v=>({dataset:{v}});
+    for(const k of P.gear.add||[]) if(!hasEq(g,k)) slotEdit(g,'tog',T(k)); for(const k of P.gear.remove||[]) if(hasEq(g,k)) slotEdit(g,'tog',T(k));
+    if(P.gear.db){ g.db=P.gear.db.slice().sort((a,b)=>a-b); g.has.db=1; } if(P.gear.one) g.one=P.gear.one.slice(); o.gear.sets[id]=cleanGearSet(id,g); } }
+  // (your data is cleaned as a whole when it's saved; here only the parts that changed, with no history to read through)
+  const c=sanitize({loadouts:{},prof:p,body:o.body,gear:o.gear,light:o.light,since:o.since}); o.prof=c.prof; o.gear=c.gear;
+  if(P.musclePriority) withState(o,()=>{ if(P.resetPriority||!prioOn(wkStart(todayISO()))) resetPriority(); const E=Object.entries(P.musclePriority); for(const [m,v] of E.filter(x=>x[1]!=='focus').concat(E.filter(x=>x[1]==='focus'))) setPriority(m,v); });
+  if(P.priorityTime) o.priorityPlan.time=P.priorityTime==='add'? 'add': 'cap';
+  return o; }
+// days to come are built fresh from the plan; anything you've already started stays as it is
+const freshAhead=o=>{ const t=todayISO(); for(const d of Object.keys(o.gen||{})) if(d>=t&&!logCount((o.progress||{})[d]||{})) delete o.gen[d]; return o; };
+// the next 7 days as they'd come out: each workout's moves and length, and sets a week by muscle
+function planAhead(o){ return withState(o,()=>{ const t=todayISO(), days=[], vol={}; let mins=0;
+  for(let i=hasWork(t)?1:0, n=0;n<7;i++,n++){ const d=addD(t,i), L=planOf(d).L; if(!L||L.rec) continue; const items=itemsFor(d), lift=items.filter(x=>partOf(exOf(x))==='main'&&!exOf(x).nc&&!x.primer); if(!items.length) continue;
+    const m=minsOf(items); mins+=m; days.push({d,name:L.name,mins:m,lift:lift.map(x=>x.ex),sets:lift.reduce((a,x)=>a+x.sets,0)}); for(const x of lift) addVol(vol,x,1); }
+  const ws=wkStart(t), T=AUTO()? autoTargets(ws): {}, g=gearOf(t); return {days,vol,mins:days.length? Math.round(mins/days.length): 0,cap:(o.prof.mins||30)+(T._addMin||0),lim:limSet(t),g,unl:unlocks(g),cardio:RX().cardio.wk,auto:AUTO()}; }); }
+const gearPieces=(a,b)=>EQUIP.map(x=>x[0]).filter(k=>k!=='machines'&&hasEq(b,k)&&!hasEq(a,k));
+const usesPiece=(ex,k)=>{ const n=NEED[ex]||{}, al=EQ_ALIAS.find(a=>a.includes(k))||[k]; return (n.need||[]).flat().concat(n.load||[]).some(q=>al.includes(q)||{bb:'barbell',ez:'ez_bar',kb:'kettlebell',stack:'cable'}[q]===k); };
+// why one move replaced another, in a few words
+function swapWhy(from,to,A,B,x){ const P=x.patch, low=k=>EQN[k].replace(/ \(.*/,'').toLowerCase();
+  if(!avail(from,B.g)){ const k=x.lost.find(q=>usesPiece(from,q)); return k? `Needs the ${low(k)}`: x.dbCh? 'Needs a weight you don\'t have here': 'Needs gear you don\'t have here'; }
+  { const k=x.got.find(q=>usesPiece(to,q)&&!avail(to,A.g)); if(k) return `Uses your ${low(k)}`; }
+  if(B.lim.has(from)&&!A.lim.has(from)){ const l=x.lims.find(q=>LIMITS[q]); return l? `Easier on your ${LIMITS[l].n.toLowerCase()}`: 'Easier on your joints'; }
+  if(x.focus.length&&x.focus.some(m=>(EX[to].m[m]||0)>(EX[from].m[m]||0))) return `More for your ${mLow(x.focus.find(m=>(EX[to].m[m]||0)>(EX[from].m[m]||0)))}`;
+  if(P.musclePriority||P.priorityTime) return 'Makes room for your focus';
+  if(P.sports||P.disc) return x.sport? `Helps with ${x.sport}`: 'Fits what you train for';
+  if(P.life!=null||P.lifeT) return 'Fits the days you have';
+  if(P.variety) return {explorer:'Something fresh',focused:'Sticks with what you know',balanced:'A steadier mix'}[x.st.prof.variety]||'A steadier mix';
+  if(P.pfocus) return `Fits a ${PFOCUS[x.st.prof.pfocus].n.toLowerCase()} focus`;
+  if(P.mins) return `Fits ${x.st.prof.mins} minutes`;
+  if(P.dow||P.days||P.split) return 'Fits the new week';
+  return x.got.length||x.dbCh? 'A better fit for your gear': 'Fits the new plan'; }
+function previewPlanImpact(state,patch){ patch=patch||{}; const st0=freshAhead(planCopy(state)), st1=freshAhead(patchPlan(state,patch)), A=planAhead(st0), B=planAhead(st1);
+  const undoSnapshot=planSnap(state), nA=A.days.length, nB=B.days.length;
+  // minutes: the time you've set is what counts; how long the sessions really come out only when that moves by itself
+  const capD=B.auto? B.cap-A.cap: 0, estD=B.mins-A.mins, delta=capD||(Math.abs(estD)>=4? estD: 0), after=capD||!delta? (B.auto? B.cap: B.mins): B.mins;
+  const x={patch,st:st1,got:gearPieces(A.g,B.g),lost:gearPieces(B.g,A.g),dbCh:String(A.g.db)!==String(B.g.db)||String(A.g.one||'')!==String(B.g.one||''),
+    lims:(st1.prof.limits||[]).filter(l=>!(state.prof.limits||[]).includes(l)), focus:withState(st1,()=>focusMs(wkStart(todayISO()))).filter(m=>!withState(st0,()=>focusMs(wkStart(todayISO()))).includes(m)),
+    sport:Object.keys(st1.prof.sports||{}).filter(k=>!(state.prof.sports||{})[k]).map(k=>SPORT[k].n.toLowerCase())[0]||''};
+  // on the same days, moves are matched up day by day (leaving out ones that only traded days); on different days, over the whole week
+  const same=A.days.every((q,i)=>B.days[i]&&B.days[i].d===q.d), swaps=[], seen=new Set(), wA=new Set(A.days.flatMap(q=>q.lift)), wB=new Set(B.days.flatMap(q=>q.lift));
+  const rows=same&&nA===nB? A.days.map((a,i)=>[a.lift,B.days[i].lift]): [[[...wA],[...wB]]];
+  for(const [la,lb] of rows){
+    const out=la.filter(k=>!lb.includes(k)), inn=lb.filter(k=>!la.includes(k));
+    const pairs=out.flatMap(f=>inn.map(t=>[f,t,cosSim(EX[f].m,EX[t].m)])).filter(q=>q[2]>.3).sort((p,q)=>q[2]-p[2]), uf=new Set(), ut=new Set();
+    for(const [f,t] of pairs){ if(uf.has(f)||ut.has(t)) continue; uf.add(f); ut.add(t); const key=f+'>'+t; if(seen.has(key)||(wB.has(f)&&wA.has(t))) continue; seen.add(key);
+      swaps.push({from:EX[f].name,to:EX[t].name,reason:withState(st1,()=>swapWhy(f,t,A,B,x)),fromId:f,toId:t}); } }
+  const added=[...wB].filter(k=>!wA.has(k)&&!swaps.some(q=>q.toId===k)), dropped=[...wA].filter(k=>!wB.has(k)&&!swaps.some(q=>q.fromId===k));
+  // the plain pills: what you gain, what gives a little
+  const gains=[], tradeoffs=[], S5=v=>Math.round(v);
+  if(nB!==nA){ const n=Math.abs(nB-nA); (nB>nA? gains: tradeoffs).push(nB>nA? `${n} more training ${n===1?'day':'days'}`: `${n} fewer training ${n===1?'day':'days'}`); (nB>nA? tradeoffs: gains).push(nB>nA? `${n} fewer rest ${n===1?'day':'days'}`: `${n} more rest ${n===1?'day':'days'}`); }
+  if(B.unl!==A.unl) (B.unl>A.unl? gains: tradeoffs).push(`${Math.abs(B.unl-A.unl)} ${B.unl>A.unl?'more':'fewer'} moves to pick from`);
+  if(x.lims.length) gains.push(`Easier on your ${listJoin(x.lims.slice(0,2).map(l=>LIMITS[l].n.toLowerCase()))}`);
+  const dv=MAIN.concat(Object.keys(MINOR)).map(m=>[m,S5((B.vol[m]||0)-(A.vol[m]||0))]).filter(([m,v])=>Math.abs(v)>=2&&(MAIN.includes(m)||x.focus.includes(m))).sort((a,b)=>(x.focus.includes(b[0])-x.focus.includes(a[0]))||Math.abs(b[1])-Math.abs(a[1]));
+  for(const [m,v] of dv.filter(q=>q[1]>0).slice(0,2)) gains.push(`${v} more sets a week for ${mLow(m)}`); for(const [m,v] of dv.filter(q=>q[1]<0).slice(0,2)) tradeoffs.push(`${-v} fewer sets a week for ${mLow(m)}`);
+  if(B.auto&&Math.abs(B.cardio-A.cardio)>=5) (B.cardio>A.cardio? gains: tradeoffs).push(`${Math.abs(Math.round(B.cardio-A.cardio))} min ${B.cardio>A.cardio?'more':'less'} cardio a week`);
+  if(delta<0) gains.push(`${-delta} min shorter each time`); else if(delta>0) tradeoffs.push(`${delta} min longer each time`);
+  return {changed:!!(delta||swaps.length||added.length||dropped.length||nA!==nB||gains.length||tradeoffs.length), minutesDelta: delta? `${delta>0?'+':'−'}${Math.abs(delta)} min/session`: `Stays at ${after} min`, minutes:{before:after-delta,after,delta},
+    swaps, added:added.map(k=>EX[k].name), dropped:dropped.map(k=>EX[k].name), gains:gains.slice(0,4), tradeoffs:tradeoffs.slice(0,4), undoSnapshot}; }
+// everything a plan change can touch, as plain data that can be kept and put back
+const planSnap=st=>{ const o={}; for(const k of PLAN_KEYS) if(st[k]!==undefined) o[k]=clone(st[k]); return o; };
+function commitPlan(patch){ const undo=planSnap(S), n=patchPlan(S,patch); for(const k of PLAN_KEYS) if(n[k]!==undefined) S[k]=n[k]; unlockUpcoming(); persist(); render(); return undo; }
+function revertPlan(undo){ for(const k of PLAN_KEYS) if(undo&&undo[k]!==undefined) S[k]=clone(undo[k]); GENV++; persist(); render(); }
 
 /* ---------- Plan: the week is where you change things; the month is the overview ---------- */
 // limits, in sets: weekly growth range 10 to 20, a ceiling past which recovery suffers, and a per-session ceiling
@@ -15245,8 +15493,8 @@ function shapeCard(ws,T,dows,seq){ const R=RX(), view=ui.shapeV==='str'? 'str': 
   const lvBtns=(act,id,lab,canDn,canUp)=>`<span class="mlv"><button data-act="${act}" data-m="${id}" data-d="-1" aria-label="Less ${esc(lab)}"${canDn?'':' disabled'}>${PM(-1)}</button><button data-act="${act}" data-m="${id}" data-d="1" aria-label="More ${esc(lab)}"${canUp?'':' disabled'}>${PM(1)}</button></span>`;
   let body='';
   if(view==='mus'){ const f={}; for(const m of MSHOW) f[m]=M[m].f;
-    const row=m=>{ const x=M[m], lv=mLevel(m,ws), minor=!MAIN.includes(m), pct=Math.min(100,x.f/1.2*100), tag= lv===-2? 'Skip this week': lv? LVN[lv]: T._cu&&T._cu[m]? 'Catching up': minor&&!T[m]? 'From other moves': '';
-      return `<li class="mrw${lv?' adj':''}${lv===-2?' skip':''}"><button class="mrn" data-act="mus" data-m="${m}"><span class="mn">${esc(mName(m))}${tag?`<em class="${lv===-2?'sk':lv?'up':''}">${tag}</em>`:''}</span><span class="mtr"><i style="width:${pct}%;background:${lv===-2?'transparent':heat(Math.min(1,x.f))}"></i>${x.tg?`<b style="left:${100/1.2}%"></b>`:''}</span><small>${fmt(x.v)}<span>/${fmt(x.tg)}</span></small></button>${lvBtns('mlv',m,mLow(m),minor? lv>0: lv>-2,lv<2)}</li>`; };
+    const row=m=>{ const x=M[m], lv=mLevel(m,ws), minor=!MAIN.includes(m), pct=Math.min(100,x.f/1.2*100), tag= lv===-2? 'Skip this week': lv? LVN[lv]: T._cu&&T._cu[m]? 'Catching up': T._ab&&T._ab[m]? 'A bit more': minor&&!T[m]? 'From other moves': '';
+      return `<li class="mrw pr${lv?' adj':''}${lv===-2?' skip':''}"><button class="mrn" data-act="mus" data-m="${m}"><span class="mn">${esc(mName(m))}${tag?`<em class="${lv===-2?'sk':lv?'up':''}">${tag}</em>`:''}</span><span class="mtr"><i style="width:${pct}%;background:${lv===-2?'transparent':heat(Math.min(1,x.f))}"></i>${x.tg?`<b style="left:${100/1.2}%"></b>`:''}</span><small>${fmt(x.v)}<span>/${fmt(x.tg)}</span></small></button><i class="chev" aria-hidden="true">›</i></li>`; };
     const grp=[['push','Push'],['pull','Pull'],...(seatedOn()?[]:[['legs','Legs']]),['core','Core']].map(([g,n])=>`<div class="mgp g-${g}"><h4>${n}</h4><ul>${MSHOW.filter(m=>GRP(m)===g).map(row).join('')}</ul></div>`).join('');
     // cardio and stretching, under the muscles
     const C=cardioWhy(), cw=cardioWeek(ws), cl={off:0,less:1,auto:2,more:3}[S.prof.cardio||'auto'], stw=wkStretch(ws), stTot=stw.tot, sl= S.prof.stretch===0? 0: 2+((S.pref||{}).str||0);
@@ -15254,14 +15502,14 @@ function shapeCard(ws,T,dows,seq){ const R=RX(), view=ui.shapeV==='str'? 'str': 
       <li class="mrw xr${cl!==2?' adj':''}"><span class="mrn" role="group"><span class="mn"><span class="mnh">${ico('heart','hrt')}Cardio</span><em class="${cl!==2?'up':''}">${['Off','Less','Normal','More'][cl]}${R.cardio.walk>=15?', plus walks on rest days':''}</em></span><span class="mtr">${C.per?`<i style="width:${Math.min(100,cw/60/Math.max(1,C.per*dows.length)*100/1.2)}%;background:#FF7A6B"></i><b style="left:${100/1.2}%"></b>`:''}</span><small>${Math.round(cw/60)}<span> min</span></small></span>${lvBtns('clv','c','cardio',cl>0,cl<3)}</li>
       ${cl<2&&C.fatJob?`<li class="mwarn">${ico('heart')}<span>With fat to lose, less cardio means slower fat loss. Lifting still counts, and easy walks on rest days help.</span></li>`:''}
       <li class="mrw xr${sl!==2?' adj':''}"><button class="mrn" data-act="shapev" data-v="str"><span class="mn"><span class="mnh">${ico('leaf','blu')}Stretching</span><em class="${sl!==2?'up':''}">${['Off','Light','Normal','More'][sl]}</em></span><span class="mtr"><i style="width:${Math.min(100,stTot/1500*100)}%;background:${blueOf(Math.min(1,stTot/1500))}"></i></span><small>${Math.round(stTot/60)}<span> min</span></small></button>${lvBtns('slv','s','stretching',sl>0,sl<3)}</li></ul></div>`;
-    body=`<div class="fam tapmap">${bodySVG(f,1)}<div class="dleg"><span>Little</span><i></i><span>Full target</span></div></div><div class="mgps">${grp}${xtra}</div><p class="note mkey"><b></b>marks what each muscle needs this week. Tap a muscle for its moves.</p>`; }
+    body=`<div class="fam tapmap">${bodySVG(f,1)}<div class="dleg"><span>Little</span><i></i><span>Full target</span></div></div><div class="mgps">${grp}${xtra}</div><p class="note mkey"><b></b>marks what each muscle needs this week. Tap a muscle for its moves, or to focus on it.</p>${prioLine(ws)}`; }
   else { const st=wkStretch(ws), mx=Math.max(1,...Object.values(st.m)), ma=Math.max(60,...Object.values(st.area)), tight=effTight();
     const row=t=>{ const sec=st.area[t]||0, on=(S.prof.tight||[]).includes(t), auto=!on&&tight.includes(t);
       return `<li class="mrw${on||auto?' adj':''}"><span class="mrn"><span class="mn">${esc(TIGHT[t].n)}${on?'<em class="up">Extra</em>':auto?'<em class="up">Extra, for a position</em>':''}</span><span class="mtr"><i style="width:${Math.min(100,sec/ma*100)}%;background:${blueOf(sec/ma)}"></i></span><small>${minsTxt(sec)}</small></span><button class="xbtn${on?' on':''}" data-act="ptight" data-v="${t}" aria-pressed="${on}">${on?'Extra on':'Extra'}</button></li>`; };
     body=`<div class="fam tapmap blue">${bodySVG(st.m,mx,null,(m,v)=> v>0? blueOf(v/mx): '')}<div class="dleg blu"><span>A little</span><i></i><span>The most</span></div></div>
       <div class="mgps one"><div class="mgp g-x"><h4>Stretched this week</h4><ul>${Object.keys(TIGHT).map(row).join('')}</ul></div></div>
       <p class="note">Each cool-down stretches what just worked. Extra puts a spot's stretch in every cool-down and its loosening moves in warm-ups.</p>`; }
-  const P=S.pref||{}, changed= Object.keys(P.mus||{}).length||Object.keys(P.skip||{}).length||P.str||(S.prof.cardio&&S.prof.cardio!=='auto')||S.prof.stretch===0||(P.wkno&&P.wkno.ex.length);
+  const P=S.pref||{}, changed= prioMs(ws).length||Object.keys(P.skip||{}).length||P.str||(S.prof.cardio&&S.prof.cardio!=='auto')||S.prof.stretch===0||(P.wkno&&P.wkno.ex.length);
   const outNote= typeof actWorkedNote==='function'? actWorkedNote(ws): '';
   return `<section class="card zone shape">${ttl('body','Shape your plan','legs','Your week, every muscle, and what goes around them')}${sched}${tabs}${body}${outNote?`<p class="actnote">${esc(outNote)}</p>`:''}
     ${changed?`<button class="btn ghost sugg" data-act="sugreset">${ico('spark')}Go back to Spotter's suggestion</button>`:''}</section>`; }
@@ -15278,7 +15526,7 @@ function blockCard(ws,W){ const nx=(W.blk+1)%2, [na,nb]=repRange('anchor','',nx)
 /* how the plan is built, at a glance: one tile per decision, a big number on each, and what decided it. Tap a tile
    for the longer story. Then the four rules every workout follows, as a picture. */
 function howCard(ws,T,W,R,dows,seq){ const p=S.prof, C=cardioWhy(), [a,b]=repRange('anchor','',W.blk%2), pos=Object.keys(POS).filter(k=>mobOf(null,k)&&mobOf(null,k)!=='ok').length, swapped=posLim(p).length;
-  const adj=Object.keys((S.pref||{}).mus||{}).length+prefNo().length+Object.keys((S.pref||{}).like||{}).length;
+  const adj=prioMs(ws).length+prefNo().length+Object.keys((S.pref||{}).like||{}).length;
   const ch=xs=>xs.filter(Boolean).map(x=>`<i>${esc(x)}</i>`).join('');
   const tiles=[
     ['cal',dows.length,dows.length===1?'day':'days',`${ATYPES[seq[0]]?[...new Set(seq.map(t=>ATYPES[t].n))].join(' and '):''}`,ch([`${p.mins||30} min each`,SPLITN[p.split]||'Spotter picks']),'Your days and minutes set the shape: fewer days means each workout covers more of the body. More days lets each one focus.'],
@@ -15287,7 +15535,7 @@ function howCard(ws,T,W,R,dows,seq){ const p=S.prof, C=cardioWhy(), [a,b]=repRan
     ['heart',C.wk,'min',`cardio a week`,ch([C.fatJob?'Fat to lose':'Heart health',p.move==='sit'&&'Desk days',p.cardio&&p.cardio!=='auto'&&`Set to ${CARDS[p.cardio].toLowerCase()}`]),C.fatJob?'With fat to lose, cardio burns energy your lifting doesn\'t. Short bursts or steady work at the end of a workout, and easy walks on rest days.':'You\'re lean, so cardio stays short: enough for your heart without eating into the energy that builds muscle.'],
     ['moon',`${Math.round(R.rec*100)}%`,'','recovery',ch([SLEEPS[p.sleep],STRESS[p.stress]&&`${STRESS[p.stress]} stress`]),'Muscle is built while you recover. Sleep and stress set how much training your body can bounce back from, and the sets follow.'],
     ['body',pos?swapped:'All',pos?'moves':'',pos?'swapped for positions you can reach':'positions open',ch(Object.keys(POS).filter(k=>mobOf(null,k)&&mobOf(null,k)!=='ok').map(k=>`${POS[k].n}: ${mobOf(null,k)}`)),pos?'Moves that need a position you can\'t get into yet wait, and stretches or strength work build toward it. Spotter asks you to check again every three weeks.':'You can get into every position, so every move is open. Check How you move in Profile if that changes.'],
-    ['swap',adj,adj===1?'change':'changes','you made',ch([Object.keys((S.pref||{}).mus||{}).length&&'Muscle dials',prefNo().length&&'Moves set aside',Object.keys((S.pref||{}).like||{}).length&&'Favorites']),'Your dials, favorites and set-aside moves go into every workout Spotter builds.']];
+    ['swap',adj,adj===1?'change':'changes','you made',ch([prioMs(ws).length&&'Muscle focus',prefNo().length&&'Moves set aside',Object.keys((S.pref||{}).like||{}).length&&'Favorites']),'Your focus, favorites and set-aside moves go into every workout Spotter builds.']];
   const tile=([ic,big,unit,lab,chips,more])=>`<details class="ht"><summary><span class="hti">${ico(ic)}</span><span class="htv"><b>${esc(String(big))}</b>${unit?`<span>${esc(unit)}</span>`:''}</span><span class="htl">${esc(lab)}</span>${chips?`<span class="htc">${chips}</span>`:''}</summary><p>${esc(more)}</p></details>`;
   const rules=[['up','Top of the range','Heavier next time'],['check','Inside the range','One more rep'],['down','Fell short','A step lighter'],['restart','Stuck three times','A fresh variation']];
   return `<section class="card zone howc">${ttl('spark','How your plan works','gold','Tap any tile for the story behind it')}<div class="htg">${tiles.map(tile).join('')}</div>
@@ -15319,10 +15567,12 @@ function musSheet(m){ const W=musWeek(m), ws=W.ws, Tt=autoTargets(ws), main=MAIN
   // Spotter's read on it: one line, from where it stands and how your profile sets it
   const sug= lv===-2? `Skipped this week. Next week it catches up about half of what it missed, so the month stays on pace.`
     : Tt._cu&&Tt._cu[m]? 'Catching up from last week\'s skip: a few extra sets this week.'
-    : !main&&!(Tt[m]>0)? (fr>=1? `Your other moves already give it about ${fmt(tot)} sets. Nothing to add.`: `Other moves give it about ${fmt(tot)} sets. More adds a move that works it directly.`)
-    : fr<.6&&lv>=0? (Tt._fit<.95? `Light because time is tight: ${plural(trainDows().length,'day')} of ${S.prof.mins||30} minutes. More minutes or another day adds room.`: 'Light this week. Spotter adds sets in the days left; More would make it a priority.')
-    : lv>0&&fr<.8? 'Asked for more, but the sessions are full this week. More minutes, or less of something else, makes room.'
-    : fr>1.3? 'More than it needs this week, mostly from moves that also work other muscles. Less trims it.'
+    : !main&&!(Tt[m]>0)? (fr>=1? `Your other moves already give it about ${fmt(tot)} sets. Nothing to add.`: `Other moves give it about ${fmt(tot)} sets. Focus adds a move that works it directly.`)
+    : fr<.6&&lv>=0? (Tt._fit<.95? `Light because time is tight: ${plural(trainDows().length,'day')} of ${S.prof.mins||30} minutes. More minutes or another day adds room.`: 'Light this week. Spotter adds sets in the days left.')
+    : Tt._ab&&Tt._ab[m]? `It trailed a little over the last ${plural(Tt._ab[m].weeks,'week')}, so Spotter gives it a bit more this week.`
+    : lv>0? 'A focus for this block: about a third more than usual.'
+    : lv===-1? 'Held where it is this block. Muscle keeps on far fewer sets than it took to build.'
+    : fr>1.3? 'More than it needs this week, mostly from moves that also work other muscles.'
     : 'Right where your profile puts it.';
   const pips=r=>Array.from({length:Math.min(12,r.done+r.plan)},(_,i)=>`<i class="${i<r.done?'d':'p'}"></i>`).join('');
   const out=wkNo(ws), futureEx=new Set(); for(const d of wkDates(ws)) if(d>=todayISO()&&!hasWork(d)&&!S.gen[d]) for(const it of itemsFor(d)) futureEx.add(it.ex);
@@ -15333,14 +15583,14 @@ function musSheet(m){ const W=musWeek(m), ws=W.ws, Tt=autoTargets(ws), main=MAIN
     : `<p class="note">Nothing this week works ${esc(mLow(m))}.</p>`)
     + (out.length? `<h4 class="msec">Left out this week</h4><ul class="mmoves">${out.map(k=>`<li><span class="athumb sm">${figSVG(k,1)}</span><div><b>${esc(EX[k].name)}</b><small>Back next week</small></div><div class="mma"><button class="btn xs ghost" data-act="wkno" data-ex="${k}" data-m="${m}">Bring back</button></div></li>`).join('')}</ul>`: '');
   const why=[R.rec<.95? ['moon','Recovery trims it']: R.rec>1.02? ['moon','Good recovery adds to it']: ['moon','Set by your recovery'], ['clock',`${S.prof.mins||30} min workouts`], R.F.includes(m)? ['up','A focus for you']: null].filter(Boolean);
-  const ladder= main? [-2,-1,0,1,2]: [0,1,2];
-  const dial=`<h4 class="msec">How much you want</h4><div class="seg mdial n${ladder.length}" role="group" aria-label="How much ${esc(mLow(m))}">${ladder.map(v=>`<button data-act="mlvset" data-m="${m}" data-v="${v}" aria-pressed="${lv===v}">${v===-2?'Skip':v===0&&!main?'Other moves':LVN[v]}</button>`).join('')}</div>`;
+  const cur=prioOf(m,ws), dial=AUTO()? `<h4 class="msec">How to treat it<small>until ${esc(nice(prioOn(ws)? prioEnds(): addD(blockStart(waveOf(ws)),27),{month:'short',day:'numeric'}))}</small></h4><div class="seg mdial n${main?3:2}" role="group" aria-label="How to treat ${esc(mLow(m))}">${Object.entries(PRIOS).filter(([k])=>main||k!=='maintain').map(([k,n])=>`<button data-act="prio" data-m="${m}" data-v="${k}" aria-pressed="${cur===k}">${n}</button>`).join('')}</div>
+    ${cur==='focus'? prioTimeHTML(ws): ''}${main? `<button class="btn ghost sm" data-act="mskip" data-m="${m}" aria-pressed="${lv===-2}">${lv===-2? 'Bring it back this week': 'Skip it this week'}</button>`: ''}`: '';
   return `<div class="musheet g-${g}">${head}${sum}${dayc}<p class="msug">${ico('spark')}<span>${esc(sug)}</span></p>${main?`<ul class="mwhy">${why.map(([ic,t])=>`<li>${ico(ic)}<span>${esc(t)}</span></li>`).join('')}</ul>`:''}${dial}${moves}</div>`; }
 function autoHome(){ const today=todayISO(), ws=wkStart(today), W=waveOf(ws), T=autoTargets(ws), dows=trainDows(), seq=autoSeq(dows.length), R=RX();
   const days=wkDates(ws).map(d=>{ const r=planOf(d), st= hasWork(d)? 'done': d===today? (r.L?'now':'rest'): d<today? (r.L&&d>=S.since?'missed':'rest'): r.L? 'next': 'rest'; return {d,r,st}; });
   return `<header class="phd mast m-build">${pageHead('spark','Plan','Your plan','gold')}<p class="meta">Spotter builds each workout fresh from your logged sets, your recovery and the time and equipment you have that day.</p></header>
     <div class="cols"><div>${weekCard(ws,days,dows)}${shapeCard(ws,T,dows,seq)}</div>
-    <div>${blockCard(ws,W)}${howCard(ws,T,W,R,dows,seq)}
+    <div>${autopilotCard()}${blockCard(ws,W)}${howCard(ws,T,W,R,dows,seq)}
       <section class="card zone">${ttl('edit','Build your own instead','plain','Make your own workouts and weeks, and schedule them yourself')}
         <p class="note">Your logs, profile and equipment stay. You can switch back to Spotter's plan any time.</p><button class="btn ghost" data-act="mode" data-v="custom">Use my own workouts</button></section></div></div>`; }
 
@@ -15569,11 +15819,11 @@ function checkIns(d){ const today=todayISO(), p=S.progress[d], rows=[]; if(d!==t
   const T=tmpOn(d); if(T) rows.push([S.gear.sets[T.g].icon||'custom',`${S.gear.sets[T.g].name} ${T.to===d?'today':'through '+nice(T.to,{weekday:'long'})}`,`Then back to ${S.gear.sets[S.gear.def].name}. Tap to change or end it`,'data-act="gearpick"']);
   return rows.map(([ic,h,t,go])=>`<button class="ckin" ${go}>${ico(ic)}<span><b>${esc(h)}</b><small>${esc(t)}</small></span><i class="chev" aria-hidden="true">›</i></button>`).join(''); }
 // Home daily check-in + Log Activity action bar (placed directly below Today's Workout)
-function homeQuickBar(d){ const r=roughOf(d), acts= typeof actsFor==='function'? actsFor(d): [];
+function homeQuickBar(d){ const V=appView().home, r=roughOf(d), acts= typeof actsFor==='function'? actsFor(d): [];
   const cLabel= r? ROUGH[r].n: "How's today going?";
   const cSub= r? 'Lighter plan active': 'Energy, shift, or cramps';
   const aSub= acts.length? `${plural(acts.length,'activity')} logged`: 'Golf, hike, sport, chores';
-  return `<div class="hquick"><button class="hqb mood${r?' on':''}" data-act="rough"><span class="hqi">${ico('body')}</span><span><b>${esc(cLabel)}</b><small>${esc(cSub)}</small></span></button><button class="hqb act${acts.length?' on':''}" data-act="actopen" data-d2="${d}"><span class="hqi">${ico('out')}</span><span><b>Log activity</b><small>${esc(aSub)}</small></span></button></div>`; }
+  return `<div class="hquick${V.mood?'':' one'}">${V.mood? `<button class="hqb mood${r?' on':''}" data-act="rough"><span class="hqi">${ico('body')}</span><span><b>${esc(cLabel)}</b><small>${esc(cSub)}</small></span></button>`: ''}<button class="hqb act${acts.length?' on':''}" data-act="actopen" data-d2="${d}"><span class="hqi">${ico('out')}</span><span><b>Log activity</b><small>${esc(aSub)}</small></span></button></div>`; }
 // optional Daily Fueling card on Home (distinct warm-emerald nutrition surface; aligned 4-column bar so nothing dangles)
 function homeDietStrip(d){ const dm=S.prof.dietMode||'off'; if(dm==='off'||S.prof.dietHome===0) return '';
   const ft=foodTargets(d), tag= ft.burnKcal? `+${ft.burnKcal} workout`: ft.actKcal? `+${ft.actKcal} activity`: ft.lact? 'Lactation buffer': ft.preg? 'Pregnancy': ft.teen? 'Growth fueling': ft.lose? 'Fat-loss': 'Training';
@@ -15606,7 +15856,10 @@ function notesCard(rows,title){
 // saved data that couldn't be opened: say so, and offer it as a backup file (it's never written over)
 const loadFailCard=()=> LOADERR? `<section class="card loadfail"><h3>Your saved data couldn't be opened</h3><p>It's kept safe on this device, and nothing will be saved over it. Save it as a backup file now, then restore it after Spotter updates.</p><div class="lrow"><button class="btn mint" data-act="rescuedl">Save it as a backup file</button><button class="btn ghost" data-act="bkopen">Restore a backup</button></div></section>`: '';
 // fixed-height swipeable Hero Window on Home: Workout | Diet (both panes share one CSS Grid row so height never shifts on swipe)
-function homeHeroDeck(d,woHTML){ const tab= ui.homeTab==='diet'? 'diet': 'workout', isD=tab==='diet';
+function homeHeroDeck(d,woHTML){ const V=appView().home;
+  // only one side in use: that pane on its own, with no tabs to swipe between
+  if(V.hero.length<2) return `<section class="hdeck solo" data-tab="${V.hero[0]}"><div class="hpane">${V.hero[0]==='diet'? dietHeroPane(d): woHTML}</div></section>${V.fuel? fuelLine(d): ''}`;
+  const tab= ui.homeTab==='diet'? 'diet': 'workout', isD=tab==='diet';
   const tot= typeof foodTotals==='function'? foodTotals(d): {cal:0,n:0};
   const dMeta= tot.n? `${tot.cal.toLocaleString()} kcal`: 'Calories & macros';
   const dietHTML= typeof dietHeroPane==='function'? dietHeroPane(d): '';
@@ -15628,6 +15881,8 @@ function viewToday(){
   const total=setsOf(work(items)), done=work(items).reduce((a,it)=>a+doneOf(p,it),0), ws=wkStart(d);
   const strip=`<header class="thd">${weekStrip(d)}</header>`+loadFailCard();
   const actBanner= typeof actDayBanner==='function'? actDayBanner(d): '';
+  // food only: no workout cards, unless one is already underway
+  if(!appView().home.hero.includes('workout')&&!(logCount(p)&&!p.fin)&&ui.live!==d){ SES=null; return strip+`<div class="tview">${homeHeroDeck(d,'')}${homeQuickBar(d)}${actBanner}</div>`; }
   // rest day: swipeable Workout/Diet hero at top, check-in + log activity right underneath
   if(!r.L){ let nx=null; for(let k=1;k<8;k++){ const dt=addD(d,k); if(planOf(dt).L){ nx=dt; break; } }
     const wo=`<section class="hero rest hhero">${scene('night')}<p class="eyebrow">${greet(d)}</p><h1>Rest day</h1><p class="meta">${nx?`Next up: ${esc(dayTitle(nx))}, ${esc(nice(nx,{weekday:'long'}))}`:'Nothing planned this week'}</p>${restKept(d)}
@@ -17310,11 +17565,11 @@ function drawerHTML(){ const g=gearOf(todayISO()), pf=PFOCUS[pfocusOf()], vr=VAR
   return `<div class="drpan" role="dialog" aria-modal="true" aria-label="Menu">
     <div class="drhd"><div class="brand">${LOGO}Spotter</div><button class="iconb sm" data-act="drawer-close" aria-label="Close menu">${ico('x')}</button></div>
     <div class="drbody">
-      <section class="drgrp"><h4>Training Setup</h4>
+      ${appView().menu.training? `<section class="drgrp"><h4>Training Setup</h4>
         ${row('gear','home','Equipment & Loadouts',`${g.name} · ${plural(Object.keys(S.gear.sets).length,'setup')}`)}
         ${row('focus','spark','Focus & Variety',`${pf.n} · ${vr.n}`)}
         ${row('sched','cal','Weekly Schedule & Mode',`${plural(dows.length,'day')} · ${S.prof.mins||30} min · ${AUTO()?"Spotter's plan":'Build my own'}`)}
-      </section>
+      </section>`: ''}
       <section class="drgrp"><h4>Body &amp; Safety</h4>
         ${row('body','body','Body & Measurements',`${hTxt(S.body.hIn)} · ${fmt(toU(S.body.lb))} ${unit()}`)}
         ${row('safety','heart','Limits, Age & Adaptive Modes',`${(S.prof.limits||[]).length? plural(S.prof.limits.length,'limit'): 'No joint limits'} · ${inclusiveLine()!=='Standard'? inclusiveLine(): lifeLine()}`)}
@@ -17380,6 +17635,7 @@ function openSafetySheet(){ const p=S.prof, age=+p.age||0, teenAuto=age>=13&&age
     <p class="note sm">${esc(PAIN_RULE)}</p>`); }
 function openDisplayPrefs(){
   openSheet(`<div class="shh"><h2>Display &amp; Coaching Preferences</h2><button class="btn ghost sm" data-act="close">Done</button></div>
+    <p class="lbl">What you use Spotter for</p><div class="chips sm" role="group" aria-label="What you use Spotter for">${Object.entries(APPFOCI).map(([k,n])=>`<button class="chip" data-act="appfocus" data-v="${k}" aria-pressed="${(S.appFocus||'both')===k}">${n}</button>`).join('')}</div>
     <div class="setl"><span>Units</span><div class="seg sm" role="group" aria-label="Units"><button data-act="unit" data-v="lb" aria-pressed="${S.unit==='lb'}">lb</button><button data-act="unit" data-v="kg" aria-pressed="${S.unit==='kg'}">kg</button></div></div>
     <div class="setl"><span>Rest between sets<small>Big lifts ~${restSec({m:{quads:1,glutes:1},type:'reps'})}s, smaller moves ~${restSec({m:{biceps:1},type:'reps'})}s</small></span><span class="stepper"><button data-act="rest" data-d="-15" aria-label="Less rest">${PM(-1)}</button><output>${restLab()}</output><button data-act="rest" data-d="15" aria-label="More rest">${PM(1)}</button></span></div>
     <label class="tgl"><input type="checkbox" data-act="sound"${S.sound?' checked':''}><span><b>Sounds</b><small>Countdowns, rest, side changes and moving between moves</small></span></label>
@@ -17635,15 +17891,15 @@ function healthRecoveryCard(){ const ws=wkStart(todayISO()), st=wkStretch(ws), l
     <ul class="bstats"><li><b>${Math.round(st.tot/60)}</b><span>min stretching</span></li><li><b>${lv}/10</b><span>daily life load</span></li><li><b>${posDone}/3</b><span>move checks</span></li></ul>
     <p class="note sm">${esc(b.n)}: ${esc(b.a)}${tight.length? ` Tight spots: ${esc(listJoin(tight))}.`:''}${lims.length? ` Protecting: ${esc(listJoin(lims))}.`:''}</p>
     <div class="lrow"><button class="btn ghost sm" data-act="lifeopen">Daily life</button><button class="btn ghost sm" data-act="mobopen">Movement checks</button><button class="btn ghost sm" data-act="pq" data-q="tight">Tight spots</button></div></section>`; }
-function dietAndWeighCard(ft){ const dm=S.prof.dietMode||'off', W=Array.isArray(S.weighIns)? S.weighIns: [], tr=weighTrend();
-  const modeSeg=`<div class="seg sm dmodes" role="group" aria-label="Diet mode">${[['off','Off'],['simple','Simple'],['full','Full macros']].map(([k,n])=>`<button data-act="dietmode" data-v="${k}" aria-pressed="${dm===k}">${n}</button>`).join('')}</div>`;
+function dietAndWeighCard(ft,show){ show=show||'full'; const dm= show==='light'? 'simple': show==='off'? 'off': S.prof.dietMode||'off', W=Array.isArray(S.weighIns)? S.weighIns: [], tr=weighTrend();
+  const modeSeg= show!=='full'? '': `<div class="seg sm dmodes" role="group" aria-label="Diet mode">${[['off','Off'],['simple','Simple'],['full','Full macros']].map(([k,n])=>`<button data-act="dietmode" data-v="${k}" aria-pressed="${dm===k}">${n}</button>`).join('')}</div>`;
   const calSub= ft.preg? (ft.add? `about +${ft.add} kcal for this trimester`: 'maintenance, no cutting back')
     : ft.lact? `includes +${ft.lactAdd} kcal lactation buffer (no deficit)`
     : ft.teen? 'maintenance and growth fueling — growing bodies prioritize fuel, strength, and recovery'
     : ft.lose? `about ${Math.max(0,ft.maint-ft.cal+ft.actKcal+ft.burnKcal).toLocaleString()} under maintenance`
     : ft.gain? 'about +300 kcal for building': 'around maintenance';
   const extras=[ft.burnKcal? `+${ft.burnKcal} kcal from today's workout`: '', ft.actKcal? `+${ft.actKcal} kcal logged activity`: '', ft.wiNudge? `${ft.wiNudge>0?'+':''}${ft.wiNudge} kcal weigh-in trend nudge`: ''].filter(Boolean).join(' · ');
-  const targetsHTML= dm==='off'? `<p class="note">Diet tracking is off. Switch to Simple (Calories &amp; Protein) or Full Macros anytime.</p>`
+  const targetsHTML= show==='off'? '': show==='light'? `<div class="food"><div class="fcal"><b>${ft.cal.toLocaleString()}</b><span>calories a day</span><small>${esc(calSub)}</small></div><ul class="fmac"><li class="p"><b>${ft.pro[0]}–${ft.pro[1]} g</b><span>protein</span></li></ul></div>`: dm==='off'? `<p class="note">Diet tracking is off. Switch to Simple (Calories &amp; Protein) or Full Macros anytime.</p>`
     : `<div class="food"><div class="fcal"><b>${ft.cal.toLocaleString()}</b><span>calories a day</span><small>${esc(calSub)}${extras?` · ${esc(extras)}`:''}</small></div>
         <ul class="fmac"><li class="p"><b>${ft.pro[0]}–${ft.pro[1]} g</b><span>protein</span></li>${dm==='full'?`<li class="c"><b>${ft.carb} g</b><span>carbs</span></li><li class="f"><b>${ft.fat} g</b><span>fat</span></li>`:`<li class="c"><b>${S.unit==='kg'?ft.water+' L':Math.round(ft.water*33.8)+' oz'}</b><span>water</span></li><li class="f"><b>${ft.fiber} g</b><span>fiber</span></li>`}</ul></div>
       <label class="tgl"><input type="checkbox" data-act="diethome"${S.prof.dietHome!==0?' checked':''}><span><b>Show compact fueling strip on Home</b><small>One quiet line at the top of Home</small></span></label>
@@ -17660,7 +17916,7 @@ function dietAndWeighCard(ft){ const dm=S.prof.dietMode||'off', W=Array.isArray(
     <div class="wrow"><input id="winp" type="number" inputmode="decimal" step=".2" value="${fmt(toU(S.body.lb))}" aria-label="Weight in ${unit()}"><span>${unit()}</span><button class="btn sm mint" data-act="wlog">Log today</button></div>
     <p class="note sm">${esc(wTrendTxt)}</p>
     ${W.length?`<ul class="wlist">${W.slice(-4).reverse().map(x=>`<li><span>${esc(nice(x.d,{month:'short',day:'numeric'}))}</span><b>${fmt(toU(x.lb))} ${unit()}</b><button class="btn xs ghost" data-act="wdel" data-d2="${x.d}" aria-label="Remove">×</button></li>`).join('')}</ul>`:''}</div>`;
-  return `<section class="card zone">${ttl('leaf','Diet & weekly weigh-ins','gold',ft.preg?'Daily targets for pregnancy':ft.lact?'Lactation fueling active':ft.teen?'Growth-safe fueling active':dm==='off'?'Off — tap Simple or Full macros to turn on':'Daily fueling & weight trend')}
+  return `<section class="card zone">${ttl('leaf',show==='off'? 'Weekly weigh-ins': 'Diet & weekly weigh-ins','gold',show==='off'? 'Your weight trend': ft.preg?'Daily targets for pregnancy':ft.lact?'Lactation fueling active':ft.teen?'Growth-safe fueling active':dm==='off'?'Off — tap Simple or Full macros to turn on':'Daily fueling & weight trend')}
     ${modeSeg}${targetsHTML}${wiHTML}
     <p class="note sm">${ft.rough?'Add your age and sex in Body & Measurements for a closer estimate. ':''}Estimates from your height, weight, and training — not medical advice.</p></section>`; }
 function healthModesCard(){ const p=S.prof, sub=inclusiveLine(p), lims=(p.limits||[]).map(k=>LIMITS[k]?LIMITS[k].n:k);
@@ -17673,7 +17929,7 @@ function healthModesCard(){ const p=S.prof, sub=inclusiveLine(p), lims=(p.limits
     <p class="note">${pills.length?'Active adaptations automatically filter moves, pacing, and fueling to match your needs.':'Tailor workouts for ages 13–17, 60+ longevity, seated / wheelchair training, single-limb training, or joint limits.'}</p>
     ${pills.length?`<div class="chips sm">${pills.map(f=>`<span class="chip" aria-pressed="true">${esc(f)}</span>`).join('')}</div>`:''}
     <div class="lrow"><button class="btn ghost sm" data-act="safetyopen">Manage modes &amp; limits</button></div></section>`; }
-function viewBody(){ const c=trainCtx(), st=stageOf(c), today=todayISO(), ft=foodTargets(today);
+function viewBody(){ const V=appView().progress, c=trainCtx(), st=stageOf(c), today=todayISO(), ft=foodTargets(today);
   const pos=stagePos(c.weeks);
   const stageBar=`<div class="stg"><i class="stgf" style="width:${pos}%"></i>${STAGE_MARKS.map(([w,l],i)=>`<span style="left:${STAGE_AT[i]}%"><b></b><small>${l}</small></span>`).join('')}<em style="left:${pos}%"></em></div>`;
   const stats= c.n? `<ul class="bstats"><li><b>${c.n}</b><span>${c.n===1?'workout':'workouts'}</span></li>${c.mins?`<li><b>${hmTxt(c.mins)}</b><span>training</span></li>`:`<li><b>${plural(Math.max(1,Math.ceil(c.weeks)),'week')}</b><span>training</span></li>`}<li><b>${c.strength!=null&&c.strength>.005?'+'+Math.round(c.strength*100)+'%':c.tr.length?'Steady':'–'}</b><span>${c.tr.length?'average lift strength':'strength trend'}</span></li></ul>`: '';
@@ -17681,17 +17937,17 @@ function viewBody(){ const c=trainCtx(), st=stageOf(c), today=todayISO(), ft=foo
     <div class="cols"><div>
       ${typeof heroCard==='function'? heroCard(): ''}
       ${ui.bmode==='build'? buildCard(): bodyHero(c)}
-      ${healthRecoveryCard()}
-      <section class="card">${ttl('chart','Your progress','good',c.n?'Your training so far, and what to expect at this stage':'Before your first workout')}
+      ${V.recovery? healthRecoveryCard(): ''}
+      ${V.training? `<section class="card">${ttl('chart','Your progress','good',c.n?'Your training so far, and what to expect at this stage':'Before your first workout')}
         ${stats}
         <div class="bstage"><p class="eyebrow">${c.n?`Week ${Math.max(1,Math.ceil(c.weeks))} · ${plural(c.recent,'workout')} in the last 4 weeks`:'Before your first workout'}</p><h2>${esc(st.h)}</h2><p>${esc(st.t)}</p>
           ${S.prof.exp==='back'&&c.weeks<12?'<details class="more"><summary>Coming back after a break?</summary><p class="bnote">Muscle you built before comes back faster than it took to build. Your muscle fibers keep the extra control centers (nuclei) they gained the first time, a real kind of muscle memory, so they\'re ready to grow again.</p></details>':''}
           ${c.gap!=null&&c.gap>=14?`<p class="bnote">It's been ${plural(c.gap,'day')} since your last workout. Strength and muscle fade slowly, so picking back up now loses very little.</p>`:''}
           ${stageBar}</div>
-        </section>
-      ${liftsCard()}</div>
+        </section>`: ''}
+      ${V.lifts? liftsCard(): ''}</div>
     <div>
-      ${dietAndWeighCard(ft)}
+      ${dietAndWeighCard(ft,V.diet)}
       ${healthModesCard()}
       ${healthStageCard()}
       <details class="card sup bsrc"><summary>Sources</summary><ul class="src">
@@ -18466,7 +18722,8 @@ let LASTV='';
 function render(){
   const setup=!!ui.setup; if(!setup){ autoMove(); autoFold(); } document.body.dataset.view= setup? 'setup': ui.view;
   const tv= ui.view==='loadouts'? (ui.loFrom==='plan'||ui.loFrom==='progress'?ui.loFrom:'today'): (ui.view==='builder'||ui.view==='exercises')? 'plan': ui.view==='profile'? 'progress': ui.view;
-  $$('.tab').forEach(b=>b.setAttribute('aria-current', !setup&&b.dataset.go===tv?'page':'false'));
+  const AV=appView(); $('.tabbar').style.setProperty('--tabs',String(1+Object.values(AV.tabs).filter(Boolean).length));
+  $$('.tab').forEach(b=>{ b.hidden=AV.tabs[b.dataset.go]===false; b.setAttribute('aria-current', !setup&&b.dataset.go===tv?'page':'false'); });
   const kx={}; for(const el of $$('[data-keepx]')) kx[el.dataset.keepx]=el.scrollLeft;
   const sesUp=!setup&&ui.view==='today'&&SES&&SES===ui.date&&!$('#ses').hidden&&!$('#ses').classList.contains('leave')&&sesLive(SES);
   // the same page again: change only what changed, so nothing blinks, pictures keep moving and the scroll stays put.
@@ -18705,14 +18962,21 @@ document.addEventListener('click',e=>{
     case 'mobopen': openMob(); break;
     case 'mapw': ui.mapW=t.dataset.v; render(); break;
     case 'mus': openMus(t.dataset.m); break;
-    // a muscle's dial: − and + step through skip this week, less, normal, more, most (the smaller muscles start at normal)
-    case 'mlv': case 'mlvset': { const m=t.dataset.m, ws=wkStart(todayISO()), cur=mLevel(m,ws), minor=!MAIN.includes(m), lo=minor?0:-2;
-      let v= a==='mlvset'? +t.dataset.v: Math.max(lo,Math.min(2,cur+(+t.dataset.d))); if(v===cur) break; const u=snapshot();
-      S.pref.mus=S.pref.mus||{}; S.pref.skip=S.pref.skip||{};
-      // (skipping this week leaves your usual level alone: it comes back next week)
-      if(v===-2){ S.pref.skip[m]=ws; } else { delete S.pref.skip[m]; if(v) S.pref.mus[m]=v; else delete S.pref.mus[m]; }
-      persist(); render(); if(!$('#sheet').hidden&&ui.mus===m) reSheet(()=>openMus(m));
-      toast(v===-2? `${mName(m)} skipped this week. It catches up next week.`: `${mName(m)}: ${LVN[v].toLowerCase()}${v===0&&minor?', from other moves':''}.`,u); } break;
+    // a muscle: focus on it, hold it where it is, or leave it to Spotter, for the rest of this 4-week block (autopilot.js)
+    case 'prio': { const m=t.dataset.m, v=t.dataset.v, u=snapshot(); if(prioOf(m)===v) break;
+      if(!setPriority(m,v)){ toast(`Two muscles in focus at most, so each gets enough. ${mList(focusMs(wkStart(todayISO())))} ${focusMs(wkStart(todayISO())).length>1?'are':'is'} in focus now.`); break; }
+      delete S.pref.skip[m]; unlockUpcoming(); persist(); render(); if(!$('#sheet').hidden&&ui.mus===m) reSheet(()=>openMus(m));
+      toast(v==='focus'? `${mName(m)} is in focus until ${nice(prioEnds(),{month:'short',day:'numeric'})}.`: v==='maintain'? `${mName(m)} holds where it is until ${nice(prioEnds(),{month:'short',day:'numeric'})}.`: `${mName(m)} is back on Auto.`,u); } break;
+    case 'priotime': { const u=snapshot(), v=t.dataset.v==='add'? 'add': 'cap'; if(prioTime()===v) break; S.priorityPlan.time=v; unlockUpcoming(); persist(); render(); if(!$('#sheet').hidden&&ui.mus) reSheet(()=>openMus(ui.mus));
+      const n=prioMin(); toast(v==='add'? `Workouts run about ${n} min longer this block.`: `Workouts stay at ${S.prof.mins||30} minutes.`,u); } break;
+    case 'prioreset': { const u=snapshot(); resetPriority(); unlockUpcoming(); persist(); render(); toast('Every muscle is back on Auto.',u); } break;
+    // skipping lasts this week only: it comes back next week and catches up about half
+    case 'mskip': { const m=t.dataset.m, ws=wkStart(todayISO()), u=snapshot(), on=S.pref.skip[m]===ws; if(on) delete S.pref.skip[m]; else S.pref.skip[m]=ws; persist(); render(); if(!$('#sheet').hidden&&ui.mus===m) reSheet(()=>openMus(m));
+      toast(on? `${mName(m)} is back this week.`: `${mName(m)} skipped this week. It catches up next week.`,u); } break;
+    // turning down something Autopilot changed, and letting it change those again
+    case 'apkeep': { const k=t.dataset.v, u=snapshot(); keepPreviousExercise(k); persist(); render(); toast(EX[k]? `${EX[k].name} stays.`: `${mName(k)} keeps its usual sets.`,u); } break;
+    case 'apreset': { const u=snapshot(); S.autoKeep={ex:{},mus:{}}; unlockUpcoming(); persist(); render(); toast('Spotter can change those again.',u); } break;
+    case 'appfocus': { const u=snapshot(); setAppFocus(t.dataset.v); persist(); render(); reSheet(openDisplayPrefs); toast(`${APPFOCI[S.appFocus]}.`,u); } break;
     case 'clv': { const L=['off','less','auto','more'], i=Math.max(0,Math.min(3,L.indexOf(S.prof.cardio||'auto')+(+t.dataset.d))), u=snapshot(); S.prof.cardio=L[i]; persist(); render(); toast(`Cardio: ${['off','less','normal','more'][i]}.`,u); } break;
     case 'slv': { const cur= S.prof.stretch===0? 0: 2+((S.pref||{}).str||0), v=Math.max(0,Math.min(3,cur+(+t.dataset.d))), u=snapshot();
       S.prof.stretch= v===0? 0: 1; S.pref.str= v===1? -1: v===3? 1: 0; persist(); render(); toast(`Stretching: ${['off','light','normal','more'][v]}.`,u); } break;
@@ -18720,7 +18984,7 @@ document.addEventListener('click',e=>{
     case 'wkopen': ui.wkOpen= ui.wkOpen===t.dataset.d? null: t.dataset.d; render(); break;
     case 'wkno': { const ws=wkStart(todayISO()), k=t.dataset.ex, W=S.pref.wkno&&S.pref.wkno.ws===ws? S.pref.wkno: (S.pref.wkno={ws,ex:[]}), i=W.ex.indexOf(k), u=snapshot();
       if(i>-1) W.ex.splice(i,1); else W.ex.push(k); persist(); render(); if(!$('#sheet').hidden) reSheet(()=>openMus(t.dataset.m)); toast(i>-1? `${EX[k].name} is back this week.`: `${EX[k].name} left out this week. Spotter fills its sets with other moves.`,u); } break;
-    case 'sugreset': { const u=snapshot(); S.pref.mus={}; S.pref.skip={}; S.pref.str=0; delete S.pref.wkno; S.prof.cardio='auto'; S.prof.stretch=1; persist(); render(); toast('Back to what Spotter suggests.',u); } break;
+    case 'sugreset': { const u=snapshot(); resetPriority(); S.pref.skip={}; S.pref.str=0; delete S.pref.wkno; S.prof.cardio='auto'; S.prof.stretch=1; persist(); render(); toast('Back to what Spotter suggests.',u); } break;
     case 'prefrm': { const k=t.dataset.ex, no=t.dataset.k==='no'; if(no) delete S.pref.no[k]; else delete S.pref.like[k]; persist(); render(); reSheet(()=>openPrefs(t.dataset.k)); toast(`${EX[k].name} ${no?'can show up again':'is no longer a favorite'}.`); } break;
     case 'swwhy': if(ui.sw){ ui.sw.why=t.dataset.v; ui.sw.cause=''; ui.sw.cold=''; reSheet(()=>openSheet(swapSheet())); } break;
     case 'swask': if(ui.sw){ ui.sw.ask=1; reSheet(()=>openSheet(swapSheet())); } break;

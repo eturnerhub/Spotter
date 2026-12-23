@@ -23,7 +23,8 @@ let LASTV='';
 function render(){
   const setup=!!ui.setup; if(!setup){ autoMove(); autoFold(); } document.body.dataset.view= setup? 'setup': ui.view;
   const tv= ui.view==='loadouts'? (ui.loFrom==='plan'||ui.loFrom==='progress'?ui.loFrom:'today'): (ui.view==='builder'||ui.view==='exercises')? 'plan': ui.view==='profile'? 'progress': ui.view;
-  $$('.tab').forEach(b=>b.setAttribute('aria-current', !setup&&b.dataset.go===tv?'page':'false'));
+  const AV=appView(); $('.tabbar').style.setProperty('--tabs',String(1+Object.values(AV.tabs).filter(Boolean).length));
+  $$('.tab').forEach(b=>{ b.hidden=AV.tabs[b.dataset.go]===false; b.setAttribute('aria-current', !setup&&b.dataset.go===tv?'page':'false'); });
   const kx={}; for(const el of $$('[data-keepx]')) kx[el.dataset.keepx]=el.scrollLeft;
   const sesUp=!setup&&ui.view==='today'&&SES&&SES===ui.date&&!$('#ses').hidden&&!$('#ses').classList.contains('leave')&&sesLive(SES);
   // the same page again: change only what changed, so nothing blinks, pictures keep moving and the scroll stays put.
@@ -262,14 +263,21 @@ document.addEventListener('click',e=>{
     case 'mobopen': openMob(); break;
     case 'mapw': ui.mapW=t.dataset.v; render(); break;
     case 'mus': openMus(t.dataset.m); break;
-    // a muscle's dial: − and + step through skip this week, less, normal, more, most (the smaller muscles start at normal)
-    case 'mlv': case 'mlvset': { const m=t.dataset.m, ws=wkStart(todayISO()), cur=mLevel(m,ws), minor=!MAIN.includes(m), lo=minor?0:-2;
-      let v= a==='mlvset'? +t.dataset.v: Math.max(lo,Math.min(2,cur+(+t.dataset.d))); if(v===cur) break; const u=snapshot();
-      S.pref.mus=S.pref.mus||{}; S.pref.skip=S.pref.skip||{};
-      // (skipping this week leaves your usual level alone: it comes back next week)
-      if(v===-2){ S.pref.skip[m]=ws; } else { delete S.pref.skip[m]; if(v) S.pref.mus[m]=v; else delete S.pref.mus[m]; }
-      persist(); render(); if(!$('#sheet').hidden&&ui.mus===m) reSheet(()=>openMus(m));
-      toast(v===-2? `${mName(m)} skipped this week. It catches up next week.`: `${mName(m)}: ${LVN[v].toLowerCase()}${v===0&&minor?', from other moves':''}.`,u); } break;
+    // a muscle: focus on it, hold it where it is, or leave it to Spotter, for the rest of this 4-week block (autopilot.js)
+    case 'prio': { const m=t.dataset.m, v=t.dataset.v, u=snapshot(); if(prioOf(m)===v) break;
+      if(!setPriority(m,v)){ toast(`Two muscles in focus at most, so each gets enough. ${mList(focusMs(wkStart(todayISO())))} ${focusMs(wkStart(todayISO())).length>1?'are':'is'} in focus now.`); break; }
+      delete S.pref.skip[m]; unlockUpcoming(); persist(); render(); if(!$('#sheet').hidden&&ui.mus===m) reSheet(()=>openMus(m));
+      toast(v==='focus'? `${mName(m)} is in focus until ${nice(prioEnds(),{month:'short',day:'numeric'})}.`: v==='maintain'? `${mName(m)} holds where it is until ${nice(prioEnds(),{month:'short',day:'numeric'})}.`: `${mName(m)} is back on Auto.`,u); } break;
+    case 'priotime': { const u=snapshot(), v=t.dataset.v==='add'? 'add': 'cap'; if(prioTime()===v) break; S.priorityPlan.time=v; unlockUpcoming(); persist(); render(); if(!$('#sheet').hidden&&ui.mus) reSheet(()=>openMus(ui.mus));
+      const n=prioMin(); toast(v==='add'? `Workouts run about ${n} min longer this block.`: `Workouts stay at ${S.prof.mins||30} minutes.`,u); } break;
+    case 'prioreset': { const u=snapshot(); resetPriority(); unlockUpcoming(); persist(); render(); toast('Every muscle is back on Auto.',u); } break;
+    // skipping lasts this week only: it comes back next week and catches up about half
+    case 'mskip': { const m=t.dataset.m, ws=wkStart(todayISO()), u=snapshot(), on=S.pref.skip[m]===ws; if(on) delete S.pref.skip[m]; else S.pref.skip[m]=ws; persist(); render(); if(!$('#sheet').hidden&&ui.mus===m) reSheet(()=>openMus(m));
+      toast(on? `${mName(m)} is back this week.`: `${mName(m)} skipped this week. It catches up next week.`,u); } break;
+    // turning down something Autopilot changed, and letting it change those again
+    case 'apkeep': { const k=t.dataset.v, u=snapshot(); keepPreviousExercise(k); persist(); render(); toast(EX[k]? `${EX[k].name} stays.`: `${mName(k)} keeps its usual sets.`,u); } break;
+    case 'apreset': { const u=snapshot(); S.autoKeep={ex:{},mus:{}}; unlockUpcoming(); persist(); render(); toast('Spotter can change those again.',u); } break;
+    case 'appfocus': { const u=snapshot(); setAppFocus(t.dataset.v); persist(); render(); reSheet(openDisplayPrefs); toast(`${APPFOCI[S.appFocus]}.`,u); } break;
     case 'clv': { const L=['off','less','auto','more'], i=Math.max(0,Math.min(3,L.indexOf(S.prof.cardio||'auto')+(+t.dataset.d))), u=snapshot(); S.prof.cardio=L[i]; persist(); render(); toast(`Cardio: ${['off','less','normal','more'][i]}.`,u); } break;
     case 'slv': { const cur= S.prof.stretch===0? 0: 2+((S.pref||{}).str||0), v=Math.max(0,Math.min(3,cur+(+t.dataset.d))), u=snapshot();
       S.prof.stretch= v===0? 0: 1; S.pref.str= v===1? -1: v===3? 1: 0; persist(); render(); toast(`Stretching: ${['off','light','normal','more'][v]}.`,u); } break;
@@ -277,7 +285,7 @@ document.addEventListener('click',e=>{
     case 'wkopen': ui.wkOpen= ui.wkOpen===t.dataset.d? null: t.dataset.d; render(); break;
     case 'wkno': { const ws=wkStart(todayISO()), k=t.dataset.ex, W=S.pref.wkno&&S.pref.wkno.ws===ws? S.pref.wkno: (S.pref.wkno={ws,ex:[]}), i=W.ex.indexOf(k), u=snapshot();
       if(i>-1) W.ex.splice(i,1); else W.ex.push(k); persist(); render(); if(!$('#sheet').hidden) reSheet(()=>openMus(t.dataset.m)); toast(i>-1? `${EX[k].name} is back this week.`: `${EX[k].name} left out this week. Spotter fills its sets with other moves.`,u); } break;
-    case 'sugreset': { const u=snapshot(); S.pref.mus={}; S.pref.skip={}; S.pref.str=0; delete S.pref.wkno; S.prof.cardio='auto'; S.prof.stretch=1; persist(); render(); toast('Back to what Spotter suggests.',u); } break;
+    case 'sugreset': { const u=snapshot(); resetPriority(); S.pref.skip={}; S.pref.str=0; delete S.pref.wkno; S.prof.cardio='auto'; S.prof.stretch=1; persist(); render(); toast('Back to what Spotter suggests.',u); } break;
     case 'prefrm': { const k=t.dataset.ex, no=t.dataset.k==='no'; if(no) delete S.pref.no[k]; else delete S.pref.like[k]; persist(); render(); reSheet(()=>openPrefs(t.dataset.k)); toast(`${EX[k].name} ${no?'can show up again':'is no longer a favorite'}.`); } break;
     case 'swwhy': if(ui.sw){ ui.sw.why=t.dataset.v; ui.sw.cause=''; ui.sw.cold=''; reSheet(()=>openSheet(swapSheet())); } break;
     case 'swask': if(ui.sw){ ui.sw.ask=1; reSheet(()=>openSheet(swapSheet())); } break;

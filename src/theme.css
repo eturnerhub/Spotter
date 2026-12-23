@@ -1766,7 +1766,7 @@ body[data-view=loadouts]{--pg:#43DE9A;--pg2:#45C8E8}
 }
 @media(max-width:899px){
   :root .top{background:none}
-  :root .tabbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}
+  :root .tabbar{display:grid;grid-template-columns:repeat(var(--tabs,4),minmax(0,1fr));gap:2px}
   :root .tab{justify-content:center;min-width:0}
   :root .tabbar .menub{flex-direction:column;gap:3px;font-size:11.5px;padding:6px 4px;border-radius:12px;min-width:0}
   :root .tabbar .menub::before{content:'';position:absolute;left:0;top:22%;bottom:22%;width:1px;background:rgba(255,255,255,.1)}
@@ -2141,3 +2141,22 @@ html:has(body.ses-on),body.ses-on{overscroll-behavior-y:contain}
 .unl span em{display:block;font-style:normal;font-weight:500;font-size:13px}
 /* how a machine counts (modes.js): the value you're setting, big enough to read at arm's length */
 .modev{margin-top:14px} .modev .stepper output{font-size:20px;font-weight:800;color:var(--ink)}
+
+/* ---------- muscle focus, autopilot and what the app shows (autopilot.js, appview.js) ---------- */
+.tab[hidden]{display:none!important}
+:root .mrw.pr .chev{flex:none;width:14px;text-align:center;color:var(--mut);font-style:normal}
+:root .mrw.pr .mrn{flex:1;min-width:0}
+:root .mdial.n2{grid-template-columns:repeat(2,1fr)}
+:root .msec small{font-weight:500;color:var(--mut);margin-left:8px}
+.ptime{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.ptime button{padding:11px 12px;border:1px solid var(--line);border-radius:16px;background:var(--well);color:var(--ink);text-align:left;font:inherit;cursor:pointer;min-width:0}
+.ptime button b{display:block;font-size:15px}.ptime button small{display:block;color:var(--mut);font-size:13px;line-height:1.3;margin-top:2px}
+.ptime button[aria-pressed=true]{border-color:var(--volt);background:color-mix(in srgb,var(--volt) 10%,var(--well))}
+.prl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:16px;background:var(--well)}
+.prl p{margin:0;flex:1 1 180px;font-size:14px;line-height:1.4}
+.apl li{align-items:center}.apl .apd{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--well);color:var(--good)}
+.apl .apd svg{width:20px;height:20px}
+.apl li>div{flex:1;min-width:0}.apl .btn{flex:none;white-space:normal;max-width:96px;line-height:1.2}
+.hdeck.solo .hpane{width:100%}
+:root .hd-grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+:root .hquick.one{grid-template-columns:1fr}

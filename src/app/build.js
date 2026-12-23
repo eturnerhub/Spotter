@@ -126,8 +126,8 @@ function shapeCard(ws,T,dows,seq){ const R=RX(), view=ui.shapeV==='str'? 'str': 
   const lvBtns=(act,id,lab,canDn,canUp)=>`<span class="mlv"><button data-act="${act}" data-m="${id}" data-d="-1" aria-label="Less ${esc(lab)}"${canDn?'':' disabled'}>${PM(-1)}</button><button data-act="${act}" data-m="${id}" data-d="1" aria-label="More ${esc(lab)}"${canUp?'':' disabled'}>${PM(1)}</button></span>`;
   let body='';
   if(view==='mus'){ const f={}; for(const m of MSHOW) f[m]=M[m].f;
-    const row=m=>{ const x=M[m], lv=mLevel(m,ws), minor=!MAIN.includes(m), pct=Math.min(100,x.f/1.2*100), tag= lv===-2? 'Skip this week': lv? LVN[lv]: T._cu&&T._cu[m]? 'Catching up': minor&&!T[m]? 'From other moves': '';
-      return `<li class="mrw${lv?' adj':''}${lv===-2?' skip':''}"><button class="mrn" data-act="mus" data-m="${m}"><span class="mn">${esc(mName(m))}${tag?`<em class="${lv===-2?'sk':lv?'up':''}">${tag}</em>`:''}</span><span class="mtr"><i style="width:${pct}%;background:${lv===-2?'transparent':heat(Math.min(1,x.f))}"></i>${x.tg?`<b style="left:${100/1.2}%"></b>`:''}</span><small>${fmt(x.v)}<span>/${fmt(x.tg)}</span></small></button>${lvBtns('mlv',m,mLow(m),minor? lv>0: lv>-2,lv<2)}</li>`; };
+    const row=m=>{ const x=M[m], lv=mLevel(m,ws), minor=!MAIN.includes(m), pct=Math.min(100,x.f/1.2*100), tag= lv===-2? 'Skip this week': lv? LVN[lv]: T._cu&&T._cu[m]? 'Catching up': T._ab&&T._ab[m]? 'A bit more': minor&&!T[m]? 'From other moves': '';
+      return `<li class="mrw pr${lv?' adj':''}${lv===-2?' skip':''}"><button class="mrn" data-act="mus" data-m="${m}"><span class="mn">${esc(mName(m))}${tag?`<em class="${lv===-2?'sk':lv?'up':''}">${tag}</em>`:''}</span><span class="mtr"><i style="width:${pct}%;background:${lv===-2?'transparent':heat(Math.min(1,x.f))}"></i>${x.tg?`<b style="left:${100/1.2}%"></b>`:''}</span><small>${fmt(x.v)}<span>/${fmt(x.tg)}</span></small></button><i class="chev" aria-hidden="true">›</i></li>`; };
     const grp=[['push','Push'],['pull','Pull'],...(seatedOn()?[]:[['legs','Legs']]),['core','Core']].map(([g,n])=>`<div class="mgp g-${g}"><h4>${n}</h4><ul>${MSHOW.filter(m=>GRP(m)===g).map(row).join('')}</ul></div>`).join('');
     // cardio and stretching, under the muscles
     const C=cardioWhy(), cw=cardioWeek(ws), cl={off:0,less:1,auto:2,more:3}[S.prof.cardio||'auto'], stw=wkStretch(ws), stTot=stw.tot, sl= S.prof.stretch===0? 0: 2+((S.pref||{}).str||0);
@@ -135,14 +135,14 @@ function shapeCard(ws,T,dows,seq){ const R=RX(), view=ui.shapeV==='str'? 'str': 
       <li class="mrw xr${cl!==2?' adj':''}"><span class="mrn" role="group"><span class="mn"><span class="mnh">${ico('heart','hrt')}Cardio</span><em class="${cl!==2?'up':''}">${['Off','Less','Normal','More'][cl]}${R.cardio.walk>=15?', plus walks on rest days':''}</em></span><span class="mtr">${C.per?`<i style="width:${Math.min(100,cw/60/Math.max(1,C.per*dows.length)*100/1.2)}%;background:#FF7A6B"></i><b style="left:${100/1.2}%"></b>`:''}</span><small>${Math.round(cw/60)}<span> min</span></small></span>${lvBtns('clv','c','cardio',cl>0,cl<3)}</li>
       ${cl<2&&C.fatJob?`<li class="mwarn">${ico('heart')}<span>With fat to lose, less cardio means slower fat loss. Lifting still counts, and easy walks on rest days help.</span></li>`:''}
       <li class="mrw xr${sl!==2?' adj':''}"><button class="mrn" data-act="shapev" data-v="str"><span class="mn"><span class="mnh">${ico('leaf','blu')}Stretching</span><em class="${sl!==2?'up':''}">${['Off','Light','Normal','More'][sl]}</em></span><span class="mtr"><i style="width:${Math.min(100,stTot/1500*100)}%;background:${blueOf(Math.min(1,stTot/1500))}"></i></span><small>${Math.round(stTot/60)}<span> min</span></small></button>${lvBtns('slv','s','stretching',sl>0,sl<3)}</li></ul></div>`;
-    body=`<div class="fam tapmap">${bodySVG(f,1)}<div class="dleg"><span>Little</span><i></i><span>Full target</span></div></div><div class="mgps">${grp}${xtra}</div><p class="note mkey"><b></b>marks what each muscle needs this week. Tap a muscle for its moves.</p>`; }
+    body=`<div class="fam tapmap">${bodySVG(f,1)}<div class="dleg"><span>Little</span><i></i><span>Full target</span></div></div><div class="mgps">${grp}${xtra}</div><p class="note mkey"><b></b>marks what each muscle needs this week. Tap a muscle for its moves, or to focus on it.</p>${prioLine(ws)}`; }
   else { const st=wkStretch(ws), mx=Math.max(1,...Object.values(st.m)), ma=Math.max(60,...Object.values(st.area)), tight=effTight();
     const row=t=>{ const sec=st.area[t]||0, on=(S.prof.tight||[]).includes(t), auto=!on&&tight.includes(t);
       return `<li class="mrw${on||auto?' adj':''}"><span class="mrn"><span class="mn">${esc(TIGHT[t].n)}${on?'<em class="up">Extra</em>':auto?'<em class="up">Extra, for a position</em>':''}</span><span class="mtr"><i style="width:${Math.min(100,sec/ma*100)}%;background:${blueOf(sec/ma)}"></i></span><small>${minsTxt(sec)}</small></span><button class="xbtn${on?' on':''}" data-act="ptight" data-v="${t}" aria-pressed="${on}">${on?'Extra on':'Extra'}</button></li>`; };
     body=`<div class="fam tapmap blue">${bodySVG(st.m,mx,null,(m,v)=> v>0? blueOf(v/mx): '')}<div class="dleg blu"><span>A little</span><i></i><span>The most</span></div></div>
       <div class="mgps one"><div class="mgp g-x"><h4>Stretched this week</h4><ul>${Object.keys(TIGHT).map(row).join('')}</ul></div></div>
       <p class="note">Each cool-down stretches what just worked. Extra puts a spot's stretch in every cool-down and its loosening moves in warm-ups.</p>`; }
-  const P=S.pref||{}, changed= Object.keys(P.mus||{}).length||Object.keys(P.skip||{}).length||P.str||(S.prof.cardio&&S.prof.cardio!=='auto')||S.prof.stretch===0||(P.wkno&&P.wkno.ex.length);
+  const P=S.pref||{}, changed= prioMs(ws).length||Object.keys(P.skip||{}).length||P.str||(S.prof.cardio&&S.prof.cardio!=='auto')||S.prof.stretch===0||(P.wkno&&P.wkno.ex.length);
   const outNote= typeof actWorkedNote==='function'? actWorkedNote(ws): '';
   return `<section class="card zone shape">${ttl('body','Shape your plan','legs','Your week, every muscle, and what goes around them')}${sched}${tabs}${body}${outNote?`<p class="actnote">${esc(outNote)}</p>`:''}
     ${changed?`<button class="btn ghost sugg" data-act="sugreset">${ico('spark')}Go back to Spotter's suggestion</button>`:''}</section>`; }
@@ -159,7 +159,7 @@ function blockCard(ws,W){ const nx=(W.blk+1)%2, [na,nb]=repRange('anchor','',nx)
 /* how the plan is built, at a glance: one tile per decision, a big number on each, and what decided it. Tap a tile
    for the longer story. Then the four rules every workout follows, as a picture. */
 function howCard(ws,T,W,R,dows,seq){ const p=S.prof, C=cardioWhy(), [a,b]=repRange('anchor','',W.blk%2), pos=Object.keys(POS).filter(k=>mobOf(null,k)&&mobOf(null,k)!=='ok').length, swapped=posLim(p).length;
-  const adj=Object.keys((S.pref||{}).mus||{}).length+prefNo().length+Object.keys((S.pref||{}).like||{}).length;
+  const adj=prioMs(ws).length+prefNo().length+Object.keys((S.pref||{}).like||{}).length;
   const ch=xs=>xs.filter(Boolean).map(x=>`<i>${esc(x)}</i>`).join('');
   const tiles=[
     ['cal',dows.length,dows.length===1?'day':'days',`${ATYPES[seq[0]]?[...new Set(seq.map(t=>ATYPES[t].n))].join(' and '):''}`,ch([`${p.mins||30} min each`,SPLITN[p.split]||'Spotter picks']),'Your days and minutes set the shape: fewer days means each workout covers more of the body. More days lets each one focus.'],
@@ -168,7 +168,7 @@ function howCard(ws,T,W,R,dows,seq){ const p=S.prof, C=cardioWhy(), [a,b]=repRan
     ['heart',C.wk,'min',`cardio a week`,ch([C.fatJob?'Fat to lose':'Heart health',p.move==='sit'&&'Desk days',p.cardio&&p.cardio!=='auto'&&`Set to ${CARDS[p.cardio].toLowerCase()}`]),C.fatJob?'With fat to lose, cardio burns energy your lifting doesn\'t. Short bursts or steady work at the end of a workout, and easy walks on rest days.':'You\'re lean, so cardio stays short: enough for your heart without eating into the energy that builds muscle.'],
     ['moon',`${Math.round(R.rec*100)}%`,'','recovery',ch([SLEEPS[p.sleep],STRESS[p.stress]&&`${STRESS[p.stress]} stress`]),'Muscle is built while you recover. Sleep and stress set how much training your body can bounce back from, and the sets follow.'],
     ['body',pos?swapped:'All',pos?'moves':'',pos?'swapped for positions you can reach':'positions open',ch(Object.keys(POS).filter(k=>mobOf(null,k)&&mobOf(null,k)!=='ok').map(k=>`${POS[k].n}: ${mobOf(null,k)}`)),pos?'Moves that need a position you can\'t get into yet wait, and stretches or strength work build toward it. Spotter asks you to check again every three weeks.':'You can get into every position, so every move is open. Check How you move in Profile if that changes.'],
-    ['swap',adj,adj===1?'change':'changes','you made',ch([Object.keys((S.pref||{}).mus||{}).length&&'Muscle dials',prefNo().length&&'Moves set aside',Object.keys((S.pref||{}).like||{}).length&&'Favorites']),'Your dials, favorites and set-aside moves go into every workout Spotter builds.']];
+    ['swap',adj,adj===1?'change':'changes','you made',ch([prioMs(ws).length&&'Muscle focus',prefNo().length&&'Moves set aside',Object.keys((S.pref||{}).like||{}).length&&'Favorites']),'Your focus, favorites and set-aside moves go into every workout Spotter builds.']];
   const tile=([ic,big,unit,lab,chips,more])=>`<details class="ht"><summary><span class="hti">${ico(ic)}</span><span class="htv"><b>${esc(String(big))}</b>${unit?`<span>${esc(unit)}</span>`:''}</span><span class="htl">${esc(lab)}</span>${chips?`<span class="htc">${chips}</span>`:''}</summary><p>${esc(more)}</p></details>`;
   const rules=[['up','Top of the range','Heavier next time'],['check','Inside the range','One more rep'],['down','Fell short','A step lighter'],['restart','Stuck three times','A fresh variation']];
   return `<section class="card zone howc">${ttl('spark','How your plan works','gold','Tap any tile for the story behind it')}<div class="htg">${tiles.map(tile).join('')}</div>
@@ -200,10 +200,12 @@ function musSheet(m){ const W=musWeek(m), ws=W.ws, Tt=autoTargets(ws), main=MAIN
   // Spotter's read on it: one line, from where it stands and how your profile sets it
   const sug= lv===-2? `Skipped this week. Next week it catches up about half of what it missed, so the month stays on pace.`
     : Tt._cu&&Tt._cu[m]? 'Catching up from last week\'s skip: a few extra sets this week.'
-    : !main&&!(Tt[m]>0)? (fr>=1? `Your other moves already give it about ${fmt(tot)} sets. Nothing to add.`: `Other moves give it about ${fmt(tot)} sets. More adds a move that works it directly.`)
-    : fr<.6&&lv>=0? (Tt._fit<.95? `Light because time is tight: ${plural(trainDows().length,'day')} of ${S.prof.mins||30} minutes. More minutes or another day adds room.`: 'Light this week. Spotter adds sets in the days left; More would make it a priority.')
-    : lv>0&&fr<.8? 'Asked for more, but the sessions are full this week. More minutes, or less of something else, makes room.'
-    : fr>1.3? 'More than it needs this week, mostly from moves that also work other muscles. Less trims it.'
+    : !main&&!(Tt[m]>0)? (fr>=1? `Your other moves already give it about ${fmt(tot)} sets. Nothing to add.`: `Other moves give it about ${fmt(tot)} sets. Focus adds a move that works it directly.`)
+    : fr<.6&&lv>=0? (Tt._fit<.95? `Light because time is tight: ${plural(trainDows().length,'day')} of ${S.prof.mins||30} minutes. More minutes or another day adds room.`: 'Light this week. Spotter adds sets in the days left.')
+    : Tt._ab&&Tt._ab[m]? `It trailed a little over the last ${plural(Tt._ab[m].weeks,'week')}, so Spotter gives it a bit more this week.`
+    : lv>0? 'A focus for this block: about a third more than usual.'
+    : lv===-1? 'Held where it is this block. Muscle keeps on far fewer sets than it took to build.'
+    : fr>1.3? 'More than it needs this week, mostly from moves that also work other muscles.'
     : 'Right where your profile puts it.';
   const pips=r=>Array.from({length:Math.min(12,r.done+r.plan)},(_,i)=>`<i class="${i<r.done?'d':'p'}"></i>`).join('');
   const out=wkNo(ws), futureEx=new Set(); for(const d of wkDates(ws)) if(d>=todayISO()&&!hasWork(d)&&!S.gen[d]) for(const it of itemsFor(d)) futureEx.add(it.ex);
@@ -214,14 +216,14 @@ function musSheet(m){ const W=musWeek(m), ws=W.ws, Tt=autoTargets(ws), main=MAIN
     : `<p class="note">Nothing this week works ${esc(mLow(m))}.</p>`)
     + (out.length? `<h4 class="msec">Left out this week</h4><ul class="mmoves">${out.map(k=>`<li><span class="athumb sm">${figSVG(k,1)}</span><div><b>${esc(EX[k].name)}</b><small>Back next week</small></div><div class="mma"><button class="btn xs ghost" data-act="wkno" data-ex="${k}" data-m="${m}">Bring back</button></div></li>`).join('')}</ul>`: '');
   const why=[R.rec<.95? ['moon','Recovery trims it']: R.rec>1.02? ['moon','Good recovery adds to it']: ['moon','Set by your recovery'], ['clock',`${S.prof.mins||30} min workouts`], R.F.includes(m)? ['up','A focus for you']: null].filter(Boolean);
-  const ladder= main? [-2,-1,0,1,2]: [0,1,2];
-  const dial=`<h4 class="msec">How much you want</h4><div class="seg mdial n${ladder.length}" role="group" aria-label="How much ${esc(mLow(m))}">${ladder.map(v=>`<button data-act="mlvset" data-m="${m}" data-v="${v}" aria-pressed="${lv===v}">${v===-2?'Skip':v===0&&!main?'Other moves':LVN[v]}</button>`).join('')}</div>`;
+  const cur=prioOf(m,ws), dial=AUTO()? `<h4 class="msec">How to treat it<small>until ${esc(nice(prioOn(ws)? prioEnds(): addD(blockStart(waveOf(ws)),27),{month:'short',day:'numeric'}))}</small></h4><div class="seg mdial n${main?3:2}" role="group" aria-label="How to treat ${esc(mLow(m))}">${Object.entries(PRIOS).filter(([k])=>main||k!=='maintain').map(([k,n])=>`<button data-act="prio" data-m="${m}" data-v="${k}" aria-pressed="${cur===k}">${n}</button>`).join('')}</div>
+    ${cur==='focus'? prioTimeHTML(ws): ''}${main? `<button class="btn ghost sm" data-act="mskip" data-m="${m}" aria-pressed="${lv===-2}">${lv===-2? 'Bring it back this week': 'Skip it this week'}</button>`: ''}`: '';
   return `<div class="musheet g-${g}">${head}${sum}${dayc}<p class="msug">${ico('spark')}<span>${esc(sug)}</span></p>${main?`<ul class="mwhy">${why.map(([ic,t])=>`<li>${ico(ic)}<span>${esc(t)}</span></li>`).join('')}</ul>`:''}${dial}${moves}</div>`; }
 function autoHome(){ const today=todayISO(), ws=wkStart(today), W=waveOf(ws), T=autoTargets(ws), dows=trainDows(), seq=autoSeq(dows.length), R=RX();
   const days=wkDates(ws).map(d=>{ const r=planOf(d), st= hasWork(d)? 'done': d===today? (r.L?'now':'rest'): d<today? (r.L&&d>=S.since?'missed':'rest'): r.L? 'next': 'rest'; return {d,r,st}; });
   return `<header class="phd mast m-build">${pageHead('spark','Plan','Your plan','gold')}<p class="meta">Spotter builds each workout fresh from your logged sets, your recovery and the time and equipment you have that day.</p></header>
     <div class="cols"><div>${weekCard(ws,days,dows)}${shapeCard(ws,T,dows,seq)}</div>
-    <div>${blockCard(ws,W)}${howCard(ws,T,W,R,dows,seq)}
+    <div>${autopilotCard()}${blockCard(ws,W)}${howCard(ws,T,W,R,dows,seq)}
       <section class="card zone">${ttl('edit','Build your own instead','plain','Make your own workouts and weeks, and schedule them yourself')}
         <p class="note">Your logs, profile and equipment stay. You can switch back to Spotter's plan any time.</p><button class="btn ghost" data-act="mode" data-v="custom">Use my own workouts</button></section></div></div>`; }
 

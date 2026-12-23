@@ -381,14 +381,17 @@ const mobDue=()=>{ const p=S.prof; return Object.keys(POS).some(k=>['tight','wea
 const prefNo=()=>{ try{ return S&&S.pref? Object.keys(S.pref.no||{}): []; }catch(e){ return []; } };
 const liked=k=>{ try{ return !!(S&&S.pref&&S.pref.like&&S.pref.like[k]); }catch(e){ return false; } };
 /* how much of each muscle you want. Main muscles: skip this week, less, normal, more, most. The smaller ones get their
-   work from other moves unless you ask for more, which adds a move that works them directly. */
+   work from other moves unless you ask for more, which adds a move that works them directly. (autopilot.js) */
 const MINOR={front_delts:{days:['push','upper','full'],moves:['front_raise','seated_ohp','standing_ohp','pike_push_up']},
   traps:{days:['pull','upper','full'],moves:['db_shrug','upright_row']}, forearms:{days:['pull','upper','full'],moves:['hammer_curl']},
   obliques:{days:['full','lower','legs','upper','push','pull'],moves:['plank','dead_bug','lying_leg_raise']},
   lower_back:{days:['lower','legs','full','pull'],moves:['superman','bird_dog']}, adductors:{days:['lower','legs','full'],moves:['sumo_squat','lateral_lunge']}};
-const LVN={'-2':'Skip this week','-1':'Less','0':'Normal','1':'More','2':'Most'};
+const LVN={'-2':'Skip this week','-1':'Maintain','0':'Auto','2':'Focus'};
 // -2 means skipped for the week that starts on ws; a skip lasts one week, then the muscle catches up
-function mLevel(m,ws){ const P=(typeof S!=='undefined'&&S&&S.pref)||{}; ws=ws||wkStart(todayISO()); if((P.skip||{})[m]===ws) return -2; return (P.mus||{})[m]||0; }
+function mLevel(m,ws){ const P=(typeof S!=='undefined'&&S&&S.pref)||{}; ws=ws||wkStart(todayISO()); if((P.skip||{})[m]===ws) return -2; const v=prioOf(m,ws); return v==='focus'? 2: v==='maintain'? -1: 0; }
+// a focus lasts for the 4-week block it was picked in, then everything is back on Auto
+function prioOn(ws){ const P=typeof S!=='undefined'&&S&&S.priorityPlan; if(!P||!P.blk) return false; const n=daysBetween(P.blk,ws||wkStart(todayISO())); return n>=0&&n<28; }
+function prioOf(m,ws){ return prioOn(ws)&&S.musclePriority[m]||'auto'; }
 const wkNo=ws=>{ try{ const w=S.pref.wkno; return w&&w.ws===ws? w.ex: []; }catch(e){ return []; } };
 // how your last few workout ratings shift things: each "too hard" or "too long" trims the weekly sets a little, each
 // "too easy" adds a little, "too much cardio" trims cardio. Only the last six ratings in six weeks count, so it eases back.
@@ -574,7 +577,7 @@ function sanitize(d){
   const today=todayISO(), fresh=!d||!d.loadouts;
   const s={v:4, loadouts:{}, week:[null,null,null,null,null,null,null], overrides:{}, subs:{}, mods:{}, extra:{}, order:{}, bonus:{}, focus:null, progress:{}, pref:{no:{},like:{},vol:0,card:0,mus:{},skip:{},str:0,tree:{}}, wfb:{},
     body:clone(DEF_BODY), prof:clone(DEF_PROF), gear:{sets:{},def:''}, loadoutInputModes:{}, gearDay:{}, weeks:{}, wmain:'', rot:{seq:[],start:''}, weekSet:{}, weekGear:{}, unit:'lb',
-    light:{goal:true, every4:false, start:''}, rest:60, sound:true, since:today, missed:{}, fold:{}, sore:{}, acts:{}, food:{}, weighIns:[], mode:'auto', gen:{}, dayx:{}, updatedAt:+(d&&d.updatedAt)||0};
+    light:{goal:true, every4:false, start:''}, rest:60, sound:true, since:today, missed:{}, fold:{}, sore:{}, acts:{}, food:{}, weighIns:[], mode:'auto', appFocus:'both', musclePriority:{}, priorityPlan:{blk:'',time:'cap'}, autoKeep:{ex:{},mus:{}}, gen:{}, dayx:{}, updatedAt:+(d&&d.updatedAt)||0};
   if(fresh){ s.mode='auto'; s.light.start=wkStart(today); const g=cleanGearSet('home01',GEAR_PRESETS.home); s.gear={sets:{[g.id]:g},def:g.id}; const id=newId(); s.weeks[id]={id,name:'Week A',days:s.week,gear:null,c:'ac'}; s.wmain=id; s.rot={seq:[id],start:wkStart(today)}; return s; }
   for(const k in d.loadouts){ const L=d.loadouts[k]; if(!IDRE.test(k)||!L) continue; s.loadouts[k]={id:k, name:String(L.name||'Workout').slice(0,24), items:normItems(L.items)}; if(Object.keys(s.loadouts).length>=60) break; }
   if(Array.isArray(d.week)) for(let i=0;i<7;i++){ const v=d.week[i]; s.week[i]= v&&s.loadouts[v]? v: null; }
@@ -739,7 +742,6 @@ function sanitize(d){
   // what you told Spotter about moves and workouts: set aside (didn't like it, or it hurt), liked, more or less work, more or less cardio
   if(d.pref&&typeof d.pref==='object'){ const P=d.pref; for(const k in (P.no||{})) if(EX[k]&&['dis','hurt','pos'].includes(P.no[k])) s.pref.no[k]=P.no[k];
     for(const k in (P.like||{})) if(EX[k]&&!s.pref.no[k]) s.pref.like[k]=1;
-    for(const m in (P.mus||{})) if(MAIN.includes(m)&&[-1,1,2].includes(+P.mus[m])||MINOR[m]&&[1,2].includes(+P.mus[m])) s.pref.mus[m]=+P.mus[m];
     s.pref.skip={}; for(const m in (P.skip||{})) if(MAIN.includes(m)&&DATERE.test(P.skip[m])&&daysBetween(P.skip[m],today)<=14) s.pref.skip[m]=P.skip[m];
     s.pref.str=[-1,1].includes(+P.str)? +P.str: 0;
     if(P.wkno&&DATERE.test(P.wkno.ws||'')&&daysBetween(P.wkno.ws,today)<=7) s.pref.wkno={ws:P.wkno.ws,ex:(Array.isArray(P.wkno.ex)?P.wkno.ex:[]).filter(k=>EX[k]).slice(0,20)};
@@ -754,6 +756,16 @@ function sanitize(d){
   const pk=Object.keys(s.progress).sort();
   s.since= DATERE.test(d.since||'')? d.since : (pk[0]&&pk[0]<today? pk[0]: today);
   if(!s.light.start) s.light.start=wkStart(s.since);
+  // what the app shows, and the muscles picked to bring up or hold for this 4-week block (two at most to bring up).
+  // The old dials (less, more, most) become Maintain and Focus for the block in progress
+  if(APPFOCI[d.appFocus]) s.appFocus=d.appFocus;
+  { const blkNow=addD(s.light.start,Math.max(0,Math.floor(daysBetween(s.light.start,today)/28))*28), old=(d.pref||{}).mus||{};
+    let mp=d.musclePriority&&typeof d.musclePriority==='object'? d.musclePriority: null, pp=d.priorityPlan&&typeof d.priorityPlan==='object'? d.priorityPlan: {};
+    if(!mp){ mp={}; pp={blk:blkNow}; for(const m of Object.keys(old).sort((a,b)=>+old[b]-+old[a])) mp[m]= +old[m]>0? 'focus': +old[m]<0? 'maintain': 'auto'; }
+    let n=0; if(DATERE.test(pp.blk||'')&&daysBetween(pp.blk,today)<28) for(const m in mp) if(MAIN.includes(m)||MINOR[m]){ if(mp[m]==='focus'&&n<PRIO_MAX){ s.musclePriority[m]='focus'; n++; } else if(mp[m]==='maintain'&&MAIN.includes(m)) s.musclePriority[m]='maintain'; }
+    s.priorityPlan={blk:Object.keys(s.musclePriority).length? pp.blk: '', time:pp.time==='add'? 'add': 'cap'}; }
+  // the automatic changes you turned down: by exercise and by muscle
+  { const K=d.autoKeep&&typeof d.autoKeep==='object'? d.autoKeep: {}; for(const [f,ok] of [['ex',k=>EX[k]],['mus',m=>MAIN.includes(m)]]) for(const k of Object.keys(K[f]&&typeof K[f]==='object'? K[f]: {}).slice(0,60)) if(ok(k)&&DATERE.test(K[f][k]||'')) s.autoKeep[f][k]=K[f][k]; }
   return s;
 }
 // minutes before S exists (used while migrating)
@@ -1107,4 +1119,4 @@ function toast(msg,undo,more){ const el=$('#toast');
   el.classList.toggle('two',!!more); el.hidden=false; toast.undo=undo||null; toast.at=performance.now(); clearTimeout(toast.t);
   toast.t=setTimeout(hideToast,(undo?4500:2600)+(more?1500:0)); }
 function hideToast(){ const el=$('#toast'); clearTimeout(toast.t); toast.undo=null; if(!el||el.hidden) return; el.hidden=true; }
-function snapshot(){ const b=clone({dayx:S.dayx,gearTmp:S.gearTmp||null,mode:S.mode,loadouts:S.loadouts,weeks:S.weeks,wmain:S.wmain,rot:S.rot,weekSet:S.weekSet,weekGear:S.weekGear,overrides:S.overrides,subs:S.subs,mods:S.mods,extra:S.extra,order:S.order,missed:S.missed,fold:S.fold,focus:S.focus,light:S.light,gearDay:S.gearDay,gear:S.gear,progress:S.progress,prof:S.prof,body:S.body,pref:S.pref,wfb:S.wfb,gen:S.gen,bonus:S.bonus,sore:S.sore,acts:S.acts,weighIns:S.weighIns,food:S.food}); return ()=>{ Object.assign(S,b); S.week=S.weeks[S.wmain].days; BUILD=calcBuild(S.body,false); persist(); render(); }; }
+function snapshot(){ const b=clone({dayx:S.dayx,gearTmp:S.gearTmp||null,mode:S.mode,loadouts:S.loadouts,weeks:S.weeks,wmain:S.wmain,rot:S.rot,weekSet:S.weekSet,weekGear:S.weekGear,overrides:S.overrides,subs:S.subs,mods:S.mods,extra:S.extra,order:S.order,missed:S.missed,fold:S.fold,focus:S.focus,light:S.light,gearDay:S.gearDay,gear:S.gear,progress:S.progress,prof:S.prof,body:S.body,pref:S.pref,wfb:S.wfb,gen:S.gen,bonus:S.bonus,sore:S.sore,acts:S.acts,weighIns:S.weighIns,food:S.food,appFocus:S.appFocus,musclePriority:S.musclePriority,priorityPlan:S.priorityPlan,autoKeep:S.autoKeep,loadoutInputModes:S.loadoutInputModes}); return ()=>{ Object.assign(S,b); S.week=S.weeks[S.wmain].days; BUILD=calcBuild(S.body,false); persist(); render(); }; }
