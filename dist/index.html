@@ -10886,6 +10886,8 @@ const FB={};
      LOOK is the one place the model's appearance is set. A badge or theme can call FB.setLook('graphite') or pass its own
      {base, trim, band, rim}: base is the body, trim the colour of the bands or shorts when they are on, rim the edge light. */
   FB.LOOKS={clay:{base:'#e2cbb4',trim:'#3b3f66',kit:'none',rim:'#ffe6cf',cloth:'#5a608c'}, porcelain:{base:'#ece8e4',trim:'#6f7bd8',kit:'none',rim:'#ffffff',cloth:'#7a84c4'}, graphite:{base:'#7d8090',trim:'#ff9a5a',kit:'bands',rim:'#cfd6ff',cloth:'#3c4060'}, bronze:{base:'#b98258',trim:'#2c2a3c',kit:'shorts',rim:'#ffd9a8',cloth:'#2c2a3c'}};
+  // the finish someone picked for the app (looks.js) carries over to the figure: edge light, shorts and accents, never the skin
+  FB.FINISH={'frosted-rim':{rim:'#cfeeff',trim:'#5f86b8',cloth:'#56789f',accent:'#8fc7e8'}, 'prism-shimmer':{rim:'#e6c8ff',trim:'#7a5fd0',cloth:'#6552a8',accent:'#b58cff'}, 'brushed-gold':{rim:'#ffe2a0',trim:'#c79a3e',cloth:'#6b5730',accent:'#d9ad4f'}};
   FB.look=Object.assign({},FB.LOOKS.clay);
   // what each figure wears: 0 nothing, the plain mannequin; 1 shorts; 2 a sports top and shorts
   FB.FIT={m:1,f:2};
@@ -11937,6 +11939,17 @@ const APPFOCI={both:'Training and food', workout:'Training only', diet:'Food onl
 // how a muscle is treated for this 4-week block (S.musclePriority): left to Spotter, brought up, or kept where it is
 const PRIOS={auto:'Auto', focus:'Focus', maintain:'Maintain'}, PRIO_MAX=2;
 
+/* how Spotter looks (S.appearance, looks.js). The first ones in each list are open to everyone, the first of all is the
+   default; the rest open with a milestone. Names shown to people are here too. */
+const LOOKS={
+  theme:{'synth-pulse':'Synth Pulse','kinetic-carbon':'Kinetic Carbon','warm-forge':'Warm Forge','daylight':'Daylight','ultraviolet':'Ultraviolet','arctic-glass':'Arctic Glass','solar-flare':'Solar Flare','emerald-volt':'Emerald Volt'},
+  ambient:{lush:'Lush',subtle:'Subtle',off:'Off'},
+  pattern:{smooth:'Smooth',matte:'Matte','tactical-grid':'Tactical Grid','carbon-weave':'Carbon Weave','topo-contours':'Topo Contours','aurora-drift':'Aurora Drift'},
+  finish:{satin:'Satin','frosted-rim':'Frosted Rim','prism-shimmer':'Prism Shimmer','brushed-gold':'Brushed Gold'}};
+// which look needs which milestone (computeMilestoneUnlocks works out how far along each one is)
+const LOOK_NEEDS={ultraviolet:'block1','emerald-volt':'w25','solar-flare':'pr10','arctic-glass':'w50','tactical-grid':'sets500','carbon-weave':'lb100k','topo-contours':'cardio300','aurora-drift':'weeks12','frosted-rim':'stretch25','prism-shimmer':'pr25','brushed-gold':'w100'};
+const LOOK_DEF={theme:'synth-pulse',ambient:'lush',pattern:'smooth',finish:'satin'};
+
 /* ---------- helpers ---------- */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -12519,7 +12532,7 @@ function sanitize(d){
   const today=todayISO(), fresh=!d||!d.loadouts;
   const s={v:4, loadouts:{}, week:[null,null,null,null,null,null,null], overrides:{}, subs:{}, mods:{}, extra:{}, order:{}, bonus:{}, focus:null, progress:{}, pref:{no:{},like:{},vol:0,card:0,mus:{},skip:{},str:0,tree:{}}, wfb:{},
     body:clone(DEF_BODY), prof:clone(DEF_PROF), gear:{sets:{},def:''}, loadoutInputModes:{}, gearDay:{}, weeks:{}, wmain:'', rot:{seq:[],start:''}, weekSet:{}, weekGear:{}, unit:'lb',
-    light:{goal:true, every4:false, start:''}, rest:60, sound:true, since:today, missed:{}, fold:{}, sore:{}, acts:{}, food:{}, weighIns:[], mode:'auto', appFocus:'both', musclePriority:{}, priorityPlan:{blk:'',time:'cap'}, autoKeep:{ex:{},mus:{}}, gearSnooze:{}, pendingNewGear:{}, gen:{}, dayx:{}, updatedAt:+(d&&d.updatedAt)||0};
+    light:{goal:true, every4:false, start:''}, rest:60, sound:true, since:today, missed:{}, fold:{}, sore:{}, acts:{}, food:{}, weighIns:[], mode:'auto', appFocus:'both', musclePriority:{}, priorityPlan:{blk:'',time:'cap'}, autoKeep:{ex:{},mus:{}}, gearSnooze:{}, pendingNewGear:{}, appearance:Object.assign({},LOOK_DEF,{earned:{}}), gen:{}, dayx:{}, updatedAt:+(d&&d.updatedAt)||0};
   if(fresh){ s.mode='auto'; s.light.start=wkStart(today); const g=cleanGearSet('home01',GEAR_PRESETS.home); s.gear={sets:{[g.id]:g},def:g.id}; const id=newId(); s.weeks[id]={id,name:'Week A',days:s.week,gear:null,c:'ac'}; s.wmain=id; s.rot={seq:[id],start:wkStart(today)}; return s; }
   for(const k in d.loadouts){ const L=d.loadouts[k]; if(!IDRE.test(k)||!L) continue; s.loadouts[k]={id:k, name:String(L.name||'Workout').slice(0,24), items:normItems(L.items)}; if(Object.keys(s.loadouts).length>=60) break; }
   if(Array.isArray(d.week)) for(let i=0;i<7;i++){ const v=d.week[i]; s.week[i]= v&&s.loadouts[v]? v: null; }
@@ -12712,6 +12725,9 @@ function sanitize(d){
   { const okItem=k=>/^db:\d+(\.\d+)?$/.test(k)||!!EQN[k]; for(const k in (d.gearSnooze&&typeof d.gearSnooze==='object'? d.gearSnooze: {})) if(okItem(k)&&DATERE.test(d.gearSnooze[k]||'')&&daysBetween(d.gearSnooze[k],today)<60) s.gearSnooze[k]=d.gearSnooze[k]; }
   for(const id in (d.pendingNewGear&&typeof d.pendingNewGear==='object'? d.pendingNewGear: {})){ const P=d.pendingNewGear[id], g=s.gear.sets[id]; if(!g||!P||!DATERE.test(P.at||'')||daysBetween(P.at,today)>120||!Array.isArray(P.items)) continue;
     const it=P.items.filter(x=>x&&(x.k==='db'? (g.db||[]).some(w=>Math.abs(w-x.w)<.01): EQN[x.k]&&g.has[x.k])).slice(0,12).map(x=> x.k==='db'? Object.assign({k:'db',w:+x.w},x.one?{one:1}:{}): {k:x.k}); if(it.length) s.pendingNewGear[id]={at:P.at,items:it}; }
+  // how it looks, and the milestones earned so far (a look that isn't open yet stays saved and shows once it is: looks.js)
+  { const A=d.appearance&&typeof d.appearance==='object'? d.appearance: {}, E=A.earned&&typeof A.earned==='object'? A.earned: {}, ids=Object.values(LOOK_NEEDS);
+    for(const k in LOOKS) if(typeof A[k]==='string'&&Object.prototype.hasOwnProperty.call(LOOKS[k],A[k])) s.appearance[k]=A[k]; for(const k in E) if(ids.includes(k)&&DATERE.test(E[k]||'')) s.appearance.earned[k]=E[k]; }
   return s;
 }
 // minutes before S exists (used while migrating)
@@ -13065,7 +13081,7 @@ function toast(msg,undo,more){ const el=$('#toast');
   el.classList.toggle('two',!!more); el.hidden=false; toast.undo=undo||null; toast.at=performance.now(); clearTimeout(toast.t);
   toast.t=setTimeout(hideToast,(undo?4500:2600)+(more?1500:0)); }
 function hideToast(){ const el=$('#toast'); clearTimeout(toast.t); toast.undo=null; if(!el||el.hidden) return; el.hidden=true; }
-function snapshot(){ const b=clone({dayx:S.dayx,gearTmp:S.gearTmp||null,mode:S.mode,loadouts:S.loadouts,weeks:S.weeks,wmain:S.wmain,rot:S.rot,weekSet:S.weekSet,weekGear:S.weekGear,overrides:S.overrides,subs:S.subs,mods:S.mods,extra:S.extra,order:S.order,missed:S.missed,fold:S.fold,focus:S.focus,light:S.light,gearDay:S.gearDay,gear:S.gear,progress:S.progress,prof:S.prof,body:S.body,pref:S.pref,wfb:S.wfb,gen:S.gen,bonus:S.bonus,sore:S.sore,acts:S.acts,weighIns:S.weighIns,food:S.food,appFocus:S.appFocus,musclePriority:S.musclePriority,priorityPlan:S.priorityPlan,autoKeep:S.autoKeep,loadoutInputModes:S.loadoutInputModes,gearSnooze:S.gearSnooze,pendingNewGear:S.pendingNewGear}); return ()=>{ Object.assign(S,b); S.week=S.weeks[S.wmain].days; BUILD=calcBuild(S.body,false); persist(); render(); }; }
+function snapshot(){ const b=clone({dayx:S.dayx,gearTmp:S.gearTmp||null,mode:S.mode,loadouts:S.loadouts,weeks:S.weeks,wmain:S.wmain,rot:S.rot,weekSet:S.weekSet,weekGear:S.weekGear,overrides:S.overrides,subs:S.subs,mods:S.mods,extra:S.extra,order:S.order,missed:S.missed,fold:S.fold,focus:S.focus,light:S.light,gearDay:S.gearDay,gear:S.gear,progress:S.progress,prof:S.prof,body:S.body,pref:S.pref,wfb:S.wfb,gen:S.gen,bonus:S.bonus,sore:S.sore,acts:S.acts,weighIns:S.weighIns,food:S.food,appFocus:S.appFocus,musclePriority:S.musclePriority,priorityPlan:S.priorityPlan,autoKeep:S.autoKeep,loadoutInputModes:S.loadoutInputModes,gearSnooze:S.gearSnooze,pendingNewGear:S.pendingNewGear,appearance:S.appearance}); return ()=>{ Object.assign(S,b); S.week=S.weeks[S.wmain].days; BUILD=calcBuild(S.body,false); persist(); render(); }; }
 
 /* ---------- alternatives ---------- */
 function alts(exId,n,skip,g,d){ const cur=EX[exId], dt=d||(typeof ui!=='undefined'&&ui.date)||todayISO(), lim=limSet(dt);
@@ -15084,6 +15100,52 @@ function brokenIn(d){ const id=gearOf(d).id, P=S.pendingNewGear[id], p=S.progres
 // pieces that arrived during this 4-week block: the plan leans on them, the way it does on a visit to a bigger gym
 const freshPieces=(g,W)=>Object.keys(g.newAt||{}).filter(k=>g.newAt[k]>=blockStart(W)&&hasEq(g,k));
 const lessPieces=(g,ks)=>Object.assign({},g,{id:g.id+'_',has:Object.fromEntries(Object.entries(g.has).filter(([k])=>!ks.includes(k)&&!EQ_ALIAS.some(a=>a.includes(k)&&a.some(z=>ks.includes(z)))))});
+
+/* ---------- milestones, and the looks they open ----------
+   computeMilestoneUnlocks(history, profile) reads the log and says how far along each milestone is. The same log always gives
+   the same answer, so someone who's trained for a year has whatever that year earned the first time this runs. Nothing here
+   asks for a perfect week or can be lost: once earned it's kept in S.appearance.earned, even when very old workouts leave
+   the log. The saved choices are S.appearance {theme, ambient, pattern, finish}; look() is what to actually show, with the
+   default in place of anything not open yet. applyLook() puts them on the page as data-theme, data-ambient, data-pattern and
+   data-finish for the stylesheet, and gives the 3D figure the finish's rim and trim colours (FB.FINISH, figbody.js). */
+const MILES=[
+  ['w25','25 workouts','Log 25 workouts','workouts',25,'workout'],
+  ['block1','First 4-week block','Train four weeks in a row','run',4,'week'],
+  ['pr10','10 personal bests','Beat your best 10 times','prs',10,'best'],
+  ['sets500','500 sets','Finish 500 lifting sets','sets',500,'set'],
+  ['cardio300','300 minutes of cardio','Add up 300 minutes of cardio','cardio',300,'minute'],
+  ['stretch25','25 cool-downs','Finish 25 cool-downs','cools',25,'cool-down'],
+  ['w50','50 workouts','Log 50 workouts','workouts',50,'workout'],
+  ['weeks12','12 weeks of training','Train in 12 different weeks','weeks',12,'week'],
+  ['lb100k','100,000 lb lifted','Lift 100,000 lb in all','lbs',100000,'lb'],
+  ['pr25','25 personal bests','Beat your best 25 times','prs',25,'best'],
+  ['w100','100 workouts','Log 100 workouts','workouts',100,'workout']];
+// everything the milestones count, in one pass over the log
+function trainStats(history){ const st={workouts:0,sets:0,reps:0,lbs:0,prs:0,cardio:0,cools:0,weeks:0,run:0}, best={}, wk={}; let sec=0;
+  for(const d of Object.keys(history||{}).filter(k=>DATERE.test(k)).sort()){ const p=history[d]; if(!p) continue; const beat=new Set(); let n=0, cool=0;
+    for(const id in (p.l||{})) for(const x of p.l[id]){ const ex=x&&EX[x.e]; if(!ex||!didSet(x)) continue; n++; const ph=partOf(ex);
+      if(ph==='cardio') sec+=x.s||0; else if(ph==='cool') cool++;
+      if(ph!=='main'||ex.warm) continue; st.sets++; if(x.s==null){ st.reps+=xReps(x); st.lbs+=xLoad(x)*(ex.eq==='pair'?2:1); }
+      const k=x.e+(x.lv?'|lv':''), v=strengthOf(x); if(best[k]!=null&&v>best[k]+.01) beat.add(k); if(best[k]==null||v>best[k]) best[k]=v; }
+    st.prs+=beat.size; if(cool) st.cools++; if(p.fin||n>=3){ st.workouts++; const w=wkStart(d); wk[w]=(wk[w]||0)+1; } }
+  const W=Object.keys(wk).sort(); st.weeks=W.length; let run=0; W.forEach((w,i)=>{ run= i&&daysBetween(W[i-1],w)===7? run+1: 1; st.run=Math.max(st.run,run); });
+  st.cardio=Math.floor(sec/60); st.lbs=Math.round(st.lbs); return st; }
+/* each milestone: how far along (have of need), whether it's earned, and what it opens. Someone who trains without weights
+   can't add up pounds, so for them that one counts reps instead: 5,000 of them */
+function computeMilestoneUnlocks(history,profile){ history=history||S.progress; const st=trainStats(history), p=profile||S.prof, bare=st.sets>=60&&st.lbs/Math.max(1,st.sets)<60||p.kind==='care'||p.kind==='stretch';
+  const U=MILES.map(([id,n,how,key,need,u])=>{ if(key==='lbs'&&bare){ key='reps'; need=5000; n='5,000 reps'; how='Do 5,000 reps in all'; u='rep'; }
+    const have=Math.min(need,st[key]), look=Object.keys(LOOK_NEEDS).find(k=>LOOK_NEEDS[k]===id), kind=Object.keys(LOOKS).find(k=>LOOKS[k][look]); return {id,name:n,how,have,need,unit:u,pct:Math.floor(have/need*100),got:have>=need,opens:{kind,value:look,name:LOOKS[kind][look]}}; });
+  return {stats:st,unlocks:U,earned:U.filter(x=>x.got).map(x=>x.id),next:U.filter(x=>!x.got).sort((a,b)=>b.have/b.need-a.have/a.need)[0]||null}; }
+// save what's been earned. Gives back only what's new since last time
+function claimUnlocks(){ const E=S.appearance.earned, C=computeMilestoneUnlocks(), nw=C.unlocks.filter(x=>x.got&&!E[x.id]); for(const x of nw) E[x.id]=todayISO(); return nw; }
+const lookOpen=v=> !LOOK_NEEDS[v]||!!S.appearance.earned[LOOK_NEEDS[v]];
+function look(){ const A=S.appearance, o={}; for(const k in LOOKS) o[k]= LOOKS[k][A[k]]&&lookOpen(A[k])? A[k]: LOOK_DEF[k]; return o; }
+// false when it isn't open yet
+function chooseLook(kind,v){ if(!LOOKS[kind]||!LOOKS[kind][v]||!lookOpen(v)) return false; S.appearance[kind]=v; applyLook(); return true; }
+let LOOK_ON='satin';
+function applyLook(){ const L=look(), el=document.documentElement; for(const k in L) el.dataset[k]=L[k];
+  // the figure only changes when the finish does
+  if(L.finish!==LOOK_ON&&typeof FB!=='undefined'&&FB.setLook&&typeof THREE!=='undefined'){ LOOK_ON=L.finish; FB.setLook(Object.assign({accent:null},FB.LOOKS.clay,FB.FINISH[L.finish]||{})); } }
 
 /* ---------- Plan: the week is where you change things; the month is the overview ---------- */
 // limits, in sets: weekly growth range 10 to 20, a ceiling past which recovery suffers, and a per-session ceiling
@@ -17507,7 +17569,7 @@ function restoreBackup(txt){ let d=null; try{ d=JSON.parse(String(txt||'').trim(
   try{ S=sanitize(d); if(S.mode==='new') migrateMode(); S.prof.done=S.prof.done||1; }
   catch(e){ HOLDSAVE=false; S=was.S; return bad("That backup couldn't be read. Download a fresh one from the copy that has your data and try again."); }
   HOLDSAVE=false; LOADERR=null; dropRescue();
-  BUILD=calcBuild(S.body,false); ui.setup=null; persist(); closeSheet(); ui.view='today'; ui.date=todayISO(); render();
+  BUILD=calcBuild(S.body,false); ui.setup=null; claimUnlocks(); applyLook(); persist(); closeSheet(); ui.view='today'; ui.date=todayISO(); render();
   toast(`Restored. ${plural(Object.keys(S.progress).filter(x=>logCount(S.progress[x])).length,'workout')} and your profile are back.`, ()=>{
     S=was.S; LOADERR=was.err; BUILD=was.build; GENV++;
     try{ if(was.raw!=null) localStorage.setItem(KEY,was.raw); else localStorage.removeItem(KEY); if(was.rescue!=null) localStorage.setItem(KEY+':rescue',was.rescue); }catch(e){}
@@ -19189,7 +19251,7 @@ document.addEventListener('click',e=>{
     case 'qdel': { const x=editTarget(); if(!x) break; const [E,it]=x, p=prog(ui.date), n=doneOf(p,it);
       if(p.l&&p.l[it.id]){ p.l[it.id]=p.l[it.id].slice(0,n); p.l[it.id].splice(E.k,1); }
       p.d[it.id]=Math.max(0,n-1); delete p.e; delete p.fin; if(E.auto) stopRest(true); ui.edit=null; if(ui.active!=='fin') ui.active=it.id; snapVol(ui.date); persist(); render(); } break;
-    case 'finish': { const d=ui.date, p=prog(d); if(!p.s) p.s=Date.now(); p.fin=Date.now(); delete p.xt; stopRest(true); ui.edit=null; ui.live=null; ui.ovr=null; snapVol(d); freezeDay(d); brokenIn(d); persist(); sfx('finish'); buzz([80,60,80,60,200]);
+    case 'finish': { const d=ui.date, p=prog(d); if(!p.s) p.s=Date.now(); p.fin=Date.now(); delete p.xt; stopRest(true); ui.edit=null; ui.live=null; ui.ovr=null; snapVol(d); freezeDay(d); brokenIn(d); claimUnlocks(); persist(); sfx('finish'); buzz([80,60,80,60,200]);
       leaveSes(()=>{ render(); window.scrollTo(0,0); }); } break;
     case 'reopen': { const p=S.progress[ui.date]; if(p){ delete p.fin; delete p.n; delete p.t; persist(); } if(!SES) sesFrom(t); ui.live=ui.date; ui.ovr=null; render(); } break;
     case 'start': case 'golive': if(t.dataset.act==='start'){ fromTop(ui.date); const B=!hasWork(ui.date)&&breakIn(ui.date); if(B) setTimeout(()=>toast(B.text+'.'),900); } lockDay(ui.date); sesFrom(t); ui.live=ui.date; ui.ovr=null; unlockAudio(); sfx('start'); wake(); render(); break;
@@ -19645,11 +19707,11 @@ function bootData(){
   HOLDSAVE=true;
   try{ if(LOADRAW){ const raw=JSON.parse(LOADRAW), had=loggedDays(raw), kept=loggedDays(S);
          if((raw.prof&&raw.prof.done&&!S.prof.done)||(had>=3&&kept<had/2)) throw new Error(`Saved data lost most of its workouts while loading (${kept} of ${had} days)`); }
-       migrateMode(); freezePast(); }
+       migrateMode(); freezePast(); claimUnlocks(); }
   catch(e){ return fail(e); }
   HOLDSAVE=false; BUILD=calcBuild(S.body,false); GENV++;
   if(saveLocal()) dropRescue(); }
-bootData();
+bootData(); applyLook();
 if(!S.prof.done){ ui.view='today'; startSetup(); } else route();
 initDb();
 // local testing only: lets the test scripts read app state when the page is opened from a file

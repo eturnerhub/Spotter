@@ -363,7 +363,7 @@ document.addEventListener('click',e=>{
     case 'qdel': { const x=editTarget(); if(!x) break; const [E,it]=x, p=prog(ui.date), n=doneOf(p,it);
       if(p.l&&p.l[it.id]){ p.l[it.id]=p.l[it.id].slice(0,n); p.l[it.id].splice(E.k,1); }
       p.d[it.id]=Math.max(0,n-1); delete p.e; delete p.fin; if(E.auto) stopRest(true); ui.edit=null; if(ui.active!=='fin') ui.active=it.id; snapVol(ui.date); persist(); render(); } break;
-    case 'finish': { const d=ui.date, p=prog(d); if(!p.s) p.s=Date.now(); p.fin=Date.now(); delete p.xt; stopRest(true); ui.edit=null; ui.live=null; ui.ovr=null; snapVol(d); freezeDay(d); brokenIn(d); persist(); sfx('finish'); buzz([80,60,80,60,200]);
+    case 'finish': { const d=ui.date, p=prog(d); if(!p.s) p.s=Date.now(); p.fin=Date.now(); delete p.xt; stopRest(true); ui.edit=null; ui.live=null; ui.ovr=null; snapVol(d); freezeDay(d); brokenIn(d); claimUnlocks(); persist(); sfx('finish'); buzz([80,60,80,60,200]);
       leaveSes(()=>{ render(); window.scrollTo(0,0); }); } break;
     case 'reopen': { const p=S.progress[ui.date]; if(p){ delete p.fin; delete p.n; delete p.t; persist(); } if(!SES) sesFrom(t); ui.live=ui.date; ui.ovr=null; render(); } break;
     case 'start': case 'golive': if(t.dataset.act==='start'){ fromTop(ui.date); const B=!hasWork(ui.date)&&breakIn(ui.date); if(B) setTimeout(()=>toast(B.text+'.'),900); } lockDay(ui.date); sesFrom(t); ui.live=ui.date; ui.ovr=null; unlockAudio(); sfx('start'); wake(); render(); break;
@@ -819,11 +819,11 @@ function bootData(){
   HOLDSAVE=true;
   try{ if(LOADRAW){ const raw=JSON.parse(LOADRAW), had=loggedDays(raw), kept=loggedDays(S);
          if((raw.prof&&raw.prof.done&&!S.prof.done)||(had>=3&&kept<had/2)) throw new Error(`Saved data lost most of its workouts while loading (${kept} of ${had} days)`); }
-       migrateMode(); freezePast(); }
+       migrateMode(); freezePast(); claimUnlocks(); }
   catch(e){ return fail(e); }
   HOLDSAVE=false; BUILD=calcBuild(S.body,false); GENV++;
   if(saveLocal()) dropRescue(); }
-bootData();
+bootData(); applyLook();
 if(!S.prof.done){ ui.view='today'; startSetup(); } else route();
 initDb();
 // local testing only: lets the test scripts read app state when the page is opened from a file

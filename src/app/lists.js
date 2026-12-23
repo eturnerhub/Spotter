@@ -10,3 +10,14 @@ const LV_MAX=20, DIAL_MAX=10;   // numbered stacks go to about 20; dials and dam
 const APPFOCI={both:'Training and food', workout:'Training only', diet:'Food only', lifting_light_fuel:'Lifting, light on food'};
 // how a muscle is treated for this 4-week block (S.musclePriority): left to Spotter, brought up, or kept where it is
 const PRIOS={auto:'Auto', focus:'Focus', maintain:'Maintain'}, PRIO_MAX=2;
+
+/* how Spotter looks (S.appearance, looks.js). The first ones in each list are open to everyone, the first of all is the
+   default; the rest open with a milestone. Names shown to people are here too. */
+const LOOKS={
+  theme:{'synth-pulse':'Synth Pulse','kinetic-carbon':'Kinetic Carbon','warm-forge':'Warm Forge','daylight':'Daylight','ultraviolet':'Ultraviolet','arctic-glass':'Arctic Glass','solar-flare':'Solar Flare','emerald-volt':'Emerald Volt'},
+  ambient:{lush:'Lush',subtle:'Subtle',off:'Off'},
+  pattern:{smooth:'Smooth',matte:'Matte','tactical-grid':'Tactical Grid','carbon-weave':'Carbon Weave','topo-contours':'Topo Contours','aurora-drift':'Aurora Drift'},
+  finish:{satin:'Satin','frosted-rim':'Frosted Rim','prism-shimmer':'Prism Shimmer','brushed-gold':'Brushed Gold'}};
+// which look needs which milestone (computeMilestoneUnlocks works out how far along each one is)
+const LOOK_NEEDS={ultraviolet:'block1','emerald-volt':'w25','solar-flare':'pr10','arctic-glass':'w50','tactical-grid':'sets500','carbon-weave':'lb100k','topo-contours':'cardio300','aurora-drift':'weeks12','frosted-rim':'stretch25','prism-shimmer':'pr25','brushed-gold':'w100'};
+const LOOK_DEF={theme:'synth-pulse',ambient:'lush',pattern:'smooth',finish:'satin'};
