@@ -27,6 +27,35 @@ body[data-view=progress]{--pg:#A57BFF;--pg2:#FF85B3}
 body[data-view=profile]{--pg:#FF85B3;--pg2:#A57BFF}
 body[data-view=loadouts]{--pg:#43DE9A;--pg2:#45C8E8}
 
+/* ===================== the four parts of a session =====================
+   Bright on the dark: electric gold, electric crimson, neon tangerine, glacier cyan. data-phase on an element gives it that part's colours,
+   and this is the only place they are written; everything else asks for one of these:
+     --phase-accent   the colour itself: big buttons, the progress bar
+     --phase-ink      the same colour for text and small marks on the dark
+     --phase-btn-fg   text on the accent
+     --phase-tint     a faint wash of it (lifting's deepens with --heat, how far through the lifting you are)
+     --phase-solid    the accent behind small text (deeper only where white would be too faint on it)
+     --phase-chip     a circle on top of the accent
+     --phase-glow     the light it throws: a deeper shade of it, for halos, the rim of the card and the pool behind the figure
+     --phase-surface  a soft pill, --phase-border its hairline (all the way round, never a bar along one side)
+   Text passes WCAG AA: white on this orange doesn't (2.6 to 1), so cardio's buttons carry dark text like the gold and cyan
+   ones. White on the crimson passes for big bold text only (3.6), so small text sits on --phase-solid.
+   The app has one look, dark. --phase-ink-light is the ink for a light background: data-theme=light on the page would
+   switch to it, ready if a light look ever comes. */
+[data-phase]{--phase-btn-fg:#FFFFFF;--phase-chip:rgba(0,0,0,.26);--phase-solid:var(--phase-accent);--phase-glow:var(--phase-accent);
+  --phase-surface:color-mix(in srgb,var(--phase-accent) 18%,transparent);--phase-border:color-mix(in srgb,var(--phase-accent) 44%,transparent)}
+:is([data-phase=warmup],.g-warm,.f-warm,.l-warm,.shin:has(.gw.f-warm)){--phase-accent:#FFD038;--phase-glow:#FFB703;--phase-ink:#FFE066;--phase-ink-light:#946900;--phase-btn-fg:#1A1405;--phase-chip:rgba(255,255,255,.36);--phase-tint:rgb(255 208 56 / .08)}
+[data-phase=lifting]{--phase-accent:#FF334B;--phase-glow:#E11D48;--phase-ink:#FF6B7D;--phase-ink-light:#B8142C;--phase-solid:#D61F38;--phase-tint:rgb(255 51 75 / calc(.07 + .09*var(--heat,0)))}
+:is([data-phase=cardio],.g-cardio,.f-cardio,.l-cardio,.shin:has(.gw.f-cardio)){--phase-accent:#FF7B1A;--phase-glow:#FF5500;--phase-ink:#FF9E4F;--phase-ink-light:#B84A00;--phase-btn-fg:#241003;--phase-chip:rgba(255,255,255,.34);--phase-tint:rgb(255 123 26 / .11)}
+:is([data-phase=cooldown],.g-cool,.f-cool,.l-cool,.shin:has(.gw.f-cool)){--phase-accent:#38C6FF;--phase-glow:#0EA5E9;--phase-ink:#7DD8FF;--phase-ink-light:#0369A1;--phase-btn-fg:#061824;--phase-chip:rgba(255,255,255,.36);--phase-tint:rgb(56 198 255 / .08)}
+/* the finish isn't a part of the session: the app's own gold */
+[data-phase=finish]{--phase-accent:#FFD166;--phase-glow:#FFB703;--phase-ink:#FFD166;--phase-ink-light:#7A5410;--phase-btn-fg:#2A1B00;--phase-chip:rgba(255,255,255,.36);--phase-tint:rgb(255 209 102 / .09)}
+:root[data-theme=light] [data-phase][data-phase]{--phase-ink:var(--phase-ink-light)}
+/* a part's name on a soft pill, with its dot */
+.phb{display:inline-flex;align-items:center;gap:7px;padding:4px 11px 4px 9px;border-radius:999px;background:var(--phase-surface);border:1px solid var(--phase-border);color:color-mix(in srgb,var(--phase-ink) 72%,#fff);font:700 12.5px/1.2 var(--body);white-space:nowrap}
+.phb>i,.phdot{flex:none;display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--phase-accent);box-shadow:0 0 7px var(--phase-glow)}
+.phb>em{font-style:normal;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+
 /* type: titles and numbers in Archivo, slightly narrow, never in capitals by force */
 :root :is(h1,.hero h1,.pht h1,.tt h1,.fin h2,.bhd .tname,.lohd h1){font-family:var(--disp);font-stretch:var(--dstr);font-weight:700;letter-spacing:.005em}
 :root :is(.dchip b,.wd b,.pchip b,.gfacts dt,.stl b,.ld b,.cdh b,.eyebrow,.stp small,.gbadge,.role,.xn2 small,.pey,.dowpick small,h4.mon,.tday b,.bfig figcaption b,.bstage .eyebrow,.wfd b,.bnt small,.sgp h4,.s-ph,.sx-tile small,.tside,.tph,.qph,.s-sets,.slab,.bprev figcaption){text-transform:none;letter-spacing:.005em}
@@ -104,9 +133,6 @@ body[data-view=loadouts]{--pg:#43DE9A;--pg2:#45C8E8}
 :root .hero .hbtn{background:rgba(255,255,255,.07);border:0;border-radius:16px}
 /* the plan */
 :root .plan{margin:22px 0 8px}
-:root .phh{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:10px;margin:22px 4px 10px;font-family:var(--disp);font-stretch:var(--dstr);font-weight:700;font-size:32px;line-height:1}
-:root .phh small{font-family:var(--body);font-stretch:100%;font-size:14.5px;font-weight:600;color:var(--mut)}
-:root .phh.ph-warm{color:#FFB86B}:root .phh.ph-main{color:var(--ink)}:root .phh.ph-cardio{color:#FF7A6B}:root .phh.ph-cool{color:var(--mint)}
 :root .plan .exl{display:grid;gap:8px;margin:0;padding:0;list-style:none}
 :root .plan .exrow{display:flex;align-items:center;gap:14px;background:var(--card);border:0;border-radius:20px;padding:9px 14px 9px 9px;box-shadow:none}
 :root .plan .exrow:hover{background:#21265A}
@@ -117,8 +143,7 @@ body[data-view=loadouts]{--pg:#43DE9A;--pg2:#45C8E8}
 :root .plan .athumb .figsvg{width:66px;height:62px;background:transparent!important}
 :root .rxb{font-family:var(--disp);font-stretch:var(--dstr);font-weight:700;font-size:27px;line-height:1;color:var(--gc,var(--ink));white-space:nowrap}
 :root .rxb i{font-style:normal;font-size:20px;opacity:.75;margin:0 1px}
-:root .g-warm{--gc:#FFB86B}
-:root .g-cardio{--gc:#FF7A6B}:root .g-cool{--gc:var(--mint)}
+:root :is(.g-warm,.g-cardio,.g-cool){--gc:var(--phase-ink)}
 
 /* no grey outlines anywhere: shapes are told apart by fill and light. Selected states keep their coloured edge. */
 :root :where(.card,.iconb,.chip,.search,.field input,.opt,.gearpill,.win,.xt,.swb,.spinpill,.sarr,.sdot,.qedit,.alist li,.pchip,.locard,.ed select,.excard,.gcard,.bgrid input,.bgrid select,.bopt,.lod,.hero,.locls,.slot,.tpl,.msrc li,.madd li,.cday,.ins,.wkchip,.dowpick button,.bitem,.wocard,.bway,.mix,.eqo,.designer,.stile,.nseg button,.kpis li,.pgroup,.s-card,.s-timer,.qadd,.sreset,.bnext,.bpic){border-color:transparent}
@@ -150,7 +175,7 @@ body[data-view=loadouts]{--pg:#43DE9A;--pg2:#45C8E8}
 /* forms */
 :root select,:root .ed select,:root .two select,:root input[type=text],:root input[type=number],:root input:not([type]),:root .wide input{border-color:transparent;background-color:var(--well);color:var(--ink)}
 /* lists inside panels: spacing instead of rules */
-:root :is(.xlist li,.vlist li,.kpis li,.bnums,.xlist,.dprev,.lod,.sgp.ph-main,.fin){border-color:transparent}
+:root :is(.xlist li,.vlist li,.kpis li,.bnums,.xlist,.dprev,.lod,.fin){border-color:transparent}
 :root .wd-rest i{border-color:transparent;background:var(--card2)}
 :root .dchip .dp{border-color:var(--mint)}
 :root .s-card .cue{border-color:transparent}
@@ -169,13 +194,8 @@ body[data-view=loadouts]{--pg:#43DE9A;--pg2:#45C8E8}
 :root .ses .xt.on{background:var(--mint);border:0}
 :root .ses .xt.on .xl{color:var(--mintink)}
 :root .ses .xt.on .xn{background:var(--mintink);color:var(--mint)}
-:root .ses .xt.on.ph-warm{background:#FFB86B}:root .ses .xt.on.ph-cardio{background:#FF7A6B}
-:root .ses .xt.on.ph-warm .xl,:root .ses .xt.on.ph-cardio .xl{color:#2A1300}
-:root .ses .xt.on.ph-warm .xn,:root .ses .xt.on.ph-cardio .xn{background:#2A1300;color:#FFD9B5}
 :root .ses .xt.fint.on{background:var(--volt)}:root .ses .xt.fint.on .xl{color:var(--voltink)}
 :root .s-ex{font-family:var(--disp);font-stretch:var(--dstr);font-weight:700;font-size:clamp(29px,8.4vw,37px);line-height:1;letter-spacing:.005em}
-:root .s-ph{background:rgba(255,255,255,.08);color:var(--mut);font-size:13px;font-weight:700}
-:root .s-ph.ph-warm{background:rgba(255,184,107,.16);color:#FFC98F}:root .s-ph.ph-cardio{background:rgba(255,122,107,.16);color:#FFA99F}:root .s-ph.ph-cool{background:rgba(123,155,255,.16);color:#BFCDFF}
 :root .sx-tile{background:var(--well);border-radius:18px}
 :root .sx-tile small{font-size:13px;font-weight:700;color:var(--mut)}
 :root .sx-tile b{font-weight:900}
@@ -196,7 +216,7 @@ body[data-view=loadouts]{--pg:#43DE9A;--pg2:#45C8E8}
 :root .fstats b{font-family:var(--disp);font-stretch:var(--dstr);font-weight:700;font-size:27px;color:var(--volt)}
 
 /* ---------- Exercises ---------- */
-:root .l-cardio{--fc:#FF7A6B}:root .l-cool{--fc:var(--mint)}:root .l-warm{--fc:#FFB86B}:root .l-arms{--fc:#8FA6FF}
+:root :is(.l-warm,.l-cardio,.l-cool){--fc:var(--phase-ink)}:root .l-arms{--fc:#8FA6FF}
 :root .chip.lc{display:inline-flex;align-items:center;gap:7px}
 :root .chip.lc::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--fc);box-shadow:0 0 8px var(--fc)}
 :root .chip.lc[aria-pressed=true]{background:var(--fc);color:#120F26}
@@ -244,9 +264,7 @@ body[data-view=loadouts]{--pg:#43DE9A;--pg2:#45C8E8}
 :root body[data-view=setup] h2{font-family:var(--disp);font-stretch:var(--dstr);font-weight:700;font-size:27px;line-height:1}
 /* the suggested workout: each part under its own colour */
 :root .sgp{background:var(--card2);border-radius:20px}
-:root .sgp.ph-main{background:var(--card2)}
-:root .sgp h4{font-family:var(--disp);font-stretch:var(--dstr);font-weight:700;font-size:21px;line-height:1;letter-spacing:.005em;color:var(--mut);margin:2px 0 8px}
-:root .sgp.ph-warm h4{color:#FFB86B}:root .sgp.ph-main h4{color:var(--ink)}:root .sgp.ph-cardio h4{color:#FF7A6B}:root .sgp.ph-cool h4{color:var(--mint)}
+:root .sgp h4{font-family:var(--disp);font-stretch:var(--dstr);font-weight:700;font-size:21px;line-height:1;letter-spacing:.005em;color:var(--phase-ink);margin:2px 0 8px}
 :root .sgp li{border-bottom-color:rgba(123,155,255,.08)}
 @media(max-width:370px){:root .pcard{grid-template-columns:repeat(2,minmax(0,1fr))}}
 :root .hero .hmus li small{white-space:nowrap;font-size:16px}
@@ -259,7 +277,6 @@ body[data-view=loadouts]{--pg:#43DE9A;--pg2:#45C8E8}
 /* ===================== ROUND 2: calmer sizes, and sections as coloured zones =====================
    A section is one zone: a soft haze of its colour behind it and a thin border in that colour around it. What sits
    inside is joined, rows split by faint lines in the same colour, never a stack of separate floating boxes. */
-:root{--ph-warm:#FFB86B;--ph-main:#A9BCFF;--ph-cardio:#FF7A6B;--ph-cool:#4FD1E8}
 /* sizes */
 :root .hero h1{font-size:clamp(30px,8.4vw,40px);line-height:.92;margin:2px 0 12px}
 :root .board{gap:6px;margin-bottom:14px}
@@ -273,8 +290,6 @@ body[data-view=loadouts]{--pg:#43DE9A;--pg2:#45C8E8}
 :root .mast h1{font-size:clamp(34px,9.5vw,44px);line-height:.95}
 :root .mast .meta{font-size:15px}
 :root .ttl h3,:root .ttl h2{font-size:18px}
-:root .phh{font-size:21px;margin:0 2px 6px}
-:root .phh small{font-size:13.5px}
 :root .rxb{font-size:19px}
 :root .rxb i{font-size:15px}
 :root .s-ex{font-size:clamp(22px,6.4vw,27px)}
@@ -322,20 +337,8 @@ body[data-view=loadouts]{--pg:#43DE9A;--pg2:#45C8E8}
 
 /* Today: each part of the workout is its own coloured zone */
 :root .plan{margin:18px 0 6px}
-:root .phz{--pc:var(--ph-main);border:1.5px solid color-mix(in srgb,var(--pc) 42%,transparent);border-radius:22px;padding:14px 12px 6px;margin:0 0 14px;
-  background:radial-gradient(120% 70% at 0% 0%,color-mix(in srgb,var(--pc) 17%,transparent),transparent 62%),color-mix(in srgb,var(--pc) 4%,#151838);box-shadow:0 0 42px -16px color-mix(in srgb,var(--pc) 60%,transparent)}
-:root .phz.ph-warm{--pc:var(--ph-warm)}:root .phz.ph-cardio{--pc:var(--ph-cardio)}:root .phz.ph-cool{--pc:var(--ph-cool)}
-:root .phh.ph-warm{color:var(--ph-warm)}:root .phh.ph-main{color:var(--ink)}:root .phh.ph-cardio{color:var(--ph-cardio)}:root .phh.ph-cool{color:var(--ph-cool)}
-:root .phz .exl{gap:0}
-:root .phz .exrow{background:transparent;border-radius:0;padding:9px 2px}
-:root .phz .exrow:hover{background:color-mix(in srgb,var(--pc) 8%,transparent)}
-:root .phz li+li .exrow{border-top:1px solid color-mix(in srgb,var(--pc) 18%,transparent)}
 :root .plan .athumb{width:56px;height:52px;border-radius:14px}
 :root .plan .athumb .figsvg{width:56px;height:52px}
-:root .g-cool{--gc:var(--ph-cool)}:root .g-warm{--gc:var(--ph-warm)}:root .g-cardio{--gc:var(--ph-cardio)}
-:root .s-ph.ph-cool{background:rgba(79,209,232,.15);color:#A6EAF5}
-:root .ses .xt.on.ph-cool{background:var(--ph-cool)}:root .ses .xt.on.ph-cool .xl{color:#00262E}:root .ses .xt.on.ph-cool .xn{background:#00262E;color:#A6EAF5}
-:root .sgp.ph-cool h4{color:var(--ph-cool)}
 /* the rest-day recovery zone */
 :root .rlist{list-style:none;margin:12px 0 4px;padding:0}
 :root .rlist li+li{border-top:1px solid color-mix(in srgb,var(--tt) 18%,transparent)}
@@ -366,7 +369,7 @@ body[data-view=loadouts]{--pg:#43DE9A;--pg2:#45C8E8}
 
 /* Exercises: families, and a zone for each muscle in its family's colour, stronger the more that muscle does */
 :root .f-push{--fc:var(--g-push)}:root .f-pull{--fc:var(--g-pull)}:root .f-legs{--fc:var(--g-legs)}:root .f-core{--fc:var(--g-core)}
-:root .f-warm{--fc:var(--ph-warm)}:root .f-cardio{--fc:var(--ph-cardio)}:root .f-cool{--fc:var(--ph-cool)}
+:root :is(.f-warm,.f-cardio,.f-cool){--fc:var(--phase-ink)}
 :root .lfam{margin:22px 0 4px}
 :root .lfam>h2{display:flex;align-items:baseline;gap:10px;margin:0 4px 10px;font-family:var(--disp);font-stretch:var(--dstr);font-weight:700;font-size:26px;line-height:1;color:var(--fc)}
 :root .lfam>h2 small,:root .lmus h3 small{font-family:var(--body);font-stretch:100%;font-size:14px;font-weight:600;color:var(--mut)}
@@ -551,7 +554,7 @@ body[data-view=loadouts]{--pg:#43DE9A;--pg2:#45C8E8}
 :root .shh{background:radial-gradient(120% 300px at 0 16px,color-mix(in srgb,var(--fc) 16%,transparent),transparent 60%),#171B40}
 :root .shh h2{font-family:var(--disp);font-stretch:var(--dstr);font-weight:700;font-size:21px;line-height:1.05;color:color-mix(in srgb,var(--fc) 75%,#fff)}
 :root .shin:has(.gw.f-push){--fc:#FF8A4C}:root .shin:has(.gw.f-pull){--fc:#6E96FF}:root .shin:has(.gw.f-legs){--fc:#A57BFF}:root .shin:has(.gw.f-core){--fc:#FFD166}
-:root .shin:has(.gw.f-warm){--fc:#FFB86B}:root .shin:has(.gw.f-cardio){--fc:#FF7A6B}:root .shin:has(.gw.f-cool){--fc:#4FD1E8}
+:root .shin:has(.gw:is(.f-warm,.f-cardio,.f-cool)){--fc:var(--phase-ink)}
 :root .shin .lbl{color:var(--ink)}
 /* options and choices in sheets: rows split by soft lines; the picked one lights up */
 :root :is(.opts,.bways,.eqopts){display:grid;gap:0}
@@ -571,10 +574,8 @@ body[data-view=loadouts]{--pg:#43DE9A;--pg2:#45C8E8}
 :root .xc.w{background:rgba(255,209,102,.12);color:#FFE2A3}
 :root .gd{border-radius:50%}
 /* the suggested workout sheet: each part a zone in its colour */
-:root .sgp{--pc:var(--ph-main);border:1.5px solid color-mix(in srgb,var(--pc) 42%,transparent);background:radial-gradient(120% 80% at 0% 0%,color-mix(in srgb,var(--pc) 15%,transparent),transparent 62%),color-mix(in srgb,var(--pc) 4%,#151838);border-radius:20px}
-:root .sgp.ph-warm{--pc:var(--ph-warm)}:root .sgp.ph-cardio{--pc:var(--ph-cardio)}:root .sgp.ph-cool{--pc:var(--ph-cool)}
+:root .sgp{--pc:var(--phase-ink);border:1.5px solid color-mix(in srgb,var(--pc) 42%,transparent);background:radial-gradient(120% 80% at 0% 0%,color-mix(in srgb,var(--pc) 15%,transparent),transparent 62%),color-mix(in srgb,var(--pc) 4%,#151838);border-radius:20px}
 :root .sgp li{border-bottom-color:color-mix(in srgb,var(--pc) 16%,transparent)}
-:root .sgp.ph-main h4{color:var(--ink)}
 
 /* ---------- the exercise guide ---------- */
 :root .gw .fbox.big{background:radial-gradient(80% 70% at 50% 60%,color-mix(in srgb,var(--fc) 22%,transparent),transparent 70%),var(--well);border-radius:20px}
@@ -796,11 +797,6 @@ body[data-view=loadouts]{--pg:#43DE9A;--pg2:#45C8E8}
    One card holds the whole session. Each part gets a quiet heading in its own color, and the parts are split by soft
    lines, so warm-up, lifting, cardio and cool-down read as one workout instead of four boxes. */
 :root .plan.wkl{display:block;margin:18px 0 8px;padding:16px 14px 6px}
-:root .wph{padding:6px 0 4px}
-:root .wph+.wph{border-top:1px solid var(--line);margin-top:6px;padding-top:12px}
-:root .wphh{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:10px;margin:2px 2px 6px;font:600 15px/1.2 var(--body);letter-spacing:.01em;color:var(--pc,var(--ink))}
-:root .wphh small{font-weight:500;font-size:13.5px;color:var(--mut)}
-:root .wph.ph-warm{--pc:var(--ph-warm)}:root .wph.ph-main{--pc:var(--ink)}:root .wph.ph-cardio{--pc:var(--ph-cardio)}:root .wph.ph-cool{--pc:var(--ph-cool)}
 :root .plan.wkl .exl{gap:0}
 :root .plan.wkl .exrow{width:100%;background:transparent;border-radius:14px;padding:8px 4px;gap:14px;text-align:left}
 :root .plan.wkl .exrow:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
@@ -1008,8 +1004,7 @@ body[data-view=loadouts]{--pg:#43DE9A;--pg2:#45C8E8}
 :root .wrow.st-rest{display:flex;align-items:center;gap:12px;padding:8px 12px;border-style:dashed;background:transparent}
 :root .wrow.st-rest .wmain>b{font-weight:500;color:var(--mut)}
 :root .wbody{padding:2px 14px 12px 64px}
-:root .wbh{margin:8px 0 2px;font:600 13.5px/1.2 var(--body);color:var(--pc,var(--ink))}
-:root .wbh.ph-warm{--pc:var(--ph-warm)}:root .wbh.ph-cardio{--pc:var(--ph-cardio)}:root .wbh.ph-cool{--pc:var(--ph-cool)}
+:root .wbh{margin:8px 0 2px;font:600 13.5px/1.2 var(--body);color:var(--phase-ink)}
 :root .wbl,.wlog{list-style:none;margin:0;padding:0}
 :root .wbl li{display:flex;align-items:center;gap:10px;padding:5px 0}
 :root .wbl li>span:last-child{display:flex;flex-direction:column;min-width:0}
@@ -1113,8 +1108,6 @@ body[data-view=loadouts]{--pg:#43DE9A;--pg2:#45C8E8}
 :root .sx2.m-timer>.sxw{background:radial-gradient(90% 70% at 50% 55%,rgba(255,209,102,.13),transparent 70%),var(--card)}
 :root .sxw-h{flex:none;display:flex;align-items:flex-start;gap:10px;position:relative;z-index:2}
 :root .sxw-t{flex:1;min-width:0}
-:root .sxw .s-ph{display:inline-block;margin:0 0 6px;font-size:12.5px;padding:2px 9px}
-:root .sxw .s-ph.ph-main{color:var(--mint);background:color-mix(in srgb,var(--mint) 14%,transparent)}
 :root .sxw .s-ex{margin:0;font-size:clamp(22px,6.6vw,30px);line-height:1.1;white-space:nowrap}
 :root .sxw-m{display:flex;flex-wrap:wrap;gap:4px 12px;margin:6px 0 0}
 :root .sxw-m i{font-style:normal;font-size:13px;font-weight:600;color:var(--ink);display:inline-flex;align-items:center;gap:6px}
@@ -1209,7 +1202,7 @@ body[data-view=loadouts]{--pg:#43DE9A;--pg2:#45C8E8}
 :root .ktag{font:600 11px/1 var(--body);font-style:normal;padding:4px 8px;border-radius:999px;background:color-mix(in srgb,var(--g-core) 22%,transparent);color:var(--g-core)}
 :root .kparts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 :root .kp{font:600 11.5px/1 var(--body);font-style:normal;padding:5px 9px;border-radius:999px;border:1px solid transparent;color:var(--ink)}
-:root .kp.kw{--kc:var(--ph-warm)}:root .kp.kl{--kc:var(--ph-main)}:root .kp.kc{--kc:var(--ph-cardio)}:root .kp.ks{--kc:var(--ph-cool)}
+:root .kp{--kc:var(--phase-ink)}
 :root .kp.k-on,:root .kp.k-plus{background:color-mix(in srgb,var(--kc) 24%,transparent);border-color:color-mix(in srgb,var(--kc) 55%,transparent)}
 :root .kp.k-plus::after{content:' +';font-weight:800;color:var(--kc)}
 :root .kp.k-short,:root .kp.k-walk{background:color-mix(in srgb,var(--kc) 10%,transparent);border-color:color-mix(in srgb,var(--kc) 35%,transparent);color:var(--mut)}
@@ -1256,7 +1249,7 @@ body[data-view=loadouts]{--pg:#43DE9A;--pg2:#45C8E8}
 :root .tcl li span{display:flex;flex-direction:column;min-width:0}
 :root .tcl li b{font-size:14.5px;font-weight:600}
 :root .tcl li small{font-size:13px;color:var(--mut)}
-:root .tcl .r-add>.ic{stroke:var(--ph-cool)}:root .tcl .r-down>.ic{stroke:var(--ph-warm)}:root .tcl .r-swap>.ic{stroke:var(--mint2)}
+:root .tcl .r-add>.ic{stroke:var(--good)}:root .tcl .r-down>.ic{stroke:var(--volt)}:root .tcl .r-swap>.ic{stroke:var(--mint2)}
 :root .tcg{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 2px}
 :root .tcg span{display:inline-flex;align-items:baseline;gap:6px;padding:7px 11px;border-radius:12px;background:var(--card2);font-size:14px;font-weight:700;color:var(--mint2)}
 :root .tcg span b{color:var(--ink);font-weight:600}
@@ -1278,91 +1271,117 @@ body[data-view=loadouts]{--pg:#43DE9A;--pg2:#45C8E8}
 /* ===================== the workout, built round the move =====================
    On top: where you are (the section, in its colour), the exercise names as a sliding row with the one you're on as the
    title, then what it works. Below: one card for the move, whose border is the timer, and one big button under it. */
-/* each section has its own colour, and the whole top of the screen takes it on: warm-up orange, lifting blue, cardio coral,
-   cool-down teal, finish gold. --sc is the colour, --sci the ink that sits on it. */
-#ses{--sc:#7B9BFF;--sci:#0B1440}
-#ses[data-sec=warm]{--sc:#FFB86B;--sci:#2A1300}
-#ses[data-sec=main]{--sc:#7B9BFF;--sci:#0B1440}
-#ses[data-sec=cardio]{--sc:#FF8A7A;--sci:#2A0A05}
-#ses[data-sec=cool]{--sc:#6FDDF0;--sci:#00262E}
-#ses[data-sec=fin]{--sc:#FFD166;--sci:#2A1B00}
+/* the whole top of the screen takes on the colour of the part you're in, and each card the colour of its own move.
+   --now is that colour as it's lit at this moment: full while you work or get ready, and faded to a calm neutral while you
+   rest, where only the timer keeps a hint of it. --halo is the light round the lit things (two layers, a tight one and a
+   soft one, like a neon sign on a dark wall); at rest there is none. Anything here that would be the app's blue (picked chips, Confirm, Edit)
+   follows it too. */
+#ses,#ses [data-phase]{--now:var(--phase-solid);--now-fg:var(--phase-btn-fg);--now-chip:var(--phase-chip);--now-ink:var(--phase-ink);--now-line:var(--phase-accent);--halo:var(--phase-glow);
+  --now-btn:var(--phase-accent);--mint:var(--now);--mintink:var(--now-fg);--mint2:var(--now-ink);--minttint:var(--phase-surface)}
+#ses[data-state=rest],#ses[data-state=rest] [data-phase]{--now:color-mix(in srgb,var(--phase-accent) 7%,#3A4178);--now-fg:#fff;--now-chip:rgba(255,255,255,.14);--now-ink:color-mix(in srgb,var(--phase-ink) 34%,#BDC2E8);--now-line:color-mix(in srgb,var(--phase-ink) 12%,#7C83B8);--halo:transparent;
+  --now-btn:var(--now);--phase-tint:transparent}
 /* the header: small, with the section's glow in it (it eases from one colour to the next) */
-#ses .s-band{padding-bottom:8px;border-radius:0 0 24px 24px;border-bottom:1px solid color-mix(in srgb,var(--sc) 34%,transparent);
-  box-shadow:0 14px 34px -22px color-mix(in srgb,var(--sc) 80%,transparent),0 10px 24px rgba(4,5,20,.3);transition:box-shadow .6s ease,border-color .6s ease}
-#ses .s-band::before{content:'';position:absolute;inset:0;pointer-events:none;color:var(--sc);transition:color .6s ease;
-  background:radial-gradient(60% 110% at 8% 0%,color-mix(in srgb,currentColor 30%,transparent),transparent 70%),radial-gradient(50% 90% at 96% 100%,color-mix(in srgb,currentColor 18%,transparent),transparent 72%)}
+#ses .s-band{padding-bottom:8px;border-radius:0 0 24px 24px;background:#171B42;border-bottom:1px solid color-mix(in srgb,var(--now-line) 30%,transparent);
+  box-shadow:0 14px 34px -22px color-mix(in srgb,var(--now-line) 70%,transparent),0 10px 24px rgba(4,5,20,.3);transition:box-shadow .35s ease,border-color .35s ease}
+#ses .s-band::before{content:'';position:absolute;inset:0;pointer-events:none;color:var(--phase-accent);transition:color .35s ease,opacity .6s ease;
+  background:radial-gradient(58% 105% at 50% 0%,color-mix(in srgb,currentColor 18%,transparent),color-mix(in srgb,currentColor 6%,transparent) 45%,transparent 76%)}
+#ses[data-state=rest] .s-band::before{opacity:.2}
 #ses .s-band>*{position:relative}
 #ses .s-head{gap:8px;padding:6px 12px 4px}
-#ses .s-head .iconb{width:36px;height:36px;background:color-mix(in srgb,var(--sc) 14%,rgba(255,255,255,.08));transition:background-color .6s ease}
+#ses .s-head .iconb{width:36px;height:36px;background:color-mix(in srgb,var(--now-line) 12%,rgba(255,255,255,.08));transition:background-color .35s ease}
 #ses .s-head .iconb .ic{width:19px;height:19px}
-#ses .s-gear{min-height:32px;padding:3px 10px 3px 8px;font-size:12.5px;background:color-mix(in srgb,var(--sc) 12%,rgba(255,255,255,.07));transition:background-color .6s ease}
-#ses .s-gear .ic{color:var(--sc);transition:color .6s ease}
-#ses .s-tt b.s-sec{display:flex;align-items:baseline;justify-content:center;flex-wrap:wrap;gap:0 7px;font-family:var(--disp);font-stretch:var(--dstr);font-weight:800;font-size:18px;line-height:1.15;color:var(--sc);transition:color .6s ease;
-  text-shadow:0 0 18px color-mix(in srgb,var(--sc) 45%,transparent)}
+#ses .s-gear{min-height:32px;padding:3px 10px 3px 8px;font-size:12.5px;background:color-mix(in srgb,var(--now-line) 10%,rgba(255,255,255,.07));transition:background-color .35s ease}
+#ses .s-gear .ic{color:var(--now-ink);transition:color .35s ease}
+#ses .s-tt b.s-sec{display:flex;align-items:baseline;justify-content:center;flex-wrap:wrap;gap:0 7px;font-family:var(--disp);font-stretch:var(--dstr);font-weight:800;font-size:18px;line-height:1.15;color:var(--now-ink);transition:color .35s ease}
 #ses .s-sec em{font-style:normal;font-weight:700;font-size:13.5px;color:rgba(255,255,255,.72);text-shadow:none}
 #ses .s-tt small{margin-top:1px;font-size:12px;text-wrap:balance}
 #ses .s-prog{height:4px;margin:2px auto 4px;background:rgba(255,255,255,.1)}
-#ses .s-prog i{background:var(--sc);box-shadow:0 0 10px color-mix(in srgb,var(--sc) 70%,transparent);transition:width .45s cubic-bezier(.2,.8,.25,1),background-color .6s ease,box-shadow .6s ease}
+#ses .s-prog{overflow:visible}
+#ses .s-prog i{border-radius:99px;background:var(--now-line);box-shadow:0 0 10px var(--halo),0 0 3px var(--halo);transition:width .45s cubic-bezier(.2,.8,.25,1),background-color .35s ease,box-shadow .35s ease}
 /* the moves as pills: the big one in the middle, the small ones beside it and a little higher (placed in carLay) */
 #ses .xcar{position:relative;height:58px;margin:0 8px;overflow:visible}
 #ses .xcar .xt,#ses .xcar .xsp{position:absolute;left:0;top:0;margin:0;display:inline-flex;align-items:center;border-radius:999px;white-space:nowrap;font-family:var(--body);text-align:left;
   transform:translate3d(-9999px,0,0);transform-origin:50% 50%;will-change:transform,opacity;cursor:pointer}
-#ses .xcar .xt,#ses .xcar .xsp{--pc:#7B9BFF;--pci:#0B1440}
-#ses .xcar .ph-warm{--pc:#FFB86B;--pci:#2A1300}
-#ses .xcar .ph-cardio{--pc:#FF8A7A;--pci:#2A0A05}
-#ses .xcar .ph-cool{--pc:#6FDDF0;--pci:#00262E}
-#ses .xcar .ph-fin{--pc:#FFD166;--pci:#2A1B00}
-#ses .xcar .xt{gap:8px;padding:4px 15px 4px 4px;min-height:40px;border:0;background:var(--pc);color:var(--pci);box-shadow:0 6px 20px -8px var(--pc)}
-#ses .xcar .xt .xn{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--pci);color:var(--pc);font-size:14px;font-weight:800}
+#ses .xcar .xt{gap:8px;padding:4px 15px 4px 4px;min-height:40px;border:0;background:var(--now);color:var(--now-fg);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--now-line) 70%,transparent),0 0 16px -3px var(--halo);transition:background-color .35s ease,color .35s ease,box-shadow .35s ease}
+#ses .xcar .xt .xn{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--now-chip);color:inherit;font-size:14px;font-weight:800;transition:background-color .35s ease}
 #ses .xcar .xt .xn .ic{width:17px;height:17px}
 #ses .xcar .xt .xl{font-size:17px;font-weight:800;line-height:1.15;color:inherit}
 #ses .xcar .xt.wrap{white-space:normal}
 #ses .xcar .xt.wrap .xl{text-wrap:balance}
 #ses .xcar .xt:focus-visible,#ses .xcar .xsp:focus-visible{outline:2px solid #fff;outline-offset:2px}
-#ses .xcar .xsp{padding:5px 10px;min-height:28px;border-radius:15px;border:1px solid color-mix(in srgb,var(--pc) 42%,rgba(255,255,255,.1));background:rgba(255,255,255,.07);color:#fff;white-space:normal}
+#ses .xcar .xsp{padding:5px 10px;min-height:28px;border-radius:15px;border:1px solid color-mix(in srgb,var(--now-line) 42%,rgba(255,255,255,.1));background:rgba(255,255,255,.07);color:#fff;white-space:normal;transition:border-color .35s ease}
 #ses .xcar .xsp .xl{display:block;min-width:0;font-size:12px;font-weight:700;line-height:1.2;color:rgba(255,255,255,.86);text-align:center;text-wrap:balance;overflow-wrap:normal}
 /* done: a small tick on the pill's corner, so it takes no room from the name */
-#ses .xcar .xsp.ok::before{content:'✓';position:absolute;top:-6px;left:-5px;width:17px;height:17px;border-radius:50%;display:grid;place-items:center;background:var(--mint);color:var(--mintink);font-size:10px;font-weight:900;line-height:1}
+#ses .xcar .xsp.ok::before{content:'✓';position:absolute;top:-6px;left:-5px;width:17px;height:17px;border-radius:50%;display:grid;place-items:center;background:var(--good);color:#05301C;font-size:10px;font-weight:900;line-height:1}
 /* what it works, and Swap */
 #ses .xsub{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 12px;padding:0 14px;min-height:30px}
 #ses .xsub .sxw-m{display:flex;margin:0;justify-content:center;font-size:12.5px}
 #ses .xsub .sxw-m i{color:#fff;font-size:12.5px}
 #ses .xsub .sxw-m i.h{color:rgba(255,255,255,.66)}
-#ses .xsub .s-swap{min-height:28px;padding:3px 11px 3px 8px;font-size:12.5px;color:#fff;border-color:color-mix(in srgb,var(--sc) 40%,rgba(255,255,255,.2))}
+#ses .xsub .sxw-m i::before{box-shadow:0 0 0 2px color-mix(in srgb,var(--halo) 38%,transparent),0 0 8px color-mix(in srgb,var(--halo) 60%,transparent);transition:box-shadow .35s ease}
+#ses .xsub .s-swap{min-height:28px;padding:3px 11px 3px 8px;font-size:12.5px;color:#fff;border-color:color-mix(in srgb,var(--now-line) 40%,rgba(255,255,255,.2))}
 #ses .xtags{margin:0 16px 2px;text-align:center;font-size:12px;line-height:1.3;color:rgba(255,255,255,.6)}
 /* the card */
 #ses .pane:has(>.sx3){display:block;overflow:hidden;padding:24px 12px calc(10px + env(safe-area-inset-bottom,0px))}
 #ses .sx3{height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);gap:12px}
 #ses .sx3>.sxc{position:relative;height:auto;min-height:0;flex:none;display:flex;flex-direction:column;gap:6px;margin:0;padding:24px 14px 12px;border-radius:26px;border:1px solid var(--line);
-  background:radial-gradient(90% 70% at 50% 55%,color-mix(in srgb,var(--tc,#7B9BFF) 9%,transparent),transparent 72%),var(--card)}
-/* each section's own colour runs through its card: the timer line, the time pill, the tiles' tint and the big button
-   (warm-up orange, lifting blue, cardio red, cool-down icy blue); the last five seconds of a rest and Go are green */
-#ses .sx3{--pc:#7B9BFF;--pci:#0B1440}
-#ses .sx3.ph-warm{--pc:#FFB86B;--pci:#2A1300}
-#ses .sx3.ph-cardio{--pc:#FF8A7A;--pci:#2A0A05}
-#ses .sx3.ph-cool{--pc:#6FDDF0;--pci:#00262E}
-#ses .sx3{--tc:var(--pc)}
-#ses .sx3.tm-fin{--tc:#43DE9A}
-#ses .sx3.tm-go{--tc:#43DE9A}
+  background:radial-gradient(70% 46% at 50% 50%,var(--phase-tint),transparent 100%),var(--card)}
+/* each part's own colour runs through its card: the timer line, the time pill, the tiles' tint and the big button; the last
+   five seconds of a rest and Go are green. --tc is the line, --tci the digits. */
+#ses .sx3{--tc:var(--now-line);--tci:var(--now-ink)}
+#ses[data-state=rest] .sx3{--tc:color-mix(in srgb,var(--phase-ink) 58%,#8D93C6)}
+#ses .sx3:is(.tm-fin,.tm-go){--tc:#43DE9A;--tci:#43DE9A}
 /* ---------- the workout's three states (data-state on the session) ----------
    ready: everything in view, Start waiting at the bottom. work: a set under way, locked in; the header, tabs and Swap step
-   back, the set's numbers sharpen and a steady warm glow sits around and under the card (the same all session: it doesn't
-   build). rest: an exhale; the glow goes and the screen settles. The cool-down and the finish are calm. Only opacity moves,
-   so it stays smooth. The glow has no edge line of its own, so a timer line on the card's border is the only line there. */
-#ses{--k:0}
+   back, the set's numbers sharpen, and the card lights up in the part's colour: a crisp 1px rim, light just outside and
+   inside it, and a pool of it behind the figure. In lifting all of that builds with how far through it you are (--heat, 0
+   to 1, set by renderSes): focused at the first set, electric by the last. Cardio is one steady tangerine; the warm-up and
+   the cool-down have the rim with a softer light. rest: an exhale; the light goes, the colour fades out of everything
+   (--now) and the screen settles. The finish is calm.
+   The light is two layers, .sxh::before (always, at work) and ::after (comes up with --heat), and only their opacity
+   moves, so it stays smooth. The rim goes evenly all the way round: never a bar along one side. */
+#ses{--k:0;--hot:0}
+#ses[data-phase=lifting]{--hot:var(--heat,0)}
 #ses[data-state=work]{--k:1}
-#ses[data-sec=warm][data-state=work]{--k:.5}
-#ses[data-sec=cool]{--k:0}
-#ses::before{background:radial-gradient(130% 55% at 50% 108%,rgba(255,160,70,.2),transparent 70%);opacity:var(--k);transition:opacity 1.2s ease}
+#ses[data-phase=finish]{--k:0}
+#ses::before,#ses::after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;transition:opacity 1.2s ease,color .35s ease}
+#ses::before{color:var(--phase-glow);background:radial-gradient(130% 55% at 50% 108%,color-mix(in srgb,currentColor 17%,transparent),transparent 70%);opacity:calc(var(--k)*.8)}
+#ses:is([data-phase=warmup],[data-phase=cooldown])::before{opacity:calc(var(--k)*.45)}
+#ses::after{background:radial-gradient(130% 62% at 50% 108%,color-mix(in srgb,var(--phase-glow) 24%,transparent),transparent 72%);opacity:calc(var(--k)*var(--hot))}
 #ses .sx3>.sxc{isolation:isolate}
-#ses .sxh{position:absolute;inset:-1px;z-index:-1;border-radius:inherit;pointer-events:none;opacity:var(--k);transition:opacity 1.2s ease;
-  box-shadow:0 0 30px -6px rgba(255,150,60,.55),inset 0 0 60px -18px rgba(255,150,60,.4);background:radial-gradient(110% 70% at 50% 100%,rgba(255,150,60,.12),transparent 70%)}
+#ses .sxh{position:absolute;inset:-1px;z-index:-1;border-radius:inherit;pointer-events:none;opacity:var(--k);transition:opacity 1.2s ease}
+#ses .sxh::before,#ses .sxh::after{content:'';position:absolute;inset:0;border-radius:inherit;transition:opacity 1.2s ease}
+#ses .sxh::before{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--phase-accent) 60%,transparent),0 0 12px -2px color-mix(in srgb,var(--phase-glow) 55%,transparent),0 0 34px -8px color-mix(in srgb,var(--phase-glow) 60%,transparent),inset 0 0 34px -14px color-mix(in srgb,var(--phase-glow) 60%,transparent);
+  background:radial-gradient(56% 34% at 50% 49%,color-mix(in srgb,var(--phase-glow) 17%,transparent),transparent 100%)}
+#ses .sx3:is([data-phase=warmup],[data-phase=cooldown]) .sxh::before{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--phase-accent) 55%,transparent),0 0 10px -3px color-mix(in srgb,var(--phase-glow) 40%,transparent),0 0 26px -10px color-mix(in srgb,var(--phase-glow) 45%,transparent),inset 0 0 28px -16px color-mix(in srgb,var(--phase-glow) 45%,transparent);
+  background:radial-gradient(56% 34% at 50% 49%,color-mix(in srgb,var(--phase-glow) 11%,transparent),transparent 100%)}
+#ses .sxh::after{opacity:var(--hot);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--phase-accent) 60%,transparent),0 0 16px -1px color-mix(in srgb,var(--phase-accent) 62%,transparent),0 0 46px -4px color-mix(in srgb,var(--phase-glow) 80%,transparent),inset 0 0 56px -14px color-mix(in srgb,var(--phase-glow) 72%,transparent);
+  background:radial-gradient(66% 42% at 50% 50%,color-mix(in srgb,var(--phase-glow) 22%,transparent),transparent 100%)}
 #ses .pane.peek .sxh{display:none}
 /* into work: quicker; into rest: a slow exhale */
-#ses[data-state=work]::before,#ses[data-state=work] .sxh{transition-duration:.7s}
-#ses[data-state=rest]::before,#ses[data-state=rest] .sxh{transition-duration:1.6s}
-#ses .s-band,#ses .xcar,#ses .xsub,#ses .xtags,#ses .vseg{transition:opacity .6s ease}
-#ses[data-state=work] :is(.s-band,.xcar,.xsub,.xtags,.vseg){opacity:.5}
+#ses[data-state=work]::before,#ses[data-state=work]::after{transition-duration:.7s,.35s}
+#ses[data-state=rest]::before,#ses[data-state=rest]::after{transition-duration:1.6s,.35s}
+#ses[data-state=work] .sxh{transition-duration:.7s}
+#ses[data-state=rest] .sxh{transition-duration:1.6s}
+@media (prefers-reduced-motion:reduce){#ses::before,#ses::after,#ses .sxh,#ses .sxh::before,#ses .sxh::after,#ses .s-band,#ses .s-band *,#ses .s-band::before,#ses .sx3 .btn,#ses .sxt,#ses .sxt *{transition:none!important}}
+/* at work the top of the screen steps back: its fills, light and colour go, but every word stays easy to read (it used to
+   fade as a whole, which left the exercise names too faint) */
+#ses[data-state=work] .s-band{border-color:rgba(255,255,255,.05);box-shadow:none}
+#ses[data-state=work] .s-band::before{opacity:.9}
+#ses[data-state=work] :is(.s-sec em,.s-tt small,.xtags){color:rgba(255,255,255,.6)}
+#ses[data-state=work] :is(.s-head .iconb,.s-gear){background:rgba(255,255,255,.045);color:rgba(255,255,255,.7)}
+#ses[data-state=work] .s-gear .ic{color:inherit}
+#ses[data-state=work] .xcar .xt{background:color-mix(in srgb,var(--phase-accent) 15%,#171B42);color:rgba(255,255,255,.88);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--phase-accent) 50%,transparent),0 0 14px -4px var(--halo)}
+#ses[data-state=work] .xcar .xt .xn{background:rgba(255,255,255,.1)}
+#ses[data-state=work] .xcar .xsp{background:transparent;border-color:rgba(255,255,255,.1)}
+#ses[data-state=work] .xcar .xsp .xl{color:rgba(255,255,255,.6)}
+#ses[data-state=work] .xcar :is(.xsp.ok)::before,#ses[data-state=work] .xcar .xbg{opacity:.6}
+#ses[data-state=work] .xsub .sxw-m i{color:rgba(255,255,255,.7)}
+#ses[data-state=work] .xsub .sxw-m i.h{color:rgba(255,255,255,.56)}
+#ses[data-state=work] .xsub .sxw-m i::before{opacity:.65}
+#ses[data-state=work] .xsub .s-swap{border-color:rgba(255,255,255,.12);color:rgba(255,255,255,.7)}
+#ses[data-state=work] .vseg button{color:rgba(255,255,255,.56)}
+#ses[data-state=work] .vseg button[aria-pressed=true]{background:rgba(255,255,255,.08);color:rgba(255,255,255,.74)}
 #ses .sxt>small{transition:color .5s ease}
 #ses[data-state=work] .pane:not(.peek) .sxt{border-color:color-mix(in srgb,var(--tc) 40%,rgba(255,255,255,.16));background-color:rgba(255,255,255,.05)}
 #ses[data-state=work] .pane:not(.peek) .sxt>small{color:rgba(255,255,255,.86)}
@@ -1378,27 +1397,27 @@ body[data-view=loadouts]{--pg:#43DE9A;--pg2:#45C8E8}
 #ses .tbd-g{stroke-width:18;opacity:.22}
 #ses .sx3:is(.tm-work,.tm-lead,.tm-sw,.tm-rest) .tbd-t{stroke:rgba(255,255,255,.07)}
 #ses .sx3.tm-idle .tbd-p,#ses .sx3.tm-idle .tbd-g,#ses .sx3:not([class*=tm-]) .tbd-p,#ses .sx3:not([class*=tm-]) .tbd-g{opacity:0}
-/* five seconds out: blue gives way to green, slowly */
+/* five seconds out: the calm line gives way to green, slowly */
 #ses .sx3.tm-fin .tbd-p,#ses .sx3.tm-fin .tbd-g{transition:stroke 4.6s linear,opacity .35s ease}
 #ses .sx3.tm-go .tbd-g{opacity:.4}
 /* Go after Skip rest: green straight away, and the line sweeps the rest of the way round to the pill */
 #ses .sx3.tm-go .tbd-p,#ses .sx3.tm-go .tbd-g{transition:stroke-dasharray .45s cubic-bezier(.3,.7,.3,1),stroke .3s ease,opacity .35s ease}
 /* the number at the top middle */
-#ses .tpill{position:absolute;left:50%;top:0;z-index:3;display:flex;align-items:baseline;justify-content:center;gap:9px;min-width:118px;padding:7px 18px 8px;border-radius:999px;white-space:nowrap;
-  background:#0E1130;border:2.5px solid var(--tc);box-shadow:0 8px 20px rgba(0,0,0,.35),0 0 18px -6px var(--tc);transform:translate(-50%,-50%);
+#ses .tpill{position:absolute;left:50%;top:0;z-index:3;display:flex;align-items:baseline;justify-content:center;gap:9px;min-width:118px;padding:8.5px 19.5px 9.5px;border-radius:999px;white-space:nowrap;
+  background:#0E1130;border:1px solid var(--tc);box-shadow:inset 0 0 0 .5px var(--tc),0 8px 20px rgba(0,0,0,.35),0 0 8px color-mix(in srgb,var(--halo) 75%,transparent),0 0 20px color-mix(in srgb,var(--halo) 50%,transparent);transform:translate(-50%,-50%);
   transition:opacity .3s ease,transform .4s cubic-bezier(.2,.8,.25,1),border-color .5s ease,background-color .35s ease,box-shadow .5s ease}
 #ses .tpill.off{opacity:0;transform:translate(-50%,-50%) scale(.8);pointer-events:none}
-#ses .tpill small{font:700 13.5px/1 var(--body);color:var(--tc);transition:color .5s ease}
+#ses .tpill small{font:700 13.5px/1 var(--body);color:var(--tci);transition:color .5s ease}
 #ses .tpill small:empty{display:none}
-#ses .tpill .tdig{position:static;display:block;inset:auto;font-family:var(--disp);font-stretch:var(--dstr);font-weight:800;font-size:30px;line-height:1;font-variant-numeric:tabular-nums;color:var(--tc);transition:color .5s ease,opacity .3s}
-#ses .sx3.tm-idle .tpill{border-color:rgba(255,255,255,.18)}
+#ses .tpill .tdig{position:static;display:block;inset:auto;font-family:var(--disp);font-stretch:var(--dstr);font-weight:800;font-size:30px;line-height:1;font-variant-numeric:tabular-nums;color:var(--tci);transition:color .5s ease,opacity .3s}
+#ses .sx3.tm-idle .tpill{border-color:rgba(255,255,255,.18);box-shadow:0 8px 20px rgba(0,0,0,.35)}
 #ses .sx3.tm-idle .tpill .tdig{color:#fff}
-#ses .sx3.tm-fin .tpill,#ses .sx3.tm-fin .tpill small,#ses .sx3.tm-fin .tpill .tdig{transition:border-color 4.6s linear,color 4.6s linear,opacity .3s}
+#ses .sx3.tm-fin .tpill,#ses .sx3.tm-fin .tpill small,#ses .sx3.tm-fin .tpill .tdig{transition:border-color 4.6s linear,box-shadow 4.6s linear,color 4.6s linear,opacity .3s}
 /* zero: the line has come all the way round into the pill, and the pill fills green */
 #ses .sx3.tm-go .tpill{background:var(--good);border-color:var(--good);box-shadow:0 8px 20px rgba(0,0,0,.3),0 0 26px -4px var(--good);transition:opacity .3s ease,transform .4s ease,background-color .3s ease,border-color .3s ease,box-shadow .3s ease}
-/* a timed set's end: the yellow line meets the pill, and the pill fills yellow */
-#ses .sx3.tm-done .tpill{background:var(--pc);border-color:var(--pc);box-shadow:0 8px 20px rgba(0,0,0,.3),0 0 26px -4px var(--pc);transition:background-color .3s ease,border-color .3s ease,box-shadow .3s ease,opacity .3s ease,transform .4s ease}
-#ses .sx3.tm-done .tpill .tdig{color:var(--pci);transition:color .15s ease;animation:goPop .5s cubic-bezier(.2,1.5,.4,1) backwards}
+/* a timed set's end: the line meets the pill, and both go green */
+#ses .sx3.tm-done .tpill{background:var(--good);border-color:var(--good);box-shadow:0 8px 20px rgba(0,0,0,.3),0 0 26px -4px var(--good);transition:background-color .3s ease,border-color .3s ease,box-shadow .3s ease,opacity .3s ease,transform .4s ease}
+#ses .sx3.tm-done .tpill .tdig{color:#05301C;transition:color .15s ease;animation:goPop .5s cubic-bezier(.2,1.5,.4,1) backwards}
 #ses .sx3.tm-done .tbd-g{opacity:.4}
 #ses .sx3.tm-go .tpill .tdig{color:#05301C;transition:color .15s ease;animation:goPop .5s cubic-bezier(.2,1.5,.4,1) backwards}
 @keyframes goPop{from{opacity:0;transform:scale(.5)}}
@@ -1472,12 +1491,15 @@ body[data-view=loadouts]{--pg:#43DE9A;--pg2:#45C8E8}
 #ses .s-ctl[data-k~=two]{grid-template-columns:96px minmax(0,1fr)}
 #ses .s-ctl .s-go{width:100%;min-height:64px;font-size:19px;border-radius:22px}
 #ses .s-ctl .s-sm{min-height:64px;padding:0 4px;border-radius:22px;border:0;background:var(--card2);color:var(--ink);font-size:16px;font-weight:700}
-#ses .sx3 .s-ctl .btn.s-go{background:var(--pc);color:var(--pci);transition:background-color .35s ease,color .35s ease,transform .12s ease,filter .12s ease}
+/* lit from inside: a bright rim along the top, a touch lighter above and deeper below, and its light on the floor under it */
+#ses .sx3 .s-ctl .btn.s-go{background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,0) 36%,rgba(0,0,0,0) 62%,rgba(0,0,0,.1)) var(--now-btn);color:var(--now-fg);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 22px color-mix(in srgb,var(--halo) 40%,transparent);transition:background-color .35s ease,color .35s ease,box-shadow .35s ease,transform .12s ease,filter .12s ease}
+#ses[data-state=rest] .sx3 .s-ctl .btn.s-go{background-image:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
 #ses .s-ctl[data-k~=going]{opacity:.45;pointer-events:none;transition:opacity .3s}
 #ses .s-subact{min-height:26px;display:flex;align-items:center;justify-content:center;margin-top:4px}
 #ses .s-skip{background:none;border:0;padding:4px 12px;border-radius:999px;font:600 12.5px/1.2 var(--body);color:var(--mut);cursor:pointer;white-space:nowrap;transition:color .18s,background-color .18s}
 #ses .s-skip:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 7%,transparent)}
-#ses[data-state=work] .s-subact{opacity:.5;transition:opacity .6s ease}
+#ses[data-state=work] .s-skip{color:rgba(255,255,255,.58)}
 @media (prefers-reduced-motion:reduce){#ses .sxl-f,#ses .sxl-p,#ses .tpill,#ses .tbd path,#ses .sxf{transition:none!important}#ses .sx3.tm-go .tpill .tdig{animation:none}}
 /* short screens */
 @media (max-height:700px){
@@ -1591,8 +1613,8 @@ body[data-view=loadouts]{--pg:#43DE9A;--pg2:#45C8E8}
 #ses .sx3.cele.lite .sxt-s>small,#ses .sx3.cele.lite .sxt-s .sxd{animation-delay:.22s}
 
 /* finishing a set lighter: the tiles show what's left of the set, outlined in the section's colour */
-#ses .sxs.fin .sxt{border-color:color-mix(in srgb,var(--pc) 60%,transparent);background:linear-gradient(180deg,color-mix(in srgb,var(--pc) 18%,transparent),rgba(255,255,255,.02))}
-#ses .sxs.fin .sxt>small{color:var(--pc)}
+#ses .sxs.fin .sxt{border-color:color-mix(in srgb,var(--now-line) 60%,transparent);background:linear-gradient(180deg,color-mix(in srgb,var(--now-line) 18%,transparent),rgba(255,255,255,.02))}
+#ses .sxs.fin .sxt>small{color:var(--now-ink)}
 #ses .sparts{margin:-6px 0 0;font-size:14.5px;font-weight:600;color:var(--ink)}
 /* buttons answer the moment they're touched */
 #ses button,#ses .btn,.sheet button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
@@ -1614,8 +1636,8 @@ body[data-view=loadouts]{--pg:#43DE9A;--pg2:#45C8E8}
 #ses .sxl-f .fbox.stage .phase{position:static;flex:none;align-self:flex-start;height:18px;margin:2px 0 0 10px;line-height:18px;white-space:nowrap}
 /* today's version of a move is different: a small badge on the title's corner (plus = added, arrows = swapped,
    pencil = changed, including the weight). It sits outside the layout, so the header never grows. */
-#ses .xcar .xt .xbg{position:absolute;top:-8px;right:8px;width:21px;height:21px;border-radius:50%;display:grid;place-items:center;
-  background:#fff;color:var(--pci);box-shadow:0 0 0 2px var(--pci),0 3px 8px rgba(0,0,0,.35);pointer-events:none}
+#ses .xcar .xt .xbg{position:absolute;top:-9px;right:-4px;width:21px;height:21px;border-radius:50%;display:grid;place-items:center;
+  background:#fff;color:#1B1F44;box-shadow:0 0 0 2px #1B1F44,0 3px 8px rgba(0,0,0,.35);pointer-events:none}
 #ses .xcar .xt .xbg .ic{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 #ses .xcar .xsp .xdt{position:absolute;top:-3px;right:-2px;width:9px;height:9px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px rgba(11,20,64,.9);pointer-events:none}
 @media (orientation:landscape) and (max-height:520px){ #ses .xcar .xt .xbg{top:-4px;width:19px;height:19px} #ses .xcar .xt .xbg .ic{width:12px;height:12px} }
@@ -1633,7 +1655,7 @@ body[data-view=loadouts]{--pg:#43DE9A;--pg2:#45C8E8}
 #ses .sxl-f .stage.steps .sarr.r{grid-column:3}
 #ses .sxl-f .stage.steps .sarr:disabled{opacity:.3}
 #ses .sxl-f .stage.steps .stdots{position:static;transform:none;grid-row:2;grid-column:2;justify-self:center}
-#ses .cue.stc>b{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--pc);color:var(--pci);font:800 13px/1 var(--body);margin-top:1px}
+#ses .cue.stc>b{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--now);color:var(--now-fg);font:800 13px/1 var(--body);margin-top:1px}
 #ses .cue.stc small{color:var(--mut);white-space:nowrap;margin-left:4px;font-size:.85em}
 /* on a short landscape screen the card has no room for the step's words, so they sit beside it, above the button
    (a box three lines tall, so the button doesn't move from step to step) */
@@ -1648,7 +1670,7 @@ body[data-view=loadouts]{--pg:#43DE9A;--pg2:#45C8E8}
   #ses .sxl-f .stage.steps .sarr{grid-row:1;width:32px;height:32px;font-size:20px}
   #ses .sxl-f .stage.steps .stdots{grid-row:2} }
 /* Done is green: the pill, and the line all the way round the card. On a finished move it stays. */
-#ses .sx3.tm-done{--tc:var(--good)}
+#ses .sx3.tm-done{--tc:var(--good);--tci:var(--good)}
 #ses .sx3.tm-done .tpill{background:var(--good);border-color:var(--good);box-shadow:0 8px 20px rgba(0,0,0,.3),0 0 26px -4px var(--good)}
 #ses .sx3.tm-done .tpill .tdig{color:#05301C}
 #ses .sx3.tm-done .tbd-g{opacity:.55}
@@ -1819,9 +1841,8 @@ body[data-view=loadouts]{--pg:#43DE9A;--pg2:#45C8E8}
 :root .wtab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px 4px;border-radius:13px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);color:var(--mut);min-width:0;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
 :root .wtab b{font-size:12.5px;line-height:1.1;white-space:nowrap}
 :root .wtab small{font-size:10.5px;opacity:.85;white-space:nowrap}
-:root .wtab.ph-warm{--pt:#F6AD55}:root .wtab.ph-main{--pt:var(--mint2)}:root .wtab.ph-cardio{--pt:#FF7A6B}:root .wtab.ph-cool{--pt:#6FDDF0}
-:root .wtab.on{background:color-mix(in srgb,var(--pt,var(--mint2)) 16%,rgba(255,255,255,.04));border-color:color-mix(in srgb,var(--pt,var(--mint2)) 48%,transparent);color:var(--ink)}
-:root .wtab.on b{color:var(--pt,var(--ink))}
+:root .wtab.on{background:color-mix(in srgb,var(--phase-ink) 16%,rgba(255,255,255,.04));border-color:color-mix(in srgb,var(--phase-ink) 48%,transparent);color:var(--ink)}
+:root .wtab.on b{color:var(--phase-ink)}
 :root .wgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 @media(max-width:335px){:root .wgrid{grid-template-columns:1fr}}
 @media(min-width:700px){:root .wgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -1829,7 +1850,6 @@ body[data-view=loadouts]{--pg:#43DE9A;--pg2:#45C8E8}
 :root .wcard:active{transform:scale(.98)}
 :root .wcard:hover{border-color:color-mix(in srgb,var(--gc) 48%,rgba(255,255,255,.14))}
 :root .wcard.g-push{--gc:var(--g-push)}:root .wcard.g-pull{--gc:var(--g-pull)}:root .wcard.g-legs{--gc:var(--g-legs)}:root .wcard.g-core{--gc:var(--g-core)}
-:root .wcard.g-warm{--gc:#F6AD55}:root .wcard.g-cardio{--gc:#FF7A6B}:root .wcard.g-cool{--gc:#6FDDF0}
 :root .wctop{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px}
 :root .wnum{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11.5px;font-weight:800;background:color-mix(in srgb,var(--gc) 20%,rgba(255,255,255,.06));color:var(--ink);flex:none}
 :root .wgrp{font-size:11px;font-weight:700;color:color-mix(in srgb,var(--gc) 85%,var(--ink));opacity:.9}
@@ -2016,14 +2036,14 @@ body[data-view=loadouts]{--pg:#43DE9A;--pg2:#45C8E8}
 :root .gtag{display:inline-flex;align-items:center;margin:0 0 0 6px;padding:1px 7px;border-radius:999px;background:rgba(255,209,102,.15);border:1px solid rgba(255,209,102,.32);color:var(--volt);font-size:10.5px;font-weight:750;vertical-align:middle;white-space:nowrap}
 
 /* ===================== Start, the exercise clock and the pulled-down list ===================== */
-/* Start: yellow, since it's still to do (green is for done). A slow breath of light waits with it; tapping it eases the same
-   button into the section's colour as its words change to Log set */
+/* Start: the part's own colour, with a play mark. A slow breath of light waits with it; tapping it, the light goes and the
+   same button's words change to Log set */
 #ses .sx3 .s-ctl .btn.s-go{display:flex;align-items:center;justify-content:center;gap:9px}
 #ses .sx3 .s-ctl .btn.s-go>span{display:inline-block}
-#ses .sx3 .s-ctl .btn.s-go.s-start{background:#FFD23F;color:#2A1B00;position:relative}
+#ses .sx3 .s-ctl .btn.s-go.s-start{position:relative}
 #ses .s-ctl .s-start .plyi{width:24px;height:24px;fill:currentColor;stroke:currentColor;stroke-width:2.4;stroke-linejoin:round;margin-left:-4px}
-#ses .s-ctl .s-start::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:0 0 26px 2px #FFD23F;opacity:.12;animation:stBreath 3.2s ease-in-out infinite}
-@keyframes stBreath{0%,100%{opacity:.12}50%{opacity:.5}}
+#ses .s-ctl .s-start::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:0 0 26px 2px var(--phase-glow);opacity:.14;animation:stBreath 3.2s ease-in-out infinite}
+@keyframes stBreath{0%,100%{opacity:.14}50%{opacity:.6}}
 @media (prefers-reduced-motion:reduce){#ses .s-ctl .s-start::after{animation:none;opacity:.3}}
 /* under the button: how long you've rested before this move (and the busy-station link) */
 #ses .s-subact{gap:4px 10px;flex-wrap:wrap}
@@ -2033,7 +2053,7 @@ body[data-view=loadouts]{--pg:#43DE9A;--pg2:#45C8E8}
 #ses .s-rested .ic{width:14px;height:14px}
 /* the exercise clock: small and quiet, just above the card's top right corner */
 #ses .xclk{position:absolute;right:8px;top:-26px;z-index:2;display:inline-flex;align-items:center;gap:4px;height:20px;font:650 13px/1 var(--body);color:rgba(255,255,255,.62);font-variant-numeric:tabular-nums;pointer-events:none;animation:xclkIn .5s cubic-bezier(.2,.8,.25,1) both}
-#ses .xclk .ic{width:13px;height:13px;opacity:.75}
+#ses .xclk .ic{width:13px;height:13px;color:var(--now-ink)}
 #ses .xclk b{font-weight:inherit}
 @keyframes xclkIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
 @media (orientation:landscape) and (max-height:520px){ #ses .xclk{top:-23px} }
@@ -2044,7 +2064,7 @@ body[data-view=loadouts]{--pg:#43DE9A;--pg2:#45C8E8}
 #ses .rnd .sdh{justify-content:center;margin:0}
 #ses .rnd .sdnx{justify-content:center}
 #ses .rndb{position:relative;width:96px;height:96px;flex:none}
-#ses .rndb i{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--pc) 34%,transparent),color-mix(in srgb,var(--pc) 8%,transparent) 68%);border:2px solid color-mix(in srgb,var(--pc) 45%,transparent);animation:rndBr 7s ease-in-out infinite}
+#ses .rndb i{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--now-line) 26%,transparent),color-mix(in srgb,var(--now-line) 7%,transparent) 68%);border:2px solid color-mix(in srgb,var(--now-line) 40%,transparent);animation:rndBr 7s ease-in-out infinite}
 #ses .rndb i+i{inset:22px;animation-delay:.25s}
 @keyframes rndBr{0%,100%{transform:scale(.72);opacity:.6}42%,50%{transform:scale(1);opacity:1}}
 #ses .rndt{margin:0;font-size:15px;color:var(--mut)}
@@ -2082,18 +2102,20 @@ html:has(body.ses-on),body.ses-on{overscroll-behavior-y:contain}
 .wq .wq-l{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:0 12px 6px}
 .wq .wqh{margin:10px 6px 5px;font-size:13.5px;font-weight:700;color:var(--mut)}
 .wq .wq-l ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-.wq .wqr{--pc:#7B9BFF;--pci:#0B1440;width:100%;display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:11px;min-height:54px;padding:7px 12px 7px 10px;border-radius:16px;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.045);color:var(--ink);font:inherit;text-align:left;cursor:pointer;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
-.wq .wqr.ph-warm{--pc:#FFB86B;--pci:#2A1300} .wq .wqr.ph-cardio{--pc:#FF8A7A;--pci:#2A0A05} .wq .wqr.ph-cool{--pc:#6FDDF0;--pci:#00262E}
+.wq .wqr{width:100%;display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:11px;min-height:54px;padding:7px 12px 7px 10px;border-radius:16px;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.045);color:var(--ink);font:inherit;text-align:left;cursor:pointer;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
 .wq .wqr:active{background:rgba(255,255,255,.12)}
 .wq .wqr:focus-visible{outline:2px solid #fff;outline-offset:1px}
-.wq .wqi{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--pc) 20%,transparent);color:var(--pc);font-weight:800;font-size:14.5px}
+.wq .wqi{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--phase-surface);box-shadow:inset 0 0 0 1px var(--phase-border);color:color-mix(in srgb,var(--phase-ink) 72%,#fff);font-weight:800;font-size:14.5px}
 .wq .wqi .ic{width:17px;height:17px}
 .wq .wqn{min-width:0}
 .wq .wqn b{display:block;font-size:15.5px;font-weight:700;line-height:1.2;overflow-wrap:break-word}
 .wq .wqn small{display:block;margin-top:2px;font-size:13px;line-height:1.25;color:var(--mut);font-weight:600}
 .wq .wqz{padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.08);font-size:12.5px;font-weight:700;line-height:1.2;color:rgba(255,255,255,.86);text-align:center;white-space:nowrap}
-.wq .wqr.st-cur{border-color:color-mix(in srgb,var(--pc) 70%,transparent);background:color-mix(in srgb,var(--pc) 15%,transparent)}
-.wq .wqr.st-cur .wqi{background:var(--pc);color:var(--pci)}
+.wq .wqr.st-cur{border-color:color-mix(in srgb,var(--phase-accent) 62%,transparent);background:color-mix(in srgb,var(--phase-accent) 14%,transparent);box-shadow:0 0 18px -6px var(--phase-glow)}
+.wq .wqr.st-cur .wqi{background:var(--phase-solid);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--phase-accent) 80%,transparent),0 0 12px -1px var(--phase-glow);color:var(--phase-btn-fg)}
+/* the part's pill: beside the group's name for its first move, then on its own line whenever the part changes */
+.wq .wqs{margin:5px 0 0 4px}
+.wq .wqh{display:flex;align-items:center;gap:9px;min-height:26px}
 .wq .wqr.st-done{background:none;border-color:rgba(255,255,255,.06)}
 .wq .wqr.st-done .wqi{background:color-mix(in srgb,var(--good) 18%,transparent);color:var(--good)}
 .wq .wqr.st-done .wqn b{color:var(--mut);font-weight:600} .wq .wqr.st-done .wqz{opacity:.6}
@@ -2108,3 +2130,21 @@ html:has(body.ses-on),body.ses-on{overscroll-behavior-y:contain}
 :root .sheet.over .shin{height:100%;max-height:none;border-radius:0;border:0;box-shadow:none;padding-top:calc(16px + env(safe-area-inset-top,0px))}
 #ses.under{visibility:hidden}
 #ses.held,#ses.held *,#ses.held *::before,#ses.held *::after{animation-play-state:paused!important}
+
+/* ===================== the four parts, elsewhere ===================== */
+/* Today's lineup: each tab carries its part's dot and a hairline of it, picked or not */
+:root .wtab{border-color:color-mix(in srgb,var(--phase-ink) 20%,rgba(255,255,255,.06))}
+:root .wtab b{color:color-mix(in srgb,var(--phase-ink) 40%,var(--ink))}
+:root .wtab small{display:flex;align-items:center;gap:4px;opacity:1}
+:root .wtab .phdot{width:6px;height:6px}
+@media (max-width:374px){ :root .wtab{padding:8px 2px} :root .wtab b{font-size:11.5px;letter-spacing:-.01em} :root .wtab .phdot{display:none} }
+@media (max-width:339px){ :root .wtab b{font-size:11px} }
+:root .wtab.on{background:var(--phase-surface);border-color:color-mix(in srgb,var(--phase-ink) 55%,transparent)}
+:root .wtab.on small{color:var(--ink);opacity:1}
+/* the finish: how much of each part you did, then the moves under their part's pill. A tick is green: done is done */
+.fph{list-style:none;display:flex;flex-wrap:wrap;gap:7px;margin:0 0 14px;padding:0}
+.fph .phb{padding:6px 12px 6px 10px;font-size:13px}
+.fxl>li>.phb{margin:4px 0 9px}
+#ses .fxl>li:not(.skip) .fxr .xn{background:color-mix(in srgb,var(--good) 18%,transparent);color:var(--good)}
+/* Two views, 360 and Steps: a neutral switch, so the only strong colours on the card are the muscles, the timer and the button */
+#ses .vseg button[aria-pressed=true]{background:rgba(255,255,255,.15);color:#fff}

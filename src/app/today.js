@@ -215,7 +215,7 @@ function planList(d,items){ const parts=[]; for(const it of items){ const ph=pha
   const cur= parts.find(x=>x.ph===curPh)||parts[0];
   const phLabel=ph=> ph==='main'? 'Lifting': PHN[ph];
   const phMeta=(ph,its)=> ph==='main'? `${its.reduce((a,x)=>a+(+x.sets||0),0)} sets`: `${Math.max(1,Math.round(minsOf(its)))}m`;
-  const tabs= parts.map(({ph,its})=>`<button class="wtab ph-${ph}${ph===curPh?' on':''}" data-act="wph" data-v="${ph}" aria-pressed="${ph===curPh}"><b>${phLabel(ph)}</b><small>${its.length} · ${phMeta(ph,its)}</small></button>`).join('');
+  const tabs= parts.map(({ph,its})=>`<button class="wtab${ph===curPh?' on':''}" ${phA(ph)} data-act="wph" data-v="${ph}" aria-pressed="${ph===curPh}"><b>${phLabel(ph)}</b><small><i class="phdot" aria-hidden="true"></i>${its.length} · ${phMeta(ph,its)}</small></button>`).join('');
   const cards= cur.its.map((it,idx)=>{ const ex=exOf(it), g= curPh==='main'? exGroup(it.ex): curPh, tg= curPh==='main'&&p0(d)? pgTag(it): '';
     const sub= curPh==='main'? (isTwoSided(it)?'Each side': isSingleSideAdapt(it.ex)?(S.prof.adaptSide==='l'?'Left side':'Right side'): (+it.wt>0&&ex.eq==='pair'?'Each hand':'')) : (rxSub(it,d)||(curPh==='cool'?'Slow breath':curPh==='cardio'?'Steady pace':'Prep'));
     return `<button class="wcard g-${g}" data-guide="${it.ex}"><div class="wctop"><span class="wnum">${idx+1}</span>${tg||`<span class="wgrp">${esc(curPh==='main'?({push:'Push',pull:'Pull',legs:'Legs',core:'Core'})[g]||'Move':phLabel(curPh))}</span>`}</div>
@@ -237,10 +237,10 @@ function sesLive(d,done,p){ p=p||S.progress[d]||{d:{}}; if(done==null) done=item
   return ui.ovr===d? false: (ui.live===d||(!p.fin&&(done>0||!!(p.xt&&p.xt.c)))||!!R&&R.date===d||!!T); }
 function sessionView(d){ const r=planOf(d), items=itemsFor(d), p=S.progress[d]||{d:{}}, g=gearOf(d), today=todayISO();
   const total=setsOf(work(items)), done=work(items).reduce((a,x)=>a+doneOf(p,x),0), mins=workMins(p);
-  const past= p.n&&d<today&&!items.some(x=>p.l&&p.l[x.id]&&p.l[x.id].length), it= past? null: sesCur(d,items,p), fin=!it, sc= past? {ph:'main',lab:dayTitle(d),n:''}: secOf(it,items);
+  const past= p.n&&d<today&&!items.some(x=>p.l&&p.l[x.id]&&p.l[x.id].length), it= past? null: sesCur(d,items,p), fin=!it, sc= past? {ph:'fin',lab:dayTitle(d),n:''}: secOf(it,items);
   // the top line says where you are in the workout (Warm-up, 3 of 3), in that section's colour; the workout's name moves under it
-  const head=`<header class="s-band sec-${sc.ph}">${past?'':`<button class="s-grab" data-act="wqopen" aria-haspopup="dialog" aria-label="Today's exercises. Tap, or pull down, to see them all"><i aria-hidden="true"></i></button>`}<div class="s-head"><button class="iconb s-x" data-act="overview" aria-label="Close the workout for now. Your sets are kept">${ico('x')}</button>
-      <button class="s-tt" data-sec="${sc.ph}"${past?' disabled':' data-act="wqopen"'}><b class="s-sec" id="ssec" data-k="${esc(sc.lab)}"><span>${esc(sc.lab)}</span>${sc.n?`<em>${sc.n}</em>`:''}</b><small>${esc(past?'':dayTitle(d)+' · ')}${done} of ${total} sets${mins?` · ${mins} min`:''}${r.light?' · light day':''}${d!==today?` · ${esc(nice(d,{weekday:'short',month:'short',day:'numeric'}))}`:''}</small></button>
+  const head=`<header class="s-band">${past?'':`<button class="s-grab" data-act="wqopen" aria-haspopup="dialog" aria-label="Today's exercises. Tap, or pull down, to see them all"><i aria-hidden="true"></i></button>`}<div class="s-head"><button class="iconb s-x" data-act="overview" aria-label="Close the workout for now. Your sets are kept">${ico('x')}</button>
+      <button class="s-tt" data-sec="${PHX[sc.ph]}"${past?' disabled':' data-act="wqopen"'}><b class="s-sec" id="ssec" data-k="${esc(sc.lab)}"><span>${esc(sc.lab)}</span>${sc.n?`<em>${sc.n}</em>`:''}</b><small>${esc(past?'':dayTitle(d)+' · ')}${done} of ${total} sets${mins?` · ${mins} min`:''}${r.light?' · light day':''}${d!==today?` · ${esc(nice(d,{weekday:'short',month:'short',day:'numeric'}))}`:''}</small></button>
       <button class="s-gear" data-act="gearpick" aria-label="Equipment: ${esc(g.name)}. Tap to change">${ico(g.icon||'custom')}<span>${esc(g.name)}</span></button></div>
     <div class="s-prog" role="progressbar" aria-label="Sets done" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${done}"><i style="width:${total?done/total*100:0}%"></i></div>`;
   if(past) return head+`</header><section class="win" id="win"><div class="pane">${loggedCard(d)}<button class="btn ghost" data-act="overview">Close</button></div></section>`;
@@ -250,8 +250,8 @@ function sessionView(d){ const r=planOf(d), items=itemsFor(d), p=S.progress[d]||
   const icon=(x,full,ph)=> full? '✓': ph==='main'? String(++wn): ico(PHI[ph]||'flame');
   const rows=items.map((x,i)=>{ const full=doneOf(p,x)>=x.sets, ph=phaseOf(x); return {id:x.id, i, full, ph, on: i===ci, name:exOf(x).name, ic:icon(x,full,ph), lab:(ph==='main'?'Lifting':PHN[ph])+': '+exOf(x).name, note:noteFor(x,d)}; })
     .concat([{id:'fin', i:items.length, full:!!p.fin, ph:'fin', on:fin, name:'Finish', ic: p.fin?'✓':'⚑', lab:'Finish'}]);
-  const car=rows.map(r=>`<button class="xt ph-${r.ph}${r.on?' on':''}${r.full?' ok':''}${r.id==='fin'?' fint':''}" role="tab" aria-selected="${r.on}" data-act="tab" data-id="${r.id}" aria-label="${esc(r.lab)}${r.full?', done':''}${r.note?'. '+esc(r.note.text):''}"><span class="xn" aria-hidden="true">${r.ic}</span><span class="xl">${nwh(r.name)}</span>${r.note?`<span class="xbg k-${r.note.k}" aria-hidden="true">${ico(NOTEIC[r.note.k])}</span>`:''}</button>`).join('')
-    +rows.map(r=>`<button class="xsp ph-${r.ph}${r.full?' ok':''}${r.i===ci-1?' pv':r.i===ci+1?' nx':''}" data-act="tab" data-id="${r.id}" tabindex="-1" aria-label="${r.i<ci?'Back to':'On to'} ${esc(r.name)}"><span class="xl">${nwh(r.name)}</span>${r.note?'<i class="xdt" aria-hidden="true"></i>':''}</button>`).join('');
+  const car=rows.map(r=>`<button class="xt${r.on?' on':''}${r.full?' ok':''}${r.id==='fin'?' fint':''}" role="tab" ${phA(r.ph)} aria-selected="${r.on}" data-act="tab" data-id="${r.id}" aria-label="${esc(r.lab)}${r.full?', done':''}${r.note?'. '+esc(r.note.text):''}"><span class="xn" aria-hidden="true">${r.ic}</span><span class="xl">${nwh(r.name)}</span>${r.note?`<span class="xbg k-${r.note.k}" aria-hidden="true">${ico(NOTEIC[r.note.k])}</span>`:''}</button>`).join('')
+    +rows.map(r=>`<button class="xsp${r.full?' ok':''}${r.i===ci-1?' pv':r.i===ci+1?' nx':''}" ${phA(r.ph)} data-act="tab" data-id="${r.id}" tabindex="-1" aria-label="${r.i<ci?'Back to':'On to'} ${esc(r.name)}"><span class="xl">${nwh(r.name)}</span>${r.note?'<i class="xdt" aria-hidden="true"></i>':''}</button>`).join('');
   return head+`<div class="xcar" role="tablist" aria-label="Exercises in order. Swipe the card to move between them">${car}</div>${it? subLine(it,d): '<div class="xsub"></div>'}</header>
     <section class="win" id="win"><div class="pane" role="tabpanel">${it? paneFor(it,items,p,d): finPane(items,p,d)}</div></section>`; }
 const nwh=t=> esc(t).replace(/(\S+-\S+)/g,'<span class="nw">$1</span>');
@@ -324,7 +324,10 @@ function renderSes(){ const el=$('#ses'); if(!el) return; const d= ui.view==='to
   const moved=had&&prev!==aid; if(moved) el.classList.add('notr');
   if(had) morphHTML(el,sessionView(d)); else el.innerHTML=sessionView(d);
   if(moved){ void el.offsetWidth; requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.remove('notr'))); }
-  const st=$('.s-tt',el); el.dataset.sec= st? st.dataset.sec: 'main';
+  const st=$('.s-tt',el); el.dataset.phase= st? st.dataset.sec: 'lifting';
+  // how far through the lifting you are, 0 to 1 (1 on the last set): while you lift, the glow deepens with it from ember to
+  // crimson. The theme uses it for lifting only
+  { const w=work(items), n=setsOf(w), k=w.reduce((a,x)=>a+Math.min(x.sets,doneOf(p,x)),0); el.style.setProperty('--heat',(n>1? Math.min(1,k/(n-1)): 0).toFixed(3)); }
   // the flow state of the move on screen (ready, work, rest, done or fin): the theme turns it into the calm or locked-in
   // look of the screen
   el.dataset.state= cur? flowOf(cur,d,p): 'fin';
@@ -615,7 +618,7 @@ function paneFor(it,items,p,d){
   const upN= R&&R.date===d&&R.up&&R.nid===it.id&&!(T&&T.date===d)? `<span class="s-rested">Resting <b class="rstd" data-clk="R">${fmtT(Math.floor(Math.max(0,(Date.now()-R.st)/1000)))}</b> of ${fmtT(R.mark)}</span>`
     : ui.rested&&ui.rested.id===it.id&&ui.rested.d===d&&flowOf(it,d,p)==='ready'? `<span class="s-rested ok">${ico('check')}Rested</span>`: '';
   const skipBtn=canSkipStation(it,items,p,d)? `<button class="s-skip" data-act="skipstation" data-id="${it.id}">Station taken — do next</button>`: '';
-  return `<div class="sx3${panel?' m-log':''}${tm?' '+tm.cls:''}${timing&&T.paused||!timing&&R&&R.date===d&&!R.up&&R.paused?' paused':''}${cele?' cele'+(ui.cele.lite?' lite':''):''}${fins?' m-fin':''} ph-${phaseOf(it)}">
+  return `<div class="sx3${panel?' m-log':''}${tm?' '+tm.cls:''}${timing&&T.paused||!timing&&R&&R.date===d&&!R.up&&R.paused?' paused':''}${cele?' cele'+(ui.cele.lite?' lite':''):''}${fins?' m-fin':''}" ${phA(phaseOf(it))}>
   <section class="sxc s-fig"><i class="sxh" aria-hidden="true"></i><svg class="tbd" viewBox="0 0 ${cw} ${ch}" preserveAspectRatio="none" aria-hidden="true"><path class="tbd-t" d="${dd}"/><path class="tbd-g" data-clk="${clk}" d="${dd}" pathLength="100" stroke-dasharray="${pr} 100"/><path class="tbd-p" data-clk="${clk}" d="${dd}" pathLength="100" stroke-dasharray="${pr} 100"/></svg>
     ${clkX}<div class="tpill${tm?'':' off'}" role="timer" aria-live="off"><small>${tm? esc(tm.lab): ''}</small><b class="tdig" data-clk="${clk}">${tm? tm.dig: ''}</b></div>
     ${statRow(it,p,d)}
@@ -807,9 +810,11 @@ function finPane(items,p,d){ const s=daySummary(d), left=s.total-s.sets, mins=p.
   const stats=`<ul class="fstats"><li><b>${s.sets}<small>/${s.total}</small></b><span>sets</span></li><li><b>${s.reps}</b><span>reps</span></li>${s.lbs?`<li><b>${Math.round(toU(s.lbs)).toLocaleString()}</b><span>${unit()} lifted</span></li>`:''}${mins?`<li><b>${mins}</b><span>${mins===1?'minute':'minutes'}</span></li>`:''}</ul>`;
   const bests=s.bests.length? `<div class="bests"><h4>New bests</h4><ul>${s.bests.map(b=>`<li><b>${esc(exOf(b.it).name)}</b><span>${esc(b.top.s!=null?b.top.s+' sec':`${b.top.r} reps${b.top.w>0?' at '+wDisp(b.top.w):''}`)}${b.top.w>0?` · strength up about ${b.up}%`:''}</span></li>`).join('')}</ul></div>`:'';
   const rows=finRows(items,p,d);
-  if(p.fin) return `<div class="fin"><span class="fbadge" aria-hidden="true">✓</span><h2>Workout logged</h2><p class="note">${esc(nice(d,{weekday:'long',month:'short',day:'numeric'}))}. Tap this day in the week strip any time to see it again.</p>${stats}${rateCard(items,p,d)}<div class="s-act">${finFoot(items,p,d)}</div>${bests}${rows}</div>${resetCard(p,d)}`;
+  // each part of the session, in its colour: how much of it you did
+  const parts=`<ul class="fph" aria-label="What you did in each part">${['warm','main','cardio','cool'].map(ph=>{ const L=items.filter(x=>phaseOf(x)===ph); if(!L.length) return ''; const m= ph==='main', n=m? setsOf(L): L.length, k=m? L.reduce((a,x)=>a+Math.min(x.sets,doneOf(p,x)),0): L.filter(x=>doneOf(p,x)>=x.sets).length; return `<li>${phPill(ph,k>=n? '✓': `${k} of ${n}${m?' sets':''}`)}</li>`; }).join('')}</ul>`;
+  if(p.fin) return `<div class="fin"><span class="fbadge" aria-hidden="true">✓</span><h2>Workout logged</h2><p class="note">${esc(nice(d,{weekday:'long',month:'short',day:'numeric'}))}. Tap this day in the week strip any time to see it again.</p>${stats}${parts}${rateCard(items,p,d)}<div class="s-act">${finFoot(items,p,d)}</div>${bests}${rows}</div>${resetCard(p,d)}`;
   const cl= s.bests.length? `New best on ${listJoin(s.bests.slice(0,2).map(b=>exOf(b.it).name))}. Nice.`: left>0? 'Short on time or energy? Logging what you did still moves you forward.': 'Every set done. That\'s a full session.';
-  return `<div class="fin">${coachCard([cl],1)}<h2>Finish workout</h2><p class="note">${left>0?`${plural(left,'set')} not done yet. Finishing marks ${left===1?'it':'them'} as skipped; everything you logged is kept.`:'Every set is done. Nice work.'}</p>${stats}<div class="s-act">${finFoot(items,p,d)}</div>${recAfter(items,d)}${bests}${rows}</div>${resetCard(p,d)}`; }
+  return `<div class="fin">${coachCard([cl],1)}<h2>Finish workout</h2><p class="note">${left>0?`${plural(left,'set')} not done yet. Finishing marks ${left===1?'it':'them'} as skipped; everything you logged is kept.`:'Every set is done. Nice work.'}</p>${stats}${parts}<div class="s-act">${finFoot(items,p,d)}</div>${recAfter(items,d)}${bests}${rows}</div>${resetCard(p,d)}`; }
 /* after the workout, if where you trained has a sauna, steam room, bath or cold plunge: what fits now, and what to save.
    Heat is fine right after lifting as far as research shows (drink water after); a cold plunge right after lifting can blunt muscle growth,
    and no study has shown how long a gap is enough, so it waits for a day without lifting. */
@@ -821,14 +826,15 @@ function recAfter(items,d){ const g=gearOf(d), lim=limSet(d), lift=items.some(x=
   else if(cold) rows.push(['coldplunge',`Cold plunge: ${EX[cold].tempo.toLowerCase()}`,'No lifting today, so it fits.']);
   return rows.length? `<div class="recaft"><h4>After this, if you have time</h4>${rows.map(([ic,t,n])=>`<div class="ra"><span class="rai ${ic==='coldplunge'?'cold':'warm'}" aria-hidden="true">${ico(ic)}</span><div><b>${esc(t)}</b><small>${esc(n)}</small></div></div>`).join('')}</div>`: ''; }
 // each exercise in the finish list: what you logged, and (tap Edit) its sets to change and other moves to swap to
-function finRows(items,p,d){ const work=items.filter(x=>!exOf(x).warm||doneOf(p,x));
+function finRows(items,p,d){ let lastPh=''; const work=items.filter(x=>!exOf(x).warm||doneOf(p,x));
   return `<h4 class="fxh4">What you did<small>Tap Edit to change a set or swap a move</small></h4><ul class="fxl">${work.map(it=>{ const ex=exOf(it), n=doneOf(p,it), logs=Array.from({length:n},(_,q)=>logOf(p,it,q)).filter(Boolean), open=ui.fx===it.id;
     const sum= n? logTxt(it,logs.map(l=>Object.assign({e:it.ex},l))): 'Not done';
     const body= open? `<div class="fxb">${n?`<div class="s-sets"><span class="slab">Sets<small>Tap one to change it</small></span><div class="setrow">${logs.map((lg,q)=>`<button class="sdot on${ui.edit&&ui.edit.id===it.id&&ui.edit.k===q?' cur':''}" data-act="sedit" data-id="${it.id}" data-k="${q}" aria-label="Set ${q+1}. Tap to change">${lg.s!=null?lg.s+'s':lg.r}</button>`).join('')}</div></div>`:''}
       ${ui.edit&&ui.edit.id===it.id? qEditor(it,p,ui.edit): ''}
       ${!n&&!p.fin?`<button class="btn sm ghost" data-act="tab" data-id="${it.id}">Do it now</button>`:''}
       ${ui.fxSwap===it.id? swapStage(it,items,d): `<button class="btn sm ghost fxsw" data-act="fxswap" data-id="${it.id}"><span aria-hidden="true">⇄</span> Swap for something else</button>`}</div>`: '';
-    return `<li class="${open?'open':''}${n?'':' skip'}"><div class="fxr"><span class="xn" aria-hidden="true">${n>=it.sets?'✓':n?n:'–'}</span><div><b>${esc(ex.name)}</b><small>${esc(sum)}</small></div><button class="btn sm ghost" data-act="fxopen" data-id="${it.id}" aria-expanded="${open}">${open?'Done':'Edit'}</button></div>${body}</li>`; }).join('')}</ul>`; }
+    const ph=phaseOf(it), head= ph!==lastPh? phPill(ph): ''; lastPh=ph;
+    return `<li class="${open?'open':''}${n?'':' skip'}">${head}<div class="fxr"><span class="xn" aria-hidden="true">${n>=it.sets?'✓':n?n:'–'}</span><div><b>${esc(ex.name)}</b><small>${esc(sum)}</small></div><button class="btn sm ghost" data-act="fxopen" data-id="${it.id}" aria-expanded="${open}">${open?'Done':'Edit'}</button></div>${body}</li>`; }).join('')}</ul>`; }
 /* the review at the end: the moves you did (and the ones you swapped out), each with a thumbs up or down, all of it optional.
    Up: Spotter picks it more often. Down: it's left out from now on (bring it back in Profile). One optional row for how hard
    the whole thing was nudges how much work the next weeks hold. */

@@ -314,6 +314,11 @@ function withBlocks(d,out,g,r,full){ const B=dayBlocks(d,out,g,{light:r&&r.light
 // what part of the session an item belongs to
 const phaseOf=it=>{ const ex=exOf(it); return it.blk||(ex.warm? (ex.ph||'warm'): 'main'); };
 const PHN={warm:'Warm-up',main:'Workout',cardio:'Cardio',cool:'Cool-down'};
+// a part of the session as the theme knows it: data-phase on an element gives it that part's colours (the --phase-* set at
+// the top of theme.css, the only place those colours are written)
+const PHX={warm:'warmup',main:'lifting',cardio:'cardio',cool:'cooldown',fin:'finish'}, phA=ph=>`data-phase="${PHX[ph]||'lifting'}"`;
+// its name on a soft pill with a dot, for lists that run through more than one part
+const phPill=(ph,extra)=>`<span class="phb" ${phA(ph)}><i aria-hidden="true"></i>${ph==='main'?'Lifting':PHN[ph]}${extra?`<em>${extra}</em>`:''}</span>`;
 
 /* ----- train anyway: a workout for a day off, from what's rested and what the week still needs ----- */
 // how worked each muscle still is: the last three days of logged sets, yesterday counting most
@@ -434,7 +439,7 @@ function openSuggest(d){ const U=ui.sug&&ui.sug.d===d? ui.sug: (ui.sug={d,mins:S
     <p class="note">Built for today from what's rested and what your week still needs. Have a look, then start it.</p>
     <div class="sgwhy">${res.why.map(w=>`<div class="ins">${ico('spark')}<div><span>${esc(w)}</span></div></div>`).join('')}</div>
     <p class="lbl">How long</p><div class="chips" role="group" aria-label="How long">${[20,30,45,60].map(m=>`<button class="chip" data-act="sugmins" data-v="${m}" aria-pressed="${U.mins===m}">${m} min</button>`).join('')}</div>
-    <div class="sgl">${parts.map(ph=>{ const its=prev.filter(x=>phaseOf(x)===ph); return its.length? `<section class="sgp ph-${ph}"><h4>${PHN[ph]}</h4><ol class="xlist">${its.map(row).join('')}</ol></section>`: ''; }).join('')}</div>
+    <div class="sgl">${parts.map(ph=>{ const its=prev.filter(x=>phaseOf(x)===ph); return its.length? `<section class="sgp" ${phA(ph)}><h4>${PHN[ph]}</h4><ol class="xlist">${its.map(row).join('')}</ol></section>`: ''; }).join('')}</div>
     <p class="note">About ${minsOf(prev)} min, warm-up to cool-down.</p>
     <div class="lrow"><button class="btn go" data-act="sugstart">${ico('check')}Start this workout</button>${res.rec?'':'<button class="btn ghost" data-act="sugshuf">Different moves</button>'}</div>`); }
 function startSuggest(t){ const U=ui.sug; if(!U||!U.res) return; const d=U.d, res=U.res, u=snapshot();

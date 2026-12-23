@@ -7,7 +7,7 @@
 const REC_TOOLN={foam:'Foam roller',massageball:'Massage ball',massagegun:'Massage gun',sauna:'Sauna',steam:'Steam room',tub:'Warm bath',coldplunge:'Cold plunge'};
 const isRec=id=>!!(EX[id]&&EX[id].rec);
 let RCN=0;
-function recCard(id,cls){ const ex=EX[id], k=ex.rec, pc='var(--pc,#6FDDF0)';
+function recCard(id,cls){ const ex=EX[id], k=ex.rec, pc='var(--phase-ink,#7FB5DA)';
   const icon=(name,x,y,s,col)=>`<g transform="translate(${x},${y}) scale(${s})"><path d="${IC[name]||IC.spark}" fill="none" stroke="${col}" stroke-width="${(1.8/s*2.2).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round"/></g>`;
   const T=(x,y,txt,sz,o)=>`<text x="${x}" y="${y}" font-size="${sz}" ${o||''}>${esc(txt)}</text>`;
   let body='';
@@ -47,7 +47,7 @@ function recCard(id,cls){ const ex=EX[id], k=ex.rec, pc='var(--pc,#6FDDF0)';
    The body map with the muscles it works lit up, its group's icon, what it works and its pace. Same size as a recovery card. */
 const noPose=id=>!!(EX[id]&&(EX[id].rec||(EX[id].anim||{}).np));
 const NX_IC={yoga:'breath',dance:'spark',athletic:'up',landing:'up',trot:'body',rotpow:'body',rotcore:'body'};
-function moveCard(id,cls){ const ex=EX[id], pc='var(--pc,#6FDDF0)', mm=ex.hm||ex.m||{}, gs=nxGroups(id)||[];
+function moveCard(id,cls){ const ex=EX[id], pc='var(--phase-ink,#7FB5DA)', mm=ex.hm||ex.m||{}, gs=nxGroups(id)||[];
   const ld=(NEED[id]||{}).load, nd=((NEED[id]||{}).need||[]).flat();
   const gymIc= ld==='bb'||ld==='ez'||nd.includes('barbell')||nd.includes('ez_bar')||nd.includes('landmine')? 'bb'
     : ld==='stack'||nd.includes('cable')||nd.includes('lat_pull')? 'cable'

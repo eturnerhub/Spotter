@@ -126,7 +126,7 @@ with sync_playwright() as p:
     up=touch(pg,cdp,[(W/2,24),(W/2,150)],hold=60); s=S(pg); half=J(pg,"({y:WQ&&WQ.y,h:WQ&&WQ.h,open:!!(WQ&&WQ.open)})"); ok(s['list'] and 60<half['y']<half['h'] and s['hold'],f'pulling: the list follows the finger, and the workout holds still {half}'); shot(pg,'pull')
     up2=touch(pg,cdp,[(W/2,150),(W/2,150)]) if False else None; up(); pg.wait_for_timeout(500); s=S(pg); ok(s['list'] and J(pg,"WQ.y===WQ.h"),'let go: it opens all the way'); shot(pg,'list')
     pd=J(pg,"window.__pd"); ok(pd and all(pd) and J(pg,"window.__here===1&&scrollY===window.__y"),f'every move of the pull was kept from the browser, and the page did not reload or scroll ({len(pd)} moves)')
-    L=J(pg,"[...document.querySelectorAll('#wq .wqr')].map(r=>({id:r.dataset.id,st:r.dataset.st,name:r.querySelector('b').textContent,zone:r.querySelector('.wqz').textContent,lab:r.getAttribute('aria-label')}))"); by={x['id']:x for x in L}; heads=J(pg,"[...document.querySelectorAll('#wq .wqh')].map(x=>x.textContent)")
+    L=J(pg,"[...document.querySelectorAll('#wq .wqr')].map(r=>({id:r.dataset.id,st:r.dataset.st,name:r.querySelector('b').textContent,zone:r.querySelector('.wqz').textContent,lab:r.getAttribute('aria-label')}))"); by={x['id']:x for x in L}; heads=J(pg,"[...document.querySelectorAll('#wq .wqh>span:first-child')].map(x=>x.textContent)")
     ok(sorted(by)==sorted(order0) and heads==['Current','Up next','Done'],f'every exercise is there, as Current, Up next and Done {len(L)} {heads}')
     ok(by['sqat01']['st']=='cur' and by['bnch01']['st']=='next' and by['rowx01']['st']=='todo' and all(by[i]['st']=='done' for i in order0 if i.startswith('w-')) and 'Up next' in by['bnch01']['lab'],'each with its status')
     ok(all(x['zone'] for x in L) and by['sqat01']['zone']=='Dumbbells' and by['plnk01']['zone']=='Floor',f"and its station {[x['zone'] for x in L]}")
@@ -161,10 +161,12 @@ with sync_playwright() as p:
     o3=ids(pg); tap(pg,'#ses .s-grab',450); pg.click('#wq .wqr[data-id=rowx01]'); pg.wait_for_timeout(500); s=S(pg); ok(s['on']=='rowx01' and ids(pg)==o3,f"tapping a finished move opens it, order unchanged {s['on']}")
     tap(pg,'#ses .s-grab',450); st=J(pg,"[...document.querySelectorAll('#wq .st-cur')].length"); pg.click('#wq .wqr[data-id=sqat01]'); pg.wait_for_timeout(500); s=S(pg); ok(s['on']=='sqat01' and ids(pg)==o3,'and back again, order still the same')
     # a timer running: the list says so and keeps you on it
-    tap(pg,'#ses .s-grab',450); pg.click('#wq .wqr[data-id=plnk01]'); pg.wait_for_timeout(500); tap(pg,P+'[data-act=begin]',200); tap(pg,'#ses .s-grab',450); ok('timer is running' in pg.inner_text('#wq'),'a timer running: the list says to finish or cancel it first'); pg.click('#wq .wqr[data-id=bnch01]'); pg.wait_for_timeout(300); s=S(pg); ok(s['T'] and s['on']=='plnk01','and the timed move stays on'); tap(pg,'#wq [data-act=wqclose].btn',450); tap(pg,P+'[data-act=tcancel]')
+    tap(pg,'#ses .s-grab',450); pg.click('#wq .wqr[data-id=plnk01]'); pg.wait_for_timeout(500); tap(pg,P+'[data-act=begin]',200); ff(pg,-20000);  # a long count-in: on a slow machine the real 5 seconds ran out before Cancel was tapped
+    tap(pg,'#ses .s-grab',450); ok('timer is running' in pg.inner_text('#wq'),'a timer running: the list says to finish or cancel it first'); pg.click('#wq .wqr[data-id=bnch01]'); pg.wait_for_timeout(300); s=S(pg); ok(s['T'] and s['on']=='plnk01','and the timed move stays on'); tap(pg,'#wq [data-act=wqclose].btn',450); tap(pg,P+'[data-act=tcancel]'); ok(not S(pg)['T'],'Cancel stops it')
     # busy station, after a jump: only the lifts trade places, the rest of your order stays
     tap(pg,'#ses .s-grab',450); pg.click(f'#wq .wqr[data-id="{k}"]'); pg.wait_for_timeout(500); o4=ids(pg); E(pg,"(ui.active='bnch01',render(),1)"); pg.wait_for_timeout(200)
-    if pg.locator(P+'[data-act=skipstation]').count(): tap(pg,P+'[data-act=skipstation]',300); o5=ids(pg); ok(o5.index(k)==o4.index(k) and o5!=o4 and sorted(o5)==sorted(o4),f'Station taken still works after a jump, and keeps the rest of your order {o5}')
+    pg.wait_for_selector(P+'[data-act=skipstation]',timeout=5000)
+    tap(pg,P+'[data-act=skipstation]',300); o5=ids(pg); ok(o5.index(k)==o4.index(k) and o5!=o4 and sorted(o5)==sorted(o4),f'Station taken still works after a jump, and keeps the rest of your order {o5}')
     ok(not errs,f'no errors {errs[:2]}'); ctx.close()
 
     print('--- cardio: rest between rounds, and Start before the next one')
