@@ -1833,12 +1833,12 @@ body[data-view=profile]{--pg:#FF85B3;--pg2:#A57BFF}
 body[data-view=loadouts]{--pg:#43DE9A;--pg2:#45C8E8}
 
 /* ===================== the four parts of a session =====================
-   Bright on the dark: electric gold, electric crimson, neon tangerine, glacier cyan. data-phase on an element gives it that part's colours,
-   and this is the only place they are written; everything else asks for one of these:
+   Chill neon on the dark: warm gold, crimson rose, soft tangerine, sky cyan. data-phase on an element gives it that part's
+   colours, and this is the only place they are written; everything else asks for one of these:
      --phase-accent   the colour itself: big buttons, the progress bar
      --phase-ink      the same colour for text and small marks on the dark
      --phase-btn-fg   text on the accent
-     --phase-tint     a faint wash of it (lifting's deepens with --heat, how far through the lifting you are)
+     --phase-tint     a faint wash of it
      --phase-solid    the accent behind small text (deeper only where white would be too faint on it)
      --phase-chip     a circle on top of the accent
      --phase-glow     the light it throws: a deeper shade of it, for halos, the rim of the card and the pool behind the figure
@@ -1849,12 +1849,12 @@ body[data-view=loadouts]{--pg:#43DE9A;--pg2:#45C8E8}
    switch to it, ready if a light look ever comes. */
 [data-phase]{--phase-btn-fg:#FFFFFF;--phase-chip:rgba(0,0,0,.26);--phase-solid:var(--phase-accent);--phase-glow:var(--phase-accent);
   --phase-surface:color-mix(in srgb,var(--phase-accent) 18%,transparent);--phase-border:color-mix(in srgb,var(--phase-accent) 44%,transparent)}
-:is([data-phase=warmup],.g-warm,.f-warm,.l-warm,.shin:has(.gw.f-warm)){--phase-accent:#FFD038;--phase-glow:#FFB703;--phase-ink:#FFE066;--phase-ink-light:#946900;--phase-btn-fg:#1A1405;--phase-chip:rgba(255,255,255,.36);--phase-tint:rgb(255 208 56 / .08)}
-[data-phase=lifting]{--phase-accent:#FF334B;--phase-glow:#E11D48;--phase-ink:#FF6B7D;--phase-ink-light:#B8142C;--phase-solid:#D61F38;--phase-tint:rgb(255 51 75 / calc(.07 + .09*var(--heat,0)))}
-:is([data-phase=cardio],.g-cardio,.f-cardio,.l-cardio,.shin:has(.gw.f-cardio)){--phase-accent:#FF7B1A;--phase-glow:#FF5500;--phase-ink:#FF9E4F;--phase-ink-light:#B84A00;--phase-btn-fg:#241003;--phase-chip:rgba(255,255,255,.34);--phase-tint:rgb(255 123 26 / .11)}
-:is([data-phase=cooldown],.g-cool,.f-cool,.l-cool,.shin:has(.gw.f-cool)){--phase-accent:#38C6FF;--phase-glow:#0EA5E9;--phase-ink:#7DD8FF;--phase-ink-light:#0369A1;--phase-btn-fg:#061824;--phase-chip:rgba(255,255,255,.36);--phase-tint:rgb(56 198 255 / .08)}
+:is([data-phase=warmup],.g-warm,.f-warm,.l-warm,.shin:has(.gw.f-warm)){--phase-accent:#F2C94C;--phase-glow:#E5A924;--phase-ink:#F7D978;--phase-ink-light:#8F6800;--phase-btn-fg:#1B1506;--phase-chip:rgba(255,255,255,.36);--phase-tint:rgb(242 201 76 / .08)}
+[data-phase=lifting]{--phase-accent:#E65363;--phase-glow:#D6384E;--phase-ink:#F48A96;--phase-ink-light:#A82034;--phase-solid:#C93A4B;--phase-tint:rgb(230 83 99 / .11)}
+:is([data-phase=cardio],.g-cardio,.f-cardio,.l-cardio,.shin:has(.gw.f-cardio)){--phase-accent:#F28430;--phase-glow:#E06214;--phase-ink:#FAA868;--phase-ink-light:#B04A04;--phase-btn-fg:#241003;--phase-chip:rgba(255,255,255,.34);--phase-tint:rgb(242 132 48 / .11)}
+:is([data-phase=cooldown],.g-cool,.f-cool,.l-cool,.shin:has(.gw.f-cool)){--phase-accent:#4EC3F7;--phase-glow:#1E9CE0;--phase-ink:#8AD9FC;--phase-ink-light:#0B6696;--phase-btn-fg:#071A26;--phase-chip:rgba(255,255,255,.36);--phase-tint:rgb(78 195 247 / .09)}
 /* the finish isn't a part of the session: the app's own gold */
-[data-phase=finish]{--phase-accent:#FFD166;--phase-glow:#FFB703;--phase-ink:#FFD166;--phase-ink-light:#7A5410;--phase-btn-fg:#2A1B00;--phase-chip:rgba(255,255,255,.36);--phase-tint:rgb(255 209 102 / .09)}
+[data-phase=finish]{--phase-accent:#FFD166;--phase-glow:#E5A924;--phase-ink:#FFD166;--phase-ink-light:#7A5410;--phase-btn-fg:#2A1B00;--phase-chip:rgba(255,255,255,.36);--phase-tint:rgb(255 209 102 / .09)}
 :root[data-theme=light] [data-phase][data-phase]{--phase-ink:var(--phase-ink-light)}
 /* a part's name on a soft pill, with its dot */
 .phb{display:inline-flex;align-items:center;gap:7px;padding:4px 11px 4px 9px;border-radius:999px;background:var(--phase-surface);border:1px solid var(--phase-border);color:color-mix(in srgb,var(--phase-ink) 72%,#fff);font:700 12.5px/1.2 var(--body);white-space:nowrap}
@@ -3085,12 +3085,9 @@ body[data-view=loadouts]{--pg:#43DE9A;--pg2:#45C8E8}
   --now-btn:var(--phase-accent);--mint:var(--now);--mintink:var(--now-fg);--mint2:var(--now-ink);--minttint:var(--phase-surface)}
 #ses[data-state=rest],#ses[data-state=rest] [data-phase]{--now:color-mix(in srgb,var(--phase-accent) 7%,#3A4178);--now-fg:#fff;--now-chip:rgba(255,255,255,.14);--now-ink:color-mix(in srgb,var(--phase-ink) 34%,#BDC2E8);--now-line:color-mix(in srgb,var(--phase-ink) 12%,#7C83B8);--halo:transparent;
   --now-btn:var(--now);--phase-tint:transparent}
-/* the header: small, with the section's glow in it (it eases from one colour to the next) */
-#ses .s-band{padding-bottom:8px;border-radius:0 0 24px 24px;background:#171B42;border-bottom:1px solid color-mix(in srgb,var(--now-line) 30%,transparent);
-  box-shadow:0 14px 34px -22px color-mix(in srgb,var(--now-line) 70%,transparent),0 10px 24px rgba(4,5,20,.3);transition:box-shadow .35s ease,border-color .35s ease}
-#ses .s-band::before{content:'';position:absolute;inset:0;pointer-events:none;color:var(--phase-accent);transition:color .35s ease,opacity .6s ease;
-  background:radial-gradient(58% 105% at 50% 0%,color-mix(in srgb,currentColor 18%,transparent),color-mix(in srgb,currentColor 6%,transparent) 45%,transparent 76%)}
-#ses[data-state=rest] .s-band::before{opacity:.2}
+/* the header: small and see-through, so the upper wash of light (below) shows behind the title, the line and the pills */
+#ses .s-band{padding-bottom:8px;border-radius:0 0 24px 24px;background:color-mix(in srgb,var(--now-line) 8%,transparent);border-bottom:1px solid color-mix(in srgb,var(--now-line) 26%,transparent);
+  box-shadow:none;transition:background-color .4s ease,border-color .4s ease}
 #ses .s-band>*{position:relative}
 #ses .s-head{gap:8px;padding:6px 12px 4px}
 #ses .s-head .iconb{width:36px;height:36px;background:color-mix(in srgb,var(--now-line) 12%,rgba(255,255,255,.08));transition:background-color .35s ease}
@@ -3130,7 +3127,7 @@ body[data-view=loadouts]{--pg:#43DE9A;--pg2:#45C8E8}
 #ses .pane:has(>.sx3){display:block;overflow:hidden;padding:24px 12px calc(10px + env(safe-area-inset-bottom,0px))}
 #ses .sx3{height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);gap:12px}
 #ses .sx3>.sxc{position:relative;height:auto;min-height:0;flex:none;display:flex;flex-direction:column;gap:6px;margin:0;padding:24px 14px 12px;border-radius:26px;border:1px solid var(--line);
-  background:radial-gradient(70% 46% at 50% 50%,var(--phase-tint),transparent 100%),var(--card)}
+  background:radial-gradient(70% 46% at 50% 50%,var(--phase-tint),transparent 100%),color-mix(in srgb,var(--card) 74%,transparent)}
 /* each part's own colour runs through its card: the timer line, the time pill, the tiles' tint and the big button; the last
    five seconds of a rest and Go are green. --tc is the line, --tci the digits. */
 #ses .sx3{--tc:var(--now-line);--tci:var(--now-ink)}
@@ -3139,44 +3136,36 @@ body[data-view=loadouts]{--pg:#43DE9A;--pg2:#45C8E8}
 /* ---------- the workout's three states (data-state on the session) ----------
    ready: everything in view, Start waiting at the bottom. work: a set under way, locked in; the header, tabs and Swap step
    back, the set's numbers sharpen, and the card lights up in the part's colour: a crisp 1px rim, light just outside and
-   inside it, and a pool of it behind the figure. In lifting all of that builds with how far through it you are (--heat, 0
-   to 1, set by renderSes): focused at the first set, electric by the last. Cardio is one steady tangerine; the warm-up and
-   the cool-down have the rim with a softer light. rest: an exhale; the light goes, the colour fades out of everything
-   (--now) and the screen settles. The finish is calm.
-   The light is two layers, .sxh::before (always, at work) and ::after (comes up with --heat), and only their opacity
-   moves, so it stays smooth. The rim goes evenly all the way round: never a bar along one side. */
-#ses{--k:0;--hot:0}
-#ses[data-phase=lifting]{--hot:var(--heat,0)}
-#ses[data-state=work]{--k:1}
-#ses[data-phase=finish]{--k:0}
-#ses::before,#ses::after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;transition:opacity 1.2s ease,color .35s ease}
-#ses::before{color:var(--phase-glow);background:radial-gradient(130% 55% at 50% 108%,color-mix(in srgb,currentColor 17%,transparent),transparent 70%);opacity:calc(var(--k)*.8)}
-#ses:is([data-phase=warmup],[data-phase=cooldown])::before{opacity:calc(var(--k)*.45)}
-#ses::after{background:radial-gradient(130% 62% at 50% 108%,color-mix(in srgb,var(--phase-glow) 24%,transparent),transparent 72%);opacity:calc(var(--k)*var(--hot))}
+   inside it, and a pool of it behind the figure. It's the same from the first set to the last (Ethan, Dec 22: a glow that
+   built up set by set is gone for good). rest: an exhale; the light goes, the colour fades out of everything (--now) and
+   the screen settles.
+   Behind all of it the room has its own light, so the navy never looks empty (--amb is how much): #ses::before is two wide
+   washes in the part's glow colour, one behind the header and one behind the card and the buttons. At rest it drops to a
+   trace and a quiet slate (::after) comes up in its place. Only opacity moves between work and rest, so it stays smooth;
+   the colour itself only changes from one part to the next. The rim goes evenly all the way round: never a bar along one side. */
+#ses{--k:0;--amb:.8;--slate:0}
+#ses[data-state=work]{--k:1;--amb:1}
+#ses[data-state=rest]{--amb:.08;--slate:1}
+#ses[data-phase=finish]{--k:0;--amb:.5}
+#ses::before,#ses::after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;transition:opacity .45s ease,color .45s ease}
+#ses::before{color:var(--phase-glow);opacity:var(--amb);background:
+  radial-gradient(118% 36% at 50% 9%,color-mix(in srgb,currentColor 23%,transparent),color-mix(in srgb,currentColor 15%,transparent) 34%,color-mix(in srgb,currentColor 5%,transparent) 70%,transparent),
+  radial-gradient(125% 58% at 50% 68%,color-mix(in srgb,currentColor 19%,transparent),color-mix(in srgb,currentColor 14%,transparent) 36%,color-mix(in srgb,currentColor 5%,transparent) 74%,transparent)}
+#ses::after{opacity:var(--slate);background:radial-gradient(125% 60% at 50% 40%,rgb(148 158 206 / .055),rgb(148 158 206 / .03) 60%,transparent)}
 #ses .sx3>.sxc{isolation:isolate}
-#ses .sxh{position:absolute;inset:-1px;z-index:-1;border-radius:inherit;pointer-events:none;opacity:var(--k);transition:opacity 1.2s ease}
-#ses .sxh::before,#ses .sxh::after{content:'';position:absolute;inset:0;border-radius:inherit;transition:opacity 1.2s ease}
-#ses .sxh::before{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--phase-accent) 60%,transparent),0 0 12px -2px color-mix(in srgb,var(--phase-glow) 55%,transparent),0 0 34px -8px color-mix(in srgb,var(--phase-glow) 60%,transparent),inset 0 0 34px -14px color-mix(in srgb,var(--phase-glow) 60%,transparent);
-  background:radial-gradient(56% 34% at 50% 49%,color-mix(in srgb,var(--phase-glow) 17%,transparent),transparent 100%)}
-#ses .sx3:is([data-phase=warmup],[data-phase=cooldown]) .sxh::before{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--phase-accent) 55%,transparent),0 0 10px -3px color-mix(in srgb,var(--phase-glow) 40%,transparent),0 0 26px -10px color-mix(in srgb,var(--phase-glow) 45%,transparent),inset 0 0 28px -16px color-mix(in srgb,var(--phase-glow) 45%,transparent);
-  background:radial-gradient(56% 34% at 50% 49%,color-mix(in srgb,var(--phase-glow) 11%,transparent),transparent 100%)}
-#ses .sxh::after{opacity:var(--hot);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--phase-accent) 60%,transparent),0 0 16px -1px color-mix(in srgb,var(--phase-accent) 62%,transparent),0 0 46px -4px color-mix(in srgb,var(--phase-glow) 80%,transparent),inset 0 0 56px -14px color-mix(in srgb,var(--phase-glow) 72%,transparent);
-  background:radial-gradient(66% 42% at 50% 50%,color-mix(in srgb,var(--phase-glow) 22%,transparent),transparent 100%)}
+#ses .sxh{position:absolute;inset:-1px;z-index:-1;border-radius:inherit;pointer-events:none;opacity:var(--k);transition:opacity .45s ease}
+#ses .sxh::before{content:'';position:absolute;inset:0;border-radius:inherit;
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--phase-accent) 62%,transparent),0 0 12px -2px color-mix(in srgb,var(--phase-glow) 52%,transparent),0 0 36px -8px color-mix(in srgb,var(--phase-glow) 60%,transparent),inset 0 0 36px -14px color-mix(in srgb,var(--phase-glow) 55%,transparent);
+  background:radial-gradient(60% 38% at 50% 49%,color-mix(in srgb,var(--phase-glow) 16%,transparent),transparent 100%)}
 #ses .pane.peek .sxh{display:none}
-/* into work: quicker; into rest: a slow exhale */
-#ses[data-state=work]::before,#ses[data-state=work]::after{transition-duration:.7s,.35s}
-#ses[data-state=rest]::before,#ses[data-state=rest]::after{transition-duration:1.6s,.35s}
-#ses[data-state=work] .sxh{transition-duration:.7s}
-#ses[data-state=rest] .sxh{transition-duration:1.6s}
-@media (prefers-reduced-motion:reduce){#ses::before,#ses::after,#ses .sxh,#ses .sxh::before,#ses .sxh::after,#ses .s-band,#ses .s-band *,#ses .s-band::before,#ses .sx3 .btn,#ses .sxt,#ses .sxt *{transition:none!important}}
+@media (prefers-reduced-motion:reduce){#ses::before,#ses::after,#ses .sxh,#ses .s-band,#ses .s-band *,#ses .sx3 .btn,#ses .sxt,#ses .sxt *{transition:none!important}}
 /* at work the top of the screen steps back: its fills, light and colour go, but every word stays easy to read (it used to
    fade as a whole, which left the exercise names too faint) */
-#ses[data-state=work] .s-band{border-color:rgba(255,255,255,.05);box-shadow:none}
-#ses[data-state=work] .s-band::before{opacity:.9}
+#ses[data-state=work] .s-band{border-color:rgba(255,255,255,.05)}
 #ses[data-state=work] :is(.s-sec em,.s-tt small,.xtags){color:rgba(255,255,255,.6)}
 #ses[data-state=work] :is(.s-head .iconb,.s-gear){background:rgba(255,255,255,.045);color:rgba(255,255,255,.7)}
 #ses[data-state=work] .s-gear .ic{color:inherit}
-#ses[data-state=work] .xcar .xt{background:color-mix(in srgb,var(--phase-accent) 15%,#171B42);color:rgba(255,255,255,.88);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--phase-accent) 50%,transparent),0 0 14px -4px var(--halo)}
+#ses[data-state=work] .xcar .xt{background:color-mix(in srgb,var(--phase-accent) 17%,rgb(23 27 66 / .6));color:rgba(255,255,255,.88);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--phase-accent) 50%,transparent),0 0 14px -4px var(--halo)}
 #ses[data-state=work] .xcar .xt .xn{background:rgba(255,255,255,.1)}
 #ses[data-state=work] .xcar .xsp{background:transparent;border-color:rgba(255,255,255,.1)}
 #ses[data-state=work] .xcar .xsp .xl{color:rgba(255,255,255,.6)}
@@ -3298,7 +3287,7 @@ body[data-view=loadouts]{--pg:#43DE9A;--pg2:#45C8E8}
 #ses .s-ctl .s-sm{min-height:64px;padding:0 4px;border-radius:22px;border:0;background:var(--card2);color:var(--ink);font-size:16px;font-weight:700}
 /* lit from inside: a bright rim along the top, a touch lighter above and deeper below, and its light on the floor under it */
 #ses .sx3 .s-ctl .btn.s-go{background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,0) 36%,rgba(0,0,0,0) 62%,rgba(0,0,0,.1)) var(--now-btn);color:var(--now-fg);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 22px color-mix(in srgb,var(--halo) 40%,transparent);transition:background-color .35s ease,color .35s ease,box-shadow .35s ease,transform .12s ease,filter .12s ease}
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 6px 22px color-mix(in srgb,var(--halo) 40%,transparent);transition:background-color .35s ease,color .35s ease,box-shadow .35s ease,transform .12s ease,filter .12s ease}
 #ses[data-state=rest] .sx3 .s-ctl .btn.s-go{background-image:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
 #ses .s-ctl[data-k~=going]{opacity:.45;pointer-events:none;transition:opacity .3s}
 #ses .s-subact{min-height:26px;display:flex;align-items:center;justify-content:center;margin-top:4px}
@@ -12564,7 +12553,7 @@ function sanitize(d){
         if(Array.isArray(x.dp)&&x.dp.length) r.dp=x.dp.slice(0,3).filter(y=>y&&typeof y==='object').map(y=>Object.assign({r:Math.max(0,Math.min(100,Math.round(+y.r)||0)),w:Math.max(0,Math.min(600,+y.w||0))}, +y.pr? {pr:Math.min(100,Math.round(+y.pr))}: {})); } return r; });
       o.d[id]=Math.max(o.d[id]||0,o.l[id].length); } }
     if(v.v&&typeof v.v==='object'){ o.v={}; for(const m in v.v) if(MUSCLES[m]) o.v[m]=Math.max(0,Math.min(60,+v.v[m]||0)); }
-    if(+v.s) o.s=+v.s; if(+v.e) o.e=+v.e; if(+v.fin) o.fin=+v.fin; if(+v.la) o.la=+v.la; if(DATERE.test(v.g||'')||IDRE.test(v.g||'')) o.g=v.g;
+    if(v.jp) o.jp=1; if(+v.s) o.s=+v.s; if(+v.e) o.e=+v.e; if(+v.fin) o.fin=+v.fin; if(+v.la) o.la=+v.la; if(DATERE.test(v.g||'')||IDRE.test(v.g||'')) o.g=v.g;
     if(typeof v.n==='string') o.n=v.n.slice(0,24); if(+v.t) o.t=Math.min(200,Math.round(+v.t));
     if(v.f&&typeof v.f==='object'){ o.f={}; for(const e in v.f) if(EX[e]&&['e','r','h'].includes(v.f[e])) o.f[e]=v.f[e]; }
     // the exercise clock: which move it's running on (c), since when (at), and the seconds already spent on others (t).
@@ -12741,9 +12730,18 @@ const loVol=items=>items.reduce((o,it)=>addVol(o,it,1),{});
 function weekVol(pl){ const o={}; for(const lo of pl.week){ const L=lo&&pl.loadouts[lo]; if(L) for(const it of L.items) addVol(o,it,1); } return o; }
 const freqOf=(pl,lo)=>pl.week.filter(x=>x===lo).length;
 const repSec=ex=>ex.anim.tAB+ex.anim.tBA+(ex.anim.hA||0)+(ex.anim.hB||0);
-// cardio done in rounds (same test as phaseOf==='cardio'), and the rest between its rounds: the seconds the move asks for,
+/* Which part of a session a move belongs to: warm-up, lifting (main), cardio, cool-down. This is the only place that
+   decides. The generator, the sequencer, the swap lists and the colours on screen (data-phase) all ask here, so they can't
+   disagree. partOf looks at the move itself; phaseOf at the move in a workout, where a warm-up, cardio or cool-down slot
+   (blk) says so, and an easy walk or ride you saved ahead of your lifts (wu) is your warm-up. */
+const PHASES=['warm','main','cardio','cool'];
+function partOf(ex){ return !ex||!ex.warm? 'main': ex.ph==='cardio'? 'cardio': ex.ph==='cool'||ex.rec||ex.zone==='recovery'? 'cool': 'warm'; }
+function phaseOf(it){ return it.blk||(it.wu? 'warm': partOf(exOf(it))); }
+// a session always runs in that order; inside each part the moves keep the order they came in
+function inParts(a){ return PHASES.flatMap(p=>a.filter(x=>phaseOf(x)===p)); }
+// cardio done in rounds, and the rest between its rounds: the seconds the move asks for,
 // or 30 to 60 matched to how long a round is. Never none, even with the rest timer off: it's part of the intervals
-const cardioIt=it=>{ const ex=exOf(it); return it.blk? it.blk==='cardio': !!ex.warm&&ex.ph==='cardio'; };
+const cardioIt=it=>phaseOf(it)==='cardio';
 const roundRest=it=> it.rs>0? it.rs: Math.max(30,Math.min(60,Math.round((exOf(it).type==='time'? it.sec: 45)/5)*5));
 function itemMin(it){ const ex=exOf(it), sides=isTwoSided(it)?2:1, rest= it.sets>1&&cardioIt(it)? roundRest(it): it.rs!=null? it.rs: restSec(ex), work= ex.type==='time'? (it.sec+5)*sides: it.reps*repSec(ex)*sides; return it.sets*(work+rest)/60; }
 const minsOf=items=>Math.max(1,Math.round(items.reduce((a,it)=>a+itemMin(it),0)));
@@ -12832,10 +12830,13 @@ function itemsFor(date,full){ const r=planOf(date); if(!r.L) return []; const su
     if(md){ for(const f of ['sets','reps','sec']) if(md[f]&&f in x) x[f]=md[f]; if(md.wt&&x.wt!=='bw'){ x.wtWas=x.wt; x.wt=md.wt; } }
     if(r.light&&!full&&x.sets>2) x.sets=2;
     x=fitGear(x,g,lim,used,date); if(!x) continue; repCap(x); used.add(x.ex); out.push(x); }
-  // the order you put today in, if you changed it: the moves it names trade places among the spots they hold, anywhere in
-  // the session (warm-up, lifting, cardio, cool-down); a move it doesn't name (added since) stays where the plan put it
+  // the order you put today in, if you changed it: the moves it names trade places among the spots they hold; a move it
+  // doesn't name (added since) stays where the plan put it. They trade inside their own part (warm-up, lifting, cardio,
+  // cool-down), so the order can't outlive the workout it was made for and put a stretch first. Only a move you picked from
+  // another part in the pulled-down list (p.jp, see queueJump) crosses over, and only until that workout starts afresh
   const ord=S.order&&S.order[date];
-  const applyOrd=arr=>{ if(!Array.isArray(ord)||!ord.length||arr.length<=1) return arr;
+  const applyOrd=arr=> !Array.isArray(ord)||!ord.length? arr: P&&P.jp? seat(arr): PHASES.flatMap(ph=>seat(arr.filter(x=>phaseOf(x)===ph)));
+  const seat=arr=>{ if(arr.length<=1) return arr;
     const byId=new Map(arr.map(x=>[x.id,x])), q=[...new Set(ord)].filter(id=>byId.has(id)), named=new Set(q); let i=0; if(byId.size!==arr.length) return arr;
     return arr.map(x=> named.has(x.id)? byId.get(q[i++]): x); };
   // moves folded in from a missed day go before any ab work at the end, so the session still finishes on its finisher
@@ -13633,7 +13634,7 @@ const coolItem=(k,hold)=>{ const e=EX[k]; return e.type==='reps'? blkItem('k-',k
 function dayBlocks(d,main,g,o){ o=o||{}; const R=RX(), lim=limSet(d), have=new Set(main.map(x=>x.ex)), vol=loVol(main.filter(x=>!exOf(x).warm));
   // a recovery day built from your recent training (see recoveryPlan): loosening moves, an easy walk, then the stretches it picked
   if(o.plan){ const P=o.plan, w=[], c=[], k=[];
-    for(const x of P.mob){ const e=EX[x]; if(!e||lim.has(x)) continue; w.push(e.type==='reps'? blkItem('w-',x,1,0,{reps:e.def.reps}): blkItem('w-',x,1,e.def.sec)); }
+    for(const x of P.mob){ const e=EX[x]; if(!e||lim.has(x)||partOf(e)!=='warm') continue; w.push(e.type==='reps'? blkItem('w-',x,1,0,{reps:e.def.reps}): blkItem('w-',x,1,e.def.sec)); }
     if(P.walk>0){ const ck=cardioPick(g,Object.assign({},R,{cardio:Object.assign({},R.cardio,{low:true,ints:false})}),d,'warm'); c.push(blkItem('c-',ck,1,P.walk*60)); }
     for(const x of P.str) if(EX[x]&&!lim.has(x)) k.push(coolItem(x,P.hold||R.cool.hold));
     return {warm:w,cardio:c,cool:k}; }
@@ -13648,7 +13649,7 @@ function dayBlocks(d,main,g,o){ o=o||{}; const R=RX(), lim=limSet(d), have=new S
       warm.push(blkItem('w-','march_in_place',1,gen-b)); warm.push(blkItem('w-',gk,1,b)); have.add('march_in_place'); }
     else warm.push(ge.kind==='int'? blkItem('w-',gk,1,Math.min(60,gen)): blkItem('w-',gk,1,Math.min(gen,ge.maxSec||gen)));
     have.add(gk);
-    const stored=main.filter(x=>exOf(x).warm).length;
+    const stored=main.filter(x=>phaseOf(x)==='warm').length;
     // a sport's warm-up move goes first (taking turns day to day when you have more than one)
     // (a main-focus discipline's warm-up moves take that spot first)
     const twm=traitWarmMain().filter(k=>EX[k]&&EX[k].warm&&grpOn(k)), tw=(twm.length? twm: traitWarm()).filter(k=>EX[k]&&EX[k].warm), tw1= tw.length? [tw[daysBetween('2024-01-01',d)%tw.length]]: [];
@@ -13656,6 +13657,8 @@ function dayBlocks(d,main,g,o){ o=o||{}; const R=RX(), lim=limSet(d), have=new S
     const seatedMob=['arm_circles','band_shoulder_dislocates','wrist_ext_flex_mob','rot_seated_chair_twist'];
     const pools= seatedOn()? [...seatedMob]: [...tw1,...tm.slice(0,1),...(lo>up*.6? MOB.lower: []),...(up>lo*.6? MOB.upper: []),...tm,...(S.prof.move==='sit'? MOB.sit: []),...MOB.upper,...MOB.lower,...seatedMob];
     let n=Math.max(0,mob-stored); for(const k of pools){ if(n<=0) break; if(have.has(k)||lim.has(k)||!avail(k,g)) continue; const e=EX[k];
+      // held stretches, rolling and breathing are for the cool-down, whatever list they turn up in
+      if(partOf(e)!=='warm') continue;
       warm.push(e.type==='reps'? blkItem('w-',k,1,0,{reps:e.def.reps}): blkItem('w-',k,1,e.def.sec)); have.add(k); n--; } }
   // cardio after the lifting, so your strength goes into the weights
   const AG= typeof actGuard==='function'? actGuard(d): null;
@@ -13689,7 +13692,7 @@ function dayBlocks(d,main,g,o){ o=o||{}; const R=RX(), lim=limSet(d), have=new S
     // breathing ends the session for body care, a hard day or a very physical life (heat and cold wait for the Finish screen)
     const pf= pfOn? 'rec_pelvic_floor': null;
     const tool= n>=2? recTool(vol,g,lim,have,lifeOf(S.prof)): null, calm= n>=3&&!lim.has('rec_breath_downreg')&&(S.prof.kind==='care'||X.hard||lifeOf(S.prof)>=9);
-    const pick=Object.entries(sc).filter(([k])=>avail(k,g)&&!lim.has(k)&&!have.has(k)).sort((a,b)=>b[1]-a[1]).slice(0,n-(tool?1:0)-(calm?1:0)-(pf?1:0));
+    const pick=Object.entries(sc).filter(([k])=>['cool','warm'].includes(partOf(EX[k]))&&avail(k,g)&&!lim.has(k)&&!have.has(k)).sort((a,b)=>b[1]-a[1]).slice(0,n-(tool?1:0)-(calm?1:0)-(pf?1:0));
     if(pf) cool.push(blkItem('k-',pf,1,EX[pf].def.sec));
     if(tool) cool.push(blkItem('k-',tool,1,Math.min(EX[tool].def.sec,45)));
     for(const [k] of pick) cool.push(coolItem(k,R.cool.hold+(sp>0||mobL==='main'?10:0)));
@@ -13704,16 +13707,17 @@ function recTool(vol,g,lim,have,LV){ const sc=Object.assign({},vol); if(LV>=5) s
 function recTherm(g,lim,turn){ const ok=k=>EX[k]&&avail(k,g)&&!lim.has(k), cold=['rec_ice_bath','cold_plunge'].find(ok)||null, heat=['rec_sauna','sauna_session','rec_steam_room','rec_hot_bath'].find(ok)||null;
   return cold&&heat&&turn%2? heat: cold||heat; }
 // a day's full session in order: warm-up, the lifting, cardio, cool-down
-function withBlocks(d,out,g,r,full){ const B=dayBlocks(d,out,g,{light:r&&r.light&&!full,recover:r&&r.L&&r.L.rec,mins:r&&r.L&&r.L.mins,plan:r&&r.L&&r.L.rx}), sub=S.subs[d]||{}, mod=S.mods[d]||{};
+function withBlocks(d,out,g,r,full){
+  // easy cardio you saved ahead of your lifts is there to warm you up; any other cardio goes after them, so your strength goes into the weights
+  const l0=out.findIndex(x=>phaseOf(x)==='main'), own=out.map((x,i)=> i<l0&&phaseOf(x)==='cardio'&&exOf(x).lo&&!['int','cond'].includes(exOf(x).kind)? Object.assign({},x,{wu:1}): x);
+  const B=dayBlocks(d,own,g,{light:r&&r.light&&!full,recover:r&&r.L&&r.L.rec,mins:r&&r.L&&r.L.mins,plan:r&&r.L&&r.L.rx}), sub=S.subs[d]||{}, mod=S.mods[d]||{};
   const fix=a=>a.filter(it=>!(mod[it.id]&&mod[it.id].skip)).map(it=>{ let x= sub[it.id]&&EX[sub[it.id]]? swapItem(it,sub[it.id],d): it; x=Object.assign({},x,{blk:it.blk});
     const md=mod[it.id]; if(md) for(const f of ['sets','reps','sec']) if(md[f]&&f in x) x[f]=md[f]; if(it.rs!=null) x.rs=it.rs; return x; });
-  // hard cardio in a saved workout goes after the lifting, so your strength goes into the weights; easy cardio can warm you up
-  // crisp athletic/skill/balance primers (it.primer or pw & nc) go right after warm-up and before heavy lifting (80/20 ordering); stretches/recovery join cool-down
-  const hardC=x=>exOf(x).ph==='cardio'&&!exOf(x).lo, coolC=x=>exOf(x).ph==='cool', isPr=x=>!!(x.primer||(exOf(x).pw&&exOf(x).nc));
-  const sw=out.filter(x=>!isPr(x)&&exOf(x).warm&&!hardC(x)&&!coolC(x)), sc=out.filter(x=>!isPr(x)&&exOf(x).warm&&hardC(x)), sk=out.filter(x=>!isPr(x)&&exOf(x).warm&&coolC(x)), pr=out.filter(x=>isPr(x)), lift=out.filter(x=>!exOf(x).warm&&!isPr(x));
-  return fix(B.warm.slice(0,1)).concat(sw,fix(B.warm.slice(1)),pr,lift,sc,fix(B.cardio),sk,fix(B.cool)); }
-// what part of the session an item belongs to
-const phaseOf=it=>{ const ex=exOf(it); return it.blk||(ex.warm? (ex.ph||'warm'): 'main'); };
+  // the first warm-up raises your heart rate, then your own warm-ups, the rest of Spotter's, and a balance primer; jumps and
+  // other crisp power primers open the lifting. Your own cardio and stretches lead Spotter's. phaseOf says which part each
+  // move is in, and inParts holds the session to warm-up, lifting, cardio, cool-down, whatever was saved or picked
+  const at=ph=>own.filter(x=>phaseOf(x)===ph), pr=x=>!!(x.primer||(exOf(x).pw&&exOf(x).nc)), W=at('warm'), L=at('main');
+  return inParts([].concat(fix(B.warm.slice(0,1)),W.filter(x=>!pr(x)),fix(B.warm.slice(1)),W.filter(pr),L.filter(pr),L.filter(x=>!pr(x)),at('cardio'),fix(B.cardio),at('cool'),fix(B.cool))); }
 const PHN={warm:'Warm-up',main:'Workout',cardio:'Cardio',cool:'Cool-down'};
 // a part of the session as the theme knows it: data-phase on an element gives it that part's colours (the --phase-* set at
 // the top of theme.css, the only place those colours are written)
@@ -14139,8 +14143,11 @@ function pickRot(c,d,short){ const vr=varietyOf(), two=c.filter(k=>!EX[k].uni); 
   top.sort((a,b)=>a[1]<b[1]?-1:a[1]>b[1]?1:0); return top[0][0]; }
 
 /* ----- science-first + station-clustered workout sequencer -----
-   Rule 1 (Physiological Tier First):
-     Tier 0: warm-up & crisp athletic/power primers (pw:1, nc:1)
+   Rule 0 (Parts First):
+     The session is split by phaseOf (warm-up, lifting, cardio, cool-down) before anything else, and the parts never mix.
+     Everything below orders moves inside one part. nc:1 and zone:'floor' say nothing about where a move goes.
+   Rule 1 (Physiological Tier First, inside the lifting):
+     Tier 0: crisp athletic/power primers (pw:1, nc:1)
      Tier 1: heavy free-weight & high-skill rack compounds (barbell/Smith/landmine squats, deadlifts, bench, OHP, rows)
      Tier 2: secondary compounds & stabilized machines (leg press, hack squat, DB compounds, pulldowns, pull-ups, dips)
      Tier 3: isolations, cable accessories & core finishers
@@ -14162,8 +14169,8 @@ const ISO_EX=new Set(['pec_deck_fly','cable_fly_mid','cable_fly_high_low','cable
 const COMP_RANK={hpush:0, squat:1, hinge:2, hpull:3, vpush:4, vpull:5, single:6};
 function isCoreMove(k){ const tm=topM(k); return tm==='abs'||tm==='obliques'||tm==='lower_back'; }
 function physTier(it){ const ex=EX[it.ex]; if(!ex) return 3;
-  if(it.primer||ex.ph==='warm'||(ex.pw&&ex.nc)) return 0;
-  if(ex.ph==='cardio'||ex.cardio||ex.ph==='cool'||ex.rec||ex.zone==='cardio'||ex.zone==='recovery') return 4;
+  const part=phaseOf(it); if(part==='cardio'||part==='cool') return 4;
+  if(it.primer||part==='warm'||(ex.pw&&ex.nc)) return 0;
   const tm=topM(it.ex), bigMs=Object.values(ex.m||{}).filter(w=>w>=.35).length;
   const iso=isCoreMove(it.ex)||ISO_MUS.has(tm)||ISO_SLOTS.has(ex.slot)||ISO_EX.has(it.ex)||bigMs<=1;
   if(iso) return 3;
@@ -14214,12 +14221,15 @@ function orderWithinStation(list){
   return out; }
 function sequenceWorkout(items){
   if(!Array.isArray(items)||items.length<=1) return (items||[]).slice();
-  const band0=[], rack=[], mid=[], port=[], floorCore=[], band4=[];
+  const at=ph=>items.filter(it=>phaseOf(it)===ph), zone=it=>(EX[it.ex]&&EX[it.ex].zone)||'floor', cardio=at('cardio'), cool=at('cool'), rec=it=>!!(EX[it.ex]&&EX[it.ex].rec);
+  // cardio in more than one block: the ones at the same station go back to back. Rolling, heat and breathing end the cool-down
+  return at('warm').concat(sequenceLifts(at('main')),[...new Set(cardio.map(zone))].flatMap(z=>cardio.filter(x=>zone(x)===z)),cool.filter(x=>!rec(x)),cool.filter(rec)); }
+function sequenceLifts(items){
+  const band0=[], rack=[], mid=[], port=[], floorCore=[];
   for(const it of items){
     const ex=EX[it.ex]; if(!ex){ mid.push(it); continue; }
     const t=physTier(it), z=ex.zone||'floor';
     if(t===0) band0.push(it);
-    else if(t===4) band4.push(it);
     else if(z==='rack') rack.push(it);
     else if(isCoreMove(it.ex)&&z==='floor') floorCore.push(it);
     else if(ex.portable&&z==='floor'&&t>=3) port.push(it);
@@ -14236,18 +14246,11 @@ function sequenceWorkout(items){
     const minT=Math.min(...ts), avgT=ts.reduce((a,b)=>a+b,0)/ts.length;
     return {z, minT, avgT, ord:ZONE_ORD[z]??9, items:orderWithinStation(arr)};
   }).sort((a,b)=>a.minT-b.minT||a.avgT-b.avgT||a.ord-b.ord);
-  band4.sort((a,b)=>{
-    const ea=EX[a.ex]||{}, eb=EX[b.ex]||{};
-    const pa=(ea.ph==='cardio'||ea.cardio||ea.zone==='cardio')?0:ea.rec?2:1;
-    const pb=(eb.ph==='cardio'||eb.cardio||eb.zone==='cardio')?0:eb.rec?2:1;
-    return pa-pb;
-  });
   return band0
     .concat(orderWithinStation(rack))
     .concat(...cMeta.map(c=>c.items))
     .concat(interleaveTier(port))
-    .concat(floorCore)
-    .concat(band4); }
+    .concat(floorCore); }
 
 /* ----- one day ----- */
 function genDay(d){ genFresh(); if(d in GENC) return GENC[d]; GENC[d]=null; let A=null; try{ A=genDay0(d); }catch(e){ console.error(e); } return GENC[d]=A; }
@@ -14457,12 +14460,15 @@ function dayNameFor(type,items){ const v=loVol(items), sm=ms=>ms.reduce((a,m)=>a
 /* ----- freezing a day: once a workout starts, it stops changing ----- */
 function lockDay(d,any){ if(S.gen[d]) return; const r=planOf(d); if(!r.L||r.bonus||(!any&&!r.auto)) return;
   S.gen[d]={name:r.L.name,type:r.L.type||'',mins:r.L.auto?(r.L.mins||0):0,light:r.light?1:0,dl:r.L.A&&r.L.A.W&&r.L.A.W.deload?1:0,items:r.L.items.map(x=>mkItem(x)),pg:Object.fromEntries(r.L.items.filter(x=>x.pg).map(x=>[x.id,x.pg])),why:(r.L.why||[]).slice(0,5),...(r.L.rec&&r.L.rx?{rec:1,rx:clone(r.L.rx),sd:r.L.id==='auto'||r.L.sd?1:0}:{})}; }
-const unlockDay=d=>{ const p=S.progress[d]; if(S.gen[d]&&!(p&&logCount(p))) delete S.gen[d]; };
+// a move picked early from another part of the session (queueJump) belongs to the workout it was picked in: once the day is
+// rebuilt, started over or opened again with nothing done, it goes back to its own part. The order inside a part stays
+const unjump=d=>{ const p=S.progress[d]; if(p) delete p.jp; };
+const unlockDay=d=>{ const p=S.progress[d]; if(p&&logCount(p)) return; unjump(d); delete S.gen[d]; };
 /* Refresh unstarted exercises when switching loadouts or toggling "Prioritize new gym gear":
    - If nothing has been logged today, drop the day lock so genDay0 rebuilds cleanly.
    - If some sets are already logged, preserve every started exercise untouched and regenerate ONLY unstarted lifts. */
 function refreshTodayGear(d){ const p=S.progress[d], started=!!(p&&logCount(p));
-  if(!started){ delete S.gen[d]; GENV++; return; }
+  if(!started){ unjump(d); delete S.gen[d]; GENV++; return; }
   if(!AUTO()){ GENV++; return; }
   if(!S.gen[d]) lockDay(d,true);
   const G=S.gen[d]; if(!G||!Array.isArray(G.items)){ GENV++; return; }
@@ -14513,7 +14519,7 @@ function refreshTodayGear(d){ const p=S.progress[d], started=!!(p&&logCount(p));
   // sequence unstarted lifts by physiological tier & station while preserving already-started exercises in place
   const kept=nextItems.filter(it=>exOf(it).warm||doneIds.has(it.id));
   const unstarted=nextItems.filter(it=>!exOf(it).warm&&!doneIds.has(it.id));
-  G.items=kept.concat(sequenceWorkout(unstarted));
+  G.items=inParts(kept.concat(sequenceWorkout(unstarted)));
   G.why=(fresh.why||[]).slice(0,5);
   GENV++; }
 
@@ -15687,9 +15693,6 @@ function renderSes(){ const el=$('#ses'); if(!el) return; const d= ui.view==='to
   if(had) morphHTML(el,sessionView(d)); else el.innerHTML=sessionView(d);
   if(moved){ void el.offsetWidth; requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.remove('notr'))); }
   const st=$('.s-tt',el); el.dataset.phase= st? st.dataset.sec: 'lifting';
-  // how far through the lifting you are, 0 to 1 (1 on the last set): while you lift, the glow deepens with it from ember to
-  // crimson. The theme uses it for lifting only
-  { const w=work(items), n=setsOf(w), k=w.reduce((a,x)=>a+Math.min(x.sets,doneOf(p,x)),0); el.style.setProperty('--heat',(n>1? Math.min(1,k/(n-1)): 0).toFixed(3)); }
   // the flow state of the move on screen (ready, work, rest, done or fin): the theme turns it into the calm or locked-in
   // look of the screen
   el.dataset.state= cur? flowOf(cur,d,p): 'fin';
@@ -15944,6 +15947,12 @@ function sesAnim(el,kind,after){ const r=ui.sesFrom, rm=RM.matches;
 function leaveSes(after){ const el=$('#ses'); if(!el||el.hidden){ after(); return; } sesAnim(el,'leave',()=>{ after(); renderSes(); }); }
 function loggedCard(d){ const x=dayLog(d), p=S.progress[d], rows=[]; for(const id in (p.l||{})){ const l=p.l[id]; if(l.length) rows.push(`<li><b>${esc(EX[l[0].e].name)}</b><span>${esc(logTxt(null,l))}</span></li>`); }
   return `<section class="card"><h2>Logged: ${esc(p.n)}</h2><p class="note">${x?`${x.done} sets${x.mins?` · ${x.mins} min`:''}. `:''}Your plan has changed since, so this shows what you did that day.</p><ul class="flog">${rows.join('')}</ul></section>`; }
+// pressing Start: a workout with nothing done yet opens on its first move. Before, it opened on whatever you last looked at,
+// so peeking ahead at the stretches and closing meant the next Start began with one. A workout under way goes to the move
+// you're part way through, or the first one left. A running timer or rest keeps its place
+function fromTop(d){ if((T&&T.date===d)||(R&&R.date===d)) return; const p=S.progress[d]||{d:{}}, it=d===ui.date&&itemsFor(d).find(x=>x.id===ui.active), n=it? doneOf(p,it): 0;
+  if(!hasWork(d)) unjump(d); else if(n>0&&n<it.sets) return;
+  if(d===ui.date){ ui.active=null; ui.pane='watch'; ui.step=0; } }
 function curItem(items,p){ if(ui.active==='fin') return null; let it=items.find(x=>x.id===ui.active); if(!it) it=items.find(x=>doneOf(p,x)<x.sets); return it||null; }
 function setLabel(it,done){ if(exOf(it).type==='time') return `Start set ${done+1} · ${it.sec} sec`; return it.sets>1? `Set ${done+1} of ${it.sets} done`: 'Done'; }
 /* one exercise fills the screen without scrolling: what to do at the top, the stage in the middle (the moving figure,
@@ -16114,7 +16123,7 @@ function swapSheet(){ const d=ui.date, W=ui.sw, items=itemsFor(d), it=W&&items.f
   // a warm-up, cardio or cool-down move swaps for another of its kind
   // (a cool-down move also lists the recovery you have here: rolling, massage, breathing, heat and cold)
   // (low-impact cardio for you, from your knees, back, age or weight: no jumping or jogging in the list either)
-  const lowC=RX().cardio.low, lim=limSet(d), wl0= ex.warm? Object.keys(EX).filter(k=>k!==it.ex&&!skip.has(k)&&!lim.has(k)&&!(lowC&&(JUMPS.includes(k)||RUNS.includes(k)))&&avail(k,g)&&grpOn(k)&&(it.blk==='cardio'? EX[k].cardio&&EX[k].ph!=='warm'||k==='march_in_place': EX[k].ph===ex.ph)): null;
+  const lowC=RX().cardio.low, lim=limSet(d), wl0= ex.warm? Object.keys(EX).filter(k=>k!==it.ex&&!skip.has(k)&&!lim.has(k)&&!(lowC&&(JUMPS.includes(k)||RUNS.includes(k)))&&avail(k,g)&&grpOn(k)&&(partOf(EX[k])===phaseOf(it)||(phaseOf(it)==='cardio'&&k==='march_in_place'))): null;
   const wl= wl0&&wl0.filter(k=>!EX[k].rec).slice(0,5), wr= wl0? wl0.filter(k=>EX[k].rec).sort((a,b)=>recOrd(a)-recOrd(b)): [];
   // you picked something cold on a lifting day: say why that's a poor time, what to do today instead, and when it fits
   if(W.cold&&EX[W.cold]) return head+chosen+coldGuard(it,W.cold,d);
@@ -16496,7 +16505,9 @@ function queueJump(id){ const d=ui.date, p=S.progress[d]||{d:{}}, it=itemsFor(d)
   const full=doneOf(p,it)>=it.sets, u=snapshot(), was=ui.active, R0= R&&R.date===d? Object.assign({},R): null, left= cur&&doneOf(p,cur)<cur.sets? cur: null;
   if(ui.cele){ clearTimeout(ui.celeT); ui.cele=null; ui.celeF=null; } ui.fins=null; lockDay(d);
   if(!full){ const ids=itemsFor(d).map(x=>x.id), byId=new Map(itemsFor(d).map(x=>[x.id,x])), to=ids.findIndex(k=>doneOf(p,byId.get(k))<byId.get(k).sets), from=ids.indexOf(id);
-    if(from>to){ ids.splice(from,1); ids.splice(to,0,id); (S.order=S.order||{})[d]=ids; }
+    if(from>to){ ids.splice(from,1); ids.splice(to,0,id); (S.order=S.order||{})[d]=ids;
+      // picked from a later part (a stretch before the lifting, say): only this lets a move leave its own part (see itemsFor)
+      const at=ids.map(k=>PHASES.indexOf(phaseOf(byId.get(k)))); if(at.some((v,i)=>i&&v<at[i-1])) prog(d).jp=1; else unjump(d); }
     // started but nothing done on it yet: it goes back to waiting for Start
     if(left&&doneOf(p,left)===0) xDrop(d,left.id); else xStop(d);
     if(R){ if(!R.up) restToUp(id); else if(R.nid!==id) stopRest(true); } }
@@ -18598,8 +18609,8 @@ document.addEventListener('click',e=>{
     case 'finish': { const d=ui.date, p=prog(d); if(!p.s) p.s=Date.now(); p.fin=Date.now(); delete p.xt; stopRest(true); ui.edit=null; ui.live=null; ui.ovr=null; snapVol(d); freezeDay(d); persist(); sfx('finish'); buzz([80,60,80,60,200]);
       leaveSes(()=>{ render(); window.scrollTo(0,0); }); } break;
     case 'reopen': { const p=S.progress[ui.date]; if(p){ delete p.fin; delete p.n; delete p.t; persist(); } if(!SES) sesFrom(t); ui.live=ui.date; ui.ovr=null; render(); } break;
-    case 'start': case 'golive': lockDay(ui.date); sesFrom(t); ui.live=ui.date; ui.ovr=null; unlockAudio(); sfx('start'); wake(); render(); break;
-    case 'overview': if(!T&&!R) xStop(ui.date); leaveSes(()=>{ ui.ovr=ui.date; ui.live=null; ui.edit=null; render(); }); break;
+    case 'start': case 'golive': if(t.dataset.act==='start') fromTop(ui.date); lockDay(ui.date); sesFrom(t); ui.live=ui.date; ui.ovr=null; unlockAudio(); sfx('start'); wake(); render(); break;
+    case 'overview': if(!T&&!R) xStop(ui.date); leaveSes(()=>{ ui.ovr=ui.date; ui.live=null; ui.edit=null; if(!hasWork(ui.date)) fromTop(ui.date); render(); }); break;
     case 'gearday': setGearDay(t.dataset.g,t.dataset.d2); break;
     case 'goplan': openDay(ui.date); break;
     // train anyway: a workout built for a day off, to look over before starting
@@ -18651,7 +18662,7 @@ document.addEventListener('click',e=>{
       if(ex2){ S.extra[d]=S.extra[d].filter(x=>x.id!==id); if(!S.extra[d].length) delete S.extra[d]; } else (S.mods[d]=S.mods[d]||{})[id]={skip:1};
       ui.dayT=null; persist(); render(); if(inSheet) reSheet(()=>openDay(d)); toast(`Skipped for ${d===todayISO()?'today':nice(d,{weekday:'long'})}.`,u); } break;
     case 'unskip': { const d=t.dataset.d2||ui.date, m=S.mods[d]; if(m){ delete m[id]; if(!Object.keys(m).length) delete S.mods[d]; } persist(); render(); if(inSheet) reSheet(()=>openDay(d)); } break;
-    case 'reset': { const d=t.dataset.d2||ui.date; confirmTap('reset'+d,()=>{ const u=snapshot(); for(const k of ['progress','subs','mods','extra','gearDay','overrides']) delete S[k][d]; if(d===ui.date){ ui.active=null; ui.edit=null; stopRest(true); } persist(); closeAll(); render(); toast(`${d===todayISO()?'Today':nice(d,{weekday:'long'})} is back to the plan.`,u); }, ()=>{ render(); if(!$('#sheet').hidden) reSheet(()=>openDay(d)); }); } break;
+    case 'reset': { const d=t.dataset.d2||ui.date; confirmTap('reset'+d,()=>{ const u=snapshot(); for(const k of ['progress','subs','mods','extra','order','gearDay','overrides']) delete S[k][d]; if(d===ui.date){ ui.active=null; ui.edit=null; stopRest(true); } persist(); closeAll(); render(); toast(`${d===todayISO()?'Today':nice(d,{weekday:'long'})} is back to the plan.`,u); }, ()=>{ render(); if(!$('#sheet').hidden) reSheet(()=>openDay(d)); }); } break;
     case 'dayT': ui.dayT= ui.dayT===+t.dataset.t? null: +t.dataset.t; reSheet(()=>openDay(t.dataset.d2)); break;
     case 'applyT': { const d=t.dataset.d2||ui.date, tp=timePlan(d,ui.dayT), u=snapshot(), m=S.mods[d]=S.mods[d]||{};
       for(const o of tp.ops) m[o.id]= o.to===0? {skip:1}: Object.assign({},m[o.id]&&!m[o.id].skip?m[o.id]:{},{sets:o.to});
