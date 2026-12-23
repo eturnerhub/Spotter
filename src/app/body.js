@@ -153,10 +153,11 @@ function logWeighIn(lb){ lb=Math.round(lb*10)/10; if(!(lb>=60&&lb<=450)) return 
   toast(`Weigh-in saved: ${fmt(toU(lb))} ${unit()}.`, u); return true; }
 function foodTargets(d){ const b=S.body, p=S.prof, kg=b.lb*KG, cm=b.hIn*2.54, age=p.age||0, days=trainDows().length;
   const sexAdj= p.sex==='m'? 5: p.sex==='f'? -161: -78, bmr=10*kg+6.25*cm-5*(age||30)+sexAdj, bf=bodyFat(b,p), ffm=kg*(1-Math.max(5,Math.min(60,bf))/100);
-  const sl=sportLoad(p), act=Math.max(1.2,Math.min(2.2,1.2+(lifeOf(p)-1)*.055+.085*days+(sl==='lots'? .12: sl==='some'? .05: 0))), maint=bmr*act;
+  const sl=sportLoad(p), cred=burnCredOn(p,d), BD=cred? burnDay(d||todayISO()): null, act=Math.max(1.2,Math.min(2.2,1.2+(lifeOf(p)-1)*.055+(cred? 0: .085*days)+(sl==='lots'? .12: sl==='some'? .05: 0))), maint=bmr*act;
   const AF= typeof actFuel==='function'? actFuel(d||todayISO()): {kcal:0,carb:0,waterL:0,waterOz:0};
   const CF= typeof cardioFuel==='function'? cardioFuel(d||todayISO()): {min:0,kcal:0,carb:0,waterL:0,waterOz:0};
-  const extraKcal=AF.kcal+CF.kcal, extraWaterL=AF.waterL+CF.waterL;
+  // (matching food to training: the workout's own burn, cardio included, instead of an average)
+  const burn=BD? Math.round(BD.net/5)*5: 0, extraKcal=AF.kcal+(cred? burn: CF.kcal), extraWaterL=AF.waterL+CF.waterL;
   // pregnant, lactating, or Teen Mode: safety fueling buffer, never an aggressive deficit
   const T=lifeStage(d||todayISO(),p), preg=!!(T&&T.s==='preg'), lact=lactOn(p), teen=teenOn(p), add=preg? pregKcal(T): 0, lactAdd=lact? 350: 0;
   const lose=eatLess(p), gain=!preg&&!lact&&p.eat==='more', wiNudge=weighNudge(p);
@@ -167,7 +168,7 @@ function foodTargets(d){ const b=S.body, p=S.prof, kg=b.lb*KG, cm=b.hIn*2.54, ag
   if(carb<cMin){ fat=Math.max(.6*kg,(cal-pm*4-cMin*4)/9); carb=(cal-pm*4-fat*9)/4; if(carb<cMin){ carb=cMin; cal=pm*4+fat*9+carb*4; } }
   fat=Math.round(fat); carb=Math.round(carb);
   const water= Math.round(((p.sex==='f'? 2.7: 3.7) + (lact? .7: 0) + extraWaterL)*10)/10, fiber=Math.round(cal/1000*14);
-  return {cal:r(cal), maint:r(maint), pro, fat, carb, water, fiber, lose, gain, preg, lact, teen, add, lactAdd, wiNudge, actKcal:AF.kcal, actCarb:AF.carb, actWaterOz:AF.waterOz, cardioKcal:CF.kcal, cardioMin:CF.min, cardioWaterOz:CF.waterOz, rough:!age||!p.sex}; }
+  return {cal:r(cal), maint:r(maint), pro, fat, carb, water, fiber, lose, gain, preg, lact, teen, add, lactAdd, wiNudge, actKcal:AF.kcal, actCarb:AF.carb, actWaterOz:AF.waterOz, cred, burnKcal:burn, cardioKcal:cred? 0: CF.kcal, cardioMin:CF.min, cardioWaterOz:CF.waterOz, rough:!age||!p.sex}; }
 
 /* ----- the page ----- */
 // the timeline at the top of the Body page: you now, and you after 1, 3, 6 or 12 months of this plan
@@ -229,13 +230,14 @@ function dietAndWeighCard(ft){ const dm=S.prof.dietMode||'off', W=Array.isArray(
   const calSub= ft.preg? (ft.add? `about +${ft.add} kcal for this trimester`: 'maintenance, no cutting back')
     : ft.lact? `includes +${ft.lactAdd} kcal lactation buffer (no deficit)`
     : ft.teen? 'maintenance and growth fueling — growing bodies prioritize fuel, strength, and recovery'
-    : ft.lose? `about ${Math.max(0,ft.maint-ft.cal+ft.actKcal).toLocaleString()} under maintenance`
+    : ft.lose? `about ${Math.max(0,ft.maint-ft.cal+ft.actKcal+ft.burnKcal).toLocaleString()} under maintenance`
     : ft.gain? 'about +300 kcal for building': 'around maintenance';
-  const extras=[ft.actKcal? `+${ft.actKcal} kcal logged activity`: '', ft.wiNudge? `${ft.wiNudge>0?'+':''}${ft.wiNudge} kcal weigh-in trend nudge`: ''].filter(Boolean).join(' · ');
+  const extras=[ft.burnKcal? `+${ft.burnKcal} kcal from today's workout`: '', ft.actKcal? `+${ft.actKcal} kcal logged activity`: '', ft.wiNudge? `${ft.wiNudge>0?'+':''}${ft.wiNudge} kcal weigh-in trend nudge`: ''].filter(Boolean).join(' · ');
   const targetsHTML= dm==='off'? `<p class="note">Diet tracking is off. Switch to Simple (Calories &amp; Protein) or Full Macros anytime.</p>`
     : `<div class="food"><div class="fcal"><b>${ft.cal.toLocaleString()}</b><span>calories a day</span><small>${esc(calSub)}${extras?` · ${esc(extras)}`:''}</small></div>
         <ul class="fmac"><li class="p"><b>${ft.pro[0]}–${ft.pro[1]} g</b><span>protein</span></li>${dm==='full'?`<li class="c"><b>${ft.carb} g</b><span>carbs</span></li><li class="f"><b>${ft.fat} g</b><span>fat</span></li>`:`<li class="c"><b>${S.unit==='kg'?ft.water+' L':Math.round(ft.water*33.8)+' oz'}</b><span>water</span></li><li class="f"><b>${ft.fiber} g</b><span>fiber</span></li>`}</ul></div>
       <label class="tgl"><input type="checkbox" data-act="diethome"${S.prof.dietHome!==0?' checked':''}><span><b>Show compact fueling strip on Home</b><small>One quiet line at the top of Home</small></span></label>
+      ${calOn()&&!ft.preg&&!ft.lact? `<label class="tgl"><input type="checkbox" data-act="burncred"${S.prof.burnCredit?' checked':''}><span><b>Match food to your workouts</b><small>${S.prof.burnCredit? 'Less on rest days, and what you burn is added after a workout': 'Off: your training is averaged into every day, so nothing is counted twice'}</small></span></label>`: ''}
       <ul class="zlist ffl">
         <li class="t-gold"><b>Protein first</b><span>3 or 4 meals of 25 to 40 g: eggs, chicken, Greek yogurt, fish or tofu</span></li>
         ${dm==='full'?'<li class="t-push"><b>Carbs fuel the work</b><span>Rice, potatoes, oats, fruit and bread refill your muscles</span></li>':''}

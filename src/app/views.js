@@ -551,6 +551,7 @@ function openDisplayPrefs(){
     <div class="setl"><span>Units</span><div class="seg sm" role="group" aria-label="Units"><button data-act="unit" data-v="lb" aria-pressed="${S.unit==='lb'}">lb</button><button data-act="unit" data-v="kg" aria-pressed="${S.unit==='kg'}">kg</button></div></div>
     <div class="setl"><span>Rest between sets<small>Big lifts ~${restSec({m:{quads:1,glutes:1},type:'reps'})}s, smaller moves ~${restSec({m:{biceps:1},type:'reps'})}s</small></span><span class="stepper"><button data-act="rest" data-d="-15" aria-label="Less rest">${PM(-1)}</button><output>${restLab()}</output><button data-act="rest" data-d="15" aria-label="More rest">${PM(1)}</button></span></div>
     <label class="tgl"><input type="checkbox" data-act="sound"${S.sound?' checked':''}><span><b>Sounds</b><small>Countdowns, rest, side changes and moving between moves</small></span></label>
+    ${teenOn()? '': `<label class="tgl"><input type="checkbox" data-act="calest"${S.prof.showCalorieEstimates!==0?' checked':''}><span><b>Calorie estimates</b><small>From your weight and the time you spend working, rests left out</small></span></label>`}
     <div class="zrows">
       <button class="zrow prow" data-act="kindopen"><span class="zi"><b>Coaching style</b><small>${esc(KINDS[kindOf()].n)}</small></span><i class="chev" aria-hidden="true">›</i></button>
       ${pqRow('exp')}${pqRow('push')}${pqRow('pull')}${pqRow('jog')}

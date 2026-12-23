@@ -752,6 +752,8 @@ document.addEventListener('change',e=>{
     return; }
   if(a==='wt'){ const [L,i]=findItem(t.dataset.lo,t.dataset.id); if(L&&i>-1){ L.items[i].wt=t.value; persist(); render(); } }
   else if(a==='sound'){ S.sound=t.checked; persist(); if(S.sound){ unlockAudio(); sfx('go'); } }
+  else if(a==='calest'){ S.prof.showCalorieEstimates=t.checked?1:0; persist(); render(); }
+  else if(a==='burncred'){ S.prof.burnCredit=t.checked?1:0; persist(); render(); }
   else if(a==='diethome'){ S.prof.dietHome=t.checked?1:0; persist(); render(); }
   else if(a==='impactov'){ S.prof.impactOv=t.checked?1:0; unlockUpcoming(); persist(); render(); }
   else if(a==='teenmode'){ const u=snapshot(); S.prof.teenMode=t.checked?1:0; unlockUpcoming(); persist(); render(); reSheet(openSafetySheet); toast(t.checked?'Teen Mode on: controlled rep ranges and growth-safe fueling.':'Teen Mode turned off.',u); }

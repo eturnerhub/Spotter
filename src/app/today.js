@@ -72,14 +72,14 @@ function homeQuickBar(d){ const r=roughOf(d), acts= typeof actsFor==='function'?
   return `<div class="hquick"><button class="hqb mood${r?' on':''}" data-act="rough"><span class="hqi">${ico('body')}</span><span><b>${esc(cLabel)}</b><small>${esc(cSub)}</small></span></button><button class="hqb act${acts.length?' on':''}" data-act="actopen" data-d2="${d}"><span class="hqi">${ico('out')}</span><span><b>Log activity</b><small>${esc(aSub)}</small></span></button></div>`; }
 // optional Daily Fueling card on Home (distinct warm-emerald nutrition surface; aligned 4-column bar so nothing dangles)
 function homeDietStrip(d){ const dm=S.prof.dietMode||'off'; if(dm==='off'||S.prof.dietHome===0) return '';
-  const ft=foodTargets(d), tag= ft.actKcal? `+${ft.actKcal} activity`: ft.lact? 'Lactation buffer': ft.preg? 'Pregnancy': ft.teen? 'Growth fueling': ft.lose? 'Fat-loss': 'Training';
+  const ft=foodTargets(d), tag= ft.burnKcal? `+${ft.burnKcal} workout`: ft.actKcal? `+${ft.actKcal} activity`: ft.lact? 'Lactation buffer': ft.preg? 'Pregnancy': ft.teen? 'Growth fueling': ft.lose? 'Fat-loss': 'Training';
   const cols= dm==='full'
     ? [[ft.cal.toLocaleString(),'kcal'],[`${ft.pro[0]}–${ft.pro[1]}g`,'protein'],[`${ft.carb}g`,'carbs'],[`${ft.fat}g`,'fat']]
     : [[ft.cal.toLocaleString(),'kcal'],[`${ft.pro[0]}–${ft.pro[1]}g`,'protein'],[S.unit==='kg'?`${ft.water}L`:`${Math.round(ft.water*33.8)}oz`,'water'],[`${ft.fiber}g`,'fiber']];
   return `<button class="hdiet" data-go="progress"><div class="hd-top"><span class="hd-t">${ico('leaf')}<b>Daily fueling</b></span><span class="hd-tag">${esc(tag)}</span></div>
     <div class="hd-grid">${cols.map(([v,l])=>`<span><b>${v}</b><small>${l}</small></span>`).join('')}</div></button>`; }
 // This Week momentum dashboard on Home (distinct graphite/charcoal visual surface with 7-day strip, color-tinted group tiles, and cardio progress bar)
-function homeWeekSummary(d){ const ws=wkStart(d), today=todayISO(), ds=wkDates(ws);
+function homeWeekSummary(d){ const wkK=calOn()? burnWeek(wkStart(d)): 0, ws=wkStart(d), today=todayISO(), ds=wkDates(ws);
   const T= AUTO()? autoTargets(ws): targets(), doneV=wkDoneVol(ws);
   const dots=ds.map((x,i)=>{ const st=dayStatus(x), has=!!planOf(x).L;
     const cls= st==='done'? 'ok': st==='part'? 'part': x===today? 'now': has? 'pl': 'rs';
@@ -91,7 +91,7 @@ function homeWeekSummary(d){ const ws=wkStart(d), today=todayISO(), ds=wkDates(w
   const cSec=cardioWeek(ws), cMin=Math.round(cSec/60), cTgt=RX().cardio.wk||0;
   const actMin= typeof weekActCardio==='function'? weekActCardio(ws): 0;
   const totCardio=cMin+actMin, cPct= cTgt? Math.min(100,Math.round(totCardio/cTgt*100)): (totCardio? 100: 0), outNote= typeof actWorkedNote==='function'? actWorkedNote(ws): '';
-  return `<section class="hweek"><div class="hwh"><div><h3>This week</h3><small>${weekCountTxt(weekCount(ws))}</small></div><button class="hwgo" data-go="plan"><span>Train</span><i class="chev" aria-hidden="true">›</i></button></div>
+  return `<section class="hweek"><div class="hwh"><div><h3>This week</h3><small>${weekCountTxt(weekCount(ws))}${wkK>=5?`, ${kcalTxt(wkK)} kcal est.`:''}</small></div><button class="hwgo" data-go="plan"><span>Train</span><i class="chev" aria-hidden="true">›</i></button></div>
     <div class="hw7" aria-label="Days this week">${dots}</div>
     <div class="hwgs">${grps}</div>
     <div class="hwc"><div class="hwch"><span>${ico('heart','hrt')}Cardio</span><b>${totCardio}${cTgt?` / ${cTgt}`:''} min${actMin? ` · ${actMin} outside`: ''}</b></div><i class="hwb hwc-b"><b style="width:${cPct}%"></b></i></div>
@@ -812,12 +812,12 @@ function daySummary(d){ const items=itemsFor(d), p=S.progress[d]||{d:{}}; let se
     rows.push({it,logs}); }
   return {items,p,sets,reps,lbs,rows,bests,total:setsOf(work(items))}; }
 const logTxt=(it,logs)=> logs[0].s!=null? logs.map(x=>x.s+' sec').join(', '): logs.some(x=>(x.dp&&x.dp.length)||x.lv)? logs.map(setTxt).join(', '): (()=>{ const ws=[...new Set(logs.map(x=>x.w))]; return ws.length===1? `${logs.map(x=>x.r).join(', ')} reps${ws[0]>0?' at '+wDisp(ws[0]):''}`: logs.map(x=>x.w>0? `${wDisp(x.w)} × ${x.r}`: `${x.r} reps`).join(', '); })();
-function finPane(items,p,d){ const s=daySummary(d), left=s.total-s.sets, mins=p.s? Math.max(1,workMins(p)): null;
-  const stats=`<ul class="fstats"><li><b>${s.sets}<small>/${s.total}</small></b><span>sets</span></li><li><b>${s.reps}</b><span>reps</span></li>${s.lbs?`<li><b>${Math.round(toU(s.lbs)).toLocaleString()}</b><span>${unit()} lifted</span></li>`:''}${mins?`<li><b>${mins}</b><span>${mins===1?'minute':'minutes'}</span></li>`:''}</ul>`;
+function finPane(items,p,d){ const B=calOn()? burnDay(d): null, s=daySummary(d), left=s.total-s.sets, mins=p.s? Math.max(1,workMins(p)): null;
+  const stats=`<ul class="fstats"><li><b>${s.sets}<small>/${s.total}</small></b><span>sets</span></li><li><b>${s.reps}</b><span>reps</span></li>${s.lbs?`<li><b>${Math.round(toU(s.lbs)).toLocaleString()}</b><span>${unit()} lifted</span></li>`:''}${mins?`<li><b>${mins}</b><span>${mins===1?'minute':'minutes'}</span></li>`:''}${B&&B.kcal>=5?`<li><b>${kcalTxt(B.kcal)}</b><span>kcal est.</span></li>`:''}</ul>`;
   const bests=s.bests.length? `<div class="bests"><h4>New bests</h4><ul>${s.bests.map(b=>`<li><b>${esc(exOf(b.it).name)}</b><span>${esc(b.top.s!=null?b.top.s+' sec':b.top.lv?setTxt(b.top):`${b.top.r} reps${b.top.w>0?' at '+wDisp(b.top.w):''}`)}${b.top.w>0?` · strength up about ${b.up}%`:''}</span></li>`).join('')}</ul></div>`:'';
   const rows=finRows(items,p,d);
   // each part of the session, in its colour: how much of it you did
-  const parts=`<ul class="fph" aria-label="What you did in each part">${['warm','main','cardio','cool'].map(ph=>{ const L=items.filter(x=>phaseOf(x)===ph); if(!L.length) return ''; const m= ph==='main', n=m? setsOf(L): L.length, k=m? L.reduce((a,x)=>a+Math.min(x.sets,doneOf(p,x)),0): L.filter(x=>doneOf(p,x)>=x.sets).length; return `<li>${phPill(ph,k>=n? '✓': `${k} of ${n}${m?' sets':''}`)}</li>`; }).join('')}</ul>`;
+  const parts=`<ul class="fph" aria-label="What you did in each part">${['warm','main','cardio','cool'].map(ph=>{ const L=items.filter(x=>phaseOf(x)===ph); if(!L.length) return ''; const m= ph==='main', n=m? setsOf(L): L.length, k=m? L.reduce((a,x)=>a+Math.min(x.sets,doneOf(p,x)),0): L.filter(x=>doneOf(p,x)>=x.sets).length; return `<li>${phPill(ph,(k>=n? '✓': `${k} of ${n}${m?' sets':''}`)+(B&&ph==='cardio'&&B.parts.cardio>=5? ` ${kcalTxt(B.parts.cardio)} kcal`: ''))}</li>`; }).join('')}</ul>`;
   if(p.fin) return `<div class="fin"><span class="fbadge" aria-hidden="true">✓</span><h2>Workout logged</h2><p class="note">${esc(nice(d,{weekday:'long',month:'short',day:'numeric'}))}. Tap this day in the week strip any time to see it again.</p>${stats}${parts}${rateCard(items,p,d)}<div class="s-act">${finFoot(items,p,d)}</div>${bests}${rows}</div>${resetCard(p,d)}`;
   const cl= s.bests.length? `New best on ${listJoin(s.bests.slice(0,2).map(b=>exOf(b.it).name))}. Nice.`: left>0? 'Short on time or energy? Logging what you did still moves you forward.': 'Every set done. That\'s a full session.';
   return `<div class="fin">${coachCard([cl],1)}<h2>Finish workout</h2><p class="note">${left>0?`${plural(left,'set')} not done yet. Finishing marks ${left===1?'it':'them'} as skipped; everything you logged is kept.`:'Every set is done. Nice work.'}</p>${stats}${parts}<div class="s-act">${finFoot(items,p,d)}</div>${recAfter(items,d)}${bests}${rows}</div>${resetCard(p,d)}`; }
@@ -834,7 +834,7 @@ function recAfter(items,d){ const g=gearOf(d), lim=limSet(d), lift=items.some(x=
 // each exercise in the finish list: what you logged, and (tap Edit) its sets to change and other moves to swap to
 function finRows(items,p,d){ let lastPh=''; const work=items.filter(x=>!exOf(x).warm||doneOf(p,x));
   return `<h4 class="fxh4">What you did<small>Tap Edit to change a set or swap a move</small></h4><ul class="fxl">${work.map(it=>{ const ex=exOf(it), n=doneOf(p,it), logs=Array.from({length:n},(_,q)=>logOf(p,it,q)).filter(Boolean), open=ui.fx===it.id;
-    const sum= n? logTxt(it,logs.map(l=>Object.assign({e:it.ex},l))): 'Not done';
+    const kc=n&&cardioIt(it)&&calOn()? burnDay(d).moves[it.id]||0: 0, sum= n? logTxt(it,logs.map(l=>Object.assign({e:it.ex},l)))+(kc>=5? `, ${kcalTxt(kc)} kcal`: ''): 'Not done';
     const body= open? `<div class="fxb">${n?`<div class="s-sets"><span class="slab">Sets<small>Tap one to change it</small></span><div class="setrow">${logs.map((lg,q)=>`<button class="sdot on${ui.edit&&ui.edit.id===it.id&&ui.edit.k===q?' cur':''}" data-act="sedit" data-id="${it.id}" data-k="${q}" aria-label="Set ${q+1}. Tap to change">${lg.s!=null?lg.s+'s':lg.r}</button>`).join('')}</div></div>`:''}
       ${ui.edit&&ui.edit.id===it.id? qEditor(it,p,ui.edit): ''}
       ${!n&&!p.fin?`<button class="btn sm ghost" data-act="tab" data-id="${it.id}">Do it now</button>`:''}

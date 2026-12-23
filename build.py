@@ -1,7 +1,7 @@
 import re
 t=open('src/index.tpl.html').read()
 # disc and stage come before core: core reads your saved data while loading, and checks it against their lists (DISC, SPORT, LSTAGE)
-APP=['icons','disc','stage','lists','core','plan','coach','auto','modes','planner','builder','build','today','queue','recov','loadouts','views','body','missed','change','activity','food','events']
+APP=['icons','disc','stage','lists','core','plan','coach','auto','modes','burn','planner','builder','build','today','queue','recov','loadouts','views','body','missed','change','activity','food','events']
 # load order guard: core.js reads your saved data the moment it loads, and its cleaner (sanitize) uses names from disc.js and
 # stage.js, so those must come first; events.js starts the app, so it comes last. (December 2026: core loaded before stage
 # and every open failed to read saved data.)
