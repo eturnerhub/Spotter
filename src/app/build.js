@@ -142,7 +142,7 @@ function shapeCard(ws,T,dows,seq){ const R=RX(), view=ui.shapeV==='str'? 'str': 
     body=`<div class="fam tapmap blue">${bodySVG(st.m,mx,null,(m,v)=> v>0? blueOf(v/mx): '')}<div class="dleg blu"><span>A little</span><i></i><span>The most</span></div></div>
       <div class="mgps one"><div class="mgp g-x"><h4>Stretched this week</h4><ul>${Object.keys(TIGHT).map(row).join('')}</ul></div></div>
       <p class="note">Each cool-down stretches what just worked. Extra puts a spot's stretch in every cool-down and its loosening moves in warm-ups.</p>`; }
-  const P=S.pref||{}, changed= prioMs(ws).length||Object.keys(P.skip||{}).length||P.str||(S.prof.cardio&&S.prof.cardio!=='auto')||S.prof.stretch===0||(P.wkno&&P.wkno.ex.length);
+  const P=S.pref||{}, changed= Object.keys(P.skip||{}).length||P.str||(S.prof.cardio&&S.prof.cardio!=='auto')||S.prof.stretch===0||(P.wkno&&P.wkno.ex.length);
   const outNote= typeof actWorkedNote==='function'? actWorkedNote(ws): '';
   return `<section class="card zone shape">${ttl('body','Shape your plan','legs','Your week, every muscle, and what goes around them')}${sched}${tabs}${body}${outNote?`<p class="actnote">${esc(outNote)}</p>`:''}
     ${changed?`<button class="btn ghost sugg" data-act="sugreset">${ico('spark')}Go back to Spotter's suggestion</button>`:''}</section>`; }

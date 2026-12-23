@@ -3971,6 +3971,10 @@ html:has(body.ses-on),body.ses-on{overscroll-behavior-y:contain}
 .ngl svg{flex:none;width:18px;height:18px;color:var(--volt)}
 :root .pg.ngb,:root .sxw-m i.ngb{color:var(--volt);background:color-mix(in srgb,var(--volt) 14%,transparent)}
 :root .sxw-m i.ngb{padding:2px 9px;border-radius:999px;white-space:nowrap}:root .sxw-m i.ngb::before{display:none}
+/* on a wide screen the tab you're on lost its icon: 24px of side padding on a 20px icon */
+@media(min-width:900px){:root .tab[aria-current=page] svg{padding:0}}
+/* small phones: three numbers side by side stack their label under the number */
+@media(max-width:359px){:root .hpills span{flex-direction:column;align-items:center;gap:2px;padding:7px 4px}}
 
 /* ---------- Muscle map: the big model on the Body page (src/fighero.js) ---------- */
 :root .mmodel .hstage{position:relative;height:clamp(300px,50vh,520px);margin:12px 0 0;border-radius:22px;overflow:hidden;touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;
@@ -15017,7 +15021,7 @@ const TIERS={low:['Under $40',1], moderate:['About $40 to $150',1.35], high:['Ab
 const GEARI={bands:{t:'low',s:'Fits in a drawer'}, sliders:{t:'low',s:'Fits in a drawer'}, rope:{t:'low',s:'Fits in a drawer',hi:1}, pullup:{t:'low',s:'Hangs in a doorway'}, parallettes:{t:'low',s:'Slides under a bed'}, rings:{t:'low',s:'Needs a beam or bar to hang from'}, foam_roller:{t:'low',s:'Stands in a corner',for:['health']},
   step:{t:'moderate',s:'Slides under a bed'}, bench:{t:'moderate',s:'About 4 by 2 feet, and many fold'}, kettlebell:{t:'moderate',s:'Sits in a corner'}, db:{t:'moderate',s:'Sits in a corner'}, dip_bar:{t:'moderate',s:'About 3 by 2 feet'}, barre:{t:'moderate',s:'About 4 feet of wall',for:['health']}, ez_bar:{t:'moderate',s:'About 4 feet long, plus plates',up:['bench']}, landmine:{t:'moderate',s:'A corner and room to swing the bar',up:['barbell']}, ropes:{t:'moderate',s:'About 25 feet of floor'},
   barbell:{t:'high',s:'A 7 foot bar, plus plates',adv:1}, rack:{t:'high',s:'About 4 by 4 feet, with 7 feet of height',up:['barbell'],adv:1}, bike:{t:'high',s:'About 4 by 2 feet'}, rower:{t:'high',s:'About 8 by 2 feet, and many stand up'}, sled:{t:'high',s:'A long strip of floor or grass'}, back_ext:{t:'high',s:'About 4 by 3 feet'},
-  cable:{t:'commercial',s:'About 6 by 5 feet, bolted down or very heavy'}, treadmill:{t:'commercial',s:'About 6 by 3 feet'}, elliptical:{t:'commercial',s:'About 6 by 3 feet'}, stair_climber:{t:'commercial',s:'About 5 by 3 feet, with a high ceiling'}, skierg:{t:'commercial',s:'About 4 by 2 feet, 7 feet tall'}, smith:{t:'commercial',s:'About 7 by 5 feet'}, lat_pull:{t:'commercial',s:'About 6 by 4 feet'}, row_mach:{t:'commercial',s:'About 6 by 4 feet'}, chest_mach:{t:'commercial',s:'About 5 by 5 feet'}, shoulder_mach:{t:'commercial',s:'About 5 by 5 feet'}, leg_press:{t:'commercial',s:'About 7 by 5 feet'}, leg_ext_curl:{t:'commercial',s:'About 5 by 4 feet'}, calf_mach:{t:'commercial',s:'About 5 by 3 feet'}, hip_abd:{t:'commercial',s:'About 6 by 3 feet'}};
+  cable:{t:'commercial',s:'About 6 by 5 feet, and very heavy'}, treadmill:{t:'commercial',s:'About 6 by 3 feet'}, elliptical:{t:'commercial',s:'About 6 by 3 feet'}, stair_climber:{t:'commercial',s:'About 5 by 3 feet, with a high ceiling'}, skierg:{t:'commercial',s:'About 4 by 2 feet, 7 feet tall'}, smith:{t:'commercial',s:'About 7 by 5 feet'}, lat_pull:{t:'commercial',s:'About 6 by 4 feet'}, row_mach:{t:'commercial',s:'About 6 by 4 feet'}, chest_mach:{t:'commercial',s:'About 5 by 5 feet'}, shoulder_mach:{t:'commercial',s:'About 5 by 5 feet'}, leg_press:{t:'commercial',s:'About 7 by 5 feet'}, leg_ext_curl:{t:'commercial',s:'About 5 by 4 feet'}, calf_mach:{t:'commercial',s:'About 5 by 3 feet'}, hip_abd:{t:'commercial',s:'About 6 by 3 feet'}};
 // a move's name in the middle of a sentence: names of people and places, and initials, keep their capitals
 const exLow=k=>EX[k].name.split(' ').map(w=>/^(Romanian|Bulgarian|Turkish|Nordic|Pallof|Pendlay|Meadows|Cossack|Copenhagen|Arnold|Smith|Bayesian|EZ|JM|SkiErg)/.test(w)||/^[A-Z0-9]{2,}/.test(w)? w: w.toLowerCase()).join(' ');
 // a piece's plain name, in the middle of a sentence
@@ -15064,10 +15068,10 @@ function getGearSuggestion(profile,history,loadout){ const st=Object.assign({},S
     const best=pool.filter(c=>!snoozed(c.k)).sort((a,b)=>(short.includes(b.k)-short.includes(a.k))||b.sc-a.sc)[0]; if(!best) return null;
     const nm=pieceName(best.k), n=best.mv.length, ex=best.mv.slice(0,3), costly=COSTLY(best.I.t), many=/[^s]s$/.test(nm), lab=many? cap1(nm): `${/^[aeiou]/i.test(nm)?'An':'A'} ${nm}`;
     return mk('unlock',best.k,{tier:best.I.t,footprint:best.I.s,moves:ex,unlocks:n,title:`${lab} would open ${n===1?'a new move':`${n} new moves`}`,
-      text:`${n===1?'That\'s':'Like'} ${listJoin(ex.map(exLow))}. ${costly? `It's a big purchase: ${TIERS[best.I.t][0].replace('About ','about ')}, and it needs room (${best.I.s[0].toLowerCase()+best.I.s.slice(1)}). You have the basics covered, so there's no rush.`: `${TIERS[best.I.t][0]}. ${best.I.s}.`}`}); }); }
+      text:`${n===1?'That\'s':'Like'} ${listJoin(ex.map(exLow))}. ${costly? `It's a big purchase and takes up real space. You have the basics covered, so there's no rush.`: ''}`.trim()}); }); }
 const snoozeGear=k=>{ S.gearSnooze[k]=todayISO(); };
 function gearTipCard(g){ const T=getGearSuggestion(null,null,g); if(!T) return ''; const db=/^db:/.test(T.item);
-  return `<section class="card gtip k-${T.kind}"><span class="gti" aria-hidden="true">${ico(T.kind==='ceiling'? 'up': db? 'db': EQ_IC[T.item]||T.item)}</span><div><h3>${esc(T.title)}</h3><p>${esc(T.text)}</p>${db||T.costly? `<p class="gtc"><span>${esc(T.price)}</span><span>${esc(T.footprint)}</span></p>`: ''}
+  return `<section class="card gtip k-${T.kind}"><span class="gti" aria-hidden="true">${ico(T.kind==='ceiling'? 'up': db? 'db': EQ_IC[T.item]||T.item)}</span><div><h3>${esc(T.title)}</h3><p>${esc(T.text)}</p><p class="gtc"><span>${esc(T.price)}</span><span>${esc(T.footprint)}</span></p>
     <div class="lrow"><button class="btn sm" data-act="gearadd" data-v="${T.item}" data-one="${T.one||0}">I have ${db&&!T.one? 'them': 'it'} now</button><button class="btn sm ghost" data-act="gearnot" data-v="${T.item}">Not now</button></div></div></section>`; }
 
 /* ----- new gear ----- */
@@ -15693,7 +15697,7 @@ function shapeCard(ws,T,dows,seq){ const R=RX(), view=ui.shapeV==='str'? 'str': 
     body=`<div class="fam tapmap blue">${bodySVG(st.m,mx,null,(m,v)=> v>0? blueOf(v/mx): '')}<div class="dleg blu"><span>A little</span><i></i><span>The most</span></div></div>
       <div class="mgps one"><div class="mgp g-x"><h4>Stretched this week</h4><ul>${Object.keys(TIGHT).map(row).join('')}</ul></div></div>
       <p class="note">Each cool-down stretches what just worked. Extra puts a spot's stretch in every cool-down and its loosening moves in warm-ups.</p>`; }
-  const P=S.pref||{}, changed= prioMs(ws).length||Object.keys(P.skip||{}).length||P.str||(S.prof.cardio&&S.prof.cardio!=='auto')||S.prof.stretch===0||(P.wkno&&P.wkno.ex.length);
+  const P=S.pref||{}, changed= Object.keys(P.skip||{}).length||P.str||(S.prof.cardio&&S.prof.cardio!=='auto')||S.prof.stretch===0||(P.wkno&&P.wkno.ex.length);
   const outNote= typeof actWorkedNote==='function'? actWorkedNote(ws): '';
   return `<section class="card zone shape">${ttl('body','Shape your plan','legs','Your week, every muscle, and what goes around them')}${sched}${tabs}${body}${outNote?`<p class="actnote">${esc(outNote)}</p>`:''}
     ${changed?`<button class="btn ghost sugg" data-act="sugreset">${ico('spark')}Go back to Spotter's suggestion</button>`:''}</section>`; }

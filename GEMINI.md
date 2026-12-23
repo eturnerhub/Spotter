@@ -75,12 +75,20 @@ App files, in build order:
 | File | What it holds |
 |---|---|
 | icons.js | the icon set and small drawn illustrations |
+| lists.js | the names every newer saved choice is checked against (`IMODES`, `APPFOCI`, `PRIOS`, `LOOKS`, `LOOK_NEEDS`). `sanitize()` runs as core.js loads, so a list it needs must be here |
 | core.js | the state `S`, `sanitize()` (loads and cleans saved data), `persist()`, `ui`, dates, `planOf(date)` and `itemsFor(date)` (what a day holds), `morphHTML()`, helpers |
 | disc.js | disciplines and sports: `DISC`, `SPORT`, `TRAIT`, `discOf`, `sportGuard`, `sportCare`, `traitList`, and the editor used in setup and on Profile (`trainEd`, `openTrain`) |
 | stage.js | cycle and life stage: `LSTAGE`, `lifeStage`, `stageLim`, `stageGentle`, `stageHold`, `stageWhyLines`, `PREG_STOP`, and the editor (`lifeEd`, `openLifeStage`) |
 | plan.js | swap alternatives, workout templates and splits (`SLOT`, `TPL`, `SPLIT`), plan building and rest checks |
 | coach.js | the coach's notes, cardio choices, the "why" lines, stretching |
 | auto.js | the engine for Spotter's plan: `autoTargets()` (weekly sets per muscle), `genDay0()` (builds a day), `presc()` (weight and rep progression) |
+| modes.js | how a machine counts, place by place: `modesFor`, `modeOf`, `setInputMode`, levels and dials (`levelRx`, `stampDial`), and the sheet to change it (`openMode`) |
+| burn.js | calorie estimates: `metOf`, `workSec`, `burnDay`, `burnWeek`, `calOn` |
+| appview.js | which tabs and cards show for what someone uses Spotter for: `appView()` |
+| autopilot.js | muscle focus (`setPriority`, `prioOf`) and changes Spotter makes by itself (`autoUp`, `trailing`, `autopilotReceipt`, `keepPreviousExercise`) |
+| impact.js | what a change would do before it's saved: `previewPlanImpact`, `commitPlan`, `revertPlan`, `withState` |
+| gearfx.js | the gear advisor (`getGearSuggestion`) and new gear (`noteNewGear`, `breakIn`, `brokenIn`) |
+| looks.js | milestones (`computeMilestoneUnlocks`, `claimUnlocks`) and the look they open (`look`, `chooseLook`, `applyLook`) |
 | planner.js | weekly set limits per muscle (`LIM`) and the Plan page's month and week helpers |
 | builder.js | building your own workouts |
 | build.js | the Plan page: week card, shape panel (schedule, muscles, cardio, stretching), the muscle sheet (`openMus`), "How your plan works" |
@@ -151,6 +159,7 @@ Tests run against `dist/index.html`, so build first. Opened from a `file:` URL, 
 | `python3 tests/sequencing_checks.py` | the parts of a session stay in order in every setup and nothing opens on a stretch; station clustering; "Station taken" (PASS/FAIL lines, then BAD) |
 | `python3 tests/phase_colors_check.py [W H]` | the four parts' colors: tokens, where they show, the room's light, the same look on every set, calm rest, no bars, and text contrast measured from the pixels (PASS/FAIL lines, then BAD; about 3 minutes) |
 | `python3 tests/workout_ux_polish.py [W H]` | Start and the exercise clock, the pulled-down list (real touch events), rest between cardio rounds, and Swap holding the workout still (PASS/FAIL lines, then BAD; about 4 minutes) |
+| `python3 tests/overhaul_checks.py [bugs modes burn plan gear looks]` | item 19: weekly counts, machine modes, calories, plan previews, muscle focus, Autopilot, app focus, the gear advisor, new gear, milestones and looks (PASS/FAIL lines, then BAD; about 3 minutes) |
 | `python3 tests/gen.py "<js>"` | run any JavaScript in the app and print the result |
 | `python3 tests/shots.py OUTDIR "<js>" "shot:name" "click:selector"` | scripted screenshots (set W and H in the environment) |
 
@@ -300,4 +309,15 @@ Before you hand any change back:
    - The workout's background is lit in the part's glow colour: `#ses::before` holds two wide washes, one behind the header (23% at its strongest) and one behind the card and the buttons (19%). How strong it is comes from `--amb`: 1 at work, .8 at ready, .08 at rest, .5 on the finish. At rest a quiet slate (`#ses::after`, `--slate`) takes over.
    - So the wash shows, the header is see-through (8% of the part's colour) and the card is three quarters solid. Don't make them solid again.
    - Fades: .45s for the room and the card's light, .35 to .4s for the header, buttons and pills, between parts and between work and rest. Work to rest moves only opacity; the wash changes colour only from one part to the next. All off with reduced motion.
+19. Done: overhaul, part 1, the engine side (Dec 23). Tests: `tests/overhaul_checks.py`. Part 2 is the screens.
+   - **Saved data added**, all cleaned in `sanitize()` and covered by `snapshot()`: `loadoutInputModes`, `appFocus`, `musclePriority`, `priorityPlan`, `autoKeep`, `gearSnooze`, `pendingNewGear`, `appearance`, `prof.showCalorieEstimates`, `prof.burnCredit`, `prof.showGearTips`, and on a gear set `own` and `newAt`. `pref.mus` (the old dials) is read once and becomes `musclePriority`.
+   - **Counts.** `weekCount(ws)` is the only place that counts workouts in a week: a workout moved to a rest day is the same workout, not an extra one. `CATALOG()` is every move in the app; use it wherever a total is shown.
+   - **Machines.** `row_mach` is the Seated Row Machine (strength). `rower` is the Rowing Machine (Erg), cardio only. A level is `lv` on a logged set, never pounds: `lastWt` skips those sessions, and they add nothing to pounds lifted.
+   - **Calories.** MET x 3.5 x kg / 200 x minutes working, rests left out. Always ask `calOn()`; it's false in Teen Mode whatever is saved. `foodTargets` already averages training in, so a workout's burn is only added when `burnCredOn()`, which takes that average out first.
+   - **Plan previews.** `previewPlanImpact(state, patch)` must never write to the state it's given. It works on `planCopy` inside `withState`, which puts `S` back however it ends. Add a new kind of change in `patchPlan`, and a reason for it in `swapWhy`.
+   - **Muscle focus** lasts for the 4-week block it was picked in (`priorityPlan.blk`), two muscles at most. `mLevel` gives 2, 0, -1, or -2 for skip this week.
+   - **Autopilot saves nothing but what was turned down** (`autoKeep`). It reads the log from before the week starts, so a week never changes midway. `trailing()` must not build past workouts: those ask for their own targets, and so on back through the whole log.
+   - **Gear ideas** only for places someone kits out (`gearMine`). Every rule about who gets what is in `getGearSuggestion` and `GEARI`. Copy is good news, never a problem to fix.
+   - **New gear** counts only at a place with a logged workout, so setting up a place isn't "new gear". `gear.newAt` makes the plan lean on a bigger new piece until the block ends.
+   - **Looks.** `S.appearance` is what was picked, `look()` is what to show. The page has `data-theme`, `data-ambient`, `data-pattern` and `data-finish`; nothing styles them yet. `FB.FINISH` (figbody.js) has the figure's matching edge light, shorts and accents.
 13. Later, maybe: a "describe what you want" box that reads plain text with a built-in word list (no paid AI) and turns it into the same settings the buttons change. Buttons stay the main way to use the app.

@@ -2173,3 +2173,7 @@ html:has(body.ses-on),body.ses-on{overscroll-behavior-y:contain}
 .ngl svg{flex:none;width:18px;height:18px;color:var(--volt)}
 :root .pg.ngb,:root .sxw-m i.ngb{color:var(--volt);background:color-mix(in srgb,var(--volt) 14%,transparent)}
 :root .sxw-m i.ngb{padding:2px 9px;border-radius:999px;white-space:nowrap}:root .sxw-m i.ngb::before{display:none}
+/* on a wide screen the tab you're on lost its icon: 24px of side padding on a 20px icon */
+@media(min-width:900px){:root .tab[aria-current=page] svg{padding:0}}
+/* small phones: three numbers side by side stack their label under the number */
+@media(max-width:359px){:root .hpills span{flex-direction:column;align-items:center;gap:2px;padding:7px 4px}}
