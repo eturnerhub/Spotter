@@ -462,7 +462,8 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
   const perMove=Math.max(2,Math.min(R.maxSets,Math.floor(lift/2.5/Math.min(4,daySlots.length))));
   const fams=()=>new Set(items.map(x=>FAM[x.ex]).filter(Boolean));
   const HINGE_SPINE=new Set(['bb_rdl','db_rdl','bb_deadlift','kb_deadlift','single_leg_rdl','good_morning','bb_good_morning','kb_swing','bb_row','bb_pendlay_row','db_bent_row']);
-  const baseG=S.gear&&S.gear.sets[S.gear.def], delta=deltaGearBetween(g,baseG), useNew=delta.size>0&&!(X.newGear===0);
+  // (gear that's new at your usual place this block is treated the same way: its moves come first)
+  const usual=S.gear&&S.gear.sets[S.gear.def], fp=usual&&g.id===usual.id? freshPieces(g,W): [], baseG=fp.length? lessPieces(g,fp): usual, delta=fp.length? new Set(fp): deltaGearBetween(g,baseG), useNew=delta.size>0&&!(X.newGear===0);
   const upd=[];
   const add=(slot,force)=>{ const fm=fams(), tPref=new Set(Object.values((S.pref&&S.pref.tree)||{}));
     const treeLocked=k=>{ const ex=EX[k]; if(!ex||!ex.tree||(ex.tier||1)<5||ex.eq!=='bw') return false;
@@ -617,8 +618,9 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
   else if(X.per==='e') why.push('A low-energy day: fewer sets, and no weight increases. Showing up still counts.');
   else if(X.energy==='lo') why.push('Low energy today: fewer sets, and no weight increases. Showing up still counts.');
   if(X.hard) why.push(X.hard===2? 'A brutal day at work: lighter legs, no heavy low-back moves, and extra decompression at the end.': 'A long day on your feet: lighter legs today, and extra calf and low-back stretches at the end.');
-  if(useNew&&items.some(it=>exUsesDelta(it.ex,delta,g,baseG))) why.unshift(`Adapted for ${g.name} — prioritizing newly available ${deltaSummary(delta)} for today.`);
-  else if(delta.size&&!useNew&&baseG) why.unshift(`Keeping your ${baseG.name} exercises at ${g.name} today so you can track your usual progression.`);
+  const BI= d>=today? breakIn(d,items): null; if(BI) why.unshift(`${BI.text}.`);
+  if(!fp.length&&useNew&&items.some(it=>exUsesDelta(it.ex,delta,g,baseG))) why.unshift(`Adapted for ${g.name} — prioritizing newly available ${deltaSummary(delta)} for today.`);
+  else if(!fp.length&&delta.size&&!useNew&&baseG) why.unshift(`Keeping your ${baseG.name} exercises at ${g.name} today so you can track your usual progression.`);
   if(seated) why.unshift('Seated / Wheelchair Mode: upper-body and core session with seated-accessible warm-up and cardio.');
   else if(ad==='one_arm') why.unshift(`One-Arm Mode (${S.prof.adaptSide==='l'?'Left':'Right'}): upper-body lifts tailored for single-arm training; lower body trains normally.`);
   else if(ad==='one_leg') why.unshift(`One-Leg Mode (${S.prof.adaptSide==='l'?'Left':'Right'}): lower-body lifts tailored for single-leg and supported machine training; upper body trains normally.`);

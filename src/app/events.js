@@ -363,10 +363,10 @@ document.addEventListener('click',e=>{
     case 'qdel': { const x=editTarget(); if(!x) break; const [E,it]=x, p=prog(ui.date), n=doneOf(p,it);
       if(p.l&&p.l[it.id]){ p.l[it.id]=p.l[it.id].slice(0,n); p.l[it.id].splice(E.k,1); }
       p.d[it.id]=Math.max(0,n-1); delete p.e; delete p.fin; if(E.auto) stopRest(true); ui.edit=null; if(ui.active!=='fin') ui.active=it.id; snapVol(ui.date); persist(); render(); } break;
-    case 'finish': { const d=ui.date, p=prog(d); if(!p.s) p.s=Date.now(); p.fin=Date.now(); delete p.xt; stopRest(true); ui.edit=null; ui.live=null; ui.ovr=null; snapVol(d); freezeDay(d); persist(); sfx('finish'); buzz([80,60,80,60,200]);
+    case 'finish': { const d=ui.date, p=prog(d); if(!p.s) p.s=Date.now(); p.fin=Date.now(); delete p.xt; stopRest(true); ui.edit=null; ui.live=null; ui.ovr=null; snapVol(d); freezeDay(d); brokenIn(d); persist(); sfx('finish'); buzz([80,60,80,60,200]);
       leaveSes(()=>{ render(); window.scrollTo(0,0); }); } break;
     case 'reopen': { const p=S.progress[ui.date]; if(p){ delete p.fin; delete p.n; delete p.t; persist(); } if(!SES) sesFrom(t); ui.live=ui.date; ui.ovr=null; render(); } break;
-    case 'start': case 'golive': if(t.dataset.act==='start') fromTop(ui.date); lockDay(ui.date); sesFrom(t); ui.live=ui.date; ui.ovr=null; unlockAudio(); sfx('start'); wake(); render(); break;
+    case 'start': case 'golive': if(t.dataset.act==='start'){ fromTop(ui.date); const B=!hasWork(ui.date)&&breakIn(ui.date); if(B) setTimeout(()=>toast(B.text+'.'),900); } lockDay(ui.date); sesFrom(t); ui.live=ui.date; ui.ovr=null; unlockAudio(); sfx('start'); wake(); render(); break;
     case 'overview': if(!T&&!R) xStop(ui.date); leaveSes(()=>{ ui.ovr=ui.date; ui.live=null; ui.edit=null; if(!hasWork(ui.date)) fromTop(ui.date); render(); }); break;
     case 'gearday': setGearDay(t.dataset.g,t.dataset.d2); break;
     case 'goplan': openDay(ui.date); break;
@@ -554,6 +554,9 @@ document.addEventListener('click',e=>{
       S.gear.sets[id]=cleanGearSet(id,Object.assign(clone(P),{name:nm})); ui.loSel=id; ui.loDb=false; persist(); closeAll(); render(); toast(`${nm} added. Change anything that isn't right.`,u); } break;
     case 'lotog': case 'lowt': case 'lowadd': case 'lowclr': loEdit(g=>slotEdit(g,a.slice(2),t)); break;
     case 'lodb': ui.loDb=!ui.loDb; render(); break;
+    // the gear idea: you have it now (it goes on the list as new gear), or not for the next 60 days
+    case 'gearadd': { const k=t.dataset.v, w=/^db:/.test(k)? +k.slice(3): 0; loEdit(g=>{ if(w){ if(!g.db.some(x=>Math.abs(x-w)<.01)) g.db.push(w); g.db.sort((x,y)=>x-y); if(t.dataset.one==='1') g.one=(g.one||[]).concat(w); } else if(!hasEq(g,k)) slotEdit(g,'tog',{dataset:{v:k}}); }); if(k==='db'){ ui.loDb=true; render(); } } break;
+    case 'gearnot': { const u=snapshot(); snoozeGear(t.dataset.v); persist(); render(); toast('Put away for 60 days.',u); } break;
     case 'loequip': setGearDay(ui.loSel); break;
     case 'lodef': { const u=snapshot(); S.gear.def=ui.loSel; refreshTodayGear(ui.date); persist(); render(); toast(`${S.gear.sets[ui.loSel].name} is now your usual equipment.`,u); } break;
     case 'lodel': confirmTap('lodel',()=>{ const id=ui.loSel, g=S.gear.sets[id], u=snapshot(); delete S.gear.sets[id]; if(S.gear.def===id) S.gear.def=Object.keys(S.gear.sets)[0]; for(const k in S.gearDay) if(S.gearDay[k]===id) delete S.gearDay[k];
@@ -760,6 +763,8 @@ document.addEventListener('change',e=>{
     return; }
   if(a==='wt'){ const [L,i]=findItem(t.dataset.lo,t.dataset.id); if(L&&i>-1){ L.items[i].wt=t.value; persist(); render(); } }
   else if(a==='sound'){ S.sound=t.checked; persist(); if(S.sound){ unlockAudio(); sfx('go'); } }
+  else if(a==='geartips'){ S.prof.showGearTips=t.checked?1:0; persist(); render(); }
+  else if(a==='gearown'){ const g=S.gear.sets[ui.loSel]; if(g){ g.own=t.checked?1:0; persist(); render(); } }
   else if(a==='calest'){ S.prof.showCalorieEstimates=t.checked?1:0; persist(); render(); }
   else if(a==='burncred'){ S.prof.burnCredit=t.checked?1:0; persist(); render(); }
   else if(a==='diethome'){ S.prof.dietHome=t.checked?1:0; persist(); render(); }

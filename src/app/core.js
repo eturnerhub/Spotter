@@ -89,7 +89,7 @@ const vb=(ms,one,many)=> isPl(ms)? many: one;
 const EQUIP=[['db','Dumbbells'],['bench','Bench'],['chair','Sturdy chair'],['step','Step or box'],
   ['barbell','Barbell'],['bb','Barbell'],['ez_bar','EZ-bar'],['rack','Squat rack'],['smith','Smith machine'],
   ['kettlebell','Kettlebells'],['kb','Kettlebells'],['bands','Resistance bands'],['pullup','Pull-up bar'],['dip_bar','Dip station'],['landmine','Landmine'],
-  ['rings','Gymnastic rings / suspension'],['parallettes','Parallettes / push-up handles'],['sliders','Sliders (or towel on smooth floor)'],['table','Sturdy table or desk'],
+  ['rings','Gymnastic rings / suspension'],['parallettes','Parallettes / push-up handles'],['sliders','Sliders (or towel on smooth floor)'],['table','Sturdy table or desk'],['barre','Ballet barre or rail'],
   ['cable','Cable machine'],['lat_pull','Lat pulldown'],['chest_mach','Chest & pec deck'],['shoulder_mach','Shoulder machine'],['row_mach','Seated Row Machine'],
   ['leg_press','Leg press / hack squat'],['leg_ext_curl','Leg extension & curl'],['calf_mach','Calf machine'],['hip_abd','Hip abductor / adductor'],['back_ext','Back extension bench'],['machines','Weight machines'],
   ['out','Room to walk or run'],['treadmill','Treadmill'],['tread','Treadmill'],['stair_climber','Stair climber'],['elliptical','Elliptical'],['bike','Exercise bike'],['rower','Rowing Machine (Erg)'],['skierg','SkiErg'],['sled','Sled / turf'],['ropes','Battle ropes'],['rope','Jump rope'],
@@ -101,7 +101,7 @@ const EQ_ALIAS=[['barbell','bb'],['kettlebell','kb'],['treadmill','tread'],['foa
 const MACH_KEYS=['lat_pull','chest_mach','shoulder_mach','row_mach','leg_press','leg_ext_curl','calf_mach','hip_abd','back_ext'];
 // reuse existing icon glyphs for new equipment keys (no icon redesigns)
 const EQ_IC={barbell:'bb',ez_bar:'bb',rack:'pullup',smith:'machines',kettlebell:'kb',dip_bar:'pullup',landmine:'bb',
-  rings:'pullup',parallettes:'bench',sliders:'step',
+  rings:'pullup',parallettes:'bench',sliders:'step',barre:'bench',
   lat_pull:'cable',chest_mach:'machines',shoulder_mach:'machines',row_mach:'machines',leg_press:'machines',leg_ext_curl:'machines',calf_mach:'machines',hip_abd:'machines',back_ext:'bench',
   treadmill:'tread',stair_climber:'step',elliptical:'tread',skierg:'rower',sled:'out',ropes:'rope',foam_roller:'foam'};
 // which of those are recovery tools and extras (the cool-down and rest days use them; they don't make a place a gym)
@@ -503,7 +503,7 @@ const TIGHT={hips:{n:'Hips',str:['hip_flexor_stretch','figure_four_stretch'],mob
 // what feels sore today, and the muscles behind each answer
 const SORE={chest:{n:'Chest',m:['chest','front_delts']},back:{n:'Back',m:['lats','upper_back','traps','lower_back']},shoulders:{n:'Shoulders',m:['side_delts','rear_delts','front_delts']},
   arms:{n:'Arms',m:['biceps','triceps','forearms']},legs:{n:'Legs',m:['quads','hamstrings','adductors','calves']},glutes:{n:'Glutes',m:['glutes']},core:{n:'Core',m:['abs','obliques']}};
-const DEF_PROF={done:0, disc:{}, sports:{}, discO:'', sportO:'', pfocus:'strength', variety:'balanced', dietMode:'off', dietHome:1, showCalorieEstimates:1, burnCredit:0, cyc:0, cycCtx:'', stage:'', due:'', born:'', clear:0, lact:0, bone:0, rti:{leak:0,heavy:0,pain:0}, impactOv:0, teenMode:0, seniorMode:0, seniorOff:0, adapt:'none', adaptSide:'r', kind:'full', life:0, lifeT:[], exp:'back', days:3, mins:30, limits:[], sex:'', age:0, name:'', split:'auto', sleep:'ok', move:'mix', eat:'same', pro:'some', cardio:'auto', stretch:1, push:'', pull:'', jog:'', stress:'mid', sport:'none', tight:[], dow:[], mob:{}, mobAt:''};
+const DEF_PROF={done:0, disc:{}, sports:{}, discO:'', sportO:'', pfocus:'strength', variety:'balanced', dietMode:'off', dietHome:1, showCalorieEstimates:1, burnCredit:0, showGearTips:1, cyc:0, cycCtx:'', stage:'', due:'', born:'', clear:0, lact:0, bone:0, rti:{leak:0,heavy:0,pain:0}, impactOv:0, teenMode:0, seniorMode:0, seniorOff:0, adapt:'none', adaptSide:'r', kind:'full', life:0, lifeT:[], exp:'back', days:3, mins:30, limits:[], sex:'', age:0, name:'', split:'auto', sleep:'ok', move:'mix', eat:'same', pro:'some', cardio:'auto', stretch:1, push:'', pull:'', jog:'', stress:'mid', sport:'none', tight:[], dow:[], mob:{}, mobAt:''};
 const ADAPT_N={none:'Standard', seated:'Seated / Wheelchair', one_arm:'One-Arm', one_leg:'One-Leg'};
 function teenOn(p){ p=p||(typeof S!=='undefined'&&S?S.prof:{}); const a=+p.age||0; return (a>=13&&a<=17)||!!p.teenMode; }
 function seniorOn(p){ p=p||(typeof S!=='undefined'&&S?S.prof:{}); const a=+p.age||0; return !!p.seniorMode||(a>=60&&!p.seniorOff); }
@@ -566,6 +566,9 @@ function cleanGearSet(id,g){ const has={}; for(const [k] of EQUIP) if(g&&g.has&&
   const name=String((g&&g.name)||'Equipment').slice(0,24)||'Equipment';
   const o={id, name, icon: g&&LO_KINDS[g.icon]? g.icon: guessIcon(name), has, db};
   if(one.length) o.one=[...new Set(one)];
+  // you choose the gear here (gearfx.js), and when a bigger piece arrived
+  if(g&&(g.own===1||g.own===0)) o.own=g.own;
+  { const nw={}; for(const k in (g&&g.newAt&&typeof g.newAt==='object'? g.newAt: {})) if(has[k]&&DATERE.test(g.newAt[k]||'')) nw[k]=g.newAt[k]; if(Object.keys(nw).length) o.newAt=nw; }
   if(kb.length) o.kb=kb;
   if(kbOne.length) o.kbOne=[...new Set(kbOne)];
   return o; }
@@ -577,7 +580,7 @@ function sanitize(d){
   const today=todayISO(), fresh=!d||!d.loadouts;
   const s={v:4, loadouts:{}, week:[null,null,null,null,null,null,null], overrides:{}, subs:{}, mods:{}, extra:{}, order:{}, bonus:{}, focus:null, progress:{}, pref:{no:{},like:{},vol:0,card:0,mus:{},skip:{},str:0,tree:{}}, wfb:{},
     body:clone(DEF_BODY), prof:clone(DEF_PROF), gear:{sets:{},def:''}, loadoutInputModes:{}, gearDay:{}, weeks:{}, wmain:'', rot:{seq:[],start:''}, weekSet:{}, weekGear:{}, unit:'lb',
-    light:{goal:true, every4:false, start:''}, rest:60, sound:true, since:today, missed:{}, fold:{}, sore:{}, acts:{}, food:{}, weighIns:[], mode:'auto', appFocus:'both', musclePriority:{}, priorityPlan:{blk:'',time:'cap'}, autoKeep:{ex:{},mus:{}}, gen:{}, dayx:{}, updatedAt:+(d&&d.updatedAt)||0};
+    light:{goal:true, every4:false, start:''}, rest:60, sound:true, since:today, missed:{}, fold:{}, sore:{}, acts:{}, food:{}, weighIns:[], mode:'auto', appFocus:'both', musclePriority:{}, priorityPlan:{blk:'',time:'cap'}, autoKeep:{ex:{},mus:{}}, gearSnooze:{}, pendingNewGear:{}, gen:{}, dayx:{}, updatedAt:+(d&&d.updatedAt)||0};
   if(fresh){ s.mode='auto'; s.light.start=wkStart(today); const g=cleanGearSet('home01',GEAR_PRESETS.home); s.gear={sets:{[g.id]:g},def:g.id}; const id=newId(); s.weeks[id]={id,name:'Week A',days:s.week,gear:null,c:'ac'}; s.wmain=id; s.rot={seq:[id],start:wkStart(today)}; return s; }
   for(const k in d.loadouts){ const L=d.loadouts[k]; if(!IDRE.test(k)||!L) continue; s.loadouts[k]={id:k, name:String(L.name||'Workout').slice(0,24), items:normItems(L.items)}; if(Object.keys(s.loadouts).length>=60) break; }
   if(Array.isArray(d.week)) for(let i=0;i<7;i++){ const v=d.week[i]; s.week[i]= v&&s.loadouts[v]? v: null; }
@@ -711,7 +714,7 @@ function sanitize(d){
       dietMode:['off','simple','full'].includes(p.dietMode)? p.dietMode: 'off',
       dietHome:p.dietHome===0? 0: 1,
       // calorie estimates (on unless you turn them off), and matching food to what you burn (off unless you turn it on)
-      showCalorieEstimates:p.showCalorieEstimates===0||p.showCalorieEstimates===false? 0: 1, burnCredit:p.burnCredit?1:0,
+      showCalorieEstimates:p.showCalorieEstimates===0||p.showCalorieEstimates===false? 0: 1, burnCredit:p.burnCredit?1:0, showGearTips:p.showGearTips===0||p.showGearTips===false? 0: 1,
       // cycle, life stage, lactation, bone-caution, return-to-impact checklist, impact override & Batch 3 inclusive modes
       cyc:p.cyc?1:0, cycCtx:['','foll','lut','per'].includes(p.cycCtx)? p.cycCtx: '', stage:LSTAGE[p.stage]? p.stage: '', due:DATERE.test(p.due||'')? p.due: '', born:DATERE.test(p.born||'')? p.born: '', clear:p.clear?1:0,
       lact:p.lact?1:0, bone:p.bone?1:0, rti:{leak:rti0.leak?1:0, heavy:rti0.heavy?1:0, pain:rti0.pain?1:0}, impactOv:p.impactOv?1:0,
@@ -766,6 +769,10 @@ function sanitize(d){
     s.priorityPlan={blk:Object.keys(s.musclePriority).length? pp.blk: '', time:pp.time==='add'? 'add': 'cap'}; }
   // the automatic changes you turned down: by exercise and by muscle
   { const K=d.autoKeep&&typeof d.autoKeep==='object'? d.autoKeep: {}; for(const [f,ok] of [['ex',k=>EX[k]],['mus',m=>MAIN.includes(m)]]) for(const k of Object.keys(K[f]&&typeof K[f]==='object'? K[f]: {}).slice(0,60)) if(ok(k)&&DATERE.test(K[f][k]||'')) s.autoKeep[f][k]=K[f][k]; }
+  // gear ideas you said not now to (60 days each), and new gear waiting for its first workout
+  { const okItem=k=>/^db:\d+(\.\d+)?$/.test(k)||!!EQN[k]; for(const k in (d.gearSnooze&&typeof d.gearSnooze==='object'? d.gearSnooze: {})) if(okItem(k)&&DATERE.test(d.gearSnooze[k]||'')&&daysBetween(d.gearSnooze[k],today)<60) s.gearSnooze[k]=d.gearSnooze[k]; }
+  for(const id in (d.pendingNewGear&&typeof d.pendingNewGear==='object'? d.pendingNewGear: {})){ const P=d.pendingNewGear[id], g=s.gear.sets[id]; if(!g||!P||!DATERE.test(P.at||'')||daysBetween(P.at,today)>120||!Array.isArray(P.items)) continue;
+    const it=P.items.filter(x=>x&&(x.k==='db'? (g.db||[]).some(w=>Math.abs(w-x.w)<.01): EQN[x.k]&&g.has[x.k])).slice(0,12).map(x=> x.k==='db'? Object.assign({k:'db',w:+x.w},x.one?{one:1}:{}): {k:x.k}); if(it.length) s.pendingNewGear[id]={at:P.at,items:it}; }
   return s;
 }
 // minutes before S exists (used while migrating)
@@ -1119,4 +1126,4 @@ function toast(msg,undo,more){ const el=$('#toast');
   el.classList.toggle('two',!!more); el.hidden=false; toast.undo=undo||null; toast.at=performance.now(); clearTimeout(toast.t);
   toast.t=setTimeout(hideToast,(undo?4500:2600)+(more?1500:0)); }
 function hideToast(){ const el=$('#toast'); clearTimeout(toast.t); toast.undo=null; if(!el||el.hidden) return; el.hidden=true; }
-function snapshot(){ const b=clone({dayx:S.dayx,gearTmp:S.gearTmp||null,mode:S.mode,loadouts:S.loadouts,weeks:S.weeks,wmain:S.wmain,rot:S.rot,weekSet:S.weekSet,weekGear:S.weekGear,overrides:S.overrides,subs:S.subs,mods:S.mods,extra:S.extra,order:S.order,missed:S.missed,fold:S.fold,focus:S.focus,light:S.light,gearDay:S.gearDay,gear:S.gear,progress:S.progress,prof:S.prof,body:S.body,pref:S.pref,wfb:S.wfb,gen:S.gen,bonus:S.bonus,sore:S.sore,acts:S.acts,weighIns:S.weighIns,food:S.food,appFocus:S.appFocus,musclePriority:S.musclePriority,priorityPlan:S.priorityPlan,autoKeep:S.autoKeep,loadoutInputModes:S.loadoutInputModes}); return ()=>{ Object.assign(S,b); S.week=S.weeks[S.wmain].days; BUILD=calcBuild(S.body,false); persist(); render(); }; }
+function snapshot(){ const b=clone({dayx:S.dayx,gearTmp:S.gearTmp||null,mode:S.mode,loadouts:S.loadouts,weeks:S.weeks,wmain:S.wmain,rot:S.rot,weekSet:S.weekSet,weekGear:S.weekGear,overrides:S.overrides,subs:S.subs,mods:S.mods,extra:S.extra,order:S.order,missed:S.missed,fold:S.fold,focus:S.focus,light:S.light,gearDay:S.gearDay,gear:S.gear,progress:S.progress,prof:S.prof,body:S.body,pref:S.pref,wfb:S.wfb,gen:S.gen,bonus:S.bonus,sore:S.sore,acts:S.acts,weighIns:S.weighIns,food:S.food,appFocus:S.appFocus,musclePriority:S.musclePriority,priorityPlan:S.priorityPlan,autoKeep:S.autoKeep,loadoutInputModes:S.loadoutInputModes,gearSnooze:S.gearSnooze,pendingNewGear:S.pendingNewGear}); return ()=>{ Object.assign(S,b); S.week=S.weeks[S.wmain].days; BUILD=calcBuild(S.body,false); persist(); render(); }; }

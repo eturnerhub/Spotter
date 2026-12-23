@@ -177,6 +177,7 @@ function viewToday(){
       ${checkIns(d)}
       ${coachWhisper(d)}
       ${coachPanel(d,true)}
+      ${breakInLine(d,items)}
       ${planList(d,items)}
       ${homeWeekSummary(d)}</div>`; }
 }
@@ -212,7 +213,7 @@ function skillReadyCards(d,items){ const g=gearOf(d), lim=limSet(d), p=S.progres
   }
   return out.join(''); }
 // Today's Workout visual showcase: phase flow tabs (defaulting to Lifting so key moves lead) + 2-column muscle-tinted exercise cards
-function planList(d,items){ const parts=[]; for(const it of items){ const ph=phaseOf(it); if(!parts.length||parts[parts.length-1].ph!==ph) parts.push({ph,its:[]}); parts[parts.length-1].its.push(it); }
+function planList(d,items){ const NG=breakIn(d,items), parts=[]; for(const it of items){ const ph=phaseOf(it); if(!parts.length||parts[parts.length-1].ph!==ph) parts.push({ph,its:[]}); parts[parts.length-1].its.push(it); }
   if(!parts.length) return '';
   const defPh= parts.some(x=>x.ph==='main')? 'main': parts[0].ph;
   const curPh= parts.some(x=>x.ph===ui.wph)? ui.wph: defPh;
@@ -220,7 +221,7 @@ function planList(d,items){ const parts=[]; for(const it of items){ const ph=pha
   const phLabel=ph=> ph==='main'? 'Lifting': PHN[ph];
   const phMeta=(ph,its)=> ph==='main'? `${its.reduce((a,x)=>a+(+x.sets||0),0)} sets`: `${Math.max(1,Math.round(minsOf(its)))}m`;
   const tabs= parts.map(({ph,its})=>`<button class="wtab${ph===curPh?' on':''}" ${phA(ph)} data-act="wph" data-v="${ph}" aria-pressed="${ph===curPh}"><b>${phLabel(ph)}</b><small><i class="phdot" aria-hidden="true"></i>${its.length} · ${phMeta(ph,its)}</small></button>`).join('');
-  const cards= cur.its.map((it,idx)=>{ const ex=exOf(it), g= curPh==='main'? exGroup(it.ex): curPh, tg= curPh==='main'&&p0(d)? pgTag(it): '';
+  const cards= cur.its.map((it,idx)=>{ const ex=exOf(it), g= curPh==='main'? exGroup(it.ex): curPh, tg= NG&&NG.first===it.id? '<em class="pg ngb">New gear</em>': curPh==='main'&&p0(d)? pgTag(it): '';
     const sub= curPh==='main'? (isTwoSided(it)?'Each side': isSingleSideAdapt(it.ex)?(S.prof.adaptSide==='l'?'Left side':'Right side'): (+it.wt>0&&ex.eq==='pair'?'Each hand':'')) : (rxSub(it,d)||(curPh==='cool'?'Slow breath':curPh==='cardio'?'Steady pace':'Prep'));
     return `<button class="wcard g-${g}" data-guide="${it.ex}"><div class="wctop"><span class="wnum">${idx+1}</span>${tg||`<span class="wgrp">${esc(curPh==='main'?({push:'Push',pull:'Pull',legs:'Legs',core:'Core'})[g]||'Move':phLabel(curPh))}</span>`}</div>
       <span class="wfig">${figSVG(it.ex,1)}</span>
@@ -275,7 +276,7 @@ function noteFor(it,d){ const subbed=!!(S.subs[d]||{})[it.id], md=(S.mods[d]||{}
 // under the name: what it works, and Swap (always one row; notes about today's version live on the title's badge)
 function subLine(it,d){ const ex=exOf(it), timing=T&&T.id===it.id&&T.date===d;
   const ms=Object.entries(ex.hm||ex.m||{}).filter(([m,w])=>MUSCLES[m]&&w>=.35).sort((a,b)=>b[1]-a[1]).slice(0,3);
-  const works=`<p class="sxw-m">${ex.wk? ex.wk.slice(0,3).map((w,q)=>`<i class="${q?'h':''}">${esc(w)}</i>`).join(''): ms.map(([m,w])=>`<i class="${w<1?'h':''} g-${GRP(m)}">${esc(mName(m))}</i>`).join('')}</p>`;
+  const NG=breakIn(d), works=`<p class="sxw-m">${NG&&NG.first===it.id? '<i class="ngb">New gear</i>': ''}${ex.wk? ex.wk.slice(0,3).map((w,q)=>`<i class="${q?'h':''}">${esc(w)}</i>`).join(''): ms.slice(0,NG&&NG.first===it.id? 1: 3).map(([m,w])=>`<i class="${w<1?'h':''} g-${GRP(m)}">${esc(mName(m))}</i>`).join('')}</p>`;
   return `<div class="xsub">${works}${timing?'':`<button class="s-swap" data-act="swap" data-id="${it.id}" aria-label="Swap ${esc(ex.name)} for something else">${ico('swap')}<span>Swap</span></button>`}</div>`; }
 // the move on screen: the one being timed; in the last five seconds of a rest, the one you're about to do; else the current one
 /* ---------- the workout's three states ----------
@@ -492,7 +493,7 @@ function statRow(it,p,d){ const F=finOn(it,d), twoS=isTwoSided(it); if(F) return
     : tile(twoS? 'Reps each side': 'Reps', String(it.reps));
   // the weight, level or dial: tap it to change it, or to say how this machine counts
   const pl=+it.wt>0&&!X.warm&&platesOn(it.ex,d), w= +it.wt>0&&!X.warm? (pl? wDisp(plateSide(it.ex,+it.wt)): wDisp(+it.wt)).split(' '): null, many=!end&&!cele&&modesFor(it.ex).length>1;
-  const mtile=(lab,val)=> many? `<button class="sxt sxt-s" data-act="modeopen" data-id="${it.id}" aria-label="${lab}. Tap to change it"><small>${lab}<em>Set</em></small><b>${val}</b>${SXD0}</button>`: tile(lab,val);
+  const mtile=(lab,val)=> many? `<button class="sxt sxt-s" data-act="modeopen" data-id="${it.id}" aria-label="${lab}. Tap to change it"><small>${lab}<em>Edit</em></small><b>${val}</b>${SXD0}</button>`: tile(lab,val);
   const wt= it.lv? mtile('Level',String(it.lv)): it.dl? mtile('Dial',String(it.dl)): w&&many? mtile(pl?'Each side':'Weight',`${w[0]}<span>${w[1]}</span>`): w? tile(X.eq==='pair'&&!isSingleSideAdapt(it.ex)? 'Each hand': 'Weight', `${w[0]}<span>${w[1]}</span>`): !X.warm&&X.eq!=='bw'&&!time? tile('Weight','Body','w'): X.warm&&many&&HASDIAL(it.ex)? mtile('Dial','–'): '';
   return `<div class="sxs" style="--n:${wt?3:2}">${setT}${amt}${wt}</div>`; }
 // the set you just did, to check while you rest: reps one tap away, the weight, and (after the last set) how it felt

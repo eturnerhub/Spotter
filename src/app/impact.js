@@ -39,7 +39,7 @@ function planAhead(o){ return withState(o,()=>{ const t=todayISO(), days=[], vol
 const gearPieces=(a,b)=>EQUIP.map(x=>x[0]).filter(k=>k!=='machines'&&hasEq(b,k)&&!hasEq(a,k));
 const usesPiece=(ex,k)=>{ const n=NEED[ex]||{}, al=EQ_ALIAS.find(a=>a.includes(k))||[k]; return (n.need||[]).flat().concat(n.load||[]).some(q=>al.includes(q)||{bb:'barbell',ez:'ez_bar',kb:'kettlebell',stack:'cable'}[q]===k); };
 // why one move replaced another, in a few words
-function swapWhy(from,to,A,B,x){ const P=x.patch, low=k=>EQN[k].replace(/ \(.*/,'').toLowerCase();
+function swapWhy(from,to,A,B,x){ const P=x.patch, low=pieceName;
   if(!avail(from,B.g)){ const k=x.lost.find(q=>usesPiece(from,q)); return k? `Needs the ${low(k)}`: x.dbCh? 'Needs a weight you don\'t have here': 'Needs gear you don\'t have here'; }
   { const k=x.got.find(q=>usesPiece(to,q)&&!avail(to,A.g)); if(k) return `Uses your ${low(k)}`; }
   if(B.lim.has(from)&&!A.lim.has(from)){ const l=x.lims.find(q=>LIMITS[q]); return l? `Easier on your ${LIMITS[l].n.toLowerCase()}`: 'Easier on your joints'; }

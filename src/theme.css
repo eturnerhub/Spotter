@@ -2160,3 +2160,16 @@ html:has(body.ses-on),body.ses-on{overscroll-behavior-y:contain}
 .hdeck.solo .hpane{width:100%}
 :root .hd-grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 :root .hquick.one{grid-template-columns:1fr}
+
+/* ---------- gear ideas and new gear (gearfx.js) ---------- */
+.gtip{display:flex;gap:14px;align-items:flex-start}
+.gtip .gti{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--well);color:var(--volt)}
+.gtip .gti svg{width:22px;height:22px}
+.gtip>div{flex:1;min-width:0}.gtip h3{margin:0 0 4px;font-size:18px;line-height:1.25}.gtip p{margin:0;font-size:15px;line-height:1.45;color:var(--mut)}
+.gtip .gtc{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.gtip .gtc span{padding:4px 10px;border:1px solid var(--line);border-radius:999px;font-size:13px;color:var(--ink)}
+.gtip .lrow{margin-top:12px}
+.ngl{display:flex;align-items:center;gap:10px;margin:0;padding:11px 14px;border:1px solid var(--line);border-radius:16px;background:var(--well);font-size:15px;line-height:1.35}
+.ngl svg{flex:none;width:18px;height:18px;color:var(--volt)}
+:root .pg.ngb,:root .sxw-m i.ngb{color:var(--volt);background:color-mix(in srgb,var(--volt) 14%,transparent)}
+:root .sxw-m i.ngb{padding:2px 9px;border-radius:999px;white-space:nowrap}:root .sxw-m i.ngb::before{display:none}

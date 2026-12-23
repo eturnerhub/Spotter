@@ -550,12 +550,12 @@ const NEED_NEXT = {
   yog_cat_cow:{}, yog_downward_dog:{}, yog_warrior_1:{}, yog_warrior_2:{}, yog_tree_pose:{},
   yog_supine_twist:{}, yog_low_lunge:{}, pil_side_lying_leg:{}, pil_hundred:{}, pil_heel_slides:{},
   // Dance, ballet and barre (anything sturdy to hold: a chair, a table or the end of a bench)
-  bal_barre_plie:{need:[['chair','table','bench']]},
-  bal_barre_squat_pulse:{need:[['chair','table','bench']]},   // a timed pulse: bodyweight only
-  bal_releve_pointe_prep:{need:[['chair','table','bench']]},
-  bal_tendu_degage:{need:[['chair','table','bench']]},
-  bal_rond_de_jambe:{need:[['chair','table','bench']]},
-  bal_arabesque_lift:{need:[['chair','table','bench']]},
+  bal_barre_plie:{need:[['chair','table','bench','barre']]},
+  bal_barre_squat_pulse:{need:[['chair','table','bench','barre']]},   // a timed pulse: bodyweight only
+  bal_releve_pointe_prep:{need:[['chair','table','bench','barre']]},
+  bal_tendu_degage:{need:[['chair','table','bench','barre']]},
+  bal_rond_de_jambe:{need:[['chair','table','bench','barre']]},
+  bal_arabesque_lift:{need:[['chair','table','bench','barre']]},
   bal_turnout_clamshell:{},
   bal_center_balance:{},
   bal_foot_doming:{},

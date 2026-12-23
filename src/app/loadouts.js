@@ -4,7 +4,7 @@ const CATALOG=()=>Object.keys(EX);
 const unlocks=g=>CATALOG().filter(k=>avail(k,g)).length;
 const SLOT_GROUPS=[
   ['Free weights & bars',['db','barbell','ez_bar','kettlebell','bands']],
-  ['Racks, benches & calisthenics',['bench','rack','smith','pullup','dip_bar','landmine','rings','parallettes','sliders','chair','table','step']],
+  ['Racks, benches & calisthenics',['bench','rack','smith','pullup','dip_bar','landmine','rings','parallettes','sliders','chair','table','step','barre']],
   ['Cables & machines',['cable','lat_pull','chest_mach','shoulder_mach','row_mach','leg_press','leg_ext_curl','calf_mach','hip_abd','back_ext']],
   ['Cardio & turf',['out','treadmill','stair_climber','elliptical','bike','rower','skierg','sled','ropes','rope']],
   ['Recovery tools',['foam_roller','massageball','massagegun']],
@@ -77,8 +77,10 @@ function viewLoadouts(){
         <div class="unl"><b>${n}<small>/${total}</small></b><span>moves unlocked<em>lifts, cardio, warm-ups and stretches</em></span><i class="meter"><i style="width:${n/total*100}%"></i></i></div>
         <div class="lrow">${g.id===eq.id? '': `<button class="btn mint" data-act="loequip">Use ${d===todayISO()?'today':'on '+esc(nice(d,{weekday:'long'}))}</button>`}${g.id===S.gear.def?'':'<button class="btn ghost" data-act="lodef">Make it my usual</button>'}</div></section>
       ${pvHTML}
+      ${gearTipCard(g)}
       ${slotsHTML(g,'lo',ui.loDb,true)}
       <p class="note">${[...SOON].some(k=>g.has[k])?'':'Changes save as you go.'}</p>
+      ${['home','custom','bw'].includes(g.icon)? '': `<label class="tgl"><input type="checkbox" data-act="gearown"${gearMine(g)?' checked':''}><span><b>I choose the gear here</b><small>Shows one idea at a time for this place</small></span></label>`}
       ${sets.length>1?`<button class="btn ghost danger" data-act="lodel">${ui.confirm==='lodel'?'Tap again to delete '+esc(g.name):'Delete this set'}</button>`:''}
     </div></div>`; }
 function openNewLoadout(){
@@ -86,6 +88,7 @@ function openNewLoadout(){
     <p class="note">Start from a template, then change anything.</p>
     <div class="tpls">${Object.entries(GEAR_PRESETS).map(([k,x])=>`<button class="tpl" data-act="lotpl" data-v="${k}">${loIcon(x)}<span><b>${esc(x.name)}</b><small>${esc(x.note)}</small></span></button>`).join('')}
       <button class="tpl" data-act="lotpl" data-v="blank">${loIcon({icon:'custom'})}<span><b>Start empty</b><small>Add each piece yourself</small></span></button></div>`); }
-function loEdit(fn){ const g=S.gear.sets[ui.loSel]; if(!g) return; const before=gearOf(ui.date).id===g.id? itemsFor(ui.date): null;
-  fn(g); if(g.db.length) g.has.db=1; else delete g.has.db; S.gear.sets[g.id]=cleanGearSet(g.id,g); persist(); render();
-  if(before){ const after=itemsFor(ui.date), ch=before.filter(b=>{ const a=after.find(x=>x.id===b.id); return !a||a.ex!==b.ex||a.wt!==b.wt; }).length; if(ch) toast(`Today's workout changed ${plural(ch,'exercise')} to match.`); } }
+function loEdit(fn){ const g=S.gear.sets[ui.loSel]; if(!g) return; const was=clone(g), before=gearOf(ui.date).id===g.id? itemsFor(ui.date): null;
+  fn(g); if(g.db.length) g.has.db=1; else delete g.has.db; S.gear.sets[g.id]=cleanGearSet(g.id,g); const R=noteNewGear(g.id,was); persist(); render();
+  if(R&&!before) showReceipt(R);
+  if(before){ const after=itemsFor(ui.date), ch=before.filter(b=>{ const a=after.find(x=>x.id===b.id); return !a||a.ex!==b.ex||a.wt!==b.wt; }).length; if(R) showReceipt(R,ch? `Today's workout changed ${plural(ch,'exercise')} to match.`: ''); else if(ch) toast(`Today's workout changed ${plural(ch,'exercise')} to match.`); } }
