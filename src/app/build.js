@@ -94,7 +94,7 @@ function cardioWeek(ws){ let sec=0; const today=todayISO();
     for(const it of itemsFor(d)) if(phaseOf(it)==='cardio') sec+=(it.sec||0)*it.sets+(it.rs||0)*Math.max(0,it.sets-1)+(it.reps? it.reps*3*it.sets: 0); }
   return sec; }
 
-function weekCard(ws,days,dows){ const today=todayISO(), doneN=days.filter(x=>x.st==='done').length, planned=days.filter(x=>x.r.L||x.st==='done').length;
+function weekCard(ws,days,dows){ const today=todayISO(), wc=weekCountTxt(weekCount(ws));
   const next=d=>days.filter(x=>x.d>d&&x.d>=today&&x.r.L&&x.st!=='done').map(x=>DOW[dowOf(x.d)]);
   const range=`${nice(ws,{month:'short',day:'numeric'})} to ${nice(addD(ws,6),{month:parseD(ws).getMonth()===parseD(addD(ws,6)).getMonth()?undefined:'short',day:'numeric'})}, ${parseD(addD(ws,6)).getFullYear()}`;
   const rows=days.map(({d,r,st})=>{ const its=r.L? itemsFor(d): [], p=S.progress[d], v= st==='done'&&p&&p.v? p.v: loVol(work(its)), gs=dayGroups(v).slice(0,4), open=ui.wkOpen===d, dl=`<span class="wdy"><b>${DOW[dowOf(d)]}</b><small>${parseD(d).getDate()}</small></span>`;
@@ -105,7 +105,7 @@ function weekCard(ws,days,dows){ const today=todayISO(), doneN=days.filter(x=>x.
     const sub= st==='missed'? `<small class="wmv">${to? (hasWork(to)? `Missed. Made up on ${dayName(to)}.`: `Missed. Moved to ${dayName(to)}, a rest day.`): `Missed. Its work moved ${nx.length?'to the days left':'into next week'}.`}</small>`
       : (gs.length? `<span class="wgs">${gs.map(x=>`<i class="g-${x.g}">${x.n}</i>`).join('')}</span>`: '')+(from&&st!=='done'? `<small class="wmv">Moved here from ${dayName(from)}</small>`: '');
     return `<div class="wrow st-${st}${open?' open':''}"><button class="wrh" data-act="wkopen" data-d="${d}" aria-expanded="${open}">${dl}<span class="wmain"><b>${esc(r.L?r.L.name:'Workout')}</b>${sub}</span>${right}<i class="chev" aria-hidden="true">›</i></button>${open? wkBody(d,its,st): ''}</div>`; }).join('');
-  return `<section class="card zone wkc">${ttl('cal','This week','ac',`${range}. ${planned?`${doneN} of ${plural(planned,'workout')} done`:'No workouts'}`)}<div class="wrows">${rows}</div></section>`; }
+  return `<section class="card zone wkc">${ttl('cal','This week','ac',`${range}. ${wc}`)}<div class="wrows">${rows}</div></section>`; }
 // a day opened in place: every move in order, or what was logged
 function wkBody(d,its,st){ const today=todayISO();
   if(st==='done'){ const s=daySummary(d); return `<div class="wbody"><ul class="wlog">${s.rows.map(x=>`<li><b>${esc(EX[x.logs[0].e].name)}</b><span>${esc(logTxt(null,x.logs))}</span></li>`).join('')}</ul><div class="lrow"><button class="btn sm ghost" data-date="${d}">Open the day</button></div></div>`; }

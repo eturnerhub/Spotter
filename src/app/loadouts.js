@@ -1,6 +1,7 @@
 /* ---------- Loadouts: like custom classes. Pick one from the list, see what's in it, change it, equip it. ---------- */
-const WORK_IDS=()=>Object.keys(EX).filter(k=>!EX[k].warm||EX[k].ph==='cardio');
-const unlocks=g=>WORK_IDS().filter(k=>avail(k,g)).length;
+// every move in the app, the same number the Exercises page shows: lifts, cardio, warm-ups, stretches and recovery
+const CATALOG=()=>Object.keys(EX);
+const unlocks=g=>CATALOG().filter(k=>avail(k,g)).length;
 const SLOT_GROUPS=[
   ['Free weights & bars',['db','barbell','ez_bar','kettlebell','bands']],
   ['Racks, benches & calisthenics',['bench','rack','smith','pullup','dip_bar','landmine','rings','parallettes','sliders','chair','table','step']],
@@ -8,8 +9,8 @@ const SLOT_GROUPS=[
   ['Cardio & turf',['out','treadmill','stair_climber','elliptical','bike','rower','skierg','sled','ropes','rope']],
   ['Recovery tools',['foam_roller','massageball','massagegun']],
   ['Spa and pool',['sauna','steam','coldplunge','tub','pool']]];
-// pieces prepped for future packs (cardio/turf Pack D & swim distance logging)
-const SOON=new Set(['pool','stair_climber','elliptical','skierg','sled','ropes']);
+// pieces no move uses yet, read from the catalog so it can't go stale
+const USED_GEAR=new Set(Object.keys(EX).flatMap(k=>[...((NEED[k]||{}).need||[]).flat(),(NEED[k]||{}).load||''])), SOON=new Set(EQUIP.map(x=>x[0]).filter(k=>!USED_GEAR.has(k)&&!REC_GEAR.includes(k)&&k!=='db'&&!EQ_ALIAS.some(a=>a.includes(k)&&a.some(z=>USED_GEAR.has(z)))));
 const isOne=(g,w)=>(g.one||[]).some(o=>Math.abs(o-w)<.01);
 function dbSummary(g){ if(!(g.has.db&&g.db.length)) return 'None'; const pr=g.db.filter(w=>!isOne(g,w)), on=g.db.filter(w=>isOne(g,w));
   return [pr.length? `${pr.map(w=>fmt(toU(w))).join(', ')} ${unit()} pairs`: '', on.length? `just one ${on.map(w=>fmt(toU(w))).join(', ')} ${unit()}`: ''].filter(Boolean).join(', '); }
@@ -63,7 +64,7 @@ function slotEdit(g,a,t){ const v=t.dataset.v;
   if(g.db.length) g.has.db=1; else delete g.has.db; }
 function viewLoadouts(){
   const d=ui.date, eq=gearOf(d), sets=Object.values(S.gear.sets);
-  if(!S.gear.sets[ui.loSel]) ui.loSel=eq.id; const g=S.gear.sets[ui.loSel], total=WORK_IDS().length, n=unlocks(g);
+  if(!S.gear.sets[ui.loSel]) ui.loSel=eq.id; const g=S.gear.sets[ui.loSel], total=CATALOG().length, n=unlocks(g);
   const back=ui.loFrom&&VIEWS[ui.loFrom]? ui.loFrom: 'profile';
   const cards=sets.map(x=>`<button class="locls${x.id===g.id?' on':''}" data-act="losel" data-g="${x.id}" aria-pressed="${x.id===g.id}">${loIcon(x)}<b>${esc(x.name)}</b><small>${x.id===eq.id?'In use today':x.id===S.gear.def?'Usual':`${unlocks(x)} moves`}</small></button>`).join('')
     +(sets.length<8?`<button class="locls add" data-act="lonew"><span class="loi">${ico('plus')}</span><b>New set</b><small>From a template</small></button>`:'');
@@ -73,7 +74,7 @@ function viewLoadouts(){
   <div class="lolay"><div class="loclasses" role="list">${cards}</div>
     <div class="lodet">
       <section class="card lohero">${loIcon(g,'big')}<div class="lot"><input class="loname" id="loname" value="${esc(g.name)}" maxlength="24" aria-label="Equipment set name"><p class="meta">${g.id===eq.id?`<span class="pill">In use ${d===todayISO()?'today':esc(nice(d,{weekday:'short'}))}</span>`:''}${g.id===S.gear.def?'<span class="pill quiet">Usual</span>':''}</p></div>
-        <div class="unl"><b>${n}<small>/${total}</small></b><span>moves unlocked</span><i class="meter"><i style="width:${n/total*100}%"></i></i></div>
+        <div class="unl"><b>${n}<small>/${total}</small></b><span>moves unlocked<em>lifts, cardio, warm-ups and stretches</em></span><i class="meter"><i style="width:${n/total*100}%"></i></i></div>
         <div class="lrow">${g.id===eq.id? '': `<button class="btn mint" data-act="loequip">Use ${d===todayISO()?'today':'on '+esc(nice(d,{weekday:'long'}))}</button>`}${g.id===S.gear.def?'':'<button class="btn ghost" data-act="lodef">Make it my usual</button>'}</div></section>
       ${pvHTML}
       ${slotsHTML(g,'lo',ui.loDb,true)}

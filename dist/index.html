@@ -3935,6 +3935,8 @@ html:has(body.ses-on),body.ses-on{overscroll-behavior-y:contain}
 #ses .fxl>li:not(.skip) .fxr .xn{background:color-mix(in srgb,var(--good) 18%,transparent);color:var(--good)}
 /* Two views, 360 and Steps: a neutral switch, so the only strong colours on the card are the muscles, the timer and the button */
 #ses .vseg button[aria-pressed=true]{background:rgba(255,255,255,.15);color:#fff}
+/* Equipment: what the move count covers, on its own line */
+.unl span em{display:block;font-style:normal;font-weight:500;font-size:13px}
 
 /* ---------- Muscle map: the big model on the Body page (src/fighero.js) ---------- */
 :root .mmodel .hstage{position:relative;height:clamp(300px,50vh,520px);margin:12px 0 0;border-radius:22px;overflow:hidden;touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;
@@ -15092,7 +15094,7 @@ function cardioWeek(ws){ let sec=0; const today=todayISO();
     for(const it of itemsFor(d)) if(phaseOf(it)==='cardio') sec+=(it.sec||0)*it.sets+(it.rs||0)*Math.max(0,it.sets-1)+(it.reps? it.reps*3*it.sets: 0); }
   return sec; }
 
-function weekCard(ws,days,dows){ const today=todayISO(), doneN=days.filter(x=>x.st==='done').length, planned=days.filter(x=>x.r.L||x.st==='done').length;
+function weekCard(ws,days,dows){ const today=todayISO(), wc=weekCountTxt(weekCount(ws));
   const next=d=>days.filter(x=>x.d>d&&x.d>=today&&x.r.L&&x.st!=='done').map(x=>DOW[dowOf(x.d)]);
   const range=`${nice(ws,{month:'short',day:'numeric'})} to ${nice(addD(ws,6),{month:parseD(ws).getMonth()===parseD(addD(ws,6)).getMonth()?undefined:'short',day:'numeric'})}, ${parseD(addD(ws,6)).getFullYear()}`;
   const rows=days.map(({d,r,st})=>{ const its=r.L? itemsFor(d): [], p=S.progress[d], v= st==='done'&&p&&p.v? p.v: loVol(work(its)), gs=dayGroups(v).slice(0,4), open=ui.wkOpen===d, dl=`<span class="wdy"><b>${DOW[dowOf(d)]}</b><small>${parseD(d).getDate()}</small></span>`;
@@ -15103,7 +15105,7 @@ function weekCard(ws,days,dows){ const today=todayISO(), doneN=days.filter(x=>x.
     const sub= st==='missed'? `<small class="wmv">${to? (hasWork(to)? `Missed. Made up on ${dayName(to)}.`: `Missed. Moved to ${dayName(to)}, a rest day.`): `Missed. Its work moved ${nx.length?'to the days left':'into next week'}.`}</small>`
       : (gs.length? `<span class="wgs">${gs.map(x=>`<i class="g-${x.g}">${x.n}</i>`).join('')}</span>`: '')+(from&&st!=='done'? `<small class="wmv">Moved here from ${dayName(from)}</small>`: '');
     return `<div class="wrow st-${st}${open?' open':''}"><button class="wrh" data-act="wkopen" data-d="${d}" aria-expanded="${open}">${dl}<span class="wmain"><b>${esc(r.L?r.L.name:'Workout')}</b>${sub}</span>${right}<i class="chev" aria-hidden="true">›</i></button>${open? wkBody(d,its,st): ''}</div>`; }).join('');
-  return `<section class="card zone wkc">${ttl('cal','This week','ac',`${range}. ${planned?`${doneN} of ${plural(planned,'workout')} done`:'No workouts'}`)}<div class="wrows">${rows}</div></section>`; }
+  return `<section class="card zone wkc">${ttl('cal','This week','ac',`${range}. ${wc}`)}<div class="wrows">${rows}</div></section>`; }
 // a day opened in place: every move in order, or what was logged
 function wkBody(d,its,st){ const today=todayISO();
   if(st==='done'){ const s=daySummary(d); return `<div class="wbody"><ul class="wlog">${s.rows.map(x=>`<li><b>${esc(EX[x.logs[0].e].name)}</b><span>${esc(logTxt(null,x.logs))}</span></li>`).join('')}</ul><div class="lrow"><button class="btn sm ghost" data-date="${d}">Open the day</button></div></div>`; }
@@ -15463,7 +15465,6 @@ function homeDietStrip(d){ const dm=S.prof.dietMode||'off'; if(dm==='off'||S.pro
     <div class="hd-grid">${cols.map(([v,l])=>`<span><b>${v}</b><small>${l}</small></span>`).join('')}</div></button>`; }
 // This Week momentum dashboard on Home (distinct graphite/charcoal visual surface with 7-day strip, color-tinted group tiles, and cardio progress bar)
 function homeWeekSummary(d){ const ws=wkStart(d), today=todayISO(), ds=wkDates(ws);
-  const doneN=ds.filter(x=>hasWork(x)).length, planN=ds.filter(x=>planOf(x).L||hasWork(x)).length;
   const T= AUTO()? autoTargets(ws): targets(), doneV=wkDoneVol(ws);
   const dots=ds.map((x,i)=>{ const st=dayStatus(x), has=!!planOf(x).L;
     const cls= st==='done'? 'ok': st==='part'? 'part': x===today? 'now': has? 'pl': 'rs';
@@ -15475,7 +15476,7 @@ function homeWeekSummary(d){ const ws=wkStart(d), today=todayISO(), ds=wkDates(w
   const cSec=cardioWeek(ws), cMin=Math.round(cSec/60), cTgt=RX().cardio.wk||0;
   const actMin= typeof weekActCardio==='function'? weekActCardio(ws): 0;
   const totCardio=cMin+actMin, cPct= cTgt? Math.min(100,Math.round(totCardio/cTgt*100)): (totCardio? 100: 0), outNote= typeof actWorkedNote==='function'? actWorkedNote(ws): '';
-  return `<section class="hweek"><div class="hwh"><div><h3>This week</h3><small>${doneN} of ${plural(planN,'workout')} done</small></div><button class="hwgo" data-go="plan"><span>Train</span><i class="chev" aria-hidden="true">›</i></button></div>
+  return `<section class="hweek"><div class="hwh"><div><h3>This week</h3><small>${weekCountTxt(weekCount(ws))}</small></div><button class="hwgo" data-go="plan"><span>Train</span><i class="chev" aria-hidden="true">›</i></button></div>
     <div class="hw7" aria-label="Days this week">${dots}</div>
     <div class="hwgs">${grps}</div>
     <div class="hwc"><div class="hwch"><span>${ico('heart','hrt')}Cardio</span><b>${totCardio}${cTgt?` / ${cTgt}`:''} min${actMin? ` · ${actMin} outside`: ''}</b></div><i class="hwb hwc-b"><b style="width:${cPct}%"></b></i></div>
@@ -16615,8 +16616,9 @@ function moveCard(id,cls){ const ex=EX[id], pc='var(--phase-ink,#7FB5DA)', mm=ex
     ${what? T(318,170,what,21,'text-anchor="middle" class="rct"'): ''}${ex.uni? T(318,198,'Each side',17,'text-anchor="middle" class="rcs"'): ''}</svg>`; }
 
 /* ---------- Loadouts: like custom classes. Pick one from the list, see what's in it, change it, equip it. ---------- */
-const WORK_IDS=()=>Object.keys(EX).filter(k=>!EX[k].warm||EX[k].ph==='cardio');
-const unlocks=g=>WORK_IDS().filter(k=>avail(k,g)).length;
+// every move in the app, the same number the Exercises page shows: lifts, cardio, warm-ups, stretches and recovery
+const CATALOG=()=>Object.keys(EX);
+const unlocks=g=>CATALOG().filter(k=>avail(k,g)).length;
 const SLOT_GROUPS=[
   ['Free weights & bars',['db','barbell','ez_bar','kettlebell','bands']],
   ['Racks, benches & calisthenics',['bench','rack','smith','pullup','dip_bar','landmine','rings','parallettes','sliders','chair','table','step']],
@@ -16624,8 +16626,8 @@ const SLOT_GROUPS=[
   ['Cardio & turf',['out','treadmill','stair_climber','elliptical','bike','rower','skierg','sled','ropes','rope']],
   ['Recovery tools',['foam_roller','massageball','massagegun']],
   ['Spa and pool',['sauna','steam','coldplunge','tub','pool']]];
-// pieces prepped for future packs (cardio/turf Pack D & swim distance logging)
-const SOON=new Set(['pool','stair_climber','elliptical','skierg','sled','ropes']);
+// pieces no move uses yet, read from the catalog so it can't go stale
+const USED_GEAR=new Set(Object.keys(EX).flatMap(k=>[...((NEED[k]||{}).need||[]).flat(),(NEED[k]||{}).load||''])), SOON=new Set(EQUIP.map(x=>x[0]).filter(k=>!USED_GEAR.has(k)&&!REC_GEAR.includes(k)&&k!=='db'&&!EQ_ALIAS.some(a=>a.includes(k)&&a.some(z=>USED_GEAR.has(z)))));
 const isOne=(g,w)=>(g.one||[]).some(o=>Math.abs(o-w)<.01);
 function dbSummary(g){ if(!(g.has.db&&g.db.length)) return 'None'; const pr=g.db.filter(w=>!isOne(g,w)), on=g.db.filter(w=>isOne(g,w));
   return [pr.length? `${pr.map(w=>fmt(toU(w))).join(', ')} ${unit()} pairs`: '', on.length? `just one ${on.map(w=>fmt(toU(w))).join(', ')} ${unit()}`: ''].filter(Boolean).join(', '); }
@@ -16679,7 +16681,7 @@ function slotEdit(g,a,t){ const v=t.dataset.v;
   if(g.db.length) g.has.db=1; else delete g.has.db; }
 function viewLoadouts(){
   const d=ui.date, eq=gearOf(d), sets=Object.values(S.gear.sets);
-  if(!S.gear.sets[ui.loSel]) ui.loSel=eq.id; const g=S.gear.sets[ui.loSel], total=WORK_IDS().length, n=unlocks(g);
+  if(!S.gear.sets[ui.loSel]) ui.loSel=eq.id; const g=S.gear.sets[ui.loSel], total=CATALOG().length, n=unlocks(g);
   const back=ui.loFrom&&VIEWS[ui.loFrom]? ui.loFrom: 'profile';
   const cards=sets.map(x=>`<button class="locls${x.id===g.id?' on':''}" data-act="losel" data-g="${x.id}" aria-pressed="${x.id===g.id}">${loIcon(x)}<b>${esc(x.name)}</b><small>${x.id===eq.id?'In use today':x.id===S.gear.def?'Usual':`${unlocks(x)} moves`}</small></button>`).join('')
     +(sets.length<8?`<button class="locls add" data-act="lonew"><span class="loi">${ico('plus')}</span><b>New set</b><small>From a template</small></button>`:'');
@@ -16689,7 +16691,7 @@ function viewLoadouts(){
   <div class="lolay"><div class="loclasses" role="list">${cards}</div>
     <div class="lodet">
       <section class="card lohero">${loIcon(g,'big')}<div class="lot"><input class="loname" id="loname" value="${esc(g.name)}" maxlength="24" aria-label="Equipment set name"><p class="meta">${g.id===eq.id?`<span class="pill">In use ${d===todayISO()?'today':esc(nice(d,{weekday:'short'}))}</span>`:''}${g.id===S.gear.def?'<span class="pill quiet">Usual</span>':''}</p></div>
-        <div class="unl"><b>${n}<small>/${total}</small></b><span>moves unlocked</span><i class="meter"><i style="width:${n/total*100}%"></i></i></div>
+        <div class="unl"><b>${n}<small>/${total}</small></b><span>moves unlocked<em>lifts, cardio, warm-ups and stretches</em></span><i class="meter"><i style="width:${n/total*100}%"></i></i></div>
         <div class="lrow">${g.id===eq.id? '': `<button class="btn mint" data-act="loequip">Use ${d===todayISO()?'today':'on '+esc(nice(d,{weekday:'long'}))}</button>`}${g.id===S.gear.def?'':'<button class="btn ghost" data-act="lodef">Make it my usual</button>'}</div></section>
       ${pvHTML}
       ${slotsHTML(g,'lo',ui.loDb,true)}
@@ -17667,6 +17669,19 @@ function autoFold(){ if(!S||!S.prof.done||AUTO()) return; const today=todayISO()
 const dxOf=d=>(AUTO()? S.dayx: S.overrides)[d]||null;
 const mvOf=d=>{ const X=dxOf(d); return X&&X.mv||null; };
 const mvNo=d=>{ const X=dxOf(d); return X&&X.mvno||null; };
+/* a week's workouts, each counted once. A missed workout that moved whole to another day counts there, not on both days.
+   planned: this week's workouts, wherever in the week they are now. One that moved into next week still counts here, and is
+   done once it's made up there. done: how many of those are done (today's counts once it's finished).
+   extra: workouts done on top of the plan: a day off you trained on, or last week's workout made up this week. */
+const dayWorked=d=> d<todayISO()? hasWork(d): dayStatus(d)==='done';
+function weekCount(ws){ const o={planned:0,done:0,extra:0}, end=addD(ws,6), inWk=x=>x>=ws&&x<=end;
+  for(const d of wkDates(ws)){ const r=planOf(d), from=mvOf(d), to=S.missed[d], went=!hasWork(d)&&to&&to!==d&&mvOf(to)? to: null, w=dayWorked(d);
+    if(!r.L||r.bonus){ if(w&&!(r.L&&r.L.rec)) o.extra++; continue; }
+    if(went&&inWk(went)) continue;
+    if(from&&!inWk(from)){ if(w) o.extra++; continue; }
+    o.planned++; if(w||(went&&dayWorked(went))) o.done++; }
+  return o; }
+const weekCountTxt=c=> `${c.planned? `${c.done} of ${plural(c.planned,'workout')} done`: c.extra? '': 'No workouts'}${c.extra? `${c.planned?', plus ':''}${c.extra} extra`: ''}`;
 // nothing points at this day any more (its moved workout was taken back out)
 const unmove=d=>{ for(const k in S.missed) if(S.missed[k]===d) delete S.missed[k]; };
 let moveKey='';

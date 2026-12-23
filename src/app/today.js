@@ -80,7 +80,6 @@ function homeDietStrip(d){ const dm=S.prof.dietMode||'off'; if(dm==='off'||S.pro
     <div class="hd-grid">${cols.map(([v,l])=>`<span><b>${v}</b><small>${l}</small></span>`).join('')}</div></button>`; }
 // This Week momentum dashboard on Home (distinct graphite/charcoal visual surface with 7-day strip, color-tinted group tiles, and cardio progress bar)
 function homeWeekSummary(d){ const ws=wkStart(d), today=todayISO(), ds=wkDates(ws);
-  const doneN=ds.filter(x=>hasWork(x)).length, planN=ds.filter(x=>planOf(x).L||hasWork(x)).length;
   const T= AUTO()? autoTargets(ws): targets(), doneV=wkDoneVol(ws);
   const dots=ds.map((x,i)=>{ const st=dayStatus(x), has=!!planOf(x).L;
     const cls= st==='done'? 'ok': st==='part'? 'part': x===today? 'now': has? 'pl': 'rs';
@@ -92,7 +91,7 @@ function homeWeekSummary(d){ const ws=wkStart(d), today=todayISO(), ds=wkDates(w
   const cSec=cardioWeek(ws), cMin=Math.round(cSec/60), cTgt=RX().cardio.wk||0;
   const actMin= typeof weekActCardio==='function'? weekActCardio(ws): 0;
   const totCardio=cMin+actMin, cPct= cTgt? Math.min(100,Math.round(totCardio/cTgt*100)): (totCardio? 100: 0), outNote= typeof actWorkedNote==='function'? actWorkedNote(ws): '';
-  return `<section class="hweek"><div class="hwh"><div><h3>This week</h3><small>${doneN} of ${plural(planN,'workout')} done</small></div><button class="hwgo" data-go="plan"><span>Train</span><i class="chev" aria-hidden="true">›</i></button></div>
+  return `<section class="hweek"><div class="hwh"><div><h3>This week</h3><small>${weekCountTxt(weekCount(ws))}</small></div><button class="hwgo" data-go="plan"><span>Train</span><i class="chev" aria-hidden="true">›</i></button></div>
     <div class="hw7" aria-label="Days this week">${dots}</div>
     <div class="hwgs">${grps}</div>
     <div class="hwc"><div class="hwch"><span>${ico('heart','hrt')}Cardio</span><b>${totCardio}${cTgt?` / ${cTgt}`:''} min${actMin? ` · ${actMin} outside`: ''}</b></div><i class="hwb hwc-b"><b style="width:${cPct}%"></b></i></div>

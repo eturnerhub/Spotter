@@ -2137,3 +2137,5 @@ html:has(body.ses-on),body.ses-on{overscroll-behavior-y:contain}
 #ses .fxl>li:not(.skip) .fxr .xn{background:color-mix(in srgb,var(--good) 18%,transparent);color:var(--good)}
 /* Two views, 360 and Steps: a neutral switch, so the only strong colours on the card are the muscles, the timer and the button */
 #ses .vseg button[aria-pressed=true]{background:rgba(255,255,255,.15);color:#fff}
+/* Equipment: what the move count covers, on its own line */
+.unl span em{display:block;font-style:normal;font-weight:500;font-size:13px}
