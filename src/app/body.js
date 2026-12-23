@@ -251,6 +251,16 @@ function dietAndWeighCard(ft){ const dm=S.prof.dietMode||'off', W=Array.isArray(
   return `<section class="card zone">${ttl('leaf','Diet & weekly weigh-ins','gold',ft.preg?'Daily targets for pregnancy':ft.lact?'Lactation fueling active':ft.teen?'Growth-safe fueling active':dm==='off'?'Off — tap Simple or Full macros to turn on':'Daily fueling & weight trend')}
     ${modeSeg}${targetsHTML}${wiHTML}
     <p class="note sm">${ft.rough?'Add your age and sex in Body & Measurements for a closer estimate. ':''}Estimates from your height, weight, and training — not medical advice.</p></section>`; }
+function healthModesCard(){ const p=S.prof, sub=inclusiveLine(p), lims=(p.limits||[]).map(k=>LIMITS[k]?LIMITS[k].n:k);
+  const pills=[];
+  if(teenOn(p)) pills.push('Teen Mode (13–17)');
+  if(seniorOn(p)) pills.push('Senior / Longevity');
+  if(adaptOf(p)!=='none') pills.push(ADAPT_N[adaptOf(p)]+(adaptOf(p)==='one_arm'||adaptOf(p)==='one_leg'?` (${p.adaptSide==='l'?'Left':'Right'})`:''));
+  if(lims.length) pills.push(`Protecting: ${listJoin(lims)}`);
+  return `<section class="card zone">${ttl('body','Age, adaptive & safety modes','pull',sub==='Standard'?'Teen, Senior / Longevity, Seated, One-Arm, One-Leg & joint limits':sub)}
+    <p class="note">${pills.length?'Active adaptations automatically filter moves, pacing, and fueling to match your needs.':'Tailor workouts for ages 13–17, 60+ longevity, seated / wheelchair training, single-limb training, or joint limits.'}</p>
+    ${pills.length?`<div class="chips sm">${pills.map(f=>`<span class="chip" aria-pressed="true">${esc(f)}</span>`).join('')}</div>`:''}
+    <div class="lrow"><button class="btn ghost sm" data-act="safetyopen">Manage modes &amp; limits</button></div></section>`; }
 function viewBody(){ const c=trainCtx(), st=stageOf(c), today=todayISO(), ft=foodTargets(today);
   const pos=stagePos(c.weeks);
   const stageBar=`<div class="stg"><i class="stgf" style="width:${pos}%"></i>${STAGE_MARKS.map(([w,l],i)=>`<span style="left:${STAGE_AT[i]}%"><b></b><small>${l}</small></span>`).join('')}<em style="left:${pos}%"></em></div>`;
@@ -270,6 +280,7 @@ function viewBody(){ const c=trainCtx(), st=stageOf(c), today=todayISO(), ft=foo
       ${liftsCard()}</div>
     <div>
       ${dietAndWeighCard(ft)}
+      ${healthModesCard()}
       ${healthStageCard()}
       <details class="card sup bsrc"><summary>Sources</summary><ul class="src">
         <li>Early strength gains are mainly neural: Škarabot et al. 2021, European Journal of Applied Physiology.</li>

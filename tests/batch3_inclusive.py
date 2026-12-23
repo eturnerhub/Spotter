@@ -317,8 +317,45 @@ with sync_playwright() as p:
     })()""")
     ok(t6['open'] and t6['hasTeen'] and t6['hasSenior'] and t6['hasAdapt'] and len(t6['clips']) == 0, f"Body & Safety sheet displays all Batch 3 controls with 0 clips at 390x844 (clips={t6['clips']})")
 
+    # ---------- 6. Age change refreshes cached workouts + Senior/Skill gating + Discoverability ----------
+    t7 = J(pg, """(()=>{
+      const gGym = cleanGearSet('gym6', GEAR_PRESETS.gym);
+      S.gear.sets = { gym6: gGym }; S.gear.def = 'gym6';
+      S.prof.age = 28; S.prof.exp = 'reg'; S.prof.push = 'top'; S.prof.pull = 'some'; S.prof.jog = 'twenty';
+      S.prof.teenMode = 0; S.prof.seniorMode = 0; S.prof.seniorOff = 0; S.prof.adapt = 'none'; S.prof.impactOv = 0;
+      S.prof.limits = []; S.prof.stage = ''; S.prof.bone = 0; S.progress = {}; S.gen = {}; S.dayx = {}; GENV++;
+      const d = todayISO();
+      // Simulate cached unstarted workout with pistol_squat
+      S.gen[d] = { name: 'Cached Lower', type: 'lower', mins: 45, light: 0, dl: 0,
+        items: [{ id:'c1', ex:'pistol_squat', sets:3, reps:5, wt:'bw' }, { id:'c2', ex:'back_squat', sets:3, reps:8, wt:'135' }],
+        pg: {}, why: [] };
+      // Open Body & Measurements sheet, change age to 68, call saveBody()
+      openBodySheet();
+      const hasBodyLink = ($('#sheet') && $('#sheet').textContent || '').includes('Senior, Teen & Adaptive Modes');
+      $('#bage').value = '68';
+      saveBody();
+      const cacheCleared = !S.gen[d];
+      const limAfterAge = limSet(d);
+      const pistolBlocked = limAfterAge.has('pistol_squat') && limAfterAge.has('dragon_flag_negative');
+      const backSquatKept = !limAfterAge.has('back_squat');
+      // Now explicitly toggle Senior / Longevity Mode ON -> 100% senior_ok lifts
+      S.prof.seniorMode = 1; S.prof.seniorOff = 0; unlockUpcoming();
+      const limExplicit = limSet(d);
+      const explicitStrict = limExplicit.has('back_squat') && limExplicit.has('pistol_squat');
+      // Check Health tab card & Side Drawer label
+      closeSheet();
+      go('progress');
+      const healthHasCard = ($('#main') && $('#main').textContent || '').includes('Age, adaptive & safety modes') && !!$('[data-act="safetyopen"]');
+      const drawerHasLabel = drawerHTML().includes('Limits, Age &amp; Adaptive Modes');
+      return { hasBodyLink, cacheCleared, pistolBlocked, backSquatKept, explicitStrict, healthHasCard, drawerHasLabel };
+    })()""")
+    ok(t7['cacheCleared'] and t7['pistolBlocked'] and t7['backSquatKept'], f"Age -> 68 via saveBody() immediately refreshes cached workout, blocks pistol squats/extreme skills, keeps back_squat for experienced 68yo ({t7})")
+    ok(t7['explicitStrict'], f"Explicit Senior / Longevity Mode toggle enforces full senior_ok filtering even for experienced lifters ({t7['explicitStrict']})")
+    ok(t7['hasBodyLink'] and t7['healthHasCard'] and t7['drawerHasLabel'], f"Discoverability: Health tab card ({t7['healthHasCard']}), Body & Measurements shortcut ({t7['hasBodyLink']}), Drawer label ({t7['drawerHasLabel']})")
+
     ok(len(errs) == 0, f"Zero runtime console errors ({errs})")
     b.close()
 
 print('BAD', bad)
 sys.exit(1 if bad else 0)
+

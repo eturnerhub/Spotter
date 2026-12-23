@@ -415,13 +415,15 @@ function isTwoSided(exOrId,p){ const k=typeof exOrId==='string'? exOrId: (exOrId
 const SEATED_NO=new Set(['bike_ride','rowing','rower_z2','rower_500m_int','spin_bike_z2','spin_bike_climb_int','air_bike_steady','air_bike_sprint_int','recumbent_bike_flush','seated_hip_ham_mob','bal_foot_doming','lacrosse_ball_foot','rec_ball_plantar','rec_theragun_calves','rec_theragun_quads','rec_theragun_hamstrings','rec_theragun_glutes','bb_incline_bench','smith_incline_press','landmine_chest_press','tuck_l_sit','one_leg_l_sit','floor_l_sit']);
 const ONE_ARM_NO=new Set(['bb_deadlift','back_squat','bb_front_squat','bb_rdl','bb_good_morning','trap_bar_deadlift','bb_hip_thrust','smith_squat','smith_bss','db_bent_row','plank','mountain_climber','burpee','inchworm','rock_back','yog_downward_dog','jump_rope','battle_rope_slams','heavy_sled_push','farmers_carry','bear_hug_carry','ab_wheel_rollout','hanging_leg_raise','hanging_knee_raise','captains_chair_raise']);
 const ONE_LEG_NO=new Set(['bb_ohp','standing_ohp','bb_row','bb_pendlay_row','db_bent_row','landmine_chest_press','landmine_meadows_row','landmine_press_sa','jumping_jacks','march_in_place','easy_jog','treadmill_easy_run','treadmill_hill_int','outdoor_tempo_run','high_knees','jump_rope','burpee','stair_climber_steady','stair_climber_int','elliptical_cruise','heavy_sled_push','backward_sled_drag','farmers_carry','farmers_walk_shuttle','bear_hug_carry','box_jump_step_down','ply_squat_jump','ply_broad_jump','ply_lateral_skater','ply_box_jump','ath_pogo_hop','ath_fast_feet','ath_lateral_shuffle','lnd_snap_down','lnd_step_off_stick','lnd_mini_jump_stick','lnd_broad_hop_stick','lnd_lateral_hop_stick','lnd_quarter_turn_stick']);
+const SENIOR_CAP_NO=new Set(['pistol_squat','assisted_pistol_squat','box_pistol_squat','shrimp_squat','wall_handstand_hold','wall_handstand_push_up','pseudo_planche_push_up','archer_push_up','archer_pull_up','lsit_pull_up','front_lever_tuck','dragon_flag_negative','floor_l_sit','one_leg_l_sit','crow_pose','eccentric_nordic_curl','assisted_nordic_curl','kb_snatch','ply_box_jump','box_jump_step_down']);
 function inclusiveLim(p){ p=p||(typeof S!=='undefined'&&S?S.prof:{}); const out=[];
-  const teen=teenOn(p), sen=seniorOn(p)&&!seniorCapable(p)&&!p.impactOv, ad=adaptOf(p);
-  if(!teen&&!sen&&ad==='none') return out;
+  const teen=teenOn(p), senOn=seniorOn(p), senFull=senOn&&(!!p.seniorMode||!seniorCapable(p))&&!p.impactOv, senCap=senOn&&!senFull&&!p.impactOv, ad=adaptOf(p);
+  if(!teen&&!senFull&&!senCap&&ad==='none') return out;
   for(const [k,ex] of Object.entries(EX)){
     const ic=ex.inc||{};
     if(teen&&p.exp!=='reg'&&ic.teen_ok!==1){ out.push(k); continue; }
-    if(sen&&ic.senior_ok!==1){ out.push(k); continue; }
+    if(senFull&&ic.senior_ok!==1){ out.push(k); continue; }
+    if(senCap&&SENIOR_CAP_NO.has(k)){ out.push(k); continue; }
     if(ad==='seated'){ if(ic.seated_ok!==1||SEATED_NO.has(k)||exRegion(k)==='lower'||ex.cat==='Legs'){ out.push(k); continue; } }
     else if(ad==='one_arm'){
       const reg=exRegion(k), isUp=reg==='upper'||ex.cat==='Push'||ex.cat==='Pull';

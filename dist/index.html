@@ -12305,13 +12305,15 @@ function isTwoSided(exOrId,p){ const k=typeof exOrId==='string'? exOrId: (exOrId
 const SEATED_NO=new Set(['bike_ride','rowing','rower_z2','rower_500m_int','spin_bike_z2','spin_bike_climb_int','air_bike_steady','air_bike_sprint_int','recumbent_bike_flush','seated_hip_ham_mob','bal_foot_doming','lacrosse_ball_foot','rec_ball_plantar','rec_theragun_calves','rec_theragun_quads','rec_theragun_hamstrings','rec_theragun_glutes','bb_incline_bench','smith_incline_press','landmine_chest_press','tuck_l_sit','one_leg_l_sit','floor_l_sit']);
 const ONE_ARM_NO=new Set(['bb_deadlift','back_squat','bb_front_squat','bb_rdl','bb_good_morning','trap_bar_deadlift','bb_hip_thrust','smith_squat','smith_bss','db_bent_row','plank','mountain_climber','burpee','inchworm','rock_back','yog_downward_dog','jump_rope','battle_rope_slams','heavy_sled_push','farmers_carry','bear_hug_carry','ab_wheel_rollout','hanging_leg_raise','hanging_knee_raise','captains_chair_raise']);
 const ONE_LEG_NO=new Set(['bb_ohp','standing_ohp','bb_row','bb_pendlay_row','db_bent_row','landmine_chest_press','landmine_meadows_row','landmine_press_sa','jumping_jacks','march_in_place','easy_jog','treadmill_easy_run','treadmill_hill_int','outdoor_tempo_run','high_knees','jump_rope','burpee','stair_climber_steady','stair_climber_int','elliptical_cruise','heavy_sled_push','backward_sled_drag','farmers_carry','farmers_walk_shuttle','bear_hug_carry','box_jump_step_down','ply_squat_jump','ply_broad_jump','ply_lateral_skater','ply_box_jump','ath_pogo_hop','ath_fast_feet','ath_lateral_shuffle','lnd_snap_down','lnd_step_off_stick','lnd_mini_jump_stick','lnd_broad_hop_stick','lnd_lateral_hop_stick','lnd_quarter_turn_stick']);
+const SENIOR_CAP_NO=new Set(['pistol_squat','assisted_pistol_squat','box_pistol_squat','shrimp_squat','wall_handstand_hold','wall_handstand_push_up','pseudo_planche_push_up','archer_push_up','archer_pull_up','lsit_pull_up','front_lever_tuck','dragon_flag_negative','floor_l_sit','one_leg_l_sit','crow_pose','eccentric_nordic_curl','assisted_nordic_curl','kb_snatch','ply_box_jump','box_jump_step_down']);
 function inclusiveLim(p){ p=p||(typeof S!=='undefined'&&S?S.prof:{}); const out=[];
-  const teen=teenOn(p), sen=seniorOn(p)&&!seniorCapable(p)&&!p.impactOv, ad=adaptOf(p);
-  if(!teen&&!sen&&ad==='none') return out;
+  const teen=teenOn(p), senOn=seniorOn(p), senFull=senOn&&(!!p.seniorMode||!seniorCapable(p))&&!p.impactOv, senCap=senOn&&!senFull&&!p.impactOv, ad=adaptOf(p);
+  if(!teen&&!senFull&&!senCap&&ad==='none') return out;
   for(const [k,ex] of Object.entries(EX)){
     const ic=ex.inc||{};
     if(teen&&p.exp!=='reg'&&ic.teen_ok!==1){ out.push(k); continue; }
-    if(sen&&ic.senior_ok!==1){ out.push(k); continue; }
+    if(senFull&&ic.senior_ok!==1){ out.push(k); continue; }
+    if(senCap&&SENIOR_CAP_NO.has(k)){ out.push(k); continue; }
     if(ad==='seated'){ if(ic.seated_ok!==1||SEATED_NO.has(k)||exRegion(k)==='lower'||ex.cat==='Legs'){ out.push(k); continue; } }
     else if(ad==='one_arm'){
       const reg=exRegion(k), isUp=reg==='upper'||ex.cat==='Push'||ex.cat==='Pull';
@@ -13485,7 +13487,7 @@ function RX(pp){ const p=pp||S.prof, b=S.body;
   wk*={auto:1,more:1.5,less:.5,off:0}[p.cardio||'auto']; wk*=1+.25*fbBias().card; wk=Math.max(0,Math.round(wk/5)*5);
   // low impact: capability-first joint cushion (never a standalone weight/BMI or age cutoff for experienced lifters) + explicit joint/bone/walk signals
   const cushion=jointCushion(p,B);
-  const ageLow=(age>=55||sen)&&!senCap&&!p.impactOv;
+  const ageLow=((age>=55||sen)&&(!senCap||!!p.seniorMode))&&!p.impactOv;
   const low= lim.includes('knee')||lim.includes('back')||!!p.bone||ageLow||p.jog==='walk'||cushion||ad==='seated'||ad==='one_leg';
   if(cushion) why.push(['heart','Joint-friendly impact default','Starting with low-impact cardio and supported strength moves to keep joints comfortable while building a base. You can adjust impact anytime in Body & Safety.']);
   // (endurance as your main focus keeps it steady: long easy cardio builds the base distance needs)
@@ -14313,15 +14315,18 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
   const fams=()=>new Set(items.map(x=>FAM[x.ex]).filter(Boolean));
   const HINGE_SPINE=new Set(['bb_rdl','db_rdl','bb_deadlift','kb_deadlift','single_leg_rdl','good_morning','bb_good_morning','kb_swing','bb_row','bb_pendlay_row','db_bent_row']);
   const baseG=S.gear&&S.gear.sets[S.gear.def], delta=deltaGearBetween(g,baseG), useNew=delta.size>0&&!(X.newGear===0);
-  const add=(slot,force)=>{ const fm=fams(), pool=(SLOT[slot]||[]).filter(k=>EX[k]&&!EX[k].warm&&!used.has(k)&&!(FAM[k]&&fm.has(FAM[k]))&&!lim.has(k)&&avail(k,g)&&!loadsTired(k)&&mLevel(topM(k),ws)!==-2);
+  const add=(slot,force)=>{ const fm=fams(), tPref=new Set(Object.values((S.pref&&S.pref.tree)||{}));
+    const treeLocked=k=>{ const ex=EX[k]; if(!ex||!ex.tree||(ex.tier||1)<5||ex.eq!=='bw') return false;
+      if(tPref.has(k)) return false;
+      const H=exHist(); return !(H[k]&&H[k].length)&&!(ex.prereq&&H[ex.prereq]&&H[ex.prereq].length); };
+    const pool=(SLOT[slot]||[]).filter(k=>EX[k]&&!EX[k].warm&&!used.has(k)&&!(FAM[k]&&fm.has(FAM[k]))&&!lim.has(k)&&!treeLocked(k)&&avail(k,g)&&!loadsTired(k)&&mLevel(topM(k),ws)!==-2);
     let c=pool.filter(k=>Object.entries(EX[k].m).some(([m,w])=>w>=.5&&(rem[m]||0)>=(force?1.5:1))&&gain(k)>=1.5); if(!c.length) return false;
     const spareK=k=>((R.spare||X.hard===2||(SG&&SG.ms.has('lower_back')&&SG.lvl<.5)||(AG&&AG.hingeSwap))&&(EX[k].m.lower_back||0)>=.5)||(AG&&AG.hingeSwap&&HINGE_SPINE.has(k));
     if(c.some(k=>!spareK(k))) c=c.filter(k=>!spareK(k));
-    // Senior Mode (non-experienced): prefer senior_ok:1 moves ahead of more complex lifts
-    if(sen&&!senCap){ const sn=c.filter(k=>EX[k].inc&&EX[k].inc.senior_ok===1); if(sn.length) c=sn; }
+    // Senior Mode (explicit opt-in or non-experienced): prefer senior_ok:1 moves ahead of more complex lifts
+    if(sen&&(!senCap||S.prof.seniorMode)){ const sn=c.filter(k=>EX[k].inc&&EX[k].inc.senior_ok===1); if(sn.length) c=sn; }
     // bodyweight as your main focus: push-ups, pull-ups and dips before the weighted versions
     if(dLv('calis')==='main'){ const bw=c.filter(isBwMove); if(bw.length) c=bw.concat(c.filter(k=>!isBwMove(k))); }
-    const tPref=new Set(Object.values((S.pref&&S.pref.tree)||{}));
     // newly available gym gear: prioritize deltaGear moves (barbells, cables, machines) ahead of home DB/BW defaults and history lock-in
     const dc= useNew? c.filter(k=>exUsesDelta(k,delta,g,baseG)): [];
     const bc= delta.size>0&&!useNew&&baseG? c.filter(k=>avail(k,baseG)): [];
@@ -14473,6 +14478,7 @@ function lockDay(d,any){ if(S.gen[d]) return; const r=planOf(d); if(!r.L||r.bonu
 // rebuilt, started over or opened again with nothing done, it goes back to its own part. The order inside a part stays
 const unjump=d=>{ const p=S.progress[d]; if(p) delete p.jp; };
 const unlockDay=d=>{ const p=S.progress[d]; if(p&&logCount(p)) return; unjump(d); delete S.gen[d]; };
+const unlockUpcoming=()=>{ const t=todayISO(); for(const d of Object.keys(S.gen||{})) if(d>=t) unlockDay(d); unlockDay(t); GENV++; };
 /* Refresh unstarted exercises when switching loadouts or toggling "Prioritize new gym gear":
    - If nothing has been logged today, drop the day lock so genDay0 rebuilds cleanly.
    - If some sets are already logged, preserve every started exercise untouched and regenerate ONLY unstarted lifts. */
@@ -16938,6 +16944,7 @@ function viewProfile(){ const p=S.prof, b=S.body, B=badgeList(), got=B.filter(x=
       <button class="zrow prow" data-act="kindopen"><span class="zi"><b>How hands-on</b><small>${esc(KINDS[kindOf()].n)}</small></span><i class="chev" aria-hidden="true">›</i></button>
       <button class="zrow prow" data-act="trainopen"><span class="zi"><b>What you train</b><small>${esc(trainLine())}</small></span><i class="chev" aria-hidden="true">›</i></button>
       <button class="zrow prow" data-act="stageopen"><span class="zi"><b>Cycle and life stage</b><small>${esc(lifeLine())}</small></span><i class="chev" aria-hidden="true">›</i></button>
+      <button class="zrow prow" data-act="safetyopen"><span class="zi"><b>Age, adaptive &amp; safety modes</b><small>${esc(inclusiveLine())}</small></span><i class="chev" aria-hidden="true">›</i></button>
       <button class="zrow prow" data-act="lifeopen"><span class="zi"><b>Your daily life</b><small><i class="lfdot" style="--lc:${lifeBand(lifeOf()).c}"></i>${lifeOf()} of 10: ${esc(lifeBand(lifeOf()).n)}${(S.prof.lifeT||[]).length?`, ${esc(listJoin(S.prof.lifeT.map(t=>LIFE_T[t].toLowerCase())))}`:''}</small></span><i class="chev" aria-hidden="true">›</i></button></div></section>
     ${zone('up','Where you\'re starting','push','Picks which version of each move you get, and where the reps start',['exp','push','pull','jog'])}
     ${zone('body','How you move','gold','Picks moves your body can get into today, and works on the rest',['hinge','squat','ovh'])}
@@ -16999,11 +17006,24 @@ function restoreBackup(txt){ let d=null; try{ d=JSON.parse(String(txt||'').trim(
     S=was.S; LOADERR=was.err; BUILD=was.build; GENV++;
     try{ if(was.raw!=null) localStorage.setItem(KEY,was.raw); else localStorage.removeItem(KEY); if(was.rescue!=null) localStorage.setItem(KEY+':rescue',was.rescue); }catch(e){}
     render(); }); }
-function saveBody(){ const b=S.body, g=id=>$('#'+id), p=S.prof;
-  if(g('bcm')){ const cm=+g('bcm').value; if(cm>=137&&cm<=229) b.hIn=Math.round(cm/2.54); } else b.hIn=Math.min(90,Math.max(54,(+g('bft').value)*12+(+g('bin').value)));
-  const lb=fromU(parseFloat(g('blb').value)); if(lb>=80&&lb<=450){ b.lb=Math.round(lb*10)/10; b.goal=b.lb; }
-  p.name=(g('bname').value||'').trim().slice(0,20); p.sex=g('bsex').value; const age=Math.round(+g('bage').value); p.age= age>=13&&age<=100? age: 0;
-  BUILD=calcBuild(b,false); persist(); render(); }
+function saveBody(){ const b=S.body, g=id=>$('#'+id), p=S.prof, prevAge=+p.age||0;
+  if(g('bcm')){ const cm=+g('bcm').value; if(cm>=137&&cm<=229) b.hIn=Math.round(cm/2.54); } else if(g('bft')&&g('bin')) b.hIn=Math.min(90,Math.max(54,(+g('bft').value)*12+(+g('bin').value)));
+  if(g('blb')){ const lb=fromU(parseFloat(g('blb').value)); if(lb>=80&&lb<=450){ b.lb=Math.round(lb*10)/10; b.goal=b.lb; } }
+  if(g('bname')) p.name=(g('bname').value||'').trim().slice(0,20);
+  if(g('bsex')) p.sex=g('bsex').value;
+  if(g('bage')){ const age=Math.round(+g('bage').value); p.age= age>=13&&age<=100? age: 0; }
+  const newAge=+p.age||0;
+  if(newAge!==prevAge){
+    if(newAge>=60&&prevAge<60) p.seniorOff=0;
+    if(typeof unlockUpcoming==='function') unlockUpcoming(); else { unlockDay(todayISO()); GENV++; }
+  }
+  BUILD=calcBuild(b,false); persist(); render();
+  if(newAge!==prevAge){
+    if(!$('#sheet').hidden&&$('#bage')) reSheet(openBodySheet);
+    if(newAge>=60&&prevAge<60) toast('Age updated — Senior / Longevity Mode active. Workouts refreshed.');
+    else if(newAge>=13&&newAge<=17&&!(prevAge>=13&&prevAge<=17)) toast('Age updated — Teen Mode active (8–15 reps & growth-safe fueling).');
+    else toast('Age updated. Unstarted workouts refreshed.');
+  } }
 /* rebuild: show the new plan first, then replace on request */
 function openRebuild(days){ const g=S.gear.sets[S.gear.def], prof= days? Object.assign({},S.prof,{days}): S.prof, P=buildPlan(prof,g,S.body.focus), v=weekVol(P), los=[...new Set(P.week.filter(Boolean))];
   ui.rebuilt=P; ui.rebuiltDays=days||null;
@@ -17172,7 +17192,7 @@ function drawerHTML(){ const g=gearOf(todayISO()), pf=PFOCUS[pfocusOf()], vr=VAR
       </section>
       <section class="drgrp"><h4>Body &amp; Safety</h4>
         ${row('body','body','Body & Measurements',`${hTxt(S.body.hIn)} · ${fmt(toU(S.body.lb))} ${unit()}`)}
-        ${row('safety','heart','Joint Limits & Life Stage',`${(S.prof.limits||[]).length? plural(S.prof.limits.length,'limit'): 'No joint limits'} · ${inclusiveLine()!=='Standard'? inclusiveLine(): lifeLine()}`)}
+        ${row('safety','heart','Limits, Age & Adaptive Modes',`${(S.prof.limits||[]).length? plural(S.prof.limits.length,'limit'): 'No joint limits'} · ${inclusiveLine()!=='Standard'? inclusiveLine(): lifeLine()}`)}
       </section>
       <section class="drgrp"><h4>App Settings</h4>
         ${row('prefs','gear','Display & Coaching Preferences',`${S.unit} · Rest ${restLab().toLowerCase()}`)}
@@ -17213,9 +17233,10 @@ function openBodySheet(){ const p=S.prof, b=S.body;
       <label class="zrow pf"><b>Weight</b><span class="two"><input id="blb" type="number" inputmode="decimal" value="${fmt(toU(b.lb))}">${unit()}</span></label>
       <label class="zrow pf"><b>Sex</b><select id="bsex"><option value="">Rather not say</option><option value="m"${p.sex==='m'?' selected':''}>Male</option><option value="f"${p.sex==='f'?' selected':''}>Female</option><option value="x"${p.sex==='x'?' selected':''}>Another</option></select></label>
       <label class="zrow pf"><b>Age</b><input id="bage" type="number" inputmode="numeric" min="13" max="100" value="${p.age||''}" placeholder="Optional"></label></div>
+    <div class="zrows"><button class="zrow prow" data-act="safetyopen"><span class="zi"><b>Senior, Teen &amp; Adaptive Modes</b><small>${esc(inclusiveLine(p))} · Tap to customize modes or joint limits</small></span><i class="chev" aria-hidden="true">›</i></button></div>
     <div class="lrow"><button class="btn mint" data-act="gohealthbuild">Edit body fat &amp; build on Health</button></div>`); }
 function openSafetySheet(){ const p=S.prof, age=+p.age||0, teenAuto=age>=13&&age<=17, tOn=teenOn(p), sOn=seniorOn(p), ad=adaptOf(p), side=p.adaptSide==='l'?'l':'r';
-  openSheet(`<div class="shh"><h2>Joint Limits &amp; Life Stage</h2><button class="btn ghost sm" data-act="close">Done</button></div>
+  openSheet(`<div class="shh"><h2>Limits, Age &amp; Adaptive Modes</h2><button class="btn ghost sm" data-act="close">Done</button></div>
     <p class="note">Tell Spotter what to protect or adapt. Safe swaps happen automatically.</p>
     <div class="zrows">
       ${pqRow('limits')}
@@ -17514,6 +17535,16 @@ function dietAndWeighCard(ft){ const dm=S.prof.dietMode||'off', W=Array.isArray(
   return `<section class="card zone">${ttl('leaf','Diet & weekly weigh-ins','gold',ft.preg?'Daily targets for pregnancy':ft.lact?'Lactation fueling active':ft.teen?'Growth-safe fueling active':dm==='off'?'Off — tap Simple or Full macros to turn on':'Daily fueling & weight trend')}
     ${modeSeg}${targetsHTML}${wiHTML}
     <p class="note sm">${ft.rough?'Add your age and sex in Body & Measurements for a closer estimate. ':''}Estimates from your height, weight, and training — not medical advice.</p></section>`; }
+function healthModesCard(){ const p=S.prof, sub=inclusiveLine(p), lims=(p.limits||[]).map(k=>LIMITS[k]?LIMITS[k].n:k);
+  const pills=[];
+  if(teenOn(p)) pills.push('Teen Mode (13–17)');
+  if(seniorOn(p)) pills.push('Senior / Longevity');
+  if(adaptOf(p)!=='none') pills.push(ADAPT_N[adaptOf(p)]+(adaptOf(p)==='one_arm'||adaptOf(p)==='one_leg'?` (${p.adaptSide==='l'?'Left':'Right'})`:''));
+  if(lims.length) pills.push(`Protecting: ${listJoin(lims)}`);
+  return `<section class="card zone">${ttl('body','Age, adaptive & safety modes','pull',sub==='Standard'?'Teen, Senior / Longevity, Seated, One-Arm, One-Leg & joint limits':sub)}
+    <p class="note">${pills.length?'Active adaptations automatically filter moves, pacing, and fueling to match your needs.':'Tailor workouts for ages 13–17, 60+ longevity, seated / wheelchair training, single-limb training, or joint limits.'}</p>
+    ${pills.length?`<div class="chips sm">${pills.map(f=>`<span class="chip" aria-pressed="true">${esc(f)}</span>`).join('')}</div>`:''}
+    <div class="lrow"><button class="btn ghost sm" data-act="safetyopen">Manage modes &amp; limits</button></div></section>`; }
 function viewBody(){ const c=trainCtx(), st=stageOf(c), today=todayISO(), ft=foodTargets(today);
   const pos=stagePos(c.weeks);
   const stageBar=`<div class="stg"><i class="stgf" style="width:${pos}%"></i>${STAGE_MARKS.map(([w,l],i)=>`<span style="left:${STAGE_AT[i]}%"><b></b><small>${l}</small></span>`).join('')}<em style="left:${pos}%"></em></div>`;
@@ -17533,6 +17564,7 @@ function viewBody(){ const c=trainCtx(), st=stageOf(c), today=todayISO(), ft=foo
       ${liftsCard()}</div>
     <div>
       ${dietAndWeighCard(ft)}
+      ${healthModesCard()}
       ${healthStageCard()}
       <details class="card sup bsrc"><summary>Sources</summary><ul class="src">
         <li>Early strength gains are mainly neural: Škarabot et al. 2021, European Journal of Applied Physiology.</li>
@@ -18897,7 +18929,8 @@ document.addEventListener('click',e=>{
     case 'trainopen': openTrain(); break;
     case 'rescuedl': downloadBackup(LOADRAW||readRaw(KEY+':rescue')); break;
     case 'stageopen': openLifeStage(); break;
-    case 'adaptset': { const v=t.dataset.v; if(!ADAPT_N[v]||adaptOf()===v) break; const u=snapshot(); S.prof.adapt=v; unlockDay(todayISO()); GENV++; persist(); render(); reSheet(openSafetySheet); toast(v==='none'?'Switched back to Standard training.':`${ADAPT_N[v]} mode active.`,u); } break;
+    case 'safetyopen': openSafetySheet(); break;
+    case 'adaptset': { const v=t.dataset.v; if(!ADAPT_N[v]||adaptOf()===v) break; const u=snapshot(); S.prof.adapt=v; unlockUpcoming(); persist(); render(); reSheet(openSafetySheet); toast(v==='none'?'Switched back to Standard training.':`${ADAPT_N[v]} mode active.`,u); } break;
     case 'adaptside': { const v=t.dataset.v==='l'?'l':'r'; if(S.prof.adaptSide===v) break; const u=snapshot(); S.prof.adaptSide=v; persist(); render(); reSheet(openSafetySheet); toast(`Training side set to ${v==='l'?'Left':'Right'}.`,u); } break;
     case 'kindset': setKind(t.dataset.v); break;
     case 'lifeopen': openLife(); break;
@@ -19013,9 +19046,9 @@ document.addEventListener('change',e=>{
   if(a==='wt'){ const [L,i]=findItem(t.dataset.lo,t.dataset.id); if(L&&i>-1){ L.items[i].wt=t.value; persist(); render(); } }
   else if(a==='sound'){ S.sound=t.checked; persist(); if(S.sound){ unlockAudio(); sfx('go'); } }
   else if(a==='diethome'){ S.prof.dietHome=t.checked?1:0; persist(); render(); }
-  else if(a==='impactov'){ S.prof.impactOv=t.checked?1:0; GENV++; persist(); render(); }
-  else if(a==='teenmode'){ const u=snapshot(); S.prof.teenMode=t.checked?1:0; unlockDay(todayISO()); GENV++; persist(); render(); reSheet(openSafetySheet); toast(t.checked?'Teen Mode on: controlled rep ranges and growth-safe fueling.':'Teen Mode turned off.',u); }
-  else if(a==='seniormode'){ const u=snapshot(); const age=+S.prof.age||0; if(t.checked){ S.prof.seniorMode=1; S.prof.seniorOff=0; } else { S.prof.seniorMode=0; S.prof.seniorOff=age>=60?1:0; } unlockDay(todayISO()); GENV++; persist(); render(); reSheet(openSafetySheet); toast(t.checked?'Senior / Longevity Mode on.':'Senior / Longevity Mode turned off.',u); }
+  else if(a==='impactov'){ S.prof.impactOv=t.checked?1:0; unlockUpcoming(); persist(); render(); }
+  else if(a==='teenmode'){ const u=snapshot(); S.prof.teenMode=t.checked?1:0; unlockUpcoming(); persist(); render(); reSheet(openSafetySheet); toast(t.checked?'Teen Mode on: controlled rep ranges and growth-safe fueling.':'Teen Mode turned off.',u); }
+  else if(a==='seniormode'){ const u=snapshot(); const age=+S.prof.age||0; if(t.checked){ S.prof.seniorMode=1; S.prof.seniorOff=0; } else { S.prof.seniorMode=0; S.prof.seniorOff=age>=60?1:0; } unlockUpcoming(); persist(); render(); reSheet(openSafetySheet); toast(t.checked?'Senior / Longevity Mode on.':'Senior / Longevity Mode turned off.',u); }
   else if(a==='dxnewgear'){ const d=t.dataset.d2||ui.adjD||ui.date, on=t.checked?1:0, u=snapshot(); setDx(d,'newGear',on?null:0); render(); reSheet(()=>openTodayAdj(d)); toast(on?'Prioritizing newly available gym gear for unstarted lifts.':'Keeping your usual baseline lifts today.',u); }
   else if(a==='eqnewgear'){ if(ui.eq){ ui.eq.newGear=t.checked?1:0; reSheet(()=>openEquip(ui.eq.d)); } }
   else if(a==='lgoal'){ S.light.goal=t.checked; persist(); render(); }

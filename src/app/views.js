@@ -237,6 +237,7 @@ function viewProfile(){ const p=S.prof, b=S.body, B=badgeList(), got=B.filter(x=
       <button class="zrow prow" data-act="kindopen"><span class="zi"><b>How hands-on</b><small>${esc(KINDS[kindOf()].n)}</small></span><i class="chev" aria-hidden="true">›</i></button>
       <button class="zrow prow" data-act="trainopen"><span class="zi"><b>What you train</b><small>${esc(trainLine())}</small></span><i class="chev" aria-hidden="true">›</i></button>
       <button class="zrow prow" data-act="stageopen"><span class="zi"><b>Cycle and life stage</b><small>${esc(lifeLine())}</small></span><i class="chev" aria-hidden="true">›</i></button>
+      <button class="zrow prow" data-act="safetyopen"><span class="zi"><b>Age, adaptive &amp; safety modes</b><small>${esc(inclusiveLine())}</small></span><i class="chev" aria-hidden="true">›</i></button>
       <button class="zrow prow" data-act="lifeopen"><span class="zi"><b>Your daily life</b><small><i class="lfdot" style="--lc:${lifeBand(lifeOf()).c}"></i>${lifeOf()} of 10: ${esc(lifeBand(lifeOf()).n)}${(S.prof.lifeT||[]).length?`, ${esc(listJoin(S.prof.lifeT.map(t=>LIFE_T[t].toLowerCase())))}`:''}</small></span><i class="chev" aria-hidden="true">›</i></button></div></section>
     ${zone('up','Where you\'re starting','push','Picks which version of each move you get, and where the reps start',['exp','push','pull','jog'])}
     ${zone('body','How you move','gold','Picks moves your body can get into today, and works on the rest',['hinge','squat','ovh'])}
@@ -298,11 +299,24 @@ function restoreBackup(txt){ let d=null; try{ d=JSON.parse(String(txt||'').trim(
     S=was.S; LOADERR=was.err; BUILD=was.build; GENV++;
     try{ if(was.raw!=null) localStorage.setItem(KEY,was.raw); else localStorage.removeItem(KEY); if(was.rescue!=null) localStorage.setItem(KEY+':rescue',was.rescue); }catch(e){}
     render(); }); }
-function saveBody(){ const b=S.body, g=id=>$('#'+id), p=S.prof;
-  if(g('bcm')){ const cm=+g('bcm').value; if(cm>=137&&cm<=229) b.hIn=Math.round(cm/2.54); } else b.hIn=Math.min(90,Math.max(54,(+g('bft').value)*12+(+g('bin').value)));
-  const lb=fromU(parseFloat(g('blb').value)); if(lb>=80&&lb<=450){ b.lb=Math.round(lb*10)/10; b.goal=b.lb; }
-  p.name=(g('bname').value||'').trim().slice(0,20); p.sex=g('bsex').value; const age=Math.round(+g('bage').value); p.age= age>=13&&age<=100? age: 0;
-  BUILD=calcBuild(b,false); persist(); render(); }
+function saveBody(){ const b=S.body, g=id=>$('#'+id), p=S.prof, prevAge=+p.age||0;
+  if(g('bcm')){ const cm=+g('bcm').value; if(cm>=137&&cm<=229) b.hIn=Math.round(cm/2.54); } else if(g('bft')&&g('bin')) b.hIn=Math.min(90,Math.max(54,(+g('bft').value)*12+(+g('bin').value)));
+  if(g('blb')){ const lb=fromU(parseFloat(g('blb').value)); if(lb>=80&&lb<=450){ b.lb=Math.round(lb*10)/10; b.goal=b.lb; } }
+  if(g('bname')) p.name=(g('bname').value||'').trim().slice(0,20);
+  if(g('bsex')) p.sex=g('bsex').value;
+  if(g('bage')){ const age=Math.round(+g('bage').value); p.age= age>=13&&age<=100? age: 0; }
+  const newAge=+p.age||0;
+  if(newAge!==prevAge){
+    if(newAge>=60&&prevAge<60) p.seniorOff=0;
+    if(typeof unlockUpcoming==='function') unlockUpcoming(); else { unlockDay(todayISO()); GENV++; }
+  }
+  BUILD=calcBuild(b,false); persist(); render();
+  if(newAge!==prevAge){
+    if(!$('#sheet').hidden&&$('#bage')) reSheet(openBodySheet);
+    if(newAge>=60&&prevAge<60) toast('Age updated — Senior / Longevity Mode active. Workouts refreshed.');
+    else if(newAge>=13&&newAge<=17&&!(prevAge>=13&&prevAge<=17)) toast('Age updated — Teen Mode active (8–15 reps & growth-safe fueling).');
+    else toast('Age updated. Unstarted workouts refreshed.');
+  } }
 /* rebuild: show the new plan first, then replace on request */
 function openRebuild(days){ const g=S.gear.sets[S.gear.def], prof= days? Object.assign({},S.prof,{days}): S.prof, P=buildPlan(prof,g,S.body.focus), v=weekVol(P), los=[...new Set(P.week.filter(Boolean))];
   ui.rebuilt=P; ui.rebuiltDays=days||null;
@@ -471,7 +485,7 @@ function drawerHTML(){ const g=gearOf(todayISO()), pf=PFOCUS[pfocusOf()], vr=VAR
       </section>
       <section class="drgrp"><h4>Body &amp; Safety</h4>
         ${row('body','body','Body & Measurements',`${hTxt(S.body.hIn)} · ${fmt(toU(S.body.lb))} ${unit()}`)}
-        ${row('safety','heart','Joint Limits & Life Stage',`${(S.prof.limits||[]).length? plural(S.prof.limits.length,'limit'): 'No joint limits'} · ${inclusiveLine()!=='Standard'? inclusiveLine(): lifeLine()}`)}
+        ${row('safety','heart','Limits, Age & Adaptive Modes',`${(S.prof.limits||[]).length? plural(S.prof.limits.length,'limit'): 'No joint limits'} · ${inclusiveLine()!=='Standard'? inclusiveLine(): lifeLine()}`)}
       </section>
       <section class="drgrp"><h4>App Settings</h4>
         ${row('prefs','gear','Display & Coaching Preferences',`${S.unit} · Rest ${restLab().toLowerCase()}`)}
@@ -512,9 +526,10 @@ function openBodySheet(){ const p=S.prof, b=S.body;
       <label class="zrow pf"><b>Weight</b><span class="two"><input id="blb" type="number" inputmode="decimal" value="${fmt(toU(b.lb))}">${unit()}</span></label>
       <label class="zrow pf"><b>Sex</b><select id="bsex"><option value="">Rather not say</option><option value="m"${p.sex==='m'?' selected':''}>Male</option><option value="f"${p.sex==='f'?' selected':''}>Female</option><option value="x"${p.sex==='x'?' selected':''}>Another</option></select></label>
       <label class="zrow pf"><b>Age</b><input id="bage" type="number" inputmode="numeric" min="13" max="100" value="${p.age||''}" placeholder="Optional"></label></div>
+    <div class="zrows"><button class="zrow prow" data-act="safetyopen"><span class="zi"><b>Senior, Teen &amp; Adaptive Modes</b><small>${esc(inclusiveLine(p))} · Tap to customize modes or joint limits</small></span><i class="chev" aria-hidden="true">›</i></button></div>
     <div class="lrow"><button class="btn mint" data-act="gohealthbuild">Edit body fat &amp; build on Health</button></div>`); }
 function openSafetySheet(){ const p=S.prof, age=+p.age||0, teenAuto=age>=13&&age<=17, tOn=teenOn(p), sOn=seniorOn(p), ad=adaptOf(p), side=p.adaptSide==='l'?'l':'r';
-  openSheet(`<div class="shh"><h2>Joint Limits &amp; Life Stage</h2><button class="btn ghost sm" data-act="close">Done</button></div>
+  openSheet(`<div class="shh"><h2>Limits, Age &amp; Adaptive Modes</h2><button class="btn ghost sm" data-act="close">Done</button></div>
     <p class="note">Tell Spotter what to protect or adapt. Safe swaps happen automatically.</p>
     <div class="zrows">
       ${pqRow('limits')}

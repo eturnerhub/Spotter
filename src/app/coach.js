@@ -74,7 +74,7 @@ function RX(pp){ const p=pp||S.prof, b=S.body;
   wk*={auto:1,more:1.5,less:.5,off:0}[p.cardio||'auto']; wk*=1+.25*fbBias().card; wk=Math.max(0,Math.round(wk/5)*5);
   // low impact: capability-first joint cushion (never a standalone weight/BMI or age cutoff for experienced lifters) + explicit joint/bone/walk signals
   const cushion=jointCushion(p,B);
-  const ageLow=(age>=55||sen)&&!senCap&&!p.impactOv;
+  const ageLow=((age>=55||sen)&&(!senCap||!!p.seniorMode))&&!p.impactOv;
   const low= lim.includes('knee')||lim.includes('back')||!!p.bone||ageLow||p.jog==='walk'||cushion||ad==='seated'||ad==='one_leg';
   if(cushion) why.push(['heart','Joint-friendly impact default','Starting with low-impact cardio and supported strength moves to keep joints comfortable while building a base. You can adjust impact anytime in Body & Safety.']);
   // (endurance as your main focus keeps it steady: long easy cardio builds the base distance needs)

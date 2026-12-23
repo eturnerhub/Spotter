@@ -451,15 +451,18 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
   const fams=()=>new Set(items.map(x=>FAM[x.ex]).filter(Boolean));
   const HINGE_SPINE=new Set(['bb_rdl','db_rdl','bb_deadlift','kb_deadlift','single_leg_rdl','good_morning','bb_good_morning','kb_swing','bb_row','bb_pendlay_row','db_bent_row']);
   const baseG=S.gear&&S.gear.sets[S.gear.def], delta=deltaGearBetween(g,baseG), useNew=delta.size>0&&!(X.newGear===0);
-  const add=(slot,force)=>{ const fm=fams(), pool=(SLOT[slot]||[]).filter(k=>EX[k]&&!EX[k].warm&&!used.has(k)&&!(FAM[k]&&fm.has(FAM[k]))&&!lim.has(k)&&avail(k,g)&&!loadsTired(k)&&mLevel(topM(k),ws)!==-2);
+  const add=(slot,force)=>{ const fm=fams(), tPref=new Set(Object.values((S.pref&&S.pref.tree)||{}));
+    const treeLocked=k=>{ const ex=EX[k]; if(!ex||!ex.tree||(ex.tier||1)<5||ex.eq!=='bw') return false;
+      if(tPref.has(k)) return false;
+      const H=exHist(); return !(H[k]&&H[k].length)&&!(ex.prereq&&H[ex.prereq]&&H[ex.prereq].length); };
+    const pool=(SLOT[slot]||[]).filter(k=>EX[k]&&!EX[k].warm&&!used.has(k)&&!(FAM[k]&&fm.has(FAM[k]))&&!lim.has(k)&&!treeLocked(k)&&avail(k,g)&&!loadsTired(k)&&mLevel(topM(k),ws)!==-2);
     let c=pool.filter(k=>Object.entries(EX[k].m).some(([m,w])=>w>=.5&&(rem[m]||0)>=(force?1.5:1))&&gain(k)>=1.5); if(!c.length) return false;
     const spareK=k=>((R.spare||X.hard===2||(SG&&SG.ms.has('lower_back')&&SG.lvl<.5)||(AG&&AG.hingeSwap))&&(EX[k].m.lower_back||0)>=.5)||(AG&&AG.hingeSwap&&HINGE_SPINE.has(k));
     if(c.some(k=>!spareK(k))) c=c.filter(k=>!spareK(k));
-    // Senior Mode (non-experienced): prefer senior_ok:1 moves ahead of more complex lifts
-    if(sen&&!senCap){ const sn=c.filter(k=>EX[k].inc&&EX[k].inc.senior_ok===1); if(sn.length) c=sn; }
+    // Senior Mode (explicit opt-in or non-experienced): prefer senior_ok:1 moves ahead of more complex lifts
+    if(sen&&(!senCap||S.prof.seniorMode)){ const sn=c.filter(k=>EX[k].inc&&EX[k].inc.senior_ok===1); if(sn.length) c=sn; }
     // bodyweight as your main focus: push-ups, pull-ups and dips before the weighted versions
     if(dLv('calis')==='main'){ const bw=c.filter(isBwMove); if(bw.length) c=bw.concat(c.filter(k=>!isBwMove(k))); }
-    const tPref=new Set(Object.values((S.pref&&S.pref.tree)||{}));
     // newly available gym gear: prioritize deltaGear moves (barbells, cables, machines) ahead of home DB/BW defaults and history lock-in
     const dc= useNew? c.filter(k=>exUsesDelta(k,delta,g,baseG)): [];
     const bc= delta.size>0&&!useNew&&baseG? c.filter(k=>avail(k,baseG)): [];
@@ -611,6 +614,7 @@ function lockDay(d,any){ if(S.gen[d]) return; const r=planOf(d); if(!r.L||r.bonu
 // rebuilt, started over or opened again with nothing done, it goes back to its own part. The order inside a part stays
 const unjump=d=>{ const p=S.progress[d]; if(p) delete p.jp; };
 const unlockDay=d=>{ const p=S.progress[d]; if(p&&logCount(p)) return; unjump(d); delete S.gen[d]; };
+const unlockUpcoming=()=>{ const t=todayISO(); for(const d of Object.keys(S.gen||{})) if(d>=t) unlockDay(d); unlockDay(t); GENV++; };
 /* Refresh unstarted exercises when switching loadouts or toggling "Prioritize new gym gear":
    - If nothing has been logged today, drop the day lock so genDay0 rebuilds cleanly.
    - If some sets are already logged, preserve every started exercise untouched and regenerate ONLY unstarted lifts. */
