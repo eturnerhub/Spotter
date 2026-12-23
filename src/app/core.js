@@ -656,7 +656,7 @@ function sanitize(d){
         if(Array.isArray(x.dp)&&x.dp.length) r.dp=x.dp.slice(0,3).filter(y=>y&&typeof y==='object').map(y=>Object.assign({r:Math.max(0,Math.min(100,Math.round(+y.r)||0)),w:Math.max(0,Math.min(600,+y.w||0))}, +y.pr? {pr:Math.min(100,Math.round(+y.pr))}: {})); } return r; });
       o.d[id]=Math.max(o.d[id]||0,o.l[id].length); } }
     if(v.v&&typeof v.v==='object'){ o.v={}; for(const m in v.v) if(MUSCLES[m]) o.v[m]=Math.max(0,Math.min(60,+v.v[m]||0)); }
-    if(+v.s) o.s=+v.s; if(+v.e) o.e=+v.e; if(+v.fin) o.fin=+v.fin; if(+v.la) o.la=+v.la; if(DATERE.test(v.g||'')||IDRE.test(v.g||'')) o.g=v.g;
+    if(v.jp) o.jp=1; if(+v.s) o.s=+v.s; if(+v.e) o.e=+v.e; if(+v.fin) o.fin=+v.fin; if(+v.la) o.la=+v.la; if(DATERE.test(v.g||'')||IDRE.test(v.g||'')) o.g=v.g;
     if(typeof v.n==='string') o.n=v.n.slice(0,24); if(+v.t) o.t=Math.min(200,Math.round(+v.t));
     if(v.f&&typeof v.f==='object'){ o.f={}; for(const e in v.f) if(EX[e]&&['e','r','h'].includes(v.f[e])) o.f[e]=v.f[e]; }
     // the exercise clock: which move it's running on (c), since when (at), and the seconds already spent on others (t).
@@ -849,9 +849,18 @@ const loVol=items=>items.reduce((o,it)=>addVol(o,it,1),{});
 function weekVol(pl){ const o={}; for(const lo of pl.week){ const L=lo&&pl.loadouts[lo]; if(L) for(const it of L.items) addVol(o,it,1); } return o; }
 const freqOf=(pl,lo)=>pl.week.filter(x=>x===lo).length;
 const repSec=ex=>ex.anim.tAB+ex.anim.tBA+(ex.anim.hA||0)+(ex.anim.hB||0);
-// cardio done in rounds (same test as phaseOf==='cardio'), and the rest between its rounds: the seconds the move asks for,
+/* Which part of a session a move belongs to: warm-up, lifting (main), cardio, cool-down. This is the only place that
+   decides. The generator, the sequencer, the swap lists and the colours on screen (data-phase) all ask here, so they can't
+   disagree. partOf looks at the move itself; phaseOf at the move in a workout, where a warm-up, cardio or cool-down slot
+   (blk) says so, and an easy walk or ride you saved ahead of your lifts (wu) is your warm-up. */
+const PHASES=['warm','main','cardio','cool'];
+function partOf(ex){ return !ex||!ex.warm? 'main': ex.ph==='cardio'? 'cardio': ex.ph==='cool'||ex.rec||ex.zone==='recovery'? 'cool': 'warm'; }
+function phaseOf(it){ return it.blk||(it.wu? 'warm': partOf(exOf(it))); }
+// a session always runs in that order; inside each part the moves keep the order they came in
+function inParts(a){ return PHASES.flatMap(p=>a.filter(x=>phaseOf(x)===p)); }
+// cardio done in rounds, and the rest between its rounds: the seconds the move asks for,
 // or 30 to 60 matched to how long a round is. Never none, even with the rest timer off: it's part of the intervals
-const cardioIt=it=>{ const ex=exOf(it); return it.blk? it.blk==='cardio': !!ex.warm&&ex.ph==='cardio'; };
+const cardioIt=it=>phaseOf(it)==='cardio';
 const roundRest=it=> it.rs>0? it.rs: Math.max(30,Math.min(60,Math.round((exOf(it).type==='time'? it.sec: 45)/5)*5));
 function itemMin(it){ const ex=exOf(it), sides=isTwoSided(it)?2:1, rest= it.sets>1&&cardioIt(it)? roundRest(it): it.rs!=null? it.rs: restSec(ex), work= ex.type==='time'? (it.sec+5)*sides: it.reps*repSec(ex)*sides; return it.sets*(work+rest)/60; }
 const minsOf=items=>Math.max(1,Math.round(items.reduce((a,it)=>a+itemMin(it),0)));
@@ -940,10 +949,13 @@ function itemsFor(date,full){ const r=planOf(date); if(!r.L) return []; const su
     if(md){ for(const f of ['sets','reps','sec']) if(md[f]&&f in x) x[f]=md[f]; if(md.wt&&x.wt!=='bw'){ x.wtWas=x.wt; x.wt=md.wt; } }
     if(r.light&&!full&&x.sets>2) x.sets=2;
     x=fitGear(x,g,lim,used,date); if(!x) continue; repCap(x); used.add(x.ex); out.push(x); }
-  // the order you put today in, if you changed it: the moves it names trade places among the spots they hold, anywhere in
-  // the session (warm-up, lifting, cardio, cool-down); a move it doesn't name (added since) stays where the plan put it
+  // the order you put today in, if you changed it: the moves it names trade places among the spots they hold; a move it
+  // doesn't name (added since) stays where the plan put it. They trade inside their own part (warm-up, lifting, cardio,
+  // cool-down), so the order can't outlive the workout it was made for and put a stretch first. Only a move you picked from
+  // another part in the pulled-down list (p.jp, see queueJump) crosses over, and only until that workout starts afresh
   const ord=S.order&&S.order[date];
-  const applyOrd=arr=>{ if(!Array.isArray(ord)||!ord.length||arr.length<=1) return arr;
+  const applyOrd=arr=> !Array.isArray(ord)||!ord.length? arr: P&&P.jp? seat(arr): PHASES.flatMap(ph=>seat(arr.filter(x=>phaseOf(x)===ph)));
+  const seat=arr=>{ if(arr.length<=1) return arr;
     const byId=new Map(arr.map(x=>[x.id,x])), q=[...new Set(ord)].filter(id=>byId.has(id)), named=new Set(q); let i=0; if(byId.size!==arr.length) return arr;
     return arr.map(x=> named.has(x.id)? byId.get(q[i++]): x); };
   // moves folded in from a missed day go before any ab work at the end, so the session still finishes on its finisher

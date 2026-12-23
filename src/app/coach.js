@@ -232,7 +232,7 @@ const coolItem=(k,hold)=>{ const e=EX[k]; return e.type==='reps'? blkItem('k-',k
 function dayBlocks(d,main,g,o){ o=o||{}; const R=RX(), lim=limSet(d), have=new Set(main.map(x=>x.ex)), vol=loVol(main.filter(x=>!exOf(x).warm));
   // a recovery day built from your recent training (see recoveryPlan): loosening moves, an easy walk, then the stretches it picked
   if(o.plan){ const P=o.plan, w=[], c=[], k=[];
-    for(const x of P.mob){ const e=EX[x]; if(!e||lim.has(x)) continue; w.push(e.type==='reps'? blkItem('w-',x,1,0,{reps:e.def.reps}): blkItem('w-',x,1,e.def.sec)); }
+    for(const x of P.mob){ const e=EX[x]; if(!e||lim.has(x)||partOf(e)!=='warm') continue; w.push(e.type==='reps'? blkItem('w-',x,1,0,{reps:e.def.reps}): blkItem('w-',x,1,e.def.sec)); }
     if(P.walk>0){ const ck=cardioPick(g,Object.assign({},R,{cardio:Object.assign({},R.cardio,{low:true,ints:false})}),d,'warm'); c.push(blkItem('c-',ck,1,P.walk*60)); }
     for(const x of P.str) if(EX[x]&&!lim.has(x)) k.push(coolItem(x,P.hold||R.cool.hold));
     return {warm:w,cardio:c,cool:k}; }
@@ -247,7 +247,7 @@ function dayBlocks(d,main,g,o){ o=o||{}; const R=RX(), lim=limSet(d), have=new S
       warm.push(blkItem('w-','march_in_place',1,gen-b)); warm.push(blkItem('w-',gk,1,b)); have.add('march_in_place'); }
     else warm.push(ge.kind==='int'? blkItem('w-',gk,1,Math.min(60,gen)): blkItem('w-',gk,1,Math.min(gen,ge.maxSec||gen)));
     have.add(gk);
-    const stored=main.filter(x=>exOf(x).warm).length;
+    const stored=main.filter(x=>phaseOf(x)==='warm').length;
     // a sport's warm-up move goes first (taking turns day to day when you have more than one)
     // (a main-focus discipline's warm-up moves take that spot first)
     const twm=traitWarmMain().filter(k=>EX[k]&&EX[k].warm&&grpOn(k)), tw=(twm.length? twm: traitWarm()).filter(k=>EX[k]&&EX[k].warm), tw1= tw.length? [tw[daysBetween('2024-01-01',d)%tw.length]]: [];
@@ -255,6 +255,8 @@ function dayBlocks(d,main,g,o){ o=o||{}; const R=RX(), lim=limSet(d), have=new S
     const seatedMob=['arm_circles','band_shoulder_dislocates','wrist_ext_flex_mob','rot_seated_chair_twist'];
     const pools= seatedOn()? [...seatedMob]: [...tw1,...tm.slice(0,1),...(lo>up*.6? MOB.lower: []),...(up>lo*.6? MOB.upper: []),...tm,...(S.prof.move==='sit'? MOB.sit: []),...MOB.upper,...MOB.lower,...seatedMob];
     let n=Math.max(0,mob-stored); for(const k of pools){ if(n<=0) break; if(have.has(k)||lim.has(k)||!avail(k,g)) continue; const e=EX[k];
+      // held stretches, rolling and breathing are for the cool-down, whatever list they turn up in
+      if(partOf(e)!=='warm') continue;
       warm.push(e.type==='reps'? blkItem('w-',k,1,0,{reps:e.def.reps}): blkItem('w-',k,1,e.def.sec)); have.add(k); n--; } }
   // cardio after the lifting, so your strength goes into the weights
   const AG= typeof actGuard==='function'? actGuard(d): null;
@@ -288,7 +290,7 @@ function dayBlocks(d,main,g,o){ o=o||{}; const R=RX(), lim=limSet(d), have=new S
     // breathing ends the session for body care, a hard day or a very physical life (heat and cold wait for the Finish screen)
     const pf= pfOn? 'rec_pelvic_floor': null;
     const tool= n>=2? recTool(vol,g,lim,have,lifeOf(S.prof)): null, calm= n>=3&&!lim.has('rec_breath_downreg')&&(S.prof.kind==='care'||X.hard||lifeOf(S.prof)>=9);
-    const pick=Object.entries(sc).filter(([k])=>avail(k,g)&&!lim.has(k)&&!have.has(k)).sort((a,b)=>b[1]-a[1]).slice(0,n-(tool?1:0)-(calm?1:0)-(pf?1:0));
+    const pick=Object.entries(sc).filter(([k])=>['cool','warm'].includes(partOf(EX[k]))&&avail(k,g)&&!lim.has(k)&&!have.has(k)).sort((a,b)=>b[1]-a[1]).slice(0,n-(tool?1:0)-(calm?1:0)-(pf?1:0));
     if(pf) cool.push(blkItem('k-',pf,1,EX[pf].def.sec));
     if(tool) cool.push(blkItem('k-',tool,1,Math.min(EX[tool].def.sec,45)));
     for(const [k] of pick) cool.push(coolItem(k,R.cool.hold+(sp>0||mobL==='main'?10:0)));
@@ -303,16 +305,17 @@ function recTool(vol,g,lim,have,LV){ const sc=Object.assign({},vol); if(LV>=5) s
 function recTherm(g,lim,turn){ const ok=k=>EX[k]&&avail(k,g)&&!lim.has(k), cold=['rec_ice_bath','cold_plunge'].find(ok)||null, heat=['rec_sauna','sauna_session','rec_steam_room','rec_hot_bath'].find(ok)||null;
   return cold&&heat&&turn%2? heat: cold||heat; }
 // a day's full session in order: warm-up, the lifting, cardio, cool-down
-function withBlocks(d,out,g,r,full){ const B=dayBlocks(d,out,g,{light:r&&r.light&&!full,recover:r&&r.L&&r.L.rec,mins:r&&r.L&&r.L.mins,plan:r&&r.L&&r.L.rx}), sub=S.subs[d]||{}, mod=S.mods[d]||{};
+function withBlocks(d,out,g,r,full){
+  // easy cardio you saved ahead of your lifts is there to warm you up; any other cardio goes after them, so your strength goes into the weights
+  const l0=out.findIndex(x=>phaseOf(x)==='main'), own=out.map((x,i)=> i<l0&&phaseOf(x)==='cardio'&&exOf(x).lo&&!['int','cond'].includes(exOf(x).kind)? Object.assign({},x,{wu:1}): x);
+  const B=dayBlocks(d,own,g,{light:r&&r.light&&!full,recover:r&&r.L&&r.L.rec,mins:r&&r.L&&r.L.mins,plan:r&&r.L&&r.L.rx}), sub=S.subs[d]||{}, mod=S.mods[d]||{};
   const fix=a=>a.filter(it=>!(mod[it.id]&&mod[it.id].skip)).map(it=>{ let x= sub[it.id]&&EX[sub[it.id]]? swapItem(it,sub[it.id],d): it; x=Object.assign({},x,{blk:it.blk});
     const md=mod[it.id]; if(md) for(const f of ['sets','reps','sec']) if(md[f]&&f in x) x[f]=md[f]; if(it.rs!=null) x.rs=it.rs; return x; });
-  // hard cardio in a saved workout goes after the lifting, so your strength goes into the weights; easy cardio can warm you up
-  // crisp athletic/skill/balance primers (it.primer or pw & nc) go right after warm-up and before heavy lifting (80/20 ordering); stretches/recovery join cool-down
-  const hardC=x=>exOf(x).ph==='cardio'&&!exOf(x).lo, coolC=x=>exOf(x).ph==='cool', isPr=x=>!!(x.primer||(exOf(x).pw&&exOf(x).nc));
-  const sw=out.filter(x=>!isPr(x)&&exOf(x).warm&&!hardC(x)&&!coolC(x)), sc=out.filter(x=>!isPr(x)&&exOf(x).warm&&hardC(x)), sk=out.filter(x=>!isPr(x)&&exOf(x).warm&&coolC(x)), pr=out.filter(x=>isPr(x)), lift=out.filter(x=>!exOf(x).warm&&!isPr(x));
-  return fix(B.warm.slice(0,1)).concat(sw,fix(B.warm.slice(1)),pr,lift,sc,fix(B.cardio),sk,fix(B.cool)); }
-// what part of the session an item belongs to
-const phaseOf=it=>{ const ex=exOf(it); return it.blk||(ex.warm? (ex.ph||'warm'): 'main'); };
+  // the first warm-up raises your heart rate, then your own warm-ups, the rest of Spotter's, and a balance primer; jumps and
+  // other crisp power primers open the lifting. Your own cardio and stretches lead Spotter's. phaseOf says which part each
+  // move is in, and inParts holds the session to warm-up, lifting, cardio, cool-down, whatever was saved or picked
+  const at=ph=>own.filter(x=>phaseOf(x)===ph), pr=x=>!!(x.primer||(exOf(x).pw&&exOf(x).nc)), W=at('warm'), L=at('main');
+  return inParts([].concat(fix(B.warm.slice(0,1)),W.filter(x=>!pr(x)),fix(B.warm.slice(1)),W.filter(pr),L.filter(pr),L.filter(x=>!pr(x)),at('cardio'),fix(B.cardio),at('cool'),fix(B.cool))); }
 const PHN={warm:'Warm-up',main:'Workout',cardio:'Cardio',cool:'Cool-down'};
 // a part of the session as the theme knows it: data-phase on an element gives it that part's colours (the --phase-* set at
 // the top of theme.css, the only place those colours are written)

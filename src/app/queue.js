@@ -43,7 +43,9 @@ function queueJump(id){ const d=ui.date, p=S.progress[d]||{d:{}}, it=itemsFor(d)
   const full=doneOf(p,it)>=it.sets, u=snapshot(), was=ui.active, R0= R&&R.date===d? Object.assign({},R): null, left= cur&&doneOf(p,cur)<cur.sets? cur: null;
   if(ui.cele){ clearTimeout(ui.celeT); ui.cele=null; ui.celeF=null; } ui.fins=null; lockDay(d);
   if(!full){ const ids=itemsFor(d).map(x=>x.id), byId=new Map(itemsFor(d).map(x=>[x.id,x])), to=ids.findIndex(k=>doneOf(p,byId.get(k))<byId.get(k).sets), from=ids.indexOf(id);
-    if(from>to){ ids.splice(from,1); ids.splice(to,0,id); (S.order=S.order||{})[d]=ids; }
+    if(from>to){ ids.splice(from,1); ids.splice(to,0,id); (S.order=S.order||{})[d]=ids;
+      // picked from a later part (a stretch before the lifting, say): only this lets a move leave its own part (see itemsFor)
+      const at=ids.map(k=>PHASES.indexOf(phaseOf(byId.get(k)))); if(at.some((v,i)=>i&&v<at[i-1])) prog(d).jp=1; else unjump(d); }
     // started but nothing done on it yet: it goes back to waiting for Start
     if(left&&doneOf(p,left)===0) xDrop(d,left.id); else xStop(d);
     if(R){ if(!R.up) restToUp(id); else if(R.nid!==id) stopRest(true); } }

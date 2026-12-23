@@ -290,8 +290,11 @@ function pickRot(c,d,short){ const vr=varietyOf(), two=c.filter(k=>!EX[k].uni); 
   top.sort((a,b)=>a[1]<b[1]?-1:a[1]>b[1]?1:0); return top[0][0]; }
 
 /* ----- science-first + station-clustered workout sequencer -----
-   Rule 1 (Physiological Tier First):
-     Tier 0: warm-up & crisp athletic/power primers (pw:1, nc:1)
+   Rule 0 (Parts First):
+     The session is split by phaseOf (warm-up, lifting, cardio, cool-down) before anything else, and the parts never mix.
+     Everything below orders moves inside one part. nc:1 and zone:'floor' say nothing about where a move goes.
+   Rule 1 (Physiological Tier First, inside the lifting):
+     Tier 0: crisp athletic/power primers (pw:1, nc:1)
      Tier 1: heavy free-weight & high-skill rack compounds (barbell/Smith/landmine squats, deadlifts, bench, OHP, rows)
      Tier 2: secondary compounds & stabilized machines (leg press, hack squat, DB compounds, pulldowns, pull-ups, dips)
      Tier 3: isolations, cable accessories & core finishers
@@ -313,8 +316,8 @@ const ISO_EX=new Set(['pec_deck_fly','cable_fly_mid','cable_fly_high_low','cable
 const COMP_RANK={hpush:0, squat:1, hinge:2, hpull:3, vpush:4, vpull:5, single:6};
 function isCoreMove(k){ const tm=topM(k); return tm==='abs'||tm==='obliques'||tm==='lower_back'; }
 function physTier(it){ const ex=EX[it.ex]; if(!ex) return 3;
-  if(it.primer||ex.ph==='warm'||(ex.pw&&ex.nc)) return 0;
-  if(ex.ph==='cardio'||ex.cardio||ex.ph==='cool'||ex.rec||ex.zone==='cardio'||ex.zone==='recovery') return 4;
+  const part=phaseOf(it); if(part==='cardio'||part==='cool') return 4;
+  if(it.primer||part==='warm'||(ex.pw&&ex.nc)) return 0;
   const tm=topM(it.ex), bigMs=Object.values(ex.m||{}).filter(w=>w>=.35).length;
   const iso=isCoreMove(it.ex)||ISO_MUS.has(tm)||ISO_SLOTS.has(ex.slot)||ISO_EX.has(it.ex)||bigMs<=1;
   if(iso) return 3;
@@ -365,12 +368,15 @@ function orderWithinStation(list){
   return out; }
 function sequenceWorkout(items){
   if(!Array.isArray(items)||items.length<=1) return (items||[]).slice();
-  const band0=[], rack=[], mid=[], port=[], floorCore=[], band4=[];
+  const at=ph=>items.filter(it=>phaseOf(it)===ph), zone=it=>(EX[it.ex]&&EX[it.ex].zone)||'floor', cardio=at('cardio'), cool=at('cool'), rec=it=>!!(EX[it.ex]&&EX[it.ex].rec);
+  // cardio in more than one block: the ones at the same station go back to back. Rolling, heat and breathing end the cool-down
+  return at('warm').concat(sequenceLifts(at('main')),[...new Set(cardio.map(zone))].flatMap(z=>cardio.filter(x=>zone(x)===z)),cool.filter(x=>!rec(x)),cool.filter(rec)); }
+function sequenceLifts(items){
+  const band0=[], rack=[], mid=[], port=[], floorCore=[];
   for(const it of items){
     const ex=EX[it.ex]; if(!ex){ mid.push(it); continue; }
     const t=physTier(it), z=ex.zone||'floor';
     if(t===0) band0.push(it);
-    else if(t===4) band4.push(it);
     else if(z==='rack') rack.push(it);
     else if(isCoreMove(it.ex)&&z==='floor') floorCore.push(it);
     else if(ex.portable&&z==='floor'&&t>=3) port.push(it);
@@ -387,18 +393,11 @@ function sequenceWorkout(items){
     const minT=Math.min(...ts), avgT=ts.reduce((a,b)=>a+b,0)/ts.length;
     return {z, minT, avgT, ord:ZONE_ORD[z]??9, items:orderWithinStation(arr)};
   }).sort((a,b)=>a.minT-b.minT||a.avgT-b.avgT||a.ord-b.ord);
-  band4.sort((a,b)=>{
-    const ea=EX[a.ex]||{}, eb=EX[b.ex]||{};
-    const pa=(ea.ph==='cardio'||ea.cardio||ea.zone==='cardio')?0:ea.rec?2:1;
-    const pb=(eb.ph==='cardio'||eb.cardio||eb.zone==='cardio')?0:eb.rec?2:1;
-    return pa-pb;
-  });
   return band0
     .concat(orderWithinStation(rack))
     .concat(...cMeta.map(c=>c.items))
     .concat(interleaveTier(port))
-    .concat(floorCore)
-    .concat(band4); }
+    .concat(floorCore); }
 
 /* ----- one day ----- */
 function genDay(d){ genFresh(); if(d in GENC) return GENC[d]; GENC[d]=null; let A=null; try{ A=genDay0(d); }catch(e){ console.error(e); } return GENC[d]=A; }
@@ -608,12 +607,15 @@ function dayNameFor(type,items){ const v=loVol(items), sm=ms=>ms.reduce((a,m)=>a
 /* ----- freezing a day: once a workout starts, it stops changing ----- */
 function lockDay(d,any){ if(S.gen[d]) return; const r=planOf(d); if(!r.L||r.bonus||(!any&&!r.auto)) return;
   S.gen[d]={name:r.L.name,type:r.L.type||'',mins:r.L.auto?(r.L.mins||0):0,light:r.light?1:0,dl:r.L.A&&r.L.A.W&&r.L.A.W.deload?1:0,items:r.L.items.map(x=>mkItem(x)),pg:Object.fromEntries(r.L.items.filter(x=>x.pg).map(x=>[x.id,x.pg])),why:(r.L.why||[]).slice(0,5),...(r.L.rec&&r.L.rx?{rec:1,rx:clone(r.L.rx),sd:r.L.id==='auto'||r.L.sd?1:0}:{})}; }
-const unlockDay=d=>{ const p=S.progress[d]; if(S.gen[d]&&!(p&&logCount(p))) delete S.gen[d]; };
+// a move picked early from another part of the session (queueJump) belongs to the workout it was picked in: once the day is
+// rebuilt, started over or opened again with nothing done, it goes back to its own part. The order inside a part stays
+const unjump=d=>{ const p=S.progress[d]; if(p) delete p.jp; };
+const unlockDay=d=>{ const p=S.progress[d]; if(p&&logCount(p)) return; unjump(d); delete S.gen[d]; };
 /* Refresh unstarted exercises when switching loadouts or toggling "Prioritize new gym gear":
    - If nothing has been logged today, drop the day lock so genDay0 rebuilds cleanly.
    - If some sets are already logged, preserve every started exercise untouched and regenerate ONLY unstarted lifts. */
 function refreshTodayGear(d){ const p=S.progress[d], started=!!(p&&logCount(p));
-  if(!started){ delete S.gen[d]; GENV++; return; }
+  if(!started){ unjump(d); delete S.gen[d]; GENV++; return; }
   if(!AUTO()){ GENV++; return; }
   if(!S.gen[d]) lockDay(d,true);
   const G=S.gen[d]; if(!G||!Array.isArray(G.items)){ GENV++; return; }
@@ -664,7 +666,7 @@ function refreshTodayGear(d){ const p=S.progress[d], started=!!(p&&logCount(p));
   // sequence unstarted lifts by physiological tier & station while preserving already-started exercises in place
   const kept=nextItems.filter(it=>exOf(it).warm||doneIds.has(it.id));
   const unstarted=nextItems.filter(it=>!exOf(it).warm&&!doneIds.has(it.id));
-  G.items=kept.concat(sequenceWorkout(unstarted));
+  G.items=inParts(kept.concat(sequenceWorkout(unstarted)));
   G.why=(fresh.why||[]).slice(0,5);
   GENV++; }
 

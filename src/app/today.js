@@ -325,9 +325,6 @@ function renderSes(){ const el=$('#ses'); if(!el) return; const d= ui.view==='to
   if(had) morphHTML(el,sessionView(d)); else el.innerHTML=sessionView(d);
   if(moved){ void el.offsetWidth; requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.remove('notr'))); }
   const st=$('.s-tt',el); el.dataset.phase= st? st.dataset.sec: 'lifting';
-  // how far through the lifting you are, 0 to 1 (1 on the last set): while you lift, the glow deepens with it from ember to
-  // crimson. The theme uses it for lifting only
-  { const w=work(items), n=setsOf(w), k=w.reduce((a,x)=>a+Math.min(x.sets,doneOf(p,x)),0); el.style.setProperty('--heat',(n>1? Math.min(1,k/(n-1)): 0).toFixed(3)); }
   // the flow state of the move on screen (ready, work, rest, done or fin): the theme turns it into the calm or locked-in
   // look of the screen
   el.dataset.state= cur? flowOf(cur,d,p): 'fin';
@@ -582,6 +579,12 @@ function sesAnim(el,kind,after){ const r=ui.sesFrom, rm=RM.matches;
 function leaveSes(after){ const el=$('#ses'); if(!el||el.hidden){ after(); return; } sesAnim(el,'leave',()=>{ after(); renderSes(); }); }
 function loggedCard(d){ const x=dayLog(d), p=S.progress[d], rows=[]; for(const id in (p.l||{})){ const l=p.l[id]; if(l.length) rows.push(`<li><b>${esc(EX[l[0].e].name)}</b><span>${esc(logTxt(null,l))}</span></li>`); }
   return `<section class="card"><h2>Logged: ${esc(p.n)}</h2><p class="note">${x?`${x.done} sets${x.mins?` · ${x.mins} min`:''}. `:''}Your plan has changed since, so this shows what you did that day.</p><ul class="flog">${rows.join('')}</ul></section>`; }
+// pressing Start: a workout with nothing done yet opens on its first move. Before, it opened on whatever you last looked at,
+// so peeking ahead at the stretches and closing meant the next Start began with one. A workout under way goes to the move
+// you're part way through, or the first one left. A running timer or rest keeps its place
+function fromTop(d){ if((T&&T.date===d)||(R&&R.date===d)) return; const p=S.progress[d]||{d:{}}, it=d===ui.date&&itemsFor(d).find(x=>x.id===ui.active), n=it? doneOf(p,it): 0;
+  if(!hasWork(d)) unjump(d); else if(n>0&&n<it.sets) return;
+  if(d===ui.date){ ui.active=null; ui.pane='watch'; ui.step=0; } }
 function curItem(items,p){ if(ui.active==='fin') return null; let it=items.find(x=>x.id===ui.active); if(!it) it=items.find(x=>doneOf(p,x)<x.sets); return it||null; }
 function setLabel(it,done){ if(exOf(it).type==='time') return `Start set ${done+1} · ${it.sec} sec`; return it.sets>1? `Set ${done+1} of ${it.sets} done`: 'Done'; }
 /* one exercise fills the screen without scrolling: what to do at the top, the stage in the middle (the moving figure,
@@ -752,7 +755,7 @@ function swapSheet(){ const d=ui.date, W=ui.sw, items=itemsFor(d), it=W&&items.f
   // a warm-up, cardio or cool-down move swaps for another of its kind
   // (a cool-down move also lists the recovery you have here: rolling, massage, breathing, heat and cold)
   // (low-impact cardio for you, from your knees, back, age or weight: no jumping or jogging in the list either)
-  const lowC=RX().cardio.low, lim=limSet(d), wl0= ex.warm? Object.keys(EX).filter(k=>k!==it.ex&&!skip.has(k)&&!lim.has(k)&&!(lowC&&(JUMPS.includes(k)||RUNS.includes(k)))&&avail(k,g)&&grpOn(k)&&(it.blk==='cardio'? EX[k].cardio&&EX[k].ph!=='warm'||k==='march_in_place': EX[k].ph===ex.ph)): null;
+  const lowC=RX().cardio.low, lim=limSet(d), wl0= ex.warm? Object.keys(EX).filter(k=>k!==it.ex&&!skip.has(k)&&!lim.has(k)&&!(lowC&&(JUMPS.includes(k)||RUNS.includes(k)))&&avail(k,g)&&grpOn(k)&&(partOf(EX[k])===phaseOf(it)||(phaseOf(it)==='cardio'&&k==='march_in_place'))): null;
   const wl= wl0&&wl0.filter(k=>!EX[k].rec).slice(0,5), wr= wl0? wl0.filter(k=>EX[k].rec).sort((a,b)=>recOrd(a)-recOrd(b)): [];
   // you picked something cold on a lifting day: say why that's a poor time, what to do today instead, and when it fits
   if(W.cold&&EX[W.cold]) return head+chosen+coldGuard(it,W.cold,d);
