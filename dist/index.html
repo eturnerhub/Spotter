@@ -1826,7 +1826,7 @@ body[data-view=profile]{--pg:#FF85B3;--pg2:#A57BFF}
 body[data-view=loadouts]{--pg:#43DE9A;--pg2:#45C8E8}
 
 /* ===================== the four parts of a session =====================
-   Warm-up gold, lifting crimson, cardio orange, cool-down mist blue. data-phase on an element gives it that part's colours,
+   Bright on the dark: electric gold, electric crimson, neon tangerine, glacier cyan. data-phase on an element gives it that part's colours,
    and this is the only place they are written; everything else asks for one of these:
      --phase-accent   the colour itself: big buttons, the progress bar
      --phase-ink      the same colour for text and small marks on the dark
@@ -1834,23 +1834,24 @@ body[data-view=loadouts]{--pg:#43DE9A;--pg2:#45C8E8}
      --phase-tint     a faint wash of it (lifting's deepens with --heat, how far through the lifting you are)
      --phase-solid    the accent behind small text (deeper only where white would be too faint on it)
      --phase-chip     a circle on top of the accent
-     --phase-glow     the light round the card while you work
+     --phase-glow     the light it throws: a deeper shade of it, for halos, the rim of the card and the pool behind the figure
      --phase-surface  a soft pill, --phase-border its hairline (all the way round, never a bar along one side)
-   Text passes WCAG AA: white on this orange doesn't (2.7 to 1), so cardio's buttons carry dark text like the gold ones.
+   Text passes WCAG AA: white on this orange doesn't (2.6 to 1), so cardio's buttons carry dark text like the gold and cyan
+   ones. White on the crimson passes for big bold text only (3.6), so small text sits on --phase-solid.
    The app has one look, dark. --phase-ink-light is the ink for a light background: data-theme=light on the page would
    switch to it, ready if a light look ever comes. */
 [data-phase]{--phase-btn-fg:#FFFFFF;--phase-chip:rgba(0,0,0,.26);--phase-solid:var(--phase-accent);--phase-glow:var(--phase-accent);
-  --phase-surface:color-mix(in srgb,var(--phase-accent) 18%,transparent);--phase-border:color-mix(in srgb,var(--phase-ink) 38%,transparent)}
-:is([data-phase=warmup],.g-warm,.f-warm,.l-warm,.shin:has(.gw.f-warm)){--phase-accent:#E8C252;--phase-ink:#F3D36B;--phase-ink-light:#8F6B0B;--phase-btn-fg:#1D180A;--phase-chip:rgba(255,255,255,.36);--phase-tint:rgb(232 194 82 / .09)}
-[data-phase=lifting]{--phase-accent:#C83232;--phase-ink:#F06A6A;--phase-ink-light:#A92424;--phase-glow:#D65A34;--phase-tint:rgb(200 50 50 / calc(.09 + .11*var(--heat,0)))}
-:is([data-phase=cardio],.g-cardio,.f-cardio,.l-cardio,.shin:has(.gw.f-cardio)){--phase-accent:#F57A20;--phase-ink:#FF9A4D;--phase-ink-light:#B85008;--phase-btn-fg:#241003;--phase-chip:rgba(255,255,255,.34);--phase-tint:rgb(245 122 32 / .13)}
-:is([data-phase=cooldown],.g-cool,.f-cool,.l-cool,.shin:has(.gw.f-cool)){--phase-accent:#5389B0;--phase-ink:#7FB5DA;--phase-ink-light:#2F6185;--phase-solid:#46779B;--phase-tint:rgb(83 137 176 / .1)}
+  --phase-surface:color-mix(in srgb,var(--phase-accent) 18%,transparent);--phase-border:color-mix(in srgb,var(--phase-accent) 44%,transparent)}
+:is([data-phase=warmup],.g-warm,.f-warm,.l-warm,.shin:has(.gw.f-warm)){--phase-accent:#FFD038;--phase-glow:#FFB703;--phase-ink:#FFE066;--phase-ink-light:#946900;--phase-btn-fg:#1A1405;--phase-chip:rgba(255,255,255,.36);--phase-tint:rgb(255 208 56 / .08)}
+[data-phase=lifting]{--phase-accent:#FF334B;--phase-glow:#E11D48;--phase-ink:#FF6B7D;--phase-ink-light:#B8142C;--phase-solid:#D61F38;--phase-tint:rgb(255 51 75 / calc(.07 + .09*var(--heat,0)))}
+:is([data-phase=cardio],.g-cardio,.f-cardio,.l-cardio,.shin:has(.gw.f-cardio)){--phase-accent:#FF7B1A;--phase-glow:#FF5500;--phase-ink:#FF9E4F;--phase-ink-light:#B84A00;--phase-btn-fg:#241003;--phase-chip:rgba(255,255,255,.34);--phase-tint:rgb(255 123 26 / .11)}
+:is([data-phase=cooldown],.g-cool,.f-cool,.l-cool,.shin:has(.gw.f-cool)){--phase-accent:#38C6FF;--phase-glow:#0EA5E9;--phase-ink:#7DD8FF;--phase-ink-light:#0369A1;--phase-btn-fg:#061824;--phase-chip:rgba(255,255,255,.36);--phase-tint:rgb(56 198 255 / .08)}
 /* the finish isn't a part of the session: the app's own gold */
-[data-phase=finish]{--phase-accent:#FFD166;--phase-ink:#FFD166;--phase-ink-light:#7A5410;--phase-btn-fg:#2A1B00;--phase-chip:rgba(255,255,255,.36);--phase-tint:rgb(255 209 102 / .09)}
+[data-phase=finish]{--phase-accent:#FFD166;--phase-glow:#FFB703;--phase-ink:#FFD166;--phase-ink-light:#7A5410;--phase-btn-fg:#2A1B00;--phase-chip:rgba(255,255,255,.36);--phase-tint:rgb(255 209 102 / .09)}
 :root[data-theme=light] [data-phase][data-phase]{--phase-ink:var(--phase-ink-light)}
 /* a part's name on a soft pill, with its dot */
 .phb{display:inline-flex;align-items:center;gap:7px;padding:4px 11px 4px 9px;border-radius:999px;background:var(--phase-surface);border:1px solid var(--phase-border);color:color-mix(in srgb,var(--phase-ink) 72%,#fff);font:700 12.5px/1.2 var(--body);white-space:nowrap}
-.phb>i,.phdot{flex:none;display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--phase-accent);box-shadow:0 0 0 1px color-mix(in srgb,var(--phase-ink) 55%,transparent)}
+.phb>i,.phdot{flex:none;display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--phase-accent);box-shadow:0 0 7px var(--phase-glow)}
 .phb>em{font-style:normal;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
 
 /* type: titles and numbers in Archivo, slightly narrow, never in capitals by force */
@@ -3070,18 +3071,19 @@ body[data-view=loadouts]{--pg:#43DE9A;--pg2:#45C8E8}
    title, then what it works. Below: one card for the move, whose border is the timer, and one big button under it. */
 /* the whole top of the screen takes on the colour of the part you're in, and each card the colour of its own move.
    --now is that colour as it's lit at this moment: full while you work or get ready, and faded to a calm neutral while you
-   rest, where only the timer keeps a hint of it. Anything here that would be the app's blue (picked chips, Confirm, Edit)
+   rest, where only the timer keeps a hint of it. --halo is the light round the lit things (two layers, a tight one and a
+   soft one, like a neon sign on a dark wall); at rest there is none. Anything here that would be the app's blue (picked chips, Confirm, Edit)
    follows it too. */
-#ses,#ses [data-phase]{--now:var(--phase-solid);--now-fg:var(--phase-btn-fg);--now-chip:var(--phase-chip);--now-ink:var(--phase-ink);--now-line:color-mix(in srgb,var(--phase-accent) 60%,var(--phase-ink));
+#ses,#ses [data-phase]{--now:var(--phase-solid);--now-fg:var(--phase-btn-fg);--now-chip:var(--phase-chip);--now-ink:var(--phase-ink);--now-line:var(--phase-accent);--halo:var(--phase-glow);
   --now-btn:var(--phase-accent);--mint:var(--now);--mintink:var(--now-fg);--mint2:var(--now-ink);--minttint:var(--phase-surface)}
-#ses[data-state=rest],#ses[data-state=rest] [data-phase]{--now:color-mix(in srgb,var(--phase-accent) 7%,#3A4178);--now-fg:#fff;--now-chip:rgba(255,255,255,.14);--now-ink:color-mix(in srgb,var(--phase-ink) 34%,#BDC2E8);--now-line:color-mix(in srgb,var(--phase-ink) 58%,#8D93C6);
+#ses[data-state=rest],#ses[data-state=rest] [data-phase]{--now:color-mix(in srgb,var(--phase-accent) 7%,#3A4178);--now-fg:#fff;--now-chip:rgba(255,255,255,.14);--now-ink:color-mix(in srgb,var(--phase-ink) 34%,#BDC2E8);--now-line:color-mix(in srgb,var(--phase-ink) 12%,#7C83B8);--halo:transparent;
   --now-btn:var(--now);--phase-tint:transparent}
 /* the header: small, with the section's glow in it (it eases from one colour to the next) */
 #ses .s-band{padding-bottom:8px;border-radius:0 0 24px 24px;background:#171B42;border-bottom:1px solid color-mix(in srgb,var(--now-line) 30%,transparent);
   box-shadow:0 14px 34px -22px color-mix(in srgb,var(--now-line) 70%,transparent),0 10px 24px rgba(4,5,20,.3);transition:box-shadow .35s ease,border-color .35s ease}
 #ses .s-band::before{content:'';position:absolute;inset:0;pointer-events:none;color:var(--phase-accent);transition:color .35s ease,opacity .6s ease;
-  background:radial-gradient(60% 110% at 8% 0%,color-mix(in srgb,currentColor 24%,transparent),transparent 70%),radial-gradient(50% 90% at 96% 100%,color-mix(in srgb,currentColor 14%,transparent),transparent 72%)}
-#ses[data-state=rest] .s-band::before{opacity:.25}
+  background:radial-gradient(58% 105% at 50% 0%,color-mix(in srgb,currentColor 18%,transparent),color-mix(in srgb,currentColor 6%,transparent) 45%,transparent 76%)}
+#ses[data-state=rest] .s-band::before{opacity:.2}
 #ses .s-band>*{position:relative}
 #ses .s-head{gap:8px;padding:6px 12px 4px}
 #ses .s-head .iconb{width:36px;height:36px;background:color-mix(in srgb,var(--now-line) 12%,rgba(255,255,255,.08));transition:background-color .35s ease}
@@ -3092,12 +3094,13 @@ body[data-view=loadouts]{--pg:#43DE9A;--pg2:#45C8E8}
 #ses .s-sec em{font-style:normal;font-weight:700;font-size:13.5px;color:rgba(255,255,255,.72);text-shadow:none}
 #ses .s-tt small{margin-top:1px;font-size:12px;text-wrap:balance}
 #ses .s-prog{height:4px;margin:2px auto 4px;background:rgba(255,255,255,.1)}
-#ses .s-prog i{background:var(--now-line);transition:width .45s cubic-bezier(.2,.8,.25,1),background-color .35s ease}
+#ses .s-prog{overflow:visible}
+#ses .s-prog i{border-radius:99px;background:var(--now-line);box-shadow:0 0 10px var(--halo),0 0 3px var(--halo);transition:width .45s cubic-bezier(.2,.8,.25,1),background-color .35s ease,box-shadow .35s ease}
 /* the moves as pills: the big one in the middle, the small ones beside it and a little higher (placed in carLay) */
 #ses .xcar{position:relative;height:58px;margin:0 8px;overflow:visible}
 #ses .xcar .xt,#ses .xcar .xsp{position:absolute;left:0;top:0;margin:0;display:inline-flex;align-items:center;border-radius:999px;white-space:nowrap;font-family:var(--body);text-align:left;
   transform:translate3d(-9999px,0,0);transform-origin:50% 50%;will-change:transform,opacity;cursor:pointer}
-#ses .xcar .xt{gap:8px;padding:4px 15px 4px 4px;min-height:40px;border:0;background:var(--now);color:var(--now-fg);box-shadow:0 6px 20px -8px var(--now);transition:background-color .35s ease,color .35s ease,box-shadow .35s ease}
+#ses .xcar .xt{gap:8px;padding:4px 15px 4px 4px;min-height:40px;border:0;background:var(--now);color:var(--now-fg);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--now-line) 70%,transparent),0 0 16px -3px var(--halo);transition:background-color .35s ease,color .35s ease,box-shadow .35s ease}
 #ses .xcar .xt .xn{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--now-chip);color:inherit;font-size:14px;font-weight:800;transition:background-color .35s ease}
 #ses .xcar .xt .xn .ic{width:17px;height:17px}
 #ses .xcar .xt .xl{font-size:17px;font-weight:800;line-height:1.15;color:inherit}
@@ -3113,38 +3116,45 @@ body[data-view=loadouts]{--pg:#43DE9A;--pg2:#45C8E8}
 #ses .xsub .sxw-m{display:flex;margin:0;justify-content:center;font-size:12.5px}
 #ses .xsub .sxw-m i{color:#fff;font-size:12.5px}
 #ses .xsub .sxw-m i.h{color:rgba(255,255,255,.66)}
+#ses .xsub .sxw-m i::before{box-shadow:0 0 0 2px color-mix(in srgb,var(--halo) 38%,transparent),0 0 8px color-mix(in srgb,var(--halo) 60%,transparent);transition:box-shadow .35s ease}
 #ses .xsub .s-swap{min-height:28px;padding:3px 11px 3px 8px;font-size:12.5px;color:#fff;border-color:color-mix(in srgb,var(--now-line) 40%,rgba(255,255,255,.2))}
 #ses .xtags{margin:0 16px 2px;text-align:center;font-size:12px;line-height:1.3;color:rgba(255,255,255,.6)}
 /* the card */
 #ses .pane:has(>.sx3){display:block;overflow:hidden;padding:24px 12px calc(10px + env(safe-area-inset-bottom,0px))}
 #ses .sx3{height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);gap:12px}
 #ses .sx3>.sxc{position:relative;height:auto;min-height:0;flex:none;display:flex;flex-direction:column;gap:6px;margin:0;padding:24px 14px 12px;border-radius:26px;border:1px solid var(--line);
-  background:radial-gradient(90% 70% at 50% 55%,var(--phase-tint),transparent 72%),var(--card)}
+  background:radial-gradient(70% 46% at 50% 50%,var(--phase-tint),transparent 100%),var(--card)}
 /* each part's own colour runs through its card: the timer line, the time pill, the tiles' tint and the big button; the last
    five seconds of a rest and Go are green. --tc is the line, --tci the digits. */
 #ses .sx3{--tc:var(--now-line);--tci:var(--now-ink)}
+#ses[data-state=rest] .sx3{--tc:color-mix(in srgb,var(--phase-ink) 58%,#8D93C6)}
 #ses .sx3:is(.tm-fin,.tm-go){--tc:#43DE9A;--tci:#43DE9A}
 /* ---------- the workout's three states (data-state on the session) ----------
    ready: everything in view, Start waiting at the bottom. work: a set under way, locked in; the header, tabs and Swap step
-   back, the set's numbers sharpen, and a glow in the part's colour sits around and under the card. Lifting's glow deepens
-   as you get through it (--heat, 0 to 1, set by renderSes): a restrained ember at the first set, rich crimson by the last.
-   Cardio's is one steady orange; the warm-up and the cool-down only ever get a faint one. rest: an exhale; the glow goes,
-   the colour fades out of everything (--now) and the screen settles. The finish is calm.
-   The glow is two layers, ember and crimson, and only their opacity moves, so it stays smooth. It has no edge line of its
-   own, so a timer line on the card's border is the only line there. */
+   back, the set's numbers sharpen, and the card lights up in the part's colour: a crisp 1px rim, light just outside and
+   inside it, and a pool of it behind the figure. In lifting all of that builds with how far through it you are (--heat, 0
+   to 1, set by renderSes): focused at the first set, electric by the last. Cardio is one steady tangerine; the warm-up and
+   the cool-down have the rim with a softer light. rest: an exhale; the light goes, the colour fades out of everything
+   (--now) and the screen settles. The finish is calm.
+   The light is two layers, .sxh::before (always, at work) and ::after (comes up with --heat), and only their opacity
+   moves, so it stays smooth. The rim goes evenly all the way round: never a bar along one side. */
 #ses{--k:0;--hot:0}
 #ses[data-phase=lifting]{--hot:var(--heat,0)}
 #ses[data-state=work]{--k:1}
-#ses:is([data-phase=warmup],[data-phase=cooldown])[data-state=work]{--k:.35}
 #ses[data-phase=finish]{--k:0}
 #ses::before,#ses::after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;transition:opacity 1.2s ease,color .35s ease}
-#ses::before{color:var(--phase-glow);background:radial-gradient(130% 55% at 50% 108%,color-mix(in srgb,currentColor 24%,transparent),transparent 70%);opacity:calc(var(--k)*(.75 - .6*var(--hot)))}
-#ses::after{background:radial-gradient(130% 62% at 50% 108%,rgb(200 50 50 / .34),transparent 72%);opacity:calc(var(--k)*var(--hot))}
+#ses::before{color:var(--phase-glow);background:radial-gradient(130% 55% at 50% 108%,color-mix(in srgb,currentColor 17%,transparent),transparent 70%);opacity:calc(var(--k)*.8)}
+#ses:is([data-phase=warmup],[data-phase=cooldown])::before{opacity:calc(var(--k)*.45)}
+#ses::after{background:radial-gradient(130% 62% at 50% 108%,color-mix(in srgb,var(--phase-glow) 24%,transparent),transparent 72%);opacity:calc(var(--k)*var(--hot))}
 #ses .sx3>.sxc{isolation:isolate}
 #ses .sxh{position:absolute;inset:-1px;z-index:-1;border-radius:inherit;pointer-events:none;opacity:var(--k);transition:opacity 1.2s ease}
 #ses .sxh::before,#ses .sxh::after{content:'';position:absolute;inset:0;border-radius:inherit;transition:opacity 1.2s ease}
-#ses .sxh::before{opacity:calc(.8 - .7*var(--hot));box-shadow:0 0 30px -6px color-mix(in srgb,var(--phase-glow) 55%,transparent),inset 0 0 60px -18px color-mix(in srgb,var(--phase-glow) 42%,transparent);background:radial-gradient(110% 70% at 50% 100%,color-mix(in srgb,var(--phase-glow) 12%,transparent),transparent 70%)}
-#ses .sxh::after{opacity:var(--hot);box-shadow:0 0 38px -4px rgb(200 50 50 / .85),inset 0 0 74px -16px rgb(200 50 50 / .62);background:radial-gradient(120% 80% at 50% 100%,rgb(200 50 50 / .2),transparent 72%)}
+#ses .sxh::before{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--phase-accent) 60%,transparent),0 0 12px -2px color-mix(in srgb,var(--phase-glow) 55%,transparent),0 0 34px -8px color-mix(in srgb,var(--phase-glow) 60%,transparent),inset 0 0 34px -14px color-mix(in srgb,var(--phase-glow) 60%,transparent);
+  background:radial-gradient(56% 34% at 50% 49%,color-mix(in srgb,var(--phase-glow) 17%,transparent),transparent 100%)}
+#ses .sx3:is([data-phase=warmup],[data-phase=cooldown]) .sxh::before{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--phase-accent) 55%,transparent),0 0 10px -3px color-mix(in srgb,var(--phase-glow) 40%,transparent),0 0 26px -10px color-mix(in srgb,var(--phase-glow) 45%,transparent),inset 0 0 28px -16px color-mix(in srgb,var(--phase-glow) 45%,transparent);
+  background:radial-gradient(56% 34% at 50% 49%,color-mix(in srgb,var(--phase-glow) 11%,transparent),transparent 100%)}
+#ses .sxh::after{opacity:var(--hot);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--phase-accent) 60%,transparent),0 0 16px -1px color-mix(in srgb,var(--phase-accent) 62%,transparent),0 0 46px -4px color-mix(in srgb,var(--phase-glow) 80%,transparent),inset 0 0 56px -14px color-mix(in srgb,var(--phase-glow) 72%,transparent);
+  background:radial-gradient(66% 42% at 50% 50%,color-mix(in srgb,var(--phase-glow) 22%,transparent),transparent 100%)}
 #ses .pane.peek .sxh{display:none}
 /* into work: quicker; into rest: a slow exhale */
 #ses[data-state=work]::before,#ses[data-state=work]::after{transition-duration:.7s,.35s}
@@ -3155,12 +3165,11 @@ body[data-view=loadouts]{--pg:#43DE9A;--pg2:#45C8E8}
 /* at work the top of the screen steps back: its fills, light and colour go, but every word stays easy to read (it used to
    fade as a whole, which left the exercise names too faint) */
 #ses[data-state=work] .s-band{border-color:rgba(255,255,255,.05);box-shadow:none}
-#ses[data-state=work] .s-band::before{opacity:.35}
-#ses[data-state=work] .s-tt b.s-sec{color:color-mix(in srgb,var(--phase-ink) 78%,#B4B9E2)}
+#ses[data-state=work] .s-band::before{opacity:.9}
 #ses[data-state=work] :is(.s-sec em,.s-tt small,.xtags){color:rgba(255,255,255,.6)}
 #ses[data-state=work] :is(.s-head .iconb,.s-gear){background:rgba(255,255,255,.045);color:rgba(255,255,255,.7)}
 #ses[data-state=work] .s-gear .ic{color:inherit}
-#ses[data-state=work] .xcar .xt{background:color-mix(in srgb,var(--phase-accent) 20%,#1A1E48);color:rgba(255,255,255,.82);box-shadow:none}
+#ses[data-state=work] .xcar .xt{background:color-mix(in srgb,var(--phase-accent) 15%,#171B42);color:rgba(255,255,255,.88);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--phase-accent) 50%,transparent),0 0 14px -4px var(--halo)}
 #ses[data-state=work] .xcar .xt .xn{background:rgba(255,255,255,.1)}
 #ses[data-state=work] .xcar .xsp{background:transparent;border-color:rgba(255,255,255,.1)}
 #ses[data-state=work] .xcar .xsp .xl{color:rgba(255,255,255,.6)}
@@ -3192,16 +3201,16 @@ body[data-view=loadouts]{--pg:#43DE9A;--pg2:#45C8E8}
 /* Go after Skip rest: green straight away, and the line sweeps the rest of the way round to the pill */
 #ses .sx3.tm-go .tbd-p,#ses .sx3.tm-go .tbd-g{transition:stroke-dasharray .45s cubic-bezier(.3,.7,.3,1),stroke .3s ease,opacity .35s ease}
 /* the number at the top middle */
-#ses .tpill{position:absolute;left:50%;top:0;z-index:3;display:flex;align-items:baseline;justify-content:center;gap:9px;min-width:118px;padding:7px 18px 8px;border-radius:999px;white-space:nowrap;
-  background:#0E1130;border:2.5px solid var(--tc);box-shadow:0 8px 20px rgba(0,0,0,.35),0 0 18px -6px var(--tc);transform:translate(-50%,-50%);
+#ses .tpill{position:absolute;left:50%;top:0;z-index:3;display:flex;align-items:baseline;justify-content:center;gap:9px;min-width:118px;padding:8.5px 19.5px 9.5px;border-radius:999px;white-space:nowrap;
+  background:#0E1130;border:1px solid var(--tc);box-shadow:inset 0 0 0 .5px var(--tc),0 8px 20px rgba(0,0,0,.35),0 0 8px color-mix(in srgb,var(--halo) 75%,transparent),0 0 20px color-mix(in srgb,var(--halo) 50%,transparent);transform:translate(-50%,-50%);
   transition:opacity .3s ease,transform .4s cubic-bezier(.2,.8,.25,1),border-color .5s ease,background-color .35s ease,box-shadow .5s ease}
 #ses .tpill.off{opacity:0;transform:translate(-50%,-50%) scale(.8);pointer-events:none}
 #ses .tpill small{font:700 13.5px/1 var(--body);color:var(--tci);transition:color .5s ease}
 #ses .tpill small:empty{display:none}
 #ses .tpill .tdig{position:static;display:block;inset:auto;font-family:var(--disp);font-stretch:var(--dstr);font-weight:800;font-size:30px;line-height:1;font-variant-numeric:tabular-nums;color:var(--tci);transition:color .5s ease,opacity .3s}
-#ses .sx3.tm-idle .tpill{border-color:rgba(255,255,255,.18)}
+#ses .sx3.tm-idle .tpill{border-color:rgba(255,255,255,.18);box-shadow:0 8px 20px rgba(0,0,0,.35)}
 #ses .sx3.tm-idle .tpill .tdig{color:#fff}
-#ses .sx3.tm-fin .tpill,#ses .sx3.tm-fin .tpill small,#ses .sx3.tm-fin .tpill .tdig{transition:border-color 4.6s linear,color 4.6s linear,opacity .3s}
+#ses .sx3.tm-fin .tpill,#ses .sx3.tm-fin .tpill small,#ses .sx3.tm-fin .tpill .tdig{transition:border-color 4.6s linear,box-shadow 4.6s linear,color 4.6s linear,opacity .3s}
 /* zero: the line has come all the way round into the pill, and the pill fills green */
 #ses .sx3.tm-go .tpill{background:var(--good);border-color:var(--good);box-shadow:0 8px 20px rgba(0,0,0,.3),0 0 26px -4px var(--good);transition:opacity .3s ease,transform .4s ease,background-color .3s ease,border-color .3s ease,box-shadow .3s ease}
 /* a timed set's end: the line meets the pill, and both go green */
@@ -3280,7 +3289,10 @@ body[data-view=loadouts]{--pg:#43DE9A;--pg2:#45C8E8}
 #ses .s-ctl[data-k~=two]{grid-template-columns:96px minmax(0,1fr)}
 #ses .s-ctl .s-go{width:100%;min-height:64px;font-size:19px;border-radius:22px}
 #ses .s-ctl .s-sm{min-height:64px;padding:0 4px;border-radius:22px;border:0;background:var(--card2);color:var(--ink);font-size:16px;font-weight:700}
-#ses .sx3 .s-ctl .btn.s-go{background:var(--now-btn);color:var(--now-fg);transition:background-color .35s ease,color .35s ease,transform .12s ease,filter .12s ease}
+/* lit from inside: a bright rim along the top, a touch lighter above and deeper below, and its light on the floor under it */
+#ses .sx3 .s-ctl .btn.s-go{background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,0) 36%,rgba(0,0,0,0) 62%,rgba(0,0,0,.1)) var(--now-btn);color:var(--now-fg);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 22px color-mix(in srgb,var(--halo) 40%,transparent);transition:background-color .35s ease,color .35s ease,box-shadow .35s ease,transform .12s ease,filter .12s ease}
+#ses[data-state=rest] .sx3 .s-ctl .btn.s-go{background-image:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
 #ses .s-ctl[data-k~=going]{opacity:.45;pointer-events:none;transition:opacity .3s}
 #ses .s-subact{min-height:26px;display:flex;align-items:center;justify-content:center;margin-top:4px}
 #ses .s-skip{background:none;border:0;padding:4px 12px;border-radius:999px;font:600 12.5px/1.2 var(--body);color:var(--mut);cursor:pointer;white-space:nowrap;transition:color .18s,background-color .18s}
@@ -3422,7 +3434,7 @@ body[data-view=loadouts]{--pg:#43DE9A;--pg2:#45C8E8}
 #ses .sxl-f .fbox.stage .phase{position:static;flex:none;align-self:flex-start;height:18px;margin:2px 0 0 10px;line-height:18px;white-space:nowrap}
 /* today's version of a move is different: a small badge on the title's corner (plus = added, arrows = swapped,
    pencil = changed, including the weight). It sits outside the layout, so the header never grows. */
-#ses .xcar .xt .xbg{position:absolute;top:-8px;right:8px;width:21px;height:21px;border-radius:50%;display:grid;place-items:center;
+#ses .xcar .xt .xbg{position:absolute;top:-9px;right:-4px;width:21px;height:21px;border-radius:50%;display:grid;place-items:center;
   background:#fff;color:#1B1F44;box-shadow:0 0 0 2px #1B1F44,0 3px 8px rgba(0,0,0,.35);pointer-events:none}
 #ses .xcar .xt .xbg .ic{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 #ses .xcar .xsp .xdt{position:absolute;top:-3px;right:-2px;width:9px;height:9px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px rgba(11,20,64,.9);pointer-events:none}
@@ -3828,7 +3840,7 @@ body[data-view=loadouts]{--pg:#43DE9A;--pg2:#45C8E8}
 #ses .sx3 .s-ctl .btn.s-go>span{display:inline-block}
 #ses .sx3 .s-ctl .btn.s-go.s-start{position:relative}
 #ses .s-ctl .s-start .plyi{width:24px;height:24px;fill:currentColor;stroke:currentColor;stroke-width:2.4;stroke-linejoin:round;margin-left:-4px}
-#ses .s-ctl .s-start::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:0 0 26px 2px var(--phase-accent);opacity:.14;animation:stBreath 3.2s ease-in-out infinite}
+#ses .s-ctl .s-start::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:0 0 26px 2px var(--phase-glow);opacity:.14;animation:stBreath 3.2s ease-in-out infinite}
 @keyframes stBreath{0%,100%{opacity:.14}50%{opacity:.6}}
 @media (prefers-reduced-motion:reduce){#ses .s-ctl .s-start::after{animation:none;opacity:.3}}
 /* under the button: how long you've rested before this move (and the busy-station link) */
@@ -3897,8 +3909,8 @@ html:has(body.ses-on),body.ses-on{overscroll-behavior-y:contain}
 .wq .wqn b{display:block;font-size:15.5px;font-weight:700;line-height:1.2;overflow-wrap:break-word}
 .wq .wqn small{display:block;margin-top:2px;font-size:13px;line-height:1.25;color:var(--mut);font-weight:600}
 .wq .wqz{padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.08);font-size:12.5px;font-weight:700;line-height:1.2;color:rgba(255,255,255,.86);text-align:center;white-space:nowrap}
-.wq .wqr.st-cur{border-color:color-mix(in srgb,var(--phase-ink) 62%,transparent);background:var(--phase-surface)}
-.wq .wqr.st-cur .wqi{background:var(--phase-solid);box-shadow:none;color:var(--phase-btn-fg)}
+.wq .wqr.st-cur{border-color:color-mix(in srgb,var(--phase-accent) 62%,transparent);background:color-mix(in srgb,var(--phase-accent) 14%,transparent);box-shadow:0 0 18px -6px var(--phase-glow)}
+.wq .wqr.st-cur .wqi{background:var(--phase-solid);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--phase-accent) 80%,transparent),0 0 12px -1px var(--phase-glow);color:var(--phase-btn-fg)}
 /* the part's pill: beside the group's name for its first move, then on its own line whenever the part changes */
 .wq .wqs{margin:5px 0 0 4px}
 .wq .wqh{display:flex;align-items:center;gap:9px;min-height:26px}

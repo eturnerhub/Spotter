@@ -1,7 +1,7 @@
 """The colours of the four parts of a session (GEMINI.md item 16): the tokens, where they're used, the lifting glow that
 deepens with the workout, the calm rest, and real text contrast measured from the pixels on screen.
 Usage: python3 tests/phase_colors_check.py [W H]   (PASS or FAIL lines, screenshots in tests/out/pc_*.png, then BAD [...])"""
-import os as _os, sys, io, json, colorsys; _T=_os.path.dirname(_os.path.abspath(__file__)); sys.path.insert(0,_T)
+import os as _os, sys, io, json, re, colorsys; _T=_os.path.dirname(_os.path.abspath(__file__)); sys.path.insert(0,_T)
 import pathlib as _pl; _R=_os.path.dirname(_T); _U=_pl.Path(_R,'dist','index.html').as_uri(); _os.makedirs(_os.path.join(_T,'out'),exist_ok=True)
 import numpy as np
 from PIL import Image
@@ -14,7 +14,8 @@ def ok(c,msg):
     print(('PASS ' if c else 'FAIL ')+msg)
     if not c: bad.append(msg)
 P='#ses .pane:not(.peek) '
-WANT={'warmup':('#E8C252','#F3D36B','#8F6B0B'),'lifting':('#C83232','#F06A6A','#A92424'),'cardio':('#F57A20','#FF9A4D','#B85008'),'cooldown':('#5389B0','#7FB5DA','#2F6185')}
+WANT={'warmup':('#FFD038','#FFE066','#946900'),'lifting':('#FF334B','#FF6B7D','#B8142C'),'cardio':('#FF7B1A','#FF9E4F','#B84A00'),'cooldown':('#38C6FF','#7DD8FF','#0369A1')}
+GLOW={'warmup':'#FFB703','lifting':'#E11D48','cardio':'#FF5500','cooldown':'#0EA5E9'}
 KEY={'warm':'warmup','main':'lifting','cardio':'cardio','cool':'cooldown'}
 FF="""ms=>{ if(T){ T.end-=ms; if(T.start) T.start-=ms; if(T.swEnd) T.swEnd-=ms; if(T.hold) T.hold.until-=ms; } if(R){ if(R.up) R.st-=ms; else R.end-=ms; if(R.goEnd) R.goEnd-=ms; if(R.goAt) R.goAt-=ms; } onTick(); return 1; }"""
 def E(pg,c): return pg.evaluate("c=>window.__t(c)",c)
@@ -43,7 +44,24 @@ def rest(pg):
     else: tap(pg,P+'[data-act=set]')
     pg.wait_for_timeout(2100)
 hx=lambda s: s.strip().upper()
-TOK="""(sel=>{ const e=document.querySelector(sel), c=getComputedStyle(e), g=k=>c.getPropertyValue(k).trim(); return {ph:e.dataset.phase,accent:g('--phase-accent'),ink:g('--phase-ink'),light:g('--phase-ink-light'),tint:g('--phase-tint'),surface:g('--phase-surface'),border:g('--phase-border'),fg:g('--phase-btn-fg')}; })"""
+OP="+getComputedStyle(document.querySelector('#ses .pane:not(.peek) .sxh')).opacity"
+# the lit things: the timer pill, the progress line, the card's rim, the big button, the name you're on and the muscle dots
+NEON="""(()=>{ const g=(s,p)=>{ const e=document.querySelector(s); return e? getComputedStyle(e,p||null): null; }, P='#ses .pane:not(.peek) ', t=g(P+'.tpill'), b=g('#ses .s-prog i'), h=g(P+'.sxh','::before'), n=g(P+'.s-go'), x=g('#ses .xcar .xt.on'), d=g('#ses .xsub .sxw-m i','::before');
+  return {pill:t&&t.display!=='none'&&t.visibility!=='hidden'&&document.querySelector(P+'.tpill').offsetWidth? {w:parseFloat(t.borderTopWidth),line:t.borderTopColor,sh:t.boxShadow}: null,bar:b.backgroundColor,barsh:b.boxShadow,rim:h.boxShadow,spot:h.backgroundImage,go:n.backgroundImage,gosh:n.boxShadow,pillname:x.boxShadow,dots:d?d.boxShadow:''}; })()"""
+def cols(v):
+    """every colour in a computed value, as r g b a from 0 to 1"""
+    o=[]
+    for m in re.finditer(r'(rgba?|color)\(([^)]*)\)',v):
+        n=[float(x) for x in re.findall(r'(?<![a-z-])-?[\d.]+(?:e-?\d+)?',m[2])]; k=1 if m[1]=='color' else 255
+        if len(n)>=3: o.append([n[0]/k,n[1]/k,n[2]/k,n[3] if len(n)>3 else 1])
+    return o
+csat=lambda v: colorsys.rgb_to_hsv(*[min(1,max(0,x)) for x in cols(v)[0][:3]])[1]
+accs=lambda h: [int(h[i:i+2],16)/255 for i in (1,3,5)]
+near=lambda v,q: all(abs(a-b)<.02 for a,b in zip(cols(v)[0],q))
+near_=lambda c,q: all(abs(a-b)<.02 for a,b in zip(c,q))
+def lit(v,plain=False): return any(c[3]>.05 and csat_(c)>.5 and max(c[:3])>.4 for c in cols(v))
+csat_=lambda c: colorsys.rgb_to_hsv(*[min(1,max(0,x)) for x in c[:3]])[1]
+TOK="""(sel=>{ const e=document.querySelector(sel), c=getComputedStyle(e), g=k=>c.getPropertyValue(k).trim(); return {ph:e.dataset.phase,accent:g('--phase-accent'),ink:g('--phase-ink'),light:g('--phase-ink-light'),glow:g('--phase-glow'),tint:g('--phase-tint'),surface:g('--phase-surface'),border:g('--phase-border'),fg:g('--phase-btn-fg')}; })"""
 def png(pg): return np.asarray(Image.open(io.BytesIO(pg.screenshot())).convert('RGB')).astype(float)
 def sat(a): m=a.max(-1); return float(((m-a.min(-1))/np.maximum(m,1)).mean())
 # how much light the glow adds in the strip round the card's lower half
@@ -87,15 +105,19 @@ with sync_playwright() as p:
     openses(pg)
     print('--- each part of the workout')
     for k,ph in KEY.items():
-        setph(pg,k); t=J(pg,TOK+"('#ses')"); ok(t['ph']==ph and hx(t['accent'])==WANT[ph][0] and hx(t['ink'])==WANT[ph][1] and hx(t['light'])==WANT[ph][2] and t['tint'] and t['surface'] and t['border'],f"{ph}: data-phase on the workout, with its accent, ink and tint {t['accent']} {t['ink']} {t['tint'][:44]}")
+        setph(pg,k); t=J(pg,TOK+"('#ses')"); ok(t['ph']==ph and hx(t['accent'])==WANT[ph][0] and hx(t['ink'])==WANT[ph][1] and hx(t['light'])==WANT[ph][2] and hx(t['glow'])==GLOW[ph] and t['tint'] and t['surface'] and t['border'],f"{ph}: data-phase on the workout, with its accent, ink, glow and tint {t['accent']} {t['ink']} {t['glow']} {t['tint'][:44]}")
         c=J(pg,"['.sx3','.xcar .xt.on','.xcar .xsp.nx'].map(s=>{ const e=document.querySelector('#ses .pane:not(.peek) '+s)||document.querySelector('#ses '+s); return e&&e.dataset.phase; })"); ok(c[0]==ph and c[1]==ph and c[2],f'and on its card and its pills {c}')
         btn=J(pg,"(()=>{ const e=document.querySelector('#ses .pane:not(.peek) .s-go'), c=getComputedStyle(e), h=v=>'#'+v.match(/\\d+/g).slice(0,3).map(x=>(+x).toString(16).padStart(2,'0')).join('').toUpperCase(); return [e.textContent.trim(),h(c.backgroundColor),h(c.color),parseFloat(c.fontSize),+c.fontWeight]; })()"); ok(btn[0]=='Start' and btn[1]==WANT[ph][0],f'Start is in its colour {btn}'); need=3 if btn[3]>=18.6 and btn[4]>=700 else 4.5; ok(cr(btn[1],btn[2])>=need,f'with text you can read on it: {cr(btn[1],btn[2]):.1f} to 1')
         aa(pg,f'{ph}, ready'); bl=J(pg,BLUE.replace('ROOT','#ses')); (ok(not bl,f'{ph}: no blue left in it {bl}') if ph!='cooldown' else None); pg.screenshot(path=_os.path.join(_T,'out',f'pc_{k}_ready_{W}.png'))
         begin(pg); g1=glow(pg); aa(pg,f'{ph}, working'); bl=J(pg,BLUE.replace('ROOT','#ses')); (ok(not bl,f'{ph}, working: no blue either {bl}') if ph!='cooldown' else None); pg.screenshot(path=_os.path.join(_T,'out',f'pc_{k}_work_{W}.png'))
-        o1=J(pg,"+getComputedStyle(document.querySelector('#ses .pane:not(.peek) .sxh')).opacity"); ok(o1<=.4 if ph in('warmup','cooldown') else o1>.9,f"{ph}: {'a faint glow' if ph in('warmup','cooldown') else 'the working glow'} ({o1})")
+        o1=J(pg,OP); ok(o1>.9,f"{ph}: the working glow is on ({o1})"); N=J(pg,NEON); q=accs(WANT[ph][0])
+        ok(N['pill']['w']==1 and '0px 0px 0px 0.5px inset' in N['pill']['sh'] and near(N['pill']['line'],q) and N['pill']['sh'].count(' 8px ')>=1 and N['pill']['sh'].count(' 20px ')>=1 if N['pill'] else ph=='lifting',f"{ph}: the timer is a crisp 1.5px line with a tight and a soft halo")
+        ok(near(N['bar'],q) and '0px 0px 10px' in N['barsh'],f"{ph}: the progress line is lit, with a tight halo"); ok(N['rim'].count('inset')>=2 and len(cols(N['rim']))>=4 and 'gradient' in N['spot'],f"{ph}: a 1px rim with light either side, and a pool behind the figure"); ok('gradient' in N['go'] and 'inset' in N['gosh'] and '6px 22px' in N['gosh'],f"{ph}: the big button has its top rim and its light underneath")
+        ok('22px' not in N['pillname'] and lit(N['pillname']),f"{ph}: the move you're on has a halo"); ok(not N['dots'] or lit(N['dots']),f"{ph}: and so do the muscle dots")
         ok(not J(pg,BARS.replace('ROOT','#ses')),f"{ph}: no colour bars along a side {J(pg,BARS.replace('ROOT','#ses'))}")
         if k in('main','cardio'):
             s1=sat(png(pg)); rest(pg); st=J(pg,"document.querySelector('#ses').dataset.state"); g2=glow(pg); s2=sat(png(pg)); o2=J(pg,"+getComputedStyle(document.querySelector('#ses .pane:not(.peek) .sxh')).opacity"); pg.screenshot(path=_os.path.join(_T,'out',f'pc_{k}_rest_{W}.png'))
+            R=J(pg,NEON); ok(not lit(R['pill']['sh'],True) and not lit(R['barsh']) and not lit(R['gosh'],True) and not lit(R['dots']) and csat(R['bar'])<.45 and csat(R['pill']['line'])>.1,f"{ph}: resting, no halos anywhere; only the timer's thin line keeps a hint {R['pill']['line'][:40]}")
             ok(st=='rest' and o2<.05,f'{ph}: resting, the glow is gone ({o1} to {o2})'); ok(g1[0]-g2[0]>6,f'measurably: the red light at the edge of the card drops {g1} to {g2}')
             b2=J(pg,"['.s-go','.xt.on'].map(s=>{ const e=document.querySelector('#ses .pane:not(.peek) '+s)||document.querySelector('#ses .xcar '+s), v=getComputedStyle(e).backgroundColor, m=v.startsWith('color(')? v.match(/[\\d.]+/g).slice(0,3).map(x=>x*255): v.match(/[\\d.]+/g).slice(0,3).map(Number); return m.map(Math.round); })"); hs=[colorsys.rgb_to_hsv(*[v/255 for v in c]) for c in b2]; ok(all(q[1]<.6 and q[2]<.62 for q in hs),f'Skip rest and the title go to a quiet neutral {b2}')
             tc=J(pg,"getComputedStyle(document.querySelector('#ses .pane:not(.peek) .tbd-p')).stroke"); ok(bool(tc),f'the timer line keeps a hint of the part {tc}'); aa(pg,f'{ph}, resting'); ff(pg,200000); ff(pg,1500); ff(pg,1500); pg.wait_for_timeout(900)
@@ -105,7 +127,7 @@ with sync_playwright() as p:
     for n in (0,4,7):
         setph(pg,'main',n); begin(pg); h=J(pg,"+document.querySelector('#ses').style.getPropertyValue('--heat')"); G.append((h,glow(pg),J(pg,"+getComputedStyle(document.querySelector('#ses .pane:not(.peek) .sxh'),'::after').opacity"))); pg.screenshot(path=_os.path.join(_T,'out',f'pc_heat{n}_{W}.png'))
     ok(G[0][0]==0 and .3<G[1][0]<.8 and G[2][0]==1,f'--heat goes 0 to 1 over the lifting, 1 on the last set {[g[0] for g in G]}'); ok(G[0][2]<.05 and G[0][2]<G[1][2]<G[2][2] and G[2][2]>.95,f'the crimson layer comes up with it {[g[2] for g in G]}'); ok(G[0][1][0]<G[1][1][0]<G[2][1][0],f'and the light round the card deepens {[g[1] for g in G]}')
-    r=J(pg,"getComputedStyle(document.querySelector('#ses .pane:not(.peek) .sxh'),'::after').boxShadow"); ok('200, 50, 50' in r or '200 50 50' in r,'to the lifting crimson itself')
+    r=J(pg,"getComputedStyle(document.querySelector('#ses .pane:not(.peek) .sxh'),'::after').boxShadow"); ok(any(near_(c,accs('#FF334B')) for c in cols(r)),'to the electric crimson itself')
     setph(pg,'cardio'); begin(pg); ok(J(pg,"+getComputedStyle(document.querySelector('#ses .pane:not(.peek) .sxh'),'::after').opacity")<.05,'cardio, with the lifting all done: its own steady orange, no crimson'); setph(pg,'cool'); begin(pg); ok(J(pg,"+getComputedStyle(document.querySelector('#ses .pane:not(.peek) .sxh'),'::after').opacity")<.05,'and none in the cool-down')
     print('--- from one part to the next')
     setph(pg,'warm'); td=J(pg,"['.s-sec','.s-prog i','.s-gear .ic'].map(s=>{ const c=getComputedStyle(document.querySelector('#ses '+s)), P=c.transitionProperty.split(', '), D=c.transitionDuration.split(', '); return Math.max(...P.map((q,i)=>/color/.test(q)? parseFloat(D[i%D.length]): 0)); })"); ok(all(.3<=v<=.4 for v in td),f'the header eases over in 300 to 400 ms {td}')
