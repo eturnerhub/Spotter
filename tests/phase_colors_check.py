@@ -1,5 +1,5 @@
-"""The colours of the four parts of a session (GEMINI.md item 16): the tokens, where they're used, the lifting glow that
-deepens with the workout, the calm rest, and real text contrast measured from the pixels on screen.
+"""The colours of the four parts of a session (GEMINI.md items 16 and 18): the tokens, where they're used, the
+room's own light, a look that never changes from the first set to the last, the calm rest, and real text contrast measured from the pixels on screen.
 Usage: python3 tests/phase_colors_check.py [W H]   (PASS or FAIL lines, screenshots in tests/out/pc_*.png, then BAD [...])"""
 import os as _os, sys, io, json, re, colorsys; _T=_os.path.dirname(_os.path.abspath(__file__)); sys.path.insert(0,_T)
 import pathlib as _pl; _R=_os.path.dirname(_T); _U=_pl.Path(_R,'dist','index.html').as_uri(); _os.makedirs(_os.path.join(_T,'out'),exist_ok=True)
@@ -14,8 +14,8 @@ def ok(c,msg):
     print(('PASS ' if c else 'FAIL ')+msg)
     if not c: bad.append(msg)
 P='#ses .pane:not(.peek) '
-WANT={'warmup':('#FFD038','#FFE066','#946900'),'lifting':('#FF334B','#FF6B7D','#B8142C'),'cardio':('#FF7B1A','#FF9E4F','#B84A00'),'cooldown':('#38C6FF','#7DD8FF','#0369A1')}
-GLOW={'warmup':'#FFB703','lifting':'#E11D48','cardio':'#FF5500','cooldown':'#0EA5E9'}
+WANT={'warmup':('#F2C94C','#F7D978','#8F6800'),'lifting':('#E65363','#F48A96','#A82034'),'cardio':('#F28430','#FAA868','#B04A04'),'cooldown':('#4EC3F7','#8AD9FC','#0B6696')}
+GLOW={'warmup':'#E5A924','lifting':'#D6384E','cardio':'#E06214','cooldown':'#1E9CE0'}
 KEY={'warm':'warmup','main':'lifting','cardio':'cardio','cool':'cooldown'}
 FF="""ms=>{ if(T){ T.end-=ms; if(T.start) T.start-=ms; if(T.swEnd) T.swEnd-=ms; if(T.hold) T.hold.until-=ms; } if(R){ if(R.up) R.st-=ms; else R.end-=ms; if(R.goEnd) R.goEnd-=ms; if(R.goAt) R.goAt-=ms; } onTick(); return 1; }"""
 def E(pg,c): return pg.evaluate("c=>window.__t(c)",c)
@@ -48,6 +48,13 @@ OP="+getComputedStyle(document.querySelector('#ses .pane:not(.peek) .sxh')).opac
 # the lit things: the timer pill, the progress line, the card's rim, the big button, the name you're on and the muscle dots
 NEON="""(()=>{ const g=(s,p)=>{ const e=document.querySelector(s); return e? getComputedStyle(e,p||null): null; }, P='#ses .pane:not(.peek) ', t=g(P+'.tpill'), b=g('#ses .s-prog i'), h=g(P+'.sxh','::before'), n=g(P+'.s-go'), x=g('#ses .xcar .xt.on'), d=g('#ses .xsub .sxw-m i','::before');
   return {pill:t&&t.display!=='none'&&t.visibility!=='hidden'&&document.querySelector(P+'.tpill').offsetWidth? {w:parseFloat(t.borderTopWidth),line:t.borderTopColor,sh:t.boxShadow}: null,bar:b.backgroundColor,barsh:b.boxShadow,rim:h.boxShadow,spot:h.backgroundImage,go:n.backgroundImage,gosh:n.boxShadow,pillname:x.boxShadow,dots:d?d.boxShadow:''}; })()"""
+# everything that makes up the look of the screen at work
+LOOK="""(()=>{ const g=(s,p,k)=>{ const e=document.querySelector(s); return e? getComputedStyle(e,p||null)[k]: ''; }, P='#ses .pane:not(.peek) ';
+  return {wash:g('#ses','::before','opacity')+g('#ses','::before','backgroundImage')+g('#ses','::before','color'),slate:g('#ses','::after','opacity'),glow:g(P+'.sxh','','opacity'),rim:g(P+'.sxh','::before','boxShadow')+g(P+'.sxh','::before','backgroundImage'),card:g(P+'.sxc','','backgroundImage')+g(P+'.sxc','','borderTopColor'),go:g(P+'.s-go','','backgroundColor')+g(P+'.s-go','','boxShadow'),name:g('#ses .xcar .xt.on','','boxShadow'),line:g('#ses .s-prog i','','boxShadow')}; })()"""
+def room(pg):
+    """the light in the room itself: patches with nothing on them, behind the header, beside the card and under the buttons"""
+    k=J(pg,"(()=>{ const h=document.querySelector('#ses .s-band').getBoundingClientRect(), c=document.querySelector('#ses .pane:not(.peek) .sxc').getBoundingClientRect(), i=document.querySelector('#ses .iconb').getBoundingClientRect(); return {hb:h.bottom,x:i.right,cy:c.top+c.height*.6}; })()"); a=png(pg); f=lambda x,y,w,h: [round(float(v),1) for v in a[int(y*2):int((y+h)*2),int(x*2):int((x+w)*2)].reshape(-1,3).mean(0)]
+    return {'top':f(k['x']+8,30,18,14),'mid':f(1,k['cy'],3,40),'foot':f(6,H-8,W-12,5)}
 def cols(v):
     """every colour in a computed value, as r g b a from 0 to 1"""
     o=[]
@@ -122,13 +129,20 @@ with sync_playwright() as p:
             b2=J(pg,"['.s-go','.xt.on'].map(s=>{ const e=document.querySelector('#ses .pane:not(.peek) '+s)||document.querySelector('#ses .xcar '+s), v=getComputedStyle(e).backgroundColor, m=v.startsWith('color(')? v.match(/[\\d.]+/g).slice(0,3).map(x=>x*255): v.match(/[\\d.]+/g).slice(0,3).map(Number); return m.map(Math.round); })"); hs=[colorsys.rgb_to_hsv(*[v/255 for v in c]) for c in b2]; ok(all(q[1]<.6 and q[2]<.62 for q in hs),f'Skip rest and the title go to a quiet neutral {b2}')
             tc=J(pg,"getComputedStyle(document.querySelector('#ses .pane:not(.peek) .tbd-p')).stroke"); ok(bool(tc),f'the timer line keeps a hint of the part {tc}'); aa(pg,f'{ph}, resting'); ff(pg,200000); ff(pg,1500); ff(pg,1500); pg.wait_for_timeout(900)
             ok(J(pg,"+getComputedStyle(document.querySelector('#ses .pane:not(.peek) .sxh')).opacity")>.8 and J(pg,"document.querySelector('#ses').dataset.state")=='work',f'{ph}: back to work, the colour is back')
-    print('--- the lifting glow deepens as you go')
+    print('--- the same light from the first set to the last')
     G=[]
     for n in (0,4,7):
-        setph(pg,'main',n); begin(pg); h=J(pg,"+document.querySelector('#ses').style.getPropertyValue('--heat')"); G.append((h,glow(pg),J(pg,"+getComputedStyle(document.querySelector('#ses .pane:not(.peek) .sxh'),'::after').opacity"))); pg.screenshot(path=_os.path.join(_T,'out',f'pc_heat{n}_{W}.png'))
-    ok(G[0][0]==0 and .3<G[1][0]<.8 and G[2][0]==1,f'--heat goes 0 to 1 over the lifting, 1 on the last set {[g[0] for g in G]}'); ok(G[0][2]<.05 and G[0][2]<G[1][2]<G[2][2] and G[2][2]>.95,f'the crimson layer comes up with it {[g[2] for g in G]}'); ok(G[0][1][0]<G[1][1][0]<G[2][1][0],f'and the light round the card deepens {[g[1] for g in G]}')
-    r=J(pg,"getComputedStyle(document.querySelector('#ses .pane:not(.peek) .sxh'),'::after').boxShadow"); ok(any(near_(c,accs('#FF334B')) for c in cols(r)),'to the electric crimson itself')
-    setph(pg,'cardio'); begin(pg); ok(J(pg,"+getComputedStyle(document.querySelector('#ses .pane:not(.peek) .sxh'),'::after').opacity")<.05,'cardio, with the lifting all done: its own steady orange, no crimson'); setph(pg,'cool'); begin(pg); ok(J(pg,"+getComputedStyle(document.querySelector('#ses .pane:not(.peek) .sxh'),'::after').opacity")<.05,'and none in the cool-down')
+        setph(pg,'main',n); begin(pg); G.append((J(pg,"document.querySelector('#ses').style.getPropertyValue('--heat')+getComputedStyle(document.querySelector('#ses')).getPropertyValue('--heat')"),glow(pg),J(pg,LOOK))); pg.screenshot(path=_os.path.join(_T,'out',f'pc_set{n}_{W}.png'))
+    ok(all(g[0]=='' for g in G),'nothing counts sets to brighten it'); ok(G[0][2]==G[1][2]==G[2][2],f'the wash, the rim, the halos and the button are the same on set 1, 5 and 8 {[k for k in G[0][2] if not G[0][2][k]==G[1][2][k]==G[2][2][k]]}'); ok(all(max(g[1][k] for g in G)-min(g[1][k] for g in G)<1.5 for k in range(3)),f'measured at the edge of the card too {[g[1] for g in G]}')
+    print('--- the room has its own light')
+    for k,ph in KEY.items():
+        setph(pg,k); begin(pg); a=room(pg); q=accs(GLOW[ph]); base=(17,19,43)
+        # how much of the part's glow colour is in the picture, behind the header and round the buttons
+        m={z:float(np.dot(np.array(a[z])-base,np.array([v*255 for v in q])-base)/np.sum((np.array([v*255 for v in q])-base)**2)) for z in a}
+        ok(.12<=m['top']<=.34 and .08<=m['mid']<=.26,f"{ph}: a soft wash behind the header and the card, {m['top']:.0%} and {m['mid']:.0%}, {m['foot']:.0%} at the very bottom")
+        if k in('main','cardio'):
+            rest(pg); r={z:np.array(v)-base for z,v in room(pg).items()}; up=max(float(v.max()) for v in r.values()); col=max(float(v.max()-v.min()) for v in r.values()); w=max(float((np.array(v)-base).max()-(np.array(v)-base).min()) for v in a.values())
+            ok(up<=24 and col<=10 and w>=28,f"{ph}, resting: down to a quiet slate, barely lighter than the room ({up:.0f} of 255) with almost no colour in it ({col:.0f}, from {w:.0f} at work)")
     print('--- from one part to the next')
     setph(pg,'warm'); td=J(pg,"['.s-sec','.s-prog i','.s-gear .ic'].map(s=>{ const c=getComputedStyle(document.querySelector('#ses '+s)), P=c.transitionProperty.split(', '), D=c.transitionDuration.split(', '); return Math.max(...P.map((q,i)=>/color/.test(q)? parseFloat(D[i%D.length]): 0)); })"); ok(all(.3<=v<=.4 for v in td),f'the header eases over in 300 to 400 ms {td}')
     print('--- the pulled-down list and the finish')

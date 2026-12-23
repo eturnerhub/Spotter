@@ -325,9 +325,6 @@ function renderSes(){ const el=$('#ses'); if(!el) return; const d= ui.view==='to
   if(had) morphHTML(el,sessionView(d)); else el.innerHTML=sessionView(d);
   if(moved){ void el.offsetWidth; requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.remove('notr'))); }
   const st=$('.s-tt',el); el.dataset.phase= st? st.dataset.sec: 'lifting';
-  // how far through the lifting you are, 0 to 1 (1 on the last set): while you lift, the glow deepens with it from ember to
-  // crimson. The theme uses it for lifting only
-  { const w=work(items), n=setsOf(w), k=w.reduce((a,x)=>a+Math.min(x.sets,doneOf(p,x)),0); el.style.setProperty('--heat',(n>1? Math.min(1,k/(n-1)): 0).toFixed(3)); }
   // the flow state of the move on screen (ready, work, rest, done or fin): the theme turns it into the calm or locked-in
   // look of the screen
   el.dataset.state= cur? flowOf(cur,d,p): 'fin';

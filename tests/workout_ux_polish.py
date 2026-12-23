@@ -119,6 +119,30 @@ with sync_playwright() as p:
     ff(pg,200000); ff(pg,1500); s=S(pg); ok(s['T'] and s['T']['set']==2,f"set 2 of a timed move starts from its rest, no Start {s['T']}")
     ok(not errs,f'no errors {errs[:2]}'); ctx.close()
 
+    print('--- one steady look from the first set to the last, and smooth fades between states')
+    ctx,pg,errs=new(b); day(pg,LIFTS,cardio=['shadow_boxing',3,30],warm=False)
+    LOOK="""(()=>{ const g=(s,p,k)=>{ const e=document.querySelector(s); return e? getComputedStyle(e,p||null)[k]: ''; }, P='#ses .pane:not(.peek) ', el=document.querySelector('#ses');
+      return {phase:el.dataset.phase,state:el.dataset.state,heat:getComputedStyle(el).getPropertyValue('--heat')+el.style.getPropertyValue('--heat'),wash:[g('#ses','::before','opacity'),g('#ses','::before','color'),g('#ses','::before','backgroundImage')].join('|'),rim:[g(P+'.sxh','','opacity'),g(P+'.sxh','::before','boxShadow'),g(P+'.sxh','::before','backgroundImage')].join('|'),go:g(P+'.s-go','','backgroundColor')+g(P+'.s-go','','boxShadow'),name:g('#ses .xcar .xt.on','','boxShadow'),line:g('#ses .s-prog i','','backgroundColor')}; })()"""
+    ok('--heat' not in pg.content(),'no --heat left anywhere in the app')
+    L=[]
+    for sq,bn,pl,rw,on in ((0,0,0,0,'sqat01'),(1,0,0,0,'sqat01'),(2,0,0,0,'sqat01'),(3,1,0,0,'bnch01'),(3,2,2,0,'rowx01'),(3,2,2,1,'rowx01')):
+        E(pg,"(()=>{ const p=prog(ui.date); T=null; stopRest(true); delete p.xt; Object.assign(p.d,{sqat01:%d,bnch01:%d,plnk01:%d,rowx01:%d}); persist(); ui.active='%s'; render(); return 1; })()"%(sq,bn,pl,rw,on)); pg.wait_for_timeout(300)
+        if pg.locator(P+'[data-act=begin]').count(): tap(pg,P+'[data-act=begin]',100)
+        pg.wait_for_timeout(700); L.append(J(pg,LOOK))
+    ok(all(x['state']=='work' and x['phase']=='lifting' and x['heat']=='' for x in L) and all(x==L[0] for x in L),f"working: set 1 to the last set of the lifting look exactly the same ({len(L)} sets, {[k for k in L[0] if any(x[k]!=L[0][k] for x in L)]})")
+    TOK=J(pg,"(()=>{ const o={}; for(const k of ['warmup','lifting','cardio','cooldown']){ const e=document.createElement('i'); e.dataset.phase=k; document.body.append(e); const c=getComputedStyle(e); o[k]=['--phase-accent','--phase-glow','--phase-ink','--phase-ink-light'].map(v=>c.getPropertyValue(v).trim().toUpperCase()); e.remove(); } return o; })()")
+    ok(TOK=={'warmup':['#F2C94C','#E5A924','#F7D978','#8F6800'],'lifting':['#E65363','#D6384E','#F48A96','#A82034'],'cardio':['#F28430','#E06214','#FAA868','#B04A04'],'cooldown':['#4EC3F7','#1E9CE0','#8AD9FC','#0B6696']} and L[0]['go'].startswith('rgb(230, 83, 99)') and 'rgb(214, 56, 78)' in L[0]['wash'],f"the chill neon colours, on the button and in the room's light {TOK['lifting']}")
+    # every frame of a fade: where it starts, somewhere in between, where it ends, and how long that took
+    FADE="""()=>{ window.__f=[]; const t0=performance.now(), q=()=>{ const s=document.querySelector('#ses'), a=getComputedStyle(s,'::before'); window.__f.push([performance.now()-t0,+a.opacity,a.color,s.dataset.phase+' '+s.dataset.state]); if(performance.now()-t0<1900) requestAnimationFrame(q); }; q(); }"""
+    def fade(do,k):
+        pg.evaluate(FADE); do(); pg.wait_for_timeout(2100); F=pg.evaluate("window.__f"); a,z=F[0][k],F[-1][k]; mid=[x for x in F if x[k]!=a and x[k]!=z]; return a,z,len(set(str(x[k]) for x in mid)),(mid[-1][0]-mid[0][0] if mid else 0)
+    E(pg,"(()=>{ const p=prog(ui.date); stopRest(true); p.d.rowx01=0; if(p.l) delete p.l.rowx01; ui.edit=null; ui.active='rowx01'; persist(); render(); return 1; })()"); pg.wait_for_timeout(700)
+    if pg.locator(P+'[data-act=begin]').count(): tap(pg,P+'[data-act=begin]',800)
+    a,z,n,ms=fade(lambda: pg.click(P+'[data-act=set]'),1); ok(a==1 and z<.1 and n>=4 and 150<=ms<=700,f"work to rest: the room's light fades out {a} to {z} through {n} steps in {ms:.0f} ms")
+    a,z,n,ms=fade(lambda: pg.click(P+'[data-act=rskip]'),1); ok(a<.1 and z==1 and n>=4 and 150<=ms<=700,f"and back to work it comes back in {a} to {z} through {n} steps in {ms:.0f} ms")
+    c=J(pg,"itemsFor(ui.date).find(x=>phaseOf(x)==='cardio').id"); a,z,n,ms=fade(lambda: E(pg,"(()=>{ const p=prog(ui.date); stopRest(true); for(const x of itemsFor(ui.date)) if(phaseOf(x)==='main') p.d[x.id]=x.sets; delete p.xt; ui.active='%s'; persist(); render(); return 1; })()"%c),2); ok(a=='rgb(214, 56, 78)' and z=='rgb(224, 98, 20)' and n>=4 and 150<=ms<=700,f"lifting to cardio: crimson eases into tangerine through {n} steps in {ms:.0f} ms")
+    ok(not errs,f'no errors {errs[:2]}'); ctx.close()
+
     print("--- today's exercises, pulled down")
     ctx,pg,errs=new(b); cdp=ctx.new_cdp_session(pg); day(pg,LIFTS,warm=False); E(pg,"(window.__here=1,window.__y=scrollY,window.__pd=[],window.addEventListener('touchmove',e=>window.__pd.push(e.defaultPrevented),false),1)"); order0=ids(pg)
     g=pg.locator('#ses .s-grab').bounding_box(); ok(g and g['y']<14 and abs(g['x']+g['width']/2-W/2)<3,f'a grabber at the top middle of the header {g}')

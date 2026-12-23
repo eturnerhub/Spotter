@@ -27,7 +27,7 @@ def ok(c,msg):
 SS="""JSON.stringify((()=>{ const el=document.querySelector('#ses'), pn=el.querySelector('.pane:not(.peek)'), x=pn&&pn.querySelector('.sx3'), tp=pn&&pn.querySelector('.tpill');
   return {state:el.dataset.state, heat:getComputedStyle(el).getPropertyValue('--heat'), goCol:(g=>g?getComputedStyle(g).backgroundColor:'')(pn&&pn.querySelector('.s-act .s-go')), cls:x?x.className:'', pill:tp?tp.textContent.trim():'', pillBtn:!!(tp&&tp.tagName==='BUTTON'), pillOff:!!(tp&&tp.classList.contains('off')),
     active:ui.active, work:((S.progress[ui.date]||{}).xt||{}).c||null, R:R?{up:!!R.up,same:!!R.same,go:!!R.go}:null, T:T?T.phase:null, edit:!!ui.edit,
-    band:+getComputedStyle(el.querySelector('.s-band')).opacity, pillA:(v=>v==='rgb(255, 51, 75)'?'':v)(getComputedStyle(el.querySelector('.xcar .xt.on')).backgroundColor), glow:(()=>{ const h=pn.querySelector('.sxh'); return h? +getComputedStyle(h).opacity: 0; })(), glowBg:getComputedStyle(el,'::before').backgroundImage, ring:(()=>{ const h=pn.querySelector('.sxh'); return h? getComputedStyle(h).boxShadow: ''; })(),
+    band:+getComputedStyle(el.querySelector('.s-band')).opacity, pillA:(v=>v==='rgb(230, 83, 99)'?'':v)(getComputedStyle(el.querySelector('.xcar .xt.on')).backgroundColor), glow:(()=>{ const h=pn.querySelector('.sxh'); return h? +getComputedStyle(h).opacity: 0; })(), glowBg:getComputedStyle(el,'::before').backgroundImage, ring:(()=>{ const h=pn.querySelector('.sxh'); return h? getComputedStyle(h).boxShadow: ''; })(),
     btns:[...pn.querySelectorAll('.s-act button')].map(b=>b.textContent.trim()).join(' | ')}; })())"""
 def S(pg): return json.loads(E(pg,SS))
 def shot(pg,n): pg.screenshot(path=_os.path.join(_T,'out',f'fs_{n}.png'))
@@ -39,13 +39,13 @@ with sync_playwright() as p:
     E(pg,"(()=>{ const it=itemsFor(ui.date).find(x=>x.id==='bx1'); for(const x of itemsFor(ui.date)) if(phaseOf(x)==='warm') prog(ui.date).d[x.id]=x.sets; ui.active='bx1'; persist(); render(); return 1; })()")
     pg.wait_for_timeout(400); s=S(pg)
     ok(s['state']=='ready' and s['btns']=='Start' and s['pillOff'], f"a new move: ready, with Start at the bottom and nothing at the top {s['state']} {s['btns']}")
-    ok(s['goCol'].replace(' ','')=='rgb(255,51,75)', f"Start is in lifting's crimson (Dec 22; it was yellow) {s['goCol']}")
+    ok(s['goCol'].replace(' ','')=='rgb(230,83,99)', f"Start is in lifting's crimson (Dec 22; it was yellow) {s['goCol']}")
     pg.wait_for_timeout(2200); shot(pg,'1_ready')
     # nothing moves on or starts by itself
     ff(pg,120000); s=S(pg); ok(s['state']=='ready' and s['active']=='bx1' and not s['T'] and not s['R'], f"two minutes on: still ready, nothing started or moved on {s['state']} {s['active']}")
     # tap Start: work
     tap(pg,'#ses .pane:not(.peek) [data-act=begin]'); pg.wait_for_timeout(900); s=S(pg)
-    ok(s['state']=='work' and s['pillOff'] and s['btns']=='Log set' and s['goCol'].replace(' ','')=='rgb(255,51,75)', f"tap Start: working, no countdown, and the same crimson button is Log set {s['state']} {s['btns']} {s['goCol']}")
+    ok(s['state']=='work' and s['pillOff'] and s['btns']=='Log set' and s['goCol'].replace(' ','')=='rgb(230,83,99)', f"tap Start: working, no countdown, and the same crimson button is Log set {s['state']} {s['btns']} {s['goCol']}")
     ok(s['band']>.95 and s['pillA'], f"the header steps back while you work: the title loses its solid fill, its words stay at full strength {s['pillA']}")
     g1=s['glow']; ok(g1>.95 and '0px 0px 0px' not in s['ring'], f"working: the steady glow is on, with no edge line of its own {g1} {s['ring'][:60]}")
     shot(pg,'2_work_cold')
@@ -66,7 +66,7 @@ with sync_playwright() as p:
     tap(pg,'#ses .pane:not(.peek) [data-act=begin]'); tap(pg,'#ses .pane:not(.peek) [data-act=set]'); pg.wait_for_timeout(1700); s=S(pg)
     ok(s['state']=='rest' and s['R'] and s['R']['same'] and not (s['R']['up']), f"Start, then Log set: logged, and into rest {s['state']} {s['R']}")
     ok(E(pg,"doneOf(S.progress[ui.date],itemsFor(ui.date).find(x=>x.id==='bx3'))")==1, 'set 1 of the new move is logged with one tap')
-    ok(0<=float(s['heat'] or 0)<=1, f"the lifting's progress is there for the glow (Dec 22: lifting only; tests/phase_colors_check.py) {s['heat']!r}")
+    ok(not s['heat'], f"nothing on the screen counts sets to brighten the glow (Dec 22: the build-up is gone) {s['heat']!r}")
     E(pg,"(()=>{ const p=prog(ui.date); p.f=p.f||{}; p.f.db_rdl='h'; persist(); render(); return 1; })()"); pg.wait_for_timeout(200)
     # late in the session, at work: the same glow as at the start; at rest, it goes
     E(pg,"(()=>{ const its=itemsFor(ui.date), p=prog(ui.date); const it=its.find(x=>x.id==='bx3'); setLog(ui.date,it,1,{r:10,w:25,pr:10}); setLog(ui.date,it,2,{r:10,w:25,pr:10}); p.d.bx3=3; for(const x of its) if(phaseOf(x)==='cardio') p.d[x.id]=x.sets; stopRest(true); ui.edit=null; ui.active='bx5'; xStart(ui.date,'bx5'); persist(); render(); return 1; })()")
