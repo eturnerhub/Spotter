@@ -778,8 +778,8 @@ document.addEventListener('change',e=>{
   else if(a==='burncred'){ S.prof.burnCredit=t.checked?1:0; persist(); render(); }
   else if(a==='diethome'){ S.prof.dietHome=t.checked?1:0; persist(); render(); }
   else if(a==='impactov'){ S.prof.impactOv=t.checked?1:0; unlockUpcoming(); persist(); render(); reTop(); }
-  else if(a==='teenmode'){ const u=snapshot(); S.prof.teenMode=t.checked?1:0; unlockUpcoming(); persist(); render(); reSheet(openSafetySheet); toast(t.checked?'Teen Mode on: controlled rep ranges and growth-safe fueling.':'Teen Mode turned off.',u); }
-  else if(a==='seniormode'){ const u=snapshot(); const age=+S.prof.age||0; if(t.checked){ S.prof.seniorMode=1; S.prof.seniorOff=0; } else { S.prof.seniorMode=0; S.prof.seniorOff=age>=60?1:0; } unlockUpcoming(); persist(); render(); reSheet(openSafetySheet); toast(t.checked?'Senior / Longevity Mode on.':'Senior / Longevity Mode turned off.',u); }
+  else if(a==='teenmode'){ const u=snapshot(); S.prof.teenMode=t.checked?1:0; unlockUpcoming(); persist(); render(); reSheet(openSafetySheet); toast(t.checked?'Teen Mode on: 8 to 15 reps, and food for growing.':'Teen Mode off.',u); }
+  else if(a==='seniormode'){ const u=snapshot(); const age=+S.prof.age||0; if(t.checked){ S.prof.seniorMode=1; S.prof.seniorOff=0; } else { S.prof.seniorMode=0; S.prof.seniorOff=age>=60?1:0; } unlockUpcoming(); persist(); render(); reSheet(openSafetySheet); toast(t.checked?'Senior Mode on.':'Senior Mode off.',u); }
   else if(a==='dxnewgear'){ const d=t.dataset.d2||ui.adjD||ui.date, on=t.checked?1:0, u=snapshot(); setDx(d,'newGear',on?null:0); render(); reSheet(()=>openTodayAdj(d)); toast(on?'Prioritizing newly available gym gear for unstarted lifts.':'Keeping your usual baseline lifts today.',u); }
   else if(a==='eqnewgear'){ if(ui.eq){ ui.eq.newGear=t.checked?1:0; reSheet(()=>openEquip(ui.eq.d)); } }
   else if(a==='lgoal'){ S.light.goal=t.checked; persist(); render(); }

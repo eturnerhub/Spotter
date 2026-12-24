@@ -204,7 +204,10 @@ with sync_playwright() as p:
       const lag = lagging({chest:10,lats:10,upper_back:10,side_delts:10,rear_delts:10,biceps:10,triceps:10,abs:10});
       const sh = shortOf({chest:10,lats:10,upper_back:10,side_delts:10,rear_delts:10,biceps:10,triceps:10,abs:10});
       const homeW = homeWeekSummary(d);
-      const shapeH = shapeCard(ws, T, trainDows(), autoSeq(trainDows().length));
+      // what the pages themselves say: the week and this block on Train, the balance and the map on Health
+      const said = v => { go(v); if(v==='progress'){ ui.healthTab='body'; render(); } return $('#main').innerText; };
+      const legWord = /\\b(legs|quads|glutes|hamstrings|calves)\\b/i;
+      const planSays = (said('plan').match(legWord)||[''])[0], healthSays = (said('progress').match(legWord)||[''])[0];
       return {
         legTargets,
         emptyDays,
@@ -215,7 +218,7 @@ with sync_playwright() as p:
         emptyTry,
         lag, sh,
         homeHidesLegs: !homeW.includes('>Legs<'),
-        planHidesLegs: !shapeH.includes('<h4>Legs</h4>'),
+        planHidesLegs: !planSays && !healthSays, planSays, healthSays,
         sampleToday: todayItems.map(it => [phaseOf(it), EX[it.ex].name])
       };
     })()""")
@@ -223,7 +226,7 @@ with sync_playwright() as p:
     ok(len(t3['emptyDays']) == 0 and t3['weekCount'] >= 15 and len(t3['badSeated']) == 0, f"Seated Mode: 100% of {t3['weekCount']} weekly moves (warm/lift/cardio/cool) are seated_ok (bad={t3['badSeated']}, empty={t3['emptyDays']})")
     ok(len(t3['badSwaps']) == 0, f"Seated Mode: 100% of swap candidates are seated_ok (bad={t3['badSwaps']})")
     ok(len(t3['badTry']) == 0 and len(t3['emptyTry']) == 0, f"Seated Mode: 100% of all 7-pillar Try-a-Session moves are seated_ok with >=3 moves (bad={t3['badTry']}, empty={t3['emptyTry']})")
-    ok(all(v == 0 for _, v in t3['legTargets']) and len(t3['lag']) == 0 and len(t3['sh']) == 0 and t3['homeHidesLegs'] and t3['planHidesLegs'], f"Seated Mode: lower-body targets 0 ({t3['legTargets']}), zero leg lagging ({t3['lag']}), Home & Plan hide Legs")
+    ok(all(v == 0 for _, v in t3['legTargets']) and len(t3['lag']) == 0 and len(t3['sh']) == 0 and t3['homeHidesLegs'] and t3['planHidesLegs'], f"Seated Mode: lower-body targets 0 ({t3['legTargets']}), zero leg lagging ({t3['lag']}), Home, Train & Health hide Legs ({t3['planSays']!r}, {t3['healthSays']!r})")
 
     # ---------- 4. One-Arm & One-Leg Modes + Single-Side Timer/Logging + Reload/Undo ----------
     t4 = J(pg, """(()=>{
@@ -310,7 +313,7 @@ with sync_playwright() as p:
       return {
         open: !!sh && !sh.hidden,
         hasTeen: txt.includes('Teen Mode'),
-        hasSenior: txt.includes('Senior / Longevity Mode'),
+        hasSenior: txt.includes('Senior Mode'),
         hasAdapt: txt.includes('Seated / Wheelchair') && txt.includes('One-Arm') && txt.includes('One-Leg'),
         clips
       };

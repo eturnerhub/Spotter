@@ -267,9 +267,9 @@ function saveBody(){ const b=S.body, g=id=>$('#'+id), p=S.prof, prevAge=+p.age||
   }
   BUILD=calcBuild(b,false); persist(); render();
   if(newAge!==prevAge){
-    if(newAge>=60&&prevAge<60) toast('Age updated — Senior / Longevity Mode active. Workouts refreshed.');
-    else if(newAge>=13&&newAge<=17&&!(prevAge>=13&&prevAge<=17)) toast('Age updated — Teen Mode active (8–15 reps & growth-safe fueling).');
-    else toast('Age updated. Unstarted workouts refreshed.');
+    if(newAge>=60&&prevAge<60) toast('Age updated. Senior Mode is on, and your workouts match it.');
+    else if(newAge>=13&&newAge<=17&&!(prevAge>=13&&prevAge<=17)) toast('Age updated. Teen Mode is on: 8 to 15 reps, and food for growing.');
+    else toast('Age updated. Workouts you haven\'t started are up to date.');
   } }
 /* rebuild: show the new plan first, then replace on request */
 function openRebuild(days){ const g=S.gear.sets[S.gear.def], prof= days? Object.assign({},S.prof,{days}): S.prof, P=buildPlan(prof,g,S.body.focus), v=weekVol(P), los=[...new Set(P.week.filter(Boolean))];

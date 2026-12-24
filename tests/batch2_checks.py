@@ -34,7 +34,7 @@ with sync_playwright() as p:
     pg.goto(_U); pg.wait_for_timeout(700)
     E(pg, setup); pg.wait_for_timeout(300)
 
-    # ---------- 1. 3-tab navigation & all 8 side-drawer routes with zero text clipping at 390x844 ----------
+    # ---------- 1. 3-tab navigation & all 6 Menu rows with zero text clipping at 390x844 ----------
     tabs = J(pg, "[...document.querySelectorAll('.tabbar .tab')].map(t=>t.textContent.trim())")
     ok(tabs == ['Home', 'Train', 'Health'], f'3 bottom tabs are Home, Train, Health ({tabs})')
     for go_id, label in [('today', 'Home'), ('plan', 'Train'), ('progress', 'Health')]:
@@ -44,14 +44,16 @@ with sync_playwright() as p:
 
     pg.click('[data-act=drawer]'); pg.wait_for_timeout(200)
     drows = J(pg, "[...document.querySelectorAll('#drawer .drow')].map(x=>x.dataset.r)")
-    ok(len(drows) == 8, f'Side drawer has all 8 routes ({drows})')
+    ok(drows == ['gear', 'plan', 'fit', 'safety', 'looks', 'prefs'], f'The Menu has its 6 rows ({drows})')
     dclips = check_clip(pg, '#drawer')
     ok(len(dclips) == 0, f'Side drawer has zero text clipping ({dclips[:3]})')
-    for r in drows:
+    # three rows are pages and the rest are sheets; Backups and About open from App Settings
+    for r in drows + ['data', 'about']:
         E(pg, f"openDrawerRoute('{r}')"); pg.wait_for_timeout(180)
-        sel = '#sheet' if r != 'gear' else '#main'
+        sel = '#main' if r in ('gear', 'fit', 'looks') else '#sheet'
+        ok(len(pg.inner_text(sel)) > 60, f'Menu row "{r}" shows something in {sel}')
         clips = check_clip(pg, sel)
-        ok(len(clips) == 0, f'Drawer route "{r}" opens cleanly with zero clipping ({clips[:3]})')
+        ok(len(clips) == 0, f'Menu row "{r}" opens cleanly with zero clipping ({clips[:3]})')
         E(pg, "closeAll()")
 
     # ---------- 2. Primary Focus + Variety Dial + Try-Anything 7 Universal Pillars ----------

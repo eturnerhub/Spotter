@@ -567,7 +567,7 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
     let tries=0; while(minsOf(items.concat(it))>lift+1&&tries++<4){ const big=[...items].sort((a,b)=>b.sets-a.sets)[0]; if(!big||big.sets<=2) break; big.sets--; }
     if(minsOf(items.concat(it))<=lift+1){ items.push(it); used.add(k); why.push(`${EX[k].name} works your ${mLow(m)} directly, as you asked.`); } }
   guard=0; while(minsOf(items)>lift+1&&items.length>1&&guard++<40){ const c=[...items].reverse().find(x=>x.sets>2); if(c) c.sets--; else items.pop(); }
-  // Senior / Longevity Mode: weave in 1 brief balance / gait stability primer (nc:1, never inflates hypertrophy set bars)
+  // Senior Mode: weave in 1 brief balance / gait stability primer (nc:1, never inflates hypertrophy set bars)
   if(sen&&!seated&&!W.deload&&items.length>=1&&!items.some(x=>x.primer)){
     const n0=daysBetween('2024-01-01',d), BAL=['bal_center_balance','yog_tree_pose','bal_foot_doming','bal_tendu_degage'];
     const rot=BAL.slice(n0%BAL.length).concat(BAL.slice(0,n0%BAL.length));
@@ -624,8 +624,8 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
   if(seated) why.unshift('Seated / Wheelchair Mode: upper-body and core session with seated-accessible warm-up and cardio.');
   else if(ad==='one_arm') why.unshift(`One-Arm Mode (${S.prof.adaptSide==='l'?'Left':'Right'}): upper-body lifts tailored for single-arm training; lower body trains normally.`);
   else if(ad==='one_leg') why.unshift(`One-Leg Mode (${S.prof.adaptSide==='l'?'Left':'Right'}): lower-body lifts tailored for single-leg and supported machine training; upper body trains normally.`);
-  if(teen) why.unshift('Teen Mode (13–17): technique-first 8–15 rep ranges and steady form before adding weight.');
-  else if(sen) why.unshift(senCap? 'Senior / Longevity Mode: longer warm-up and brief balance primer while keeping your full training progression.': 'Senior / Longevity Mode: joint-friendly lifts, controlled tempo, longer warm-up, and a brief balance primer.');
+  if(teen) why.unshift('Teen Mode: technique first, 8 to 15 reps, and steady form before adding weight.');
+  else if(sen) why.unshift(senCap? 'Senior Mode: a longer warm-up and a little balance work. You keep progressing as usual.': 'Senior Mode: joint-friendly lifts, a slower tempo, a longer warm-up and a little balance work.');
   return {type,name:dayNameFor(type,items),items,why,W,planned,mins,upd:upd.filter(u=>items.some(x=>x.ex===u.to))}; }
 // the day's name follows what it actually trains: a "push" day that ended up half pulling is an upper body day
 function dayNameFor(type,items){ const v=loVol(items), sm=ms=>ms.reduce((a,m)=>a+(v[m]||0),0);

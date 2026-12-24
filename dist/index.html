@@ -13392,8 +13392,8 @@ function RX(pp){ const p=pp||S.prof, b=S.body;
   else if(LV>=7){ rec*=.93; why.push(['body','A physically demanding day job','Your days already work you hard, so volume comes down a little. Moves that load the lower back are swapped for supported ones, and cool-downs add joint care.']); }
   else if(LV>=5) { rec*=.97; why.push(['body','On your feet most of the day','Cool-downs add calf, foot and low-back relief, and leg work stays sensible so standing all day doesn\'t get harder.']); }
   if(LT.includes('sleep')) rec*=.95;
-  if(teen) why.push(['spark','Teen Mode (ages 13–17)','Technique-first 8–15 rep ranges, steady form before adding weight, and growth-safe fueling with calorie deficits turned off.']);
-  if(sen) why.push(['clock','Senior / Longevity Mode',senCap? 'Longer joint warm-ups and a brief balance primer are built in while keeping your full training progression open.': 'Controlled tempo, joint-friendly low-impact options, longer warm-ups, and a brief balance primer are built in.']);
+  if(teen) why.push(['spark','Teen Mode','Technique first, 8 to 15 reps, steady form before adding weight, and enough food to grow. No weight-loss targets.']);
+  if(sen) why.push(['clock','Senior Mode',senCap? 'Longer warm-ups and a little balance work are built in. You keep progressing as usual.': 'A slower tempo, joint-friendly moves, longer warm-ups and a little balance work are built in.']);
   else if(age>=40) why.push(['clock','Longer warm-ups',`At ${age}, joints and tendons like a longer warm-up and stretches held a little longer. Both are built in.`]);
   if(ad==='seated') why.push(['body','Seated / Wheelchair Mode','Workouts, warm-ups, cardio, and weekly muscle targets are tailored for seated upper-body and core training.']);
   else if(ad==='one_arm') why.push(['body',`One-Arm Mode (${p.adaptSide==='l'?'Left':'Right'})`,'Upper-body selection and swaps stick to one-arm friendly moves with clean single-side logging while lower body trains normally.']);
@@ -14368,7 +14368,7 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
     let tries=0; while(minsOf(items.concat(it))>lift+1&&tries++<4){ const big=[...items].sort((a,b)=>b.sets-a.sets)[0]; if(!big||big.sets<=2) break; big.sets--; }
     if(minsOf(items.concat(it))<=lift+1){ items.push(it); used.add(k); why.push(`${EX[k].name} works your ${mLow(m)} directly, as you asked.`); } }
   guard=0; while(minsOf(items)>lift+1&&items.length>1&&guard++<40){ const c=[...items].reverse().find(x=>x.sets>2); if(c) c.sets--; else items.pop(); }
-  // Senior / Longevity Mode: weave in 1 brief balance / gait stability primer (nc:1, never inflates hypertrophy set bars)
+  // Senior Mode: weave in 1 brief balance / gait stability primer (nc:1, never inflates hypertrophy set bars)
   if(sen&&!seated&&!W.deload&&items.length>=1&&!items.some(x=>x.primer)){
     const n0=daysBetween('2024-01-01',d), BAL=['bal_center_balance','yog_tree_pose','bal_foot_doming','bal_tendu_degage'];
     const rot=BAL.slice(n0%BAL.length).concat(BAL.slice(0,n0%BAL.length));
@@ -14425,8 +14425,8 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
   if(seated) why.unshift('Seated / Wheelchair Mode: upper-body and core session with seated-accessible warm-up and cardio.');
   else if(ad==='one_arm') why.unshift(`One-Arm Mode (${S.prof.adaptSide==='l'?'Left':'Right'}): upper-body lifts tailored for single-arm training; lower body trains normally.`);
   else if(ad==='one_leg') why.unshift(`One-Leg Mode (${S.prof.adaptSide==='l'?'Left':'Right'}): lower-body lifts tailored for single-leg and supported machine training; upper body trains normally.`);
-  if(teen) why.unshift('Teen Mode (13–17): technique-first 8–15 rep ranges and steady form before adding weight.');
-  else if(sen) why.unshift(senCap? 'Senior / Longevity Mode: longer warm-up and brief balance primer while keeping your full training progression.': 'Senior / Longevity Mode: joint-friendly lifts, controlled tempo, longer warm-up, and a brief balance primer.');
+  if(teen) why.unshift('Teen Mode: technique first, 8 to 15 reps, and steady form before adding weight.');
+  else if(sen) why.unshift(senCap? 'Senior Mode: a longer warm-up and a little balance work. You keep progressing as usual.': 'Senior Mode: joint-friendly lifts, a slower tempo, a longer warm-up and a little balance work.');
   return {type,name:dayNameFor(type,items),items,why,W,planned,mins,upd:upd.filter(u=>items.some(x=>x.ex===u.to))}; }
 // the day's name follows what it actually trains: a "push" day that ended up half pulling is an upper body day
 function dayNameFor(type,items){ const v=loVol(items), sm=ms=>ms.reduce((a,m)=>a+(v[m]||0),0);
@@ -17442,9 +17442,9 @@ function saveBody(){ const b=S.body, g=id=>$('#'+id), p=S.prof, prevAge=+p.age||
   }
   BUILD=calcBuild(b,false); persist(); render();
   if(newAge!==prevAge){
-    if(newAge>=60&&prevAge<60) toast('Age updated — Senior / Longevity Mode active. Workouts refreshed.');
-    else if(newAge>=13&&newAge<=17&&!(prevAge>=13&&prevAge<=17)) toast('Age updated — Teen Mode active (8–15 reps & growth-safe fueling).');
-    else toast('Age updated. Unstarted workouts refreshed.');
+    if(newAge>=60&&prevAge<60) toast('Age updated. Senior Mode is on, and your workouts match it.');
+    else if(newAge>=13&&newAge<=17&&!(prevAge>=13&&prevAge<=17)) toast('Age updated. Teen Mode is on: 8 to 15 reps, and food for growing.');
+    else toast('Age updated. Workouts you haven\'t started are up to date.');
   } }
 /* rebuild: show the new plan first, then replace on request */
 function openRebuild(days){ const g=S.gear.sets[S.gear.def], prof= days? Object.assign({},S.prof,{days}): S.prof, P=buildPlan(prof,g,S.body.focus), v=weekVol(P), los=[...new Set(P.week.filter(Boolean))];
@@ -19421,8 +19421,8 @@ document.addEventListener('change',e=>{
   else if(a==='burncred'){ S.prof.burnCredit=t.checked?1:0; persist(); render(); }
   else if(a==='diethome'){ S.prof.dietHome=t.checked?1:0; persist(); render(); }
   else if(a==='impactov'){ S.prof.impactOv=t.checked?1:0; unlockUpcoming(); persist(); render(); reTop(); }
-  else if(a==='teenmode'){ const u=snapshot(); S.prof.teenMode=t.checked?1:0; unlockUpcoming(); persist(); render(); reSheet(openSafetySheet); toast(t.checked?'Teen Mode on: controlled rep ranges and growth-safe fueling.':'Teen Mode turned off.',u); }
-  else if(a==='seniormode'){ const u=snapshot(); const age=+S.prof.age||0; if(t.checked){ S.prof.seniorMode=1; S.prof.seniorOff=0; } else { S.prof.seniorMode=0; S.prof.seniorOff=age>=60?1:0; } unlockUpcoming(); persist(); render(); reSheet(openSafetySheet); toast(t.checked?'Senior / Longevity Mode on.':'Senior / Longevity Mode turned off.',u); }
+  else if(a==='teenmode'){ const u=snapshot(); S.prof.teenMode=t.checked?1:0; unlockUpcoming(); persist(); render(); reSheet(openSafetySheet); toast(t.checked?'Teen Mode on: 8 to 15 reps, and food for growing.':'Teen Mode off.',u); }
+  else if(a==='seniormode'){ const u=snapshot(); const age=+S.prof.age||0; if(t.checked){ S.prof.seniorMode=1; S.prof.seniorOff=0; } else { S.prof.seniorMode=0; S.prof.seniorOff=age>=60?1:0; } unlockUpcoming(); persist(); render(); reSheet(openSafetySheet); toast(t.checked?'Senior Mode on.':'Senior Mode off.',u); }
   else if(a==='dxnewgear'){ const d=t.dataset.d2||ui.adjD||ui.date, on=t.checked?1:0, u=snapshot(); setDx(d,'newGear',on?null:0); render(); reSheet(()=>openTodayAdj(d)); toast(on?'Prioritizing newly available gym gear for unstarted lifts.':'Keeping your usual baseline lifts today.',u); }
   else if(a==='eqnewgear'){ if(ui.eq){ ui.eq.newGear=t.checked?1:0; reSheet(()=>openEquip(ui.eq.d)); } }
   else if(a==='lgoal'){ S.light.goal=t.checked; persist(); render(); }
