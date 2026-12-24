@@ -166,7 +166,7 @@ function swEnd(){ swallow=true; setTimeout(()=>swallow=false,350); const h=SW.hi
     const left=S2.w-Math.abs(S2.dx), dur=RM.matches? 0: Math.round(Math.max(130,Math.min(260,left/Math.max(1.1,Math.abs(v)))));
     S2.pane.style.transition=S2.peeks[dir].style.transition=`transform ${dur}ms cubic-bezier(.2,.8,.25,1), opacity ${dur}ms ease-out`;
     S2.pane.style.transform=`translate3d(${sign*S2.w}px,0,0) scale(.96)`; S2.pane.style.opacity='0'; S2.peeks[dir].style.transform=`translate3d(${sign*S2.w}px,0,0) scale(1)`;
-    syncTabs(tgt.id,dur+60); secTo(tgt.id);
+    phaseTo(tgt.id); syncTabs(tgt.id,dur+60);
     setTimeout(()=>{ ui.active=tgt.id; ui.pane='watch'; ui.step=0; ui.edit=null; ui.fx=null; ui.noSlide=1; render(); },dur+10); }
   else swBack(); }
 // tapping the move beside this one (its name, or Next exercise) slides the cards across exactly as a swipe does:
@@ -179,11 +179,9 @@ function tapSlide(id){ const ses=$('#ses'), pane=ses&&!ses.hidden&&$('.win .pane
   pane.classList.add('drag'); void el.offsetWidth;
   pane.style.transition=el.style.transition=`transform ${dur}ms cubic-bezier(.2,.8,.25,1), opacity ${dur}ms ease-out`;
   pane.style.transform=`translate3d(${sign*W}px,0,0) scale(.96)`; pane.style.opacity='0'; el.style.transform=`translate3d(${sign*W}px,0,0)`;
-  syncTabs(id,dur+40); secTo(id);
+  phaseTo(id); syncTabs(id,dur+40);
   setTimeout(()=>{ swallow=false; ui.active=id; ui.pane='watch'; ui.step=0; ui.edit=null; ui.fx=null; ui.logv=null; ui.noSlide=1; render(); },dur+10);
   return true; }
-// the header's colour heads for the new section as soon as you commit to it, so it eases while the card moves
-function secTo(id){ const ses=$('#ses'), it=itemsFor(ui.date).find(x=>x.id===id); if(ses) ses.dataset.sec= it? phaseOf(it): 'fin'; }
 function swBack(){ const S2=SW, dur=RM.matches?0:200; if(S2.raf){ cancelAnimationFrame(S2.raf); S2.raf=0; } S2.pane.style.transition=`transform ${dur}ms cubic-bezier(.2,.8,.25,1), opacity ${dur}ms`; S2.pane.style.transform=''; S2.pane.style.opacity='';
   for(const k in S2.peeks){ const el=S2.peeks[k]; el.style.transition=`transform ${dur}ms cubic-bezier(.2,.8,.25,1)`; el.style.transform=''; }
   if(CAR.pos!=null&&CAR.drag) carGo(!RM.matches,dur);
