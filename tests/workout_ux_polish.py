@@ -1,7 +1,7 @@
 """The workout's Start button and exercise clock, the pulled-down list, rest between cardio rounds, and Swap holding the
 workout still (GEMINI.md item 15). Uses real touch events for the pull.
 Usage: python3 tests/workout_ux_polish.py [W H]   (PASS or FAIL lines, screenshots in tests/out/ux_*.png, then BAD [...])"""
-import os as _os, sys, json; _T=_os.path.dirname(_os.path.abspath(__file__)); sys.path.insert(0,_T)
+import os as _os, sys, json, re; _T=_os.path.dirname(_os.path.abspath(__file__)); sys.path.insert(0,_T)
 import pathlib as _pl; _R=_os.path.dirname(_T); _U=_pl.Path(_R,'dist','index.html').as_uri()
 from gl import page, THREE
 from playwright.sync_api import sync_playwright
@@ -123,7 +123,7 @@ with sync_playwright() as p:
     ctx,pg,errs=new(b); day(pg,LIFTS,cardio=['shadow_boxing',3,30],warm=False)
     LOOK="""(()=>{ const g=(s,p,k)=>{ const e=document.querySelector(s); return e? getComputedStyle(e,p||null)[k]: ''; }, P='#ses .pane:not(.peek) ', el=document.querySelector('#ses');
       return {phase:el.dataset.phase,state:el.dataset.state,heat:getComputedStyle(el).getPropertyValue('--heat')+el.style.getPropertyValue('--heat'),wash:[g('#ses','::before','opacity'),g('#ses','::before','color'),g('#ses','::before','backgroundImage')].join('|'),rim:[g(P+'.sxh','','opacity'),g(P+'.sxh','::before','boxShadow'),g(P+'.sxh','::before','backgroundImage')].join('|'),go:g(P+'.s-go','','backgroundColor')+g(P+'.s-go','','boxShadow'),name:g('#ses .xcar .xt.on','','boxShadow'),line:g('#ses .s-prog i','','backgroundColor')}; })()"""
-    ok('--heat' not in pg.content(),'no --heat left anywhere in the app')
+    ok(not re.search(r'--heat(?!-)',pg.content()),'the old session heat (--heat) is gone; --heat-1 to 4 are the body map')
     L=[]
     for sq,bn,pl,rw,on in ((0,0,0,0,'sqat01'),(1,0,0,0,'sqat01'),(2,0,0,0,'sqat01'),(3,1,0,0,'bnch01'),(3,2,2,0,'rowx01'),(3,2,2,1,'rowx01')):
         E(pg,"(()=>{ const p=prog(ui.date); T=null; stopRest(true); delete p.xt; Object.assign(p.d,{sqat01:%d,bnch01:%d,plnk01:%d,rowx01:%d}); persist(); ui.active='%s'; render(); return 1; })()"%(sq,bn,pl,rw,on)); pg.wait_for_timeout(300)
