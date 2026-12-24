@@ -202,16 +202,18 @@ function sessionView(d){ const r=planOf(d), items=itemsFor(d), p=S.progress[d]||
   const past= p.n&&d<today&&!items.some(x=>p.l&&p.l[x.id]&&p.l[x.id].length), it= past? null: sesCur(d,items,p), fin=!it, sc= past? {ph:'fin',lab:dayTitle(d),n:''}: secOf(it,items);
   // the top line says where you are in the workout (Warm-up, 3 of 3), in that section's colour; the workout's name moves under it
   const head=`<header class="s-band">${past?'':`<button class="s-grab" data-act="wqopen" aria-haspopup="dialog" aria-label="Today's exercises. Tap, or pull down, to see them all"><i aria-hidden="true"></i></button>`}<div class="s-head"><button class="iconb s-x" data-act="overview" aria-label="Close the workout for now. Your sets are kept">${ico('x')}</button>
-      <button class="s-tt" data-sec="${PHX[sc.ph]}"${past?' disabled':' data-act="wqopen"'}><b class="s-sec" id="ssec" data-k="${esc(sc.lab)}"><span>${esc(sc.lab)}</span>${sc.n?`<em>${sc.n}</em>`:''}</b><small>${esc(past?'':dayTitle(d)+' · ')}${done} of ${total} sets${mins?` · ${mins} min`:''}${r.light?' · light day':''}${d!==today?` · ${esc(nice(d,{weekday:'short',month:'short',day:'numeric'}))}`:''}</small></button>
+      <button class="s-tt" data-sec="${PHX[sc.ph]}"${past?' disabled':' data-act="wqopen"'}><b class="s-sec" id="ssec" data-k="${esc(sc.lab)}">${secHTML(sc)}</b><small>${esc(past?'':dayTitle(d)+' · ')}${done} of ${total} sets${mins?` · ${mins} min`:''}${r.light?' · light day':''}${d!==today?` · ${esc(nice(d,{weekday:'short',month:'short',day:'numeric'}))}`:''}</small></button>
       <button class="s-gear" data-act="gearpick" aria-label="Equipment: ${esc(g.name)}. Tap to change">${ico(g.icon||'custom')}<span>${esc(g.name)}</span></button></div>
     <div class="s-prog" role="progressbar" aria-label="Sets done" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${done}"><i style="width:${total?done/total*100:0}%"></i></div>`;
   if(past) return head+`</header><section class="win" id="win"><div class="pane">${loggedCard(d)}<button class="btn ghost" data-act="overview">Close</button></div></section>`;
   // the exercises in order: the one you're on is the title, the ones either side sit smaller beside it (placed by carLay)
   // the moves in order, as pills: a big one for the move you're on, and a small copy of each that sits beside it, a little higher
   let wn=0; const PHI={warm:'flame',cardio:'heart',cool:'leaf'}, ci= it? items.indexOf(it): items.length;
-  const icon=(x,full,ph)=> full? '✓': ph==='main'? String(++wn): ico(PHI[ph]||'flame');
-  const rows=items.map((x,i)=>{ const full=doneOf(p,x)>=x.sets, ph=phaseOf(x); return {id:x.id, i, full, ph, on: i===ci, name:exOf(x).name, ic:icon(x,full,ph), lab:(ph==='main'?'Lifting':PHN[ph])+': '+exOf(x).name, note:noteFor(x,d)}; })
-    .concat([{id:'fin', i:items.length, full:!!p.fin, ph:'fin', on:fin, name:'Finish', ic: p.fin?'✓':'⚑', lab:'Finish'}]);
+  // a lifting move keeps its place in the lifting (the 2 of "Lifting 2 of 3"), done or not. Done is a green tick on the pill's
+  // corner, the same whether you're on it or not (.ok in theme.css), so nothing inside the pill moves when a move is finished
+  const icon=ph=> ph==='main'? String(++wn): ico(PHI[ph]||'flame');
+  const rows=items.map((x,i)=>{ const full=doneOf(p,x)>=x.sets, ph=phaseOf(x); return {id:x.id, i, full, ph, on: i===ci, name:exOf(x).name, ic:icon(ph), lab:(ph==='main'?'Lifting':PHN[ph])+': '+exOf(x).name, note:noteFor(x,d)}; })
+    .concat([{id:'fin', i:items.length, full:!!p.fin, ph:'fin', on:fin, name:'Finish', ic:'⚑', lab:'Finish'}]);
   const car=rows.map(r=>`<button class="xt${r.on?' on':''}${r.full?' ok':''}${r.id==='fin'?' fint':''}" role="tab" ${phA(r.ph)} aria-selected="${r.on}" data-act="tab" data-id="${r.id}" aria-label="${esc(r.lab)}${r.full?', done':''}${r.note?'. '+esc(r.note.text):''}"><span class="xn" aria-hidden="true">${r.ic}</span><span class="xl">${nwh(r.name)}</span>${r.note?`<span class="xbg k-${r.note.k}" aria-hidden="true">${ico(NOTEIC[r.note.k])}</span>`:''}</button>`).join('')
     +rows.map(r=>`<button class="xsp${r.full?' ok':''}${r.i===ci-1?' pv':r.i===ci+1?' nx':''}" ${phA(r.ph)} data-act="tab" data-id="${r.id}" tabindex="-1" aria-label="${r.i<ci?'Back to':'On to'} ${esc(r.name)}"><span class="xl">${nwh(r.name)}</span>${r.note?'<i class="xdt" aria-hidden="true"></i>':''}</button>`).join('');
   return head+`<div class="xcar" role="tablist" aria-label="Exercises in order. Swipe the card to move between them">${car}</div>${it? subLine(it,d): '<div class="xsub"></div>'}</header>
@@ -220,6 +222,15 @@ const nwh=t=> esc(t).replace(/(\S+-\S+)/g,'<span class="nw">$1</span>');
 // which section the move belongs to, and where it falls in that section
 function secOf(it,items){ if(!it) return {ph:'fin',lab:'Finish',n:''}; const ph=phaseOf(it), inPh=items.filter(x=>phaseOf(x)===ph);
   return {ph, lab: ph==='main'? 'Lifting': PHN[ph], n: inPh.length>1? `${inPh.indexOf(it)+1} of ${inPh.length}`: ''}; }
+const secHTML=sc=>`<span>${esc(sc.lab)}</span>${sc.n?`<em>${sc.n}</em>`:''}`;
+/* the colours go with the move, not after it. The instant a move is picked (a swipe let go past the line, or a tap on a pill,
+   Next or the list) the whole screen takes that move's part and state, and the header says so. The card is still sliding;
+   everything drawn in a phase colour crosses over in the same 220 ms (--ph-ease, theme.css). render() then finds it done. */
+function phaseTo(id){ const ses=$('#ses'); if(!ses||ses.hidden||!SES) return; const d=ui.date, items=itemsFor(d), p=S.progress[d]||{d:{}}, it=items.find(x=>x.id===id)||null, sc=secOf(it,items);
+  ses.dataset.phase=PHX[sc.ph]; ses.dataset.state=flowOf(it,d,p);
+  const t=$('.s-tt',ses), b=$('#ssec',ses); if(t) t.dataset.sec=PHX[sc.ph]; if(!b) return; const was=b.dataset.k; b.dataset.k=sc.lab; b.innerHTML=secHTML(sc); if(was!==sc.lab) secIn(b); }
+// the section line changes: the new one rises into place
+function secIn(b){ SES_SEC=b.dataset.k; if(!RM.matches) b.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:220,easing:'cubic-bezier(.22,1,.36,1)'}); }
 // what's different about today's version of a move: added, swapped, changed, or set to the weight you have.
 // Shown as a small badge on the title (its symbol says which); tapping the title reads the whole note.
 const NOTEIC={add:'plus',swap:'swap',edit:'edit',wt:'edit'};
@@ -296,8 +307,7 @@ function renderSes(){ const el=$('#ses'); if(!el) return; const d= ui.view==='to
   const now=performance.now(); for(const a of $$('[data-anim]',el)) if(!a.dataset.t0) paintAnim(a,now);
   subFit(); carMeasure(); carGo(had&&!rm); cueFit($('.pane:not(.peek)',el)||el);
   if(wasCele&&!$('.pane:not(.peek) .sx3.cele',el)&&!rm){ const st=$('.pane:not(.peek) .sxt-s',el); if(st) st.animate([{boxShadow:'inset 0 0 0 200px rgba(67,222,154,.85)'},{boxShadow:'inset 0 0 0 200px rgba(67,222,154,0)'}],{duration:650,easing:'ease-out'}); }
-  // the section line changes: the new one rises into place
-  const sec=$('#ssec',el), sk= sec? sec.dataset.k: ''; if(had&&sec&&sk!==SES_SEC&&!rm) sec.animate([{opacity:0,transform:'translateY(7px)'},{opacity:1,transform:'none'}],{duration:340,easing:'cubic-bezier(.2,.8,.25,1)'}); SES_SEC=sk;
+  const sec=$('#ssec',el), sk= sec? sec.dataset.k: ''; if(had&&sec&&sk!==SES_SEC) secIn(sec); SES_SEC=sk;
   // the set panel closing: it fades out over the figure instead of vanishing
   const np=$('.pane:not(.peek) .sxl-p',el); if(oldPH&&np&&!np.children.length&&prev===aid&&!rm){ const g=document.createElement('div'); g.className='sxl-p ghost'; g.setAttribute('aria-hidden','true'); g.inert=true; g.innerHTML=oldPH; np.after(g);
     g.animate([{opacity:1},{opacity:0,transform:'scale(.98)'}],{duration:320,easing:'ease'}).onfinish=()=>g.remove(); }

@@ -24,10 +24,11 @@ function heroMake(){
     const ready=readyMap(today), sore=new Set(soreMs(today)), goal=m=> T[m]>0? T[m]: MINOR[m]&&TARGET[m]? TARGET[m][0]: 0, o={live};
     for(const m of ORDER) o[m]={done:done[m]||0,plan:plan[m]||0,goal:goal(m),ready:ready[m]==null?1:ready[m],sore:sore.has(m)};
     DK=k; return DV=o; }
-  // the theme's own four stops, the same ones the small bodies and the bars use (heatHex, heatmap.js)
-  const REST=['#bd9f88',.7], ramp=heatHex;
-  const colorOf=(m,D)=>{ const d=D[m]; if(mode==='ready'){ const f=1-d.ready; return f<.1? REST: [ramp(.12+.88*f),.97]; }
-    const g=d.goal||6, v=d.done/g; if(v>.03) return [ramp(v),.97]; return d.plan>.4? [ramp(0),.62]: REST; };
+  // the four stops of the heat map in use, the same ones the small bodies and the bars have (heatHex, heatmap.js). A muscle that
+  // hasn't worked is slate, whatever the theme
+  const rest=()=>[HEAT.rest,.8], ramp=heatHex;
+  const colorOf=(m,D)=>{ const d=D[m]; if(mode==='ready'){ const f=1-d.ready; return f<.1? rest(): [ramp(.12+.88*f),.97]; }
+    const g=d.goal||6, v=d.done/g; if(v>.03) return [ramp(v),.97]; return d.plan>.4? [ramp(0),.62]: rest(); };
   /* ---- the card ---- */
   const cap=()=>mapPanel(sel,data(),mode);   // the summary, or the muscle you picked (health.js)
   const LEG={week:[['Coming up','up'],['Some','a'],['Full week','z']],ready:[['Rested','r'],['Nearly','a'],['Recovering','z']]};
@@ -45,7 +46,7 @@ function heroMake(){
   const V=p=>new THREE.Vector3(p[0],-p[1],-p[2]), camDir=(yaw,pitch)=>{ const p=rad(yaw), f=rad(pitch), F=[-Math.cos(p),0,Math.sin(p)], R=[F[2],0,-F[0]], c=Math.cos(f), s=Math.sin(f); return {F:nrm3([F[0]*c,s,F[2]*c]), R, D:nrm3([-F[0]*s,c,-F[2]*s])}; };
   function mount(cv){ unmount(); const scene=new THREE.Scene(), bld=BUILD, fig=FB.make(scene,bld,{lod:0}), floor=GL.floorDisc(120,50); scene.add(floor); fig.U.uSoft.value=.86;   // every muscle is coloured here, so what they wear steps back to the colour of the body
     // the turntable: a thin ring on the floor that turns with the body, with a mark at the front
-    const tm=FB.plain(FB.look.accent||'#c96a45',.1), ring=new THREE.Mesh(new THREE.TorusGeometry(33,.42,6,110),tm), mark=new THREE.Mesh(new THREE.BoxGeometry(4,.5,1),tm); ring.position.copy(V([120,GY+.25,0])); ring.rotation.x=Math.PI/2; ring.scale.z=.35; mark.position.copy(V([156,GY+.25,0])); scene.add(ring,mark);
+    const tm=FB.plain(FB.look.accent||'#7c8494',.1), ring=new THREE.Mesh(new THREE.TorusGeometry(33,.42,6,110),tm), mark=new THREE.Mesh(new THREE.BoxGeometry(4,.5,1),tm); ring.position.copy(V([120,GY+.25,0])); ring.rotation.x=Math.PI/2; ring.scale.z=.35; mark.position.copy(V([156,GY+.25,0])); scene.add(ring,mark);
     H={cv,scene,fig,floor,own:[ring,mark],holds:{},dbs:[],cords:[],sh:floor,size:0,bld:bodyKey?bodyKey(bld):'',cam:new THREE.PerspectiveCamera(FOV,1,100,2000),yaw:yaw0,v:0,to:null,y:HOME.y,z:HOME.z,W:0,Hh:0,t:0,last:0,br:0,cost:0,cur:FB.MUS.map(()=>null),pk:0,flash:0,rt:null,drag:null,dirty:true};
     if(sel) aim(sel); else if(!RM.matches){ H.yaw=yaw0-26; H.to=yaw0; }
     H.raf=requestAnimationFrame(tick); }
@@ -63,7 +64,7 @@ function heroMake(){
     else if(Math.abs(H.v)>1.5&&!still){ H.yaw+=H.v*dt; H.v*=Math.exp(-dt*3.4); move=true; } else H.v=0;
     const L=sel? LOOK[sel]: null, ty= L? mix(HOME.y,L[1],.82): HOME.y, tz= L? L[2]: HOME.z, k= still? 1: 1-Math.exp(-dt*5.2); if(Math.abs(ty-H.y)>.05||Math.abs(tz-H.z)>.002){ H.y=mix(H.y,ty,k); H.z=mix(H.z,tz,k); move=true; }
     // muscles ease from one colour to the next; the one you picked glows once and stays outlined, the rest step back
-    if(!H.D) H.D=data(); const D=H.D, base=FB.look.base, U=H.fig.U; let hot=false; FB.MUS.forEach((m,g)=>{ let [c,a]=colorOf(m,D), q=FB.lin(c); if(sel&&sel!==m){ a*=.42; } else if(sel===m&&a<.75){ q=FB.lin('#efbd8c'); a=.95; } const t=[q.x,q.y,q.z,a], o=H.cur[g]; if(!o||still) H.cur[g]=t; else { const f=1-Math.exp(-dt*7); for(let i=0;i<4;i++){ if(Math.abs(t[i]-o[i])>.004) hot=true; o[i]=mix(o[i],t[i],f); } } U.uHeat.value[g].set(...H.cur[g]); });
+    if(!H.D) H.D=data(); const D=H.D, base=FB.look.base, U=H.fig.U; let hot=false; FB.MUS.forEach((m,g)=>{ let [c,a]=colorOf(m,D), q=FB.lin(c); if(sel&&sel!==m){ a*=.42; } else if(sel===m&&a<.75){ q=FB.lin(HEAT.pick); a=.95; } const t=[q.x,q.y,q.z,a], o=H.cur[g]; if(!o||still) H.cur[g]=t; else { const f=1-Math.exp(-dt*7); for(let i=0;i<4;i++){ if(Math.abs(t[i]-o[i])>.004) hot=true; o[i]=mix(o[i],t[i],f); } } U.uHeat.value[g].set(...H.cur[g]); });
     if(H.flash>0){ H.flash=still? 0: Math.max(0,H.flash-dt/1.1); hot=true; } const pt=sel? 1: 0; if(Math.abs(pt-H.pk)>.01){ H.pk=still? pt: mix(H.pk,pt,1-Math.exp(-dt*8)); hot=true; } else H.pk=pt;
     if(sel) H.pi=FB.MUS.indexOf(sel); U.uPick.value.set(H.pi==null?-1:H.pi,H.pk,Math.sin(Math.PI*Math.min(1,H.flash))*.5,0);
     if(hot) move=true;
@@ -75,7 +76,7 @@ function heroMake(){
   function camera(W,Hh){ const c=H.cam, {F,R,D}=camDir(H.yaw,5), asp=W/Hh, span=Math.max(SPAN,92/asp)/H.z, dist=span/2/Math.tan(rad(FOV)/2), O=[120,H.y,0]; c.aspect=asp; c.position.copy(V(O)).addScaledVector(V(F),-dist); c.up.copy(V(D)).multiplyScalar(-1); c.lookAt(V(O)); c.updateProjectionMatrix(); c.updateMatrixWorld(); FB.light(F,R,D); return c; }
   function draw(){ const cv=H.cv, dpr=Math.min(2,window.devicePixelRatio||1), W=Math.max(2,Math.round(cv.clientWidth*dpr)), Hh=Math.max(2,Math.round(cv.clientHeight*dpr)); if(cv.width!==W) cv.width=W; if(cv.height!==Hh) cv.height=Hh;
     const b=RM.matches? 0: Math.sin(H.t*2*Math.PI/4.6), P=Object.assign({},POSE,{sh:.35*b}); H.fig.U.uBr.value=.5+.5*b; GL.pose(H,AN,P,H.bldO||(H.bldO=BUILD));
-    const cam=camera(W,Hh), R=GL.R; GL.fit(W,Hh); R.setScissorTest(false); R.setViewport(0,0,W,Hh); R.clear(); R.render(H.scene,cam); const x=cv.getContext('2d'); x.clearRect(0,0,W,Hh); x.drawImage(R.domElement,0,GL.bufH()-Hh,W,Hh,0,0,W,Hh); }
+    const cam=camera(W,Hh), R=GL.R; GL.fit(W,Hh); GL.floorTone(HEAT.floor); R.setScissorTest(false); R.setViewport(0,0,W,Hh); R.clear(); R.render(H.scene,cam); const x=cv.getContext('2d'); x.clearRect(0,0,W,Hh); x.drawImage(R.domElement,0,GL.bufH()-Hh,W,Hh,0,0,W,Hh); }
   // which muscle is under a point: the body is drawn once more into a tiny square, each muscle in its own flat colour
   function pick(px,py){ const cv=H.cv, r=cv.getBoundingClientRect(), W=r.width, Hh=r.height, N=25, R=GL.R; if(!H.rt) H.rt=new THREE.WebGLRenderTarget(N,N); if(!H.pm) H.pm=FB.pickMat(H.fig.U); const cam=camera(W,Hh), hid=[]; cam.setViewOffset(W,Hh,Math.round(px-r.left)-(N>>1),Math.round(py-r.top)-(N>>1),N,N);
     for(const o of H.scene.children) if(o!==H.fig.mesh&&o.visible){ o.visible=false; hid.push(o); } H.fig.mesh.material=H.pm; R.setRenderTarget(H.rt); R.setViewport(0,0,N,N); R.clear(); R.render(H.scene,cam); const buf=new Uint8Array(N*N*4); R.readRenderTargetPixels(H.rt,0,0,N,N,buf); R.setRenderTarget(null); H.fig.mesh.material=H.fig.mat; hid.forEach(o=>o.visible=true); cam.clearViewOffset();

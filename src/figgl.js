@@ -165,6 +165,8 @@ const GL={ok:false};
   const PC=new Map(); let cacheOK=true;
   GL.cached=(id,u,mode)=>{ const rk=figEx(id).id; for(const k of PC.keys()) if(k.startsWith(rk+'|'+u+'|'+mode+'|')) return true; return false; };
   GL.theme=()=>{ css=null; };
+  // the muscle map stands on its own neutral stone, not the theme's (each figure sets its floor again before it's drawn)
+  GL.floorTone=c=>FC.value.set(c);
   GL.cache=on=>{ cacheOK=on; };
   /* 360 view. Framing is worked out once over the whole rep and every angle, so the figure never jumps while it turns. */
   function orbitCam(yaw,cx,an){ const p=rad(yaw), F=[-Math.cos(p),0,Math.sin(p)], R=[F[2],0,-F[0]], D0=[0,1,0], f=rad((an&&an.pitch)||14);

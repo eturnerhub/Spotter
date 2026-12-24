@@ -30,7 +30,7 @@
 --mbase:light-dark(#E3E6EC,#2C313C);--sil:light-dark(#EDEFF3,#1F232C);
 --skin:light-dark(#DED4C7,#A0978D);--skino:light-dark(#A69A8B,#4A433D);--hair:#6e5241;--skinl:light-dark(#BBB0A2,#5E564E);--skin2:light-dark(#B8AD9F,#776D63);--mus:light-dark(#CFC4B6,#7A7067);
 --prop:light-dark(#8D928C,#7B817C);--prop2:light-dark(#727771,#5F6560);--prop3:light-dark(#5D625D,#4B504C);--wall:light-dark(#E6E8EC,#2A2E37);--wall2:light-dark(#DADDE3,#24282F);--wall3:light-dark(#C6CAD2,#1E2128);
---hm1:#D2412F;--hm2:#EE8A5C;--hm3:#F0C27A;--h1:#D2412F;--h2:#EE8A5C;--h3:#F0C27A;
+
 --k-up:light-dark(#6E7FCB,#8F9DE0);--k-push:var(--g-push);--k-pull:var(--g-pull);--k-lo:var(--g-legs);--k-full:var(--g-core);--k-rest:light-dark(#E2E5EB,#2A2F3A);
 --r:16px;--tabh:64px}
 *{box-sizing:border-box;min-width:0}
@@ -269,11 +269,11 @@ canvas.figc{object-fit:contain}
 .cols .smap{position:static;max-width:400px;margin:0 auto;width:100%}
 .bodysvg{display:block;width:100%;max-width:420px;height:auto;margin:0 auto}
 .sil{fill:var(--sil)}
-.mu{stroke:var(--card);stroke-width:1.1}
+.mu{stroke:var(--map-line);stroke-width:1.1}
 .m0{fill:var(--mbase)}
 .bl{font:600 13px 'Archivo',sans-serif;fill:var(--mut);text-anchor:middle}
 .dleg{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--mut);margin-top:8px}
-.dleg i{flex:1;height:8px;border-radius:999px;background:linear-gradient(90deg,var(--mbase),#F3E3C9 12%,#F4BA92 40%,#F08C6A 62%,#DE5842 84%,#C8372D)}
+.dleg i{flex:1;height:8px;border-radius:999px;background:linear-gradient(90deg,var(--heat-1),var(--heat-2) 36%,var(--heat-3) 72%,var(--heat-4))}
 .dl{font-size:12.5px}
 .slist{list-style:none;margin:0;padding:0}
 .srow{padding:7px 0;border-bottom:1px solid var(--line)}
@@ -608,7 +608,7 @@ button.cs:hover{transform:scale(1.08)}
 .sk{fill:var(--skin);stroke:var(--skinl);stroke-width:.7}
 
 .mz{fill:var(--mus);stroke:var(--skinl);stroke-width:.45}
-.h1{fill:var(--hm1)}.h2{fill:var(--hm2)}.h3{fill:var(--hm3)}
+
 
 .bf{fill:var(--skin)}.bf2{fill:var(--skin2)}
 .sh{stroke:var(--skinl);stroke-width:.45;stroke-opacity:.6}.sh0{stroke:none}
@@ -700,7 +700,7 @@ h2,h3{letter-spacing:-.015em}
 .hero .gearpill{background:color-mix(in srgb,var(--ov) 10%,transparent);border-color:color-mix(in srgb,var(--ov) 16%,transparent);color:var(--ov)}
 .hero .gi .ic,.hero .gi svg{color:#E8C47A;fill:#E8C47A}
 .hero .hmus li{color:var(--ov)}.hero .hmus li small{color:color-mix(in srgb,var(--ov) 65%,transparent)}
-.hero .sil{fill:color-mix(in srgb,var(--ov) 7%,transparent)}.hero .m0{fill:color-mix(in srgb,var(--ov) 16%,transparent)}.hero .mu{stroke:#1E2440}
+
 .hero.rest,.hero.done{padding-bottom:64px}
 .hart{background:linear-gradient(165deg,var(--navy),var(--navy2))!important}
 .hart .sky{top:-60px;right:-60px;width:240px;height:240px}
@@ -1190,7 +1190,7 @@ h4.mon:first-child{margin-top:0}
 .toast{background:light-dark(#171A21,#ECEEF3)}
 .toast .btn{background:var(--volt);color:var(--voltink)}
 
-.dleg i{background:linear-gradient(90deg,var(--mbase),#F3E3C9 12%,#F4BA92 40%,#F08C6A 62%,#DE5842 84%,#C8372D)}
+.dleg i{background:linear-gradient(90deg,var(--heat-1),var(--heat-2) 36%,var(--heat-3) 72%,var(--heat-4))}
 
 @media(max-width:899px){
  .cols,.cov{grid-template-columns:minmax(0,1fr)}
@@ -1570,8 +1570,8 @@ body.ses-on .tabbar{visibility:hidden}
 --goodt:color-mix(in srgb,var(--good) 14%,transparent);--sand:color-mix(in srgb,var(--hi) 13%,transparent);--sandink:var(--hi-ink);--coral:color-mix(in srgb,var(--warn) 15%,transparent);--coralink:var(--warn-ink);--red:var(--warn);
 --g-warm:var(--ph-warm);--g-cardio:var(--ph-cardio);--g-cool:var(--ph-cool);--k-up:var(--accent-ink);--k-rest:var(--raise);
 --coach:var(--card2);--coachline:transparent;--shadow:0 14px 34px color-mix(in srgb,var(--sh) 26%,transparent);
---mbase:color-mix(in srgb,var(--ov) 14%,var(--surface));--sil:color-mix(in srgb,var(--ov) 8%,var(--surface));--wall:var(--raise);--wall2:var(--surface);--wall3:var(--well);
---pg:var(--accent);--pg2:var(--accent-ink);--h1:var(--heat-4);--h2:var(--heat-3);--h3:var(--heat-2)}
+--mbase:var(--map-rest);--sil:var(--map-sil);--wall:var(--raise);--wall2:var(--surface);--wall3:var(--well);
+--pg:var(--accent);--pg2:var(--accent-ink)}
 :root body{font-family:'Archivo','Archivo Variable',system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--ink)}
 
 /* ===================== the four parts of a session =====================
@@ -2465,40 +2465,41 @@ body.ses-on .tabbar{visibility:hidden}
   --now-btn:var(--now);--phase-tint:transparent}
 /* the header: small and see-through, so the upper wash of light (below) shows behind the title, the line and the pills */
 #ses .s-band{padding-bottom:8px;border-radius:0 0 24px 24px;background:color-mix(in srgb,var(--now-line) 8%,transparent);border-bottom:1px solid color-mix(in srgb,var(--now-line) 26%,transparent);
-  box-shadow:none;transition:background-color .4s ease,border-color .4s ease}
+  box-shadow:none;transition:background-color var(--ph-ease),border-color var(--ph-ease)}
 #ses .s-band>*{position:relative}
 #ses .s-head{gap:8px;padding:6px 12px 4px}
-#ses .s-head .iconb{width:36px;height:36px;background:color-mix(in srgb,var(--now-line) 12%,color-mix(in srgb,var(--ov) 8%,transparent));transition:background-color .35s ease}
+#ses .s-head .iconb{width:36px;height:36px;background:color-mix(in srgb,var(--now-line) 12%,color-mix(in srgb,var(--ov) 8%,transparent));transition:background-color var(--ph-ease)}
 #ses .s-head .iconb .ic{width:19px;height:19px}
-#ses .s-gear{min-height:32px;padding:3px 10px 3px 8px;font-size:12.5px;background:color-mix(in srgb,var(--now-line) 10%,color-mix(in srgb,var(--ov) 7%,transparent));transition:background-color .35s ease}
-#ses .s-gear .ic{color:var(--now-ink);transition:color .35s ease}
-#ses .s-tt b.s-sec{display:flex;align-items:baseline;justify-content:center;flex-wrap:wrap;gap:0 7px;font-family:var(--disp);font-stretch:var(--dstr);font-weight:800;font-size:18px;line-height:1.15;color:var(--now-ink);transition:color .35s ease}
+#ses .s-gear{min-height:32px;padding:3px 10px 3px 8px;font-size:12.5px;background:color-mix(in srgb,var(--now-line) 10%,color-mix(in srgb,var(--ov) 7%,transparent));transition:background-color var(--ph-ease)}
+#ses .s-gear .ic{color:var(--now-ink);transition:color var(--ph-ease)}
+#ses .s-tt b.s-sec{display:flex;align-items:baseline;justify-content:center;flex-wrap:wrap;gap:0 7px;font-family:var(--disp);font-stretch:var(--dstr);font-weight:800;font-size:18px;line-height:1.15;color:var(--now-ink);transition:color var(--ph-ease)}
 #ses .s-sec em{font-style:normal;font-weight:700;font-size:13.5px;color:color-mix(in srgb,var(--ov) 72%,transparent);text-shadow:none}
 #ses .s-tt small{margin-top:1px;font-size:12px;text-wrap:balance}
 #ses .s-prog{height:4px;margin:2px auto 4px;background:color-mix(in srgb,var(--ov) 10%,transparent)}
 #ses .s-prog{overflow:visible}
-#ses .s-prog i{border-radius:99px;background:var(--now-line);box-shadow:0 0 10px var(--halo),0 0 3px var(--halo);transition:width .45s cubic-bezier(.2,.8,.25,1),background-color .35s ease,box-shadow .35s ease}
+#ses .s-prog i{border-radius:99px;background:var(--now-line);box-shadow:0 0 10px var(--halo),0 0 3px var(--halo);transition:width .28s cubic-bezier(.22,1,.36,1),background-color var(--ph-ease),box-shadow var(--ph-ease)}
 /* the moves as pills: the big one in the middle, the small ones beside it and a little higher (placed in carLay) */
 #ses .xcar{position:relative;height:58px;margin:0 8px;overflow:visible}
 #ses .xcar .xt,#ses .xcar .xsp{position:absolute;left:0;top:0;margin:0;display:inline-flex;align-items:center;border-radius:999px;white-space:nowrap;font-family:var(--body);text-align:left;
   transform:translate3d(-9999px,0,0);transform-origin:50% 50%;will-change:transform,opacity;cursor:pointer}
-#ses .xcar .xt{gap:8px;padding:4px 15px 4px 4px;min-height:40px;border:0;background:var(--now);color:var(--now-fg);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--now-line) 70%,transparent),0 0 16px -3px var(--halo);transition:background-color .35s ease,color .35s ease,box-shadow .35s ease}
-#ses .xcar .xt .xn{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--now-chip);color:inherit;font-size:14px;font-weight:800;transition:background-color .35s ease}
+#ses .xcar .xt{gap:8px;padding:4px 15px 4px 4px;min-height:40px;border:0;background:var(--now);color:var(--now-fg);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--now-line) 70%,transparent),0 0 16px -3px var(--halo);transition:background-color var(--ph-ease),color var(--ph-ease),box-shadow var(--ph-ease)}
+#ses .xcar .xt .xn{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--now-chip);color:inherit;font-size:14px;font-weight:800;transition:background-color var(--ph-ease)}
 #ses .xcar .xt .xn .ic{width:17px;height:17px}
 #ses .xcar .xt .xl{font-size:17px;font-weight:800;line-height:1.15;color:inherit}
 #ses .xcar .xt.wrap{white-space:normal}
 #ses .xcar .xt.wrap .xl{text-wrap:balance}
 #ses .xcar .xt:focus-visible,#ses .xcar .xsp:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-#ses .xcar .xsp{padding:5px 10px;min-height:28px;border-radius:15px;border:1px solid color-mix(in srgb,var(--now-line) 42%,color-mix(in srgb,var(--ov) 10%,transparent));background:color-mix(in srgb,var(--ov) 7%,transparent);color:var(--ink);white-space:normal;transition:border-color .35s ease}
+#ses .xcar .xsp{padding:5px 10px;min-height:28px;border-radius:15px;border:1px solid color-mix(in srgb,var(--now-line) 42%,color-mix(in srgb,var(--ov) 10%,transparent));background:color-mix(in srgb,var(--ov) 7%,transparent);color:var(--ink);white-space:normal;transition:border-color var(--ph-ease)}
 #ses .xcar .xsp .xl{display:block;min-width:0;font-size:12px;font-weight:700;line-height:1.2;color:color-mix(in srgb,var(--ov) 86%,transparent);text-align:center;text-wrap:balance;overflow-wrap:normal}
-/* done: a small tick on the pill's corner, so it takes no room from the name */
-#ses .xcar .xsp.ok::before{content:'✓';position:absolute;top:-6px;left:-5px;width:17px;height:17px;border-radius:50%;display:grid;place-items:center;background:var(--good);color:var(--on-good);font-size:10px;font-weight:900;line-height:1}
+/* done: a green tick on the pill's top left corner, the big pill and the small ones alike, so it takes no room from the name
+   and stays put when you go to a finished move */
+#ses .xcar :is(.xt,.xsp).ok::before{content:'✓';position:absolute;z-index:1;top:-6px;left:-5px;width:17px;height:17px;border-radius:50%;display:grid;place-items:center;background:var(--good);color:var(--on-good);font-size:10px;font-weight:900;line-height:1}
 /* what it works, and Swap */
 #ses .xsub{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 12px;padding:0 14px;min-height:30px}
 #ses .xsub .sxw-m{display:flex;margin:0;justify-content:center;font-size:12.5px}
 #ses .xsub .sxw-m i{color:var(--ink);font-size:12.5px}
 #ses .xsub .sxw-m i.h{color:color-mix(in srgb,var(--ov) 66%,transparent)}
-#ses .xsub .sxw-m i::before{box-shadow:0 0 0 2px color-mix(in srgb,var(--halo) 38%,transparent),0 0 8px color-mix(in srgb,var(--halo) 60%,transparent);transition:box-shadow .35s ease}
+#ses .xsub .sxw-m i::before{box-shadow:0 0 0 2px color-mix(in srgb,var(--halo) 38%,transparent),0 0 8px color-mix(in srgb,var(--halo) 60%,transparent);transition:box-shadow var(--ph-ease)}
 #ses .xsub .s-swap{min-height:28px;padding:3px 11px 3px 8px;font-size:12.5px;color:var(--ink);border-color:color-mix(in srgb,var(--now-line) 40%,color-mix(in srgb,var(--ov) 20%,transparent))}
 
 /* the card */
@@ -2521,17 +2522,18 @@ body.ses-on .tabbar{visibility:hidden}
    washes in the part's glow colour, one behind the header and one behind the card and the buttons. At rest it drops to a
    trace and a quiet slate (::after) comes up in its place. Only opacity moves between work and rest, so it stays smooth;
    the colour itself only changes from one part to the next. The rim goes evenly all the way round: never a bar along one side. */
-#ses{--k:0;--amb:.8;--slate:0}
+/* everything drawn in a part's colour crosses over together, as the cards slide: never slower, never after a wait */
+#ses{--ph-ease:220ms cubic-bezier(.22,1,.36,1);--k:0;--amb:.8;--slate:0}
 #ses[data-state=work]{--k:1;--amb:1}
 #ses[data-state=rest]{--amb:.08;--slate:1}
 #ses[data-phase=finish]{--k:0;--amb:.5}
-#ses::before,#ses::after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;transition:opacity .45s ease,color .45s ease}
+#ses::before,#ses::after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;transition:opacity var(--ph-ease),color var(--ph-ease)}
 #ses::before{color:var(--phase-glow);opacity:calc(var(--amb)*var(--amb-ses,1));background:
   radial-gradient(118% 36% at 50% 9%,color-mix(in srgb,currentColor 23%,transparent),color-mix(in srgb,currentColor 15%,transparent) 34%,color-mix(in srgb,currentColor 5%,transparent) 70%,transparent),
   radial-gradient(125% 58% at 50% 68%,color-mix(in srgb,currentColor 19%,transparent),color-mix(in srgb,currentColor 14%,transparent) 36%,color-mix(in srgb,currentColor 5%,transparent) 74%,transparent)}
 #ses::after{opacity:var(--slate);background:radial-gradient(125% 60% at 50% 40%,color-mix(in srgb,var(--mut) 6%,transparent),color-mix(in srgb,var(--mut) 3%,transparent) 60%,transparent)}
 #ses .sx3>.sxc{isolation:isolate}
-#ses .sxh{position:absolute;inset:-1px;z-index:-1;border-radius:inherit;pointer-events:none;opacity:var(--k);transition:opacity .45s ease}
+#ses .sxh{position:absolute;inset:-1px;z-index:-1;border-radius:inherit;pointer-events:none;opacity:var(--k);transition:opacity var(--ph-ease)}
 #ses .sxh::before{content:'';position:absolute;inset:0;border-radius:inherit;
   box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--phase-accent) 62%,transparent),0 0 12px -2px color-mix(in srgb,var(--phase-glow) 52%,transparent),0 0 36px -8px color-mix(in srgb,var(--phase-glow) 60%,transparent),inset 0 0 36px -14px color-mix(in srgb,var(--phase-glow) 55%,transparent);
   background:radial-gradient(60% 38% at 50% 49%,color-mix(in srgb,var(--phase-glow) 16%,transparent),transparent 100%)}
@@ -2547,14 +2549,14 @@ body.ses-on .tabbar{visibility:hidden}
 #ses[data-state=work] .xcar .xt .xn{background:color-mix(in srgb,var(--ov) 10%,transparent)}
 #ses[data-state=work] .xcar .xsp{background:transparent;border-color:color-mix(in srgb,var(--ov) 10%,transparent)}
 #ses[data-state=work] .xcar .xsp .xl{color:color-mix(in srgb,var(--ov) 60%,transparent)}
-#ses[data-state=work] .xcar :is(.xsp.ok)::before,#ses[data-state=work] .xcar .xbg{opacity:.6}
+#ses[data-state=work] .xcar .xsp.ok::before,#ses[data-state=work] .xcar .xbg{opacity:.6}
 #ses[data-state=work] .xsub .sxw-m i{color:color-mix(in srgb,var(--ov) 70%,transparent)}
 #ses[data-state=work] .xsub .sxw-m i.h{color:color-mix(in srgb,var(--ov) 56%,transparent)}
 #ses[data-state=work] .xsub .sxw-m i::before{opacity:.65}
 #ses[data-state=work] .xsub .s-swap{border-color:color-mix(in srgb,var(--ov) 12%,transparent);color:color-mix(in srgb,var(--ov) 70%,transparent)}
 #ses[data-state=work] .vseg button{color:color-mix(in srgb,var(--ov) 56%,transparent)}
 #ses[data-state=work] .vseg button[aria-pressed=true]{background:color-mix(in srgb,var(--ov) 8%,transparent);color:color-mix(in srgb,var(--ov) 74%,transparent)}
-#ses .sxt>small{transition:color .5s ease}
+#ses .sxt>small{transition:color var(--ph-ease)}
 #ses[data-state=work] .pane:not(.peek) .sxt{border-color:color-mix(in srgb,var(--tc) 40%,color-mix(in srgb,var(--ov) 16%,transparent));background-color:color-mix(in srgb,var(--ov) 5%,transparent)}
 #ses[data-state=work] .pane:not(.peek) .sxt>small{color:color-mix(in srgb,var(--ov) 86%,transparent)}
 /* rest: softer all round */
@@ -2562,9 +2564,9 @@ body.ses-on .tabbar{visibility:hidden}
 /* the border is the timer: it fills clockwise from the top middle */
 #ses .tbd{position:absolute;left:-1px;top:-1px;width:calc(100% + 2px);height:calc(100% + 2px);pointer-events:none;overflow:visible;z-index:1}
 #ses .tbd path{fill:none;stroke-linecap:round;stroke-linejoin:round}
-#ses .tbd-t{stroke:transparent;stroke-width:6;transition:stroke .4s ease}
+#ses .tbd-t{stroke:transparent;stroke-width:6;transition:stroke var(--ph-ease)}
 /* the line's length is set every frame from the clock (no easing, so it is never behind) */
-#ses .tbd-p,#ses .tbd-g{stroke:var(--tc);transition:stroke .5s ease,opacity .35s ease}
+#ses .tbd-p,#ses .tbd-g{stroke:var(--tc);transition:stroke var(--ph-ease),opacity .35s ease}
 #ses .tbd-p{stroke-width:6}
 #ses .tbd-g{stroke-width:18;opacity:.22}
 #ses .sx3:is(.tm-work,.tm-lead,.tm-sw,.tm-rest) .tbd-t{stroke:color-mix(in srgb,var(--ov) 7%,transparent)}
@@ -2577,11 +2579,11 @@ body.ses-on .tabbar{visibility:hidden}
 /* the number at the top middle */
 #ses .tpill{position:absolute;left:50%;top:0;z-index:3;display:flex;align-items:baseline;justify-content:center;gap:9px;min-width:118px;padding:8.5px 19.5px 9.5px;border-radius:999px;white-space:nowrap;
   background:var(--well);border:1px solid var(--tc);box-shadow:inset 0 0 0 .5px var(--tc),0 8px 20px color-mix(in srgb,var(--sh) 35%,transparent),0 0 8px color-mix(in srgb,var(--halo) 75%,transparent),0 0 20px color-mix(in srgb,var(--halo) 50%,transparent);transform:translate(-50%,-50%);
-  transition:opacity .3s ease,transform .4s cubic-bezier(.2,.8,.25,1),border-color .5s ease,background-color .35s ease,box-shadow .5s ease}
+  transition:opacity .3s ease,transform .4s cubic-bezier(.2,.8,.25,1),border-color var(--ph-ease),background-color var(--ph-ease),box-shadow var(--ph-ease)}
 #ses .tpill.off{opacity:0;transform:translate(-50%,-50%) scale(.8);pointer-events:none}
-#ses .tpill small{font:700 13.5px/1 var(--body);color:var(--tci);transition:color .5s ease}
+#ses .tpill small{font:700 13.5px/1 var(--body);color:var(--tci);transition:color var(--ph-ease)}
 #ses .tpill small:empty{display:none}
-#ses .tpill .tdig{position:static;display:block;inset:auto;font-family:var(--disp);font-stretch:var(--dstr);font-weight:800;font-size:30px;line-height:1;font-variant-numeric:tabular-nums;color:var(--tci);transition:color .5s ease,opacity .3s}
+#ses .tpill .tdig{position:static;display:block;inset:auto;font-family:var(--disp);font-stretch:var(--dstr);font-weight:800;font-size:30px;line-height:1;font-variant-numeric:tabular-nums;color:var(--tci);transition:color var(--ph-ease),opacity .3s}
 
 #ses .sx3.tm-fin .tpill,#ses .sx3.tm-fin .tpill small,#ses .sx3.tm-fin .tpill .tdig{transition:border-color 4.6s linear,box-shadow 4.6s linear,color 4.6s linear,opacity .3s}
 /* zero: the line has come all the way round into the pill, and the pill fills green */
@@ -2597,7 +2599,7 @@ body.ses-on .tabbar{visibility:hidden}
 #ses .sxs{flex:none;display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:8px;margin:0 4px;position:relative;z-index:2}
 #ses .sxt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;margin:0;padding:8px 8px 9px;border-radius:16px;text-align:center;color:var(--ink);font:inherit;
   border:1px solid color-mix(in srgb,var(--tc) 16%,color-mix(in srgb,var(--ov) 7%,transparent));background:linear-gradient(180deg,color-mix(in srgb,var(--tc) 11%,color-mix(in srgb,var(--ov) 4.5%,transparent)),color-mix(in srgb,var(--ov) 2%,transparent));
-  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--ov) 5%,transparent);transition:border-color .5s ease,background-color .5s ease}
+  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--ov) 5%,transparent);transition:border-color var(--ph-ease),background-color var(--ph-ease)}
 #ses button.sxt{cursor:pointer}
 #ses button.sxt:hover{border-color:color-mix(in srgb,var(--tc) 40%,color-mix(in srgb,var(--ov) 10%,transparent))}
 #ses .sxt>small{display:flex;align-items:baseline;justify-content:center;gap:6px;font-size:12px;font-weight:600;line-height:1.1;color:var(--mut)}
@@ -2610,7 +2612,7 @@ body.ses-on .tabbar{visibility:hidden}
 #ses .sxt>b.ok{font-size:20px;color:var(--good)}
 #ses .sxt.w>b{font-size:19px}
 #ses .sxd{display:flex;gap:3px;width:100%;max-width:74px;margin-top:2px}
-#ses .sxd i{flex:1;height:4px;border-radius:2px;background:color-mix(in srgb,var(--ov) 13%,transparent);transition:background-color .3s ease}
+#ses .sxd i{flex:1;height:4px;border-radius:2px;background:color-mix(in srgb,var(--ov) 13%,transparent);transition:background-color var(--ph-ease)}
 #ses .sxd i.d{background:var(--good)}
 #ses .sxd i.c{background:var(--volt)}
 /* the middle: the move, or (while you rest, or check your sets) a panel in its place */
@@ -2664,7 +2666,7 @@ body.ses-on .tabbar{visibility:hidden}
 #ses .s-ctl .s-sm{min-height:64px;padding:0 4px;border-radius:22px;border:0;background:var(--card2);color:var(--ink);font-size:16px;font-weight:700}
 /* lit from inside: a bright rim along the top, a touch lighter above and deeper below, and its light on the floor under it */
 #ses .sx3 .s-ctl .btn.s-go{background:linear-gradient(180deg,color-mix(in srgb,var(--ov) 16%,transparent),color-mix(in srgb,var(--ov) 0%,transparent) 36%,color-mix(in srgb,var(--sh) 0%,transparent) 62%,color-mix(in srgb,var(--sh) 10%,transparent)) var(--now-btn);color:var(--now-fg);
-  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--ov) 28%,transparent),0 6px 22px color-mix(in srgb,var(--halo) 40%,transparent);transition:background-color .35s ease,color .35s ease,box-shadow .35s ease,transform .12s ease,filter .12s ease}
+  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--ov) 28%,transparent),0 6px 22px color-mix(in srgb,var(--halo) 40%,transparent);transition:background-color var(--ph-ease),color var(--ph-ease),box-shadow var(--ph-ease),transform .12s ease,filter .12s ease}
 #ses[data-state=rest] .sx3 .s-ctl .btn.s-go{background-image:none;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--ov) 8%,transparent)}
 #ses .s-ctl[data-k~=going]{opacity:.45;pointer-events:none;transition:opacity .3s}
 #ses .s-subact{min-height:26px;display:flex;align-items:center;justify-content:center;margin-top:4px}
@@ -2704,7 +2706,7 @@ body.ses-on .tabbar{visibility:hidden}
 
 /* ===================== finishing a key move ===================== */
 /* the card glows green (and lets go of it slowly afterwards) */
-#ses .sx3>.sxc{transition:box-shadow .7s ease,border-color .7s ease}
+#ses .sx3>.sxc{transition:box-shadow var(--ph-ease),border-color var(--ph-ease)}
 #ses .sx3.cele>.sxc{border-color:color-mix(in srgb,var(--good) 90%,transparent);box-shadow:0 0 0 1.5px color-mix(in srgb,var(--good) 85%,transparent),0 0 44px -6px color-mix(in srgb,var(--good) 70%,transparent),0 0 110px -30px color-mix(in srgb,var(--good) 60%,transparent);transition:box-shadow .5s ease .2s,border-color .5s ease .2s}
 #ses .sx3.cele .tbd{opacity:0}
 /* the wave: green light rising from the bottom of the card to the top, leaving a tint that fades */
@@ -3252,11 +3254,12 @@ html:has(body.ses-on),body.ses-on{overscroll-behavior-y:contain}
 
 
 /* ---------- the 3D muscle map (src/fighero.js) ----------
-   The stage has no box of its own: the body stands in the page's light, and the panel under it belongs to the same card. */
+   The body stands on its own dark stone (--map-bg, looks.css), so the theme's light never mixes with the colours on it. The
+   panel under it belongs to the same card. */
 :root .mmodel{padding:12px 0 0;overflow:hidden}
 .hbar{display:flex;align-items:center;justify-content:space-between;gap:8px 14px;flex-wrap:wrap;padding:0 14px}
-:root .mmodel .hstage{position:relative;height:clamp(340px,54vh,560px);margin:2px 0 0;overflow:hidden;touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;
-  background:radial-gradient(58% 44% at 50% 42%,color-mix(in srgb,var(--ambient-1) 24%,transparent),transparent 100%)}
+:root .mmodel .hstage{position:relative;height:clamp(340px,54vh,560px);margin:10px 10px 12px;border-radius:18px;overflow:hidden;touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;
+  background:var(--map-bg)}
 :root .mmodel .hstage:active{cursor:grabbing}
 :root .mmodel .hstage:focus-visible{outline:2px solid var(--accent);outline-offset:-3px;border-radius:18px}
 :root .mmodel .hcv{display:block;width:100%;height:100%}
@@ -3270,78 +3273,87 @@ html:has(body.ses-on),body.ses-on{overscroll-behavior-y:contain}
 :root .mmodel:has(.insp:not(.all)) .hstage{height:clamp(270px,40vh,440px)}
 :root .hleg{display:flex;flex-wrap:wrap;gap:4px 14px;margin:10px 16px 0;padding:0;list-style:none;font-size:13px;color:var(--mut)}
 :root .hleg li{display:flex;align-items:center;gap:6px}
-:root .hleg i{width:10px;height:10px;border-radius:50%;background:#bd9f88}
+:root .hleg i{width:10px;height:10px;border-radius:50%;background:var(--map-rest)}
 :root .hleg .h-up{background:var(--heat-1)}:root .hleg .h-a{background:var(--heat-2)}:root .hleg .h-z{background:var(--heat-4)}
 :root .hcap{margin:0;padding:15px 16px 16px;border-top:1px solid var(--hair);background:color-mix(in srgb,var(--surface) 55%,transparent)}
 /* a phone on its side, or a wide window: the model stands beside its panel */
 @media (orientation:landscape) and (max-height:520px){
   :root .card.mmodel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);grid-template-rows:auto auto 1fr;column-gap:6px;align-items:start}
   :root .mmodel .hbar,:root .mmodel .hleg{grid-column:1/-1}
-  :root .mmodel .hstage{grid-column:1;height:clamp(230px,72vh,340px);margin:0}
+  :root .mmodel .hstage{grid-column:1;height:clamp(230px,72vh,340px);margin:10px 0 12px 10px}
   :root .mmodel .hcap{grid-column:2;border-top:0;background:none} }
 
 /* ===================== how Spotter looks =====================
-   Four choices, each an attribute on <html> and <body> (looks.js puts them there): data-theme, data-ambient, data-pattern and
-   data-finish. A theme is only this list of colours; nothing else in the app writes one. Five groups:
+   Five choices, each an attribute on <html> and <body> (looks.js puts them there): data-theme, data-heat, data-ambient,
+   data-pattern and data-finish. A theme is only this list of colours; nothing else in the app writes one. Its groups:
      1 canvas    --canvas --surface --raise --well --nav --sheet-bg, --ink --ink-2 --mut, --ov (what lightens a surface: white on
                  the dark, ink on the light) and --sh (what darkens it), --ambient-1 and -2 (the two washes of light)
      2 accents   --accent (tabs, picked things, sliders, switches) with --accent-ink for words and --on-accent on top of it,
                  --hi for a number worth a look, --cta-1 -2 -ink for the workout's big button and --fuel-1 -2 -ink for food's
-     3 heat      --heat-1 to --heat-4, little to a full week: the 3D map, the small bodies and the bars all use it
-                 (heatmap.js reads these four from the page, so this is the only place they're written)
-     4 split     --g-push --g-pull --g-legs --g-core
-     5 the same in every theme: the four parts of a workout (theme.css, [data-phase]) and --good, the green that only ever
+     3 split     --g-push --g-pull --g-legs --g-core
+     4 the same in every theme: the four parts of a workout (theme.css, [data-phase]) and --good, the green that only ever
                  means done, a new best, or gear you have
    Any element can carry data-theme to show another theme inside it: that's how the locker draws its cards. */
 [data-theme=synth-pulse]{--canvas:#080915;--surface:#14152B;--raise:#212343;--well:#0A0B1A;--nav:#0B0C1B;--sheet-bg:#12132A;
   --ink:#F2F0FF;--ink-2:#CDCBEA;--mut:#A5A3CB;--ambient-1:#B324C9;--ambient-2:#5A3BFF;
   --accent:#A896FF;--accent-ink:#C3B6FF;--on-accent:#140C36;--hi:#F6B8FF;--hi-ink:#F9D2FF;
   --cta-1:#FF9BE3;--cta-2:#B893FF;--cta-ink:#1B0733;--cta-glow:#C45CFF;--fuel:#7FD6F2;--fuel-1:#8BE6EE;--fuel-2:#86B4FF;--fuel-ink:#06182E;
-  --heat-1:#7C6BE0;--heat-2:#B45CE6;--heat-3:#EE4FA4;--heat-4:#FFA45C;
   --g-push:#FF8FA9;--g-pull:#7FB2FF;--g-legs:#BE93FF;--g-core:#FFCB7D}
 [data-theme=kinetic-carbon]{--canvas:#0B0C0E;--surface:#17191C;--raise:#26292E;--well:#0E0F11;--nav:#0E0F12;--sheet-bg:#15171A;
   --ink:#F4F5F7;--ink-2:#CDD0D5;--mut:#A0A5AD;--ambient-1:#2B5F9E;--ambient-2:#3A4757;
   --accent:#78B2FF;--accent-ink:#A5CCFF;--on-accent:#04172F;--hi:#FFFFFF;--hi-ink:#FFFFFF;
   --cta-1:#F5F7FA;--cta-2:#B9D4F7;--cta-ink:#0C1420;--cta-glow:#78B2FF;--fuel:#9FD3D8;--fuel-1:#B9E6E4;--fuel-2:#93C3D6;--fuel-ink:#06201F;
-  --heat-1:#5C6F8C;--heat-2:#5C9BE8;--heat-3:#9CCBFF;--heat-4:#FFFFFF;
   --g-push:#F29B86;--g-pull:#86B5F0;--g-legs:#B3A4E8;--g-core:#E3C989}
 [data-theme=warm-forge]{--canvas:#120C09;--surface:#221813;--raise:#382821;--well:#150E0B;--nav:#160F0B;--sheet-bg:#1F1611;
   --ink:#FFF3EA;--ink-2:#E6CFC0;--mut:#BFA392;--ambient-1:#C24A16;--ambient-2:#8A2B1D;
   --accent:#FF9F62;--accent-ink:#FFBD91;--on-accent:#2C1002;--hi:#FFC98A;--hi-ink:#FFDDB2;
   --cta-1:#FFB770;--cta-2:#FF8A4F;--cta-ink:#2A0F02;--cta-glow:#FF7A33;--fuel:#D9C27A;--fuel-1:#EBD694;--fuel-2:#CDAE5E;--fuel-ink:#251A02;
-  --heat-1:#8A5A44;--heat-2:#C96A3B;--heat-3:#F2873F;--heat-4:#FFD27A;
   --g-push:#FF9276;--g-pull:#9DB9D9;--g-legs:#D79BB8;--g-core:#F0C26E}
 [data-theme=daylight]{color-scheme:light;--canvas:#EEF0F8;--surface:#FFFFFF;--raise:#E6E9F5;--well:#E9ECF6;--nav:#FFFFFF;--sheet-bg:#FFFFFF;
   --ink:#15172E;--ink-2:#3A3E5C;--mut:#585D7C;--ov:#262B57;--sh:#5A6288;--ambient-1:#B9A8FF;--ambient-2:#9CC7FF;--hair:rgb(38 43 87 / .13);
   --accent:#4F46DD;--accent-ink:#4038BE;--on-accent:#FFFFFF;--hi:#7A2FB5;--hi-ink:#6A259F;
   --cta-1:#5B4FF0;--cta-2:#4338CA;--cta-ink:#FFFFFF;--cta-glow:#8F86F5;--fuel:#0B6E86;--fuel-1:#0E7C95;--fuel-2:#0A5F78;--fuel-ink:#FFFFFF;
-  --heat-1:#A9A2EA;--heat-2:#8A5BE0;--heat-3:#D13B8E;--heat-4:#E0531F;
   --g-push:#C43D5C;--g-pull:#2C66C9;--g-legs:#7A45CC;--g-core:#96660A;
   --good:#0B7D50;--good-ink:#0A6A45;--on-good:#FFFFFF;--warn:#C0402E;--warn-ink:#A33323;--ph-warm:#8F6800;--ph-lift:#A82034;--ph-cardio:#B04A04;--ph-cool:#0B6696;--ph-cool-ink:#0B6696}
 [data-theme=ultraviolet]{--canvas:#0B0416;--surface:#1A0F2C;--raise:#2D1B4A;--well:#0E061B;--nav:#10071E;--sheet-bg:#180D29;
   --ink:#F8F0FF;--ink-2:#DCCBEF;--mut:#B49FCB;--ambient-1:#8A1BE6;--ambient-2:#2B1BD6;
   --accent:#D08BFF;--accent-ink:#E0B0FF;--on-accent:#260540;--hi:#9BE8FF;--hi-ink:#C2F1FF;
   --cta-1:#E3A3FF;--cta-2:#A66BFF;--cta-ink:#1E0438;--cta-glow:#A13BFF;--fuel:#8FC6FF;--fuel-1:#A8D8FF;--fuel-2:#86A8FF;--fuel-ink:#07173A;
-  --heat-1:#5B4BD6;--heat-2:#8F3DF0;--heat-3:#D94BFF;--heat-4:#9BF0FF;
   --g-push:#FF8FC6;--g-pull:#86B0FF;--g-legs:#C08CFF;--g-core:#F5D07A}
 [data-theme=arctic-glass]{--canvas:#06121A;--surface:#0F212C;--raise:#1B3543;--well:#071720;--nav:#081821;--sheet-bg:#0E1F2A;
   --ink:#EDF9FF;--ink-2:#C3DCE8;--mut:#93B2C1;--ambient-1:#1E8FB8;--ambient-2:#2F6FD0;
   --accent:#7FDDF2;--accent-ink:#A9E9F7;--on-accent:#032430;--hi:#D9F6FF;--hi-ink:#E9FBFF;
   --cta-1:#D2F6FF;--cta-2:#83CFF0;--cta-ink:#04212E;--cta-glow:#4CB8E0;--fuel:#A9D8C9;--fuel-1:#C2EBDD;--fuel-2:#95C9C6;--fuel-ink:#04241E;
-  --heat-1:#3F7C96;--heat-2:#4DB5D6;--heat-3:#A8EAF7;--heat-4:#FFFFFF;
   --g-push:#F2A08F;--g-pull:#8EB8FF;--g-legs:#B7A8F5;--g-core:#EBD28C}
 [data-theme=solar-flare]{--canvas:#140609;--surface:#260F14;--raise:#421C22;--well:#18080C;--nav:#1A090D;--sheet-bg:#230E13;
   --ink:#FFF4E8;--ink-2:#EFCFC2;--mut:#C9A096;--ambient-1:#D42A2A;--ambient-2:#C9760F;
   --accent:#FFC247;--accent-ink:#FFD683;--on-accent:#2B1700;--hi:#FFE08A;--hi-ink:#FFECB6;
   --cta-1:#FFD65E;--cta-2:#FF9A3D;--cta-ink:#2C1200;--cta-glow:#FF7A1F;--fuel:#F2A9B0;--fuel-1:#FFC3C2;--fuel-2:#F094A3;--fuel-ink:#360611;
-  --heat-1:#8E2F3C;--heat-2:#E04436;--heat-3:#FF8F2E;--heat-4:#FFE680;
   --g-push:#FF8B7E;--g-pull:#9FB6EE;--g-legs:#DB9BD2;--g-core:#FFCB5C}
 [data-theme=emerald-volt]{--canvas:#050F0B;--surface:#0F1F18;--raise:#1B3429;--well:#07140F;--nav:#081510;--sheet-bg:#0D1C16;
   --ink:#F0FBF2;--ink-2:#C7DDCF;--mut:#97B5A3;--ambient-1:#0D7A4F;--ambient-2:#6B8F12;
   --accent:#CDF24B;--accent-ink:#DDF77F;--on-accent:#1A2400;--hi:#E6FF8F;--hi-ink:#F0FFBB;
   --cta-1:#E2FF6B;--cta-2:#AEE033;--cta-ink:#182200;--cta-glow:#9CD61A;--fuel:#8FDCE0;--fuel-1:#A9EEEA;--fuel-2:#7FCBD6;--fuel-ink:#042423;
-  --heat-1:#2F6B57;--heat-2:#5FA83C;--heat-3:#BFE33A;--heat-4:#FFF6A0;
   --g-push:#F5A58C;--g-pull:#8FBEF0;--g-legs:#C0AAF0;--g-core:#F0D36B}
+
+/* ---------- the muscle map: its own colours, whatever the theme ----------
+   data-heat is a separate choice (Appearance & Unlocks, "Muscle heat map"). --heat-1 to --heat-4 run from a little to a full
+   week; the 3D map, the small bodies, the receipt and the muscle bars all use them (heatmap.js reads them from the page, so this
+   is the only place they're written). On the dark they get brighter with work, on Daylight they get deeper: every stop is at
+   least 3 to 1 on the map's own backdrop. That backdrop (--map-bg) is a neutral dark stone with 7% of the theme at the edge and
+   none in the middle, and muscles that haven't worked are slate (--map-rest), so any theme goes with any heat. */
+:root,[data-theme]{--map-in:#1B1D23;--map-bg:radial-gradient(80% 66% at 50% 44%,var(--map-in),color-mix(in srgb,var(--accent) 7%,#0C0D10));--map-rest:#4B515E;--map-sil:#2B2E36;--map-line:#101116;--map-pick:#C6CCD8;--map-floor:#24272E}
+[data-theme=daylight]{--map-in:#F8F9FB;--map-bg:radial-gradient(80% 66% at 50% 44%,var(--map-in),color-mix(in srgb,var(--accent) 6%,#E8EAEF));--map-rest:#A9AFBC;--map-sil:#D3D7DF;--map-line:#F8F9FB;--map-pick:#5C6476;--map-floor:#FFFFFF}
+[data-heat=classic-ember]{--heat-1:#B54A34;--heat-2:#E0592F;--heat-3:#FF8F3A;--heat-4:#FFC94D}
+[data-heat=glacier-pulse]{--heat-1:#3A6BC0;--heat-2:#2C93DE;--heat-3:#48C8EE;--heat-4:#B4F3FF}
+[data-heat=plasma-violet]{--heat-1:#7450D8;--heat-2:#AB4FEA;--heat-3:#E860DC;--heat-4:#FFB0EC}
+[data-heat=emerald-surge]{--heat-1:#2C8462;--heat-2:#3CB35E;--heat-3:#8CDD4E;--heat-4:#E2FF7D}
+[data-heat=solar-gold]{--heat-1:#96691C;--heat-2:#CC921E;--heat-3:#F8BC2A;--heat-4:#FFE978}
+:is([data-theme=daylight][data-heat=classic-ember],[data-theme=daylight] [data-heat=classic-ember]){--heat-1:#CC6A34;--heat-2:#C24A1C;--heat-3:#9E2C17;--heat-4:#661210}
+:is([data-theme=daylight][data-heat=glacier-pulse],[data-theme=daylight] [data-heat=glacier-pulse]){--heat-1:#3F8FC0;--heat-2:#2470B4;--heat-3:#194F96;--heat-4:#0E2C63}
+:is([data-theme=daylight][data-heat=plasma-violet],[data-theme=daylight] [data-heat=plasma-violet]){--heat-1:#9B72E2;--heat-2:#8347D2;--heat-3:#6D26A8;--heat-4:#3E0F68}
+:is([data-theme=daylight][data-heat=emerald-surge],[data-theme=daylight] [data-heat=emerald-surge]){--heat-1:#4B9C46;--heat-2:#227A47;--heat-3:#145B39;--heat-4:#08382A}
+:is([data-theme=daylight][data-heat=solar-gold],[data-theme=daylight] [data-heat=solar-gold]){--heat-1:#A97B14;--heat-2:#8F600A;--heat-3:#6F4705;--heat-4:#432903}
 
 /* ---------- the room: two wide washes of light behind every page ----------
    Fixed behind the page, so scrolling costs nothing. Lush, subtle or off only changes how strong they are. */
@@ -3397,7 +3409,7 @@ body[data-calm] #main *::after{animation-play-state:paused!important}
 
 /* ---------- small shared parts ---------- */
 .lbar{display:block;position:relative;height:6px;border-radius:99px;background:color-mix(in srgb,var(--ov) 11%,transparent);overflow:hidden;font-style:normal}
-.lbar>b{position:absolute;inset:0 auto 0 0;border-radius:99px;background:linear-gradient(90deg,var(--heat-2),var(--heat-4));min-width:4px}
+.lbar>b{position:absolute;inset:0 auto 0 0;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--cta-1));min-width:4px}
 .lbar>b[style^="width:0%"]{display:none}
 .note.sm{font-size:13.5px;margin:2px 0 8px}
 :root .tgl input:checked{background:var(--accent)}
@@ -3460,7 +3472,11 @@ body[data-calm] #main *::after{animation-play-state:paused!important}
 .lkx small{color:var(--mut);font-size:14px}
 .lkx b{font-family:var(--disp);font-stretch:var(--dstr);font-size:25px;line-height:1.05}
 .lkx>span{color:var(--ink-2);font-size:14.5px;line-height:1.35}
-.lkheat{height:8px;border-radius:99px;margin-top:9px;background:linear-gradient(90deg,var(--heat-1),var(--heat-2) 36%,var(--heat-3) 72%,var(--heat-4))}
+.lkhn{display:grid;gap:7px;margin-top:9px;font-size:13.5px!important;color:var(--mut)!important}
+.lkmw{border-radius:18px;background:var(--map-bg);border:1px solid var(--hair);padding:12px 14px 13px;margin-bottom:10px}
+.lkmap .bodysvg{max-width:210px;background:none;padding:0}.lkmap .bl{display:none}
+.lkey4{display:flex;align-items:center;gap:10px;margin:8px 0 0;color:var(--mut);font-size:13px}.lkey4 .lkheat{flex:1}
+.lkheat{display:block;height:8px;border-radius:99px;background:linear-gradient(90deg,var(--heat-1),var(--heat-2) 36%,var(--heat-3) 72%,var(--heat-4))}
 .lkamb{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 2px}
 .lkamb>span{font-weight:700;font-size:15px}
 .milb{display:grid;gap:8px;width:100%;text-align:left;color:var(--ink);font:inherit;border-radius:18px;border:1px solid var(--edge);background:color-mix(in srgb,var(--surface) 80%,transparent);padding:13px 15px}
@@ -3481,7 +3497,11 @@ body[data-calm] #main *::after{animation-play-state:paused!important}
 .lsc{position:absolute;left:10px;top:11px;width:46%;height:34px;border-radius:8px;background:var(--surface);display:grid;align-content:center;gap:5px;padding:0 8px}
 .lsc i{height:4px;border-radius:9px;background:var(--ink);width:72%}.lsc i+i{background:var(--mut);width:46%}
 .lsb{position:absolute;right:10px;top:18px;width:34%;height:20px;border-radius:99px;background:linear-gradient(100deg,var(--cta-1),var(--cta-2))}
-.lsh{position:absolute;left:10px;right:10px;bottom:10px;height:7px;border-radius:99px;background:linear-gradient(90deg,var(--heat-1),var(--heat-2) 36%,var(--heat-3) 72%,var(--heat-4))}
+.lsd{position:absolute;left:12px;bottom:11px;display:flex;gap:6px}
+.lsd i{width:9px;height:9px;border-radius:50%;background:var(--accent)}.lsd i+i{background:var(--hi)}.lsd i+i+i{background:var(--fuel)}
+/* a heat map's card: its four stops on the map's own backdrop */
+.lsw.lht{height:46px;background:var(--map-bg)}
+.lsh{position:absolute;left:12px;right:12px;top:50%;height:12px;margin-top:-6px;border-radius:99px;background:linear-gradient(90deg,var(--heat-1),var(--heat-2) 36%,var(--heat-3) 72%,var(--heat-4))}
 .lfin{display:grid;place-items:center}
 .lfin .lit-card{display:block;width:74%;height:42px;border-radius:12px;background:color-mix(in srgb,var(--surface) 88%,transparent)}
 .ltn{display:flex;align-items:center;gap:6px;padding:0 3px;min-width:0}
@@ -3856,9 +3876,15 @@ body[data-calm] #main *::after{animation-play-state:paused!important}
   .rcp{padding-inline:14px}.rcb{width:92px}
 }
 
+/* every flat body map stands on the same dark stone as the 3D one, so the theme never tints what it shows */
+.bodysvg{background:var(--map-bg);border-radius:14px;padding:8px 6px 6px;box-sizing:border-box}
+.reccard .bodysvg,.hstage .bodysvg{background:none;padding:0}
+/* a muscle bar's label: dot, name, how often, on one line */
+:root :is(.tbars,.cbars) .mn{flex-direction:row;align-items:center}
+
 </style>
 </head>
-<body data-view="today" data-theme="synth-pulse" data-ambient="lush" data-pattern="smooth" data-finish="satin">
+<body data-view="today" data-theme="synth-pulse" data-heat="classic-ember" data-ambient="lush" data-pattern="smooth" data-finish="satin">
 <header class="top"><div class="wrap">
   <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="11" width="4" height="10" rx="1.6"/><rect x="25" y="11" width="4" height="10" rx="1.6"/><rect x="7.5" y="8" width="4" height="16" rx="1.6"/><rect x="20.5" y="8" width="4" height="16" rx="1.6"/><rect x="11" y="14.6" width="10" height="2.8" rx="1.2"/></svg>Spotter</div>
   <nav class="tabbar" aria-label="Sections">
@@ -10527,10 +10553,13 @@ const PARTS = {
 };
 const BODY = {};
 for(const side of ['front','back']) BODY[side] = PARTS[side].map(([m,pts])=>[m, smooth(pts)+smooth(mir(pts))]);
-// how hard a muscle was worked, from a little (0) to a full week (1): four stops, read from the theme (--heat-1 to --heat-4 in
-// looks.css) so the map, the small bodies and the bars always agree. looks.js reads them again when the theme changes
-const HEAT={at:[0,.36,.72,1],c:[[124,107,224],[180,92,230],[238,79,164],[255,164,92]]};
-function readHeat(){ const s=getComputedStyle(document.body); for(let i=0;i<4;i++){ const m=/^#([0-9a-f]{6})$/i.exec(s.getPropertyValue('--heat-'+(i+1)).trim()); if(m) HEAT.c[i]=[0,2,4].map(k=>parseInt(m[1].slice(k,k+2),16)); } }
+// how hard a muscle was worked, from a little (0) to a full week (1): four stops, read from the heat map someone picked (data-heat,
+// --heat-1 to --heat-4 in looks.css) so the map, the small bodies and the bars always agree. The colour theme has no say in them,
+// except that Daylight has its own deeper set. rest is a muscle that hasn't worked, pick one you tapped that has nothing to show.
+// looks.js reads them again when either choice changes
+const HEAT={at:[0,.36,.72,1],c:[[181,74,52],[224,89,47],[255,143,58],[255,201,77]],rest:'#4b515e',pick:'#c6ccd8',floor:'#24272e'};
+function readHeat(){ const s=getComputedStyle(document.body), g=k=>{ const m=/^#([0-9a-f]{6})$/i.exec(s.getPropertyValue(k).trim()); return m? '#'+m[1]: ''; };
+  for(let i=0;i<4;i++){ const h=g('--heat-'+(i+1)); if(h) HEAT.c[i]=[1,3,5].map(k=>parseInt(h.slice(k,k+2),16)); } HEAT.rest=g('--map-rest')||HEAT.rest; HEAT.pick=g('--map-pick')||HEAT.pick; HEAT.floor=g('--map-floor')||HEAT.floor; }
 function heatRGB(v){ v=Math.max(0,Math.min(1,v)); let i=1; while(i<3&&v>HEAT.at[i]) i++; const a=HEAT.at[i-1], t=(v-a)/(HEAT.at[i]-a); return HEAT.c[i-1].map((c,j)=>Math.round(c+(HEAT.c[i][j]-c)*t)); }
 const heat=v=>`rgb(${heatRGB(v).join(',')})`, heatHex=v=>'#'+heatRGB(v).map(x=>x.toString(16).padStart(2,'0')).join('');
 function bodySVG(vals,max,sel,colorFn){
@@ -11155,6 +11184,8 @@ const GL={ok:false};
   const PC=new Map(); let cacheOK=true;
   GL.cached=(id,u,mode)=>{ const rk=figEx(id).id; for(const k of PC.keys()) if(k.startsWith(rk+'|'+u+'|'+mode+'|')) return true; return false; };
   GL.theme=()=>{ css=null; };
+  // the muscle map stands on its own neutral stone, not the theme's (each figure sets its floor again before it's drawn)
+  GL.floorTone=c=>FC.value.set(c);
   GL.cache=on=>{ cacheOK=on; };
   /* 360 view. Framing is worked out once over the whole rep and every angle, so the figure never jumps while it turns. */
   function orbitCam(yaw,cx,an){ const p=rad(yaw), F=[-Math.cos(p),0,Math.sin(p)], R=[F[2],0,-F[0]], D0=[0,1,0], f=rad((an&&an.pitch)||14);
@@ -11222,10 +11253,11 @@ function heroMake(){
     const ready=readyMap(today), sore=new Set(soreMs(today)), goal=m=> T[m]>0? T[m]: MINOR[m]&&TARGET[m]? TARGET[m][0]: 0, o={live};
     for(const m of ORDER) o[m]={done:done[m]||0,plan:plan[m]||0,goal:goal(m),ready:ready[m]==null?1:ready[m],sore:sore.has(m)};
     DK=k; return DV=o; }
-  // the theme's own four stops, the same ones the small bodies and the bars use (heatHex, heatmap.js)
-  const REST=['#bd9f88',.7], ramp=heatHex;
-  const colorOf=(m,D)=>{ const d=D[m]; if(mode==='ready'){ const f=1-d.ready; return f<.1? REST: [ramp(.12+.88*f),.97]; }
-    const g=d.goal||6, v=d.done/g; if(v>.03) return [ramp(v),.97]; return d.plan>.4? [ramp(0),.62]: REST; };
+  // the four stops of the heat map in use, the same ones the small bodies and the bars have (heatHex, heatmap.js). A muscle that
+  // hasn't worked is slate, whatever the theme
+  const rest=()=>[HEAT.rest,.8], ramp=heatHex;
+  const colorOf=(m,D)=>{ const d=D[m]; if(mode==='ready'){ const f=1-d.ready; return f<.1? rest(): [ramp(.12+.88*f),.97]; }
+    const g=d.goal||6, v=d.done/g; if(v>.03) return [ramp(v),.97]; return d.plan>.4? [ramp(0),.62]: rest(); };
   /* ---- the card ---- */
   const cap=()=>mapPanel(sel,data(),mode);   // the summary, or the muscle you picked (health.js)
   const LEG={week:[['Coming up','up'],['Some','a'],['Full week','z']],ready:[['Rested','r'],['Nearly','a'],['Recovering','z']]};
@@ -11243,7 +11275,7 @@ function heroMake(){
   const V=p=>new THREE.Vector3(p[0],-p[1],-p[2]), camDir=(yaw,pitch)=>{ const p=rad(yaw), f=rad(pitch), F=[-Math.cos(p),0,Math.sin(p)], R=[F[2],0,-F[0]], c=Math.cos(f), s=Math.sin(f); return {F:nrm3([F[0]*c,s,F[2]*c]), R, D:nrm3([-F[0]*s,c,-F[2]*s])}; };
   function mount(cv){ unmount(); const scene=new THREE.Scene(), bld=BUILD, fig=FB.make(scene,bld,{lod:0}), floor=GL.floorDisc(120,50); scene.add(floor); fig.U.uSoft.value=.86;   // every muscle is coloured here, so what they wear steps back to the colour of the body
     // the turntable: a thin ring on the floor that turns with the body, with a mark at the front
-    const tm=FB.plain(FB.look.accent||'#c96a45',.1), ring=new THREE.Mesh(new THREE.TorusGeometry(33,.42,6,110),tm), mark=new THREE.Mesh(new THREE.BoxGeometry(4,.5,1),tm); ring.position.copy(V([120,GY+.25,0])); ring.rotation.x=Math.PI/2; ring.scale.z=.35; mark.position.copy(V([156,GY+.25,0])); scene.add(ring,mark);
+    const tm=FB.plain(FB.look.accent||'#7c8494',.1), ring=new THREE.Mesh(new THREE.TorusGeometry(33,.42,6,110),tm), mark=new THREE.Mesh(new THREE.BoxGeometry(4,.5,1),tm); ring.position.copy(V([120,GY+.25,0])); ring.rotation.x=Math.PI/2; ring.scale.z=.35; mark.position.copy(V([156,GY+.25,0])); scene.add(ring,mark);
     H={cv,scene,fig,floor,own:[ring,mark],holds:{},dbs:[],cords:[],sh:floor,size:0,bld:bodyKey?bodyKey(bld):'',cam:new THREE.PerspectiveCamera(FOV,1,100,2000),yaw:yaw0,v:0,to:null,y:HOME.y,z:HOME.z,W:0,Hh:0,t:0,last:0,br:0,cost:0,cur:FB.MUS.map(()=>null),pk:0,flash:0,rt:null,drag:null,dirty:true};
     if(sel) aim(sel); else if(!RM.matches){ H.yaw=yaw0-26; H.to=yaw0; }
     H.raf=requestAnimationFrame(tick); }
@@ -11261,7 +11293,7 @@ function heroMake(){
     else if(Math.abs(H.v)>1.5&&!still){ H.yaw+=H.v*dt; H.v*=Math.exp(-dt*3.4); move=true; } else H.v=0;
     const L=sel? LOOK[sel]: null, ty= L? mix(HOME.y,L[1],.82): HOME.y, tz= L? L[2]: HOME.z, k= still? 1: 1-Math.exp(-dt*5.2); if(Math.abs(ty-H.y)>.05||Math.abs(tz-H.z)>.002){ H.y=mix(H.y,ty,k); H.z=mix(H.z,tz,k); move=true; }
     // muscles ease from one colour to the next; the one you picked glows once and stays outlined, the rest step back
-    if(!H.D) H.D=data(); const D=H.D, base=FB.look.base, U=H.fig.U; let hot=false; FB.MUS.forEach((m,g)=>{ let [c,a]=colorOf(m,D), q=FB.lin(c); if(sel&&sel!==m){ a*=.42; } else if(sel===m&&a<.75){ q=FB.lin('#efbd8c'); a=.95; } const t=[q.x,q.y,q.z,a], o=H.cur[g]; if(!o||still) H.cur[g]=t; else { const f=1-Math.exp(-dt*7); for(let i=0;i<4;i++){ if(Math.abs(t[i]-o[i])>.004) hot=true; o[i]=mix(o[i],t[i],f); } } U.uHeat.value[g].set(...H.cur[g]); });
+    if(!H.D) H.D=data(); const D=H.D, base=FB.look.base, U=H.fig.U; let hot=false; FB.MUS.forEach((m,g)=>{ let [c,a]=colorOf(m,D), q=FB.lin(c); if(sel&&sel!==m){ a*=.42; } else if(sel===m&&a<.75){ q=FB.lin(HEAT.pick); a=.95; } const t=[q.x,q.y,q.z,a], o=H.cur[g]; if(!o||still) H.cur[g]=t; else { const f=1-Math.exp(-dt*7); for(let i=0;i<4;i++){ if(Math.abs(t[i]-o[i])>.004) hot=true; o[i]=mix(o[i],t[i],f); } } U.uHeat.value[g].set(...H.cur[g]); });
     if(H.flash>0){ H.flash=still? 0: Math.max(0,H.flash-dt/1.1); hot=true; } const pt=sel? 1: 0; if(Math.abs(pt-H.pk)>.01){ H.pk=still? pt: mix(H.pk,pt,1-Math.exp(-dt*8)); hot=true; } else H.pk=pt;
     if(sel) H.pi=FB.MUS.indexOf(sel); U.uPick.value.set(H.pi==null?-1:H.pi,H.pk,Math.sin(Math.PI*Math.min(1,H.flash))*.5,0);
     if(hot) move=true;
@@ -11273,7 +11305,7 @@ function heroMake(){
   function camera(W,Hh){ const c=H.cam, {F,R,D}=camDir(H.yaw,5), asp=W/Hh, span=Math.max(SPAN,92/asp)/H.z, dist=span/2/Math.tan(rad(FOV)/2), O=[120,H.y,0]; c.aspect=asp; c.position.copy(V(O)).addScaledVector(V(F),-dist); c.up.copy(V(D)).multiplyScalar(-1); c.lookAt(V(O)); c.updateProjectionMatrix(); c.updateMatrixWorld(); FB.light(F,R,D); return c; }
   function draw(){ const cv=H.cv, dpr=Math.min(2,window.devicePixelRatio||1), W=Math.max(2,Math.round(cv.clientWidth*dpr)), Hh=Math.max(2,Math.round(cv.clientHeight*dpr)); if(cv.width!==W) cv.width=W; if(cv.height!==Hh) cv.height=Hh;
     const b=RM.matches? 0: Math.sin(H.t*2*Math.PI/4.6), P=Object.assign({},POSE,{sh:.35*b}); H.fig.U.uBr.value=.5+.5*b; GL.pose(H,AN,P,H.bldO||(H.bldO=BUILD));
-    const cam=camera(W,Hh), R=GL.R; GL.fit(W,Hh); R.setScissorTest(false); R.setViewport(0,0,W,Hh); R.clear(); R.render(H.scene,cam); const x=cv.getContext('2d'); x.clearRect(0,0,W,Hh); x.drawImage(R.domElement,0,GL.bufH()-Hh,W,Hh,0,0,W,Hh); }
+    const cam=camera(W,Hh), R=GL.R; GL.fit(W,Hh); GL.floorTone(HEAT.floor); R.setScissorTest(false); R.setViewport(0,0,W,Hh); R.clear(); R.render(H.scene,cam); const x=cv.getContext('2d'); x.clearRect(0,0,W,Hh); x.drawImage(R.domElement,0,GL.bufH()-Hh,W,Hh,0,0,W,Hh); }
   // which muscle is under a point: the body is drawn once more into a tiny square, each muscle in its own flat colour
   function pick(px,py){ const cv=H.cv, r=cv.getBoundingClientRect(), W=r.width, Hh=r.height, N=25, R=GL.R; if(!H.rt) H.rt=new THREE.WebGLRenderTarget(N,N); if(!H.pm) H.pm=FB.pickMat(H.fig.U); const cam=camera(W,Hh), hid=[]; cam.setViewOffset(W,Hh,Math.round(px-r.left)-(N>>1),Math.round(py-r.top)-(N>>1),N,N);
     for(const o of H.scene.children) if(o!==H.fig.mesh&&o.visible){ o.visible=false; hid.push(o); } H.fig.mesh.material=H.pm; R.setRenderTarget(H.rt); R.setViewport(0,0,N,N); R.clear(); R.render(H.scene,cam); const buf=new Uint8Array(N*N*4); R.readRenderTargetPixels(H.rt,0,0,N,N,buf); R.setRenderTarget(null); H.fig.mesh.material=H.fig.mat; hid.forEach(o=>o.visible=true); cam.clearViewOffset();
@@ -11788,15 +11820,17 @@ const APPFOCI={both:'Training and food', workout:'Training only', diet:'Food onl
 const PRIOS={auto:'Auto', focus:'Focus', maintain:'Maintain'}, PRIO_MAX=2;
 
 /* how Spotter looks (S.appearance, looks.js). The first ones in each list are open to everyone, the first of all is the
-   default; the rest open with a milestone. Names shown to people are here too. */
+   default; the rest open with a milestone. Names shown to people are here too. The muscle map's colours (heatPalette) are a
+   choice of their own: changing the theme never touches them. */
 const LOOKS={
   theme:{'synth-pulse':'Synth Pulse','kinetic-carbon':'Kinetic Carbon','warm-forge':'Warm Forge','daylight':'Daylight','ultraviolet':'Ultraviolet','arctic-glass':'Arctic Glass','solar-flare':'Solar Flare','emerald-volt':'Emerald Volt'},
+  heatPalette:{'classic-ember':'Classic Ember','glacier-pulse':'Glacier Pulse','plasma-violet':'Plasma Violet','emerald-surge':'Emerald Surge','solar-gold':'Solar Gold'},
   ambient:{lush:'Lush',subtle:'Subtle',off:'Off'},
   pattern:{smooth:'Smooth Lush Glow',matte:'Clean Matte','tactical-grid':'Tactical Grid','carbon-weave':'Carbon Weave','topo-contours':'Topo Contours','aurora-drift':'Aurora Drift'},
   finish:{satin:'Satin Border','frosted-rim':'Frosted Glass Rim','prism-shimmer':'Prism Shimmer','brushed-gold':'Brushed Gold Edge'}};
 // which look needs which milestone (computeMilestoneUnlocks works out how far along each one is)
-const LOOK_NEEDS={ultraviolet:'block1','emerald-volt':'w25','solar-flare':'pr10','arctic-glass':'w50','tactical-grid':'pr25','carbon-weave':'lb100k','topo-contours':'cardio300','aurora-drift':'weeks12','frosted-rim':'stretch25','prism-shimmer':'sets500','brushed-gold':'w100'};
-const LOOK_DEF={theme:'synth-pulse',ambient:'lush',pattern:'smooth',finish:'satin'};
+const LOOK_NEEDS={ultraviolet:'block1','emerald-volt':'w25','solar-flare':'pr10','arctic-glass':'w50','tactical-grid':'pr25','carbon-weave':'lb100k','topo-contours':'cardio300','aurora-drift':'weeks12','frosted-rim':'stretch25','prism-shimmer':'sets500','brushed-gold':'w100','plasma-violet':'w10','emerald-surge':'weeks6','solar-gold':'sets1000'};
+const LOOK_DEF={theme:'synth-pulse',heatPalette:'classic-ember',ambient:'lush',pattern:'smooth',finish:'satin'};
 
 /* ---------- helpers ---------- */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -14947,19 +14981,22 @@ const lessPieces=(g,ks)=>Object.assign({},g,{id:g.id+'_',has:Object.fromEntries(
    computeMilestoneUnlocks(history, profile) reads the log and says how far along each milestone is. The same log always gives
    the same answer, so someone who's trained for a year has whatever that year earned the first time this runs. Nothing here
    asks for a perfect week or can be lost: once earned it's kept in S.appearance.earned, even when very old workouts leave
-   the log. The saved choices are S.appearance {theme, ambient, pattern, finish}; look() is what to actually show, with the
-   default in place of anything not open yet. applyLook() puts them on the page as data-theme, data-ambient, data-pattern and
-   data-finish for the stylesheet, and gives the 3D figure the finish's rim and trim colours (FB.FINISH, figbody.js). */
+   the log. The saved choices are S.appearance {theme, heatPalette, ambient, pattern, finish}; look() is what to actually show,
+   with the default in place of anything not open yet. applyLook() puts them on the page as data-theme, data-heat, data-ambient,
+   data-pattern and data-finish for the stylesheet, and gives the 3D figure the finish's rim and trim colours (FB.FINISH, figbody.js). */
 const MILES=[
+  ['w10','10 workouts','Log 10 workouts','workouts',10,'workout'],
   ['w25','25 workouts','Log 25 workouts','workouts',25,'workout'],
   ['block1','First 4-week block','Train four weeks in a row','run',4,'week'],
   ['pr10','10 personal bests','Beat your best 10 times','prs',10,'best'],
+  ['weeks6','6 weeks of training','Train in 6 different weeks','weeks',6,'week'],
   ['sets500','500 sets','Finish 500 lifting sets','sets',500,'set'],
   ['cardio300','300 minutes of cardio','Add up 300 minutes of cardio','cardio',300,'minute'],
   ['stretch25','25 cool-downs','Finish 25 cool-downs','cools',25,'cool-down'],
   ['w50','50 workouts','Log 50 workouts','workouts',50,'workout'],
   ['weeks12','12 weeks of training','Train in 12 different weeks','weeks',12,'week'],
   ['lb100k','100,000 lb lifted','Lift 100,000 lb in all','lbs',100000,'lb'],
+  ['sets1000','1,000 sets','Finish 1,000 lifting sets','sets',1000,'set'],
   ['pr25','25 personal bests','Beat your best 25 times','prs',25,'best'],
   ['w100','100 workouts','Log 100 workouts','workouts',100,'workout']];
 // everything the milestones count, in one pass over the log
@@ -14985,14 +15022,15 @@ function look(){ const A=S.appearance, o={}; for(const k in LOOKS) o[k]= LOOKS[k
 // false when it isn't open yet
 function chooseLook(kind,v){ if(!LOOKS[kind]||!LOOKS[kind][v]||!lookOpen(v)) return false; S.appearance[kind]=v; applyLook(); return true; }
 let LOOK_ON='satin';
+const LOOK_AT=k=> k==='heatPalette'? 'heat': k;   // the attribute each choice goes by on the page
 // (on <html> as well as <body>, so the page behind everything takes the theme's colour too)
-function applyLook(L){ L=L||look(); for(const el of [document.documentElement,document.body]) for(const k in L) el.dataset[k]=L[k];
-  readHeat(); const mt=$('meta[name=theme-color]'); if(mt) mt.content=getComputedStyle(document.body).getPropertyValue('--canvas').trim()||'#080915';
+function applyLook(L){ L=L||look(); for(const el of [document.documentElement,document.body]) for(const k in L) el.dataset[LOOK_AT(k)]=L[k];
+  readHeat(); if(typeof GL!=='undefined'&&GL&&GL.theme) GL.theme(); const mt=$('meta[name=theme-color]'); if(mt) mt.content=getComputedStyle(document.body).getPropertyValue('--canvas').trim()||'#080915';
   // the figure only changes when the finish does
   if(L.finish!==LOOK_ON&&typeof FB!=='undefined'&&FB.setLook&&typeof THREE!=='undefined'){ LOOK_ON=L.finish; FB.setLook(Object.assign({accent:null},FB.LOOKS.clay,FB.FINISH[L.finish]||{})); } }
 
 /* ---------- Appearance & Unlocks: the locker (Menu, or the milestone bar on Health) ----------
-   Three slots that mix freely (colours, background pattern, card finish) and how strong the room's light is. An open look is
+   Four slots that mix freely (colours, the muscle map's heat, background pattern, card finish) and how strong the room's light is. An open look is
    worn and saved on the first tap. A locked one is worn for 5 seconds without being saved, with its milestone's progress on a
    bar at the bottom, then the page goes back to what it was. Each swatch carries its own data-theme or data-finish, so it's
    drawn by the same rules as the real thing (looks.css) and can never show something else. */
@@ -15007,21 +15045,24 @@ function endTry(quiet){ if(!LPREV) return; clearTimeout(LPREV.t); LPREV=null; co
 function drawTry(){ const m=mileFor(LPREV.v), old=$('.ltry'); if(old) old.remove(); const b=document.createElement('div'); b.className='ltry'; b.setAttribute('role','status');
   b.innerHTML=`<div class="ltr"><b>${esc(LOOKS[LPREV.kind][LPREV.v])}</b><span>${esc(mileTxt(m))}</span></div><i class="lbar"><b style="width:${Math.max(2,m.pct)}%"></b></i><small>${esc(m.how)} to keep it. Trying it on for 5 seconds.</small><em aria-hidden="true"></em>`; document.body.appendChild(b); }
 // the figure on the preview card, in the finish being worn
-function paintLocker(){ const cv=$('.lkfig canvas'); if(!cv||!GLOK()) return; try{ GL.paint(cv,'lateral_raise',.9,bestView('lateral_raise'),BUILD); }catch(e){} }
+// (and the small body in the heat slot, in the heat being worn)
+const LKMAP={chest:5,front_delts:3.4,side_delts:2,biceps:1.4,abs:.6,quads:4.6,upper_back:3,lats:4,rear_delts:1.6,triceps:2.4,glutes:5,hamstrings:3.2,lower_back:.8};
+function paintLocker(){ const mp=$('.lkmap'); if(mp) mp.innerHTML=bodySVG(LKMAP,5); const cv=$('.lkfig canvas'); if(!cv||!GLOK()) return; try{ GL.paint(cv,'lateral_raise',.9,bestView('lateral_raise'),BUILD); }catch(e){} }
 function lockTile(kind,v,C,cur){ const open=lookOpen(v), m=open? null: mileFor(v,C), n=LOOKS[kind][v], on=cur===v, tr=LPREV&&LPREV.v===v;
-  const art= kind==='theme'? `<span class="lsw" data-theme="${v}"><span class="lsc"><i></i><i></i></span><span class="lsb"></span><span class="lsh"></span></span>`
+  const art= kind==='theme'? `<span class="lsw" data-theme="${v}"><span class="lsc"><i></i><i></i></span><span class="lsb"></span><span class="lsd"><i></i><i></i><i></i></span></span>`
+    : kind==='heatPalette'? `<span class="lsw lht" data-heat="${v}"><span class="lsh"></span></span>`
     : kind==='pattern'? `<span class="lsw lpat p-${v}"></span>`
     : `<span class="lsw lfin" data-finish="${v}"><span class="lit-card"></span></span>`;
   return `<button class="ltile${on?' on':''}${open?'':' lock'}${tr?' try':''}" data-act="${open?'lookset':'looktry'}" data-k="${kind}" data-v="${v}" aria-pressed="${on}" aria-label="${esc(n)}${on?', in use':open?'':`, locked. ${esc(m.how)}: ${esc(mileTxt(m))}. Tap to try it for 5 seconds`}">${art}<span class="ltn"><b>${esc(n)}</b>${on? `<em class="lon">${ico('check')}</em>`: open? '': `<em class="llk">${ico('lock')}</em>`}</span>
     ${open? '': `<span class="ltp"><i class="lbar"><b style="width:${m.pct}%"></b></i><small>${esc(mileTxt(m))}</small></span>`}</button>`; }
-const SLOTS=[['theme','Colors','Every color in the app, and the heat on your muscle map'],['pattern','Background','What sits behind the cards. It steps back during a workout'],['finish','Card finish','The edge of every card, and the trim on your 3D figure']];
+const SLOTS=[['theme','Colors','Buttons, cards and the glow behind them'],['heatPalette','Muscle heat map','How hard each muscle worked, on every body map. It stays when you change your colors'],['pattern','Background','What sits behind the cards. It steps back during a workout'],['finish','Card finish','The edge of every card, and the trim on your 3D figure']];
 function viewLooks(){ const C=computeMilestoneUnlocks(), L=look(), got=Object.keys(S.appearance.earned).length, nx=C.next, amb=S.appearance.ambient;
   queueMicrotask(()=>requestAnimationFrame(paintLocker));
   return `${menuHead('Appearance & Unlocks')}
-    <section class="lit-card lkprev" aria-hidden="true"><span class="lkfig"><canvas></canvas></span><span class="lkx"><small>Your look</small><b>${esc(LOOKS.theme[L.theme])}</b><span>${esc(LOOKS.pattern[L.pattern])}, ${esc(LOOKS.finish[L.finish].toLowerCase())}</span><i class="lkheat"></i></span></section>
+    <section class="lit-card lkprev" aria-hidden="true"><span class="lkfig"><canvas></canvas></span><span class="lkx"><small>Your look</small><b>${esc(LOOKS.theme[L.theme])}</b><span>${esc(LOOKS.pattern[L.pattern])}, ${esc(LOOKS.finish[L.finish].toLowerCase())}</span><span class="lkhn"><i class="lkheat"></i>${esc(LOOKS.heatPalette[L.heatPalette])} map</span></span></section>
     <div class="lkamb"><span>Room light</span><div class="seg sm" role="group" aria-label="Room light">${Object.entries(LOOKS.ambient).map(([k,n])=>`<button data-act="lookset" data-k="ambient" data-v="${k}" aria-pressed="${amb===k}">${n}</button>`).join('')}</div></div>
     ${mileBar(nx,got)}
-    ${SLOTS.map(([k,h,s])=>`<section class="lslot"><h2>${h}</h2><p>${s}</p><div class="lgridx k-${k}">${Object.keys(LOOKS[k]).map(v=>lockTile(k,v,C,L[k])).join('')}</div></section>`).join('')}
+    ${SLOTS.map(([k,h,s])=>`<section class="lslot"><h2>${h}</h2><p>${s}</p>${k==='heatPalette'? `<div class="lkmw"><div class="lkmap" aria-hidden="true">${bodySVG(LKMAP,5)}</div><p class="lkey4"><span>A little</span><i class="lkheat"></i><span>Full week</span></p></div>`: ''}<div class="lgridx k-${k}">${Object.keys(LOOKS[k]).map(v=>lockTile(k,v,C,L[k])).join('')}</div></section>`).join('')}
     <p class="note lkn">Looks open from what you log, and stay open. Tap a locked one to try it on.</p>`; }
 // the next milestone, as one bar. Also on Health, where a tap opens the locker
 function mileBar(nx,got,go){ const n=Object.keys(LOOK_NEEDS).length, tag=go?'button':'div'; if(!nx) return `<${tag} class="milb done"${go?' data-act="drgo" data-r="looks"':''}><span class="mlt"><b>Every look is open</b><span>${n} of ${n}</span></span></${tag}>`;
@@ -16075,16 +16116,18 @@ function sessionView(d){ const r=planOf(d), items=itemsFor(d), p=S.progress[d]||
   const past= p.n&&d<today&&!items.some(x=>p.l&&p.l[x.id]&&p.l[x.id].length), it= past? null: sesCur(d,items,p), fin=!it, sc= past? {ph:'fin',lab:dayTitle(d),n:''}: secOf(it,items);
   // the top line says where you are in the workout (Warm-up, 3 of 3), in that section's colour; the workout's name moves under it
   const head=`<header class="s-band">${past?'':`<button class="s-grab" data-act="wqopen" aria-haspopup="dialog" aria-label="Today's exercises. Tap, or pull down, to see them all"><i aria-hidden="true"></i></button>`}<div class="s-head"><button class="iconb s-x" data-act="overview" aria-label="Close the workout for now. Your sets are kept">${ico('x')}</button>
-      <button class="s-tt" data-sec="${PHX[sc.ph]}"${past?' disabled':' data-act="wqopen"'}><b class="s-sec" id="ssec" data-k="${esc(sc.lab)}"><span>${esc(sc.lab)}</span>${sc.n?`<em>${sc.n}</em>`:''}</b><small>${esc(past?'':dayTitle(d)+' · ')}${done} of ${total} sets${mins?` · ${mins} min`:''}${r.light?' · light day':''}${d!==today?` · ${esc(nice(d,{weekday:'short',month:'short',day:'numeric'}))}`:''}</small></button>
+      <button class="s-tt" data-sec="${PHX[sc.ph]}"${past?' disabled':' data-act="wqopen"'}><b class="s-sec" id="ssec" data-k="${esc(sc.lab)}">${secHTML(sc)}</b><small>${esc(past?'':dayTitle(d)+' · ')}${done} of ${total} sets${mins?` · ${mins} min`:''}${r.light?' · light day':''}${d!==today?` · ${esc(nice(d,{weekday:'short',month:'short',day:'numeric'}))}`:''}</small></button>
       <button class="s-gear" data-act="gearpick" aria-label="Equipment: ${esc(g.name)}. Tap to change">${ico(g.icon||'custom')}<span>${esc(g.name)}</span></button></div>
     <div class="s-prog" role="progressbar" aria-label="Sets done" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${done}"><i style="width:${total?done/total*100:0}%"></i></div>`;
   if(past) return head+`</header><section class="win" id="win"><div class="pane">${loggedCard(d)}<button class="btn ghost" data-act="overview">Close</button></div></section>`;
   // the exercises in order: the one you're on is the title, the ones either side sit smaller beside it (placed by carLay)
   // the moves in order, as pills: a big one for the move you're on, and a small copy of each that sits beside it, a little higher
   let wn=0; const PHI={warm:'flame',cardio:'heart',cool:'leaf'}, ci= it? items.indexOf(it): items.length;
-  const icon=(x,full,ph)=> full? '✓': ph==='main'? String(++wn): ico(PHI[ph]||'flame');
-  const rows=items.map((x,i)=>{ const full=doneOf(p,x)>=x.sets, ph=phaseOf(x); return {id:x.id, i, full, ph, on: i===ci, name:exOf(x).name, ic:icon(x,full,ph), lab:(ph==='main'?'Lifting':PHN[ph])+': '+exOf(x).name, note:noteFor(x,d)}; })
-    .concat([{id:'fin', i:items.length, full:!!p.fin, ph:'fin', on:fin, name:'Finish', ic: p.fin?'✓':'⚑', lab:'Finish'}]);
+  // a lifting move keeps its place in the lifting (the 2 of "Lifting 2 of 3"), done or not. Done is a green tick on the pill's
+  // corner, the same whether you're on it or not (.ok in theme.css), so nothing inside the pill moves when a move is finished
+  const icon=ph=> ph==='main'? String(++wn): ico(PHI[ph]||'flame');
+  const rows=items.map((x,i)=>{ const full=doneOf(p,x)>=x.sets, ph=phaseOf(x); return {id:x.id, i, full, ph, on: i===ci, name:exOf(x).name, ic:icon(ph), lab:(ph==='main'?'Lifting':PHN[ph])+': '+exOf(x).name, note:noteFor(x,d)}; })
+    .concat([{id:'fin', i:items.length, full:!!p.fin, ph:'fin', on:fin, name:'Finish', ic:'⚑', lab:'Finish'}]);
   const car=rows.map(r=>`<button class="xt${r.on?' on':''}${r.full?' ok':''}${r.id==='fin'?' fint':''}" role="tab" ${phA(r.ph)} aria-selected="${r.on}" data-act="tab" data-id="${r.id}" aria-label="${esc(r.lab)}${r.full?', done':''}${r.note?'. '+esc(r.note.text):''}"><span class="xn" aria-hidden="true">${r.ic}</span><span class="xl">${nwh(r.name)}</span>${r.note?`<span class="xbg k-${r.note.k}" aria-hidden="true">${ico(NOTEIC[r.note.k])}</span>`:''}</button>`).join('')
     +rows.map(r=>`<button class="xsp${r.full?' ok':''}${r.i===ci-1?' pv':r.i===ci+1?' nx':''}" ${phA(r.ph)} data-act="tab" data-id="${r.id}" tabindex="-1" aria-label="${r.i<ci?'Back to':'On to'} ${esc(r.name)}"><span class="xl">${nwh(r.name)}</span>${r.note?'<i class="xdt" aria-hidden="true"></i>':''}</button>`).join('');
   return head+`<div class="xcar" role="tablist" aria-label="Exercises in order. Swipe the card to move between them">${car}</div>${it? subLine(it,d): '<div class="xsub"></div>'}</header>
@@ -16093,6 +16136,15 @@ const nwh=t=> esc(t).replace(/(\S+-\S+)/g,'<span class="nw">$1</span>');
 // which section the move belongs to, and where it falls in that section
 function secOf(it,items){ if(!it) return {ph:'fin',lab:'Finish',n:''}; const ph=phaseOf(it), inPh=items.filter(x=>phaseOf(x)===ph);
   return {ph, lab: ph==='main'? 'Lifting': PHN[ph], n: inPh.length>1? `${inPh.indexOf(it)+1} of ${inPh.length}`: ''}; }
+const secHTML=sc=>`<span>${esc(sc.lab)}</span>${sc.n?`<em>${sc.n}</em>`:''}`;
+/* the colours go with the move, not after it. The instant a move is picked (a swipe let go past the line, or a tap on a pill,
+   Next or the list) the whole screen takes that move's part and state, and the header says so. The card is still sliding;
+   everything drawn in a phase colour crosses over in the same 220 ms (--ph-ease, theme.css). render() then finds it done. */
+function phaseTo(id){ const ses=$('#ses'); if(!ses||ses.hidden||!SES) return; const d=ui.date, items=itemsFor(d), p=S.progress[d]||{d:{}}, it=items.find(x=>x.id===id)||null, sc=secOf(it,items);
+  ses.dataset.phase=PHX[sc.ph]; ses.dataset.state=flowOf(it,d,p);
+  const t=$('.s-tt',ses), b=$('#ssec',ses); if(t) t.dataset.sec=PHX[sc.ph]; if(!b) return; const was=b.dataset.k; b.dataset.k=sc.lab; b.innerHTML=secHTML(sc); if(was!==sc.lab) secIn(b); }
+// the section line changes: the new one rises into place
+function secIn(b){ SES_SEC=b.dataset.k; if(!RM.matches) b.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:220,easing:'cubic-bezier(.22,1,.36,1)'}); }
 // what's different about today's version of a move: added, swapped, changed, or set to the weight you have.
 // Shown as a small badge on the title (its symbol says which); tapping the title reads the whole note.
 const NOTEIC={add:'plus',swap:'swap',edit:'edit',wt:'edit'};
@@ -16169,8 +16221,7 @@ function renderSes(){ const el=$('#ses'); if(!el) return; const d= ui.view==='to
   const now=performance.now(); for(const a of $$('[data-anim]',el)) if(!a.dataset.t0) paintAnim(a,now);
   subFit(); carMeasure(); carGo(had&&!rm); cueFit($('.pane:not(.peek)',el)||el);
   if(wasCele&&!$('.pane:not(.peek) .sx3.cele',el)&&!rm){ const st=$('.pane:not(.peek) .sxt-s',el); if(st) st.animate([{boxShadow:'inset 0 0 0 200px rgba(67,222,154,.85)'},{boxShadow:'inset 0 0 0 200px rgba(67,222,154,0)'}],{duration:650,easing:'ease-out'}); }
-  // the section line changes: the new one rises into place
-  const sec=$('#ssec',el), sk= sec? sec.dataset.k: ''; if(had&&sec&&sk!==SES_SEC&&!rm) sec.animate([{opacity:0,transform:'translateY(7px)'},{opacity:1,transform:'none'}],{duration:340,easing:'cubic-bezier(.2,.8,.25,1)'}); SES_SEC=sk;
+  const sec=$('#ssec',el), sk= sec? sec.dataset.k: ''; if(had&&sec&&sk!==SES_SEC) secIn(sec); SES_SEC=sk;
   // the set panel closing: it fades out over the figure instead of vanishing
   const np=$('.pane:not(.peek) .sxl-p',el); if(oldPH&&np&&!np.children.length&&prev===aid&&!rm){ const g=document.createElement('div'); g.className='sxl-p ghost'; g.setAttribute('aria-hidden','true'); g.inert=true; g.innerHTML=oldPH; np.after(g);
     g.animate([{opacity:1},{opacity:0,transform:'scale(.98)'}],{duration:320,easing:'ease'}).onfinish=()=>g.remove(); }
@@ -16997,7 +17048,7 @@ function queueJump(id){ const d=ui.date, p=S.progress[d]||{d:{}}, it=itemsFor(d)
     // started but nothing done on it yet: it goes back to waiting for Start
     if(left&&doneOf(p,left)===0) xDrop(d,left.id); else xStop(d);
     if(R){ if(!R.up) restToUp(id); else if(R.nid!==id) stopRest(true); } }
-  ui.active=id; ui.pane='watch'; ui.step=0; ui.edit=null; ui.logv=null; ui.slideDir=1; persist();
+  ui.active=id; ui.pane='watch'; ui.step=0; ui.edit=null; ui.logv=null; ui.slideDir=1; persist(); phaseTo(id);
   // the cards change while the list is still sliding away, so the new move is simply there
   HOLD.dirty=true; wqClose(()=>{ sfx('next'); if(!full) toast(`${EX[it.ex].name} is up now.${left? ` ${EX[left.ex].name} stays in your list.`: ''}`,()=>{ ui.active=was; if(R0&&(R0.up||R0.end>Date.now())){ R=R0; ensureTick(); } else stopRest(true); u(); }); }); }
 
@@ -18123,8 +18174,8 @@ function weekLoads(){ const now=wkStart(todayISO()), first=allLogs()[0], out=[];
   const W=out.slice(-8), lbs=W.filter(x=>x.lb>0).length>=Math.max(1,W.length/2); return {W:W.map(x=>Object.assign(x,{v:lbs? x.lb: x.n})),lbs}; }
 // a line through the finished weeks, with the one under way as an open dot
 function trendSVG(vs,open,goal){ if(vs.length<2) return ''; const w=320, h=86, hi=Math.max(...vs,goal||0), lo=Math.min(...vs,goal||hi)*.82, X=i=>8+i/(vs.length-1)*(w-16), Y=v=>h-10-(v-lo)/((hi-lo)||1)*(h-24), P=vs.map((v,i)=>[X(i),Y(v)]), n=open? P.length-1: P.length, pt=a=>a.map(p=>p.map(q=>q.toFixed(1)).join(',')).join(' '), L=P.slice(0,n), e=L[L.length-1];
-  return `<svg class="trend8" viewBox="0 0 ${w} ${h}" aria-hidden="true"><defs><linearGradient id="tr8" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="var(--heat-1)"/><stop offset=".5" stop-color="var(--heat-2)"/><stop offset="1" stop-color="var(--heat-4)"/></linearGradient><linearGradient id="tr8b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--heat-3)" stop-opacity=".28"/><stop offset="1" stop-color="var(--heat-3)" stop-opacity="0"/></linearGradient></defs>
-    ${goal? `<line class="tg" x1="0" x2="${w}" y1="${Y(goal).toFixed(1)}" y2="${Y(goal).toFixed(1)}"/>`: ''}${L.length>1? `<polygon points="${pt(L)} ${e[0].toFixed(1)},${h} ${L[0][0]},${h}" fill="url(#tr8b)"/><polyline points="${pt(L)}" stroke="url(#tr8)"/>`: ''}${e? `<circle cx="${e[0].toFixed(1)}" cy="${e[1].toFixed(1)}" r="4.5" fill="var(--heat-4)"/>`: ''}${open&&P[n]? `<circle class="op" cx="${P[n][0].toFixed(1)}" cy="${P[n][1].toFixed(1)}" r="4"/>`: ''}</svg>`; }
+  return `<svg class="trend8" viewBox="0 0 ${w} ${h}" aria-hidden="true"><defs><linearGradient id="tr8" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="var(--accent)"/><stop offset="1" stop-color="var(--cta-1)"/></linearGradient><linearGradient id="tr8b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".28"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>
+    ${goal? `<line class="tg" x1="0" x2="${w}" y1="${Y(goal).toFixed(1)}" y2="${Y(goal).toFixed(1)}"/>`: ''}${L.length>1? `<polygon points="${pt(L)} ${e[0].toFixed(1)},${h} ${L[0][0]},${h}" fill="url(#tr8b)"/><polyline points="${pt(L)}" stroke="url(#tr8)"/>`: ''}${e? `<circle cx="${e[0].toFixed(1)}" cy="${e[1].toFixed(1)}" r="4.5" fill="var(--cta-1)"/>`: ''}${open&&P[n]? `<circle class="op" cx="${P[n][0].toFixed(1)}" cy="${P[n][1].toFixed(1)}" r="4"/>`: ''}</svg>`; }
 function momentumCard(){ const c=trainCtx(); if(!c.n) return `<section class="card momt"><h2>Momentum</h2><p class="note">Your first workout starts this page. After a couple of weeks you'll see a line here.</p></section>`;
   const {W,lbs}=weekLoads(), fin=W.filter(x=>!x.now&&x.days), last=fin[fin.length-1], prev=fin[fin.length-2], cur=W.find(x=>x.now), big=x=> lbs? `${Math.round(toU(x.lb)).toLocaleString()} ${unit()}`: plural(x.n,'set'), ch=last&&prev&&prev.v? Math.round((last.v/prev.v-1)*100): null, [a,b]=[addD(todayISO(),-27),todayISO()], nb=monthBests(a,b);
   const main=last||cur, sub= !last? 'so far this week': `last week${ch==null? '': ch>=3? `, ${ch}% more than the week before`: ch<=-3? ', a lighter one than the week before': ', about the same as the week before'}`;
@@ -18815,7 +18866,7 @@ function swEnd(){ swallow=true; setTimeout(()=>swallow=false,350); const h=SW.hi
     const left=S2.w-Math.abs(S2.dx), dur=RM.matches? 0: Math.round(Math.max(130,Math.min(260,left/Math.max(1.1,Math.abs(v)))));
     S2.pane.style.transition=S2.peeks[dir].style.transition=`transform ${dur}ms cubic-bezier(.2,.8,.25,1), opacity ${dur}ms ease-out`;
     S2.pane.style.transform=`translate3d(${sign*S2.w}px,0,0) scale(.96)`; S2.pane.style.opacity='0'; S2.peeks[dir].style.transform=`translate3d(${sign*S2.w}px,0,0) scale(1)`;
-    syncTabs(tgt.id,dur+60); secTo(tgt.id);
+    phaseTo(tgt.id); syncTabs(tgt.id,dur+60);
     setTimeout(()=>{ ui.active=tgt.id; ui.pane='watch'; ui.step=0; ui.edit=null; ui.fx=null; ui.noSlide=1; render(); },dur+10); }
   else swBack(); }
 // tapping the move beside this one (its name, or Next exercise) slides the cards across exactly as a swipe does:
@@ -18828,11 +18879,9 @@ function tapSlide(id){ const ses=$('#ses'), pane=ses&&!ses.hidden&&$('.win .pane
   pane.classList.add('drag'); void el.offsetWidth;
   pane.style.transition=el.style.transition=`transform ${dur}ms cubic-bezier(.2,.8,.25,1), opacity ${dur}ms ease-out`;
   pane.style.transform=`translate3d(${sign*W}px,0,0) scale(.96)`; pane.style.opacity='0'; el.style.transform=`translate3d(${sign*W}px,0,0)`;
-  syncTabs(id,dur+40); secTo(id);
+  phaseTo(id); syncTabs(id,dur+40);
   setTimeout(()=>{ swallow=false; ui.active=id; ui.pane='watch'; ui.step=0; ui.edit=null; ui.fx=null; ui.logv=null; ui.noSlide=1; render(); },dur+10);
   return true; }
-// the header's colour heads for the new section as soon as you commit to it, so it eases while the card moves
-function secTo(id){ const ses=$('#ses'), it=itemsFor(ui.date).find(x=>x.id===id); if(ses) ses.dataset.sec= it? phaseOf(it): 'fin'; }
 function swBack(){ const S2=SW, dur=RM.matches?0:200; if(S2.raf){ cancelAnimationFrame(S2.raf); S2.raf=0; } S2.pane.style.transition=`transform ${dur}ms cubic-bezier(.2,.8,.25,1), opacity ${dur}ms`; S2.pane.style.transform=''; S2.pane.style.opacity='';
   for(const k in S2.peeks){ const el=S2.peeks[k]; el.style.transition=`transform ${dur}ms cubic-bezier(.2,.8,.25,1)`; el.style.transform=''; }
   if(CAR.pos!=null&&CAR.drag) carGo(!RM.matches,dur);

@@ -16,8 +16,8 @@
 --goodt:color-mix(in srgb,var(--good) 14%,transparent);--sand:color-mix(in srgb,var(--hi) 13%,transparent);--sandink:var(--hi-ink);--coral:color-mix(in srgb,var(--warn) 15%,transparent);--coralink:var(--warn-ink);--red:var(--warn);
 --g-warm:var(--ph-warm);--g-cardio:var(--ph-cardio);--g-cool:var(--ph-cool);--k-up:var(--accent-ink);--k-rest:var(--raise);
 --coach:var(--card2);--coachline:transparent;--shadow:0 14px 34px color-mix(in srgb,var(--sh) 26%,transparent);
---mbase:color-mix(in srgb,var(--ov) 14%,var(--surface));--sil:color-mix(in srgb,var(--ov) 8%,var(--surface));--wall:var(--raise);--wall2:var(--surface);--wall3:var(--well);
---pg:var(--accent);--pg2:var(--accent-ink);--h1:var(--heat-4);--h2:var(--heat-3);--h3:var(--heat-2)}
+--mbase:var(--map-rest);--sil:var(--map-sil);--wall:var(--raise);--wall2:var(--surface);--wall3:var(--well);
+--pg:var(--accent);--pg2:var(--accent-ink)}
 :root body{font-family:'Archivo','Archivo Variable',system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--ink)}
 
 /* ===================== the four parts of a session =====================
@@ -911,40 +911,41 @@
   --now-btn:var(--now);--phase-tint:transparent}
 /* the header: small and see-through, so the upper wash of light (below) shows behind the title, the line and the pills */
 #ses .s-band{padding-bottom:8px;border-radius:0 0 24px 24px;background:color-mix(in srgb,var(--now-line) 8%,transparent);border-bottom:1px solid color-mix(in srgb,var(--now-line) 26%,transparent);
-  box-shadow:none;transition:background-color .4s ease,border-color .4s ease}
+  box-shadow:none;transition:background-color var(--ph-ease),border-color var(--ph-ease)}
 #ses .s-band>*{position:relative}
 #ses .s-head{gap:8px;padding:6px 12px 4px}
-#ses .s-head .iconb{width:36px;height:36px;background:color-mix(in srgb,var(--now-line) 12%,color-mix(in srgb,var(--ov) 8%,transparent));transition:background-color .35s ease}
+#ses .s-head .iconb{width:36px;height:36px;background:color-mix(in srgb,var(--now-line) 12%,color-mix(in srgb,var(--ov) 8%,transparent));transition:background-color var(--ph-ease)}
 #ses .s-head .iconb .ic{width:19px;height:19px}
-#ses .s-gear{min-height:32px;padding:3px 10px 3px 8px;font-size:12.5px;background:color-mix(in srgb,var(--now-line) 10%,color-mix(in srgb,var(--ov) 7%,transparent));transition:background-color .35s ease}
-#ses .s-gear .ic{color:var(--now-ink);transition:color .35s ease}
-#ses .s-tt b.s-sec{display:flex;align-items:baseline;justify-content:center;flex-wrap:wrap;gap:0 7px;font-family:var(--disp);font-stretch:var(--dstr);font-weight:800;font-size:18px;line-height:1.15;color:var(--now-ink);transition:color .35s ease}
+#ses .s-gear{min-height:32px;padding:3px 10px 3px 8px;font-size:12.5px;background:color-mix(in srgb,var(--now-line) 10%,color-mix(in srgb,var(--ov) 7%,transparent));transition:background-color var(--ph-ease)}
+#ses .s-gear .ic{color:var(--now-ink);transition:color var(--ph-ease)}
+#ses .s-tt b.s-sec{display:flex;align-items:baseline;justify-content:center;flex-wrap:wrap;gap:0 7px;font-family:var(--disp);font-stretch:var(--dstr);font-weight:800;font-size:18px;line-height:1.15;color:var(--now-ink);transition:color var(--ph-ease)}
 #ses .s-sec em{font-style:normal;font-weight:700;font-size:13.5px;color:color-mix(in srgb,var(--ov) 72%,transparent);text-shadow:none}
 #ses .s-tt small{margin-top:1px;font-size:12px;text-wrap:balance}
 #ses .s-prog{height:4px;margin:2px auto 4px;background:color-mix(in srgb,var(--ov) 10%,transparent)}
 #ses .s-prog{overflow:visible}
-#ses .s-prog i{border-radius:99px;background:var(--now-line);box-shadow:0 0 10px var(--halo),0 0 3px var(--halo);transition:width .45s cubic-bezier(.2,.8,.25,1),background-color .35s ease,box-shadow .35s ease}
+#ses .s-prog i{border-radius:99px;background:var(--now-line);box-shadow:0 0 10px var(--halo),0 0 3px var(--halo);transition:width .28s cubic-bezier(.22,1,.36,1),background-color var(--ph-ease),box-shadow var(--ph-ease)}
 /* the moves as pills: the big one in the middle, the small ones beside it and a little higher (placed in carLay) */
 #ses .xcar{position:relative;height:58px;margin:0 8px;overflow:visible}
 #ses .xcar .xt,#ses .xcar .xsp{position:absolute;left:0;top:0;margin:0;display:inline-flex;align-items:center;border-radius:999px;white-space:nowrap;font-family:var(--body);text-align:left;
   transform:translate3d(-9999px,0,0);transform-origin:50% 50%;will-change:transform,opacity;cursor:pointer}
-#ses .xcar .xt{gap:8px;padding:4px 15px 4px 4px;min-height:40px;border:0;background:var(--now);color:var(--now-fg);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--now-line) 70%,transparent),0 0 16px -3px var(--halo);transition:background-color .35s ease,color .35s ease,box-shadow .35s ease}
-#ses .xcar .xt .xn{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--now-chip);color:inherit;font-size:14px;font-weight:800;transition:background-color .35s ease}
+#ses .xcar .xt{gap:8px;padding:4px 15px 4px 4px;min-height:40px;border:0;background:var(--now);color:var(--now-fg);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--now-line) 70%,transparent),0 0 16px -3px var(--halo);transition:background-color var(--ph-ease),color var(--ph-ease),box-shadow var(--ph-ease)}
+#ses .xcar .xt .xn{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--now-chip);color:inherit;font-size:14px;font-weight:800;transition:background-color var(--ph-ease)}
 #ses .xcar .xt .xn .ic{width:17px;height:17px}
 #ses .xcar .xt .xl{font-size:17px;font-weight:800;line-height:1.15;color:inherit}
 #ses .xcar .xt.wrap{white-space:normal}
 #ses .xcar .xt.wrap .xl{text-wrap:balance}
 #ses .xcar .xt:focus-visible,#ses .xcar .xsp:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-#ses .xcar .xsp{padding:5px 10px;min-height:28px;border-radius:15px;border:1px solid color-mix(in srgb,var(--now-line) 42%,color-mix(in srgb,var(--ov) 10%,transparent));background:color-mix(in srgb,var(--ov) 7%,transparent);color:var(--ink);white-space:normal;transition:border-color .35s ease}
+#ses .xcar .xsp{padding:5px 10px;min-height:28px;border-radius:15px;border:1px solid color-mix(in srgb,var(--now-line) 42%,color-mix(in srgb,var(--ov) 10%,transparent));background:color-mix(in srgb,var(--ov) 7%,transparent);color:var(--ink);white-space:normal;transition:border-color var(--ph-ease)}
 #ses .xcar .xsp .xl{display:block;min-width:0;font-size:12px;font-weight:700;line-height:1.2;color:color-mix(in srgb,var(--ov) 86%,transparent);text-align:center;text-wrap:balance;overflow-wrap:normal}
-/* done: a small tick on the pill's corner, so it takes no room from the name */
-#ses .xcar .xsp.ok::before{content:'✓';position:absolute;top:-6px;left:-5px;width:17px;height:17px;border-radius:50%;display:grid;place-items:center;background:var(--good);color:var(--on-good);font-size:10px;font-weight:900;line-height:1}
+/* done: a green tick on the pill's top left corner, the big pill and the small ones alike, so it takes no room from the name
+   and stays put when you go to a finished move */
+#ses .xcar :is(.xt,.xsp).ok::before{content:'✓';position:absolute;z-index:1;top:-6px;left:-5px;width:17px;height:17px;border-radius:50%;display:grid;place-items:center;background:var(--good);color:var(--on-good);font-size:10px;font-weight:900;line-height:1}
 /* what it works, and Swap */
 #ses .xsub{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 12px;padding:0 14px;min-height:30px}
 #ses .xsub .sxw-m{display:flex;margin:0;justify-content:center;font-size:12.5px}
 #ses .xsub .sxw-m i{color:var(--ink);font-size:12.5px}
 #ses .xsub .sxw-m i.h{color:color-mix(in srgb,var(--ov) 66%,transparent)}
-#ses .xsub .sxw-m i::before{box-shadow:0 0 0 2px color-mix(in srgb,var(--halo) 38%,transparent),0 0 8px color-mix(in srgb,var(--halo) 60%,transparent);transition:box-shadow .35s ease}
+#ses .xsub .sxw-m i::before{box-shadow:0 0 0 2px color-mix(in srgb,var(--halo) 38%,transparent),0 0 8px color-mix(in srgb,var(--halo) 60%,transparent);transition:box-shadow var(--ph-ease)}
 #ses .xsub .s-swap{min-height:28px;padding:3px 11px 3px 8px;font-size:12.5px;color:var(--ink);border-color:color-mix(in srgb,var(--now-line) 40%,color-mix(in srgb,var(--ov) 20%,transparent))}
 
 /* the card */
@@ -967,17 +968,18 @@
    washes in the part's glow colour, one behind the header and one behind the card and the buttons. At rest it drops to a
    trace and a quiet slate (::after) comes up in its place. Only opacity moves between work and rest, so it stays smooth;
    the colour itself only changes from one part to the next. The rim goes evenly all the way round: never a bar along one side. */
-#ses{--k:0;--amb:.8;--slate:0}
+/* everything drawn in a part's colour crosses over together, as the cards slide: never slower, never after a wait */
+#ses{--ph-ease:220ms cubic-bezier(.22,1,.36,1);--k:0;--amb:.8;--slate:0}
 #ses[data-state=work]{--k:1;--amb:1}
 #ses[data-state=rest]{--amb:.08;--slate:1}
 #ses[data-phase=finish]{--k:0;--amb:.5}
-#ses::before,#ses::after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;transition:opacity .45s ease,color .45s ease}
+#ses::before,#ses::after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;transition:opacity var(--ph-ease),color var(--ph-ease)}
 #ses::before{color:var(--phase-glow);opacity:calc(var(--amb)*var(--amb-ses,1));background:
   radial-gradient(118% 36% at 50% 9%,color-mix(in srgb,currentColor 23%,transparent),color-mix(in srgb,currentColor 15%,transparent) 34%,color-mix(in srgb,currentColor 5%,transparent) 70%,transparent),
   radial-gradient(125% 58% at 50% 68%,color-mix(in srgb,currentColor 19%,transparent),color-mix(in srgb,currentColor 14%,transparent) 36%,color-mix(in srgb,currentColor 5%,transparent) 74%,transparent)}
 #ses::after{opacity:var(--slate);background:radial-gradient(125% 60% at 50% 40%,color-mix(in srgb,var(--mut) 6%,transparent),color-mix(in srgb,var(--mut) 3%,transparent) 60%,transparent)}
 #ses .sx3>.sxc{isolation:isolate}
-#ses .sxh{position:absolute;inset:-1px;z-index:-1;border-radius:inherit;pointer-events:none;opacity:var(--k);transition:opacity .45s ease}
+#ses .sxh{position:absolute;inset:-1px;z-index:-1;border-radius:inherit;pointer-events:none;opacity:var(--k);transition:opacity var(--ph-ease)}
 #ses .sxh::before{content:'';position:absolute;inset:0;border-radius:inherit;
   box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--phase-accent) 62%,transparent),0 0 12px -2px color-mix(in srgb,var(--phase-glow) 52%,transparent),0 0 36px -8px color-mix(in srgb,var(--phase-glow) 60%,transparent),inset 0 0 36px -14px color-mix(in srgb,var(--phase-glow) 55%,transparent);
   background:radial-gradient(60% 38% at 50% 49%,color-mix(in srgb,var(--phase-glow) 16%,transparent),transparent 100%)}
@@ -993,14 +995,14 @@
 #ses[data-state=work] .xcar .xt .xn{background:color-mix(in srgb,var(--ov) 10%,transparent)}
 #ses[data-state=work] .xcar .xsp{background:transparent;border-color:color-mix(in srgb,var(--ov) 10%,transparent)}
 #ses[data-state=work] .xcar .xsp .xl{color:color-mix(in srgb,var(--ov) 60%,transparent)}
-#ses[data-state=work] .xcar :is(.xsp.ok)::before,#ses[data-state=work] .xcar .xbg{opacity:.6}
+#ses[data-state=work] .xcar .xsp.ok::before,#ses[data-state=work] .xcar .xbg{opacity:.6}
 #ses[data-state=work] .xsub .sxw-m i{color:color-mix(in srgb,var(--ov) 70%,transparent)}
 #ses[data-state=work] .xsub .sxw-m i.h{color:color-mix(in srgb,var(--ov) 56%,transparent)}
 #ses[data-state=work] .xsub .sxw-m i::before{opacity:.65}
 #ses[data-state=work] .xsub .s-swap{border-color:color-mix(in srgb,var(--ov) 12%,transparent);color:color-mix(in srgb,var(--ov) 70%,transparent)}
 #ses[data-state=work] .vseg button{color:color-mix(in srgb,var(--ov) 56%,transparent)}
 #ses[data-state=work] .vseg button[aria-pressed=true]{background:color-mix(in srgb,var(--ov) 8%,transparent);color:color-mix(in srgb,var(--ov) 74%,transparent)}
-#ses .sxt>small{transition:color .5s ease}
+#ses .sxt>small{transition:color var(--ph-ease)}
 #ses[data-state=work] .pane:not(.peek) .sxt{border-color:color-mix(in srgb,var(--tc) 40%,color-mix(in srgb,var(--ov) 16%,transparent));background-color:color-mix(in srgb,var(--ov) 5%,transparent)}
 #ses[data-state=work] .pane:not(.peek) .sxt>small{color:color-mix(in srgb,var(--ov) 86%,transparent)}
 /* rest: softer all round */
@@ -1008,9 +1010,9 @@
 /* the border is the timer: it fills clockwise from the top middle */
 #ses .tbd{position:absolute;left:-1px;top:-1px;width:calc(100% + 2px);height:calc(100% + 2px);pointer-events:none;overflow:visible;z-index:1}
 #ses .tbd path{fill:none;stroke-linecap:round;stroke-linejoin:round}
-#ses .tbd-t{stroke:transparent;stroke-width:6;transition:stroke .4s ease}
+#ses .tbd-t{stroke:transparent;stroke-width:6;transition:stroke var(--ph-ease)}
 /* the line's length is set every frame from the clock (no easing, so it is never behind) */
-#ses .tbd-p,#ses .tbd-g{stroke:var(--tc);transition:stroke .5s ease,opacity .35s ease}
+#ses .tbd-p,#ses .tbd-g{stroke:var(--tc);transition:stroke var(--ph-ease),opacity .35s ease}
 #ses .tbd-p{stroke-width:6}
 #ses .tbd-g{stroke-width:18;opacity:.22}
 #ses .sx3:is(.tm-work,.tm-lead,.tm-sw,.tm-rest) .tbd-t{stroke:color-mix(in srgb,var(--ov) 7%,transparent)}
@@ -1023,11 +1025,11 @@
 /* the number at the top middle */
 #ses .tpill{position:absolute;left:50%;top:0;z-index:3;display:flex;align-items:baseline;justify-content:center;gap:9px;min-width:118px;padding:8.5px 19.5px 9.5px;border-radius:999px;white-space:nowrap;
   background:var(--well);border:1px solid var(--tc);box-shadow:inset 0 0 0 .5px var(--tc),0 8px 20px color-mix(in srgb,var(--sh) 35%,transparent),0 0 8px color-mix(in srgb,var(--halo) 75%,transparent),0 0 20px color-mix(in srgb,var(--halo) 50%,transparent);transform:translate(-50%,-50%);
-  transition:opacity .3s ease,transform .4s cubic-bezier(.2,.8,.25,1),border-color .5s ease,background-color .35s ease,box-shadow .5s ease}
+  transition:opacity .3s ease,transform .4s cubic-bezier(.2,.8,.25,1),border-color var(--ph-ease),background-color var(--ph-ease),box-shadow var(--ph-ease)}
 #ses .tpill.off{opacity:0;transform:translate(-50%,-50%) scale(.8);pointer-events:none}
-#ses .tpill small{font:700 13.5px/1 var(--body);color:var(--tci);transition:color .5s ease}
+#ses .tpill small{font:700 13.5px/1 var(--body);color:var(--tci);transition:color var(--ph-ease)}
 #ses .tpill small:empty{display:none}
-#ses .tpill .tdig{position:static;display:block;inset:auto;font-family:var(--disp);font-stretch:var(--dstr);font-weight:800;font-size:30px;line-height:1;font-variant-numeric:tabular-nums;color:var(--tci);transition:color .5s ease,opacity .3s}
+#ses .tpill .tdig{position:static;display:block;inset:auto;font-family:var(--disp);font-stretch:var(--dstr);font-weight:800;font-size:30px;line-height:1;font-variant-numeric:tabular-nums;color:var(--tci);transition:color var(--ph-ease),opacity .3s}
 
 #ses .sx3.tm-fin .tpill,#ses .sx3.tm-fin .tpill small,#ses .sx3.tm-fin .tpill .tdig{transition:border-color 4.6s linear,box-shadow 4.6s linear,color 4.6s linear,opacity .3s}
 /* zero: the line has come all the way round into the pill, and the pill fills green */
@@ -1043,7 +1045,7 @@
 #ses .sxs{flex:none;display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:8px;margin:0 4px;position:relative;z-index:2}
 #ses .sxt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;margin:0;padding:8px 8px 9px;border-radius:16px;text-align:center;color:var(--ink);font:inherit;
   border:1px solid color-mix(in srgb,var(--tc) 16%,color-mix(in srgb,var(--ov) 7%,transparent));background:linear-gradient(180deg,color-mix(in srgb,var(--tc) 11%,color-mix(in srgb,var(--ov) 4.5%,transparent)),color-mix(in srgb,var(--ov) 2%,transparent));
-  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--ov) 5%,transparent);transition:border-color .5s ease,background-color .5s ease}
+  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--ov) 5%,transparent);transition:border-color var(--ph-ease),background-color var(--ph-ease)}
 #ses button.sxt{cursor:pointer}
 #ses button.sxt:hover{border-color:color-mix(in srgb,var(--tc) 40%,color-mix(in srgb,var(--ov) 10%,transparent))}
 #ses .sxt>small{display:flex;align-items:baseline;justify-content:center;gap:6px;font-size:12px;font-weight:600;line-height:1.1;color:var(--mut)}
@@ -1056,7 +1058,7 @@
 #ses .sxt>b.ok{font-size:20px;color:var(--good)}
 #ses .sxt.w>b{font-size:19px}
 #ses .sxd{display:flex;gap:3px;width:100%;max-width:74px;margin-top:2px}
-#ses .sxd i{flex:1;height:4px;border-radius:2px;background:color-mix(in srgb,var(--ov) 13%,transparent);transition:background-color .3s ease}
+#ses .sxd i{flex:1;height:4px;border-radius:2px;background:color-mix(in srgb,var(--ov) 13%,transparent);transition:background-color var(--ph-ease)}
 #ses .sxd i.d{background:var(--good)}
 #ses .sxd i.c{background:var(--volt)}
 /* the middle: the move, or (while you rest, or check your sets) a panel in its place */
@@ -1110,7 +1112,7 @@
 #ses .s-ctl .s-sm{min-height:64px;padding:0 4px;border-radius:22px;border:0;background:var(--card2);color:var(--ink);font-size:16px;font-weight:700}
 /* lit from inside: a bright rim along the top, a touch lighter above and deeper below, and its light on the floor under it */
 #ses .sx3 .s-ctl .btn.s-go{background:linear-gradient(180deg,color-mix(in srgb,var(--ov) 16%,transparent),color-mix(in srgb,var(--ov) 0%,transparent) 36%,color-mix(in srgb,var(--sh) 0%,transparent) 62%,color-mix(in srgb,var(--sh) 10%,transparent)) var(--now-btn);color:var(--now-fg);
-  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--ov) 28%,transparent),0 6px 22px color-mix(in srgb,var(--halo) 40%,transparent);transition:background-color .35s ease,color .35s ease,box-shadow .35s ease,transform .12s ease,filter .12s ease}
+  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--ov) 28%,transparent),0 6px 22px color-mix(in srgb,var(--halo) 40%,transparent);transition:background-color var(--ph-ease),color var(--ph-ease),box-shadow var(--ph-ease),transform .12s ease,filter .12s ease}
 #ses[data-state=rest] .sx3 .s-ctl .btn.s-go{background-image:none;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--ov) 8%,transparent)}
 #ses .s-ctl[data-k~=going]{opacity:.45;pointer-events:none;transition:opacity .3s}
 #ses .s-subact{min-height:26px;display:flex;align-items:center;justify-content:center;margin-top:4px}
@@ -1150,7 +1152,7 @@
 
 /* ===================== finishing a key move ===================== */
 /* the card glows green (and lets go of it slowly afterwards) */
-#ses .sx3>.sxc{transition:box-shadow .7s ease,border-color .7s ease}
+#ses .sx3>.sxc{transition:box-shadow var(--ph-ease),border-color var(--ph-ease)}
 #ses .sx3.cele>.sxc{border-color:color-mix(in srgb,var(--good) 90%,transparent);box-shadow:0 0 0 1.5px color-mix(in srgb,var(--good) 85%,transparent),0 0 44px -6px color-mix(in srgb,var(--good) 70%,transparent),0 0 110px -30px color-mix(in srgb,var(--good) 60%,transparent);transition:box-shadow .5s ease .2s,border-color .5s ease .2s}
 #ses .sx3.cele .tbd{opacity:0}
 /* the wave: green light rising from the bottom of the card to the top, leaving a tint that fades */

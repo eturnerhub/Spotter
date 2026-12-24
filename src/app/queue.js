@@ -49,7 +49,7 @@ function queueJump(id){ const d=ui.date, p=S.progress[d]||{d:{}}, it=itemsFor(d)
     // started but nothing done on it yet: it goes back to waiting for Start
     if(left&&doneOf(p,left)===0) xDrop(d,left.id); else xStop(d);
     if(R){ if(!R.up) restToUp(id); else if(R.nid!==id) stopRest(true); } }
-  ui.active=id; ui.pane='watch'; ui.step=0; ui.edit=null; ui.logv=null; ui.slideDir=1; persist();
+  ui.active=id; ui.pane='watch'; ui.step=0; ui.edit=null; ui.logv=null; ui.slideDir=1; persist(); phaseTo(id);
   // the cards change while the list is still sliding away, so the new move is simply there
   HOLD.dirty=true; wqClose(()=>{ sfx('next'); if(!full) toast(`${EX[it.ex].name} is up now.${left? ` ${EX[left.ex].name} stays in your list.`: ''}`,()=>{ ui.active=was; if(R0&&(R0.up||R0.end>Date.now())){ R=R0; ensureTick(); } else stopRest(true); u(); }); }); }
 

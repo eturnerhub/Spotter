@@ -138,9 +138,9 @@ with sync_playwright() as p:
         pg.evaluate(FADE); do(); pg.wait_for_timeout(2100); F=pg.evaluate("window.__f"); a,z=F[0][k],F[-1][k]; mid=[x for x in F if x[k]!=a and x[k]!=z]; return a,z,len(set(str(x[k]) for x in mid)),(mid[-1][0]-mid[0][0] if mid else 0)
     E(pg,"(()=>{ const p=prog(ui.date); stopRest(true); p.d.rowx01=0; if(p.l) delete p.l.rowx01; ui.edit=null; ui.active='rowx01'; persist(); render(); return 1; })()"); pg.wait_for_timeout(700)
     if pg.locator(P+'[data-act=begin]').count(): tap(pg,P+'[data-act=begin]',800)
-    a,z,n,ms=fade(lambda: pg.click(P+'[data-act=set]'),1); ok(a==1 and z<.1 and n>=4 and 150<=ms<=700,f"work to rest: the room's light fades out {a} to {z} through {n} steps in {ms:.0f} ms")
-    a,z,n,ms=fade(lambda: pg.click(P+'[data-act=rskip]'),1); ok(a<.1 and z==1 and n>=4 and 150<=ms<=700,f"and back to work it comes back in {a} to {z} through {n} steps in {ms:.0f} ms")
-    c=J(pg,"itemsFor(ui.date).find(x=>phaseOf(x)==='cardio').id"); a,z,n,ms=fade(lambda: E(pg,"(()=>{ const p=prog(ui.date); stopRest(true); for(const x of itemsFor(ui.date)) if(phaseOf(x)==='main') p.d[x.id]=x.sets; delete p.xt; ui.active='%s'; persist(); render(); return 1; })()"%c),2); ok(a=='rgb(214, 56, 78)' and z=='rgb(224, 98, 20)' and n>=4 and 150<=ms<=700,f"lifting to cardio: crimson eases into tangerine through {n} steps in {ms:.0f} ms")
+    a,z,n,ms=fade(lambda: pg.click(P+'[data-act=set]'),1); ok(a==1 and z<.1 and n>=2 and 50<=ms<=330,f"work to rest: the room's light fades out {a} to {z} through {n} steps in {ms:.0f} ms")
+    a,z,n,ms=fade(lambda: pg.click(P+'[data-act=rskip]'),1); ok(a<.1 and z==1 and n>=2 and 50<=ms<=330,f"and back to work it comes back in {a} to {z} through {n} steps in {ms:.0f} ms")
+    c=J(pg,"itemsFor(ui.date).find(x=>phaseOf(x)==='cardio').id"); a,z,n,ms=fade(lambda: E(pg,"(()=>{ const p=prog(ui.date); stopRest(true); for(const x of itemsFor(ui.date)) if(phaseOf(x)==='main') p.d[x.id]=x.sets; delete p.xt; ui.active='%s'; persist(); render(); return 1; })()"%c),2); ok(a=='rgb(214, 56, 78)' and z=='rgb(224, 98, 20)' and n>=2 and 50<=ms<=330,f"lifting to cardio: crimson eases into tangerine through {n} steps in {ms:.0f} ms")
     ok(not errs,f'no errors {errs[:2]}'); ctx.close()
 
     print("--- today's exercises, pulled down")

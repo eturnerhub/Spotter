@@ -4,7 +4,7 @@
 
 /* ---------- small shared parts ---------- */
 .lbar{display:block;position:relative;height:6px;border-radius:99px;background:color-mix(in srgb,var(--ov) 11%,transparent);overflow:hidden;font-style:normal}
-.lbar>b{position:absolute;inset:0 auto 0 0;border-radius:99px;background:linear-gradient(90deg,var(--heat-2),var(--heat-4));min-width:4px}
+.lbar>b{position:absolute;inset:0 auto 0 0;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--cta-1));min-width:4px}
 .lbar>b[style^="width:0%"]{display:none}
 .note.sm{font-size:13.5px;margin:2px 0 8px}
 :root .tgl input:checked{background:var(--accent)}
@@ -67,7 +67,11 @@
 .lkx small{color:var(--mut);font-size:14px}
 .lkx b{font-family:var(--disp);font-stretch:var(--dstr);font-size:25px;line-height:1.05}
 .lkx>span{color:var(--ink-2);font-size:14.5px;line-height:1.35}
-.lkheat{height:8px;border-radius:99px;margin-top:9px;background:linear-gradient(90deg,var(--heat-1),var(--heat-2) 36%,var(--heat-3) 72%,var(--heat-4))}
+.lkhn{display:grid;gap:7px;margin-top:9px;font-size:13.5px!important;color:var(--mut)!important}
+.lkmw{border-radius:18px;background:var(--map-bg);border:1px solid var(--hair);padding:12px 14px 13px;margin-bottom:10px}
+.lkmap .bodysvg{max-width:210px;background:none;padding:0}.lkmap .bl{display:none}
+.lkey4{display:flex;align-items:center;gap:10px;margin:8px 0 0;color:var(--mut);font-size:13px}.lkey4 .lkheat{flex:1}
+.lkheat{display:block;height:8px;border-radius:99px;background:linear-gradient(90deg,var(--heat-1),var(--heat-2) 36%,var(--heat-3) 72%,var(--heat-4))}
 .lkamb{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 2px}
 .lkamb>span{font-weight:700;font-size:15px}
 .milb{display:grid;gap:8px;width:100%;text-align:left;color:var(--ink);font:inherit;border-radius:18px;border:1px solid var(--edge);background:color-mix(in srgb,var(--surface) 80%,transparent);padding:13px 15px}
@@ -88,7 +92,11 @@
 .lsc{position:absolute;left:10px;top:11px;width:46%;height:34px;border-radius:8px;background:var(--surface);display:grid;align-content:center;gap:5px;padding:0 8px}
 .lsc i{height:4px;border-radius:9px;background:var(--ink);width:72%}.lsc i+i{background:var(--mut);width:46%}
 .lsb{position:absolute;right:10px;top:18px;width:34%;height:20px;border-radius:99px;background:linear-gradient(100deg,var(--cta-1),var(--cta-2))}
-.lsh{position:absolute;left:10px;right:10px;bottom:10px;height:7px;border-radius:99px;background:linear-gradient(90deg,var(--heat-1),var(--heat-2) 36%,var(--heat-3) 72%,var(--heat-4))}
+.lsd{position:absolute;left:12px;bottom:11px;display:flex;gap:6px}
+.lsd i{width:9px;height:9px;border-radius:50%;background:var(--accent)}.lsd i+i{background:var(--hi)}.lsd i+i+i{background:var(--fuel)}
+/* a heat map's card: its four stops on the map's own backdrop */
+.lsw.lht{height:46px;background:var(--map-bg)}
+.lsh{position:absolute;left:12px;right:12px;top:50%;height:12px;margin-top:-6px;border-radius:99px;background:linear-gradient(90deg,var(--heat-1),var(--heat-2) 36%,var(--heat-3) 72%,var(--heat-4))}
 .lfin{display:grid;place-items:center}
 .lfin .lit-card{display:block;width:74%;height:42px;border-radius:12px;background:color-mix(in srgb,var(--surface) 88%,transparent)}
 .ltn{display:flex;align-items:center;gap:6px;padding:0 3px;min-width:0}
@@ -462,3 +470,9 @@
   .momt .hst{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   .rcp{padding-inline:14px}.rcb{width:92px}
 }
+
+/* every flat body map stands on the same dark stone as the 3D one, so the theme never tints what it shows */
+.bodysvg{background:var(--map-bg);border-radius:14px;padding:8px 6px 6px;box-sizing:border-box}
+.reccard .bodysvg,.hstage .bodysvg{background:none;padding:0}
+/* a muscle bar's label: dot, name, how often, on one line */
+:root :is(.tbars,.cbars) .mn{flex-direction:row;align-items:center}
