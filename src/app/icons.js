@@ -53,6 +53,10 @@ const IC={thumb:'M7.5 10.5v9h-3v-9zM7.5 10.5l3.6-6.3c1.4 0 2.4 1 2.1 2.5l-.6 3.8
 // plus, minus and remove drawn as icons so they sit dead centre in their buttons (text glyphs sit low in this font)
 // a section title: a tinted icon tile, the title, and an optional short line under it
 const ttl=(icon,t,tone,sub,tag)=>`<div class="ttl t-${tone||'ac'}"><span class="ti">${ico(icon)}</span><div><${tag||'h3'}>${t}</${tag||'h3'}>${sub?`<small>${sub}</small>`:''}</div></div>`;
+/* a chapter of a page: a small spaced-out title that sits above its cards, never inside one, so every screen has the same few
+   steps down: page title, chapter, card. sub is one short line, and most chapters don't need it (.sch and .sct, screens.css) */
+const sch=(h,sub)=>`<header class="sch"><h2>${h}</h2>${sub?`<p>${sub}</p>`:''}</header>`;
+const sect=(h,body,sub,cls)=>`<section class="sct${cls?' '+cls:''}">${sch(h,sub)}${body}</section>`;
 // page header: icon tile, eyebrow and the big title
 const PM=d=> ico(d==='x'?'x':d<0?'minus':'plus','pm');
 const ico=(k,cls)=>`<svg viewBox="0 0 24 24" class="ic${cls?' '+cls:''}" aria-hidden="true"><path d="${IC[k]||IC.custom}"/></svg>`;

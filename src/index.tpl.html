@@ -244,16 +244,12 @@ canvas.figc{object-fit:contain}
 /* Plan */
 
 .mlist,.tlist{list-style:none;margin:0;padding:0}
-.wrow{display:grid;grid-template-columns:52px minmax(0,1fr) auto auto;gap:10px;align-items:center;width:100%;text-align:left;border:0;background:transparent;border-bottom:1px solid var(--line);padding:10px 2px;color:var(--ink)}
 
 .wd{display:flex;flex-direction:column;align-items:center;font-size:17px;font-weight:800;line-height:1.1}
 .wd b{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
 .wn b{display:block}
 .wn small{display:block;color:var(--mut);font-size:13.5px}
 .ws{font-size:13.5px;font-weight:700;color:var(--mut)}
-.wrow.tdy .wd{color:var(--mint2)}
-.wrow.rest .wn b{color:var(--mut);font-weight:600}
-.wrow.missed .ws{color:var(--coralink)}
 .mlist li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;align-items:center;padding:10px 2px;border-bottom:1px solid var(--line)}
 .mlist li:last-child{border-bottom:0}
 .tlist li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
@@ -1034,10 +1030,7 @@ h4.mon:first-child{margin-top:0}
 .stg span:first-of-type small{transform:translateX(30%)}.stg span:last-of-type small{transform:translateX(-30%)}
 .stg em{position:absolute;top:-5px;width:16px;height:16px;border-radius:50%;background:var(--g-legs);box-shadow:0 0 0 3px var(--card);transform:translateX(-50%)}
 
-.ahead{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:8px}
-.ahead li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;padding:12px;border-radius:14px;background:var(--pan)}
 
-.ahead b{display:block;font-size:15px}.ahead p{margin:2px 0 0;font-size:14px;line-height:1.45;color:var(--mut)}
 .food{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;margin:4px 0 12px}
 
 @media(max-width:420px){.food{grid-template-columns:minmax(0,1fr)}}

@@ -117,6 +117,40 @@
 @keyframes ltry{to{transform:scaleX(0)}}
 @media(prefers-reduced-motion:reduce){.ltry{animation:none}.ltry>em{animation:none}}
 
+/* ---------- chapters ----------
+   Every page is three steps: the page's title, a chapter's title, a card. A chapter's title (sch, icons.js) is small, spaced out
+   and quiet, and sits above its cards, never inside one. 26 px from one chapter to the next, 10 px between cards of one chapter,
+   so you can tell where one thing ends without reading it. .eye is the same title inside a sheet or the Menu. */
+:root{--eye:color-mix(in srgb,var(--ov) 66%,transparent);--eye-2:color-mix(in srgb,var(--ov) 56%,transparent);--row-line:color-mix(in srgb,var(--ov) 7%,transparent);--amber:#E9B45C;--amber-ink:#F0C98A}
+:root [data-theme=daylight],:root[data-theme=daylight]{--eye:color-mix(in srgb,var(--ov) 78%,transparent);--eye-2:color-mix(in srgb,var(--ov) 72%,transparent);--amber:#B7791F;--amber-ink:#80500B}
+.sct{margin:0 0 26px}
+.cols>div>.sct:last-child,.pilgrid>.sct:last-child{margin-bottom:0}
+@media(max-width:899px){.cols:has(>div>.sct){gap:26px}}
+.sch{margin:0 5px 10px}
+:root .sch h2,:root .eye{margin:0;font:650 12.5px/1.35 var(--body);font-stretch:100%;letter-spacing:.08em;text-transform:uppercase;color:var(--eye)}
+.sch h2 span{white-space:nowrap}.sch h2 i{font-style:normal;opacity:.6}
+:root .sch h2 small{font:inherit;color:var(--eye-2);margin-left:3px}
+.sch p{margin:3px 0 0;font-size:13px;line-height:1.4;color:var(--eye-2)}
+:root .eye{margin:26px 0 10px}
+.shh+.eye,.drlist>.eye:first-child{margin-top:8px}
+.sct>.card,.sct>:last-child>.card:last-child{margin-bottom:0}
+.sct>.card+.card{margin-top:10px}
+:root .starc{margin-bottom:26px}
+/* rows in a card: a title, one quiet line, and room to breathe */
+:root .card.rows{padding:3px 16px}
+:root .prow{gap:13px;margin:0;padding:14px 0;min-height:64px;border-top:0;box-shadow:inset 0 1px 0 var(--row-line);flex-wrap:nowrap}
+:root .prow:first-child,:root .eye+.drow,:root .jlist li:first-child{box-shadow:none}
+:root .drow{box-shadow:inset 0 1px 0 var(--row-line)}
+:root .drow b{font-weight:650}:root .drow small{font-size:13px;line-height:1.4}
+:root .lmus{padding-top:4px}:root .lmus .excard+.excard{border-top:1px solid var(--row-line)}
+:root .prow .zi{flex:1;min-width:0;display:grid;gap:3px}
+:root .prow .zi b{font-size:16px;font-weight:650;line-height:1.25}
+:root .prow .zi small{margin:0;font-size:13px;line-height:1.4;color:var(--mut)}
+:root :is(.prow,.drow) .chev{width:auto;height:auto;background:none;font-size:21px;font-weight:500;color:var(--mut);opacity:.75}
+.mpill{flex:none;padding:4px 10px;border-radius:99px;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink-2);background:color-mix(in srgb,var(--ov) 8%,transparent);white-space:nowrap}
+.pic{flex:none;width:22px;display:grid;place-items:center;color:var(--accent)}
+.pic .ic{width:21px;height:21px}
+
 /* ---------- Train ---------- */
 :root .trnav{margin:2px 0 16px}
 :root .trbar{width:100%;margin:0 0 10px;padding:9px 14px;border:1px solid var(--edge);border-radius:14px;background:color-mix(in srgb,var(--surface) 80%,transparent);color:var(--ink-2);font:inherit;font-size:14px;text-align:left}
@@ -130,29 +164,45 @@
 .plact .btn{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
 .plact .btn .ic{width:16px;height:16px}
 .plact .iconb{width:42px;height:42px;border-radius:50%;border:1px solid var(--edge);background:color-mix(in srgb,var(--surface) 80%,transparent);color:var(--ink-2);font:700 17px var(--body)}
-/* this week: one card, a hairline between days. The day's state is in its tag, not in a coloured box */
-:root .wkc .wrows{gap:0;margin-top:2px}
-:root .wkc .wrow{display:block;margin:0;padding:0;border:0!important;border-radius:0;background:none!important;box-shadow:inset 0 1px 0 var(--hair)!important;opacity:1}
-:root .wkc .wrow:first-child{box-shadow:none!important}
-:root .wkc .wrh{padding:11px 0;border-radius:0;min-height:62px}
-:root .wkc .wrow.st-rest{display:flex;align-items:center;gap:12px;padding:9px 0}
-:root .wkc .wrow span{font-size:inherit;color:inherit}
-:root .wkc .wmain{flex:1;min-width:0;display:grid;gap:3px}
-:root .wkc .wmain>b{font-size:16px;line-height:1.2}
-:root .wkc .wmain small{color:var(--mut);font-size:13.5px}
-:root .wkc .st-rest .wmain>b{font-weight:600;font-size:15px}
-:root .wkc .st-rest .wdy small{color:var(--mut)}
-:root .wkc .st-now .wdy{background:var(--accent);border-radius:12px;padding:5px 0;margin:-5px 0}
-:root .wkc .st-now .wdy :is(b,small){color:var(--on-accent)}
-:root .wkc .wgs{gap:3px 12px}
-:root .wkc .wgs i{padding:0;background:none;display:inline-flex;align-items:center;gap:5px;font-size:13.5px;font-weight:500;color:var(--ink-2)}
-:root .wkc .wgs i::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--gc)}
-:root .wkc .wrow .wtag{font-size:13.5px;color:var(--mut)}
-:root .wkc .st-done .wtag{color:var(--good-ink)}
-:root .wkc .st-now .wtag{color:var(--accent-ink)}
-:root .wkc .st-missed .wmain>b{color:var(--mut)}
-:root .wkc .st-missed .wtag{color:var(--ink-2)}
-:root .wkc .wbody{padding:0 0 12px}
+/* this week, a card a day: the state is the card (weekCard, build.js) */
+.dcds{display:grid;gap:10px}
+:root .dcd{border:1px solid var(--edge);border-radius:18px;background:color-mix(in srgb,var(--surface) 80%,transparent);overflow:hidden}
+:root .dhd{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;align-content:center;gap:6px 13px;width:100%;min-height:70px;padding:13px 15px;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.ddt{display:grid;justify-items:center;line-height:1.1}
+.ddt b{font-size:13px;font-weight:600;color:var(--mut)}
+.ddt small{font:700 19px/1.15 var(--disp);font-stretch:var(--dstr);font-variant-numeric:tabular-nums}
+.dhd:has(.dgs) .ddt{grid-row:1/span 2}
+.dmn{display:contents}.dmn>*{grid-column:2/-1}.dmn>b:first-child{grid-column:2;grid-row:1}.dpill,.dmin{grid-column:3;grid-row:1}
+.dmn>b{font-size:16px;font-weight:650;line-height:1.2;overflow-wrap:break-word}
+.dmn small{font-size:13px;color:var(--mut);line-height:1.3}
+.dgs{display:flex;flex-wrap:wrap;gap:3px 13px}
+.dgs i{display:inline-flex;align-items:center;gap:5px;font-style:normal;font-size:13px;color:var(--ink-2)}
+.dgs i::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--gc)}
+.dgs .g-push{--gc:var(--g-push)}.dgs .g-pull{--gc:var(--g-pull)}.dgs .g-legs{--gc:var(--g-legs)}.dgs .g-core{--gc:var(--g-core)}
+.dmin{font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+/* the pill that names the day */
+.dpill{display:inline-flex;align-items:center;gap:5px;min-height:26px;padding:2px 11px;border-radius:99px;font-size:13px;font-weight:700;line-height:1.2;white-space:nowrap}
+.dpill .ic{width:13px;height:13px;stroke-width:3}
+.p-done{color:var(--good-ink);background:color-mix(in srgb,var(--good) 17%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--good) 38%,transparent)}
+.p-now{color:var(--on-accent);background:var(--accent);text-transform:uppercase;letter-spacing:.07em;font-size:12px}
+.p-moved{color:var(--amber-ink);background:color-mix(in srgb,var(--amber) 14%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--amber) 30%,transparent)}
+:root .dcd.st-done{border-color:color-mix(in srgb,var(--good) 26%,var(--edge));background:linear-gradient(90deg,color-mix(in srgb,var(--good) 13%,transparent),transparent 58%),color-mix(in srgb,var(--surface) 76%,transparent)}
+.st-done .dgs i{color:var(--mut)}.st-done .dgs i::before{opacity:.6}
+:root .dcd.st-now{border-color:color-mix(in srgb,var(--accent) 78%,transparent);background:linear-gradient(170deg,color-mix(in srgb,var(--accent) 15%,transparent),transparent 70%),color-mix(in srgb,var(--surface) 88%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 30%,transparent),0 10px 34px -12px color-mix(in srgb,var(--accent) 62%,transparent)}
+.st-now .dmn>b{font-size:18px}
+.dft{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 13px 13px 62px}
+.dft span{font-size:14px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+:root .dft .btn.go{flex:none;width:auto;min-width:112px;min-height:42px;margin:0;padding:8px 22px;border-radius:13px;font-size:15.5px;color:var(--cta-ink);background:linear-gradient(100deg,var(--cta-1),var(--cta-2));box-shadow:none}
+:root .dcd.st-missed{background:color-mix(in srgb,var(--surface) 46%,transparent)}
+.st-missed .dhd{min-height:50px;padding-block:7px}
+.st-missed .ddt small{font-size:16px;color:var(--mut)}
+.st-missed .dmn>b{font-size:15px;font-weight:600;color:var(--mut);text-decoration:line-through;text-decoration-thickness:1px}
+.dwhy{margin:0;padding:0 15px 10px 62px;font-size:13.5px;color:var(--mut)}
+:root .dcd.st-rest{display:flex;align-items:center;justify-content:space-between;min-height:38px;padding:5px 15px;border:1px dashed color-mix(in srgb,var(--ov) 15%,transparent);background:none;font-size:13.5px;color:var(--mut);border-radius:14px}
+.st-rest b{font-weight:600;font-variant-numeric:tabular-nums}
+:root .dcd.st-rest.tdy{min-height:46px;border-style:solid;border-color:color-mix(in srgb,var(--accent) 60%,transparent);color:var(--ink-2)}
+:root .dcd .wbody{padding:2px 15px 14px 15px;box-shadow:inset 0 1px 0 var(--hair)}
+@media(max-width:350px){:root .dhd{gap:6px 10px;padding-inline:12px}.dft,.dwhy{padding-left:12px}.p-moved{padding-inline:8px;font-size:12px}.dgs{gap:3px 10px}}
 .actnote{margin:10px 4px}
 /* the block: four steps, the one you're on in the accent */
 :root .wave li.on i{background:var(--accent);box-shadow:none}
@@ -170,7 +220,6 @@
 .ownr{display:flex;align-items:center;gap:8px;box-shadow:inset 0 1px 0 var(--hair)}
 .ownr:first-child{box-shadow:none}
 .ownr .excard{flex:1;min-width:0;padding:10px 0!important;background:none!important;box-shadow:none!important}
-.pilcard .prow{min-height:56px}
 
 /* ---------- Home ---------- */
 :root .dchip .dd{background:var(--good)}
@@ -284,17 +333,22 @@
 .insp h2{font-size:22px!important}
 .insp h2 small{font-family:var(--body);font-stretch:100%;font-size:15px;font-weight:500;color:var(--mut)}
 .insp>p{margin:6px 0 0;font-size:15px;line-height:1.4;color:var(--ink-2)}
-.insp.all .hwl{margin-top:15px}
-.insp header,.ahead header,.fuelc header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.insp header{display:flex;align-items:center;justify-content:space-between;gap:10px}.insp.all header{flex-wrap:wrap;gap:4px 12px}
 .insp header .btn{display:inline-flex;align-items:center;gap:6px;flex:none}
 .insp header .ic{width:14px;height:14px}
 .insp .mstate{color:var(--ink)}
 :root .insp .mstate{display:inline;margin:0;padding:0;background:none;border:0;font-size:inherit;line-height:inherit}
 :root .insp .mstate.s-low,:root .insp .mstate.s-close,:root .insp .mstate.s-over,:root .insp .mstate.s-on,:root .insp .mstate.s-skip{color:var(--ink)}
+/* push, pull, legs and core, two by two */
+.hw4{list-style:none;margin:13px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 22px}
+.hw4 li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:7px 8px}
+.hw4 span{font-size:14.5px;font-weight:650}
+.hw4 small{font-size:13.5px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.hw4 .lbar{grid-column:1/-1;height:6px}
 .lbar.two>u{position:absolute;inset:0 auto 0 0;border-radius:99px;background:color-mix(in srgb,var(--ov) 24%,transparent)}
 .lbar.big{height:9px;margin:12px 0 0}
-.lkey{display:flex;gap:16px;margin:12px 0 0!important;font-size:13px!important;color:var(--mut)!important}
-.lkey span{display:inline-flex;align-items:center;gap:6px}
+.lkey{display:flex;gap:12px;margin:0!important;font-size:13px!important;color:var(--mut)!important}
+.lkey span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .lkey i{width:14px;height:6px;border-radius:99px;background:var(--heat-2)}
 .lkey .k2{background:color-mix(in srgb,var(--ov) 24%,transparent)}
 .insl{list-style:none;margin:12px 0 0;padding:0}
@@ -313,20 +367,6 @@
 :root .ptime button{display:grid;gap:2px;text-align:left;padding:10px 12px;border:1px solid var(--hair);border-radius:14px;background:none;color:var(--ink);font:inherit}
 :root .ptime button[aria-pressed=true]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent)}
 .ptime b{font-size:15px}.ptime small{font-size:13px;color:var(--mut);line-height:1.3}
-/* where you're headed */
-.ahx{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:center;gap:4px 14px}
-:root .ahf{margin:0;height:300px;display:grid;place-items:center}
-:root .ahf :is(canvas,svg,.figsvg){height:100%!important;width:100%!important;max-width:none;object-fit:contain;background:none!important}
-.ahn h3{font-family:var(--disp);font-stretch:var(--dstr);font-size:21px;line-height:1.1}
-.ahn dl{margin:10px 0 0;display:grid;gap:9px}
-.ahn dt{font-size:13.5px;color:var(--mut)}
-.ahn dd{margin:0;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
-.ahs{margin:4px 0 8px}
-.ahs input[type=range]{width:100%}
-.aht{position:relative;height:18px;margin:4px 11px 0;font-size:13px;color:var(--mut)}
-.aht span{position:absolute;transform:translateX(-50%);white-space:nowrap}
-.aht span:first-child{transform:translateX(-11px)}.aht span:last-child{transform:translateX(calc(-100% + 11px))}
-.fitrow{padding-inline:16px!important}
 /* progress */
 .mbg{margin:8px 0 6px;font-size:15px;color:var(--ink-2);line-height:1.35}
 :root .mbg b{display:block;font-family:var(--disp);font-stretch:var(--dstr);font-size:33px;line-height:1.05;color:var(--ink);font-variant-numeric:tabular-nums}
@@ -337,22 +377,27 @@
 .tax{display:flex;justify-content:space-between;margin:2px 0 0;font-size:13px;color:var(--mut)}
 .momt .hst{margin-top:15px;justify-content:space-between;gap:10px}
 .momt .hst b{font-size:20px}.momt .hst span{font-size:13px;line-height:1.25}
-.jlist,.rcpt,.bdgs,.wgl{list-style:none;margin:8px 0 0;padding:0}
+.jlist,.bdgs,.wgl{list-style:none;margin:0;padding:0}.bdgs,.wgl{margin-top:8px}
 .jlist li{display:flex;align-items:center;gap:12px;padding:10px 0;box-shadow:inset 0 1px 0 var(--hair)}
 :root .jlist .zi{flex:1;min-width:0;display:grid;gap:2px}
 .jlist b{font-size:15.5px}
 :root .jlist small{display:flex;flex-wrap:wrap;align-items:center;gap:3px 6px;font-size:14px;color:var(--ink-2);font-variant-numeric:tabular-nums}
-.jlist s,.rcpt s{color:var(--mut);text-decoration-thickness:1px}
-:root .jlist .ic,:root .rcpt .ic{display:inline-block;width:13px;height:13px;color:var(--mut);flex:none}
+.jlist s{color:var(--mut);text-decoration-thickness:1px}
+:root .jlist .ic,:root .rcl .ic{display:inline-block;width:13px;height:13px;color:var(--mut);flex:none}
 .jlist em{font-style:normal;font-weight:800;font-size:16px;color:var(--good-ink);font-variant-numeric:tabular-nums;white-space:nowrap}
-.apcard h3{font-size:14.5px;color:var(--mut);font-weight:600;margin:12px 0 0}
-.apcard h3+.rcpt{margin-top:2px}
-.rcpt li{padding:10px 0 9px;box-shadow:inset 0 1px 0 var(--hair)}
-.rcpt li:first-child{box-shadow:none}
-.rcl{display:flex;flex-wrap:wrap;align-items:center;gap:2px 7px;margin:0;font-size:15.5px;line-height:1.3}
-.rcpt small{display:block;margin-top:3px;font-size:13.5px;line-height:1.35;color:var(--mut)}
-.lnk{margin:2px 0 -4px;padding:8px 0;border:0;background:none;color:var(--accent-ink);font:600 14px var(--body);text-align:left}
-.lnk:hover{text-decoration:underline}
+/* what Spotter changed, one card a change */
+:root .aph{font-family:var(--disp);font-stretch:var(--dstr);font-size:21px;line-height:1.1;font-weight:700;margin:0 4px 16px}
+.apcard .sct{margin-bottom:22px}.apcard .sct:last-of-type{margin-bottom:12px}
+.apl{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+:root .apc{margin:0;padding:14px 16px 15px;border-radius:18px;display:grid;justify-items:start;gap:7px}
+.appl{padding:3px 10px;border-radius:99px;font-size:11.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;line-height:1.35}
+.k-up{color:var(--accent-ink);background:color-mix(in srgb,var(--accent) 17%,transparent)}
+.k-bal{color:var(--amber-ink);background:color-mix(in srgb,var(--amber) 14%,transparent)}
+.rcl{display:flex;flex-wrap:wrap;align-items:center;gap:3px 8px;margin:0;font-size:16px;line-height:1.3}
+.rcl b{font-weight:650}
+.rcl s{color:var(--mut)}
+.apc small{font-size:13px;line-height:1.4;color:var(--mut)}
+:root .apc .btn{margin-top:5px;min-height:38px;padding:7px 14px;font-size:14px}
 /* the only card on this page that shines, and only when it's earned */
 :root .starc{display:flex;gap:14px;width:100%;text-align:left;font:inherit;color:var(--ink);border:1px solid color-mix(in srgb,var(--good) 42%,#E2B65A 40%);background:radial-gradient(100% 130% at 0 0,color-mix(in srgb,var(--good) 24%,transparent),transparent 62%),radial-gradient(90% 120% at 100% 100%,rgb(226 182 90 / .2),transparent 66%),color-mix(in srgb,var(--surface) 84%,transparent)}
 .stx{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--good),#E2B65A);color:#10230F}
@@ -363,7 +408,7 @@
 .starc span span{font-size:14.5px;line-height:1.4;color:var(--ink-2)}
 .starc em{font-style:normal;font-weight:700;font-size:14.5px;display:flex;align-items:center;gap:6px;margin-top:4px}
 .starc em .ic{width:14px;height:14px}
-:root .milb{border-radius:22px;padding:15px 16px;margin:0 0 14px}
+:root .milb{border-radius:22px;padding:15px 16px;margin:0 0 10px}
 :root details.fold{padding:0}
 .fold summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 16px;cursor:pointer;list-style:none}
 .fold summary::-webkit-details-marker{display:none}
@@ -400,11 +445,15 @@
 :root .slot,:root .slot.on{min-height:54px;padding:8px 0;gap:10px;border-top:1px solid var(--hair)}
 :root .slots>.slot:nth-child(2):not(.wide),:root .slots>.slot:first-child{border-top:0}
 :root .slots>.slot.wide{grid-column:1/-1}
+:root .slots>.dbpick{grid-column:1/-1;margin:2px 0 12px;padding:4px 13px 12px;border-radius:14px}
+:root .slots>.dbpick .lbl small{margin-left:0}
+:root .slots>.dbpick+.slot,:root .slots>.dbpick+.slot+.slot{border-top:1px solid var(--hair)}
 :root .slots>.slot.wide+.slot+.slot,:root .slots>.slot.wide+.slot{border-top:1px solid var(--hair)}
 :root .slot b{font-size:14.5px;line-height:1.22;overflow-wrap:anywhere}
 :root .slot>.ic{width:23px;height:23px;flex:none}
 :root .slot .tick{width:22px;height:22px}
-@media(max-width:350px){:root .slots{grid-template-columns:1fr}}
+@media(max-width:350px){:root .slots{grid-template-columns:1fr}:root .slots>.slot:nth-child(2):not(.wide){border-top:1px solid var(--hair)}}
+:root .pfields .pf:first-child{border-top:0;box-shadow:none}:root .pfields .pf>b,:root .pfields .setl>span:first-child{font-size:15.5px;font-weight:650}
 @media(min-width:900px){:root .slots{grid-template-columns:repeat(3,minmax(0,1fr))}}
 :root .lohero{border:1px solid var(--edge)}
 .bpanel>.seg.wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -457,7 +506,7 @@
 :root .lmus,:root .zs,:root .gw .steps,:root .gw .gcols{border:1px solid var(--edge);background:color-mix(in srgb,var(--surface) 80%,transparent);box-shadow:none}
 :root .lmus h3,:root .gw .h3,:root .gw .hist h3,:root .gw .gcols h3{color:var(--ink)}
 :root .lmus h3 i{width:9px;height:9px;background:var(--fc);box-shadow:none}
-:root .lmus .excard+.excard,:root .gw .gfacts,:root .gw .gfacts>div,:root .gw .steps li,:root .gw .gcols section,:root .zs .unused{border-color:var(--hair)}
+:root .gw .gfacts,:root .gw .gfacts>div,:root .gw .steps li,:root .gw .gcols section,:root .zs .unused{border-color:var(--hair)}
 :root .gw .steps li p b{background:color-mix(in srgb,var(--accent) 24%,transparent);color:var(--ink)}
 /* resting in Daylight: the words stay dark enough to read */
 [data-theme=daylight] #ses[data-state=rest],[data-theme=daylight] #ses[data-state=rest] [data-phase]{--now-ink:var(--phase-ink-light);--now-line:color-mix(in srgb,var(--phase-ink-light) 30%,#5A6090)}
@@ -465,8 +514,7 @@
 /* small phones and wide windows */
 .trend8{max-width:460px}
 @media(max-width:350px){
-  .planh h1{font-size:25px}
-  :root .wkc .wgs i:nth-child(n+3){display:none}
+  :root .planh h1{font-size:22px;white-space:nowrap}:root .planh .btn{padding-inline:12px}
   .momt .hst{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   .rcp{padding-inline:14px}.rcb{width:92px}
 }

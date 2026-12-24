@@ -23,6 +23,6 @@ with sync_playwright() as p:
     E(pg,"(()=>{ ui.date=addD(todayISO(),-1); render(); return 0})()"); pg.wait_for_timeout(400); pg.screenshot(path=_O+'/c_origin.png')
     print('origin notes:', pg.inner_text('.cnotes')[:200] if pg.query_selector('.cnotes') else None)
     E(pg,"(()=>{ ui.date=todayISO(); go('plan'); return 0})()"); pg.wait_for_timeout(500)
-    print('plan rows:', [r.inner_text().replace('\n',' | ') for r in pg.query_selector_all('.wkc .wrow')])
+    print('plan rows:', [r.inner_text().replace('\n',' | ') for r in pg.query_selector_all('.wkc .dcd')])
     pg.screenshot(path=_O+'/d_plan.png')
     print('errs', errs[:3]); b.close()

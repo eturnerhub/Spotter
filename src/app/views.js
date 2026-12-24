@@ -36,7 +36,7 @@ function libResults(){ const g=gearOf(todayISO()), lim=limSet(), own=LIBOWN[ui.l
     if(['warm','cardio','cool'].includes(f)) return `<section class="lfam f-${f}"><h2>${n}<small>${list.length}</small></h2><div class="lmus lph"><div class="lgrid">${list.map(id=>exRow(id,g,lim)).join('')}</div></div></section>`;
     const ms=MKEYS.filter(m=>GRP(m)===f).sort((a,b)=>mcol(b)-mcol(a));
     return `<section class="lfam f-${f}"><h2>${n}<small>${list.length}</small></h2>${ms.map(m=>{ const L=list.filter(id=>mainM(id)===m); if(!L.length) return '';
-      return `<section class="lmus" style="${mStyle(m)}"><h3><i></i>${esc(MUSCLES[m].name)}<small>${L.length}</small></h3><p class="mfn">${esc(MUSCLES[m].fn)}</p><div class="lgrid">${L.map(id=>exRow(id,g,lim)).join('')}</div></section>`; }).join('')}</section>`; }).join(''); }
+      return sect(`${esc(MUSCLES[m].name)} <small>${L.length}</small>`,`<div class="lmus" style="${mStyle(m)}"><div class="lgrid">${L.map(id=>exRow(id,g,lim)).join('')}</div></div>`,esc(splitNote(MUSCLES[m].fn).h)); }).join('')}</section>`; }).join(''); }
 function viewExercises(){ const g=gearOf(todayISO()), n=k=>LIBOWN[k]().filter(id=>EX[id]).length, own=(k,lab)=>`<button class="chip" data-act="libg" data-g="${k}" aria-pressed="${ui.libG===k}">${ico(k==='fav'?'star':'minus')}${lab}${n(k)?` <small>${n(k)}</small>`:''}</button>`;
   return `<header class="phd"><h1>Exercises</h1><p class="meta">${Object.keys(EX).length} moves. Tap one to see how it's done.</p></header>
     <div class="libbar"><input class="search" id="lq" type="search" placeholder="Search by name or muscle" aria-label="Search exercises" value="${esc(ui.libQ)}"></div>
@@ -184,7 +184,7 @@ const PQS={
   exp:{h:'Lifting experience', s:'Newer lifters start with fewer sets and simpler moves.', map:()=>EXPS},
   push:{h:'Push-ups in a row', s:'Good form, chest close to the floor. Picks your pressing moves and where their reps start.', map:()=>PUSHES},
   pull:{h:'Pull-ups in a row', s:'From a dead hang, chin over the bar. Picks your back moves and where their reps start.', map:()=>PULLS},
-  jog:{h:'How long can you jog without stopping?', s:'Sets how hard your cardio gets.', map:()=>JOGS},
+  jog:{h:'How long can you jog without stopping?', r:'Jogging without a stop', s:'Sets how hard your cardio gets.', map:()=>JOGS},
   hinge:{h:POS.hinge.n, s:POS.hinge.q, map:()=>POS.hinge.opt, get:()=>mobOf(null,'hinge'), mob:1},
   squat:{h:POS.squat.n, s:POS.squat.q, map:()=>POS.squat.opt, get:()=>mobOf(null,'squat'), mob:1},
   ovh:{h:POS.ovh.n, s:POS.ovh.q, map:()=>POS.ovh.opt, get:()=>mobOf(null,'ovh'), mob:1},
@@ -201,7 +201,7 @@ const PQS={
   stretch:{h:'Stretches to cool down', s:'A few minutes for the muscles you just worked.', map:()=>({1:'On',0:'Off'}), get:()=>String(S.prof.stretch===0?0:1)}};
 const pqVal=k=>{ const q=PQS[k], m=q.map(); if(q.multi){ const c=q.cur().filter(x=>m[x]); return c.length? listJoin(c.map(x=>m[x])): 'None'; }
   const v= q.get? q.get(): (S.prof[k]||q.def); return m[v]||(q.mob?'Not checked yet':'Not set'); };
-const pqRow=k=>`<button class="zrow prow" data-act="pq" data-q="${k}"><span class="zi"><b>${esc(PQS[k].h)}</b><small>${esc(pqVal(k))}</small></span><i class="chev" aria-hidden="true">›</i></button>`;
+const pqRow=k=>`<button class="zrow prow" data-act="pq" data-q="${k}"><span class="zi"><b>${esc(PQS[k].r||PQS[k].h)}</b><small>${esc(pqVal(k))}</small></span><i class="chev" aria-hidden="true">›</i></button>`;
 function openPQ(k){ const draft=['limits','focus'].includes(k); if(draft) editStart(); const q=PQS[k], m=q.map(), cur= q.multi? q.cur(): (q.get? q.get(): (S.prof[k]||q.def)); ui.pq=k;
   const opts=Object.entries(m).map(([v,n])=>{ const on= q.multi? cur.includes(v): String(cur)===String(v);
     const extra= k==='limits'&&on&&LIMIT_FACTS[v]? `<small>Left out: ${esc(LIMIT_FACTS[v].avoid)}. Built up: ${esc(LIMIT_FACTS[v].build)}</small>`: '';

@@ -13,7 +13,7 @@ function recCard(id,cls){ const ex=EX[id], k=ex.rec, pc='var(--phase-ink,#7FB5DA
   let body='';
   if(k==='roll'||k==='ball'||k==='gun'){
     // the body map, front and back, with only today's area lit
-    const map=bodySVG(ex.hm||{},1,null,(m,v)=> v>0? `color-mix(in srgb, ${pc} ${Math.round(55+v*45)}%, #0B1440)`: '')
+    const map=bodySVG(ex.hm||{},1,null,(m,v)=> v>0? heat(Math.min(1,.35+v*.6)): '')
       .replace('<svg viewBox="0 0 410 420" class="bodysvg"','<svg x="0" y="4" width="232" height="212" viewBox="0 0 410 420" class="bodysvg"');
     const feet= ex.spots==='feet'? [76,124,286,334].map(x=>`<ellipse cx="${(x*232/410).toFixed(1)}" cy="${(4+402*212/420).toFixed(1)}" rx="7" ry="4" fill="${pc}"/>`).join(''): '';
     body=`${map}${feet}<circle cx="318" cy="92" r="60" fill="color-mix(in srgb, ${pc} 14%, transparent)" stroke="${pc}" stroke-width="3"/>${icon(ex.tool,270,44,4,pc)}
