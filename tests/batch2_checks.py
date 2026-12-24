@@ -170,9 +170,9 @@ with sync_playwright() as p:
       const navyF = bfFromNavy(65, 30, 13, 39, 'f');
       // Diet modes & Home fueling strip toggle
       S.prof.dietMode='full'; S.prof.dietHome=1;
-      const stripOn = /Daily fueling/.test(homeDietStrip(todayISO())) && /carbs/.test(homeDietStrip(todayISO()));
+      const stripOn = /kcal/.test(fuelStrip(todayISO())) && /carbs/.test(fuelStrip(todayISO()));
       S.prof.dietMode='off';
-      const stripOff = homeDietStrip(todayISO()) === '';
+      const stripOff = fuelStrip(todayISO()) === '';
       // Weekly weigh-in persistence & 2+ week auto-nudge
       S.prof.sex='f'; S.prof.age=34; S.prof.eat='less'; S.prof.stage=''; S.prof.lact=0; S.body.lb=160; S.body.hIn=65;
       S.weighIns = [{d:addD(todayISO(),-21), lb:160}, {d:addD(todayISO(),-14), lb:160.2}, {d:todayISO(), lb:160.1}];
