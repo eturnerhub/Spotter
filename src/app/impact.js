@@ -52,8 +52,12 @@ function swapWhy(from,to,A,B,x){ const P=x.patch, low=pieceName;
   if(P.mins) return `Fits ${x.st.prof.mins} minutes`;
   if(P.dow||P.days||P.split) return 'Fits the new week';
   return x.got.length||x.dbCh? 'A better fit for your gear': 'Fits the new plan'; }
-function previewPlanImpact(state,patch){ patch=patch||{}; const st0=freshAhead(planCopy(state)), st1=freshAhead(patchPlan(state,patch)), A=planAhead(st0), B=planAhead(st1);
+const previewPlanImpact=(state,patch)=> planDiff(state,patchPlan(state,patch||{}),patch||{});
+// two states compared. patch says what changed between them, for the reasons
+function planDiff(state,next,patch){ const st0=freshAhead(planCopy(state)), st1=freshAhead(planCopy(next)), A=planAhead(st0), B=planAhead(st1);
   const undoSnapshot=planSnap(state), nA=A.days.length, nB=B.days.length;
+  // training days are the ones you've set: a missed workout made up on a rest day doesn't count as another
+  const dA=A.auto? withState(st0,()=>trainDows().length): nA, dB=B.auto? withState(st1,()=>trainDows().length): nB;
   // minutes: the time you've set is what counts; how long the sessions really come out only when that moves by itself
   const capD=B.auto? B.cap-A.cap: 0, estD=B.mins-A.mins, delta=capD||(Math.abs(estD)>=4? estD: 0), after=capD||!delta? (B.auto? B.cap: B.mins): B.mins;
   const x={patch,st:st1,got:gearPieces(A.g,B.g),lost:gearPieces(B.g,A.g),dbCh:String(A.g.db)!==String(B.g.db)||String(A.g.one||'')!==String(B.g.one||''),
@@ -70,14 +74,14 @@ function previewPlanImpact(state,patch){ patch=patch||{}; const st0=freshAhead(p
   const added=[...wB].filter(k=>!wA.has(k)&&!swaps.some(q=>q.toId===k)), dropped=[...wA].filter(k=>!wB.has(k)&&!swaps.some(q=>q.fromId===k));
   // the plain pills: what you gain, what gives a little
   const gains=[], tradeoffs=[], S5=v=>Math.round(v);
-  if(nB!==nA){ const n=Math.abs(nB-nA); (nB>nA? gains: tradeoffs).push(nB>nA? `${n} more training ${n===1?'day':'days'}`: `${n} fewer training ${n===1?'day':'days'}`); (nB>nA? tradeoffs: gains).push(nB>nA? `${n} fewer rest ${n===1?'day':'days'}`: `${n} more rest ${n===1?'day':'days'}`); }
+  if(dB!==dA){ const n=Math.abs(dB-dA); (dB>dA? gains: tradeoffs).push(dB>dA? `${n} more training ${n===1?'day':'days'}`: `${n} fewer training ${n===1?'day':'days'}`); (dB>dA? tradeoffs: gains).push(dB>dA? `${n} fewer rest ${n===1?'day':'days'}`: `${n} more rest ${n===1?'day':'days'}`); }
   if(B.unl!==A.unl) (B.unl>A.unl? gains: tradeoffs).push(`${Math.abs(B.unl-A.unl)} ${B.unl>A.unl?'more':'fewer'} moves to pick from`);
   if(x.lims.length) gains.push(`Easier on your ${listJoin(x.lims.slice(0,2).map(l=>LIMITS[l].n.toLowerCase()))}`);
   const dv=MAIN.concat(Object.keys(MINOR)).map(m=>[m,S5((B.vol[m]||0)-(A.vol[m]||0))]).filter(([m,v])=>Math.abs(v)>=2&&(MAIN.includes(m)||x.focus.includes(m))).sort((a,b)=>(x.focus.includes(b[0])-x.focus.includes(a[0]))||Math.abs(b[1])-Math.abs(a[1]));
   for(const [m,v] of dv.filter(q=>q[1]>0).slice(0,2)) gains.push(`${v} more sets a week for ${mLow(m)}`); for(const [m,v] of dv.filter(q=>q[1]<0).slice(0,2)) tradeoffs.push(`${-v} fewer sets a week for ${mLow(m)}`);
   if(B.auto&&Math.abs(B.cardio-A.cardio)>=5) (B.cardio>A.cardio? gains: tradeoffs).push(`${Math.abs(Math.round(B.cardio-A.cardio))} min ${B.cardio>A.cardio?'more':'less'} cardio a week`);
   if(delta<0) gains.push(`${-delta} min shorter each time`); else if(delta>0) tradeoffs.push(`${delta} min longer each time`);
-  return {changed:!!(delta||swaps.length||added.length||dropped.length||nA!==nB||gains.length||tradeoffs.length), minutesDelta: delta? `${delta>0?'+':'−'}${Math.abs(delta)} min/session`: `Stays at ${after} min`, minutes:{before:after-delta,after,delta},
+  return {changed:!!(delta||swaps.length||added.length||dropped.length||dA!==dB||gains.length||tradeoffs.length), minutesDelta: delta? `${delta>0?'+':'−'}${Math.abs(delta)} min/session`: `Stays at ${after} min`, minutes:{before:after-delta,after,delta}, days:{before:dA,after:dB},
     swaps, added:added.map(k=>EX[k].name), dropped:dropped.map(k=>EX[k].name), gains:gains.slice(0,4), tradeoffs:tradeoffs.slice(0,4), undoSnapshot}; }
 // everything a plan change can touch, as plain data that can be kept and put back
 const planSnap=st=>{ const o={}; for(const k of PLAN_KEYS) if(st[k]!==undefined) o[k]=clone(st[k]); return o; };

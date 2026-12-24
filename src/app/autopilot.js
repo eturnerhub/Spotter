@@ -74,16 +74,3 @@ function autopilotReceipt(ws){ const now=wkStart(todayISO()); ws=ws||addD(now,7)
   return R; }
 // turn an automatic change down: the lift stays as it was, or the muscle keeps its usual sets. Undone the same way
 function keepPreviousExercise(k,on){ const f=EX[k]? 'ex': 'mus'; if(on===false) delete S.autoKeep[f][k]; else S.autoKeep[f][k]=todayISO(); unlockUpcoming(); GENV++; }
-// the choice a focus brings when the week is already full, and what's in focus right now
-function prioTimeHTML(ws){ const T=autoTargets(ws), n=T._need||0, t=prioTime(), min=S.prof.mins||30; if(!n) return `<p class="note sm">It fits in your ${min} minutes.</p>`;
-  return `<div class="ptime" role="group" aria-label="How to make room"><button data-act="priotime" data-v="cap" aria-pressed="${t==='cap'}"><b>Keep ${min} minutes</b><small>Smaller moves give up a few sets</small></button><button data-act="priotime" data-v="add" aria-pressed="${t==='add'}"><b>Add ${n} min</b><small>Everything stays</small></button></div>`; }
-function prioLine(ws){ const f=focusMs(ws), k=prioMs(ws).filter(m=>prioOf(m,ws)==='maintain'); if(!f.length&&!k.length) return '';
-  return `<div class="prl"><p>${f.length? `<b>In focus:</b> ${esc(mList(f))}. `: ''}${k.length? `<b>Maintaining:</b> ${esc(mList(k))}. `: ''}Until ${esc(nice(prioEnds(),{month:'short',day:'numeric'}))}.</p><button class="btn xs ghost" data-act="prioreset">Back to Auto</button></div>`; }
-// one quiet card on the Train page: this week's changes and what's lined up, or nothing at all
-function autopilotCard(){ if(!AUTO()) return ''; const now=wkStart(todayISO()), A=autopilotReceipt(now), B=autopilotReceipt(addD(now,7)), key=u=>(u.keep||u.ex)+u.kind+u.to, had=new Set(A.autoUpgrades.map(key)), hadM=new Set(A.autoRebalances.map(r=>r.muscle));
-  const up=u=>`<li><span class="athumb sm">${figSVG(u.kind==='move'? u.to: u.ex,1)}</span><div><b>${esc(u.kind==='move'? u.toName: u.name)}</b><small>${u.kind==='move'? `Instead of ${esc(u.fromName)}. ${esc(u.why)}`: `${esc(u.from)} to ${esc(u.to)}. ${esc(u.why)}`}</small></div>${u.keep? `<button class="btn xs ghost" data-act="apkeep" data-v="${u.keep}">Keep old</button>`: ''}</li>`;
-  const rb=r=>`<li><span class="apd g-${GRP(r.muscle)}" aria-hidden="true">${ico('up')}</span><div><b>${esc(r.name)}, ${fmt(r.add)} more ${r.add===1?'set':'sets'}</b><small>${esc(r.why)}</small></div><button class="btn xs ghost" data-act="apkeep" data-v="${r.muscle}">Leave as is</button></li>`;
-  const sec=(h,R,f)=>{ const L=[...R.autoUpgrades.filter(f[0]).sort((a,b)=>(a.kind==='move'? 0: 1)-(b.kind==='move'? 0: 1)).slice(0,4).map(up),...R.autoRebalances.filter(f[1]).map(rb)]; return L.length? `<h4 class="msec">${h}</h4><ul class="mmoves apl">${L.join('')}</ul>`: ''; };
-  const all=()=>true, body=sec('This week',A,[all,all])+sec('Lined up for next week',B,[u=>!had.has(key(u)),r=>!hadM.has(r.muscle)]);
-  const kept=Object.keys(S.autoKeep.ex).length+Object.keys(S.autoKeep.mus).length;
-  return body||kept? `<section class="card zone apcard">${ttl('spark','Moving up on its own','good','From what you logged. Nothing to tap.')}${body}${kept? `<button class="btn ghost sm" data-act="apreset">Let Spotter change ${plural(kept,'thing')} you kept</button>`: ''}</section>`: ''; }

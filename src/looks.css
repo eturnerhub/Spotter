@@ -76,32 +76,34 @@ body::before{background:radial-gradient(130% 58% at 4% -6%,color-mix(in srgb,var
 /* ---------- patterns ----------
    One layer over the washes and under the cards, drawn in CSS. Aurora is the only one that moves, slowly, and not with
    reduced motion. All of them step back while a set is under way (the workout covers them). */
-body::after{opacity:0}
+body::after,.lpat::after{opacity:0}
 [data-pattern=matte] body::before,body[data-pattern=matte]::before{background:none}
-[data-pattern=tactical-grid] body::after,body[data-pattern=tactical-grid]::after{opacity:1;--p:color-mix(in srgb,var(--accent) 13%,transparent);background:linear-gradient(var(--p) 1px,transparent 1px) 0 0/100% 28px,linear-gradient(90deg,var(--p) 1px,transparent 1px) 0 0/28px 100%,radial-gradient(circle,color-mix(in srgb,var(--accent) 34%,transparent) 1.2px,transparent 1.6px) -14px -14px/140px 140px;
-  -webkit-mask:linear-gradient(#000,transparent 88%);mask:linear-gradient(#000,transparent 88%)}
-[data-pattern=carbon-weave] body::after,body[data-pattern=carbon-weave]::after{opacity:1;--p:color-mix(in srgb,var(--ov) 5.5%,transparent);--q:color-mix(in srgb,var(--sh) 26%,transparent);background:linear-gradient(45deg,var(--p) 25%,transparent 25% 75%,var(--p) 75%) 0 0/12px 12px,linear-gradient(45deg,var(--q) 25%,transparent 25% 75%,var(--q) 75%) 6px 6px/12px 12px}
-[data-pattern=topo-contours] body::after,body[data-pattern=topo-contours]::after{opacity:1;--p:color-mix(in srgb,var(--accent) 15%,transparent);background:repeating-radial-gradient(ellipse 62% 40% at 82% 12%,transparent 0 17px,var(--p) 17px 18.2px),repeating-radial-gradient(ellipse 70% 46% at 8% 78%,transparent 0 21px,var(--p) 21px 22.2px)}
-[data-pattern=aurora-drift] body::after,body[data-pattern=aurora-drift]::after{opacity:.85;inset:-20%;background:conic-gradient(from 210deg at 50% 30%,transparent 0 12%,color-mix(in srgb,var(--ambient-2) 42%,transparent) 22%,color-mix(in srgb,var(--accent) 26%,transparent) 32%,transparent 46%,color-mix(in srgb,var(--ambient-1) 40%,transparent) 62%,transparent 78%);
-  -webkit-mask:radial-gradient(70% 46% at 50% 26%,#000,transparent);mask:radial-gradient(70% 46% at 50% 26%,#000,transparent);animation:aurora 38s ease-in-out infinite alternate}
+.lpat{position:relative;overflow:hidden}.lpat::before,.lpat::after{content:"";position:absolute;inset:0}
+.lpat:not(.p-matte)::before{background:radial-gradient(90% 90% at 0 0,color-mix(in srgb,var(--ambient-1) 55%,transparent),transparent 75%),radial-gradient(90% 90% at 100% 60%,color-mix(in srgb,var(--ambient-2) 50%,transparent),transparent 75%)}
+body[data-pattern=tactical-grid]::after,.lpat.p-tactical-grid::after{opacity:1;--p:color-mix(in srgb,var(--accent) 13%,transparent);background:linear-gradient(var(--p) 1px,transparent 1px) 0 0/100% 28px,linear-gradient(90deg,var(--p) 1px,transparent 1px) 0 0/28px 100%,radial-gradient(circle,color-mix(in srgb,var(--accent) 34%,transparent) 1.2px,transparent 1.6px) -14px -14px/140px 140px}
+body[data-pattern=tactical-grid]::after{-webkit-mask:linear-gradient(#000,transparent 88%);mask:linear-gradient(#000,transparent 88%)}
+body[data-pattern=carbon-weave]::after,.lpat.p-carbon-weave::after{opacity:1;--p:color-mix(in srgb,var(--ov) 5.5%,transparent);--q:color-mix(in srgb,var(--sh) 26%,transparent);background:linear-gradient(45deg,var(--p) 25%,transparent 25% 75%,var(--p) 75%) 0 0/12px 12px,linear-gradient(45deg,var(--q) 25%,transparent 25% 75%,var(--q) 75%) 6px 6px/12px 12px}
+body[data-pattern=topo-contours]::after,.lpat.p-topo-contours::after{opacity:1;--p:color-mix(in srgb,var(--accent) 15%,transparent);background:repeating-radial-gradient(ellipse 62% 40% at 82% 12%,transparent 0 17px,var(--p) 17px 18.2px),repeating-radial-gradient(ellipse 70% 46% at 8% 78%,transparent 0 21px,var(--p) 21px 22.2px)}
+body[data-pattern=aurora-drift]::after,.lpat.p-aurora-drift::after{opacity:.85;background:conic-gradient(from 210deg at 50% 30%,transparent 0 12%,color-mix(in srgb,var(--ambient-2) 42%,transparent) 22%,color-mix(in srgb,var(--accent) 26%,transparent) 32%,transparent 46%,color-mix(in srgb,var(--ambient-1) 40%,transparent) 62%,transparent 78%)}
+body[data-pattern=aurora-drift]::after{inset:-20%;-webkit-mask:radial-gradient(70% 46% at 50% 26%,#000,transparent);mask:radial-gradient(70% 46% at 50% 26%,#000,transparent);animation:aurora 38s ease-in-out infinite alternate}
 @keyframes aurora{from{transform:translate3d(-7%,-2%,0) rotate(-5deg)}to{transform:translate3d(7%,3%,0) rotate(6deg)}}
 
 /* ---------- finishes: the edge of a card, and nothing else about it ---------- */
 :root{--hair:rgb(255 255 255 / .08)}
-[data-finish=satin]{--edge:var(--hair);--edge-in:none}
-[data-finish=frosted-rim]{--edge:color-mix(in srgb,#DDF3FF 24%,transparent);--edge-in:inset 0 1px 0 color-mix(in srgb,#FFFFFF 26%,transparent),inset 0 0 22px color-mix(in srgb,#CFEFFF 7%,transparent)}
-[data-finish=prism-shimmer]{--edge:transparent;--edge-in:none}
-[data-finish=brushed-gold]{--edge:color-mix(in srgb,#E2B65A 58%,transparent);--edge-in:inset 0 1px 0 color-mix(in srgb,#FFE9B0 38%,transparent)}
+[data-finish=satin]{--edge:var(--hair);--edge-in:none;--prism:none}
+[data-finish=frosted-rim]{--edge:color-mix(in srgb,#DDF3FF 24%,transparent);--edge-in:inset 0 1px 0 color-mix(in srgb,#FFFFFF 26%,transparent),inset 0 0 22px color-mix(in srgb,#CFEFFF 7%,transparent);--prism:none}
+[data-finish=prism-shimmer]{--edge:transparent;--edge-in:none;--prism:block}
+[data-finish=brushed-gold]{--edge:color-mix(in srgb,#E2B65A 58%,transparent);--edge-in:inset 0 1px 0 color-mix(in srgb,#FFE9B0 38%,transparent);--prism:none}
 [data-theme=daylight][data-finish=frosted-rim]{--edge:color-mix(in srgb,#5A9CC4 42%,transparent)}
 [data-theme=daylight][data-finish=brushed-gold]{--edge:color-mix(in srgb,#A87A1C 70%,transparent)}
 .lit-card{border:1px solid var(--edge);box-shadow:var(--edge-in,none),var(--shadow)}
-/* prism: a border that holds a slow band of colour; it only moves on the page's first card */
-[data-finish=prism-shimmer] :is(.card,.hero,.hweek,.wdeck,.lit-card){position:relative}
-[data-finish=prism-shimmer] :is(.card,.hero,.hweek,.wdeck,.lit-card)::after{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;pointer-events:none;background:linear-gradient(115deg,#8FD8FF66,#C6A3FF99 24%,#FFB3E699 42%,#FFE1A899 58%,#A8FFE099 76%,#8FD8FF66) 0 0/220% 100%;
+/* prism: a border that holds a slow band of colour; it only moves on Home's top card and in the locker */
+:is(.card,.hero,.hweek,.wdeck,.lit-card){position:relative}
+:is(.card,.hero,.hweek,.wdeck,.lit-card)::after{content:"";display:var(--prism,none);position:absolute;inset:-1px;border-radius:inherit;padding:1px;pointer-events:none;background:linear-gradient(115deg,#8FD8FF66,#C6A3FF99 24%,#FFB3E699 42%,#FFE1A899 58%,#A8FFE099 76%,#8FD8FF66) 0 0/220% 100%;
   -webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
-[data-finish=prism-shimmer] #main>*:not(header) :is(.card,.hero):first-of-type::after{animation:prism 9s linear infinite}
+[data-finish=prism-shimmer] :is(.hero,.lkprev,.lfin .lit-card)::after{animation:prism 9s linear infinite}
 @keyframes prism{to{background-position:-220% 0}}
-@media(prefers-reduced-motion:reduce){body::after,[data-finish=prism-shimmer] *::after{animation:none!important}}
+@media(prefers-reduced-motion:reduce){body::after,[data-finish=prism-shimmer] *::after,.lfin *::after{animation:none!important}}
 /* auto-calm: a workout is open. It has its own plain background, and whatever was moving behind it stops, so nothing competes with
    the figure and the timer (and the phone does less work) */
 body[data-calm]::after{animation-play-state:paused;opacity:0!important}

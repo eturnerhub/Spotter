@@ -46,7 +46,7 @@ function getGearSuggestion(profile,history,loadout){ const st=Object.assign({},S
     // 2. a big step in the rack
     if((g.db||[]).length>1){ const used=new Set(); for(const k in exHist()) if((NEED[k]||{}).load==='db') for(const h of exHist()[k]) if(daysBetween(h.d,t)<=42) for(const x of h.sets) used.add(x.w);
       const L=g.db.slice().sort((a,b)=>a-b), G=[]; for(let i=1;i<L.length;i++){ const a=L[i-1], b=L[i]; if(a>=5&&b/a>=1.5&&b-a>=7.5&&(!used.size||used.has(a)||used.has(b))) G.push([a,b]); }
-      for(const [a,b] of G.sort((x,y)=>y[1]/y[0]-x[1]/x[0])){ off=v=>Math.round(Math.abs(Math.log(v*v/(a*b)))*100), mid=LIST.filter(v=>v>a+2&&v<b-2).sort((x,y)=>off(x)-off(y)||x-y)[0], key='db:'+mid; if(!mid||snoozed(key)) continue;
+      for(const [a,b] of G.sort((x,y)=>y[1]/y[0]-x[1]/x[0])){ const off=v=>Math.round(Math.abs(Math.log(v*v/(a*b)))*100), mid=LIST.filter(v=>v>a+2&&v<b-2).sort((x,y)=>off(x)-off(y)||x-y)[0], key='db:'+mid; if(!mid||snoozed(key)) continue;
         return mk('gap',key,{w:mid,one:0,tier:dbT(mid,true),footprint:'Sits in a corner',title:`A step between ${W(a)} and ${W(b)}`,text:`Going from ${W(a)} to ${W(b)} ${unit()} is a big jump. A pair of ${W(mid)}s in the middle is kinder to your joints and lets you move up sooner.`}); } }
     // 3. the piece that opens the most for you
     const lim=limSet(t), pf=pfocusOf(p), low=RX().cardio.low, o={pf,lim,low,sport:new Set(traitList(t).filter(x=>TRAIT[x]).flatMap(x=>TRAIT[x].lift||[]))}, now=new Set(Object.keys(EX).filter(k=>avail(k,g)));
@@ -79,7 +79,7 @@ function gearAdded(a,b){ const out=EQUIP.map(x=>x[0]).filter(k=>k!=='db'&&k!=='m
    gives back the receipt to show, or null when nothing was added or the place is still being set up */
 function noteNewGear(id,before){ const g=S.gear.sets[id]; if(!g) return null; const old=newGear(id), add=gearAdded(before,g), keep=old.filter(x=>x.w!=null? (g.db||[]).some(w=>Math.abs(w-x.w)<.01): hasEq(g,x.k)).map(x=> x.w!=null? Object.assign({k:'db',w:x.w},isOne(g,x.w)?{one:1}:{}): x);
   const on=trainedAt(id)&&add.length>0, items=keep.concat(on? add.filter(x=>!keep.some(y=>sameGear(x,y))): []).slice(-12);
-  if(items.length) S.pendingNewGear[id]={at:on? todayISO(): S.pendingNewGear[id].at,items}; else delete S.pendingNewGear[id];
+  if(items.length) S.pendingNewGear[id]=Object.assign({at:on? todayISO(): S.pendingNewGear[id].at,items},!on&&S.pendingNewGear[id].seen? {seen:1}: {}); else delete S.pendingNewGear[id];
   g.newAt=Object.fromEntries(Object.entries(g.newAt||{}).filter(([k])=>hasEq(g,k))); if(on) for(const x of add) if(x.w==null&&UPGRADE_GEAR.includes(x.k)) g.newAt[x.k]=todayISO(); if(!Object.keys(g.newAt).length) delete g.newAt;
   if(!on) return null; GENV++; const moves=Object.keys(EX).filter(k=>avail(k,g)&&!avail(k,before)), L=(before.db||[]).slice().sort((a,b)=>a-b), W=w=>fmt(toU(w)), w=(add.find(x=>x.w!=null)||{}).w, lo=L.filter(v=>v<w).pop(), hi=L.find(v=>v>w);
   const good=moves.filter(k=>!limSet(todayISO()).has(k)).sort((a,b)=>(partOf(EX[a])==='main'?0:1)-(partOf(EX[b])==='main'?0:1)), txt= moves.length? `${plural(moves.length,'new move')}, like ${listJoin((good.length? good: moves).slice(0,2).map(exLow))}.`: w!=null? (lo!=null&&hi!=null? `A gentler step from ${W(lo)} to ${W(hi)}.`: lo!=null? `Room to keep moving up from ${W(lo)}.`: hi!=null? 'A lighter choice for the smaller muscles.': 'Your first dumbbells.'): 'More ways to do what you already do.';
@@ -88,9 +88,7 @@ const showReceipt=(R,more)=>{ if(R) toast(`${R.title}.`,null,R.text+(more? ' '+m
 // the new things a day's workout uses, and the first move to use one
 const itUses=(it,x)=> x.w!=null? (NEED[it.ex]||{}).load==='db'&&Math.abs(+it.wt-x.w)<.01: usesPiece(it.ex,x.k);
 function breakIn(d,items){ const id=gearOf(d).id, N=newGear(id); if(!N.length||(S.progress[d]||{}).fin||d<todayISO()) return null; const w=(items||itemsFor(d)).filter(it=>!exOf(it).warm), use=N.filter(x=>w.some(it=>itUses(it,x))); if(!use.length) return null;
-  return {items:use,first:w.find(it=>use.some(x=>itUses(it,x))).id,text:`Breaking in your new ${listJoin(use.slice(0,2).map(gearName))} ${d===todayISO()?'today':'in this one'}`}; }
-// (Spotter's own workouts already open with it, in the coach's line)
-const breakInLine=(d,items)=>{ const B=planOf(d).auto? null: breakIn(d,items); return B? `<p class="ngl">${ico('spark')}<span>${esc(B.text)}</span></p>`: ''; };
+  return {items:use,seen:!!S.pendingNewGear[id].seen,first:w.find(it=>use.some(x=>itUses(it,x))).id,text:`Breaking in your new ${listJoin(use.slice(0,2).map(gearName))} ${d===todayISO()?'today':'in this one'}`}; }
 // the workout is finished: what it used isn't new any more
 function brokenIn(d){ const id=gearOf(d).id, P=S.pendingNewGear[id], p=S.progress[d]; if(!P||!p) return; const did=itemsFor(d).filter(it=>doneOf(p,it)>0), used=x=>did.some(it=>itUses(it,x)||(x.w!=null&&((p.l||{})[it.id]||[]).some(l=>Math.abs((l.w||0)-x.w)<.01&&(NEED[l.e]||{}).load==='db')));
   P.items=P.items.filter(x=>!used(x)); if(!P.items.length) delete S.pendingNewGear[id]; }

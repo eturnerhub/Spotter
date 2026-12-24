@@ -2,7 +2,7 @@
    Every list sanitize() (core.js) checks saved choices against, for the newer systems. They live here, loaded before core.js,
    because core reads your saved data the moment it loads. Names only: what each one does is in the file it says. */
 // how a machine counts (modes.js)
-const IMODES={weight:'Weight', plates_per_side:'Plates each side', level:'Pin or level', dial_time:'Dial and time', band:'Band', bw:'No setting'};
+const IMODES={weight:'Weight', plates_per_side:'Plates/side', level:'Pin / Level', dial_time:'Dial + Time', band:'Band', bw:'BW'};
 const LV_MAX=20, DIAL_MAX=10;   // numbered stacks go to about 20; dials and dampers go to 10
 
 /* what someone opened Spotter for (S.appFocus): both sides, only training, only food, or lifting with a light food target.
@@ -16,8 +16,8 @@ const PRIOS={auto:'Auto', focus:'Focus', maintain:'Maintain'}, PRIO_MAX=2;
 const LOOKS={
   theme:{'synth-pulse':'Synth Pulse','kinetic-carbon':'Kinetic Carbon','warm-forge':'Warm Forge','daylight':'Daylight','ultraviolet':'Ultraviolet','arctic-glass':'Arctic Glass','solar-flare':'Solar Flare','emerald-volt':'Emerald Volt'},
   ambient:{lush:'Lush',subtle:'Subtle',off:'Off'},
-  pattern:{smooth:'Smooth',matte:'Matte','tactical-grid':'Tactical Grid','carbon-weave':'Carbon Weave','topo-contours':'Topo Contours','aurora-drift':'Aurora Drift'},
-  finish:{satin:'Satin','frosted-rim':'Frosted Rim','prism-shimmer':'Prism Shimmer','brushed-gold':'Brushed Gold'}};
+  pattern:{smooth:'Smooth Lush Glow',matte:'Clean Matte','tactical-grid':'Tactical Grid','carbon-weave':'Carbon Weave','topo-contours':'Topo Contours','aurora-drift':'Aurora Drift'},
+  finish:{satin:'Satin Border','frosted-rim':'Frosted Glass Rim','prism-shimmer':'Prism Shimmer','brushed-gold':'Brushed Gold Edge'}};
 // which look needs which milestone (computeMilestoneUnlocks works out how far along each one is)
-const LOOK_NEEDS={ultraviolet:'block1','emerald-volt':'w25','solar-flare':'pr10','arctic-glass':'w50','tactical-grid':'sets500','carbon-weave':'lb100k','topo-contours':'cardio300','aurora-drift':'weeks12','frosted-rim':'stretch25','prism-shimmer':'pr25','brushed-gold':'w100'};
+const LOOK_NEEDS={ultraviolet:'block1','emerald-volt':'w25','solar-flare':'pr10','arctic-glass':'w50','tactical-grid':'pr25','carbon-weave':'lb100k','topo-contours':'cardio300','aurora-drift':'weeks12','frosted-rim':'stretch25','prism-shimmer':'sets500','brushed-gold':'w100'};
 const LOOK_DEF={theme:'synth-pulse',ambient:'lush',pattern:'smooth',finish:'satin'};

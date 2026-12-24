@@ -287,7 +287,7 @@ function openDay(dt){
   const skipped= r.L? r.L.items.filter(it=>mod[it.id]&&mod[it.id].skip): [];
   const changed= S.mods[dt]||S.subs[dt]||S.extra[dt]||S.gearDay[dt]||S.overrides[dt];
   openSheet(`<div class="shh"><h2>${nice(dt,{weekday:'long',month:'long',day:'numeric'})}</h2><button class="btn ghost sm" data-act="close">Close</button></div>
-    <p class="lbl">Workout</p><div class="optl">${opt('','Usual plan',def?S.loadouts[def].name:'Rest')}${Object.values(S.loadouts).map(L=>opt(L.id,L.name,'')).join('')}${opt('rest','Rest','')}</div>
+    ${dt===todayISO()&&r.L? `<div class="zrows">${chevRow('data-act="rough"','How\'s today going?',roughOf(dt)? ROUGH[roughOf(dt)].n: 'Low on energy, a long shift')}</div>`: ''}<p class="lbl">Workout</p><div class="optl">${opt('','Usual plan',def?S.loadouts[def].name:'Rest')}${Object.values(S.loadouts).map(L=>opt(L.id,L.name,'')).join('')}${opt('rest','Rest','')}</div>
     ${r.L?`<label class="tgl"><input type="checkbox" data-act="daylight" data-d2="${dt}"${r.light?' checked':''}><span><b>Light day</b><small>2 sets per exercise</small></span></label>
       <p class="lbl">Time this day <small>about ${minsOf(items)} min now</small></p>${minsSlider('day',ui.dayT||minsOf(items),` data-d2="${dt}"`)}
       ${ui.dayT? timePreview(timePlan(dt,ui.dayT)).replace('data-act="applyT"',`data-act="applyT" data-d2="${dt}"`).replace('Use this for today','Use this for this day'): ''}

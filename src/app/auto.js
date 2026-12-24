@@ -715,21 +715,22 @@ function soreChips(d,act){ const cur=S.sore[d]||[];
   return `<div class="sorep">${SOREG.map(([f,n,ms])=>`<div class="sgrp f-${f}"><b>${n}</b><div class="chips sm" role="group" aria-label="${n} muscles">${ms.filter(m=>MUSCLES[m]).map(m=>`<button class="chip mc" data-act="${act||'sore'}" data-v="${m}" aria-pressed="${cur.includes(m)}">${esc(mName(m))}</button>`).join('')}</div></div>`).join('')}</div>`; }
 
 /* ----- adjust today: time, what to train, energy, sore muscles, equipment ----- */
-function openTodayAdj(d){ const X=S.dayx[d]||{}, r=planOf(d), g=gearOf(d), p=S.progress[d], started=!!(p&&logCount(p)), A=!S.gen[d]&&AUTO()? genDay(d): null, pt=plannedType(d);
-  const tch=(v,n)=>`<button class="chip" data-act="dx" data-f="type" data-v="${v}" aria-pressed="${(X.type||'auto')===v}">${n}</button>`;
-  const ech=(v,n)=>`<button class="chip" data-act="dx" data-f="energy" data-v="${v}" aria-pressed="${(X.energy||'mid')===v}">${n}</button>`;
-  const items=work(itemsFor(d)), delta=deltaGearOf(d), useNew=prioritizeNewGear(d), baseG=S.gear.sets[S.gear.def];
-  const whyList=A&&A.why? A.why: (S.gen[d]&&S.gen[d].why)||[];
-  openSheet(`<div class="shh"><h2>${d===todayISO()?'Adjust today':nice(d,{weekday:'long',month:'long',day:'numeric'})}</h2><button class="btn ghost sm" data-act="close">Done</button></div>
-    <p class="note">Spotter rebuilds the workout as you change these.${started?' Sets you\'ve already logged stay as they are.':''}</p>
-    <p class="lbl">What to train</p><div class="chips" role="group">${tch('auto',pt?`Spotter's pick (${ATYPES[pt].n})`:"Spotter's pick")}${Object.entries(ATYPES).map(([k,t])=>tch(k,t.n)).join('')}${tch('rest','Rest today')}</div>
-    <p class="lbl">Time today <small>whole session, warm-up to cool-down</small></p>${minsSlider('dxm',X.mins||S.prof.mins||30,` data-d2="${d}"`)}
-    <p class="lbl">Energy</p><div class="chips" role="group">${ech('lo','Low')}${ech('mid','Normal')}${ech('hi','Great')}</div>
-    <p class="lbl">Anything sore? <small>Spotter leaves those muscles out today</small></p>${soreChips(d)}
-    <p class="lbl">Where are you training?</p><div class="optl">${Object.values(S.gear.sets).map(x=>`<button class="opt${x.id===g.id?' on':''}" data-act="gearday" data-d2="${d}" data-g="${x.id}">${loIcon(x,'sm')}<span><b>${esc(x.name)}</b><small>${esc(gearSum(x))}</small></span>${x.id===S.gear.def?'<em>usual</em>':''}</button>`).join('')}</div>
-    ${delta.size?`<label class="tgl"><input type="checkbox" data-act="dxnewgear" data-d2="${d}"${useNew?' checked':''}><span><b>Prioritize new gym gear</b><small>${useNew? `Using newly available ${esc(deltaSummary(delta))} for unstarted lifts`: `Keeping your usual ${esc(baseG?baseG.name:'baseline')} lifts today`}</small></span></label>`:''}
-    ${r.L?`<section class="adjprev"><h3>${esc(r.L.name)}<small>${plural(items.length,'exercise')}, about ${minsOf(itemsFor(d))} min</small></h3><ul>${items.map(it=>`<li><b>${esc(exOf(it).name)}</b><small>${esc(rxTxt(it))}</small></li>`).join('')}</ul>${whyList.length?`<p class="note">${esc(whyList.join(' '))}</p>`:''}</section>`:'<p class="note">Rest today. Your recovery plan is on the Today page.</p>'}
-    ${S.dayx[d]||S.sore[d]||S.gearDay[d]?`<div class="lrow"><button class="btn ghost" data-act="dxreset" data-d2="${d}">Back to Spotter's plan</button></div>`:''}`); }
+/* everything about one day: how you feel (the same check-in as before, now part of this), what's sore, the time you have and
+   what to train. A draft with its result in the strip (edit.js). Where you train is the Equipment button beside this one on
+   Home, so it's only here for other days */
+function openTodayAdj(d){ editStart(d); const X=S.dayx[d]||{}, g=gearOf(d), p=S.progress[d], started=!!(p&&logCount(p)), pt=plannedType(d), now=d===todayISO(), f=feelOf(d);
+  const tch=(v,n)=>`<button class="chip" data-act="dx" data-f="type" data-v="${v}" aria-pressed="${(X.type||'auto')===v}">${n}</button>`, fch=(v,n)=>`<button class="chip" data-act="feel" data-v="${v}" aria-pressed="${f===v}">${esc(n)}</button>`;
+  const delta=deltaGearOf(d), useNew=prioritizeNewGear(d), baseG=S.gear.sets[S.gear.def];
+  openSheet(`<div class="shh"><h2>${now?'Adjust today':nice(d,{weekday:'long',month:'long',day:'numeric'})}</h2></div>
+    ${started? '<p class="note">Sets you\'ve already logged stay as they are.</p>': ''}
+    <p class="lbl">${now? 'How\'s today going?': 'How will you feel?'}</p><div class="chips" role="group" aria-label="How you feel">${fch('','Normal')}${fch('hi','Great')}${roughOpts().map(([k,x])=>fch(k,x.n)).join('')}</div>${ROUGH[f]? `<p class="note sm">${esc(ROUGH[f].s)}</p>`: ''}
+    <p class="lbl">Time</p>${minsSlider('dxm',X.mins||S.prof.mins||30,` data-d2="${d}"`)}
+    <p class="lbl">What to train</p><div class="chips" role="group" aria-label="What to train">${tch('auto',pt?`Spotter's pick (${ATYPES[pt].n})`:"Spotter's pick")}${Object.entries(ATYPES).map(([k,t])=>tch(k,t.n)).join('')}${tch('rest','Rest')}</div>
+    <p class="lbl">Anything sore? <small>Left out of this workout</small></p>${soreChips(d)}
+    ${now? '': `<p class="lbl">Where you'll train</p><div class="optl">${Object.values(S.gear.sets).map(x=>`<button class="opt${x.id===g.id?' on':''}" data-act="gearday" data-d2="${d}" data-g="${x.id}">${loIcon(x,'sm')}<span><b>${esc(x.name)}</b><small>${esc(gearSum(x))}</small></span>${x.id===S.gear.def?'<em>usual</em>':''}</button>`).join('')}</div>`}
+    ${delta.size?`<label class="tgl"><input type="checkbox" data-act="dxnewgear" data-d2="${d}"${useNew?' checked':''}><span><b>Use what's new here</b><small>${useNew? `Lifts you haven't started use the ${esc(deltaSummary(delta))}`: `Keeping your usual ${esc(baseG?baseG.name:'')} lifts`}</small></span></label>`:''}
+    ${S.dayx[d]||S.sore[d]||S.gearDay[d]?`<div class="lrow"><button class="btn ghost" data-act="dxreset" data-d2="${d}">Back to Spotter's plan</button></div>`:''}
+    ${impactBar()}`,()=>openTodayAdj(d)); }
 // a day input changed: the day rebuilds unless its workout already has logged sets
 function setDx(d,f,v){ const X=Object.assign({},S.dayx[d]||{});
   if(f==='type'&&(X.mv||X.mvno)){ unmove(d); if(v==='rest'&&X.mv){ X.mvno=X.mv; } else delete X.mvno; delete X.mv; moveKey=''; }

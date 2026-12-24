@@ -103,7 +103,7 @@ const MACH_KEYS=['lat_pull','chest_mach','shoulder_mach','row_mach','leg_press',
 const EQ_IC={barbell:'bb',ez_bar:'bb',rack:'pullup',smith:'machines',kettlebell:'kb',dip_bar:'pullup',landmine:'bb',
   rings:'pullup',parallettes:'bench',sliders:'step',barre:'bench',
   lat_pull:'cable',chest_mach:'machines',shoulder_mach:'machines',row_mach:'machines',leg_press:'machines',leg_ext_curl:'machines',calf_mach:'machines',hip_abd:'machines',back_ext:'bench',
-  treadmill:'tread',stair_climber:'step',elliptical:'tread',skierg:'rower',sled:'out',ropes:'rope',foam_roller:'foam'};
+  treadmill:'tread',stair_climber:'stairs',elliptical:'ellip',skierg:'skierg',sled:'out',ropes:'waves',foam_roller:'foam'};
 // which of those are recovery tools and extras (the cool-down and rest days use them; they don't make a place a gym)
 const REC_GEAR=['foam','foam_roller','massageball','massagegun','sauna','steam','coldplunge','tub','pool'];
 const EQN=Object.fromEntries(EQUIP);
@@ -386,7 +386,6 @@ const MINOR={front_delts:{days:['push','upper','full'],moves:['front_raise','sea
   traps:{days:['pull','upper','full'],moves:['db_shrug','upright_row']}, forearms:{days:['pull','upper','full'],moves:['hammer_curl']},
   obliques:{days:['full','lower','legs','upper','push','pull'],moves:['plank','dead_bug','lying_leg_raise']},
   lower_back:{days:['lower','legs','full','pull'],moves:['superman','bird_dog']}, adductors:{days:['lower','legs','full'],moves:['sumo_squat','lateral_lunge']}};
-const LVN={'-2':'Skip this week','-1':'Maintain','0':'Auto','2':'Focus'};
 // -2 means skipped for the week that starts on ws; a skip lasts one week, then the muscle catches up
 function mLevel(m,ws){ const P=(typeof S!=='undefined'&&S&&S.pref)||{}; ws=ws||wkStart(todayISO()); if((P.skip||{})[m]===ws) return -2; const v=prioOf(m,ws); return v==='focus'? 2: v==='maintain'? -1: 0; }
 // a focus lasts for the 4-week block it was picked in, then everything is back on Auto
@@ -772,7 +771,7 @@ function sanitize(d){
   // gear ideas you said not now to (60 days each), and new gear waiting for its first workout
   { const okItem=k=>/^db:\d+(\.\d+)?$/.test(k)||!!EQN[k]; for(const k in (d.gearSnooze&&typeof d.gearSnooze==='object'? d.gearSnooze: {})) if(okItem(k)&&DATERE.test(d.gearSnooze[k]||'')&&daysBetween(d.gearSnooze[k],today)<60) s.gearSnooze[k]=d.gearSnooze[k]; }
   for(const id in (d.pendingNewGear&&typeof d.pendingNewGear==='object'? d.pendingNewGear: {})){ const P=d.pendingNewGear[id], g=s.gear.sets[id]; if(!g||!P||!DATERE.test(P.at||'')||daysBetween(P.at,today)>120||!Array.isArray(P.items)) continue;
-    const it=P.items.filter(x=>x&&(x.k==='db'? (g.db||[]).some(w=>Math.abs(w-x.w)<.01): EQN[x.k]&&g.has[x.k])).slice(0,12).map(x=> x.k==='db'? Object.assign({k:'db',w:+x.w},x.one?{one:1}:{}): {k:x.k}); if(it.length) s.pendingNewGear[id]={at:P.at,items:it}; }
+    const it=P.items.filter(x=>x&&(x.k==='db'? (g.db||[]).some(w=>Math.abs(w-x.w)<.01): EQN[x.k]&&g.has[x.k])).slice(0,12).map(x=> x.k==='db'? Object.assign({k:'db',w:+x.w},x.one?{one:1}:{}): {k:x.k}); if(it.length) s.pendingNewGear[id]=Object.assign({at:P.at,items:it},P.seen?{seen:1}:{}); }
   // how it looks, and the milestones earned so far (a look that isn't open yet stays saved and shows once it is: looks.js)
   { const A=d.appearance&&typeof d.appearance==='object'? d.appearance: {}, E=A.earned&&typeof A.earned==='object'? A.earned: {}, ids=Object.values(LOOK_NEEDS);
     for(const k in LOOKS) if(typeof A[k]==='string'&&Object.prototype.hasOwnProperty.call(LOOKS[k],A[k])) s.appearance[k]=A[k]; for(const k in E) if(ids.includes(k)&&DATERE.test(E[k]||'')) s.appearance.earned[k]=E[k]; }
@@ -790,7 +789,9 @@ function minsOfRaw(items,rest){ return items.reduce((a,it)=>{ const ex=EX[it.ex]
    empty state was saved over everyone's data on every open; this guards against any bug like it. */
 function readRaw(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
 let HOLDSAVE=false;   // true while startup or a restore is still checking the data: persist() waits
-function saveLocal(){ if(LOADERR||HOLDSAVE) return false; try{ localStorage.setItem(KEY, JSON.stringify(S)); return true; }catch(e){ return false; } }
+// what gets written: your data, but with the plan as it was while an edit sheet is still open (edit.js)
+const saveable=()=> EDIT? Object.assign({},S,EDIT.was): S;
+function saveLocal(){ if(LOADERR||HOLDSAVE) return false; try{ localStorage.setItem(KEY, JSON.stringify(saveable())); return true; }catch(e){ return false; } }
 function keepRescue(raw){ if(raw) try{ localStorage.setItem(KEY+':rescue', raw); }catch(e){} }
 function dropRescue(){ try{ localStorage.removeItem(KEY+':rescue'); }catch(e){} }
 // the stored copy, or the copy kept safe if the stored one has gone missing
@@ -857,7 +858,7 @@ let dbRef=null, writing=false, pending=false, saveT=null, syncMsg='Saved on this
 function persist(){ S.updatedAt=Date.now(); GENV++; if(!saveLocal()&&(LOADERR||HOLDSAVE)) return; if(dbRef){ clearTimeout(saveT); saveT=setTimeout(flush,1200); } }
 async function flush(){
   if(!dbRef) return; if(writing){ pending=true; return; } writing=true;
-  try{ await dbRef.set(clone(S)); syncMsg='Saved to your Claude account.'; }
+  try{ await dbRef.set(clone(saveable())); syncMsg='Saved to your Claude account.'; }
   catch(e){ if(e&&['invalid_argument','revoked','not_granted','capability_disabled'].includes(e.code)){ dbRef=null; syncMsg='Saved on this device only.'; } }
   writing=false; if(pending){ pending=false; flush(); }
 }
@@ -1124,7 +1125,7 @@ function buzz(p){ try{ navigator.vibrate&&navigator.vibrate(p); }catch(e){} }
 async function wake(){ try{ if(!wl&&navigator.wakeLock){ wl=await navigator.wakeLock.request('screen'); wl.addEventListener('release',()=>{wl=null;}); } }catch(e){} }
 /* A short note after something changes. It stays small and out of the way: plain notes go after about 2.5 seconds,
    ones with Undo after about 4.5, and any tap elsewhere or a scroll clears it at once. */
-function toast(msg,undo,more){ const el=$('#toast');
+function toast(msg,undo,more){ if(EDIT) return; const el=$('#toast');   // an open edit sheet shows its own result and undo
   el.innerHTML=`<div class="tmsg" data-act="toast-x"><span>${esc(msg)}</span>${more?`<small>${esc(more)}</small>`:''}</div>${undo?'<button class="btn sm" data-act="undo-toast">Undo</button>':''}`;
   el.classList.toggle('two',!!more); el.hidden=false; toast.undo=undo||null; toast.at=performance.now(); clearTimeout(toast.t);
   toast.t=setTimeout(hideToast,(undo?4500:2600)+(more?1500:0)); }

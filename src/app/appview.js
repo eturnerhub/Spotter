@@ -10,5 +10,3 @@ function appView(f){ f=APPFOCI[f]? f: APPFOCI[S.appFocus]? S.appFocus: 'both'; c
     progress:{lifts:lift, training:lift, recovery:lift, body:true, diet:food? 'full': light? 'light': 'off'},
     menu:{training:lift}}; }
 function setAppFocus(f){ if(!APPFOCI[f]||S.appFocus===f) return; S.appFocus=f; const V=appView(); if(!V.tabs.plan&&['plan','builder','exercises'].includes(ui.view)) ui.view='today'; ui.homeTab=V.home.hero[0]; }
-// lifting with a light food target: the two numbers that matter, and nothing to log
-function fuelLine(d){ const ft=foodTargets(d); return `<button class="hdiet lite" data-go="progress"><div class="hd-top"><span class="hd-t">${ico('leaf')}<b>Food today</b></span></div><div class="hd-grid two"><span><b>${ft.cal.toLocaleString()}</b><small>kcal</small></span><span><b>${ft.pro[0]}–${ft.pro[1]}g</b><small>protein</small></span></div></button>`; }
