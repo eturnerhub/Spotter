@@ -130,6 +130,9 @@ def workout(b):
     print('--- the receipt'); E(pg,"(()=>{ S.progress={}; S.gen={}; S.mods={}; GENV++; const d=addD(todayISO(),-7); return 1; })()"); sess(pg,'2026-12-09',[['goblet_squat',3,8,25,8]]); E(pg,"(S.dayx[todayISO()]={type:'full'},GENV++,1)"); log(pg,'2026-12-16'); E(pg,"(delete S.progress[todayISO()].fin,persist(),ui.date=todayISO(),ui.live=ui.date,ui.ovr=null,ui.active='fin',go('today'),1)"); pg.wait_for_timeout(700); t=pg.inner_text('.rcp'); shot(pg,'receipt'); ok(re.search(r'[\d,]+\s*lb lifted',t) and 'kcal est.' in t and 'new best' in t and all(x in t for x in ['Warm-up','Lifting','Cardio','Cool-down']) and bool(pg.query_selector('.rcp .rcb svg')),f"what you lifted, bests, calories, each part, and the muscles it worked {t.split(chr(10))[:8]}")
     f=pg.query_selector('#ses [data-act=finish]').bounding_box(); ok(f['y']+f['height']<=844,'with Finish in reach'); pg.click('#ses [data-act=finish]'); pg.wait_for_timeout(900); ok(J(pg,"!!S.progress[todayISO()].fin"),'and it finishes'); ok(not errs,f'no errors {errs[:2]}'); ctx.close()
 
+# words split in half by the end of a line ("Hamstrin/gs"). A hyphen or a slash is a fair place to break
+SPLIT="""(()=>{ const out=[], r=document.createRange(); for(const root of ['#main','#sheet','#drawer'].map(q=>document.querySelector(q)).filter(e=>e&&!e.hidden)){ const w=document.createTreeWalker(root,4); let n; while(n=w.nextNode()){ const p=n.parentElement; if(!p||p.closest('svg,script,style,.sr')||!p.getClientRects().length) continue;
+  for(const x of n.data.matchAll(/[^\\s\\-\\/\u2013\u2014]{4,}/g)){ r.setStart(n,x.index); r.setEnd(n,x.index+x[0].length); const q=[...r.getClientRects()].filter(c=>c.width>1); if(q.length>1&&Math.abs(q[0].top-q[q.length-1].top)>4) out.push(x[0]); } } } return [...new Set(out)]; })()"""
 def sizes(b):
     print('--- every page, four screens'); PG=["go('today')","(ui.homeTab='diet',go('today'))","(ui.homeTab='workout',go('plan'))","(ui.trainTab='try',go('plan'))","(ui.trainTab='lib',go('plan'))","(ui.trainTab='plan',ui.healthTab='body',go('progress'))","openMus('lats')","(ui.healthTab='progress',go('progress'))","(ui.healthTab='fuel',go('progress'))","openPage('profile',1)","openPage('loadouts',1)","openPage('looks',1)"]
     for w,h in ((320,640),(390,844),(844,390),(1280,800)):
@@ -137,8 +140,15 @@ def sizes(b):
         B=[]
         for js in PG:
             E(pg,f"({js},1)"); pg.wait_for_timeout(350); r=J(pg,"(()=>{ const de=document.documentElement, t=$('#main').innerText, o=[...document.querySelectorAll('#main *')].filter(e=>{ const r=e.getBoundingClientRect(); return r.width&&r.right>innerWidth+1&&!e.closest('.libf,.loclasses,svg,.hdeck-track,.chips,.hmap,.btabs')&&getComputedStyle(e).position!=='absolute'; }).slice(0,2).map(e=>e.className||e.tagName); return {x:de.scrollWidth-innerWidth,u:/undefined|NaN|\\[object/.test(t),o}; })()")
-            if r['x']>0 or r['u'] or r['o']: B.append([js,r])
-        ok(not B and not errs and not req,f"{w}x{h}: 12 pages fit, say what they mean, and load nothing from the internet {B[:2]} {errs[:1]} {req[:1]}"); ctx.close()
+            r['cut']=J(pg,SPLIT)
+            if r['x']>0 or r['u'] or r['o'] or r['cut']: B.append([js,r])
+        # the list on Home with every muscle in it, one at a time: the names have to fit beside the little bodies
+        E(pg,"(go('today'),1)"); pg.wait_for_timeout(350); M=J(pg,"Object.keys(MUSCLES).map(m=>MUSCLES[m].name)"); t=[x for m in M for x in (pg.evaluate("n=>{ document.querySelectorAll('.hhero .hmus span')[0].textContent=n; }",m) or J(pg,SPLIT))]
+        if t: B.append(['muscle names on Home',t])
+        for js in ["openDrawer()","openTodayAdj(todayISO())","openSchedSheet()","openPlanSheet()","openSafetySheet()","openAppSettings()"]:
+            E(pg,f"(closeAll(),{js},1)"); pg.wait_for_timeout(300); c=J(pg,SPLIT)
+            if c: B.append([js,c])
+        ok(not B and not errs and not req,f"{w}x{h}: 12 pages fit, say what they mean, never split a word, and load nothing from the internet {B[:2]} {errs[:1]} {req[:1]}"); ctx.close()
 
 RUN={'looks':looks,'home':home,'train':train,'health':health,'menu':menu,'workout':workout,'sizes':sizes}
 if __name__=='__main__':

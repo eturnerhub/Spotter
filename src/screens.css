@@ -190,6 +190,12 @@
 .hline{color:var(--ink-2);font-size:14.5px;line-height:1.4;margin:10px 0 0}
 :root .dhero .hline{margin:-6px 0 0}
 :root .hhero .hmap{margin:10px 0 12px}
+/* the list takes the width its longest muscle needs and the little bodies give way, so a name never breaks inside a word */
+:root .hhero .hmap{grid-template-columns:minmax(96px,150px) minmax(max-content,1fr)}
+:root .hero.hhero .hmus li span{overflow-wrap:normal;min-width:min-content}
+@media(max-width:370px){:root .hhero .hmap{grid-template-columns:minmax(72px,96px) minmax(0,1fr);gap:10px}}
+:root .hero.hhero .hmv{margin-top:14px}
+@media(max-width:370px){:root .hero.hhero .hmv{flex-wrap:wrap}:root .hero.hhero .hmv>span{flex:1 1 70%}:root .hero.hhero .hmv .btn{margin-left:30px}}
 :root .hhero .hmus li,:root .hhero .hmus li+li{border:0}
 :root .hhero .hmus small{font-size:14px;color:var(--mut);font-family:var(--body);font-weight:500}
 .hgo{margin-top:auto}
