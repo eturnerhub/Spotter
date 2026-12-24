@@ -1,17 +1,17 @@
 import re
 t=open('src/index.tpl.html').read()
 # disc and stage come before core: core reads your saved data while loading, and checks it against their lists (DISC, SPORT, LSTAGE)
-APP=['icons','disc','stage','core','plan','coach','auto','planner','builder','build','today','queue','recov','loadouts','views','body','missed','change','activity','food','events']
+APP=['icons','disc','stage','lists','core','plan','coach','auto','modes','burn','appview','autopilot','impact','gearfx','looks','locker','edit','menu','planner','builder','build','today','queue','recov','loadouts','views','body','missed','change','health','activity','food','events']
 # load order guard: core.js reads your saved data the moment it loads, and its cleaner (sanitize) uses names from disc.js and
 # stage.js, so those must come first; events.js starts the app, so it comes last. (December 2026: core loaded before stage
 # and every open failed to read saved data.)
-assert APP.index('disc')<APP.index('core') and APP.index('stage')<APP.index('core') and APP[-1]=='events', 'app load order'
+assert APP.index('disc')<APP.index('core') and APP.index('lists')<APP.index('core') and APP.index('stage')<APP.index('core') and APP[-1]=='events', 'app load order'
 DATA_FILES=['data.js','data_more.js','data_flow.js','data_rec.js','data_next.js','data_gym.js','data_skills.js','data_kb_band.js','data_cardio_rec.js']
 assert DATA_FILES[0]=='data.js' and DATA_FILES.index('data_more.js')<DATA_FILES.index('data_gym.js') and DATA_FILES.index('data_gym.js')<DATA_FILES.index('data_skills.js') and DATA_FILES.index('data_skills.js')<DATA_FILES.index('data_kb_band.js') and DATA_FILES.index('data_kb_band.js')<DATA_FILES.index('data_cardio_rec.js'), 'data load order'
 parts={'DATA':'\n'.join(open('src/'+f).read() for f in DATA_FILES),
        'FIG':'\n'.join(open('src/'+f).read() for f in ('fig3d.js','heatmap.js','figmesh.js','figbody.js','figkit.js','figgl.js','fighero.js')),
        'APP':'\n'.join(open('src/app/%s.js'%f).read() for f in APP),
-       'THEME':open('src/theme.css').read()+'\n'+open('src/fighero.css').read()}
+       'THEME':'\n'.join(open('src/'+f).read() for f in ('theme.css','fighero.css','looks.css','screens.css'))}
 for f in ('anim_gym.js','anim_skills_kb.js','anim_next.js','anim_cardio.js','anim_reach.js'): parts['DATA']+='\n'+open('src/'+f).read()   # animation clips: after every data file, before core.js stubs moves with none; anim_gym.js first (it holds the shared helpers)
 for k,v in parts.items(): t=t.replace('/*%s*/'%k, v)
 open('dist/index.html','w').write(t)

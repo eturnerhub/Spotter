@@ -87,33 +87,14 @@ function addWaterOz(d,delta){ d=d||ui.date||todayISO(); const u=snapshot();
   toast(delta>0? `+${delta} oz water logged (${F.w} oz today).`: `Water updated (${F.w} oz).`, u); }
 
 /* ---------- Diet Hero Pane (same 4-part height & structure as Workout Hero for flicker-free swiping) ---------- */
-function dietHeroPane(d){ const ft=foodTargets(d), tot=foodTotals(d), dm=S.prof.dietMode||'full';
-  const rem=ft.cal-tot.cal, pct=Math.min(100,Math.round(tot.cal/Math.max(1,ft.cal)*100));
-  const proTgt=Math.round((ft.pro[0]+ft.pro[1])/2), waterTgtOz=Math.round(ft.water*33.8);
-  const wDispStr= S.unit==='kg'? `${(tot.w*0.02957).toFixed(1)}L`: `${tot.w} oz`;
-  const wTgtStr= S.unit==='kg'? `${ft.water}L`: `${waterTgtOz} oz`;
-  const tag= ft.actKcal? `+${ft.actKcal} activity`: ft.lact? 'Lactation buffer': ft.preg? 'Pregnancy': ft.teen? 'Growth fueling': ft.lose? 'Fat-loss target': ft.gain? 'Building target': 'Training target';
-  const headline= tot.n? (rem>=0? `${rem.toLocaleString()} kcal left`: `${Math.abs(rem).toLocaleString()} kcal over`): `${ft.cal.toLocaleString()} kcal`;
-  const pills=[[tot.cal.toLocaleString(),'eaten'],[ft.cal.toLocaleString(),'target'],[wDispStr,'water']];
-  const bar=(name,cur,tgt,unitTxt,cls)=>{ const bp=Math.min(100,Math.round(cur/Math.max(1,tgt)*100));
-    return `<div class="dmac ${cls}"><span><b>${name}</b><small>${cur} / ${tgt}${unitTxt}</small></span><i class="hwb"><b style="width:${bp}%"></b></i></div>`; };
-  const macs= dm==='simple'
-    ? bar('Protein',tot.p,proTgt,'g','m-pro') + bar('Water',tot.w,waterTgtOz,' oz','m-wat') + bar('Calories',tot.cal,ft.cal,' kcal','m-cal')
-    : bar('Protein',tot.p,proTgt,'g','m-pro') + bar('Carbs',tot.c,ft.carb,'g','m-carb') + bar('Fat',tot.f,ft.fat,'g','m-fat');
-  const logLine= tot.n
-    ? `${plural(tot.n,'item')} logged today · ${tot.p}g protein · ${wDispStr} / ${wTgtStr} water`
-    : `Goal: ${ft.pro[0]}–${ft.pro[1]}g protein · ${wTgtStr} water. Tap below to count what you eat.`;
-  return `<section class="hero dhero">
-    <div class="hhtop"><div><p class="eyebrow">Daily fueling · ${esc(tag)}</p>
-      <h1>${esc(headline)}</h1></div>
-      <div class="hpills">${pills.map(([a,b])=>`<span><b>${a}</b><small>${b}</small></span>`).join('')}</div></div>
-    <div class="dcalbar"><div class="dcalh"><span>Calorie progress</span><b>${pct}%</b></div><i class="hwb dcal-b"><b style="width:${pct}%"></b></i></div>
-    <div class="dmacs">${macs}</div>
-    <p class="dnote">${esc(logLine)}</p>
-    <button class="btn go dgo" data-act="foodopen" data-d2="${d}" data-tab="add">${tot.n? '+ Log food or meal': '+ Log your first meal'}</button>
-    <div class="hacts"><button class="hbtn" data-act="wateradd" data-d2="${d}" data-oz="8">${ico('plus')}<span>+8 oz water<small>${esc(wDispStr)} of ${esc(wTgtStr)}</small></span></button>
-      <button class="hbtn" data-act="foodopen" data-d2="${d}" data-tab="log">${ico('list')}<span>${tot.n? `Today's log (${tot.n})`: 'View log'}<small>Edit meals &amp; water</small></span></button></div>
-  </section>`; }
+function dietHeroPane(d){ const ft=foodTargets(d), tot=foodTotals(d), full=S.prof.dietMode!=='simple', rem=ft.cal-tot.cal, kg=S.unit==='kg', oz=Math.round(ft.water*33.8);
+  const why= ft.burnKcal? `${ft.burnKcal} added for your workout`: ft.actKcal? `${ft.actKcal} added for your activity`: ft.lact? 'Extra for breastfeeding': ft.preg? 'Extra for pregnancy': ft.teen? 'Enough to grow on': ft.lose? 'Set to lose fat': ft.gain? 'Set to build': 'Set for your training';
+  const bar=(n,v,pct)=>`<li><span>${n}</span><i class="lbar"><b style="width:${Math.min(100,Math.round(pct*100))}%"></b></i><small>${v}</small></li>`;
+  return `<section class="hero dhero hhero"><p class="hgr">Food ${d===todayISO()?'today':esc(nice(d,{weekday:'long'}))}</p>
+    <h1>${tot.n? `${Math.abs(rem).toLocaleString()}`: ft.cal.toLocaleString()} <small>kcal ${tot.n? (rem>=0? 'left': 'over'): 'to eat'}</small></h1><p class="hline">${esc(why)}</p>
+    <ul class="hwl dbars">${bar('Calories',`${tot.cal.toLocaleString()} of ${ft.cal.toLocaleString()}`,tot.cal/ft.cal)}${bar('Protein',`${tot.p} of ${ft.pro[0]} g`,tot.p/ft.pro[0])}${full? bar('Carbs',`${tot.c} of ${ft.carb} g`,tot.c/ft.carb)+bar('Fat',`${tot.f} of ${ft.fat} g`,tot.f/ft.fat): ''}${bar('Water',kg? `${(tot.w*.02957).toFixed(1)} of ${ft.water} L`: `${tot.w} of ${oz} oz`,tot.w/oz)}</ul>
+    <div class="hgo"><button class="btn go dgo" data-act="foodopen" data-d2="${d}" data-tab="add">Log food</button>
+    ${hRow(hAct(`data-act="wateradd" data-d2="${d}" data-oz="8"`,'drop','Add water',kg?'240 ml':'8 oz'),hAct(`data-act="foodopen" data-d2="${d}" data-tab="log"`,'list',tot.n?'Today\'s log':'Food log',tot.n?plural(tot.n,'item'):'Empty'),hActivity(d))}</div></section>`; }
 
 /* ---------- Offline Food & Calorie Counter Sheet ---------- */
 function foodFiltered(q){ q=String(q||'').trim().toLowerCase();

@@ -188,7 +188,7 @@ bike_ride:{name:'Bike', cat:'Cardio', ph:'cardio', warm:1, cardio:1, lo:1, eq:'b
     // the feet go round a true circle of 16
     keys:[0,1,2,3,4,5,6,7].map(k=>{ const a=k*Math.PI/4, p=s=>({to:[129+16*s*Math.sin(a),155-16*s*Math.cos(a),10],k:1,f:80}), h={to:[159,89.5,13],pole:[-.2,1,.3]}; return {hip:[112,110], t:158, n:-4, cv:14, rl:1.2*Math.sin(a+.6), aN:h, aF:h, lN:p(1), lF:p(-1)}; }), tAB:.6, tBA:.6, hA:0, hB:0, lAB:'Pedal', lBA:'Pedal'}},
 
-rowing:{name:'Rowing machine', cat:'Cardio', ph:'cardio', warm:1, cardio:1, lo:1, eq:'bw', type:'time', def:{sets:1,sec:600,wt:'bw'},
+rowing:{name:'Rowing machine (Erg)', cat:'Cardio', ph:'cardio', warm:1, cardio:1, lo:1, eq:'bw', type:'time', def:{sets:1,sec:600,wt:'bw'},
   m:{}, hm:{upper_back:.5, lats:.25, quads:.5, glutes:.25}, wk:['Heart and lungs','Back and legs'], tempo:'Push with legs, then pull',
   setup:['Feet strapped in, knees bent, arms straight, holding the handle.'],
   cues:['Push with your legs first.','Then lean back slightly and pull the handle to your lower ribs.','Return in reverse: arms, then lean forward, then bend your knees.'],

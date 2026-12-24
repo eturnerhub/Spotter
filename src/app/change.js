@@ -65,6 +65,9 @@ const roughOpts=()=>Object.entries(ROUGH).filter(([k,x])=>!x.cyc||(S.prof.cyc&&S
 const roughOf=d=>{ const X=S.dayx[d]||{}; return X.per==='c'? 'pc': X.per==='e'? 'pe': X.hard===2? 'hard': X.hard===1? 'feet': X.energy==='lo'? 'lo': ''; };
 function roughSet(d,v){ const Y=Object.assign({},S.dayx[d]||{}); delete Y.hard; delete Y.energy; delete Y.per; if(v) Object.assign(Y,ROUGH[v].x);
   if(Object.keys(Y).length) S.dayx[d]=Y; else delete S.dayx[d]; delete S.gen[d]; }
+// how the day feels, as one answer: the choices above, plus Great (energy up) and Normal
+const FEELN={hi:'Feeling great'}, feelOf=d=>roughOf(d)||((S.dayx[d]||{}).energy==='hi'? 'hi': '');
+function feelSet(d,v){ roughSet(d,ROUGH[v]? v: ''); if(v==='hi') S.dayx[d]=Object.assign({},S.dayx[d]||{},{energy:'hi'}); unlockDay(d); }
 function openRough(d){ const U= ui.rough&&ui.rough.d===d? ui.rough: (ui.rough={d,v:''}), cur=roughOf(d), v=U.v||cur;
   const card= U.v&&U.v!==cur? tcard({ic:'body',h:ROUGH[U.v].h,why:ROUGH[U.v].why,P:preview(d,()=>roughSet(d,U.v)),applyAct:`data-act="roughok" data-d2="${d}"`,applyTxt:'Apply to today',keepAct:'data-act="roughno"'}): '';
   openSheet(`<div class="shh"><h2>How's today going?</h2><button class="btn ghost sm" data-act="close">Close</button></div>

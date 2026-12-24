@@ -58,7 +58,7 @@ with sync_playwright() as p:
       S.weighIns = [{d: addD(d, -21), lb: 145}, {d: d, lb: 146}];
       const ft = foodTargets(d);
       const cw = cardioWhy();
-      const bh = bodyHero(trainCtx());
+      const bh = aheadCard();
       const items = itemsFor(d);
       const lift = work(items);
       const badTeen = items.filter(it => !(EX[it.ex].inc && EX[it.ex].inc.teen_ok === 1)).map(it => it.ex);
@@ -204,7 +204,10 @@ with sync_playwright() as p:
       const lag = lagging({chest:10,lats:10,upper_back:10,side_delts:10,rear_delts:10,biceps:10,triceps:10,abs:10});
       const sh = shortOf({chest:10,lats:10,upper_back:10,side_delts:10,rear_delts:10,biceps:10,triceps:10,abs:10});
       const homeW = homeWeekSummary(d);
-      const shapeH = shapeCard(ws, T, trainDows(), autoSeq(trainDows().length));
+      // what the pages themselves say: the week and this block on Train, the balance and the map on Health
+      const said = v => { go(v); if(v==='progress'){ ui.healthTab='body'; render(); } return $('#main').innerText; };
+      const legWord = /\\b(legs|quads|glutes|hamstrings|calves)\\b/i;
+      const planSays = (said('plan').match(legWord)||[''])[0], healthSays = (said('progress').match(legWord)||[''])[0];
       return {
         legTargets,
         emptyDays,
@@ -215,7 +218,7 @@ with sync_playwright() as p:
         emptyTry,
         lag, sh,
         homeHidesLegs: !homeW.includes('>Legs<'),
-        planHidesLegs: !shapeH.includes('<h4>Legs</h4>'),
+        planHidesLegs: !planSays && !healthSays, planSays, healthSays,
         sampleToday: todayItems.map(it => [phaseOf(it), EX[it.ex].name])
       };
     })()""")
@@ -223,7 +226,7 @@ with sync_playwright() as p:
     ok(len(t3['emptyDays']) == 0 and t3['weekCount'] >= 15 and len(t3['badSeated']) == 0, f"Seated Mode: 100% of {t3['weekCount']} weekly moves (warm/lift/cardio/cool) are seated_ok (bad={t3['badSeated']}, empty={t3['emptyDays']})")
     ok(len(t3['badSwaps']) == 0, f"Seated Mode: 100% of swap candidates are seated_ok (bad={t3['badSwaps']})")
     ok(len(t3['badTry']) == 0 and len(t3['emptyTry']) == 0, f"Seated Mode: 100% of all 7-pillar Try-a-Session moves are seated_ok with >=3 moves (bad={t3['badTry']}, empty={t3['emptyTry']})")
-    ok(all(v == 0 for _, v in t3['legTargets']) and len(t3['lag']) == 0 and len(t3['sh']) == 0 and t3['homeHidesLegs'] and t3['planHidesLegs'], f"Seated Mode: lower-body targets 0 ({t3['legTargets']}), zero leg lagging ({t3['lag']}), Home & Plan hide Legs")
+    ok(all(v == 0 for _, v in t3['legTargets']) and len(t3['lag']) == 0 and len(t3['sh']) == 0 and t3['homeHidesLegs'] and t3['planHidesLegs'], f"Seated Mode: lower-body targets 0 ({t3['legTargets']}), zero leg lagging ({t3['lag']}), Home, Train & Health hide Legs ({t3['planSays']!r}, {t3['healthSays']!r})")
 
     # ---------- 4. One-Arm & One-Leg Modes + Single-Side Timer/Logging + Reload/Undo ----------
     t4 = J(pg, """(()=>{
@@ -310,7 +313,7 @@ with sync_playwright() as p:
       return {
         open: !!sh && !sh.hidden,
         hasTeen: txt.includes('Teen Mode'),
-        hasSenior: txt.includes('Senior / Longevity Mode'),
+        hasSenior: txt.includes('Senior Mode'),
         hasAdapt: txt.includes('Seated / Wheelchair') && txt.includes('One-Arm') && txt.includes('One-Leg'),
         clips
       };
@@ -329,9 +332,8 @@ with sync_playwright() as p:
       S.gen[d] = { name: 'Cached Lower', type: 'lower', mins: 45, light: 0, dl: 0,
         items: [{ id:'c1', ex:'pistol_squat', sets:3, reps:5, wt:'bw' }, { id:'c2', ex:'back_squat', sets:3, reps:8, wt:'135' }],
         pg: {}, why: [] };
-      // Open Body & Measurements sheet, change age to 68, call saveBody()
-      openBodySheet();
-      const hasBodyLink = ($('#sheet') && $('#sheet').textContent || '').includes('Senior, Teen & Adaptive Modes');
+      // On Fitness Profile, change age to 68, call saveBody()
+      go('profile');
       $('#bage').value = '68';
       saveBody();
       const cacheCleared = !S.gen[d];
@@ -342,16 +344,15 @@ with sync_playwright() as p:
       S.prof.seniorMode = 1; S.prof.seniorOff = 0; unlockUpcoming();
       const limExplicit = limSet(d);
       const explicitStrict = limExplicit.has('back_squat') && limExplicit.has('pistol_squat');
-      // Check Health tab card & Side Drawer label
-      closeSheet();
+      // One home for the modes: the Menu row (which says what's on), and nothing about them on Health
       go('progress');
-      const healthHasCard = ($('#main') && $('#main').textContent || '').includes('Age, adaptive & safety modes') && !!$('[data-act="safetyopen"]');
-      const drawerHasLabel = drawerHTML().includes('Limits, Age &amp; Adaptive Modes');
-      return { hasBodyLink, cacheCleared, pistolBlocked, backSquatKept, explicitStrict, healthHasCard, drawerHasLabel };
+      const healthClean = !$('#main [data-act="safetyopen"]') && !/life stage/i.test($('#main').textContent);
+      const menu = drawerHTML(), menuRow = menu.includes('data-r="safety"') && menu.includes('Safety &amp; Modes') && /Senior/.test(menu);
+      return { cacheCleared, pistolBlocked, backSquatKept, explicitStrict, healthClean, menuRow };
     })()""")
     ok(t7['cacheCleared'] and t7['pistolBlocked'] and t7['backSquatKept'], f"Age -> 68 via saveBody() immediately refreshes cached workout, blocks pistol squats/extreme skills, keeps back_squat for experienced 68yo ({t7})")
     ok(t7['explicitStrict'], f"Explicit Senior / Longevity Mode toggle enforces full senior_ok filtering even for experienced lifters ({t7['explicitStrict']})")
-    ok(t7['hasBodyLink'] and t7['healthHasCard'] and t7['drawerHasLabel'], f"Discoverability: Health tab card ({t7['healthHasCard']}), Body & Measurements shortcut ({t7['hasBodyLink']}), Drawer label ({t7['drawerHasLabel']})")
+    ok(t7['menuRow'] and t7['healthClean'], f"Modes live in one place: the Menu row names what's on ({t7['menuRow']}), and Health repeats none of it ({t7['healthClean']})")
 
     ok(len(errs) == 0, f"Zero runtime console errors ({errs})")
     b.close()

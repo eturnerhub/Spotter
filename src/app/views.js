@@ -23,18 +23,25 @@ function exRow(id,g,lim){ const ex=EX[id], ok=avail(id,g), lm=lim.has(id), main=
     ${tb?`<span class="tbadge">${esc(tb)}</span>`:''}
     ${help.length?`<span class="helps">${help.map(k=>`<i style="${mStyle(k)}">${esc(MUSCLES[k].name)}</i>`).join('')}</span>`:ex.warm&&ex.wk?`<small>${esc(ex.wk.join(', '))}</small>`:''}
     <small class="eq">${esc(gearText(id))}${gearOpt(id)?', weights optional':''}</small>${!ok?`<em>Not with ${esc(g.name)}</em>`:lm?'<em>Not in your plan for now</em>':''}</span></button>`; }
-function libResults(){ const g=gearOf(todayISO()), lim=limSet(), preg=pregOn(S.prof), ids=Object.keys(EX).filter(id=>libMatch(id,ui.libQ)&&(!ui.libG||libFam(id)===ui.libG)&&(ui.libAll||avail(id,g))&&!(preg&&(HEATX.includes(id)||COLDX.includes(id))));
+// two more filters sit in front of the muscle families: your favorites, and the moves you've set aside (or that don't suit you
+// this week). In those, each row has its own undo, and what your equipment can do doesn't hide anything
+const LIBOWN={fav:()=>Object.keys((S.pref||{}).like||{}), no:()=>prefNo()};
+function ownRow(id,k,g,lim){ return `<div class="ownr">${exRow(id,g,lim)}<button class="btn sm ghost" data-act="prefrm" data-k="${k}" data-ex="${id}">${k==='no'?'Bring back':'Remove'}</button></div>`; }
+function libResults(){ const g=gearOf(todayISO()), lim=limSet(), own=LIBOWN[ui.libG];
+  if(own){ const L=own().filter(id=>EX[id]&&libMatch(id,ui.libQ)); return L.length? `<section class="lfam"><p class="note">${ui.libG==='no'?'Spotter leaves these out of every workout.':'Spotter picks these first when they fit.'}</p><div class="lown">${L.map(id=>ownRow(id,ui.libG,g,lim)).join('')}</div></section>`
+    : `<p class="empty">${ui.libQ? 'None of them match that.': ui.libG==='no'? 'Nothing is set aside. When you swap a move out, you can ask Spotter not to pick it again.': 'No favorites yet. When you swap a move, or finish a workout, you can mark one to see more often.'}</p>`; }
+  const preg=pregOn(S.prof), ids=Object.keys(EX).filter(id=>libMatch(id,ui.libQ)&&(!ui.libG||libFam(id)===ui.libG)&&(ui.libAll||avail(id,g))&&!(preg&&(HEATX.includes(id)||COLDX.includes(id))));
   if(!ids.length) return `<p class="empty">No exercises match${ui.libAll?'':` with ${esc(g.name)}`}.${ui.libAll?'':' <button class="btn sm ghost" data-act="liball">Show everything</button>'}</p>`;
   return LFAM.map(([f,n])=>{ const list=ids.filter(id=>libFam(id)===f); if(!list.length) return '';
     if(['warm','cardio','cool'].includes(f)) return `<section class="lfam f-${f}"><h2>${n}<small>${list.length}</small></h2><div class="lmus lph"><div class="lgrid">${list.map(id=>exRow(id,g,lim)).join('')}</div></div></section>`;
     const ms=MKEYS.filter(m=>GRP(m)===f).sort((a,b)=>mcol(b)-mcol(a));
     return `<section class="lfam f-${f}"><h2>${n}<small>${list.length}</small></h2>${ms.map(m=>{ const L=list.filter(id=>mainM(id)===m); if(!L.length) return '';
       return `<section class="lmus" style="${mStyle(m)}"><h3><i></i>${esc(MUSCLES[m].name)}<small>${L.length}</small></h3><p class="mfn">${esc(MUSCLES[m].fn)}</p><div class="lgrid">${L.map(id=>exRow(id,g,lim)).join('')}</div></section>`; }).join('')}</section>`; }).join(''); }
-function viewExercises(){ const g=gearOf(todayISO());
-  return `<header class="phd mast m-lib">${pageHead('list','Library','Exercises','gold')}<p class="meta">${Object.keys(EX).length} moves, sorted by the muscle each one works most. Tap any one to see how it's done.</p></header>
+function viewExercises(){ const g=gearOf(todayISO()), n=k=>LIBOWN[k]().filter(id=>EX[id]).length, own=(k,lab)=>`<button class="chip" data-act="libg" data-g="${k}" aria-pressed="${ui.libG===k}">${ico(k==='fav'?'star':'minus')}${lab}${n(k)?` <small>${n(k)}</small>`:''}</button>`;
+  return `<header class="phd"><h1>Exercises</h1><p class="meta">${Object.keys(EX).length} moves. Tap one to see how it's done.</p></header>
     <div class="libbar"><input class="search" id="lq" type="search" placeholder="Search by name or muscle" aria-label="Search exercises" value="${esc(ui.libQ)}"></div>
-    <div class="chips" role="group" aria-label="Show"><button class="chip" data-act="libg" data-g="" aria-pressed="${!ui.libG}">All</button>${LFAM.map(([k,n])=>`<button class="chip lc f-${k}" data-act="libg" data-g="${k}" aria-pressed="${ui.libG===k}">${n}</button>`).join('')}</div>
-    <label class="tgl inline"><input type="checkbox" data-act="libfit"${ui.libAll?'':' checked'}><span><b>Only what I can do with ${esc(g.name)}</b></span></label>
+    <div class="chips libf" role="group" aria-label="Show" data-keepx="libf"><button class="chip" data-act="libg" data-g="" aria-pressed="${!ui.libG}">All</button>${own('fav','Favorites')}${own('no','Set aside')}${LFAM.map(([k,n2])=>`<button class="chip lc f-${k}" data-act="libg" data-g="${k}" aria-pressed="${ui.libG===k}">${n2}</button>`).join('')}</div>
+    ${LIBOWN[ui.libG]?'':`<label class="tgl inline"><input type="checkbox" data-act="libfit"${ui.libAll?'':' checked'}><span><b>Only what I can do with ${esc(g.name)}</b></span></label>`}
     <div id="lres">${libResults()}</div>`; }
 
 /* ---------- the full guide for one exercise ---------- */
@@ -127,10 +134,10 @@ const badgeSVG=b=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[b
 // your best set on each exercise, by estimated strength (Epley) or most reps or seconds
 function bestLifts(){ const B={};
   for(const d of Object.keys(S.progress).sort()){ const l=S.progress[d].l; if(!l) continue;
-    for(const id in l) for(const x of l[id]){ if(!EX[x.e]||EX[x.e].warm) continue; const s=strengthOf(x), b=B[x.e];
-      if(!b){ B[x.e]={e:x.e,x,d,s,first:s,ups:0}; } else if(s>b.s+.01){ b.x=x; b.d=d; b.s=s; b.ups++; } } }
+    for(const id in l) for(const x of l[id]){ if(!EX[x.e]||EX[x.e].warm) continue; const s=strengthOf(x), bk=x.e+(x.lv?'|lv':''), b=B[bk];
+      if(!b){ B[bk]={e:x.e,x,d,s,first:s,ups:0}; } else if(s>b.s+.01){ b.x=x; b.d=d; b.s=s; b.ups++; } } }
   return Object.values(B).sort((a,b)=>b.d.localeCompare(a.d)); }
-const bestTxt=x=> x.s!=null? `${x.s} sec`: x.w>0? `${wDisp(x.w)} × ${x.r}`: `${x.r} reps`;
+const bestTxt=x=> x.lv? `Level ${x.lv} × ${x.r}`: x.s!=null? `${x.s} sec`: x.w>0? `${wDisp(x.w)} × ${x.r}`: `${x.r} reps`;
 /* ---------- Progress: how consistent you've been, and whether you're getting stronger ---------- */
 // each week of the month: one square per planned workout (done, missed, today or still to come), plus any extra workouts
 function monthWeeks(a,b,L){ const today=todayISO(), out=[];
@@ -170,13 +177,7 @@ function coachWhyCard(){ const R=RX(), w=R.why.slice(0,6);
     <ul class="whyl"><li>${ico('chart')}<div><b>Weekly volume</b><span>${esc(base)}</span></div></li>${w.map(([i,h,t])=>`<li>${ico(i)}<div><b>${esc(h)}</b><span>${esc(t)}</span></div></li>`).join('')}</ul>
     <p class="note">Changed an answer? Rebuild to fit your plan to it. Your logged workouts stay.</p><button class="btn ghost" data-act="rebuild">Rebuild my plan</button></section>`; }
 const hTxt=h=> S.unit==='kg'? Math.round(h*2.54)+' cm': `${Math.floor(h/12)} ft ${h%12} in`;
-function gearCard(g){ const eq=gearOf(todayISO()).id===g.id;
-  return `<li><button class="gcard" data-act="golo" data-g="${g.id}">${loIcon(g)}<span><b>${esc(g.name)}${eq?' <em class="gnow">In use today</em>':g.id===S.gear.def?' <em class="gnow q">Usual</em>':''}</b><small>${esc(gearSum(g))}</small></span><i class="chev" aria-hidden="true">›</i></button></li>`; }
 /* the top of Profile: you, at a glance, as a scoreboard */
-function profCard(got,all){ const b=S.body||{}, kg=S.unit==='kg', h=b.hIn||0, lb=b.lb||0;
-  const ht= !h? '–': kg? `${Math.round(h*2.54)}<i>cm</i>`: `${Math.floor(h/12)}<i>′</i>${Math.round(h%12)}<i>″</i>`;
-  const wt= !lb? '–': kg? `${Math.round(lb*.4536)}<i>kg</i>`: `${Math.round(lb)}<i>lb</i>`;
-  return `<div class="pcard"><div><b>${ht}</b><span>height</span></div><div><b>${wt}</b><span>weight</span></div><div><b>${S.prof.days||'–'}<i>days</i></b><span>a week</span></div><div><b>${got}<i>/${all}</i></b><span>badges</span></div></div>`; }
 /* Profile: every answer as one row (the question, and your answer under it), grouped the way the Exercises page groups
    moves. Tapping a row opens its choices with a line on what the answer changes. */
 const PQS={
@@ -201,66 +202,20 @@ const PQS={
 const pqVal=k=>{ const q=PQS[k], m=q.map(); if(q.multi){ const c=q.cur().filter(x=>m[x]); return c.length? listJoin(c.map(x=>m[x])): 'None'; }
   const v= q.get? q.get(): (S.prof[k]||q.def); return m[v]||(q.mob?'Not checked yet':'Not set'); };
 const pqRow=k=>`<button class="zrow prow" data-act="pq" data-q="${k}"><span class="zi"><b>${esc(PQS[k].h)}</b><small>${esc(pqVal(k))}</small></span><i class="chev" aria-hidden="true">›</i></button>`;
-function openPQ(k){ const q=PQS[k], m=q.map(), cur= q.multi? q.cur(): (q.get? q.get(): (S.prof[k]||q.def)); ui.pq=k;
+function openPQ(k){ const draft=['limits','focus'].includes(k); if(draft) editStart(); const q=PQS[k], m=q.map(), cur= q.multi? q.cur(): (q.get? q.get(): (S.prof[k]||q.def)); ui.pq=k;
   const opts=Object.entries(m).map(([v,n])=>{ const on= q.multi? cur.includes(v): String(cur)===String(v);
     const extra= k==='limits'&&on&&LIMIT_FACTS[v]? `<small>Left out: ${esc(LIMIT_FACTS[v].avoid)}. Built up: ${esc(LIMIT_FACTS[v].build)}</small>`: '';
     return `<button class="opt${on?' on':''}" ${q.multi? `data-act="${q.act}" data-${q.key}="${v}"`: `data-act="pqset" data-f="${k}" data-v="${v}"`} aria-pressed="${on}"><span><b>${esc(n)}</b>${extra}</span>${on?`<em>${ico('check')}</em>`:''}</button>`; }).join('');
-  openSheet(`<div class="shh"><h2>${esc(q.h)}</h2><button class="btn ghost sm" data-act="close">${q.multi?'Done':'Close'}</button></div>
+  openSheet(`<div class="shh"><h2>${esc(q.h)}</h2>${draft?'':`<button class="btn ghost sm" data-act="close">${q.multi?'Done':'Close'}</button>`}</div>
     <p class="note">${esc(q.s)}${q.multi?' Pick any that fit.':''}</p><div class="optl">${opts}</div>
     ${k==='limits'?`<p class="note">${esc(PAIN_RULE)} This is general guidance, not medical advice.</p>`:''}
     ${k==='cardio'? (()=>{ const C=cardioWhy(); return `<div class="rinfo${C.fatJob?' rk':''}">${ico('heart')}<p>${C.fatJob? `<b>Cardio is doing a job for you.</b> With fat to lose, your plan has about ${C.wk} minutes a week. Less or off is fine, but fat comes off slower. If it's the effort you mind, rate a workout's cardio as too much and pick easier: steady instead of bursts.`: `<b>You're lean,</b> so cardio here is mostly for your heart. Less is fine.`}</p></div>`; })(): ''}
-    ${q.mob?`<p class="note">Any answer but the first swaps the moves that need this position for ones you can do now, adds the stretches or strength work that make it easier, and asks you to check again in three weeks.</p>`:''}`); }
+    ${q.mob?`<p class="note">Any answer but the first swaps the moves that need this position for ones you can do now, adds the stretches or strength work that make it easier, and asks you to check again in three weeks.</p>`:''}${draft?impactBar():''}`,()=>openPQ(k)); }
 // the three movement checks in one sheet (for anyone who set up before they existed)
 function openMob(){ ui.pq='mob'; const m=S.prof.mob||{};
   openSheet(`<div class="shh"><h2>How you move</h2><button class="btn ghost sm" data-act="close">Done</button></div>
     <p class="note">Try each one for a second. Spotter picks moves you can get into today, and adds the stretches or strength work that make the rest easier.</p>
     ${Object.entries(POS).map(([k,P])=>`<p class="lbl lq">${esc(P.n)}<small>${esc(P.q)}</small></p><div class="chips stack" role="group">${Object.entries(P.opt).map(([v,n])=>`<button class="chip" data-act="pmob" data-k="${k}" data-v="${v}" aria-pressed="${m[k]===v}">${esc(n)}</button>`).join('')}</div>`).join('')}`); }
-// the moves you set aside, and your favorites: each one can come back (or stop being a favorite) here
-function openPrefs(kind){ ui.pq='pref'+kind; const no=kind==='no', ks=Object.keys(no? S.pref.no: S.pref.like).filter(k=>EX[k]), why={dis:"You didn't like it",hurt:'It hurt',pos:"Couldn't get into position"};
-  openSheet(`<div class="shh"><h2>${no?'Moves set aside':'Favorite moves'}</h2><button class="btn ghost sm" data-act="close">Done</button></div>
-    <p class="note">${no? 'Spotter leaves these out of your plans. Bring one back and it can show up again.': 'Spotter picks these more often when they fit the day. Add one by liking it at the end of a workout.'}</p>
-    ${ks.length? `<ul class="alist">${ks.map(k=>`<li><span class="athumb">${figSVG(k,1)}</span><div><b>${esc(EX[k].name)}</b><small>${no? esc(why[S.pref.no[k]]||''): esc(mList(Object.keys(EX[k].m).filter(m=>EX[k].m[m]>=1&&MUSCLES[m]).slice(0,2)))}</small></div><div class="ab"><button class="btn sm ghost" data-act="prefrm" data-k="${kind}" data-ex="${k}">${no?'Bring back':'Remove'}</button></div></li>`).join('')}</ul>`: `<p class="note">${no?'None right now.':'None yet.'}</p>`}`); }
-function viewProfile(){ const p=S.prof, b=S.body, B=badgeList(), got=B.filter(x=>x.got), next=B.filter(x=>!x.got).sort((x,y)=>y.have/y.need-x.have/x.need);
-  const zone=(ic,h,tone,sub,keys)=>`<section class="card zone">${ttl(ic,h,tone,sub)}<div class="zrows">${keys.map(pqRow).join('')}</div></section>`;
-  return `<header class="phd mast m-prof">${pageHead('user','Your profile',S.prof.name?esc(S.prof.name):'Profile','ac')}<p class="meta">Everything Spotter knows about you. Every answer here changes your plan.</p>${profCard(got.length,B.length)}</header>
-  <div class="cols"><div>
-    <section class="card zone">${ttl('user','About you','ac','Sets your food targets, figures and progress estimates')}
-      <div class="zrows buildc pfields">
-        <label class="zrow pf"><b>First name</b><input id="bname" maxlength="20" autocomplete="given-name" value="${esc(p.name||'')}" placeholder="So the coach can greet you"></label>
-        <label class="zrow pf"><b>Height</b>${S.unit==='kg'? `<span class="two"><input id="bcm" type="number" inputmode="numeric" min="137" max="229" value="${Math.round(b.hIn*2.54)}">cm</span>`:
-          `<span class="two"><select id="bft" aria-label="Feet">${[4,5,6,7].map(n=>`<option${n===Math.floor(b.hIn/12)?' selected':''}>${n}</option>`).join('')}</select>ft<select id="bin" aria-label="Inches">${[...Array(12).keys()].map(n=>`<option${n===b.hIn%12?' selected':''}>${n}</option>`).join('')}</select>in</span>`}</label>
-        <label class="zrow pf"><b>Weight</b><span class="two"><input id="blb" type="number" inputmode="decimal" value="${fmt(toU(b.lb))}">${unit()}</span></label>
-        <label class="zrow pf"><b>Sex</b><select id="bsex"><option value="">Rather not say</option><option value="m"${p.sex==='m'?' selected':''}>Male</option><option value="f"${p.sex==='f'?' selected':''}>Female</option><option value="x"${p.sex==='x'?' selected':''}>Another</option></select></label>
-        <label class="zrow pf"><b>Age</b><input id="bage" type="number" inputmode="numeric" min="13" max="100" value="${p.age||''}" placeholder="Optional"></label></div>
-      <p class="note">Body fat, frame and muscle live with your figure on the Body page.</p></section>
-    <section class="card zone">${ttl('spark','How Spotter works for you','ac','Your starting point, and how hard your days already are')}<div class="zrows">
-      <button class="zrow prow" data-act="kindopen"><span class="zi"><b>How hands-on</b><small>${esc(KINDS[kindOf()].n)}</small></span><i class="chev" aria-hidden="true">›</i></button>
-      <button class="zrow prow" data-act="trainopen"><span class="zi"><b>What you train</b><small>${esc(trainLine())}</small></span><i class="chev" aria-hidden="true">›</i></button>
-      <button class="zrow prow" data-act="stageopen"><span class="zi"><b>Cycle and life stage</b><small>${esc(lifeLine())}</small></span><i class="chev" aria-hidden="true">›</i></button>
-      <button class="zrow prow" data-act="safetyopen"><span class="zi"><b>Age, adaptive &amp; safety modes</b><small>${esc(inclusiveLine())}</small></span><i class="chev" aria-hidden="true">›</i></button>
-      <button class="zrow prow" data-act="lifeopen"><span class="zi"><b>Your daily life</b><small><i class="lfdot" style="--lc:${lifeBand(lifeOf()).c}"></i>${lifeOf()} of 10: ${esc(lifeBand(lifeOf()).n)}${(S.prof.lifeT||[]).length?`, ${esc(listJoin(S.prof.lifeT.map(t=>LIFE_T[t].toLowerCase())))}`:''}</small></span><i class="chev" aria-hidden="true">›</i></button></div></section>
-    ${zone('up','Where you\'re starting','push','Picks which version of each move you get, and where the reps start',['exp','push','pull','jog'])}
-    ${zone('body','How you move','gold','Picks moves your body can get into today, and works on the rest',['hinge','squat','ovh'])}
-    ${zone('body','What to work on','legs','Where your sets and stretches go',['focus','tight','limits'])}
-    <section class="card zone">${ttl('heart','Your moves','push','What you liked, and what you set aside')}<div class="zrows">
-      <button class="zrow prow" data-act="prefs" data-k="like"><span class="zi"><b>Favorites</b><small>${(n=>n?plural(n,'move'):'Like moves at the end of a workout')(Object.keys(S.pref.like).length)}</small></span><i class="chev" aria-hidden="true">›</i></button>
-      <button class="zrow prow" data-act="prefs" data-k="no"><span class="zi"><b>Set aside</b><small>${(n=>n?plural(n,'move'):'None')(Object.keys(S.pref.no).length)}</small></span><i class="chev" aria-hidden="true">›</i></button></div></section>
-    ${zone('moon','Recovery','pull','How much training your body can bounce back from',['sleep','stress','eat','pro'])}
-    ${zone('heart','Around every workout','gold','A warm-up always comes first',['cardio','stretch'])}</div>
-  <div>
-    ${AUTO()? '': coachWhyCard()}
-    <section class="card zone">${ttl('home','Equipment','plain','One set for each place you train')}
-      <ul class="glist">${Object.values(S.gear.sets).map(gearCard).join('')}</ul><button class="btn ghost" data-act="golo">Manage equipment</button></section>
-    <section class="card zone">${ttl('flame','Badges','gold',`${got.length} of ${B.length} earned`)}
-      <div class="badges">${got.map(x=>`<div class="bdg got">${badgeSVG(x)}<b>${esc(x.n)}</b><small>${esc(x.d)}</small></div>`).join('')}
-      ${next.map(x=>`<div class="bdg"><span class="bpr" style="--p:${x.have/x.need}">${badgeSVG(x)}</span><b>${esc(x.n)}</b><small>${esc(x.d)}${x.need>1?`, ${x.have} of ${x.need}`:''}</small></div>`).join('')}</div></section>
-    <section class="card zone">${ttl('gear','Settings','plain')}
-      <div class="setl"><span>Units</span><div class="seg sm" role="group" aria-label="Units"><button data-act="unit" data-v="lb" aria-pressed="${S.unit==='lb'}">lb</button><button data-act="unit" data-v="kg" aria-pressed="${S.unit==='kg'}">kg</button></div></div>
-      <div class="setl"><span>Rest between sets<small>Big lifts about ${restSec({m:{quads:1,glutes:1},type:'reps'})} sec, smaller moves about ${restSec({m:{biceps:1},type:'reps'})}</small></span><span class="stepper"><button data-act="rest" data-d="-15" aria-label="Less rest">${PM(-1)}</button><output>${restLab()}</output><button data-act="rest" data-d="15" aria-label="More rest">${PM(1)}</button></span></div>
-      <label class="tgl"><input type="checkbox" data-act="sound"${S.sound?' checked':''}><span><b>Sounds</b><small>Countdowns, rest, side changes and moving between moves</small></span></label>
-      <p class="note">${esc(syncMsg)}</p>
-      <div class="lrow"><button class="btn ghost" data-act="bkdown">Download a backup</button><button class="btn ghost" data-act="bkopen">Restore a backup</button></div>
-      <button class="btn ghost" data-act="resetup">Run setup again</button></section></div></div>`; }
 /* backups: everything Spotter knows, as one file you keep. Moving to a new device or a new copy of the app is a
    download here and a restore there. */
 function backupText(){ return JSON.stringify(Object.assign(clone(S),{app:'spotter',savedAt:new Date().toISOString()})); }
@@ -294,7 +249,7 @@ function restoreBackup(txt){ let d=null; try{ d=JSON.parse(String(txt||'').trim(
   try{ S=sanitize(d); if(S.mode==='new') migrateMode(); S.prof.done=S.prof.done||1; }
   catch(e){ HOLDSAVE=false; S=was.S; return bad("That backup couldn't be read. Download a fresh one from the copy that has your data and try again."); }
   HOLDSAVE=false; LOADERR=null; dropRescue();
-  BUILD=calcBuild(S.body,false); ui.setup=null; persist(); closeSheet(); ui.view='today'; ui.date=todayISO(); render();
+  BUILD=calcBuild(S.body,false); ui.setup=null; claimUnlocks(); applyLook(); persist(); closeSheet(); ui.view='today'; ui.date=todayISO(); render();
   toast(`Restored. ${plural(Object.keys(S.progress).filter(x=>logCount(S.progress[x])).length,'workout')} and your profile are back.`, ()=>{
     S=was.S; LOADERR=was.err; BUILD=was.build; GENV++;
     try{ if(was.raw!=null) localStorage.setItem(KEY,was.raw); else localStorage.removeItem(KEY); if(was.rescue!=null) localStorage.setItem(KEY+':rescue',was.rescue); }catch(e){}
@@ -312,10 +267,9 @@ function saveBody(){ const b=S.body, g=id=>$('#'+id), p=S.prof, prevAge=+p.age||
   }
   BUILD=calcBuild(b,false); persist(); render();
   if(newAge!==prevAge){
-    if(!$('#sheet').hidden&&$('#bage')) reSheet(openBodySheet);
-    if(newAge>=60&&prevAge<60) toast('Age updated — Senior / Longevity Mode active. Workouts refreshed.');
-    else if(newAge>=13&&newAge<=17&&!(prevAge>=13&&prevAge<=17)) toast('Age updated — Teen Mode active (8–15 reps & growth-safe fueling).');
-    else toast('Age updated. Unstarted workouts refreshed.');
+    if(newAge>=60&&prevAge<60) toast('Age updated. Senior Mode is on, and your workouts match it.');
+    else if(newAge>=13&&newAge<=17&&!(prevAge>=13&&prevAge<=17)) toast('Age updated. Teen Mode is on: 8 to 15 reps, and food for growing.');
+    else toast('Age updated. Workouts you haven\'t started are up to date.');
   } }
 /* rebuild: show the new plan first, then replace on request */
 function openRebuild(days){ const g=S.gear.sets[S.gear.def], prof= days? Object.assign({},S.prof,{days}): S.prof, P=buildPlan(prof,g,S.body.focus), v=weekVol(P), los=[...new Set(P.week.filter(Boolean))];
@@ -360,7 +314,7 @@ function lifeSlider(P,v,tags){ v=+v||4; const b=lifeBand(v);
     ${v>=5?`<p class="lbl">Any of these?<small>Pick any that fit</small></p><div class="chips">${Object.entries(LIFE_T).map(([k,n])=>`<button class="chip" data-act="${P}lt" data-v="${k}" aria-pressed="${(tags||[]).includes(k)}">${esc(n)}</button>`).join('')}</div>`:''}</div>`; }
 function openKind(){ ui.pq='kind';
   openSheet(`<div class="shh"><h2>How hands-on Spotter is</h2><button class="btn ghost sm" data-act="close">Close</button></div>
-    <p class="note">Each one sets the parts around your workouts. You can still change any of them on Train.</p>${kindOpts(kindOf(),'kindset',cardioWhy().fatJob)}`); }
+    <p class="note">Each one sets the parts around your workouts. You can still change any of them in Edit plan.</p>${kindOpts(kindOf(),'kindset',cardioWhy().fatJob)}`); }
 function openLife(){ ui.pq='life';
   openSheet(`<div class="shh"><h2>Your daily life</h2><button class="btn ghost sm" data-act="close">Done</button></div>
     <p class="note">How hard your body works before you train. One rough day? Use the check-in on Home instead.</p>${lifeSlider('pl',lifeOf(),S.prof.lifeT)}`); }
@@ -473,104 +427,3 @@ function finishSetup(){ const U=ui.setup, d=U.d, u=snapshot();
   toast(U.keep?'All set. Your plan now fits your equipment.':S.prof.kind==='stretch'&&S.mode==='auto'? 'Your stretching plan is ready.': S.mode==='auto'?"Spotter's plan is ready. Every workout is built fresh for you.":'Your plan is ready.',u); }
 
 /* ---------- Top-Left Side Drawer (8 rows in 3 groups) ---------- */
-function drawerHTML(){ const g=gearOf(todayISO()), pf=PFOCUS[pfocusOf()], vr=VARIETY[varietyOf()], dows=trainDows();
-  const row=(r,ic,title,sub)=>`<button class="drow" data-act="drgo" data-r="${r}">${ico(ic)}<span><b>${esc(title)}</b><small>${esc(sub)}</small></span><i class="chev" aria-hidden="true">›</i></button>`;
-  return `<div class="drpan" role="dialog" aria-modal="true" aria-label="Menu">
-    <div class="drhd"><div class="brand">${LOGO}Spotter</div><button class="iconb sm" data-act="drawer-close" aria-label="Close menu">${ico('x')}</button></div>
-    <div class="drbody">
-      <section class="drgrp"><h4>Training Setup</h4>
-        ${row('gear','home','Equipment & Loadouts',`${g.name} · ${plural(Object.keys(S.gear.sets).length,'setup')}`)}
-        ${row('focus','spark','Focus & Variety',`${pf.n} · ${vr.n}`)}
-        ${row('sched','cal','Weekly Schedule & Mode',`${plural(dows.length,'day')} · ${S.prof.mins||30} min · ${AUTO()?"Spotter's plan":'Build my own'}`)}
-      </section>
-      <section class="drgrp"><h4>Body &amp; Safety</h4>
-        ${row('body','body','Body & Measurements',`${hTxt(S.body.hIn)} · ${fmt(toU(S.body.lb))} ${unit()}`)}
-        ${row('safety','heart','Limits, Age & Adaptive Modes',`${(S.prof.limits||[]).length? plural(S.prof.limits.length,'limit'): 'No joint limits'} · ${inclusiveLine()!=='Standard'? inclusiveLine(): lifeLine()}`)}
-      </section>
-      <section class="drgrp"><h4>App Settings</h4>
-        ${row('prefs','gear','Display & Coaching Preferences',`${S.unit} · Rest ${restLab().toLowerCase()}`)}
-        ${row('data','list','Data, Backups & Restore','Stored locally on this device')}
-        ${row('about','leaf','About & Wellness Disclaimer','Offline-first · General wellness')}
-      </section>
-    </div></div>`; }
-function openDrawer(){ const el=$('#drawer'); if(!el) return; ui.drawer=true; el.innerHTML=drawerHTML(); el.hidden=false; document.body.style.overflow='hidden'; const b=$('.menub'); if(b) b.setAttribute('aria-expanded','true'); const c=$('[data-act=drawer-close]',el); c&&c.focus({preventScroll:true}); }
-function closeDrawer(){ const el=$('#drawer'); ui.drawer=false; if(!el||el.hidden) return; el.hidden=true; el.innerHTML=''; if($('#sheet').hidden) document.body.style.overflow=''; const b=$('.menub'); if(b) b.setAttribute('aria-expanded','false'); }
-function openDrawerRoute(r){ closeDrawer();
-  if(r==='gear'){ ui.loSel=gearOf(ui.date).id; ui.loFrom=ui.view==='loadouts'?ui.loFrom:ui.view; ui.loDb=false; go('loadouts'); }
-  else if(r==='focus'){ openTrain(); }
-  else if(r==='sched'){ openSchedSheet(); }
-  else if(r==='body'){ openBodySheet(); }
-  else if(r==='safety'){ openSafetySheet(); }
-  else if(r==='prefs'){ openDisplayPrefs(); }
-  else if(r==='data'){ openDataSheet(); }
-  else if(r==='about'){ openAboutSheet(); } }
-function openSchedSheet(){ const dows=trainDows(), sp=S.prof.split in SPLITN? S.prof.split: 'auto';
-  openSheet(`<div class="shh"><h2>Weekly Schedule &amp; Mode</h2><button class="btn ghost sm" data-act="close">Done</button></div>
-    <p class="lbl">Plan mode</p>
-    <div class="seg sm wrap" role="group" aria-label="Plan mode"><button data-act="mode" data-v="auto" aria-pressed="${AUTO()}">Spotter's plan</button><button data-act="mode" data-v="custom" aria-pressed="${!AUTO()}">Build my own</button></div>
-    <p class="note sm">${AUTO()?'Spotter builds each session fresh from your recovery, logs, and time.':'You build named workouts and place them on days of the week.'}</p>
-    <p class="lbl">Training days</p>
-    <div class="dowpick sm" role="group" aria-label="Training days">${DOW.map((n,i)=>`<button data-act="adow" data-v="${i}" aria-pressed="${dows.includes(i)}">${n.slice(0,2)}</button>`).join('')}</div>
-    <p class="lbl">Minutes per workout</p>${minsSlider('amins',S.prof.mins||30)}
-    <p class="lbl">How to split the week</p>
-    <div class="chips sm" role="group" aria-label="Split">${Object.entries(SPLITN).map(([k,n])=>`<button class="chip" data-act="asplit" data-v="${k}" aria-pressed="${sp===k}">${n}</button>`).join('')}</div>
-    <label class="tgl"><input type="checkbox" data-act="l4"${S.light.every4?' checked':''}><span><b>Every 4th week lighter</b><small>3 building weeks, then 1 recovery week</small></span></label>
-    <p class="lbl">Your daily life</p>${lifeSlider('pl',lifeOf(),S.prof.lifeT)}`); }
-function openBodySheet(){ const p=S.prof, b=S.body;
-  openSheet(`<div class="shh"><h2>Body &amp; Measurements</h2><button class="btn ghost sm" data-act="close">Done</button></div>
-    <p class="note">Sets your figures, fueling targets, and progress estimates. Everything stays on this device.</p>
-    <div class="zrows buildc pfields">
-      <label class="zrow pf"><b>First name</b><input id="bname" maxlength="20" autocomplete="given-name" value="${esc(p.name||'')}" placeholder="So the coach can greet you"></label>
-      <label class="zrow pf"><b>Height</b>${S.unit==='kg'? `<span class="two"><input id="bcm" type="number" inputmode="numeric" min="137" max="229" value="${Math.round(b.hIn*2.54)}">cm</span>`:
-        `<span class="two"><select id="bft" aria-label="Feet">${[4,5,6,7].map(n=>`<option${n===Math.floor(b.hIn/12)?' selected':''}>${n}</option>`).join('')}</select>ft<select id="bin" aria-label="Inches">${[...Array(12).keys()].map(n=>`<option${n===b.hIn%12?' selected':''}>${n}</option>`).join('')}</select>in</span>`}</label>
-      <label class="zrow pf"><b>Weight</b><span class="two"><input id="blb" type="number" inputmode="decimal" value="${fmt(toU(b.lb))}">${unit()}</span></label>
-      <label class="zrow pf"><b>Sex</b><select id="bsex"><option value="">Rather not say</option><option value="m"${p.sex==='m'?' selected':''}>Male</option><option value="f"${p.sex==='f'?' selected':''}>Female</option><option value="x"${p.sex==='x'?' selected':''}>Another</option></select></label>
-      <label class="zrow pf"><b>Age</b><input id="bage" type="number" inputmode="numeric" min="13" max="100" value="${p.age||''}" placeholder="Optional"></label></div>
-    <div class="zrows"><button class="zrow prow" data-act="safetyopen"><span class="zi"><b>Senior, Teen &amp; Adaptive Modes</b><small>${esc(inclusiveLine(p))} · Tap to customize modes or joint limits</small></span><i class="chev" aria-hidden="true">›</i></button></div>
-    <div class="lrow"><button class="btn mint" data-act="gohealthbuild">Edit body fat &amp; build on Health</button></div>`); }
-function openSafetySheet(){ const p=S.prof, age=+p.age||0, teenAuto=age>=13&&age<=17, tOn=teenOn(p), sOn=seniorOn(p), ad=adaptOf(p), side=p.adaptSide==='l'?'l':'r';
-  openSheet(`<div class="shh"><h2>Limits, Age &amp; Adaptive Modes</h2><button class="btn ghost sm" data-act="close">Done</button></div>
-    <p class="note">Tell Spotter what to protect or adapt. Safe swaps happen automatically.</p>
-    <div class="zrows">
-      ${pqRow('limits')}
-      ${pqRow('tight')}
-      <button class="zrow prow" data-act="mobopen"><span class="zi"><b>How you move</b><small>Hinge, squat and overhead checks</small></span><i class="chev" aria-hidden="true">›</i></button>
-      <button class="zrow prow" data-act="stageopen"><span class="zi"><b>Women's health &amp; life stage</b><small>${esc(lifeLine())}</small></span><i class="chev" aria-hidden="true">›</i></button>
-    </div>
-    <p class="lbl">Age &amp; longevity modes</p>
-    <label class="tgl"><input type="checkbox" data-act="teenmode"${tOn?' checked':''}${teenAuto?' disabled':''}><span><b>Teen Mode (ages 13–17)</b><small>${teenAuto?'Auto-active for ages 13–17: controlled rep ranges (8–15), technique-first progression, and growth-safe fueling.':'Controlled rep ranges (8–15), technique-first progression, and growth-safe fueling (no weight-loss deficits).'}</small></span></label>
-    <label class="tgl"><input type="checkbox" data-act="seniormode"${sOn?' checked':''}><span><b>Senior / Longevity Mode (60+ or opt-in)</b><small>${age>=60?'Suggested for 60+: controlled tempo, longer joint warm-ups, and a brief balance primer. Respects your training experience.':'Controlled tempo, longer warm-ups, and a brief balance primer while respecting your experience level.'}</small></span></label>
-    <p class="lbl">Adaptive training mode</p>
-    <div class="chips sm" role="group" aria-label="Adaptive mode">${Object.entries(ADAPT_N).map(([k,n])=>`<button class="chip" data-act="adaptset" data-v="${k}" aria-pressed="${ad===k}">${esc(n)}</button>`).join('')}</div>
-    ${ad==='seated'?'<p class="note sm">Upper-body &amp; core training from a seated position. Weekly targets focus on upper body and core so lower-body muscles never show false warnings.</p>':''}
-    ${ad==='one_arm'||ad==='one_leg'?`<div class="setl"><span>Training side<small>${ad==='one_arm'?'Unilateral upper-body moves log cleanly as single-side':'Unilateral lower-body moves log cleanly as single-side'}</small></span><div class="seg sm" role="group" aria-label="Training side"><button data-act="adaptside" data-v="l" aria-pressed="${side==='l'}">Left</button><button data-act="adaptside" data-v="r" aria-pressed="${side==='r'}">Right</button></div></div>`:''}
-    <label class="tgl"><input type="checkbox" data-act="impactov"${p.impactOv?' checked':''}><span><b>Allow higher-impact cardio &amp; jumps</b><small>Overrides the automatic joint-friendly low-impact default (respects knee/back limits and Bone-Caution)</small></span></label>
-    <p class="note sm">${esc(PAIN_RULE)}</p>`); }
-function openDisplayPrefs(){
-  openSheet(`<div class="shh"><h2>Display &amp; Coaching Preferences</h2><button class="btn ghost sm" data-act="close">Done</button></div>
-    <div class="setl"><span>Units</span><div class="seg sm" role="group" aria-label="Units"><button data-act="unit" data-v="lb" aria-pressed="${S.unit==='lb'}">lb</button><button data-act="unit" data-v="kg" aria-pressed="${S.unit==='kg'}">kg</button></div></div>
-    <div class="setl"><span>Rest between sets<small>Big lifts ~${restSec({m:{quads:1,glutes:1},type:'reps'})}s, smaller moves ~${restSec({m:{biceps:1},type:'reps'})}s</small></span><span class="stepper"><button data-act="rest" data-d="-15" aria-label="Less rest">${PM(-1)}</button><output>${restLab()}</output><button data-act="rest" data-d="15" aria-label="More rest">${PM(1)}</button></span></div>
-    <label class="tgl"><input type="checkbox" data-act="sound"${S.sound?' checked':''}><span><b>Sounds</b><small>Countdowns, rest, side changes and moving between moves</small></span></label>
-    <div class="zrows">
-      <button class="zrow prow" data-act="kindopen"><span class="zi"><b>Coaching style</b><small>${esc(KINDS[kindOf()].n)}</small></span><i class="chev" aria-hidden="true">›</i></button>
-      ${pqRow('exp')}${pqRow('push')}${pqRow('pull')}${pqRow('jog')}
-      ${pqRow('sleep')}${pqRow('stress')}${pqRow('eat')}${pqRow('pro')}
-      <button class="zrow prow" data-act="prefs" data-k="like"><span class="zi"><b>Favorite moves</b><small>${(n=>n?plural(n,'move'):'None yet')(Object.keys(S.pref.like).length)}</small></span><i class="chev" aria-hidden="true">›</i></button>
-      <button class="zrow prow" data-act="prefs" data-k="no"><span class="zi"><b>Moves set aside</b><small>${(n=>n?plural(n,'move'):'None')(Object.keys(S.pref.no).length)}</small></span><i class="chev" aria-hidden="true">›</i></button>
-    </div>
-    <div class="lrow"><button class="btn ghost" data-act="resetup">Run setup again</button></div>`); }
-function openDataSheet(){ const n=Object.keys(S.progress).filter(d=>logCount(S.progress[d])).length;
-  openSheet(`<div class="shh"><h2>Data, Backups &amp; Restore</h2><button class="btn ghost sm" data-act="close">Done</button></div>
-    <p class="note">${esc(syncMsg)} You have ${plural(n,'logged workout')} saved on this device.</p>
-    <p class="note sm">Spotter has no server and no account. Download a backup file before clearing browser storage or moving to a new phone.</p>
-    <div class="lrow"><button class="btn mint" data-act="bkdown">Download a backup</button><button class="btn ghost" data-act="bkopen">Restore a backup</button></div>`); }
-function openAboutSheet(){
-  openSheet(`<div class="shh"><h2>About &amp; Wellness Disclaimer</h2><button class="btn ghost sm" data-act="close">Close</button></div>
-    <div class="aboutb">
-      <h4>100% local &amp; offline</h4>
-      <p>Everything you log in Spotter stays in your browser on this device. There is no server, no account, and no tracking. It works completely offline once loaded.</p>
-      <h4>General wellness, not medical advice</h4>
-      <p>Spotter offers general fitness coaching and nutrition estimates based on published exercise science. It is not medical advice, diagnosis, or physical therapy.</p>
-      <p>${esc(PAIN_RULE)}</p>
-      <p>If you are pregnant, recovering after birth, managing bone loss, or have a medical condition, check with your doctor, midwife, or physical therapist before changing how you train.</p>
-    </div>`); }

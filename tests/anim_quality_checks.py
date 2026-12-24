@@ -60,10 +60,13 @@ with sync_playwright() as p:
     for i in range(18): E(pg,"HERO.step(1)"); pg.wait_for_timeout(60)
     ok('it steps through all 18 muscles',st()['sel'] is not None,st()['sel'])
     # his and her figure: the picture changes everywhere, the numbers stay
-    num="JSON.stringify([bodyFat(S.body,S.prof),bodyModel(S.body,S.prof).ffmi,bodyModel(S.body,S.prof).mus])"; E(pg,"HERO.choose(null)"); n0=E(pg,num); f0=E(pg,"BUILD.f"); pg.click('.hwho [data-f=f]'); pg.wait_for_timeout(900)
-    ok('Female shows her on the Muscle map and in every exercise',E(pg,"BUILD.f")==1 and E(pg,"S.body.fig")=='f' and bool(E(pg,"HERO.on")) and pg.get_attribute('.hwho [data-f=f]','aria-pressed')=='true')
+    num="JSON.stringify([bodyFat(S.body,S.prof),bodyModel(S.body,S.prof).ffmi,bodyModel(S.body,S.prof).mus])"; E(pg,"HERO.choose(null)"); n0=E(pg,num); f0=E(pg,"BUILD.f")
+    # (the choice lives in Menu > Fitness Profile; the map wears it)
+    def figure(k): E(pg,"(openPage('profile',1),1)"); pg.wait_for_timeout(300); pg.click(f'[data-act=figset][data-v={k}]'); pg.wait_for_timeout(200); on=pg.get_attribute(f'[data-act=figset][data-v={k}]','aria-pressed')=='true'; E(pg,"(ui.healthTab='body',go('progress'),1)"); pg.wait_for_timeout(900); return on
+    fon=figure('f')
+    ok('Female shows her on the Muscle map and in every exercise',E(pg,"BUILD.f")==1 and E(pg,"S.body.fig")=='f' and bool(E(pg,"HERO.on")) and fon)
     ok('the choice changes the picture and none of your numbers',E(pg,num)==n0); ok('the choice is kept with your data',E(pg,"sanitize(JSON.parse(JSON.stringify(S))).body.fig")=='f')
-    pg.click('.hwho [data-f=m]'); pg.wait_for_timeout(900); ok('Male brings him back',E(pg,"BUILD.f")==0 and E(pg,num)==n0)
+    figure('m'); ok('Male brings him back',E(pg,"BUILD.f")==0 and E(pg,num)==n0)
     # the simulated joints: exact on each stored pose, nothing at rest, sane in between
     r=json.loads(E(pg,"""(()=>{ const bad=[]; for(const k of ['S','H','E','K']){ const P=FIGMESH.jd[k]; P.forEach((d,i)=>FB.MIX[k](d).forEach((w,j)=>{ if(Math.abs(w-(j===i-1?1:0))>.01) bad.push([k,i,j,w]); })); }
       const n=v=>{ const l=Math.hypot(...v); return v.map(x=>x/l); }; for(let i=0;i<400;i++){ const t=Math.acos(1-2*(i+.5)/400), p=Math.PI*(1+Math.sqrt(5))*i, d=n([Math.cos(p)*Math.sin(t),Math.cos(t),Math.sin(p)*Math.sin(t)]); for(const k of ['S','H']){ const w=FB.MIX[k](d); if(w.some(x=>!isFinite(x))||w.reduce((a,x)=>a+Math.abs(x),0)>4) bad.push([k,'dir',i]); } } return JSON.stringify(bad); })()""")); ok('the joint shapes mix cleanly for any direction',not r,r[:4])

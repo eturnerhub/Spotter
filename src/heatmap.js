@@ -34,12 +34,12 @@ const PARTS = {
 };
 const BODY = {};
 for(const side of ['front','back']) BODY[side] = PARTS[side].map(([m,pts])=>[m, smooth(pts)+smooth(mir(pts))]);
-const HEAT=[[0,[243,227,201]],[.3,[244,186,146]],[.55,[240,140,106]],[.8,[222,88,66]],[1,[200,55,45]]];
-function heat(v){
-  v=Math.max(0,Math.min(1,v));
-  for(let i=1;i<HEAT.length;i++){ if(v<=HEAT[i][0]){ const [a,ca]=HEAT[i-1],[b,cb]=HEAT[i]; const t=(v-a)/(b-a); return `rgb(${ca.map((c,j)=>Math.round(c+(cb[j]-c)*t)).join(',')})`; } }
-  return 'rgb(200,55,45)';
-}
+// how hard a muscle was worked, from a little (0) to a full week (1): four stops, read from the theme (--heat-1 to --heat-4 in
+// looks.css) so the map, the small bodies and the bars always agree. looks.js reads them again when the theme changes
+const HEAT={at:[0,.36,.72,1],c:[[124,107,224],[180,92,230],[238,79,164],[255,164,92]]};
+function readHeat(){ const s=getComputedStyle(document.body); for(let i=0;i<4;i++){ const m=/^#([0-9a-f]{6})$/i.exec(s.getPropertyValue('--heat-'+(i+1)).trim()); if(m) HEAT.c[i]=[0,2,4].map(k=>parseInt(m[1].slice(k,k+2),16)); } }
+function heatRGB(v){ v=Math.max(0,Math.min(1,v)); let i=1; while(i<3&&v>HEAT.at[i]) i++; const a=HEAT.at[i-1], t=(v-a)/(HEAT.at[i]-a); return HEAT.c[i-1].map((c,j)=>Math.round(c+(HEAT.c[i][j]-c)*t)); }
+const heat=v=>`rgb(${heatRGB(v).join(',')})`, heatHex=v=>'#'+heatRGB(v).map(x=>x.toString(16).padStart(2,'0')).join('');
 function bodySVG(vals,max,sel,colorFn){
   const sx=BUILD.sx;
   const g=(side,ox)=>{

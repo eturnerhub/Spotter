@@ -35,21 +35,25 @@ const IC={thumb:'M7.5 10.5v9h-3v-9zM7.5 10.5l3.6-6.3c1.4 0 2.4 1 2.1 2.5l-.6 3.8
   breath:'M3 9h11.5a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 3M3 17h6',
   leaf:'M5 19c0-8 5-13 14-14-1 9-6 14-14 14zM5 19l7-7',
   cal:'M4.5 6.5h15v13h-15zM4.5 10.5h15M9 3.5v4M15 3.5v4', list:'M5 4.5h14v15H5zM8.5 8.5h7M8.5 12h7M8.5 15.5h4', chart:'M4 19.5h16M6 15l4-4.5 3 3 5-6.5', user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20c1.4-3.6 4.3-5.5 7.5-5.5s6.1 1.9 7.5 5.5', trophy:'M8 4.5h8v4a4 4 0 0 1-8 0zM8 6.5H5.5a2.5 2.5 0 0 0 2.6 3M16 6.5h2.5a2.5 2.5 0 0 1-2.6 3M12 12.5v3.5M8.5 19.5h7M10 16h4v3.5h-4z', gear:'M12 9a3 3 0 1 0 0 6 3 3 0 1 0 0-6M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4L18 18M6 18l1.6-1.6M16.4 7.6L18 6',
+  star:'M12 3.6l2.5 5.3 5.8.8-4.2 4 1 5.8L12 16.7l-5.1 2.8 1-5.8-4.2-4 5.8-.8z', lock:'M6.5 11h11v8.5h-11zM8.7 11V8.2a3.3 3.3 0 0 1 6.6 0V11M12 14.4v2',
   minus:'M5 12h14', fwd:'M9 5l7 7-7 7', down:'M6 9l6 6 6-6', x:'M6.5 6.5l11 11M17.5 6.5l-11 11',
   spark:'M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9-1.9 5.1-1.9-5.1-5.1-1.9 5.1-1.9zM18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z',
   up:'M4 16.5l5.5-5.5 4 4 6.5-6.5M15 8.5h5v5',
   heart:'M12 19.5s-7.5-4.6-7.5-10a4.2 4.2 0 0 1 7.5-2.6 4.2 4.2 0 0 1 7.5 2.6c0 5.4-7.5 10-7.5 10z',
   out:'M13 4.5a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2M11.5 9.5l-2 4.5 3 2.5-1 4.5M11.5 9.5l3 2.5 2.5-.5M9.5 14l-3 1M13.5 16.5l2 4',
-  tread:'M3.5 17.5h17l-1.5 3h-14zM16.5 17.5l2-11h2M10.5 6a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3M10 10l-1.5 4 2.5 1.5-1 2M10 10l2.5 2 2-.5',
+  tread:'M3.6 17.2h12.8a1.5 1.5 0 0 1 0 3H3.6a1.5 1.5 0 0 1 0-3zM16.8 17.2l2-10.7M14.6 6.5h5.8M15 4.4l5 0M18.1 10.6h-3.9',
   bike:'M6.5 13a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7M17.5 13a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7M6.5 16.5l4-7h5l2 7M10.5 9.5l3 7h-7M9 6.5h3',
-  rower:'M3.5 18.5h17M5 18.5v-3M19 18.5v-5M8 13.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3M9.5 14l4.5-1.5 4.5 1M9.5 14l-1 4.5M14 12.5l2.5 4',
-  rope:'M6 4.5v5M18 4.5v5M6 9.5c0 8 3 10.5 6 10.5s6-2.5 6-10.5'
+  ellip:'M6.6 19.6a3.7 3.7 0 1 0 0-7.4 3.7 3.7 0 0 0 0 7.4zM6.6 15.9l13 2.2M6.6 15.9L18 12.6M9.6 4l3.2 5.2 4.6 8.4M17 4l-2.6 5.4-4.6 5.4M2.8 21h18.4',
+  stairs:'M3.5 20.5v-3.8h4.2v-3.8h4.2V9.1h4.2V5.3h4.4v15.2zM4 11.6l8.4-8M4 11.6v2.1',
+  skierg:'M12 8.9v9.6M12 8.9a2.9 2.9 0 1 0 0-5.8 2.9 2.9 0 0 0 0 5.8zM9.7 7.6l-3 7M14.3 7.6l3 7M5.4 14.1l2.6 1.1M16 15.2l2.6-1.1M6.5 20.9l5.5-2.4 5.5 2.4',
+  waves:'M21 8.6v6.8M21 12h-2.4M18.6 12c-1.6-5.6-3.8-5.8-5.4-2.4s-3.4 3.2-4.8.2S5 6.4 3 8.4M18.6 12c-1.6 5.6-3.8 5.8-5.4 2.6s-3.4-3-4.8 0S5 17.8 3 15.8',
+  rower:'M2.5 18.6h19M18 14.4a3.4 3.4 0 1 0 0-6.8 3.4 3.4 0 0 0 0 6.8zM14.6 11H7M7 8.6v4.8M18 14.4v4.2M5.8 18.6v-2.5h5v2.5M4 18.6v2M20 18.6v2',
+  rope:'M5.2 3.5h2v5.6h-2zM16.8 3.5h2v5.6h-2zM6.2 9.1C3 15.5 6.6 20.5 12 20.5S21 15.5 17.8 9.1'
 };
 // plus, minus and remove drawn as icons so they sit dead centre in their buttons (text glyphs sit low in this font)
 // a section title: a tinted icon tile, the title, and an optional short line under it
 const ttl=(icon,t,tone,sub,tag)=>`<div class="ttl t-${tone||'ac'}"><span class="ti">${ico(icon)}</span><div><${tag||'h3'}>${t}</${tag||'h3'}>${sub?`<small>${sub}</small>`:''}</div></div>`;
 // page header: icon tile, eyebrow and the big title
-const pageHead=(icon,eyebrow,title,tone)=>`<div class="pht t-${tone||'ac'}"><span class="pi">${ico(icon)}</span><div><p class="pey">${eyebrow}</p><h1>${title}</h1></div></div>`;
 const PM=d=> ico(d==='x'?'x':d<0?'minus':'plus','pm');
 const ico=(k,cls)=>`<svg viewBox="0 0 24 24" class="ic${cls?' '+cls:''}" aria-hidden="true"><path d="${IC[k]||IC.custom}"/></svg>`;
 const LO_KINDS={home:'Home',apt:'Apartment gym',hotel:'Hotel',gym:'Gym',park:'Park',bw:'Bodyweight',custom:'Custom'};

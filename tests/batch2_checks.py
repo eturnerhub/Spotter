@@ -34,7 +34,7 @@ with sync_playwright() as p:
     pg.goto(_U); pg.wait_for_timeout(700)
     E(pg, setup); pg.wait_for_timeout(300)
 
-    # ---------- 1. 3-tab navigation & all 8 side-drawer routes with zero text clipping at 390x844 ----------
+    # ---------- 1. 3-tab navigation & all 6 Menu rows with zero text clipping at 390x844 ----------
     tabs = J(pg, "[...document.querySelectorAll('.tabbar .tab')].map(t=>t.textContent.trim())")
     ok(tabs == ['Home', 'Train', 'Health'], f'3 bottom tabs are Home, Train, Health ({tabs})')
     for go_id, label in [('today', 'Home'), ('plan', 'Train'), ('progress', 'Health')]:
@@ -44,14 +44,16 @@ with sync_playwright() as p:
 
     pg.click('[data-act=drawer]'); pg.wait_for_timeout(200)
     drows = J(pg, "[...document.querySelectorAll('#drawer .drow')].map(x=>x.dataset.r)")
-    ok(len(drows) == 8, f'Side drawer has all 8 routes ({drows})')
+    ok(drows == ['gear', 'plan', 'fit', 'safety', 'looks', 'prefs'], f'The Menu has its 6 rows ({drows})')
     dclips = check_clip(pg, '#drawer')
     ok(len(dclips) == 0, f'Side drawer has zero text clipping ({dclips[:3]})')
-    for r in drows:
+    # three rows are pages and the rest are sheets; Backups and About open from App Settings
+    for r in drows + ['data', 'about']:
         E(pg, f"openDrawerRoute('{r}')"); pg.wait_for_timeout(180)
-        sel = '#sheet' if r != 'gear' else '#main'
+        sel = '#main' if r in ('gear', 'fit', 'looks') else '#sheet'
+        ok(len(pg.inner_text(sel)) > 60, f'Menu row "{r}" shows something in {sel}')
         clips = check_clip(pg, sel)
-        ok(len(clips) == 0, f'Drawer route "{r}" opens cleanly with zero clipping ({clips[:3]})')
+        ok(len(clips) == 0, f'Menu row "{r}" opens cleanly with zero clipping ({clips[:3]})')
         E(pg, "closeAll()")
 
     # ---------- 2. Primary Focus + Variety Dial + Try-Anything 7 Universal Pillars ----------
@@ -90,7 +92,7 @@ with sync_playwright() as p:
 
     # ---------- 3. Smart Activity Logger: Golf 18 cart vs walking, zero fake sets, reload & Undo ----------
     r3 = J(pg, """(()=>{
-      const d = '2026-12-22'; // Tuesday = Lower body
+      const d = addD(wkStart(addD(todayISO(),7)),1); // next Tuesday = Lower body (a fixed date here failed once it was in the past)
       S.prof.days=4; S.prof.mins=45; S.prof.cardio='auto'; S.prof.stretch=1; S.prof.pfocus='strength'; S.prof.variety='balanced';
       delete S.acts[d]; delete S.gen[d]; GENV++;
       const baseIts = itemsFor(d);
@@ -137,9 +139,9 @@ with sync_playwright() as p:
 
     # Reload persistence for logged activity
     pg.reload(); pg.wait_for_timeout(1200)
-    reloaded_act = J(pg, "actsFor('2026-12-22').map(a=>a.preset)")
+    reloaded_act = J(pg, "actsFor(addD(wkStart(addD(todayISO(),7)),1)).map(a=>a.preset)")
     ok(reloaded_act == ['18_walk'], f'Logged activity survives full page reload ({reloaded_act})')
-    E(pg, "delete S.acts['2026-12-22']; persist()")
+    E(pg, "delete S.acts[addD(wkStart(addD(todayISO(),7)),1)]; persist()")
 
     # ---------- 4. Capability-First Joint Cushion (no standalone BMI/weight cutoff) ----------
     r4 = J(pg, """(()=>{
@@ -170,9 +172,9 @@ with sync_playwright() as p:
       const navyF = bfFromNavy(65, 30, 13, 39, 'f');
       // Diet modes & Home fueling strip toggle
       S.prof.dietMode='full'; S.prof.dietHome=1;
-      const stripOn = /Daily fueling/.test(homeDietStrip(todayISO())) && /carbs/.test(homeDietStrip(todayISO()));
+      const stripOn = /kcal/.test(fuelStrip(todayISO())) && /carbs/.test(fuelStrip(todayISO()));
       S.prof.dietMode='off';
-      const stripOff = homeDietStrip(todayISO()) === '';
+      const stripOff = fuelStrip(todayISO()) === '';
       // Weekly weigh-in persistence & 2+ week auto-nudge
       S.prof.sex='f'; S.prof.age=34; S.prof.eat='less'; S.prof.stage=''; S.prof.lact=0; S.body.lb=160; S.body.hIn=65;
       S.weighIns = [{d:addD(todayISO(),-21), lb:160}, {d:addD(todayISO(),-14), lb:160.2}, {d:todayISO(), lb:160.1}];

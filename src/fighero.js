@@ -24,31 +24,22 @@ function heroMake(){
     const ready=readyMap(today), sore=new Set(soreMs(today)), goal=m=> T[m]>0? T[m]: MINOR[m]&&TARGET[m]? TARGET[m][0]: 0, o={live};
     for(const m of ORDER) o[m]={done:done[m]||0,plan:plan[m]||0,goal:goal(m),ready:ready[m]==null?1:ready[m],sore:sore.has(m)};
     DK=k; return DV=o; }
-  // soft amber when a little is done, through ember to coral at a full week (or freshly worked); never a cold colour
-  const RAMP=[[0,'#f4c48a'],[.35,'#f2ad6c'],[.7,'#e8743f'],[1,'#d4452f']], REST=['#bd9f88',.7];
-  const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)), ramp=v=>{ v=clamp(v,0,1); let i=1; while(v>RAMP[i][0]) i++; const [a,A]=RAMP[i-1],[b,B]=RAMP[i], t=(v-a)/(b-a), p=hex(A), q=hex(B); return '#'+p.map((x,j)=>Math.round(mix(x,q[j],t)).toString(16).padStart(2,'0')).join(''); };
+  // the theme's own four stops, the same ones the small bodies and the bars use (heatHex, heatmap.js)
+  const REST=['#bd9f88',.7], ramp=heatHex;
   const colorOf=(m,D)=>{ const d=D[m]; if(mode==='ready'){ const f=1-d.ready; return f<.1? REST: [ramp(.12+.88*f),.97]; }
-    const g=d.goal||6, v=d.done/g; if(v>.03) return [ramp(v),.97]; return d.plan>.4? [RAMP[0][1],.8]: REST; };
-  const sets=x=>{ const v=Math.round(x*2)/2; return `${fmt(v)} ${v===1?'set':'sets'}`; };
-  function line(m,D){ const d=D[m]; if(mode==='ready'){ return d.sore? 'You marked it sore. Give it another day.': d.ready>=.9? 'Rested and ready to train.': d.ready>=.6? 'Nearly rested. Light work is fine.': d.ready>=.3? 'Still recovering from your last workouts.': 'Worked hard lately. Best left to rest today.'; }
-    const a= d.goal? `${fmt(Math.round(d.done*2)/2)} of ${sets(d.goal)} done this week`: `${sets(d.done)} done this week`; return a+(d.plan>.4? `, ${fmt(Math.round(d.plan*2)/2)} more planned.`: '.'); }
-  function intro(D){ if(mode==='ready'){ const t=ORDER.filter(m=>D[m].ready<.85).sort((a,b)=>D[a].ready-D[b].ready).slice(0,3); return t.length? `Still recovering: ${mList(t)}.`: 'Everything is rested and ready.'; }
-    const t=ORDER.filter(m=>D[m].done>.9).sort((a,b)=>D[b].done/(D[b].goal||8)-D[a].done/(D[a].goal||8)).slice(0,3); return t.length? `Most worked this week: ${mList(t)}.`: 'Nothing logged yet this week. Pale areas are coming up in your plan.'; }
-
+    const g=d.goal||6, v=d.done/g; if(v>.03) return [ramp(v),.97]; return d.plan>.4? [ramp(0),.62]: REST; };
   /* ---- the card ---- */
-  const cap=()=>{ const D=data(), m=sel; return `<button class="iconb hnav" data-hero="prev" aria-label="Previous muscle">${ico('back')}</button>
-      <div class="htxt"><b>${m? esc(mName(m)): 'Tap a muscle'}</b><span>${esc(m? line(m,D): intro(D))}</span></div>
-      <button class="iconb hnav" data-hero="next" aria-label="Next muscle">${ico('fwd')}</button>${m? `<div class="hacts"><button class="btn ghost sm" data-hero="clear">Show all</button><button class="btn sm" data-act="mus" data-m="${m}">See details</button></div>`: ''}`; };
+  const cap=()=>mapPanel(sel,data(),mode);   // the summary, or the muscle you picked (health.js)
   const LEG={week:[['Coming up','up'],['Some','a'],['Full week','z']],ready:[['Rested','r'],['Nearly','a'],['Recovering','z']]};
   const legend=()=>`<ul class="hleg">${LEG[mode].map(([t,k])=>`<li><i class="h-${k}"></i>${t}</li>`).join('')}</ul>`;
-  function card(){ if(!GLOK()) return ''; queueMicrotask(sync); const seg=[['week','This week'],['ready','Recovery']];
-    return `<section class="card mmodel">${ttl('flame','Muscle map','push','Drag to turn. Tap a muscle to look closer.')}
-      <div class="seg sm" role="group" aria-label="Color the muscles by">${seg.map(([k,n])=>`<button data-hero="${k}" aria-pressed="${mode===k}">${n}</button>`).join('')}</div>
-      <div class="hstage" tabindex="0" role="application" aria-label="3D body. Left and right arrow keys turn it, up and down arrow keys move between muscles."><canvas class="hcv" aria-hidden="true"></canvas>
-        <div class="hview hwho" role="group" aria-label="Figure">${[['m','Male'],['f','Female']].map(([k,n])=>`<button data-hero="fig" data-f="${k}" aria-pressed="${(BUILD.f?'f':'m')===k}">${n}</button>`).join('')}</div>
-        <div class="hview"><button data-hero="front">Front</button><button data-hero="back">Back</button></div></div>
-      ${legend()}<div class="hcap" aria-live="polite">${cap()}</div></section>`; }
-  const redraw=()=>{ const c=$('.mmodel'); if(!c) return; $('.hcap',c).innerHTML=cap(); const l=$('.hleg',c); if(l) l.outerHTML=legend(); for(const b of $$('.seg button',c)) b.setAttribute('aria-pressed',String(b.dataset.hero===mode)); if(H){ H.D=null; wake(); } };
+  // no 3D on this device: the flat body stands in, and the panel under it works the same
+  const flat=()=>{ const D=data(); return `<div class="hstage flat tapmap">${bodySVG(Object.fromEntries(ORDER.map(m=>[m,mode==='ready'? 1-D[m].ready: D[m].done/(D[m].goal||6)])),1,sel)}</div>`; };
+  function card(){ if(GLOK()) queueMicrotask(sync); const seg=[['week','This week'],['ready','Recovery']];
+    return `<section class="card mmodel" aria-label="Muscle map"><div class="hbar"><div class="seg sm" role="group" aria-label="Color the muscles by">${seg.map(([k,n])=>`<button data-hero="${k}" aria-pressed="${mode===k}">${n}</button>`).join('')}</div>${GLOK()? `<div class="seg sm" role="group" aria-label="Side"><button data-hero="front">Front</button><button data-hero="back">Back</button></div>`: ''}</div>${legend()}
+      ${GLOK()? `<div class="hstage" tabindex="0" role="application" aria-label="3D body. Drag or use the left and right arrow keys to turn it. Tap a muscle, or use the up and down arrow keys, to look closer."><canvas class="hcv" aria-hidden="true"></canvas>
+        <button class="hstep l" data-hero="prev" aria-label="Previous muscle">${ico('back')}</button><button class="hstep" data-hero="next" aria-label="Next muscle">${ico('fwd')}</button></div>`: flat()}
+      <div class="hcap" aria-live="polite">${cap()}</div></section>`; }
+  const redraw=()=>{ const c=$('.mmodel'); if(!c) return; morphHTML($('.hcap',c),cap()); const l=$('.hleg',c); if(l) l.outerHTML=legend(); const fl=$('.hstage.flat',c); if(fl) fl.outerHTML=flat(); for(const b of $$('.hbar [data-hero=week],.hbar [data-hero=ready]',c)) b.setAttribute('aria-pressed',String(b.dataset.hero===mode)); if(H){ H.D=null; wake(); } };
 
   /* ---- the scene ---- */
   const V=p=>new THREE.Vector3(p[0],-p[1],-p[2]), camDir=(yaw,pitch)=>{ const p=rad(yaw), f=rad(pitch), F=[-Math.cos(p),0,Math.sin(p)], R=[F[2],0,-F[0]], c=Math.cos(f), s=Math.sin(f); return {F:nrm3([F[0]*c,s,F[2]*c]), R, D:nrm3([-F[0]*s,c,-F[2]*s])}; };
@@ -90,7 +81,7 @@ function heroMake(){
     for(const o of H.scene.children) if(o!==H.fig.mesh&&o.visible){ o.visible=false; hid.push(o); } H.fig.mesh.material=H.pm; R.setRenderTarget(H.rt); R.setViewport(0,0,N,N); R.clear(); R.render(H.scene,cam); const buf=new Uint8Array(N*N*4); R.readRenderTargetPixels(H.rt,0,0,N,N,buf); R.setRenderTarget(null); H.fig.mesh.material=H.fig.mat; hid.forEach(o=>o.visible=true); cam.clearViewOffset();
     let best=null, bd=1e9, body=false; for(let y=0;y<N;y++) for(let x=0;x<N;x++){ const i=(y*N+x)*4, id=buf[i]; if(buf[i+3]) body=true; if(!id||!buf[i+3]) continue; const d=(x-(N>>1))**2+(y-(N>>1))**2; if(d<bd){ bd=d; best=FB.MUS[id-1]; } }
     return {m:best,body}; }
-  function choose(m){ sel=m; if(m) aim(m); redraw(); }
+  function choose(m){ if(m!==sel) ui.prioD=null; sel=m; if(m) aim(m); redraw(); }
 
   /* ---- hands on it: the side you touch follows your finger ---- */
   document.addEventListener('pointerdown',e=>{ const st=e.target.closest&&e.target.closest('.hstage'); if(!st||!H||e.button>0||e.target.closest('button')) return; H.drag={id:e.pointerId,x:e.clientX,y:e.clientY,x0:e.clientX,t:performance.now(),yaw:H.yaw,h:[]}; H.to=null; H.v=0; try{ st.setPointerCapture(e.pointerId); }catch(_){} wake(); });
@@ -102,10 +93,9 @@ function heroMake(){
   document.addEventListener('keydown',e=>{ if(!H||!(e.target.classList&&e.target.classList.contains('hstage'))) return; const k=e.key; if(k==='ArrowLeft'||k==='ArrowRight'){ H.to=(H.to==null?H.yaw:H.to)+(k==='ArrowLeft'?-30:30); wake(); } else if(k==='ArrowUp'||k==='ArrowDown') step(k==='ArrowDown'?1:-1); else if(k==='Escape'&&sel) choose(null); else return; e.preventDefault(); });
   const step=d=>{ const i=sel? ORDER.indexOf(sel): (d>0?-1:0); choose(ORDER[(i+d+ORDER.length)%ORDER.length]); };
   document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-hero]'); if(!b) return; const a=b.dataset.hero; if(a==='next') step(1); else if(a==='prev') step(-1); else if(a==='clear') choose(null); else if(a==='week'||a==='ready'){ mode=a; redraw(); }
-    else if(a==='fig'){ const f=b.dataset.f; if((BUILD.f?'f':'m')===f) return; S.body.fig=f; bodyChanged(); toast(`${f==='f'?'Female':'Male'} figure, here and in every exercise.`); const n=$(`.hwho [data-f="${f}"]`); if(n) n.focus({preventScroll:true}); }
     else if(H){ sel=null; H.to=H.yaw+near(H.yaw,a==='back'?180:0); redraw(); } });
   document.addEventListener('visibilitychange',wake); addEventListener('resize',wake); RM.addEventListener&&RM.addEventListener('change',wake);
   // leaving the page takes the canvas with it: free everything then, not at the next visit
   new MutationObserver(()=>{ if(H&&!H.cv.isConnected) unmount(); }).observe(document.documentElement,{childList:true,subtree:true});
-  return {card,unmount,choose,step,pick,state:()=>H&&({yaw:H.yaw,sel,mode,z:H.z,y:H.y,to:H.to,v:H.v,W:H.cv.width,Hh:H.cv.height,cost:H.cost}),get on(){ return !!H; }};
+  return {card,unmount,choose,step,pick,refresh:redraw,sel:()=>sel,state:()=>H&&({yaw:H.yaw,sel,mode,z:H.z,y:H.y,to:H.to,v:H.v,W:H.cv.width,Hh:H.cv.height,cost:H.cost}),get on(){ return !!H; }};
 }

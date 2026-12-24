@@ -90,8 +90,8 @@ with sync_playwright() as p:
       const g=sportGuard(d); S.prof.sports=keep; GENV++; return g? {ms:[...g.ms],why:g.why}: null; })())""")
     ok(r and any('today' in w for w in r['why']), f'playing today counts, not just tomorrow {r}')
     # ---------- skip this week leaves the usual level alone ----------
-    r=J(pg,"""JSON.stringify((()=>{ S.pref.mus={}; const t=document.createElement('button'); t.dataset.act='mlvset'; t.dataset.m='chest'; t.dataset.v='-2'; document.body.appendChild(t); t.click(); t.remove();
-      return {skip:(S.pref.skip||{}).chest, mus:(S.pref.mus||{}).chest||0}; })())""")
+    r=J(pg,"""JSON.stringify((()=>{ resetPriority(); const t=document.createElement('button'); t.dataset.act='mskip'; t.dataset.m='chest'; document.body.appendChild(t); t.click(); t.remove();
+      return {skip:(S.pref.skip||{}).chest, mus:Object.keys(S.musclePriority).length}; })())""")
     ok(r['skip'] and r['mus']==0, f'skip this week: no permanent change to the level {r}')
     # ---------- deleting an equipment set leaves nothing pointing at it ----------
     r=J(pg,"""JSON.stringify((()=>{ const id='zz1'; S.gear.sets[id]=cleanGearSet(id,GEAR_PRESETS.bw); const ws=wkStart(todayISO()); S.weekGear[ws]=id; S.weeks[S.wmain].gear=id; S.gearTmp={g:id,to:addD(todayISO(),2)};

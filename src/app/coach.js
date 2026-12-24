@@ -42,8 +42,8 @@ function RX(pp){ const p=pp||S.prof, b=S.body;
   else if(LV>=7){ rec*=.93; why.push(['body','A physically demanding day job','Your days already work you hard, so volume comes down a little. Moves that load the lower back are swapped for supported ones, and cool-downs add joint care.']); }
   else if(LV>=5) { rec*=.97; why.push(['body','On your feet most of the day','Cool-downs add calf, foot and low-back relief, and leg work stays sensible so standing all day doesn\'t get harder.']); }
   if(LT.includes('sleep')) rec*=.95;
-  if(teen) why.push(['spark','Teen Mode (ages 13–17)','Technique-first 8–15 rep ranges, steady form before adding weight, and growth-safe fueling with calorie deficits turned off.']);
-  if(sen) why.push(['clock','Senior / Longevity Mode',senCap? 'Longer joint warm-ups and a brief balance primer are built in while keeping your full training progression open.': 'Controlled tempo, joint-friendly low-impact options, longer warm-ups, and a brief balance primer are built in.']);
+  if(teen) why.push(['spark','Teen Mode','Technique first, 8 to 15 reps, steady form before adding weight, and enough food to grow. No weight-loss targets.']);
+  if(sen) why.push(['clock','Senior Mode',senCap? 'Longer warm-ups and a little balance work are built in. You keep progressing as usual.': 'A slower tempo, joint-friendly moves, longer warm-ups and a little balance work are built in.']);
   else if(age>=40) why.push(['clock','Longer warm-ups',`At ${age}, joints and tendons like a longer warm-up and stretches held a little longer. Both are built in.`]);
   if(ad==='seated') why.push(['body','Seated / Wheelchair Mode','Workouts, warm-ups, cardio, and weekly muscle targets are tailored for seated upper-body and core training.']);
   else if(ad==='one_arm') why.push(['body',`One-Arm Mode (${p.adaptSide==='l'?'Left':'Right'})`,'Upper-body selection and swaps stick to one-arm friendly moves with clean single-side logging while lower body trains normally.']);

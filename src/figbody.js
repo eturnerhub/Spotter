@@ -185,6 +185,8 @@ const FB={};
      LOOK is the one place the model's appearance is set. A badge or theme can call FB.setLook('graphite') or pass its own
      {base, trim, band, rim}: base is the body, trim the colour of the bands or shorts when they are on, rim the edge light. */
   FB.LOOKS={clay:{base:'#e2cbb4',trim:'#3b3f66',kit:'none',rim:'#ffe6cf',cloth:'#5a608c'}, porcelain:{base:'#ece8e4',trim:'#6f7bd8',kit:'none',rim:'#ffffff',cloth:'#7a84c4'}, graphite:{base:'#7d8090',trim:'#ff9a5a',kit:'bands',rim:'#cfd6ff',cloth:'#3c4060'}, bronze:{base:'#b98258',trim:'#2c2a3c',kit:'shorts',rim:'#ffd9a8',cloth:'#2c2a3c'}};
+  // the finish someone picked for the app (looks.js) carries over to the figure: edge light, shorts and accents, never the skin
+  FB.FINISH={'frosted-rim':{rim:'#cfeeff',trim:'#5f86b8',cloth:'#56789f',accent:'#8fc7e8'}, 'prism-shimmer':{rim:'#e6c8ff',trim:'#7a5fd0',cloth:'#6552a8',accent:'#b58cff'}, 'brushed-gold':{rim:'#ffe2a0',trim:'#c79a3e',cloth:'#6b5730',accent:'#d9ad4f'}};
   FB.look=Object.assign({},FB.LOOKS.clay);
   // what each figure wears: 0 nothing, the plain mannequin; 1 shorts; 2 a sports top and shorts
   FB.FIT={m:1,f:2};

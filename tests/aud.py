@@ -17,13 +17,21 @@ with sync_playwright() as p:
         if r: rep[lab]=r
     E(pg,"(()=>{ ui.setup.i=SETUP.indexOf('move'); render(); return 0})()"); pg.wait_for_timeout(300); chk('setup move')
     E(pg,setup); pg.wait_for_timeout(300); E(pg,"window.__MODE='hit'"); E(pg,hist)
-    for v in ['today','plan','progress','profile']:
+    for v in ['today','plan','progress','profile','looks','loadouts']:
         E(pg,f"(()=>{{ ui.date=todayISO(); go('{v}'); return 0; }})()"); pg.wait_for_timeout(500); chk(v)
-    E(pg,"(()=>{ ui.mapW='done'; go('plan'); return 0; })()"); pg.wait_for_timeout(400); chk('plan done map')
+    for t in ['body','progress','fuel']:
+        E(pg,f"(()=>{{ ui.healthTab='{t}'; go('progress'); return 0; }})()"); pg.wait_for_timeout(400); chk('health '+t)
+    E(pg,"(()=>{ openMus('chest'); prioTry('chest','focus'); return 0; })()"); pg.wait_for_timeout(900); chk('health inspector')
+    for t in ['try','lib']:
+        E(pg,f"(()=>{{ ui.trainTab='{t}'; go('plan'); return 0; }})()"); pg.wait_for_timeout(400); chk('train '+t)
+    E(pg,"(()=>{ ui.trainTab='plan'; return 0; })()")
+    for f in ['openHow','openPlanSheet','openSchedSheet','openTrain','openSafetySheet','openAppSettings','openDataSheet','openAboutSheet','openDrawer']:
+        E(pg,f"(()=>{{ closeAll(); closeDrawer(); {f}(); return 0; }})()"); pg.wait_for_timeout(300); chk(f,'#drawer' if f=='openDrawer' else '#sheet')
+    E(pg,"(()=>{ closeAll(); closeDrawer(); openTodayAdj(todayISO()); feelSet(todayISO(),'lo'); reTop(); return 0; })()"); pg.wait_for_timeout(500); chk('adjust today','#sheet')
     for q in ['hinge','squat','ovh']:
         E(pg,f"(()=>{{ closeAll(); openPQ('{q}'); return 0; }})()"); pg.wait_for_timeout(250); chk('pq '+q,'#sheet')
-    E(pg,"(()=>{ closeAll(); S.pref.no={db_bent_row:'dis',kb_swing:'hurt',seated_ohp:'pos'}; S.pref.like={goblet_squat:1}; persist(); openPrefs('no'); return 0; })()"); pg.wait_for_timeout(250); chk('prefs no','#sheet')
-    E(pg,"(()=>{ closeAll(); openPrefs('like'); return 0; })()"); pg.wait_for_timeout(250); chk('prefs like','#sheet')
+    E(pg,"(()=>{ closeAll(); S.pref.no={db_bent_row:'dis',kb_swing:'hurt',seated_ohp:'pos'}; S.pref.like={goblet_squat:1}; persist(); ui.trainTab='lib'; ui.libG='no'; go('plan'); return 0; })()"); pg.wait_for_timeout(250); chk('set aside')
+    E(pg,"(()=>{ ui.libG='fav'; render(); return 0; })()"); pg.wait_for_timeout(250); chk('favorites'); E(pg,"(()=>{ ui.libG=''; ui.trainTab='plan'; return 0; })()")
     E(pg,"(()=>{ closeAll(); S.prof.mob={hinge:'tight'}; S.prof.mobAt=addD(todayISO(),-22); persist(); go('today'); return 0; })()"); pg.wait_for_timeout(500); chk('today recheck')
     # the workout
     E(pg,"(()=>{ S.rest=60; for(let k=0;k<7;k++){ const x=addD(todayISO(),k); if(planOf(x).L){ ui.date=x; break; } } go('today'); return 0; })()"); pg.wait_for_timeout(400)

@@ -123,7 +123,7 @@ function skeleton0(an,P,bld){
   const [tU,antU0]=frm(P.t-cv/2), [pdir,pant]=frm(P.t+cv/2), antU= tw? rotAx(antU0,tU,-tw): antU0, latU= tw? rotAx(lat,tU,-tw): lat;   // chest and pelvis frames
   const neckB=add3(hip,mul3(tdir,L.T*chord)), shC=add3(neckB,mul3(tU,(P.sh||0)-4.6));
   let hd=sag(P.t-cv/2+(P.n||0)); if(rl) hd=rotX(hd,rl*.4); if(P.nl) hd=rotX(hd,P.nl); /* nl: ear toward the near shoulder */ const headC=add3(neckB,mul3(hd,L.NECK+L.HR*.85)); let headAnt=nrm3([-hd[1],hd[0],0]); { const hy= P.hy!=null&&P.hy? P.hy: tw*.35; if(hy) headAnt=rotAx(headAnt,hd,-hy); }
-  const S={bw,bld,hip,tdir,ant,lat,tU,antU,latU,pdir,pant,cv,tw,rl,neckB,headC,headAnt,arms:{},legs:{},ru:P._u||0,kr:P.kr||0,bw:P.bw||0,bp:P.bp};
+  const S={bld,hip,tdir,ant,lat,tU,antU,latU,pdir,pant,cv,tw,rl,neckB,headC,headAnt,arms:{},legs:{},ru:P._u||0,kr:P.kr||0,bw:P.bw||0,bp:P.bp};
   if(cv||tw||rl){ const q=spineAt(S,.01); S.pdir=q.u; S.pant=q.f; S.pc=q.c; }   // the hip end of the trunk, where the legs join
   for(const s of [-1,1]){
     const hipJ=[hip[0],hip[1],hip[2]+s*HW], spec=s<0? P.lN: P.lF;
@@ -171,7 +171,7 @@ function skeleton0(an,P,bld){
     solve();
     // the shoulder blade moves with the arm: up as it goes overhead, round the ribs as it reaches forward, back as the elbow is
     // drawn behind the body. The joint shifts first and the arm is solved again from there, so hands stay on what they hold.
-    if(bld.mus){ const d=nrm3(sub3(E,sh0)), e=dot3(d,tU), f=dot3(d,antU); g=shGive(e,f), up=g[1]*(1-.85*Math.max(0,Math.min(1,(P.sh||0)/5)));   // a shrug and a raised arm lift the same shoulder blade, so they don't add up
+    if(bld.mus){ const d=nrm3(sub3(E,sh0)), e=dot3(d,tU), f=dot3(d,antU), g=shGive(e,f), up=g[1]*(1-.85*Math.max(0,Math.min(1,(P.sh||0)/5)));   // a shrug and a raised arm lift the same shoulder blade, so they don't add up
       sh=add3(add3(add3(sh0,mul3(tU,up)),mul3(antU,g[2])),mul3(latU,s*g[0])); shUp=(P.sh||0)+up-g[1]; solve(); }
     // which way the front of each arm part faces, the way a real arm works: the biceps and the front of the forearm
     // face the inside of the elbow bend. A nearly straight arm keeps the front it would have bent toward, so the arm

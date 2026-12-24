@@ -88,6 +88,19 @@ function autoFold(){ if(!S||!S.prof.done||AUTO()) return; const today=todayISO()
 const dxOf=d=>(AUTO()? S.dayx: S.overrides)[d]||null;
 const mvOf=d=>{ const X=dxOf(d); return X&&X.mv||null; };
 const mvNo=d=>{ const X=dxOf(d); return X&&X.mvno||null; };
+/* a week's workouts, each counted once. A missed workout that moved whole to another day counts there, not on both days.
+   planned: this week's workouts, wherever in the week they are now. One that moved into next week still counts here, and is
+   done once it's made up there. done: how many of those are done (today's counts once it's finished).
+   extra: workouts done on top of the plan: a day off you trained on, or last week's workout made up this week. */
+const dayWorked=d=> d<todayISO()? hasWork(d): dayStatus(d)==='done';
+function weekCount(ws){ const o={planned:0,done:0,extra:0}, end=addD(ws,6), inWk=x=>x>=ws&&x<=end;
+  for(const d of wkDates(ws)){ const r=planOf(d), from=mvOf(d), to=S.missed[d], went=!hasWork(d)&&to&&to!==d&&mvOf(to)? to: null, w=dayWorked(d);
+    if(!r.L||r.bonus){ if(w&&!(r.L&&r.L.rec)) o.extra++; continue; }
+    if(went&&inWk(went)) continue;
+    if(from&&!inWk(from)){ if(w) o.extra++; continue; }
+    o.planned++; if(w||(went&&dayWorked(went))) o.done++; }
+  return o; }
+const weekCountTxt=c=> `${c.planned? `${c.done} of ${plural(c.planned,'workout')} done`: c.extra? '': 'No workouts'}${c.extra? `${c.planned?', plus ':''}${c.extra} extra`: ''}`;
 // nothing points at this day any more (its moved workout was taken back out)
 const unmove=d=>{ for(const k in S.missed) if(S.missed[k]===d) delete S.missed[k]; };
 let moveKey='';
