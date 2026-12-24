@@ -34,10 +34,13 @@ const PARTS = {
 };
 const BODY = {};
 for(const side of ['front','back']) BODY[side] = PARTS[side].map(([m,pts])=>[m, smooth(pts)+smooth(mir(pts))]);
-// how hard a muscle was worked, from a little (0) to a full week (1): four stops, read from the theme (--heat-1 to --heat-4 in
-// looks.css) so the map, the small bodies and the bars always agree. looks.js reads them again when the theme changes
-const HEAT={at:[0,.36,.72,1],c:[[124,107,224],[180,92,230],[238,79,164],[255,164,92]]};
-function readHeat(){ const s=getComputedStyle(document.body); for(let i=0;i<4;i++){ const m=/^#([0-9a-f]{6})$/i.exec(s.getPropertyValue('--heat-'+(i+1)).trim()); if(m) HEAT.c[i]=[0,2,4].map(k=>parseInt(m[1].slice(k,k+2),16)); } }
+// how hard a muscle was worked, from a little (0) to a full week (1): four stops, read from the heat map someone picked (data-heat,
+// --heat-1 to --heat-4 in looks.css) so the map, the small bodies and the bars always agree. The colour theme has no say in them,
+// except that Daylight has its own deeper set. rest is a muscle that hasn't worked, pick one you tapped that has nothing to show.
+// looks.js reads them again when either choice changes
+const HEAT={at:[0,.36,.72,1],c:[[181,74,52],[224,89,47],[255,143,58],[255,201,77]],rest:'#4b515e',pick:'#c6ccd8',floor:'#24272e'};
+function readHeat(){ const s=getComputedStyle(document.body), g=k=>{ const m=/^#([0-9a-f]{6})$/i.exec(s.getPropertyValue(k).trim()); return m? '#'+m[1]: ''; };
+  for(let i=0;i<4;i++){ const h=g('--heat-'+(i+1)); if(h) HEAT.c[i]=[1,3,5].map(k=>parseInt(h.slice(k,k+2),16)); } HEAT.rest=g('--map-rest')||HEAT.rest; HEAT.pick=g('--map-pick')||HEAT.pick; HEAT.floor=g('--map-floor')||HEAT.floor; }
 function heatRGB(v){ v=Math.max(0,Math.min(1,v)); let i=1; while(i<3&&v>HEAT.at[i]) i++; const a=HEAT.at[i-1], t=(v-a)/(HEAT.at[i]-a); return HEAT.c[i-1].map((c,j)=>Math.round(c+(HEAT.c[i][j]-c)*t)); }
 const heat=v=>`rgb(${heatRGB(v).join(',')})`, heatHex=v=>'#'+heatRGB(v).map(x=>x.toString(16).padStart(2,'0')).join('');
 function bodySVG(vals,max,sel,colorFn){

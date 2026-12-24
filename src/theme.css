@@ -16,8 +16,8 @@
 --goodt:color-mix(in srgb,var(--good) 14%,transparent);--sand:color-mix(in srgb,var(--hi) 13%,transparent);--sandink:var(--hi-ink);--coral:color-mix(in srgb,var(--warn) 15%,transparent);--coralink:var(--warn-ink);--red:var(--warn);
 --g-warm:var(--ph-warm);--g-cardio:var(--ph-cardio);--g-cool:var(--ph-cool);--k-up:var(--accent-ink);--k-rest:var(--raise);
 --coach:var(--card2);--coachline:transparent;--shadow:0 14px 34px color-mix(in srgb,var(--sh) 26%,transparent);
---mbase:color-mix(in srgb,var(--ov) 14%,var(--surface));--sil:color-mix(in srgb,var(--ov) 8%,var(--surface));--wall:var(--raise);--wall2:var(--surface);--wall3:var(--well);
---pg:var(--accent);--pg2:var(--accent-ink);--h1:var(--heat-4);--h2:var(--heat-3);--h3:var(--heat-2)}
+--mbase:var(--map-rest);--sil:var(--map-sil);--wall:var(--raise);--wall2:var(--surface);--wall3:var(--well);
+--pg:var(--accent);--pg2:var(--accent-ink)}
 :root body{font-family:'Archivo','Archivo Variable',system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--ink)}
 
 /* ===================== the four parts of a session =====================

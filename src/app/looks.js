@@ -2,19 +2,22 @@
    computeMilestoneUnlocks(history, profile) reads the log and says how far along each milestone is. The same log always gives
    the same answer, so someone who's trained for a year has whatever that year earned the first time this runs. Nothing here
    asks for a perfect week or can be lost: once earned it's kept in S.appearance.earned, even when very old workouts leave
-   the log. The saved choices are S.appearance {theme, ambient, pattern, finish}; look() is what to actually show, with the
-   default in place of anything not open yet. applyLook() puts them on the page as data-theme, data-ambient, data-pattern and
-   data-finish for the stylesheet, and gives the 3D figure the finish's rim and trim colours (FB.FINISH, figbody.js). */
+   the log. The saved choices are S.appearance {theme, heatPalette, ambient, pattern, finish}; look() is what to actually show,
+   with the default in place of anything not open yet. applyLook() puts them on the page as data-theme, data-heat, data-ambient,
+   data-pattern and data-finish for the stylesheet, and gives the 3D figure the finish's rim and trim colours (FB.FINISH, figbody.js). */
 const MILES=[
+  ['w10','10 workouts','Log 10 workouts','workouts',10,'workout'],
   ['w25','25 workouts','Log 25 workouts','workouts',25,'workout'],
   ['block1','First 4-week block','Train four weeks in a row','run',4,'week'],
   ['pr10','10 personal bests','Beat your best 10 times','prs',10,'best'],
+  ['weeks6','6 weeks of training','Train in 6 different weeks','weeks',6,'week'],
   ['sets500','500 sets','Finish 500 lifting sets','sets',500,'set'],
   ['cardio300','300 minutes of cardio','Add up 300 minutes of cardio','cardio',300,'minute'],
   ['stretch25','25 cool-downs','Finish 25 cool-downs','cools',25,'cool-down'],
   ['w50','50 workouts','Log 50 workouts','workouts',50,'workout'],
   ['weeks12','12 weeks of training','Train in 12 different weeks','weeks',12,'week'],
   ['lb100k','100,000 lb lifted','Lift 100,000 lb in all','lbs',100000,'lb'],
+  ['sets1000','1,000 sets','Finish 1,000 lifting sets','sets',1000,'set'],
   ['pr25','25 personal bests','Beat your best 25 times','prs',25,'best'],
   ['w100','100 workouts','Log 100 workouts','workouts',100,'workout']];
 // everything the milestones count, in one pass over the log
@@ -40,8 +43,9 @@ function look(){ const A=S.appearance, o={}; for(const k in LOOKS) o[k]= LOOKS[k
 // false when it isn't open yet
 function chooseLook(kind,v){ if(!LOOKS[kind]||!LOOKS[kind][v]||!lookOpen(v)) return false; S.appearance[kind]=v; applyLook(); return true; }
 let LOOK_ON='satin';
+const LOOK_AT=k=> k==='heatPalette'? 'heat': k;   // the attribute each choice goes by on the page
 // (on <html> as well as <body>, so the page behind everything takes the theme's colour too)
-function applyLook(L){ L=L||look(); for(const el of [document.documentElement,document.body]) for(const k in L) el.dataset[k]=L[k];
-  readHeat(); const mt=$('meta[name=theme-color]'); if(mt) mt.content=getComputedStyle(document.body).getPropertyValue('--canvas').trim()||'#080915';
+function applyLook(L){ L=L||look(); for(const el of [document.documentElement,document.body]) for(const k in L) el.dataset[LOOK_AT(k)]=L[k];
+  readHeat(); if(typeof GL!=='undefined'&&GL&&GL.theme) GL.theme(); const mt=$('meta[name=theme-color]'); if(mt) mt.content=getComputedStyle(document.body).getPropertyValue('--canvas').trim()||'#080915';
   // the figure only changes when the finish does
   if(L.finish!==LOOK_ON&&typeof FB!=='undefined'&&FB.setLook&&typeof THREE!=='undefined'){ LOOK_ON=L.finish; FB.setLook(Object.assign({accent:null},FB.LOOKS.clay,FB.FINISH[L.finish]||{})); } }

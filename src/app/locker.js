@@ -1,5 +1,5 @@
 /* ---------- Appearance & Unlocks: the locker (Menu, or the milestone bar on Health) ----------
-   Three slots that mix freely (colours, background pattern, card finish) and how strong the room's light is. An open look is
+   Four slots that mix freely (colours, the muscle map's heat, background pattern, card finish) and how strong the room's light is. An open look is
    worn and saved on the first tap. A locked one is worn for 5 seconds without being saved, with its milestone's progress on a
    bar at the bottom, then the page goes back to what it was. Each swatch carries its own data-theme or data-finish, so it's
    drawn by the same rules as the real thing (looks.css) and can never show something else. */
@@ -14,21 +14,24 @@ function endTry(quiet){ if(!LPREV) return; clearTimeout(LPREV.t); LPREV=null; co
 function drawTry(){ const m=mileFor(LPREV.v), old=$('.ltry'); if(old) old.remove(); const b=document.createElement('div'); b.className='ltry'; b.setAttribute('role','status');
   b.innerHTML=`<div class="ltr"><b>${esc(LOOKS[LPREV.kind][LPREV.v])}</b><span>${esc(mileTxt(m))}</span></div><i class="lbar"><b style="width:${Math.max(2,m.pct)}%"></b></i><small>${esc(m.how)} to keep it. Trying it on for 5 seconds.</small><em aria-hidden="true"></em>`; document.body.appendChild(b); }
 // the figure on the preview card, in the finish being worn
-function paintLocker(){ const cv=$('.lkfig canvas'); if(!cv||!GLOK()) return; try{ GL.paint(cv,'lateral_raise',.9,bestView('lateral_raise'),BUILD); }catch(e){} }
+// (and the small body in the heat slot, in the heat being worn)
+const LKMAP={chest:5,front_delts:3.4,side_delts:2,biceps:1.4,abs:.6,quads:4.6,upper_back:3,lats:4,rear_delts:1.6,triceps:2.4,glutes:5,hamstrings:3.2,lower_back:.8};
+function paintLocker(){ const mp=$('.lkmap'); if(mp) mp.innerHTML=bodySVG(LKMAP,5); const cv=$('.lkfig canvas'); if(!cv||!GLOK()) return; try{ GL.paint(cv,'lateral_raise',.9,bestView('lateral_raise'),BUILD); }catch(e){} }
 function lockTile(kind,v,C,cur){ const open=lookOpen(v), m=open? null: mileFor(v,C), n=LOOKS[kind][v], on=cur===v, tr=LPREV&&LPREV.v===v;
-  const art= kind==='theme'? `<span class="lsw" data-theme="${v}"><span class="lsc"><i></i><i></i></span><span class="lsb"></span><span class="lsh"></span></span>`
+  const art= kind==='theme'? `<span class="lsw" data-theme="${v}"><span class="lsc"><i></i><i></i></span><span class="lsb"></span><span class="lsd"><i></i><i></i><i></i></span></span>`
+    : kind==='heatPalette'? `<span class="lsw lht" data-heat="${v}"><span class="lsh"></span></span>`
     : kind==='pattern'? `<span class="lsw lpat p-${v}"></span>`
     : `<span class="lsw lfin" data-finish="${v}"><span class="lit-card"></span></span>`;
   return `<button class="ltile${on?' on':''}${open?'':' lock'}${tr?' try':''}" data-act="${open?'lookset':'looktry'}" data-k="${kind}" data-v="${v}" aria-pressed="${on}" aria-label="${esc(n)}${on?', in use':open?'':`, locked. ${esc(m.how)}: ${esc(mileTxt(m))}. Tap to try it for 5 seconds`}">${art}<span class="ltn"><b>${esc(n)}</b>${on? `<em class="lon">${ico('check')}</em>`: open? '': `<em class="llk">${ico('lock')}</em>`}</span>
     ${open? '': `<span class="ltp"><i class="lbar"><b style="width:${m.pct}%"></b></i><small>${esc(mileTxt(m))}</small></span>`}</button>`; }
-const SLOTS=[['theme','Colors','Every color in the app, and the heat on your muscle map'],['pattern','Background','What sits behind the cards. It steps back during a workout'],['finish','Card finish','The edge of every card, and the trim on your 3D figure']];
+const SLOTS=[['theme','Colors','Buttons, cards and the glow behind them'],['heatPalette','Muscle heat map','How hard each muscle worked, on every body map. It stays when you change your colors'],['pattern','Background','What sits behind the cards. It steps back during a workout'],['finish','Card finish','The edge of every card, and the trim on your 3D figure']];
 function viewLooks(){ const C=computeMilestoneUnlocks(), L=look(), got=Object.keys(S.appearance.earned).length, nx=C.next, amb=S.appearance.ambient;
   queueMicrotask(()=>requestAnimationFrame(paintLocker));
   return `${menuHead('Appearance & Unlocks')}
-    <section class="lit-card lkprev" aria-hidden="true"><span class="lkfig"><canvas></canvas></span><span class="lkx"><small>Your look</small><b>${esc(LOOKS.theme[L.theme])}</b><span>${esc(LOOKS.pattern[L.pattern])}, ${esc(LOOKS.finish[L.finish].toLowerCase())}</span><i class="lkheat"></i></span></section>
+    <section class="lit-card lkprev" aria-hidden="true"><span class="lkfig"><canvas></canvas></span><span class="lkx"><small>Your look</small><b>${esc(LOOKS.theme[L.theme])}</b><span>${esc(LOOKS.pattern[L.pattern])}, ${esc(LOOKS.finish[L.finish].toLowerCase())}</span><span class="lkhn"><i class="lkheat"></i>${esc(LOOKS.heatPalette[L.heatPalette])} map</span></span></section>
     <div class="lkamb"><span>Room light</span><div class="seg sm" role="group" aria-label="Room light">${Object.entries(LOOKS.ambient).map(([k,n])=>`<button data-act="lookset" data-k="ambient" data-v="${k}" aria-pressed="${amb===k}">${n}</button>`).join('')}</div></div>
     ${mileBar(nx,got)}
-    ${SLOTS.map(([k,h,s])=>`<section class="lslot"><h2>${h}</h2><p>${s}</p><div class="lgridx k-${k}">${Object.keys(LOOKS[k]).map(v=>lockTile(k,v,C,L[k])).join('')}</div></section>`).join('')}
+    ${SLOTS.map(([k,h,s])=>`<section class="lslot"><h2>${h}</h2><p>${s}</p>${k==='heatPalette'? `<div class="lkmw"><div class="lkmap" aria-hidden="true">${bodySVG(LKMAP,5)}</div><p class="lkey4"><span>A little</span><i class="lkheat"></i><span>Full week</span></p></div>`: ''}<div class="lgridx k-${k}">${Object.keys(LOOKS[k]).map(v=>lockTile(k,v,C,L[k])).join('')}</div></section>`).join('')}
     <p class="note lkn">Looks open from what you log, and stay open. Tap a locked one to try it on.</p>`; }
 // the next milestone, as one bar. Also on Health, where a tap opens the locker
 function mileBar(nx,got,go){ const n=Object.keys(LOOK_NEEDS).length, tag=go?'button':'div'; if(!nx) return `<${tag} class="milb done"${go?' data-act="drgo" data-r="looks"':''}><span class="mlt"><b>Every look is open</b><span>${n} of ${n}</span></span></${tag}>`;
