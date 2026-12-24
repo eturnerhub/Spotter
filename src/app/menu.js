@@ -46,7 +46,7 @@ function openSchedSheet(){ editStart(); const dows=trainDows(), sp=S.prof.split 
     <p class="lbl">How to split the week</p>
     <div class="chips sm" role="group" aria-label="Split">${Object.entries(SPLITN).map(([k,n])=>`<button class="chip" data-act="asplit" data-v="${k}" aria-pressed="${sp===k}">${n}</button>`).join('')}</div>
     <p class="splt">${dows.map((x,i)=>`<span><b>${DOW[x]}</b>${esc(ATYPES[seq[i]].n)}</span>`).join('')}</p>
-    <p class="lbl">Cardio</p>${seg('cardset',cd,{off:'Off',less:'Less',auto:'Normal',more:'More'},'Cardio')}
+    <p class="lbl">Cardio</p>${seg('cardset',cd,{off:'Off',less:'Less',auto:'Normal',more:'More'},'Cardio')}${(cd==='off'||cd==='less')&&cardioWhy().fatJob? `<p class="note sm mwarn">${ico('heart')}<span>With fat to lose, less cardio means slower fat loss. Lifting still counts, and easy walks on rest days help.</span></p>`: ''}
     <p class="lbl">Stretching</p>${seg('strset',st,{off:'Off',less:'Light',auto:'Normal',more:'More'},'Stretching')}
     <label class="tgl"><input type="checkbox" data-act="l4"${S.light.every4?' checked':''}><span><b>Every 4th week lighter</b><small>3 building weeks, then an easier one to recover</small></span></label>
     ${impactBar()}`,openSchedSheet); }

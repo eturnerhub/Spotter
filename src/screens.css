@@ -18,6 +18,8 @@
 :root .sheet.over .shin .shh{padding-top:calc(14px + env(safe-area-inset-top,0px))}
 :root .shin:has(.impact){padding-bottom:0}
 
+.mwarn{display:flex;gap:9px;margin:10px 0 0!important;color:var(--ink-2)}
+.mwarn .ic{width:17px;height:17px;flex:none;color:var(--ph-cardio);margin-top:1px}
 :root .opt>.rad{flex:none;width:20px;height:20px}
 
 /* the Plan Impact strip, pinned above Done */
@@ -240,7 +242,7 @@
 .ngl span{flex:1;min-width:0;line-height:1.3}
 :root .ngl .iconb{width:36px;height:36px;border:0;background:none;color:var(--mut)}
 :root .ckin{border:1px solid var(--edge);background:color-mix(in srgb,var(--surface) 80%,transparent);box-shadow:none;border-radius:18px;margin:0}
-:root .ckin>.ic{color:var(--accent)!important}
+:root .ckin .ic{stroke:var(--accent)}
 /* today's lineup */
 :root .wdeck{padding:15px 16px 6px;border-radius:22px;border:1px solid var(--edge);background:color-mix(in srgb,var(--surface) 80%,transparent);box-shadow:var(--edge-in,none),var(--shadow)}
 :root .wdeck-h{display:flex;align-items:baseline;justify-content:space-between;margin:0 0 11px}
@@ -258,7 +260,7 @@
 :root .lineup .wnum{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13.5px;font-weight:700;color:var(--ink);background:color-mix(in srgb,var(--phase-accent) 24%,transparent);border:0;font-variant-numeric:tabular-nums}
 .wcx{flex:1;min-width:0;display:grid;gap:1px}
 :root .lineup .wname{font-size:16px;line-height:1.22;font-weight:700;margin:0}
-:root .lineup .wrx{font-size:14px;color:var(--mut);background:none;padding:0;border:0;font-weight:500;font-variant-numeric:tabular-nums}
+:root .lineup .wrx{display:block;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.3;font-size:14px;color:var(--mut);background:none;padding:0;border:0;font-weight:500;font-variant-numeric:tabular-nums}
 :root .lineup .wgrp{flex:none;display:inline-flex;align-items:center;gap:6px;font-size:13.5px;color:var(--ink-2);background:none;border:0;padding:0}
 .wgrp::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--gc,var(--mut))}
 .wgrp.g-push{--gc:var(--g-push)}.wgrp.g-pull{--gc:var(--g-pull)}.wgrp.g-legs{--gc:var(--g-legs)}.wgrp.g-core{--gc:var(--g-core)}
@@ -434,7 +436,7 @@
 /* the button stays in reach however long the receipt is */
 #ses .fin .s-act{position:sticky;bottom:0;z-index:3;margin:0 -4px 14px;padding:10px 4px calc(10px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,color-mix(in srgb,var(--canvas) 88%,transparent) 26%)}
 .rcl2.bests b{color:var(--good-ink)}
-.rcl2 em{font-style:normal}
+.rcl2 em{font-style:normal;margin-left:5px}
 
 /* ---------- lists, guides and weeks: one neutral card, hairlines between rows; a family shows as its dot ---------- */
 :root .lfam>h2{color:var(--ink)}
