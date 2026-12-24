@@ -58,7 +58,7 @@ with sync_playwright() as p:
       S.weighIns = [{d: addD(d, -21), lb: 145}, {d: d, lb: 146}];
       const ft = foodTargets(d);
       const cw = cardioWhy();
-      const bh = aheadCard();
+      const bh = bodyTab() + progressTab();
       const items = itemsFor(d);
       const lift = work(items);
       const badTeen = items.filter(it => !(EX[it.ex].inc && EX[it.ex].inc.teen_ok === 1)).map(it => it.ex);
@@ -88,7 +88,7 @@ with sync_playwright() as p:
         eatLessBlocked: !eatLess(),
         ftLose: ft.lose, ftTeen: ft.teen, ftCal: ft.cal, ftMaint: ft.maint, wiNudge: ft.wiNudge,
         fatJob: cw.fatJob,
-        projBlocked: bh.includes('Teen Mode') && !bh.includes('bdelta'),
+        projBlocked: bh.includes('Readiness') && typeof projectBody === 'undefined' && !/bdelta|headed|fat loss|lose weight|deficit|by (January|February|March|April|May|June)/i.test(bh.replace(/<[^>]+>/g, ' ')),
         badTeen, badReps,
         liftSample: lift.map(it => ({ex: it.ex, name: EX[it.ex].name, sets: it.sets, reps: it.reps, sec: it.sec, wt: it.wt})),
         pr1W: +pr1.wt, pr2W: +pr2.wt, baseW, lo, hi
@@ -97,7 +97,7 @@ with sync_playwright() as p:
     print("SAMPLE_TEEN_15:", [(x['name'], f"{x['sets']}x{x['reps'] or (str(x['sec'])+'s')}") for x in t1['liftSample']])
     ok(t1['teenActive'] and t1['eatLessBlocked'] and not t1['ftLose'] and t1['ftTeen'], "Teen (age 15): auto-activates Teen Mode and blocks fat-loss deficit")
     ok(t1['ftCal'] >= t1['ftMaint'] - 20 and t1['wiNudge'] == 0 and not t1['fatJob'], f"Teen (age 15): growth-safe maintenance fueling ({t1['ftCal']} vs maint {t1['ftMaint']}), weighNudge={t1['wiNudge']}, fatJob={t1['fatJob']}")
-    ok(t1['projBlocked'], "Teen (age 15): weight-loss body projections suppressed with calm growth-safe note")
+    ok(t1['projBlocked'], "Teen (age 15): no weight-loss projection anywhere on Body or Progress")
     ok(len(t1['badTeen']) == 0 and len(t1['badReps']) == 0 and len(t1['liftSample']) >= 4, f"Teen (age 15): zero teen_ok!==1 moves ({t1['badTeen']}), all working reps in 8-15 ({t1['badReps']})")
     ok(t1['pr1W'] == t1['baseW'] and t1['pr2W'] > t1['baseW'], f"Teen (age 15): requires 2 clean sessions before bumping weight (1st={t1['pr1W']}, 2nd={t1['pr2W']}, base={t1['baseW']})")
 

@@ -64,9 +64,9 @@ with sync_playwright() as p:
     # ---------- pregnancy: Finish screen, food, cardio, projection ----------
     r=J(pg,"""JSON.stringify((()=>{ const keep=clone(S.prof), kb=clone(S.body); S.prof.sex='f'; S.prof.eat='less'; S.body.lb=180; S.gear.sets[S.gear.def].has.sauna=1; S.gear.sets[S.gear.def].has.coldplunge=1;
       S.prof.stage=''; RXK=null; GENV++; const d=todayISO(), it=itemsFor(d), off=recAfter(it.length?it:[{ex:'goblet_squat'}],d), f0=foodTargets(), wk0=RX().cardio.wk;
-      S.prof.stage='preg'; S.prof.due=addD(d,7*15); RXK=null; GENV++; const on=recAfter(it.length?it:[{ex:'goblet_squat'}],d), f1=foodTargets(), wk1=RX().cardio.wk, pj=projectBody(3);
+      S.prof.stage='preg'; S.prof.due=addD(d,7*15); RXK=null; GENV++; const on=recAfter(it.length?it:[{ex:'goblet_squat'}],d), f1=foodTargets(), wk1=RX().cardio.wk, pg1=(bodyTab()+progressTab()).replace(/<[^>]+>/g,' ');
       S.prof.due=addD(d,7*10); const f2=foodTargets();
-      const out={off:/Sauna|sauna|plunge/.test(off), on:/Sauna|sauna|steam|bath|plunge/i.test(on), f0:[f0.cal,f0.maint,f0.lose], f1:[f1.cal,f1.maint,f1.lose,f1.add], f2:[f2.cal,f2.maint,f2.add], wk0, wk1, lb:[pj[0].lb,pj[3].lb]};
+      const out={off:/Sauna|sauna|plunge/.test(off), on:/Sauna|sauna|steam|bath|plunge/i.test(on), f0:[f0.cal,f0.maint,f0.lose], f1:[f1.cal,f1.maint,f1.lose,f1.add], f2:[f2.cal,f2.maint,f2.add], wk0, wk1, guess:typeof projectBody!=='undefined'||/headed|fat loss|lose weight|deficit/i.test(pg1), care:/Readiness/.test(pg1)};
       S.prof=keep; S.body=kb; RXK=null; GENV++; return out; })())""")
     print('   pregnancy', r)
     ok(r['off'] and not r['on'], 'pregnant: no sauna, steam room, hot bath or cold plunge on the Finish screen')
@@ -74,7 +74,7 @@ with sync_playwright() as p:
     ok(not r['f1'][2] and r['f1'][3]==340 and abs(r['f1'][0]-(r['f1'][1]+340))<=10, '25 weeks pregnant: what you burn plus about 340, never a deficit')
     ok(r['f2'][2]==450 and abs(r['f2'][0]-(r['f2'][1]+450))<=10, '10 weeks to go: what you burn plus about 450')
     ok(r['wk1']<r['wk0'], 'pregnant: no extra fat-loss cardio')
-    ok(r['lb'][1]>=r['lb'][0]-.5, 'pregnant: no weight-loss projection')
+    ok(r['care'] and not r['guess'], 'pregnant: no weight-loss projection')
     # ---------- adaptive time steppers ----------
     r=J(pg,"""JSON.stringify((()=>{ let s=30, n=0; const up=[]; while(s<3600&&n<80){ s=tStep(s,1,5,TMAX); up.push(s); n++; } let t=3600, m=0; const dn=[]; while(t>30&&m<80){ t=tStep(t,-1,5,TMAX); dn.push(t); m++; }
       return {n,m,up,dn,b:[tStep(52,1),tStep(300,-1),tStep(900,1),tStep(67,-1),tStep(3590,1),tStep(5,-1,5)]}; })())""")
