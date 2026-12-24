@@ -32,6 +32,8 @@ function render(){
   if(!sesUp){ const m=$('#main'), key= setup? 'setup:'+(ui.setup.i||0): ui.view+(ui.view==='plan'?':'+(ui.trainTab||'plan'):''), html= setup? viewSetup(): VIEWS[ui.view]();
     if(key===LASTV&&m.firstChild) morphHTML(m,html); else { m.innerHTML=html; LASTV=key; } }
   renderSes();
+  // a workout is open: the moving patterns and shimmers behind it stop (looks.css)
+  document.body.toggleAttribute('data-calm',!setup&&!!SES&&!$('#ses').hidden);
   // an open muscle sheet is redrawn in place, so its numbers follow every change
   const shin=$('#sheet .shin'); if(ui.msheet&&shin&&$('.msheet',shin)){ const st=shin.scrollTop; morphHTML(shin,muscleSheet(ui.msheet)); shin.scrollTop=st; }
   if(ANCHOR){ const el=$(`${ANCHOR.sheet?'#sheet':'#main'} [data-anchor="${ANCHOR.id}"]`); if(el){ const dy=el.getBoundingClientRect().top-ANCHOR.top; if(Math.abs(dy)>1){ if(ANCHOR.sheet&&shin) shin.scrollTop+=dy; else scrollBy({top:dy,behavior:'instant'}); } } ANCHOR=null; }

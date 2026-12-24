@@ -11,7 +11,7 @@ assert DATA_FILES[0]=='data.js' and DATA_FILES.index('data_more.js')<DATA_FILES.
 parts={'DATA':'\n'.join(open('src/'+f).read() for f in DATA_FILES),
        'FIG':'\n'.join(open('src/'+f).read() for f in ('fig3d.js','heatmap.js','figmesh.js','figbody.js','figkit.js','figgl.js','fighero.js')),
        'APP':'\n'.join(open('src/app/%s.js'%f).read() for f in APP),
-       'THEME':open('src/theme.css').read()+'\n'+open('src/fighero.css').read()}
+       'THEME':'\n'.join(open('src/'+f).read() for f in ('theme.css','fighero.css','looks.css','screens.css'))}
 for f in ('anim_gym.js','anim_skills_kb.js','anim_next.js','anim_cardio.js','anim_reach.js'): parts['DATA']+='\n'+open('src/'+f).read()   # animation clips: after every data file, before core.js stubs moves with none; anim_gym.js first (it holds the shared helpers)
 for k,v in parts.items(): t=t.replace('/*%s*/'%k, v)
 open('dist/index.html','w').write(t)

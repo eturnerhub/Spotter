@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
-<meta name="theme-color" content="#11132B">
+<meta name="theme-color" content="#080915">
 <style>
 /* VOICE a knowledgeable spotter: short, plain, positive; shows what you're getting, offers options, never lectures
    IDEA a calm athletic app: neutral surfaces, colour only where it carries meaning
@@ -1685,16 +1685,18 @@ body.ses-on .tabbar{visibility:hidden}
 }
 /* short phones */
 @media (max-height:700px){ .s-fig{height:clamp(200px,34vh,300px)} .sx-tile b{font-size:clamp(30px,9vw,38px)} .s-head{padding-top:6px} .s-go{min-height:52px} }
-/* opening: a circle of color grows out of the Start button and fills the screen. The day's main lift does one rep
-   with "Let's go" under it, then the color fades away and the workout settles in underneath. About two and a half
+/* opening: the dark grows out of the Start button and fills the screen. The day's main lift does one rep in a soft pool of the
+   first part's light, with "Let's go" under it, then it fades away and the workout settles in underneath. About two and a half
    seconds; tap to skip. Only transforms and opacity move, which every phone animates smoothly. */
 .sesburst{position:fixed;inset:0;z-index:46;overflow:hidden;animation:burstFade 2.75s ease-in-out both;cursor:pointer}
-.sesburst i{position:absolute;left:var(--ox);top:var(--oy);width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;background:var(--volt);animation:burstGrow .75s cubic-bezier(.65,0,.35,1) both}
+.sesburst i{position:absolute;left:var(--ox);top:var(--oy);width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;background:var(--canvas);animation:burstGrow .75s cubic-bezier(.65,0,.35,1) both}
 .sesburst .bx{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:24px;animation:bxIn 2.75s cubic-bezier(.2,.8,.2,1) both}
+.sesburst .bx::before{content:'';position:absolute;left:50%;top:44%;width:min(130vw,760px);aspect-ratio:1;transform:translate(-50%,-50%);background:radial-gradient(closest-side,color-mix(in srgb,var(--phase-glow,var(--accent)) 40%,transparent),color-mix(in srgb,var(--phase-glow,var(--accent)) 15%,transparent) 48%,transparent);pointer-events:none}
+.sesburst .bx>*{position:relative}
 .sesburst .bfig{width:min(84vw,400px);height:min(44vh,360px);object-fit:contain;display:block}
 .sesburst svg.bfig{max-width:84vw}
-.sesburst b{font-family:var(--disp);font-stretch:var(--dstr,94%);font-weight:700;font-size:clamp(41px,11.9vw,75px);line-height:1;color:var(--voltink);animation:bWord 2.75s cubic-bezier(.2,.8,.2,1) both}
-.sesburst small{font-size:15px;font-weight:700;color:color-mix(in srgb,var(--voltink) 75%,transparent);text-align:center}
+.sesburst b{font-family:var(--disp);font-stretch:var(--dstr,94%);font-weight:700;font-size:clamp(41px,11.9vw,75px);line-height:1;color:var(--ink);animation:bWord 2.75s cubic-bezier(.2,.8,.2,1) both}
+.sesburst small{font-size:15px;font-weight:600;color:var(--ink-2);text-align:center}
 @keyframes burstGrow{from{transform:scale(1)}to{transform:scale(var(--s,40))}}
 @keyframes burstFade{0%,74%{opacity:1}100%{opacity:0}}
 @keyframes bxIn{0%,20%{opacity:0;transform:scale(.88) translateY(14px)}34%{opacity:1;transform:none}74%{opacity:1;transform:none}92%,100%{opacity:0;transform:scale(1.06) translateY(-10px)}}
@@ -1799,7 +1801,7 @@ body.ses-on .tabbar{visibility:hidden}
 /*THEME*/
 </style>
 </head>
-<body data-view="today">
+<body data-view="today" data-theme="synth-pulse" data-ambient="lush" data-pattern="smooth" data-finish="satin">
 <header class="top"><div class="wrap">
   <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="11" width="4" height="10" rx="1.6"/><rect x="25" y="11" width="4" height="10" rx="1.6"/><rect x="7.5" y="8" width="4" height="16" rx="1.6"/><rect x="20.5" y="8" width="4" height="16" rx="1.6"/><rect x="11" y="14.6" width="10" height="2.8" rx="1.2"/></svg>Spotter</div>
   <nav class="tabbar" aria-label="Sections">

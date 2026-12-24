@@ -566,6 +566,7 @@ function sesAnim(el,kind,after){ const r=ui.sesFrom, rm=RM.matches;
   el.classList.remove('enter','leave'); void el.offsetWidth; el.classList.add(kind);
   let burst=null; if(kind==='enter'&&!rm){ const x=r? r[0]: innerWidth/2, y=r? r[1]: innerHeight*.8, far=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
     $$('.sesburst').forEach(b=>b.remove()); burst=document.createElement('div'); burst.className='sesburst'; burst.setAttribute('aria-hidden','true');
+    { const f=SES&&itemsFor(SES).find(x=>x.id===ui.active)||(SES&&itemsFor(SES)[0]); if(f) burst.dataset.phase=PHX[phaseOf(f)]; }
     const d=SES, hero=d&&heroItem(d), hid=hero&&hero.ex, mode=hid&&bestView(hid);
     burst.style.cssText=`--ox:${x}px;--oy:${y}px;--s:${Math.ceil(far/20)+1}`;
     burst.innerHTML=`<i></i><div class="bx">${hid? (GLOK()? '<canvas class="bfig"></canvas>': figSVG(hid,.5,'bfig',mode)): ''}<b>Let's go</b>${d?`<small>${esc(dayTitle(d))}${hero?` · main lift: ${esc(exOf(hero).name)}`:''}</small>`:''}</div>`;

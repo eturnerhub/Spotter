@@ -40,6 +40,8 @@ function look(){ const A=S.appearance, o={}; for(const k in LOOKS) o[k]= LOOKS[k
 // false when it isn't open yet
 function chooseLook(kind,v){ if(!LOOKS[kind]||!LOOKS[kind][v]||!lookOpen(v)) return false; S.appearance[kind]=v; applyLook(); return true; }
 let LOOK_ON='satin';
-function applyLook(){ const L=look(), el=document.documentElement; for(const k in L) el.dataset[k]=L[k];
+// (on <html> as well as <body>, so the page behind everything takes the theme's colour too)
+function applyLook(L){ L=L||look(); for(const el of [document.documentElement,document.body]) for(const k in L) el.dataset[k]=L[k];
+  readHeat(); const mt=$('meta[name=theme-color]'); if(mt) mt.content=getComputedStyle(document.body).getPropertyValue('--canvas').trim()||'#080915';
   // the figure only changes when the finish does
   if(L.finish!==LOOK_ON&&typeof FB!=='undefined'&&FB.setLook&&typeof THREE!=='undefined'){ LOOK_ON=L.finish; FB.setLook(Object.assign({accent:null},FB.LOOKS.clay,FB.FINISH[L.finish]||{})); } }

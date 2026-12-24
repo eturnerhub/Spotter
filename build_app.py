@@ -59,7 +59,7 @@ manifest = {
     'id': './', 'name': 'Spotter', 'short_name': 'Spotter',
     'description': 'Workouts built fresh each day from your logs, your recovery, and the time and equipment you have.',
     'start_url': './', 'scope': './', 'display': 'standalone', 'orientation': 'any',
-    'background_color': '#11132B', 'theme_color': '#11132B', 'categories': ['health', 'fitness', 'lifestyle'],
+    'background_color': '#080915', 'theme_color': '#080915', 'categories': ['health', 'fitness', 'lifestyle'],
     'icons': [
         {'src': 'icons/icon-192.png', 'sizes': '192x192', 'type': 'image/png', 'purpose': 'any'},
         {'src': 'icons/icon-512.png', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'any'},

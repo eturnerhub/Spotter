@@ -24,11 +24,10 @@ function heroMake(){
     const ready=readyMap(today), sore=new Set(soreMs(today)), goal=m=> T[m]>0? T[m]: MINOR[m]&&TARGET[m]? TARGET[m][0]: 0, o={live};
     for(const m of ORDER) o[m]={done:done[m]||0,plan:plan[m]||0,goal:goal(m),ready:ready[m]==null?1:ready[m],sore:sore.has(m)};
     DK=k; return DV=o; }
-  // soft amber when a little is done, through ember to coral at a full week (or freshly worked); never a cold colour
-  const RAMP=[[0,'#f4c48a'],[.35,'#f2ad6c'],[.7,'#e8743f'],[1,'#d4452f']], REST=['#bd9f88',.7];
-  const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)), ramp=v=>{ v=clamp(v,0,1); let i=1; while(v>RAMP[i][0]) i++; const [a,A]=RAMP[i-1],[b,B]=RAMP[i], t=(v-a)/(b-a), p=hex(A), q=hex(B); return '#'+p.map((x,j)=>Math.round(mix(x,q[j],t)).toString(16).padStart(2,'0')).join(''); };
+  // the theme's own four stops, the same ones the small bodies and the bars use (heatHex, heatmap.js)
+  const REST=['#bd9f88',.7], ramp=heatHex;
   const colorOf=(m,D)=>{ const d=D[m]; if(mode==='ready'){ const f=1-d.ready; return f<.1? REST: [ramp(.12+.88*f),.97]; }
-    const g=d.goal||6, v=d.done/g; if(v>.03) return [ramp(v),.97]; return d.plan>.4? [RAMP[0][1],.8]: REST; };
+    const g=d.goal||6, v=d.done/g; if(v>.03) return [ramp(v),.97]; return d.plan>.4? [ramp(0),.62]: REST; };
   const sets=x=>{ const v=Math.round(x*2)/2; return `${fmt(v)} ${v===1?'set':'sets'}`; };
   function line(m,D){ const d=D[m]; if(mode==='ready'){ return d.sore? 'You marked it sore. Give it another day.': d.ready>=.9? 'Rested and ready to train.': d.ready>=.6? 'Nearly rested. Light work is fine.': d.ready>=.3? 'Still recovering from your last workouts.': 'Worked hard lately. Best left to rest today.'; }
     const a= d.goal? `${fmt(Math.round(d.done*2)/2)} of ${sets(d.goal)} done this week`: `${sets(d.done)} done this week`; return a+(d.plan>.4? `, ${fmt(Math.round(d.plan*2)/2)} more planned.`: '.'); }
