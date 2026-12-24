@@ -11121,9 +11121,10 @@ const GL={ok:false};
     if(cv.width!==W) cv.width=W; if(cv.height!==H) cv.height=H;
     if(!css) css=themeColors();
     // a picture drawn once is copied from the cache after that (tab switches and re-renders cost almost nothing)
+    // (one picture for each finish: what the figure wears and its edge light change with the finish picked in Appearance)
     // only weights that hang from the hands care how the hands are moving; everything else is drawn from the cache
     const acc= sec!=null&&swings(an)? handAcc(an,sec,bld): null, moving= !!acc&&len3(acc)>40;
-    const key= cacheOK&&!moving? [rk,u,mode,W,H,bld.bw,bld.waist,bld.sx,bld.f?1:0,bld.key||'',css.floor,css.lab,mOverride?JSON.stringify(mOverride):''].join('|'): null;
+    const key= cacheOK&&!moving? [rk,u,mode,W,H,bld.bw,bld.waist,bld.sx,bld.f?1:0,bld.key||'',css.floor,css.lab,FB.look.cloth,FB.look.rim,mOverride?JSON.stringify(mOverride):''].join('|'): null;
     if(key&&PC.has(key)){ const c=PC.get(key); PC.delete(key); PC.set(key,c); const x=cv.getContext('2d'); x.clearRect(0,0,W,H); x.globalAlpha=fadeOf(an,sec); x.drawImage(c,0,0); x.globalAlpha=1; return; }
     if(W>bufW||H>bufH){ bufW=Math.max(W,bufW); bufH=Math.max(H,bufH); R.setSize(bufW,bufH,false); }
     const rig=rigFor(an,m,bld,rk,H), P=poseAt(an,u); FIGACC= moving? acc: null; pose(rig,an,P,bld); FIGACC=null;
