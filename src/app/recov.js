@@ -5,7 +5,6 @@
    Breathing: a circle that grows as you breathe in and shrinks as you breathe out, at the pattern's pace.
    Drawn as one SVG so it scales like the figures do, in the card, the swap list and the guide. */
 const REC_TOOLN={foam:'Foam roller',massageball:'Massage ball',massagegun:'Massage gun',sauna:'Sauna',steam:'Steam room',tub:'Warm bath',coldplunge:'Cold plunge'};
-const isRec=id=>!!(EX[id]&&EX[id].rec);
 let RCN=0;
 function recCard(id,cls){ const ex=EX[id], k=ex.rec, pc='var(--phase-ink,#7FB5DA)';
   const icon=(name,x,y,s,col)=>`<g transform="translate(${x},${y}) scale(${s})"><path d="${IC[name]||IC.spark}" fill="none" stroke="${col}" stroke-width="${(1.8/s*2.2).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round"/></g>`;

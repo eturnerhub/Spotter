@@ -8,12 +8,12 @@ const STYLES={
   daily:{n:'Full body every day',d:'Short sessions most days, each touching a few muscles.',days:[5,6,7]},
   cali:{n:'Calisthenics',d:'Bodyweight exercises only, whatever equipment you have.',days:[2,3,4,5,6]},
   custom:{n:'Pick muscles per day',d:'Choose what each day trains. Spotter fills in the exercises.',days:[1,2,3,4,5,6,7]}
-  // (yoga isn't a style here: pick it under what you train in Profile, and its moves come into your warm-ups, cool-downs and workouts)
+  // (yoga isn't a style here: its moves come into your warm-ups, cool-downs and workouts)
 };
 const weekDays=W=>[0,1,2,3,4,5,6].filter(i=>W[i]);
 const defaultDays=B=>splitFor(B.style,B.days).map(x=>x[1]).sort((a,b)=>a-b);
 function startBuilder(){ const p=S.prof, cd=weekDays(S.week); ui.bld={style:p.split==='custom'?'auto':(p.split||'auto'), days:cd.length||p.days, dayset:cd.length?cd:null, mins:p.mins, focus:(S.body.focus||[]).slice(), gear:S.gear.def, custom:null}; fixBld(); }
-function fixBld(B){ B=B||ui.bld; const st=STYLES[B.style];
+function fixBld(B){ B=B||ui.bld;
   if(B.style==='custom'){ if(!B.custom){ B.custom={}; const plan=[['chest','back'],['legs','glutes','core'],['shoulders','arms']]; DAYMAP[Math.min(6,Math.max(2,B.days))].forEach((d,i)=>B.custom[d]=plan[i%3].slice()); }
     B.days=Object.values(B.custom).filter(x=>x.length).length; return; }
   // any number of days works; the picked weekdays set the count
@@ -58,7 +58,7 @@ function designerInner(B,where){ const st=STYLES[B.style], g=S.gear.sets[B.gear]
   const curDays=weekDays(S.week), dsame=sameSet(B.dayset||defaultDays(B),curDays);
   const same=B.style===(S.prof.split||'auto')&&B.days===S.prof.days&&B.mins===S.prof.mins&&sameSet(B.focus,S.body.focus||[])&&B.gear===S.gear.def&&B.style!=='custom'&&dsame;
   const onlyTime=B.style===(S.prof.split||'auto')&&B.days===S.prof.days&&B.mins!==S.prof.mins&&sameSet(B.focus,S.body.focus||[])&&B.gear===S.gear.def&&B.style!=='custom'&&dsame;
-  const cov=MAIN.filter(m=>(v[m]||0)>=.75).length, sets=Math.round(los.reduce((a,id)=>a+setsOf(P.loadouts[id].items.filter(x=>!exOf(x).warm))*freqOf(P,id),0));
+  const sets=Math.round(los.reduce((a,id)=>a+setsOf(P.loadouts[id].items.filter(x=>!exOf(x).warm))*freqOf(P,id),0));
   const mins=los.length? Math.round(los.reduce((a,id)=>a+fullMins(P.loadouts[id].items),0)/los.length): 0;
   // controls
   const tiles=styleTiles(B,'bst');
@@ -90,7 +90,7 @@ function designerInner(B,where){ const st=STYLES[B.style], g=S.gear.sets[B.gear]
     <ul class="kpis"><li><b>${los.length? P.week.filter(Boolean).length: 0}</b><span>workouts a week</span></li><li><b>${mins}<small> min</small></b><span>each, about</span></li><li><b>${sets}</b><span>sets a week</span></li><li><b>${sum.on}<small>/12</small></b><span>on target</span></li></ul>
     ${ins}
     <div class="dmus"><div class="dmap">${bodySVG(v,20,null,(m,val)=>heatFor(val,MAIN.includes(m)?tgt(m):T._mid))}</div><ul class="tbars">${MAIN.map(bar).join('')}</ul></div>
-    <p class="note sm">The tick on each bar is the target for this schedule.${!same?' The faint line is your current plan.':''} Colours: <span class="gl g-push">Push</span> <span class="gl g-pull">Pull</span> <span class="gl g-legs">Legs</span> <span class="gl g-core">Core</span></p>
+    <p class="note sm">The tick on each bar is the target for this schedule.${!same?' The faint line is your current plan.':''} Colors: <span class="gl g-push">Push</span> <span class="gl g-pull">Pull</span> <span class="gl g-legs">Legs</span> <span class="gl g-core">Core</span></p>
     <h4 class="sec"><span class="role r3">The workouts</span><small>tap one to see what's in it</small></h4>
     ${los.map(id=>{ const L=P.loadouts[id], k=LOKIND(L.name); return `<details class="lod k-${k}"><summary><span class="kb">${esc(initials(L.name))}</span><b>${esc(L.name)}</b><span class="lom"><span class="xc">${plural(L.items.filter(x=>!exOf(x).warm).length,'exercise')}</span><span class="xc">${fullMins(L.items)} min</span></span><i class="chev" aria-hidden="true">›</i></summary>${exList(L.items)}</details>`; }).join('')}
     <div class="dact">${where==='build'? `${onlyTime?`<button class="btn go" data-act="dkeep">Keep ${esc(S.weeks[S.wmain].name)}'s exercises, fit ${B.mins} min</button>`:''}<button class="btn ${onlyTime?'ghost':'go'}" data-act="busenew">Save as a new week</button><button class="btn ghost" data-act="buse">Replace ${esc(S.weeks[S.wmain].name)} with it</button><button class="btn ghost sm" data-act="breset">Reset</button><p class="note sm">Saving as a new week keeps everything you have; add it to the rotation or set it for any week after. Replacing changes ${esc(S.weeks[S.wmain].name)}'s workouts; your logged history stays, and you can undo.</p>`

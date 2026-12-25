@@ -100,7 +100,7 @@ elliptical_cruise:{name:'Elliptical low-impact cruise', cat:'Cardio', ph:'cardio
 spin_bike_z2:{name:'Stationary / spin bike Zone 2', cat:'Cardio', ph:'cardio', warm:1, cardio:1, lo:1, nc:1, eq:'bw', pillar:'cardio', zone:'cardio', kind:'steady', met:6.8, type:'time', def:{sets:1,sec:1200,wt:'bw'},
   m:{}, hm:{quads:.7, glutes:.5, calves:.4}, wk:['Heart','Legs'], tempo:'75–90 rpm, steady conversational pace',
   setup:['Set saddle height so your knee keeps a soft bend at the bottom of the pedal stroke.','Add moderate resistance so your legs feel steady pressure without bouncing.'],
-  cues:['Spin smooth circles at 75–90 rpm while keeping your shoulders relaxed and grip light.','Keep your effort in Zone 2—steady breathing where full sentences still feel easy.'],
+  cues:['Spin smooth circles at 75–90 rpm while keeping your shoulders relaxed and grip light.','Keep it easy enough that you can still talk in full sentences (Zone 2).'],
   feel:'Steady warmth through your legs with no pounding on your knees or back.',
   avoid:['Setting the seat too low so your knees cramp at the top.','Gripping the handlebars with tense shoulders.'],
   why:'Reliable cardio that is easy on your joints and fits after lifting without slowing recovery.',

@@ -28,11 +28,6 @@ function muscleVerdict(m,st,v){ const x=st.week, t=tierOf(m,x), T=tgt(m), out=[]
   if(MAIN.includes(m)&&st.maxS>LIM.sess) out.push(['soft',`${fmt(st.maxS)} sets on ${DAYS[st.maxD]}. After about 10 sets in one workout, extra sets mostly just tire the muscle out. Moving a couple to another day makes each one count more.`]);
   if(MAIN.includes(m)&&x>=6&&st.days===1) out.push(['soft','All on one day. Splitting the same sets over two days tends to build a bit more.']);
   return out; }
-function balanceNotes(v){ const out=[], B=((v.lats||0)+(v.upper_back||0))/2, c=v.chest||0, q=v.quads||0, h=v.hamstrings||0;
-  if(c>=8&&c>1.5*B) out.push({t:`More pushing than pulling`,d:`Chest ${fmt(c)} sets, back about ${fmt(B)}. Doing at least as much pulling as pushing keeps your shoulders healthy.`,m:'lats'});
-  if(q>=8&&q>2*h) out.push({t:`Quads well ahead of hamstrings`,d:`${fmt(q)} vs ${fmt(h)} sets. Closer numbers lower the risk of hamstring strains.`,m:'hamstrings'});
-  const big=MAIN.filter(m=>(v[m]||0)>LIM.max); if(big.length) out.push({t:`${listJoin(big.map(mName))}: more than you can recover from`,d:`Past ${LIM.max} sets a week, extra sets stop helping.`,m:big[0]});
-  return out; }
 // what adding sets of an exercise to a workout would do; blocks what would clearly be too much
 function addEffect(exId,lo,add,v){ const L=S.loadouts[lo], fq=Math.max(1,freqOf({week:wkTpl().days},lo)); let block=null, warn=null; const gains=[];
   for(const [m,w] of Object.entries(EX[exId].m)){ if(!MAIN.includes(m)) continue; const nw=(v[m]||0)+w*add*fq, sess=L.items.reduce((a,x)=>a+(exOf(x).m[m]||0)*x.sets,0)+w*add;
@@ -66,7 +61,7 @@ function rebalancePlan(m){
   // your own recovery limits (RX): weekly sets for each muscle (more for a focus), and sets for one muscle in one workout
   const RR=RX(), F=(S.body.focus||[]).flatMap(f=>FOCUS[f]||[]), pri=k=>F.includes(k)||isFocus(k), top=k=>pri(k)? RR.topF: RR.top, fq=lo=>Math.max(1,freqOf(P,lo));
   // keep other muscles from dropping well below the plan's typical muscle
-  const mid0=targets()._mid, flo=Math.max(2,mid0*.75), lowK=k=>(v[k]||0)<flo;
+  const mid0=targets()._mid, flo=Math.max(2,mid0*.75);
   const gd=S.gear.sets[S.gear.def], lim=limSet(), ops=new Map(), m0={}; for(const lo of los) m0[lo]=minsOf(P.loadouts[lo].items);
   const items=()=>los.flatMap(lo=>P.loadouts[lo].items.filter(x=>!exOf(x).warm&&!x._rm).map(it=>({lo,it})));
   const move=(lo,it,d)=>{ for(const [k,w] of Object.entries(exOf(it).m)) v[k]=(v[k]||0)+w*d*fq(lo); };
@@ -77,7 +72,7 @@ function rebalancePlan(m){
   const cut=(lo,it)=>{ const o=rec(lo,it,'cut'); if(it.sets>1){ it.sets--; move(lo,it,-1); } else { move(lo,it,-1); it.sets=0; it._rm=1; } fin(o,it); };
   const add=(lo,it)=>{ const o=rec(lo,it,'add'); it.sets++; move(lo,it,1); fin(o,it); };
   const hard=(lo,it,n)=>Object.entries(exOf(it).m).every(([k,w])=>!MAIN.includes(k)||((v[k]||0)+w*n*fq(lo)<=LIM.cap&&sess(lo,k)+w*n<=LIM.sessCap));
-  const best=(k,lo,avoid)=>Object.keys(EX).filter(x=>!EX[x].warm&&grpOn(x)&&!EX[x].nc&&(EX[x].m[k]||0)>=1&&!lim.has(x)&&avail(x,gd)&&!P.loadouts[lo].items.some(y=>y.ex===x&&!y._rm)&&(!avoid||(EX[x].m[avoid]||0)<=.25))
+  const best=(k,lo,avoid)=>Object.keys(EX).filter(x=>!EX[x].warm&&!EX[x].nc&&(EX[x].m[k]||0)>=1&&!lim.has(x)&&avail(x,gd)&&!P.loadouts[lo].items.some(y=>y.ex===x&&!y._rm)&&(!avoid||(EX[x].m[avoid]||0)<=.25))
     .map(x=>[x,(EX[x].m[k]||0)-.15*Object.entries(EX[x].m).reduce((a,[mm,w])=>a+(mm===k?0:w),0)]).sort((a,b)=>b[1]-a[1]).map(x=>x[0])[0];
   // spend minutes in one workout on the muscles furthest under target (never on m itself)
   const spend=(lo,budget)=>{ let g=0; while(budget>1.2&&g++<20){ const need=MAIN.filter(k=>k!==m&&(v[k]||0)<top(k)-2).sort((p,q)=>(v[p]||0)-(v[q]||0)).slice(0,4); if(!need.length) break; let done=false;
@@ -125,7 +120,6 @@ function rebalancePlan(m){
   return {m,mode,ops:out,before,after:v,mins}; }
 const tierTag=(k,x)=>{ const t=tierOf(k,x); return `<em class="tier t-${t}">${TIERN[t]}</em>`; };
 function rebalanceBox(m){ const rb=rebalancePlan(m); if(!rb) return '';
-  const val=rb.before[m]||0;
   // a muscle somewhat over target (glutes from squats and deadlifts, say) is fine as it is: no box
   if(rb.mode==='ok'||(rb.mode==='down'&&!trimWorthy(m,rb.before))) return '';
   if(!rb.ops.length) return rb.mode==='down'&&!trimWorthy(m,rb.before)? '': `<div class="ins">${ico('spark')}<div><b>${rb.mode==='down'?'Every set here also trains other muscles':'No easy room right now'}</b><span>${rb.mode==='down'?`Taking sets away here would leave another muscle short. Lower one a set at a time below and watch the numbers.`:`Adding ${mLow(m)} would be too much for something else. A longer workout or one more day would make room.`}</span></div></div>`;
@@ -203,7 +197,7 @@ function selPanel(m,v){ const main=MAIN.includes(m), val=v[m]||0, T=main?tgt(m):
 // on target shows a quiet check; everything else gets a labelled pill, so the exceptions are what stand out
 const statusTag=t=> t==='on'? `<span class="okmark" title="On target">${ico('check')}</span>`: `<em class="tier t-${t}">${TIERN[t]}</em>`;
 /* one muscle in a sheet: where its sets come from (direct work first, then helpers), change any of them, or add an exercise */
-function openMuscle(m){ ui.msheet=m; ui.covOpen=m; ui.covSel=m; const shin=$('#sheet .shin'); if(!$('#sheet').hidden&&shin&&$('.msheet',shin)){ morphHTML(shin,muscleSheet(m)); shin.scrollTop=0; return; } openSheet(muscleSheet(m)); }
+function openMuscle(m){ ui.msheet=m; ui.covSel=m; const shin=$('#sheet .shin'); if(!$('#sheet').hidden&&shin&&$('.msheet',shin)){ morphHTML(shin,muscleSheet(m)); shin.scrollTop=0; return; } openSheet(muscleSheet(m)); }
 function muscleSheet(m){ const Tw=wkTpl(), v=tplVol(Tw), st=muscleWeek(m,Tw), gd=S.gear.sets[S.gear.def], lim=limSet(), main=MAIN.includes(m), g=GRP(m);
   const val=st.week, T=main? tgt(m): 0, t=main? tierOf(m,val): 'helper', done=0, sc=Math.max(4,T*2,val*1.1);
   const head=`<div class="mh1"><span class="gbadge">${GRPN[g]}</span><h2>${esc(mName(m))}</h2><button class="btn ghost sm" data-act="close">Done</button></div>
@@ -221,7 +215,7 @@ function muscleSheet(m){ const Tw=wkTpl(), v=tplVol(Tw), st=muscleWeek(m,Tw), gd
   const srcs= st.src.length? `${direct.length?`<h4 class="sec"><span class="role r1">Works it directly</span><small>${fmt(direct.reduce((a,r)=>a+r.tot,0))} sets</small></h4><ul class="msrc">${direct.map(srcRow).join('')}</ul>`:''}
       ${helps.length?`<h4 class="sec"><span class="role r2">Also helps</span><small>${fmt(helps.reduce((a,r)=>a+r.tot,0))} sets, counted at half</small></h4><ul class="msrc">${helps.map(srcRow).join('')}</ul>`:''}`
     : `<p class="note">Nothing in this week's plan trains ${esc(mLow(m))} yet.</p>`;
-  const cands= main? Object.keys(EX).filter(k=>!EX[k].warm&&grpOn(k)&&!EX[k].nc&&(EX[k].m[m]||0)>=1&&!lim.has(k)&&avail(k,gd))
+  const cands= main? Object.keys(EX).filter(k=>!EX[k].warm&&!EX[k].nc&&(EX[k].m[m]||0)>=1&&!lim.has(k)&&avail(k,gd))
       .map(k=>[k,(EX[k].m[m]||0)-.15*Object.entries(EX[k].m).reduce((a,[mm,w])=>a+(mm===m?0:w),0)]).sort((a,b)=>b[1]-a[1]).slice(0,4).map(x=>x[0]): [];
   const los=[...new Set(wkTpl().days.filter(x=>x&&S.loadouts[x]))], base= S.prof.exp==='new'? 2: 3;
   const addList= cands.length? `<ul class="madd">${cands.map(k=>{
@@ -250,20 +244,7 @@ const tipsCard=tips=> tips.length? `<section class="tips">${tips.map(x=>`<div cl
 
 /* ---------- Muscles and Days ---------- */
 
-const wchip=(T,ws)=>{ const src=ws? weekSource(ws): '', g=ws&&(S.weekGear[ws]||T.gear), gn=g&&g!==S.gear.def&&S.gear.sets[g]? S.gear.sets[g].name: '';
-  return `<span class="wchip c-${T.c}"><i></i>${esc(T.name)}${src==='set'?'<small>set for this week</small>':src==='rotation'?'<small>from your rotation</small>':''}${gn?`<small>${ico('home')}${esc(gn)}</small>`:''}</span>`; };
 
-/* where you stand: what you actually did over the last four weeks, against the plan (shown in Progress) */
-function standCard(){ const today=todayISO(), w0=wkStart(today), ad=adherence(28);
-  const past=[1,2,3,4].map(i=>addD(w0,-7*i)).filter(ws=>addD(ws,6)>=S.since), act={};
-  for(const m of MKEYS) act[m]= past.length? past.reduce((a,ws)=>a+(wkDoneVol(ws)[m]||0),0)/past.length: 0;
-  const ranked=MAIN.slice().sort((x,y)=>(act[y]||0)-(act[x]||0)), most=ranked.slice(0,3), least=ranked.slice(-3).reverse().filter(m=>(act[m]||0)<(act[most[2]]||0)*.6);
-  const stand= ad&&ad.trained? `
-      <div class="stmap"><div class="stbody">${bodySVG(act,Math.max(6,...MAIN.map(m=>act[m]||0)))}<div class="dleg"><span>Less</span><i></i><span>More</span></div></div>
-        <div class="stl"><p><b>Worked the most</b>${esc(cap1(listJoin(most.map(mLow))))}</p>${least.length?`<p><b>Worked the least</b>${esc(cap1(listJoin(least.map(mLow))))}</p>`:'<p><b>Nicely even</b>Every main muscle got a fair share.</p>'}</div></div>
-      <p class="note">${Math.round(ad.overall*100)>=90?`You're doing what the plan asks, so you get everything it's built for.`:`You're getting through about ${Math.round(ad.overall*100)}% of the plan, and every bit counts. A plan that fits what you actually do keeps every muscle covered.`}</p>`
-    : '<p class="note">Log a few workouts and this fills in with which muscles are getting the most work, and which could use more.</p>';
-  return `<section class="card">${ttl('chart','Muscle balance','good','What you trained over the last four weeks')}${stand}</section>`; }
 /* ---------- Month: the overview ---------- */
 function weekStrip7(days){ return `<span class="w7">${DOW.map((n,i)=>{ const L=days[i]&&S.loadouts[days[i]]; return `<i class="k-${L?LOKIND(L.name):'rest'}" title="${esc(DAYS[i])}: ${esc(L?L.name:'Rest')}"><b>${n[0]}</b></i>`; }).join('')}</span>`; }
 

@@ -3,7 +3,7 @@
    onBelt(), which lifts every foot, hand and hip onto the sloped deck. */
 const ANIM_CARDIO=(()=>{
   if(typeof EX==='undefined') return {};
-  const {GY,BT,FT,T,D2R,r1}=AH, C={}, cp=k=>JSON.parse(JSON.stringify(EX[k].anim)), turn=(n,f)=>Array.from({length:n},(_,i)=>f(i/n,i));
+  const {FT,T,D2R,r1}=AH, C={}, cp=k=>JSON.parse(JSON.stringify(EX[k].anim)), turn=(n,f)=>Array.from({length:n},(_,i)=>f(i/n,i));
   const LOOP=(s,lab)=>({cyc:1, loop:s, tAB:s/2, tBA:s/2, hA:0, hB:0, lAB:lab, lBA:lab}), HOLD=T(1.6,1.6,0,0,'Hold','Hold'), POSE=(a,b)=>T(2,1.5,.5,3,a||'Ease in',b||'Ease out','Hold');
   // a point y on level ground, on a deck h high that climbs up degrees around x = 118
   const onBelt=(k,h,up,o)=>{ const a=cp(k), tn=Math.tan(up*D2R), dy=x=>-h-(x-118)*tn; for(const q of a.keys){ q.hip[1]=r1(q.hip[1]-h); q.t=r1(q.t-up*(o.lean==null?.35:o.lean)); for(const f of ['lN','lF']) if(q[f]){ q[f].to[1]=r1(q[f].to[1]+dy(q[f].to[0])); q[f].f=r1((q[f].f||90)+up); } for(const f of ['aN','aF']) if(q[f]&&q[f].to) q[f].to[1]=r1(q[f].to[1]-h); }
@@ -15,7 +15,7 @@ const ANIM_CARDIO=(()=>{
   C.treadmill_hill_int=onBelt('high_knees',17,7,{s:.6,lab:'Drive uphill',lean:1.1});
   C.cooldown_easy_walk=Object.assign(cp('brisk_walk'),LOOP(1.55,'Easy walk')); for(const q of C.cooldown_easy_walk.keys){ q.t=180; for(const f of ['aN','aF']) q[f]=q[f].map((v,i)=>i<2? r1(v*.6): v); }
   // a longer, stronger stride than the jog
-  { const L=(f,b,s)=>({hip:[120,s?93:95.5,0], t:171, n:5}); const a=(tw,A,B,l,m,y)=>({hip:[120,y,r1(tw*.1)], t:170, n:5, tw, aN:A, aF:B, lN:l, lF:m}), P=(x,y,f)=>({to:[x,y,8.5],k:1,f});
+  { const a=(tw,A,B,l,m,y)=>({hip:[120,y,r1(tw*.1)], t:170, n:5, tw, aN:A, aF:B, lN:l, lF:m}), P=(x,y,f)=>({to:[x,y,8.5],k:1,f});
     C.outdoor_tempo_run=Object.assign({props:[], db:'none', toes:'free', stepU:[0,.5], keys:[a(10,[-46,46,8,-2],[42,126,8,-8],P(136,174.5,98),P(84,146,34),95.5), a(3,[-16,72,8,-3],[14,104,8,-6],P(110,175.5,78),P(118,142,54),94), a(-6,[24,112,8,-7],[-26,62,8,-3],P(80,164,38),P(154,146,84),90.5), a(-10,[42,126,8,-8],[-46,46,8,-2],P(84,146,34),P(136,174.5,98),95.5), a(-3,[14,104,8,-6],[-16,72,8,-3],P(118,142,54),P(110,175.5,78),94), a(6,[-26,62,8,-3],[24,112,8,-7],P(154,146,84),P(80,164,38),90.5)]},LOOP(.66,'Strong, steady')); }
 
 /* ==================== machines ==================== */

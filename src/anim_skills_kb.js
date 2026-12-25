@@ -4,13 +4,12 @@
    Each rung of a ladder is set up so you can tell it from the next at a glance: how high the hands are, which arm stays straight,
    where the feet are, what they hold. */
 const ANIM_SKILLS_KB=(()=>{
-  const {GY,BT,FT,STAND,cab,bar,pad,T,D2R,r1,mixN,chopKeys,CHOP}=AH, deg=a=>a/D2R, S0=47.4;
+  const {FT,bar,pad,T,D2R,r1,chopKeys,CHOP}=AH, deg=a=>a/D2R, S0=47.4;
   /* A straight body turning about its feet, knees or heels (P). D: from there to the hips. ys: how high the shoulders are.
      back:-1 is face up (rows). Gives the hips, the trunk angle and the angle back down to P. */
   const plank=(P,D,ys,back)=>{ const R=D+S0, dy=P[1]-ys, dx=Math.sqrt(Math.max(0,R*R-dy*dy))*(back||1), u=[dx/R,-dy/R], a=deg(Math.atan2(u[0],u[1])); return {hip:[r1(P[0]+D*u[0]),r1(P[1]+D*u[1]),0], t:r1(a<0?a+360:a), dn:r1(a-180)}; };
   // a press or row from shoulder height y0 to y1 in even steps, so the body swings on its true arc; f adds the rest of each pose
   const swing=(P,D,y0,y1,n,back,f)=>Array.from({length:n+1},(_,i)=>{ const k=i/n, q=plank(P,D,y0+(y1-y0)*k,back); return Object.assign({hip:q.hip,t:q.t},f(k,q)); });
-  const mx=(a,b,k)=>a.map((v,i)=>r1(v+(b[i]-v)*k));
   const toes=(P,f)=>({to:[P[0],P[1],7],k:1,f:f==null?25:f}), PU=[-.8,-.4,.45];
   const DOWN=(o)=>T(2,1,.4,.25,(o||'Lower'),'Push'), HOLD=Object.assign(T(1.6,1.6,0,0,'Hold','Hold'));
   const RIG={b:'pbar',x:120,y:-20}, BARH=(z,pole)=>({to:[120,-20,z],pole:pole||[0,.4,1]}), LEGS=[10,-30,40,4];

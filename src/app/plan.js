@@ -2,7 +2,7 @@
 function alts(exId,n,skip,g,d){ const cur=EX[exId], dt=d||(typeof ui!=='undefined'&&ui.date)||todayISO(), lim=limSet(dt);
   const delta=typeof deltaGearOf==='function'&&prioritizeNewGear(dt)? deltaGearOf(dt): null, base=S.gear&&S.gear.sets[S.gear.def];
   const gBoost=k=> delta&&delta.size&&exUsesDelta(k,delta,g,base)? .35: 0;
-  return Object.keys(EX).filter(k=>k!==exId&&!EX[k].warm&&!(skip&&skip.has(k))&&!lim.has(k)&&(!g||avail(k,g))&&grpOn(k)&&!(EX[k].nc&&!cur.nc)).map(k=>[k,cosSim(cur.m,EX[k].m)]).filter(x=>x[1]>.3).sort((a,b)=>(b[1]+focusBoost(b[0])+gBoost(b[0]))-(a[1]+focusBoost(a[0])+gBoost(a[0]))).slice(0,n||5); }
+  return Object.keys(EX).filter(k=>k!==exId&&!EX[k].warm&&!(skip&&skip.has(k))&&!lim.has(k)&&(!g||avail(k,g))&&!(EX[k].nc&&!cur.nc)).map(k=>[k,cosSim(cur.m,EX[k].m)]).filter(x=>x[1]>.3).sort((a,b)=>(b[1]+focusBoost(b[0])+gBoost(b[0]))-(a[1]+focusBoost(a[0])+gBoost(a[0]))).slice(0,n||5); }
 function diffTxt(fromId,toId){ const a=EX[fromId].m, b=EX[toId].m, more=[], less=[];
   for(const m of MKEYS){ const d=(b[m]||0)-(a[m]||0); if(d>=.5) more.push(mLow(m)); else if(d<=-.5) less.push(mLow(m)); }
   if(!more.length&&!less.length) return 'Works the same muscles';
@@ -198,16 +198,15 @@ function buildPlan(prof,g,focus,opt){ opt=opt||{}; const style=opt.style||prof.s
   // then level it: every main muscle within reach of the plan's typical muscle (priorities a bit higher)
   const L0=medianMain(weekVol(P),F);
   if(L0>0) levelWeek(P,{F,newer:prof.exp==='new',g,lim,R,cap:()=>LM,aim:k=>L0*(F.includes(k)?1.3:1),keepTheme:['bro','custom'].includes(style)});
+  // a kind of day with nothing you can do (a leg day when you train seated) becomes one of the others. With nothing at all, the
+  // week is left open for workouts of your own
+  { const ok=Object.keys(los).filter(k=>los[k].items.length); let n=0; for(let i=0;i<7;i++) if(week[i]&&!los[week[i]].items.length) week[i]= ok.length? ok[n++%ok.length]: null; for(const k in los) if(!los[k].items.length) delete los[k]; }
   return P;
 }
 
-/* ---------- planners: focus for a week, time for a day ---------- */
-const FOCUS_OPTS={balanced:{n:'Balanced',m:[]},legs:{n:'Legs',m:FOCUS.legs},upper:{n:'Upper body',m:[...FOCUS.chest,...FOCUS.back,...FOCUS.shoulders,...FOCUS.arms]},
-  arms:{n:'Arms',m:FOCUS.arms},chest:{n:'Chest',m:FOCUS.chest},back:{n:'Back',m:FOCUS.back},shoulders:{n:'Shoulders',m:FOCUS.shoulders},core:{n:'Abs',m:FOCUS.core}};
+/* ---------- a week's sets, and fitting a day to the time you have ---------- */
 function wkPlanVol(ws){ const o={}; for(const d of wkDates(ws)) for(const it of itemsFor(d)) addVol(o,it,1); return o; }
 function wkDoneVol(ws){ const o={}; for(const d of wkDates(ws)){ const p=S.progress[d]; if(!p) continue; if(!p.v) snapVol(d); const v=S.progress[d].v||{}; for(const m in v) o[m]=(o[m]||0)+v[m]; } return o; }
-const curFocus=ws=> S.focus&&S.focus.ws===ws? S.focus.f: null;
-const focusM=ws=>{ const f=curFocus(ws); return f? FOCUS_OPTS[f].m: []; };
 function gapsOf(v){ return lagging(v).map(m=>({m,v:v[m]||0,zero:(v[m]||0)<.75})); }
 // one line on how the week looks overall, framed by what it gives you
 /* the week in one line. Spotter tracks 12 main muscle groups; each one's target is what your days and minutes can give
@@ -254,53 +253,10 @@ function weekLine(W){ if(!W.differs) return W.ps.stext? `${W.ps.stext}`: W.ps.tl
   const why=W.reasons.length? `${cap1(listJoin(W.reasons))}, so ${sh}.`: `${cap1(sh)}.`;
   const fx= W.fold? ` ${W.fold===todayISO()?"Today's":`${dayName(W.fold)}'s`} workout makes up part of it.`: '';
   return `${why}${fx}`; }
-const wkMins=P=>P.week.reduce((a,x)=>a+(x&&P.loadouts[x]? minsOf(P.loadouts[x].items):0),0);
-function gapNote(v,short){ const g=gapsOf(v); if(!g.length) return ''; const z=g.filter(x=>x.zero), lo=g.filter(x=>!x.zero);
-  if(short){ const L=z.length? z: lo, nm=L.slice(0,2).map(x=>mName(x.m)), more=L.length-nm.length, names=more? nm.join(', ')+` and ${more} more`: listJoin(nm);
-    return z.length? `${names}: no work this week`: `${names}: below target`; }
-  return `${z.length?`<div class="ins warn">${ico('flame')}<div><b>${esc(listJoin(z.map(x=>mName(x.m))))}: no work this week</b><span>Nothing in the plan trains ${z.length>1?'these':'this'}${gapWhy(z.map(x=>x.m))}.</span></div><button class="btn sm" data-act="covm" data-m2="${z[0].m}">Add some</button></div>`:''}
-    ${lo.length?`<div class="ins">${ico('spark')}<div><b>${esc(listJoin(lo.map(x=>mName(x.m))))}: below target</b><span>${esc(lo.map(x=>`${fmt(x.v)} of ${fmt(tgt(x.m))}`).join(', '))} sets this week.</span></div><button class="btn sm" data-act="covm" data-m2="${lo[0].m}">See options</button></div>`:''}`; }
 // say when the gear is the reason a muscle can't be trained
 function gapWhy(ms){ const g=gearOf(todayISO()), lim=limSet(); const can=ms.filter(m=>Object.keys(EX).some(k=>!EX[k].warm&&(EX[k].m[m]||0)>=1&&avail(k,g)&&!lim.has(k)));
   return can.length===ms.length? '': `, and ${esc(g.name)} has nothing for ${esc(listJoin(ms.filter(m=>!can.includes(m)).map(mLow)))} yet`; }
 
-function focusPlan(f){
-  const P=clone({loadouts:S.loadouts,week:S.week}), F=FOCUS_OPTS[f].m, before=weekVol(P), v=weekVol(P), ops=new Map(), used=[...new Set(P.week.filter(x=>x&&P.loadouts[x]))], mins0=wkMins(P);
-  const items=()=>{ const r=[]; for(const lo of used){ const L=P.loadouts[lo]; for(const it of L.items) if(!exOf(it).warm) r.push([L,it]); } return r; };
-  const bump=(L,it,d,why)=>{ const k=L.id+':'+it.id; let o=ops.get(k); if(!o){ o={lo:L.id,id:it.id,ex:it.ex,from:it.sets,why}; ops.set(k,o); }
-    it.sets+=d; o.to=it.sets; o.why=why; const fq=freqOf(P,L.id); for(const [m,w] of Object.entries(exOf(it).m)) v[m]=(v[m]||0)+w*d*fq; if(o.to===o.from) ops.delete(k); };
-  if(f==='balanced'){
-    for(let n=0;n<14;n++){ const g=lagging(v); if(!g.length) break; const m=g[0];
-      let best=null; for(const [L,it] of items()){ const w=exOf(it).m[m]||0; if(w<.5||it.sets>=5) continue; const sc=w*freqOf(P,L.id); if(!best||sc>best.sc) best={L,it,sc}; }
-      if(!best) break; bump(best.L,best.it,1,`${mName(m)} ${vb(m,'was','were')} below target`); }
-    for(const m of MAIN){ let g2=0; while((v[m]||0)>20&&!isFocus(m)&&g2++<6){ let best=null;
-      for(const [L,it] of items()){ const w=exOf(it).m[m]||0; if(w<1||it.sets<=2) continue; if(!best||it.sets>best.it.sets) best={L,it}; }
-      if(!best) break; bump(best.L,best.it,-1,`${mName(m)} had more than ${vb(m,'it','they')} could use`); } }
-  } else {
-    const tgt=m=>Math.max(16,Math.min(22,(before[m]||0)+4));
-    for(let n=0;n<10;n++){ const need=F.filter(m=>(v[m]||0)<tgt(m)).sort((a,b)=>((v[a]||0)-tgt(a))-((v[b]||0)-tgt(b))); if(!need.length) break; const m=need[0];
-      let best=null; for(const [L,it] of items()){ const ex=exOf(it); if((ex.m[m]||0)<1||it.sets>=5) continue; const sc=F.reduce((a,k)=>a+(ex.m[k]||0),0)*freqOf(P,L.id)-it.sets*.2; if(!best||sc>best.sc) best={L,it,sc}; }
-      if(!best) break; bump(best.L,best.it,1,`${FOCUS_OPTS[f].n} focus: ${mLow(m)} works hardest here`); }
-    let g3=0; while(wkMins(P)>mins0+3&&g3++<10){ let best=null;
-      for(const [L,it] of items()){ const ex=exOf(it); if(it.sets<=2||Object.keys(ex.m).some(k=>F.includes(k)&&ex.m[k]>=.5)) continue; const fq=freqOf(P,L.id);
-        const floor=Math.max(2,targets()._mid*.75);
-        if(!Object.entries(ex.m).every(([k,w])=>!MAIN.includes(k)||(v[k]||0)-w*fq>=floor)) continue;
-        const room=Math.min(...Object.entries(ex.m).filter(([k,w])=>MAIN.includes(k)&&w>=.5).map(([k])=>(v[k]||0)-floor));
-        if(!best||room>best.room) best={L,it,room}; }
-      if(!best) break; const top=Object.entries(exOf(best.it).m).sort((a,b)=>b[1]-a[1])[0][0];
-      bump(best.L,best.it,-1,`Frees a few minutes; ${mLow(top)} ${vb(top,'keeps','keep')} plenty`); }
-  }
-  return {f,ops:[...ops.values()],before,after:v,mins0,mins1:wkMins(P)};
-}
-function applyFocusWeek(fp,ws){ const today=todayISO(); clearFocus(ws);
-  for(const d of wkDates(ws)){ if(d<today) continue; const r=planOf(d); if(!r.L) continue; const m=S.mods[d]=S.mods[d]||{};
-    for(const op of fp.ops) if(op.lo===r.lo){ const cur=m[op.id]; if(cur&&cur.skip) continue; m[op.id]=Object.assign({},cur||{},{sets:op.to}); }
-    if(!Object.keys(m).length) delete S.mods[d]; }
-  S.focus={ws,f:fp.f,ids:fp.ops.map(o=>o.id)}; }
-function clearFocus(ws){ if(!S.focus||S.focus.ws!==ws) return; const today=todayISO();
-  for(const d of wkDates(ws)){ if(d<today||!S.mods[d]) continue; for(const id of S.focus.ids||[]){ const md=S.mods[d][id]; if(md&&!md.skip){ delete md.sets; if(!Object.keys(md).length) delete S.mods[d][id]; } } if(!Object.keys(S.mods[d]).length) delete S.mods[d]; }
-  S.focus=null; }
-function applyFocusPlan(fp){ for(const op of fp.ops){ const L=S.loadouts[op.lo], it=L&&L.items.find(x=>x.id===op.id); if(it) it.sets=op.to; } }
 
 /* fit a list of exercises to T minutes. wv: weekly sets per muscle (updated as sets move), fq: how many times a week this list runs.
    Over time: trim the least useful sets first (never below 2), then drop the least useful exercise.
@@ -331,7 +287,7 @@ function fitItems(cur,T,wv,fq,F){
       : `Fewest lost: ${main.map(m=>`${mLow(m)} still at ${fmt(wv[m]||0)}`).join(', ')} sets ${per}.`; return o; });
   return {m0,m1:mins(),ops:out}; }
 function timePlan(date,T){ const ws=wkStart(date), wv=wkPlanVol(ws), cur=itemsFor(date).map(x=>Object.assign({},x));
-  const r=fitItems(cur,T,wv,1,focusM(ws)); return {T,m0:r.m0,m1:r.m1,ops:r.ops,after:wv,date}; }
+  const r=fitItems(cur,T,wv,1,[]); return {T,m0:r.m0,m1:r.m1,ops:r.ops,after:wv,date}; }
 // every workout in the plan fitted to T minutes
 function weekTimePlan(T){ const P=clone({loadouts:S.loadouts,week:S.week}), wv=weekVol(P), F=(S.body.focus||[]).flatMap(f=>FOCUS[f]||[]), los=[...new Set(P.week.filter(x=>x&&P.loadouts[x]))], out=[];
   for(const lo of los){ const L=P.loadouts[lo], r=fitItems(L.items.map(x=>Object.assign({},x)),T,wv,freqOf(P,lo),F); r.ops.forEach(o=>o.lo=lo); out.push({lo,name:L.name,m0:r.m0,m1:r.m1,ops:r.ops}); }
@@ -355,15 +311,6 @@ function afterLine(v){ const g=gapsOf(v), s=weekSummary(v);
   return `<div class="ins ${g.length?'':'good'}">${ico(g.length?'spark':'check')}<div><b>After this: ${esc(s.head.toLowerCase())}</b><span>${g.length? `${esc(listJoin(g.map(x=>mName(x.m))))} ${vb(g.map(x=>x.m),'stays','stay')} below target.`: esc(s.text)}</span></div></div>`; }
 function timePreview(tp){ tp.ops.forEach(o=>o.date=tp.date); return `<div class="prev"><p class="pv">${tp.m0} min → about <b>${tp.m1} min</b></p>${chgList(tp.ops,false,null,'day')}${afterLine(tp.after)}
   ${tp.ops.length?`<button class="btn go" data-act="applyT">Use this for today</button>`:''}</div>`; }
-function focusPreview(fp){ const nums=MAIN.filter(m=>Math.abs((fp.after[m]||0)-(fp.before[m]||0))>.2).map(m=>`<li><span>${esc(mName(m))}</span><b>${fmt(fp.before[m]||0)} → ${fmt(fp.after[m]||0)}</b></li>`).join('');
-  const longer=fp.mins1-fp.mins0;
-  return `<div class="prev"><p class="pv">Week: ${fp.mins0} min → about <b>${fp.mins1} min</b>${fp.f!=='balanced'&&longer>3?`. That's ${longer} min more, because the rest of your plan is already close to 10 sets per muscle, so cutting it would leave something short.`:''}</p>${chgList(fp.ops,true,null,'focus')}
-    ${nums?`<ul class="nums">${nums}</ul>`:''}${afterLine(fp.after)}
-    ${fp.ops.length?`<div class="lrow"><button class="btn mint" data-act="applyF" data-w="week">Just this week</button><button class="btn ghost" data-act="applyF" data-w="plan">Make it my plan</button></div>`:''}</div>`; }
-function focusBlock(ws){ const cf=curFocus(ws), pick=ui.focusPick;
-  return `<div class="chips" role="group" aria-label="Focus">${Object.entries(FOCUS_OPTS).map(([k,o])=>`<button class="chip" data-act="fpick" data-f="${k}" aria-pressed="${pick===k}">${o.n}${cf===k?' · on':''}</button>`).join('')}</div>
-    ${cf?`<div class="inl"><span>This week's focus: <b>${FOCUS_OPTS[cf].n}</b></span><button class="btn sm ghost" data-act="unfocus">Back to normal</button></div>`:''}
-    ${pick? focusPreview(focusPlan(pick)): '<p class="note">Pick one to see exactly what would change and why before anything is saved.</p>'}`; }
 
 /* ---------- coverage: is everything getting hit? ---------- */
 /* ---------- Plan tab ---------- */
@@ -372,13 +319,6 @@ const initials=n=>(n||'').split(/[\s·+]+/).filter(Boolean).map(w=>w[0].toUpperC
 const rxChips=it=>{ const ex=exOf(it), tm= it.sec>=120? `${Math.round(it.sec/60*10)/10} min`: `${it.sec}s${ex.uni?' ea':''}`; return `<span class="xc">${ex.type==='time'? (it.sets>1? `${it.sets} × ${tm}`: tm): `${it.sets} × ${it.reps}${ex.uni?' ea':''}`}</span>${it.wt!=='bw'&&it.wt!=null?`<span class="xc w">${wDisp(+it.wt)}${ex.eq==='pair'?' ea':''}</span>`:''}`; };
 const exLine=it=>{ const g=exGroup(it.ex); return `<span class="gd g-${g}" title="${GRPN[g]}"></span><span class="xn2">${esc(exOf(it).name)}${g==='warm'?`<small>${({warm:'warm-up',cardio:'cardio',cool:'stretch'})[exOf(it).ph||'warm']}</small>`:''}</span><span class="xcs">${rxChips(it)}</span>`; };
 const exList=items=>`<ol class="xlist">${items.map(it=>`<li>${exLine(it)}</li>`).join('')}</ol>`;
-function loCard(L){
-  const multi=Object.keys(S.weeks).length>1, days=Object.values(S.weeks).map(T=>{ const d=T.days.map((x,i)=>x===L.id?DOW[i]:null).filter(Boolean); return d.length? (multi?`${T.name}: ${d.join(', ')}`:d.join(' · ')): null; }).filter(Boolean), open=ui.openLo===L.id;
-  const k=LOKIND(L.name);
-  return `<article class="locard k-${k}${open?' open':''}"><button class="loh" data-act="lotoggle" data-lo="${L.id}" aria-expanded="${open}"><span class="kb">${esc(initials(L.name))}</span><span><b>${esc(L.name)}</b><span class="lom">${days.length? days.map(x=>`<span class="xc">${esc(x)}</span>`).join(''):'<span class="xc">Not in any week</span>'}<span class="xc">${plural(L.items.length,'exercise')}</span><span class="xc">${fullMins(L.items)} min</span></span></span><i class="chev" aria-hidden="true">›</i></button>
-    ${open?`<ol class="xlist">${L.items.map(it=>`<li><button class="xrow" data-act="editex" data-lo="${L.id}" data-id="${it.id}">${exLine(it)}</button></li>`).join('')}</ol>
-      <div class="lrow"><button class="btn sm mint" data-act="pick" data-lo="${L.id}">Add exercise</button><button class="btn sm ghost" data-act="rename" data-lo="${L.id}">Rename</button><button class="btn sm ghost" data-act="dup" data-lo="${L.id}">Duplicate</button><button class="btn sm ghost danger" data-act="del" data-lo="${L.id}">${ui.confirm==='del'+L.id?'Tap again to delete':'Delete'}</button></div>`:''}</article>`;
-}
 function openPattern(i,w){ const T=S.weeks[w]||S.weeks[S.wmain], cur=T.days[i];
   openSheet(`<div class="shh"><h2>${esc(DAYS[i])} in ${esc(T.name)}</h2><button class="btn ghost sm" data-act="close">Close</button></div>
     <div class="optl">${Object.values(S.loadouts).map(L=>`<button class="opt${cur===L.id?' on':''}" data-act="setpat" data-w="${T.id}" data-i="${i}" data-v="${L.id}"><span class="lk k-${LOKIND(L.name)}"></span><span class="rad" aria-hidden="true"></span><span><b>${esc(L.name)}</b></span></button>`).join('')}<button class="opt${!cur?' on':''}" data-act="setpat" data-w="${T.id}" data-i="${i}" data-v="rest"><span class="rad" aria-hidden="true"></span><span><b>Rest</b></span></button></div>`);
@@ -404,18 +344,5 @@ function openEditEx(lo,id){
 /* ---------- weeks: build a week once, reuse it, rotate it, and set any week of the year ---------- */
 function nextWeekName(){ const used=new Set(Object.values(S.weeks).map(T=>T.name)); for(const L of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') if(!used.has('Week '+L)) return 'Week '+L; return 'Week '+(Object.keys(S.weeks).length+1); }
 function newWeek(name,days,gear){ const id=newId(), n=Object.keys(S.weeks).length; S.weeks[id]={id,name:(name||nextWeekName()).slice(0,24),days:(days||S.week).slice(),gear:gear||null,c:WCOL[n%WCOL.length]}; return id; }
-/* a variation week: the same workouts and muscles, with different exercises where your gear allows.
-   The first main lift of each workout stays, so strength is easy to track; the rest rotate. Research finds moderate
-   variation like this grows muscles at least as well and keeps training fresh (Kassiano et al. 2022, Baz-Valle et al. 2019). */
-function bestAlt(it,used,g){ const ex=exOf(it); if(ex.warm) return null; const prim=Object.keys(ex.m).filter(k=>ex.m[k]>=1);
-  const top=k=>Object.entries(EX[k].m).sort((a,b)=>b[1]-a[1])[0][0];
-  const c=alts(it.ex,8,used,g).filter(([k])=>prim.includes(top(k))&&prim.every(m=>(EX[k].m[m]||0)>=.5)&&EX[k].type===ex.type); return c.length? c[0][0]: null; }
-function makeVariation(w){ const src=S.weeks[w]||S.weeks[S.wmain], map={}, name=nextWeekName(), tag=name.replace('Week ','');
-  for(const lo of new Set(src.days.filter(Boolean))){ const L=S.loadouts[lo]; if(!L) continue; const g=S.gear.sets[src.gear]||S.gear.sets[S.gear.def], used=new Set(L.items.map(x=>x.ex)); let kept=false;
-    const items=L.items.map(it=>{ const copy=Object.assign({},it,{id:newId()}); if(exOf(it).warm) return copy; if(!kept){ kept=true; return copy; }
-      const a=bestAlt(it,used,g); if(!a) return copy; used.add(a); return swapItem(copy,a); });
-    const nl={id:newId(), name:`${L.name.replace(/ · \w+$/,'')} · ${tag}`.slice(0,24), items}; S.loadouts[nl.id]=nl; map[lo]=nl.id; }
-  const id=newWeek(name,src.days.map(x=>x?map[x]:null),src.gear);
-  return id; }
 // how a calendar week is set: picked for that week, or from the rotation
 const weekSource=ws=> S.weekSet[ws]&&S.weeks[S.weekSet[ws]]? 'set': S.rot.seq.filter(x=>S.weeks[x]).length>1? 'rotation': 'main';

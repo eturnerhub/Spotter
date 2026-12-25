@@ -53,10 +53,14 @@ const FOODS=[
   {n:'Steak, potatoes & veggies', s:'1 plate', m:'din', cal:620, p:48, c:46, f:24, kw:'dinner,steak,plate'}
 ];
 
+/* Teen Mode never shows a calorie, as a target, in the log or in a trend: food is protein, meals and water. Nothing with a number of
+   calories is saved while it's on either; foodCal works it out from the protein, carbs and fat if it's needed later */
+const calFood=()=>!teenOn(), MAINMEALS=['bf','lunch','din'];
+const foodCal=x=> +x.cal>0? +x.cal: Math.round((+x.p||0)*4+(+x.c||0)*4+(+x.f||0)*9);
 function foodDay(d){ const F=S&&S.food&&S.food[d]; return F? {w:+F.w||0, items:Array.isArray(F.items)? F.items: []}: {w:0, items:[]}; }
 function foodTotals(d){ const F=foodDay(d); let cal=0, p=0, c=0, f=0;
-  for(const x of F.items){ cal+=+x.cal||0; p+=+x.p||0; c+=+x.c||0; f+=+x.f||0; }
-  return {cal:Math.round(cal), p:Math.round(p), c:Math.round(c), f:Math.round(f), w:F.w, n:F.items.length}; }
+  for(const x of F.items){ cal+=foodCal(x); p+=+x.p||0; c+=+x.c||0; f+=+x.f||0; }
+  return {cal:Math.round(cal), p:Math.round(p), c:Math.round(c), f:Math.round(f), w:F.w, n:F.items.length, meals:MAINMEALS.filter(m=>F.items.some(x=>x.m===m)).length}; }
 function defaultMealNow(){ const h=new Date().getHours(); return h<11? 'bf': h<15? 'lunch': h<21? 'din': 'snk'; }
 function recentFoods(){ const seen=new Set(), out=[], today=todayISO();
   for(const d of Object.keys(S.food||{}).sort().reverse()){ if(daysBetween(d,today)>14) continue;
@@ -67,13 +71,13 @@ function addFoodItem(d,entry){ d=d||ui.date||todayISO(); const u=snapshot();
   S.food=S.food||{}; const F=S.food[d]=S.food[d]||{w:0,items:[]};
   F.items=F.items.concat({id:'f'+newId(), n:String(entry.n||'Quick entry').trim().slice(0,42)||'Quick entry',
     m:['bf','lunch','din','snk'].includes(entry.m)? entry.m: defaultMealNow(),
-    cal:Math.max(0,Math.min(5000,Math.round(+entry.cal)||0)),
+    cal:calFood()? Math.max(0,Math.min(5000,Math.round(+entry.cal)||0)): 0,
     p:Math.max(0,Math.min(350,Math.round(+entry.p)||0)),
     c:Math.max(0,Math.min(600,Math.round(+entry.c)||0)),
     f:Math.max(0,Math.min(250,Math.round(+entry.f)||0)),
     qty:Math.max(.25,Math.min(10,Math.round((+entry.qty||1)*4)/4))}).slice(-40);
   persist(); render(); if(!$('#sheet').hidden&&ui.food) openFoodLogger(d,ui.food.tab);
-  toast(`Logged ${entry.n} (${Math.round(+entry.cal||0)} kcal).`, u); }
+  toast(calFood()? `Logged ${entry.n} (${Math.round(+entry.cal||0)} kcal).`: `Logged ${entry.n}.`, u); }
 function removeFoodItem(d,fid){ const F=S.food&&S.food[d]; if(!F||!F.items) return; const u=snapshot();
   F.items=F.items.filter(x=>x.id!==fid);
   if(!F.items.length&&!(F.w>0)) delete S.food[d];
@@ -90,9 +94,10 @@ function addWaterOz(d,delta){ d=d||ui.date||todayISO(); const u=snapshot();
 function dietHeroPane(d){ const ft=foodTargets(d), tot=foodTotals(d), full=S.prof.dietMode!=='simple', rem=ft.cal-tot.cal, kg=S.unit==='kg', oz=Math.round(ft.water*33.8);
   const why= ft.burnKcal? `${ft.burnKcal} added for your workout`: ft.actKcal? `${ft.actKcal} added for your activity`: ft.lact? 'Extra for breastfeeding': ft.preg? 'Extra for pregnancy': ft.teen? 'Enough to grow on': ft.lose? 'Set to lose fat': ft.gain? 'Set to build muscle': 'For your size and activity';
   const bar=(n,v,pct)=>`<li><span>${n}</span><i class="lbar"><b style="width:${Math.min(100,Math.round(pct*100))}%"></b></i><small>${v}</small></li>`;
+  const kc=calFood(), pl=ft.pro[0]-tot.p, big= kc? `${tot.n? Math.abs(rem).toLocaleString(): ft.cal.toLocaleString()} <small>kcal ${tot.n? (rem>=0? 'left': 'over'): 'to eat'}</small>`: `${pl>0? pl: tot.p} g <small>protein ${pl<=0? 'today': tot.n? 'to go': 'to eat'}</small>`;
   return `<section class="hero dhero hhero"><p class="hgr">Food ${d===todayISO()?'today':esc(nice(d,{weekday:'long'}))}</p>
-    <h1>${tot.n? `${Math.abs(rem).toLocaleString()}`: ft.cal.toLocaleString()} <small>kcal ${tot.n? (rem>=0? 'left': 'over'): 'to eat'}</small></h1><p class="hline">${esc(why)}</p>
-    <ul class="hwl dbars">${bar('Calories',`${tot.cal.toLocaleString()} of ${ft.cal.toLocaleString()}`,tot.cal/ft.cal)}${bar('Protein',`${tot.p} of ${ft.pro[0]} g`,tot.p/ft.pro[0])}${full? bar('Carbs',`${tot.c} of ${ft.carb} g`,tot.c/ft.carb)+bar('Fat',`${tot.f} of ${ft.fat} g`,tot.f/ft.fat): ''}${bar('Water',kg? `${(tot.w*.02957).toFixed(1)} of ${ft.water} L`: `${tot.w} of ${oz} oz`,tot.w/oz)}</ul>
+    <h1>${big}</h1><p class="hline">${esc(why)}</p>
+    <ul class="hwl dbars">${kc? bar('Calories',`${tot.cal.toLocaleString()} of ${ft.cal.toLocaleString()}`,tot.cal/ft.cal): ''}${bar('Protein',`${tot.p} of ${ft.pro[0]} g`,tot.p/ft.pro[0])}${!kc? bar('Meals',`${tot.meals} of 3`,tot.meals/3): full? bar('Carbs',`${tot.c} of ${ft.carb} g`,tot.c/ft.carb)+bar('Fat',`${tot.f} of ${ft.fat} g`,tot.f/ft.fat): ''}${bar('Water',kg? `${(tot.w*.02957).toFixed(1)} of ${ft.water} L`: `${tot.w} of ${oz} oz`,tot.w/oz)}</ul>
     <div class="hgo"><button class="btn go dgo" data-act="foodopen" data-d2="${d}" data-tab="add">Log food</button>
     ${hRow(hAct(`data-act="wateradd" data-d2="${d}" data-oz="8"`,'drop','Add water',kg?'240 ml':'8 oz'),hAct(`data-act="foodopen" data-d2="${d}" data-tab="log"`,'list',tot.n?'Today\'s log':'Food log',tot.n?plural(tot.n,'item'):'Empty'),hActivity(d))}</div></section>`; }
 
@@ -100,10 +105,10 @@ function dietHeroPane(d){ const ft=foodTargets(d), tot=foodTotals(d), full=S.pro
 function foodFiltered(q){ q=String(q||'').trim().toLowerCase();
   if(!q) return FOODS;
   return FOODS.filter(x=>x.n.toLowerCase().includes(q)||x.kw.includes(q)||x.s.toLowerCase().includes(q)); }
-function foodListHTML(q,mult){ const list=foodFiltered(q), rec= !q? recentFoods(): [], sc=v=>Math.round(v*mult);
+function foodListHTML(q,mult){ const list=foodFiltered(q), rec= !q? recentFoods(): [], kc=calFood(), sc=v=>Math.round(v*mult);
   const row=(x,idx,isRec)=>`<button class="ftile" data-act="${isRec?'foodrec':'foodadd'}" data-i="${idx}">
-    <div><b>${esc(x.n)}</b><small>${esc(isRec? `${x.cal} kcal`: `${x.s}${mult!==1?` × ${mult}`:''}`)} · P ${sc(x.p)}g · C ${sc(x.c)}g · F ${sc(x.f)}g</small></div>
-    <span class="fcalp">+${sc(x.cal)}</span></button>`;
+    <div><b>${esc(x.n)}</b><small>${esc(isRec? (kc? `${foodCal(x)} kcal`: MEALS[x.m]||'Snack'): `${x.s}${mult!==1?` × ${mult}`:''}`)} · P ${sc(x.p)}g · C ${sc(x.c)}g · F ${sc(x.f)}g</small></div>
+    <span class="fcalp">+${kc? sc(foodCal(x)): `${sc(x.p)} g`}</span></button>`;
   return `${rec.length?`<p class="lbl">Recent</p><div class="flist">${rec.map((x,i)=>row(x,i,true)).join('')}</div>`:''}
     <p class="lbl">${q?'Matches':'Everyday foods'}</p>
     ${list.length? `<div class="flist">${list.slice(0,24).map(x=>row(x,FOODS.indexOf(x),false)).join('')}</div>`
@@ -112,9 +117,9 @@ function foodListHTML(q,mult){ const list=foodFiltered(q), rec= !q? recentFoods(
 function openFoodLogger(d,tab){ d=d||ui.date||todayISO();
   const U= ui.food&&ui.food.d===d? ui.food: (ui.food={d, tab:tab||'add', meal:defaultMealNow(), mult:1, q:''});
   if(tab) U.tab=tab;
-  const ft=foodTargets(d), tot=foodTotals(d), F=foodDay(d), rem=ft.cal-tot.cal;
+  const ft=foodTargets(d), tot=foodTotals(d), F=foodDay(d), rem=ft.cal-tot.cal, kc=calFood();
   const tabs=`<div class="seg sm" role="tablist"><button data-act="foodtab" data-v="add" aria-pressed="${U.tab==='add'}">Add food</button><button data-act="foodtab" data-v="custom" aria-pressed="${U.tab==='custom'}">Custom</button><button data-act="foodtab" data-v="log" aria-pressed="${U.tab==='log'}">Today (${tot.n})</button></div>`;
-  const sumBar=`<div class="fsum"><span><b>${tot.cal.toLocaleString()}</b><small>of ${ft.cal.toLocaleString()} kcal</small></span><span><b>${tot.p}g</b><small>protein</small></span><span><b>${tot.c}g</b><small>carbs</small></span><span><b>${tot.f}g</b><small>fat</small></span></div>`;
+  const sumBar=`<div class="fsum"><span>${kc? `<b>${tot.cal.toLocaleString()}</b><small>of ${ft.cal.toLocaleString()} kcal</small>`: `<b>${tot.meals} of 3</b><small>meals</small>`}</span><span><b>${tot.p}g</b><small>protein</small></span><span><b>${tot.c}g</b><small>carbs</small></span><span><b>${tot.f}g</b><small>fat</small></span></div>`;
   let body='';
   if(U.tab==='add'){
     const mChips=Object.entries(MEALS).map(([k,n])=>`<button class="chip" data-act="foodmeal" data-v="${k}" aria-pressed="${U.meal===k}">${n}</button>`).join('');
@@ -128,21 +133,21 @@ function openFoodLogger(d,tab){ d=d||ui.date||todayISO();
     body=`<div class="chips sm" role="group" aria-label="Meal">${mChips}</div>
       <label class="field">Food or meal name<input id="fcn" maxlength="42" value="${esc(U.q||'')}" placeholder="e.g., Homemade chili, protein oats"></label>
       <div class="fgrid">
-        <label class="field">Calories (kcal)<input id="fccal" type="number" inputmode="numeric" min="0" max="5000" placeholder="Auto"></label>
+        ${kc? '<label class="field">Calories (kcal)<input id="fccal" type="number" inputmode="numeric" min="0" max="5000" placeholder="Auto"></label>': ''}
         <label class="field">Protein (g)<input id="fcp" type="number" inputmode="numeric" min="0" max="350" placeholder="0"></label>
         <label class="field">Carbs (g)<input id="fcc" type="number" inputmode="numeric" min="0" max="600" placeholder="0"></label>
         <label class="field">Fat (g)<input id="fcf" type="number" inputmode="numeric" min="0" max="250" placeholder="0"></label>
       </div>
-      <p class="note sm">Leave Calories blank and Spotter adds them up from the protein, carbs and fat.</p>
+      <p class="note sm">${kc? 'Leave Calories blank and Spotter adds them up from the protein, carbs and fat.': 'Not sure? A piece of meat or fish the size of your palm has about 25 g of protein.'}</p>
       <div class="lrow"><button class="btn mint" data-act="foodcust">Add to today</button></div>`; }
   else {
     const wTgt=Math.round(ft.water*33.8);
     const itemsHTML= F.items.length
-      ? `<ul class="actbl">${F.items.slice().reverse().map(x=>`<li><div><b>${esc(x.n)}</b><small>${esc(MEALS[x.m]||'Meal')} · ${x.cal} kcal · P ${x.p}g · C ${x.c}g · F ${x.f}g</small></div><button class="btn xs ghost" data-act="fooddel" data-d2="${d}" data-fid="${x.id}" aria-label="Remove">×</button></li>`).join('')}</ul>`
+      ? `<ul class="actbl">${F.items.slice().reverse().map(x=>`<li><div><b>${esc(x.n)}</b><small>${esc(MEALS[x.m]||'Meal')}${kc? ` · ${foodCal(x)} kcal`: ''} · P ${x.p}g · C ${x.c}g · F ${x.f}g</small></div><button class="btn xs ghost" data-act="fooddel" data-d2="${d}" data-fid="${x.id}" aria-label="Remove">×</button></li>`).join('')}</ul>`
       : `<p class="note">Nothing logged yet for ${d===todayISO()?'today':nice(d,{month:'short',day:'numeric'})}. Switch to Add food or Custom to log a meal.</p>`;
     body=`<div class="fwater"><div><b>Water today</b><small>${F.w} of ${wTgt} oz</small></div><div class="fwb"><button class="btn xs ghost" data-act="wateradd" data-d2="${d}" data-oz="-8" aria-label="Minus 8 oz">−8</button><button class="btn xs mint" data-act="wateradd" data-d2="${d}" data-oz="8">+8 oz</button><button class="btn xs ghost" data-act="wateradd" data-d2="${d}" data-oz="16">+16 oz</button></div></div>
       <p class="lbl">Meals &amp; snacks</p>${itemsHTML}
-      <div class="lrow"><button class="btn ghost sm" data-go="progress">Daily calories &amp; weigh-ins</button></div>`; }
+      <div class="lrow"><button class="btn ghost sm" data-go="progress">${kc? 'Daily calories': 'Daily food'} and weigh-ins</button></div>`; }
   openSheet(`<div class="shh"><h2>Daily food log</h2><button class="btn ghost sm" data-act="close">Done</button></div>
-    <p class="note sm">${rem>=0?`${rem.toLocaleString()} kcal remaining`:`${Math.abs(rem).toLocaleString()} kcal over target`} · saved only on this device.</p>
+    <p class="note sm">${!kc? `Protein: ${tot.p} of ${ft.pro[0]} g`: rem>=0? `${rem.toLocaleString()} kcal remaining`: `${Math.abs(rem).toLocaleString()} kcal over target`} · saved only on this device.</p>
     ${sumBar}${tabs}${body}`); }
