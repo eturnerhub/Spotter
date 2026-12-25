@@ -54,8 +54,10 @@ swap('<!--app-->\n',
      '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">\n<meta name="apple-mobile-web-app-title" content="Spotter">\n'
      '<meta name="mobile-web-app-capable" content="yes">\n<meta name="description" content="Workouts built fresh each day from your logs, your recovery, and the time and equipment you have.">\n')
 swap('</body>', '''<script>
-// works offline once installed, and asks the browser to keep this app's data. Both once Home is up.
-BOOT.soon(()=>{ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')) navigator.serviceWorker.register('sw.js').catch(()=>{});
+// works offline once installed, and asks the browser to keep this app's data. Both once Home is up. The browser looks for a new version
+// each time the app opens; one that's been left open for an hour or more looks when you come back to it
+BOOT.soon(()=>{ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')) navigator.serviceWorker.register('sw.js').then(r=>{ let at=Date.now();
+    document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&Date.now()-at>36e5){ at=Date.now(); r.update().catch(()=>{}); } }); }).catch(()=>{});
   if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{}); });
 </script>
 </body>''')

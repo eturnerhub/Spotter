@@ -13329,11 +13329,11 @@ function sfx(k,n){ if(!S.sound||!SFX[k]) return; unlockAudio(); if(!actx||!aout)
 function buzz(p){ try{ navigator.vibrate&&navigator.vibrate(p); }catch(e){} }
 async function wake(){ try{ if(!wl&&navigator.wakeLock){ wl=await navigator.wakeLock.request('screen'); wl.addEventListener('release',()=>{wl=null;}); } }catch(e){} }
 /* A short note after something changes. It stays small and out of the way: plain notes go after about 2.5 seconds,
-   ones with Undo after about 4.5, and any tap elsewhere or a scroll clears it at once. */
-function toast(msg,undo,more){ if(EDIT) return; const el=$('#toast');   // an open edit sheet shows its own result and undo
-  el.innerHTML=`<div class="tmsg" data-act="toast-x"><span>${esc(msg)}</span>${more?`<small>${esc(more)}</small>`:''}</div>${undo?'<button class="btn sm" data-act="undo-toast">Undo</button>':''}`;
+   ones with Undo after about 4.5, and any tap elsewhere or a scroll clears it at once. label: a button that says something other than Undo */
+function toast(msg,undo,more,label){ if(EDIT) return; const el=$('#toast');   // an open edit sheet shows its own result and undo
+  el.innerHTML=`<div class="tmsg" data-act="toast-x"><span>${esc(msg)}</span>${more?`<small>${esc(more)}</small>`:''}</div>${undo?`<button class="btn sm" data-act="undo-toast">${label||'Undo'}</button>`:''}`;
   el.classList.toggle('two',!!more); el.hidden=false; toast.undo=undo||null; toast.at=performance.now(); clearTimeout(toast.t);
-  toast.t=setTimeout(hideToast,(undo?4500:2600)+(more?1500:0)); }
+  toast.t=setTimeout(hideToast,label? 8000: (undo?4500:2600)+(more?1500:0)); }
 function hideToast(){ const el=$('#toast'); clearTimeout(toast.t); toast.undo=null; if(!el||el.hidden) return; el.hidden=true; }
 function snapshot(){ const b=clone({dayx:S.dayx,gearTmp:S.gearTmp||null,mode:S.mode,loadouts:S.loadouts,weeks:S.weeks,wmain:S.wmain,rot:S.rot,weekSet:S.weekSet,weekGear:S.weekGear,overrides:S.overrides,subs:S.subs,mods:S.mods,extra:S.extra,order:S.order,missed:S.missed,fold:S.fold,light:S.light,gearDay:S.gearDay,gear:S.gear,progress:S.progress,prof:S.prof,body:S.body,pref:S.pref,wfb:S.wfb,gen:S.gen,bonus:S.bonus,sore:S.sore,acts:S.acts,weighIns:S.weighIns,food:S.food,appFocus:S.appFocus,musclePriority:S.musclePriority,priorityPlan:S.priorityPlan,autoKeep:S.autoKeep,loadoutInputModes:S.loadoutInputModes,gearSnooze:S.gearSnooze,pendingNewGear:S.pendingNewGear,appearance:S.appearance}); return ()=>{ Object.assign(S,b); S.week=S.weeks[S.wmain].days; BUILD=calcBuild(S.body,false); persist(); render(); }; }
 
@@ -19477,6 +19477,10 @@ function reSheet(fn){ if(onPage()){ render(); return; } const sh=$('#sheet'), st
 
 /* ---------- render ---------- */
 let ANCHOR=null;
+/* the installed app opens from this device, so a new version arrives in the background and is what opens next time (appkit/sw.js). This
+   says so, with a button for right now. Never over a workout, a sheet or setup: it waits for the next plain page */
+let NEWVER=false;
+const sayUpdate=()=>{ if(NEWVER&&!ui.setup&&$('#ses').hidden&&$('#sheet').hidden&&$('#toast').hidden){ NEWVER=false; toast('Spotter has an update.',()=>location.reload(),null,'Update'); } };
 const VIEWS={today:viewToday, plan:viewTrain, exercises:()=>{ ui.trainTab='lib'; ui.bview='home'; return viewTrain(); }, progress:viewHealth, builder:viewBuilder,
   menu:viewMenu, loadouts:viewLoadouts, sched:viewSched, focus:viewFocus, profile:viewProfile, safety:viewSafety, looks:viewLooks, prefs:viewPrefs, data:viewData, about:viewAbout, sub:viewSub};
 let LASTV='';
@@ -19495,7 +19499,7 @@ function render(home){
     if(key===LASTV&&m.firstChild) morphHTML(m,html); else { m.innerHTML=html; LASTV=key; }
     // a page opened over another comes in from the right, once
     if(ui.pgIn){ ui.pgIn=0; const b=$('.pgb',m); if(b){ b.classList.add('in'); b.addEventListener('animationend',()=>b.classList.remove('in'),{once:true}); } } }
-  renderSes(); animRun();
+  renderSes(); animRun(); if(NEWVER) sayUpdate();
   // a workout is open: the moving patterns and shimmers behind it stop (looks.css)
   document.body.toggleAttribute('data-calm',!setup&&!!SES&&!$('#ses').hidden);
   // an open muscle sheet is redrawn in place, so its numbers follow every change
@@ -20312,6 +20316,10 @@ function* firstPlans(){ if(!S.prof.done) return; autoMove(); if(BOOT.due()) yiel
 try{ yield* firstPlans(); yield* firstDraw(); }
 catch(e){ if(!LOADRAW||LOADERR) throw e; LOADERR=e; try{ localStorage.setItem(KEY,LOADRAW); }catch(_){} keepRescue(LOADRAW); console.error('Spotter could not show your saved data; it is kept safe on this device.', e);
   S=sanitize(null); BUILD=calcBuild(S.body,false); GENV++; ui.setup=null; LASTV=''; applyLook(); yield* firstDraw(); }
+// (unless this page is that version already, which it can be when the one before it still opened from the web)
+if(navigator.serviceWorker&&navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener('controllerchange',async()=>{
+  try{ const m=await (await caches.open((await caches.keys()).pop())).match('./'); if(m&&(await m.text()).includes(BOOT.files[0])) return; }catch(e){}
+  NEWVER=true; sayUpdate(); });
 // local testing only: lets the test scripts read app state when the page is opened from a file
 if(location.protocol==='file:') window.__t=c=>{ BOOT.clear(); return eval(c); };
 

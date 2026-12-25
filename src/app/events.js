@@ -28,6 +28,10 @@ function reSheet(fn){ if(onPage()){ render(); return; } const sh=$('#sheet'), st
 
 /* ---------- render ---------- */
 let ANCHOR=null;
+/* the installed app opens from this device, so a new version arrives in the background and is what opens next time (appkit/sw.js). This
+   says so, with a button for right now. Never over a workout, a sheet or setup: it waits for the next plain page */
+let NEWVER=false;
+const sayUpdate=()=>{ if(NEWVER&&!ui.setup&&$('#ses').hidden&&$('#sheet').hidden&&$('#toast').hidden){ NEWVER=false; toast('Spotter has an update.',()=>location.reload(),null,'Update'); } };
 const VIEWS={today:viewToday, plan:viewTrain, exercises:()=>{ ui.trainTab='lib'; ui.bview='home'; return viewTrain(); }, progress:viewHealth, builder:viewBuilder,
   menu:viewMenu, loadouts:viewLoadouts, sched:viewSched, focus:viewFocus, profile:viewProfile, safety:viewSafety, looks:viewLooks, prefs:viewPrefs, data:viewData, about:viewAbout, sub:viewSub};
 let LASTV='';
@@ -46,7 +50,7 @@ function render(home){
     if(key===LASTV&&m.firstChild) morphHTML(m,html); else { m.innerHTML=html; LASTV=key; }
     // a page opened over another comes in from the right, once
     if(ui.pgIn){ ui.pgIn=0; const b=$('.pgb',m); if(b){ b.classList.add('in'); b.addEventListener('animationend',()=>b.classList.remove('in'),{once:true}); } } }
-  renderSes(); animRun();
+  renderSes(); animRun(); if(NEWVER) sayUpdate();
   // a workout is open: the moving patterns and shimmers behind it stop (looks.css)
   document.body.toggleAttribute('data-calm',!setup&&!!SES&&!$('#ses').hidden);
   // an open muscle sheet is redrawn in place, so its numbers follow every change
@@ -863,5 +867,9 @@ function* firstPlans(){ if(!S.prof.done) return; autoMove(); if(BOOT.due()) yiel
 try{ yield* firstPlans(); yield* firstDraw(); }
 catch(e){ if(!LOADRAW||LOADERR) throw e; LOADERR=e; try{ localStorage.setItem(KEY,LOADRAW); }catch(_){} keepRescue(LOADRAW); console.error('Spotter could not show your saved data; it is kept safe on this device.', e);
   S=sanitize(null); BUILD=calcBuild(S.body,false); GENV++; ui.setup=null; LASTV=''; applyLook(); yield* firstDraw(); }
+// (unless this page is that version already, which it can be when the one before it still opened from the web)
+if(navigator.serviceWorker&&navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener('controllerchange',async()=>{
+  try{ const m=await (await caches.open((await caches.keys()).pop())).match('./'); if(m&&(await m.text()).includes(BOOT.files[0])) return; }catch(e){}
+  NEWVER=true; sayUpdate(); });
 // local testing only: lets the test scripts read app state when the page is opened from a file
 if(location.protocol==='file:') window.__t=c=>{ BOOT.clear(); return eval(c); };

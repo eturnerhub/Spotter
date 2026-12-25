@@ -1192,10 +1192,10 @@ function sfx(k,n){ if(!S.sound||!SFX[k]) return; unlockAudio(); if(!actx||!aout)
 function buzz(p){ try{ navigator.vibrate&&navigator.vibrate(p); }catch(e){} }
 async function wake(){ try{ if(!wl&&navigator.wakeLock){ wl=await navigator.wakeLock.request('screen'); wl.addEventListener('release',()=>{wl=null;}); } }catch(e){} }
 /* A short note after something changes. It stays small and out of the way: plain notes go after about 2.5 seconds,
-   ones with Undo after about 4.5, and any tap elsewhere or a scroll clears it at once. */
-function toast(msg,undo,more){ if(EDIT) return; const el=$('#toast');   // an open edit sheet shows its own result and undo
-  el.innerHTML=`<div class="tmsg" data-act="toast-x"><span>${esc(msg)}</span>${more?`<small>${esc(more)}</small>`:''}</div>${undo?'<button class="btn sm" data-act="undo-toast">Undo</button>':''}`;
+   ones with Undo after about 4.5, and any tap elsewhere or a scroll clears it at once. label: a button that says something other than Undo */
+function toast(msg,undo,more,label){ if(EDIT) return; const el=$('#toast');   // an open edit sheet shows its own result and undo
+  el.innerHTML=`<div class="tmsg" data-act="toast-x"><span>${esc(msg)}</span>${more?`<small>${esc(more)}</small>`:''}</div>${undo?`<button class="btn sm" data-act="undo-toast">${label||'Undo'}</button>`:''}`;
   el.classList.toggle('two',!!more); el.hidden=false; toast.undo=undo||null; toast.at=performance.now(); clearTimeout(toast.t);
-  toast.t=setTimeout(hideToast,(undo?4500:2600)+(more?1500:0)); }
+  toast.t=setTimeout(hideToast,label? 8000: (undo?4500:2600)+(more?1500:0)); }
 function hideToast(){ const el=$('#toast'); clearTimeout(toast.t); toast.undo=null; if(!el||el.hidden) return; el.hidden=true; }
 function snapshot(){ const b=clone({dayx:S.dayx,gearTmp:S.gearTmp||null,mode:S.mode,loadouts:S.loadouts,weeks:S.weeks,wmain:S.wmain,rot:S.rot,weekSet:S.weekSet,weekGear:S.weekGear,overrides:S.overrides,subs:S.subs,mods:S.mods,extra:S.extra,order:S.order,missed:S.missed,fold:S.fold,light:S.light,gearDay:S.gearDay,gear:S.gear,progress:S.progress,prof:S.prof,body:S.body,pref:S.pref,wfb:S.wfb,gen:S.gen,bonus:S.bonus,sore:S.sore,acts:S.acts,weighIns:S.weighIns,food:S.food,appFocus:S.appFocus,musclePriority:S.musclePriority,priorityPlan:S.priorityPlan,autoKeep:S.autoKeep,loadoutInputModes:S.loadoutInputModes,gearSnooze:S.gearSnooze,pendingNewGear:S.pendingNewGear,appearance:S.appearance}); return ()=>{ Object.assign(S,b); S.week=S.weeks[S.wmain].days; BUILD=calcBuild(S.body,false); persist(); render(); }; }
