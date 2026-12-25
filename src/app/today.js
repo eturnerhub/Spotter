@@ -8,7 +8,7 @@ function greet(d){ if(d!==todayISO()) return esc(nice(d,{weekday:'long',month:'l
   return esc(w+(S.prof.name? ', '+S.prof.name: '')); }
 function weekStrip(d){ const ws=wkStart(d), today=todayISO();
   const chips=[0,1,2,3,4,5,6].map(i=>{ const dt=addD(ws,i), rr=planOf(dt), st=dayStatus(dt);
-    return `<button class="dchip${dt===d?' on':''}${dt===today?' tdy':''}" data-date="${dt}" aria-pressed="${dt===d}" aria-label="${nice(dt,{weekday:'long',month:'long',day:'numeric'})}, ${esc(rr.L?dayTitle(dt):'Rest')}${st==='moved'?`, moved to ${dayName(S.missed[dt])}`:''}"><b>${DOW[i]}</b><span>${parseD(dt).getDate()}</span>${st==='done'?'<i class="dd" aria-hidden="true"></i>':st==='part'?'<i class="dp" aria-hidden="true"></i>':st==='moved'?'<i class="dm" aria-hidden="true"></i>':rr.L?'<i class="dw" aria-hidden="true"></i>':''}</button>`; }).join('');
+    return `<button class="dchip${dt===d?' on':''}${dt===today?' tdy':''}" data-date="${dt}" aria-pressed="${dt===d}" aria-label="${nice(dt,{weekday:'long',month:'long',day:'numeric'})}, ${esc(rr.L?dayTitle(dt):'Rest')}${st==='moved'?`, moved to ${dayName(S.missed[dt])}`:''}"><b>${DOW[i]}</b><span>${parseD(dt).getDate()}</span>${dotI(dt)}</button>`; }).join('');
   // the month and year always show, so it's clear where the week sits; a week across two months names both
   const e=addD(ws,6), a=parseD(ws), b=parseD(e), mo=(x,o)=>x.toLocaleDateString(undefined,o), lab= a.getMonth()===b.getMonth()? mo(a,{month:'long',year:'numeric'}): a.getFullYear()===b.getFullYear()? `${mo(a,{month:'short'})} to ${mo(b,{month:'short'})} ${b.getFullYear()}`: `${mo(a,{month:'short',year:'numeric'})} to ${mo(b,{month:'short',year:'numeric'})}`;
   return `<p class="wkmo"><b>${esc(lab)}</b>${ws!==wkStart(today)?`<button class="btn xs ghost" data-date="${today}">Back to today</button>`:''}</p><div class="wkrow"><button class="iconb" data-act="wk" data-d="-7" aria-label="Previous week">${ico('back')}</button><div class="days" role="group" aria-label="Day">${chips}</div><button class="iconb" data-act="wk" data-d="7" aria-label="Next week">${ico('fwd')}</button></div>`; }
@@ -67,20 +67,21 @@ const hAct=(attrs,ic,lab,sub,on)=>`<button class="hbtn${on?' on':''}" ${attrs}>$
 const hActivity=d=>{ const n=actsFor(d).length; return hAct(`data-act="actopen" data-d2="${d}"`,'out','Log activity',n? `${n} logged`: 'Golf, a hike',n); };
 function hAdjust(d){ const f=feelOf(d), so=(S.sore[d]||[]).length, X=S.dayx[d]||{}, sub= f? FEELN[f]||ROUGH[f].n: so? `${so} sore`: X.mins? `${X.mins} min`: AUTO()? 'Energy, time': 'Time, workout';
   return hAct(`data-act="wday" data-d2="${d}"`,'edit',d===todayISO()?'Adjust today':'Adjust day',sub,!!(f||so||X.mins||X.type)); }
-const hGear=d=>{ const g=gearOf(d); return `<button class="hbtn" data-act="gearpick" aria-label="Equipment: ${esc(g.name)}. Tap to change">${ico(g.icon||'custom')}<b>Equipment</b><small>${esc(g.name)}</small></button>`; };
+// (always the dumbbell, whatever is in use: a bodyweight set's own icon is a figure, too close to the one on Log activity)
+const hGear=d=>{ const g=gearOf(d); return `<button class="hbtn" data-act="gearpick" aria-label="Equipment: ${esc(g.name)}. Tap to change">${ico('db')}<b>Equipment</b><small>${esc(g.name)}</small></button>`; };
 const hRow=(...b)=>`<div class="hacts n${b.filter(Boolean).length}">${b.join('')}</div>`;
 // food in one line, only with Lifting + light fuel. With both on, Diet is one swipe away on the card above, so it isn't said twice
 function fuelStrip(d){ if(!appView().home.fuel) return ''; const ft=foodTargets(d), col=(v,l)=>`<span><b>${v}</b><small>${l}</small></span>`;
   return `<button class="fuelst" data-act="gofuel" aria-label="Food today">${ico('leaf')}${col(ft.cal.toLocaleString(),'kcal')}${col(`${ft.pro[0]} to ${ft.pro[1]} g`,'protein')}<i class="chev" aria-hidden="true">›</i></button>`; }
 // this week on Home: the seven days, how far each part of the body is, and cardio
 function homeWeekSummary(d){ const wkK=calOn()? burnWeek(wkStart(d)): 0, ws=wkStart(d), today=todayISO(), T= AUTO()? autoTargets(ws): targets(), doneV=wkDoneVol(ws);
-  const dots=wkDates(ws).map((x,i)=>{ const st=dayStatus(x), cls= st==='done'? 'ok': st==='part'? 'part': x===today? 'now': planOf(x).L? 'pl': 'rs'; return `<span class="hwd ${cls}" title="${DOW[i]}"><b>${DOW[i][0]}</b><i></i></span>`; }).join('');
+  const dots=wkDates(ws).map((x,i)=>`<span class="hwd${x===today?' tdy':''}" role="img" aria-label="${DAYS[i]}, ${DOTN[dayDot(x)]}"><b>${DOW[i][0]}</b>${dotI(x)}</span>`).join('');
   const bar=(n,v,pct,c)=>`<li><span>${n}</span><i class="lbar"><b style="width:${pct}%${c?`;background:${c}`:''}"></b></i><small>${v}</small></li>`, AM=activeMain();
   const grps=[['push','Push'],['pull','Pull'],...(seatedOn()?[]:[['legs','Legs']]),['core','Core']].map(([g,n])=>{ const ms=AM.filter(m=>GRP(m)===g), v=ms.reduce((a,m)=>a+(doneV[m]||0),0), tg=ms.reduce((a,m)=>a+(T[m]||0),0)||1;
     return bar(n,`${Math.round(v)} of ${Math.round(tg)} sets`,Math.min(100,Math.round(v/tg*100)),heat(Math.min(1,v/tg))); }).join('');
   const cTgt=RX().cardio.wk||0, act=weekActCardio(ws), tot=Math.round(cardioWeek(ws)/60)+act, out=actWorkedNote(ws);
   return `<section class="hweek"><button class="hwh" data-go="plan"><span><b>This week</b><small>${weekCountTxt(weekCount(ws))}${wkK>=5?`, ${kcalTxt(wkK)} kcal est.`:''}</small></span><i class="chev" aria-hidden="true">›</i></button>
-    <div class="hw7" aria-label="Days this week">${dots}</div>
+    <div class="hw7" role="group" aria-label="Days this week">${dots}</div>
     <ul class="hwl">${grps}${bar('Cardio',`${tot}${cTgt?` of ${cTgt}`:''} min`,cTgt? Math.min(100,Math.round(tot/cTgt*100)): tot? 100: 0,'var(--ph-cardio)')}</ul>
     ${out?`<p class="actnote">${esc(out)}</p>`:''}</section>`; }
 function notesCard(rows,title){

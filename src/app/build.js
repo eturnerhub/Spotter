@@ -67,9 +67,10 @@ function cardioWeek(ws){ let sec=0; const today=todayISO();
     for(const it of itemsFor(d)) if(phaseOf(it)==='cardio') sec+=(it.sec||0)*it.sets+(it.rs||0)*Math.max(0,it.sets-1)+(it.reps? it.reps*3*it.sets: 0); }
   return sec; }
 
-/* this week, a card a day. What kind of day it is reads from the card itself: today shines and has its Start button, done days
-   are tinted green, a missed one is a single line with where its work went, a day still to come is plain, and a rest day is one
-   thin line. Tap a day to open it in place. */
+/* this week: one bordered section, its title at the top, and a card a day inside it. What kind of day it is reads from the card
+   itself (dayDot): today shines and says how far along it is, done days are tinted green, a missed one is a single line with where
+   its work went, a day still to come is plain, and a rest day is one thin line. Tap a day to open it in place. A workout is only
+   ever started or picked up again on Home, so nothing here does that. */
 function weekCard(ws,days){ const today=todayISO(), c=weekCount(ws), end=addD(ws,6), mon=d=>nice(d,{month:'short',day:'numeric'});
   const next=d=>days.filter(x=>x.d>d&&x.d>=today&&x.r.L&&x.st!=='done').map(x=>DOW[dowOf(x.d)]);
   const head=['This week',`${mon(ws)}–${parseD(ws).getMonth()===parseD(end).getMonth()? parseD(end).getDate(): mon(end)}`, c.planned? `${c.done} of ${c.planned} done${c.extra? `, plus ${c.extra} extra`: ''}`: weekCountTxt(c)];
@@ -83,8 +84,8 @@ function weekCard(ws,days){ const today=todayISO(), c=weekCount(ws), end=addD(ws
     const tag= st==='done'? pill('done',`${ico('check')}Done`): st==='now'? pill('now','Today'): st==='missed'? pill('moved',`Moved → ${esc(went)}`): `<span class="dmin">~${minsOf(its)} min</span>`;
     const why= st==='missed'? (to? (hasWork(to)? `Missed. Made up on ${dayName(to)}.`: `Missed. Moved to ${dayName(to)}, a rest day.`): `Missed. Its work moved ${nx.length?'to the days left':'into next week'}.`): '';
     return `<article class="dcd st-${st}${open?' open':''}"><button class="dhd" data-act="wkopen" data-d="${d}" aria-expanded="${open}">${dl}<span class="dmn"><b>${nm}</b>${chips}${from&&st!=='done'? `<small>Moved here from ${dayName(from)}</small>`: ''}</span>${tag}</button>
-      ${st==='now'? `<div class="dft"><span>${done? `${done} of ${sets} sets done`: `${minsOf(its)} min · ${plural(sets,'set')}`}</span><button class="btn go" data-act="trainstart">${done? 'Continue': 'Start'}</button></div>`: ''}${open? `${why? `<p class="dwhy">${why}</p>`: ''}${wkBody(d,its,st)}`: ''}</article>`; };
-  return `<section class="sct wkc">${sch(head.map(t=>`<span>${t}</span>`).join('<i> · </i>'))}<div class="dcds">${days.map(card).join('')}</div></section>`; }
+      ${st==='now'? `<p class="dft">${done? `<i class="lbar"><b style="width:${Math.round(done/sets*100)}%"></b></i>`: ''}<span>${done? `${done} of ${sets} sets done`: `${minsOf(its)} min · ${plural(sets,'set')}`}</span></p>`: ''}${open? `${why? `<p class="dwhy">${why}</p>`: ''}${wkBody(d,its,st)}`: ''}</article>`; };
+  return `<section class="wkc">${sch(head.map(t=>`<span>${t}</span>`).join('<i> · </i>'))}<div class="dcds">${days.map(card).join('')}</div></section>`; }
 // a day opened in place: every move in order, or what was logged
 function wkBody(d,its,st){ const today=todayISO();
   if(st==='done'){ const s=daySummary(d); return `<div class="wbody"><ul class="wlog">${s.rows.map(x=>`<li><b>${esc(EX[x.logs[0].e].name)}</b><span>${esc(logTxt(null,x.logs))}</span></li>`).join('')}</ul><div class="lrow"><button class="btn sm ghost" data-date="${d}">Open the day</button></div></div>`; }
@@ -130,8 +131,7 @@ function musWeek(m){ const ws=wkStart(todayISO()), today=todayISO(), days=[], mv
     days.push({d,dn,pl,today:d===today,past:d<today&&!did}); }
   return {ws,days,moves:Object.values(mv).sort((a,b)=>b.w-a.w||(b.done+b.plan)-(a.done+a.plan)),done:days.reduce((a,x)=>a+x.dn,0),plan:days.reduce((a,x)=>a+x.pl,0)}; }
 function autoHome(){ const today=todayISO(), ws=wkStart(today), W=waveOf(ws), dows=trainDows();
-  const left=d=>{ const p=S.progress[d]; if(!p||p.fin) return 0; return work(itemsFor(d)).reduce((a,it)=>a+Math.max(0,it.sets-doneOf(p,it)),0); };   // (today, started and not finished, is still today)
-  const days=wkDates(ws).map(d=>{ const r=planOf(d), st= hasWork(d)&&!(d===today&&r.L&&left(d))? 'done': d===today? (r.L?'now':'rest'): d<today? (r.L&&d>=S.since?'missed':'rest'): r.L? 'next': 'rest'; return {d,r,st}; });
+  const days=wkDates(ws).map(d=>({d,r:planOf(d),st:{done:'done',now:'now',moved:'missed',plan:'next',rest:'rest'}[dayDot(d)]}));
   const P=S.pref||{}, changed=prioMs(ws).length||Object.keys(P.skip||{}).length||P.str||(S.prof.cardio&&S.prof.cardio!=='auto')||S.prof.stretch===0||(P.wkno&&P.wkno.ex.length), out=actWorkedNote(ws);
   return `<header class="phd planh"><h1>Your plan</h1><p class="meta">${plural(dows.length,'day')} a week, about ${S.prof.mins||30} min</p>
       <div class="plact"><button class="btn mint" data-act="editplan">${ico('edit')}Edit plan</button><button class="iconb" data-act="howopen" aria-label="How your plan works">?</button></div></header>

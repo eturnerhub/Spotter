@@ -165,7 +165,10 @@
 .plact .btn .ic{width:16px;height:16px}
 .plact .iconb{width:42px;height:42px;border-radius:50%;border:1px solid var(--edge);background:color-mix(in srgb,var(--surface) 80%,transparent);color:var(--ink-2);font:700 17px var(--body)}
 /* this week, a card a day: the state is the card (weekCard, build.js) */
-.dcds{display:grid;gap:10px}
+:root .wkc{margin:0 0 26px;padding:15px 13px 13px;border:1px solid color-mix(in srgb,var(--ov) 9%,transparent);border-radius:24px;background:color-mix(in srgb,var(--well) 62%,transparent)}
+.wkc .sch{margin:0 4px 12px}
+.cols>div>.wkc:last-child{margin-bottom:0}
+.dcds{display:grid;gap:9px}
 :root .dcd{border:1px solid var(--edge);border-radius:18px;background:color-mix(in srgb,var(--surface) 80%,transparent);overflow:hidden}
 :root .dhd{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;align-content:center;gap:6px 13px;width:100%;min-height:70px;padding:13px 15px;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
 .ddt{display:grid;justify-items:center;line-height:1.1}
@@ -190,9 +193,9 @@
 .st-done .dgs i{color:var(--mut)}.st-done .dgs i::before{opacity:.6}
 :root .dcd.st-now{border-color:color-mix(in srgb,var(--accent) 78%,transparent);background:linear-gradient(170deg,color-mix(in srgb,var(--accent) 15%,transparent),transparent 70%),color-mix(in srgb,var(--surface) 88%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 30%,transparent),0 10px 34px -12px color-mix(in srgb,var(--accent) 62%,transparent)}
 .st-now .dmn>b{font-size:18px}
-.dft{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 13px 13px 62px}
+.dft{display:flex;align-items:center;gap:12px;margin:0;padding:0 15px 15px 62px}
+.dft .lbar{flex:1;min-width:40px;max-width:180px;height:6px}
 .dft span{font-size:14px;color:var(--ink-2);font-variant-numeric:tabular-nums}
-:root .dft .btn.go{flex:none;width:auto;min-width:112px;min-height:42px;margin:0;padding:8px 22px;border-radius:13px;font-size:15.5px;color:var(--cta-ink);background:linear-gradient(100deg,var(--cta-1),var(--cta-2));box-shadow:none}
 :root .dcd.st-missed{background:color-mix(in srgb,var(--surface) 46%,transparent)}
 .st-missed .dhd{min-height:50px;padding-block:7px}
 .st-missed .ddt small{font-size:16px;color:var(--mut)}
@@ -202,7 +205,7 @@
 .st-rest b{font-weight:600;font-variant-numeric:tabular-nums}
 :root .dcd.st-rest.tdy{min-height:46px;border-style:solid;border-color:color-mix(in srgb,var(--accent) 60%,transparent);color:var(--ink-2)}
 :root .dcd .wbody{padding:2px 15px 14px 15px;box-shadow:inset 0 1px 0 var(--hair)}
-@media(max-width:350px){:root .dhd{gap:6px 10px;padding-inline:12px}.dft,.dwhy{padding-left:12px}.p-moved{padding-inline:8px;font-size:12px}.dgs{gap:3px 10px}}
+@media(max-width:350px){:root .dhd{gap:6px 10px;padding-inline:12px}.dft{padding-left:56px}.dwhy{padding-left:12px}:root .wkc .sch h2{font-size:11.5px;letter-spacing:.035em}:root .seg.n4 button{padding-inline:3px}.p-moved{padding-inline:8px;font-size:12px}.dgs{gap:3px 10px}}
 .actnote{margin:10px 4px}
 /* the block: four steps, the one you're on in the accent */
 :root .wave li.on i{background:var(--accent);box-shadow:none}
@@ -222,7 +225,6 @@
 .ownr .excard{flex:1;min-width:0;padding:10px 0!important;background:none!important;box-shadow:none!important}
 
 /* ---------- Home ---------- */
-:root .dchip .dd{background:var(--good)}
 .fuelst,.cwhisp,.ngl{border:1px solid var(--edge);border-radius:18px;background:color-mix(in srgb,var(--surface) 80%,transparent)}
 :root .tview{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
 :root .tview>*{margin:0}
@@ -283,6 +285,20 @@
 .hwh b{display:block;font-family:var(--disp);font-stretch:var(--dstr);font-size:19px}
 .hwh small{color:var(--mut);font-size:14px}
 :root .hw7{background:none;border:0;padding:0;margin:0 0 16px;box-shadow:none}
+:root .hwd{align-content:start;gap:6px}
+:root .hwd.tdy b{color:var(--ink)}
+/* the dot for a day: one meaning everywhere it shows (dayDot, core.js) */
+:root .sdot{display:block;width:8px;height:8px;border-radius:50%;box-sizing:border-box}
+:root .hwd .sdot{width:10px;height:10px;background:none}
+:root .dchip .sdot{bottom:4px;width:7px;height:7px;margin-left:-3.5px}
+:root .sdot.s-done{background:var(--good);box-shadow:0 0 7px color-mix(in srgb,var(--good) 45%,transparent)}
+:root .sdot.s-now{background:var(--accent);box-shadow:0 0 8px color-mix(in srgb,var(--accent) 55%,transparent)}
+:root .sdot.s-moved{background:transparent;border:1.6px solid var(--mut)}
+:root .sdot.s-plan{background:color-mix(in srgb,var(--ov) 34%,transparent)}
+:root .dchip.on .sdot.s-now{background:var(--mintink);box-shadow:none}
+:root .dchip.on .sdot.s-done{box-shadow:0 0 0 1.5px var(--mintink)}
+:root .dchip.on .sdot.s-moved{border-color:var(--mintink)}
+:root .dchip.on .sdot.s-plan{background:color-mix(in srgb,var(--mintink) 60%,transparent)}
 /* fuel in one line */
 .fuelst{display:flex;align-items:center;gap:4px 18px;width:100%;padding:11px 14px;color:var(--ink);font:inherit;text-align:left}
 .fuelst>.ic{width:19px;height:19px;color:var(--fuel);flex:none}

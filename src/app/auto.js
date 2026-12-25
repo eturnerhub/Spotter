@@ -609,7 +609,7 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
   else if(W.wib===0&&W.blk>0&&d<=addD(ws,3)){ const [a,b]=repRange('anchor','',phase); why.push(`New block: some big lifts change for fresh variations, and the reps move to ${a} to ${b} ${phase?'for strength':'for size'}.`); }
   if(!why.length){ const more=items.filter(x=>x.pg&&x.pg[0]==='more').length, nw=items.filter(x=>x.pg&&x.pg[0]==='new').length;
     why.push(nw>=items.length-1? 'New moves today. Pick a weight you could lift two or three more times than asked, and the next session builds from what you log.'
-      : more? `${more===1?'One move asks':more+' moves ask'} for a little more than last time. Beat ${more===1?'it':'them'} and the weight goes up next.`
+      : more? `${more===1?'One move asks':more+' moves ask'} for a little more than last time. Beat ${more===1?'it':'them'} and ${items.filter(x=>x.pg&&x.pg[0]==='more').every(x=>+x.wt>0)? 'the weight goes up next': 'the target goes up next'}.`
       : `${ATYPES[type].n} today: the muscles it works have had the most rest and are the furthest behind on this week's sets.`); }
   if(SG) why.push(...SG.why);
   if(AG) why.push(...AG.why);
@@ -756,4 +756,4 @@ function setKind(k){ if(!KINDS[k]) return; const u=snapshot(), today=todayISO();
 function setMode(m){ const u=snapshot(), today=todayISO();
   // past and started days keep what they were, whichever plan made them
   for(const d in S.progress) if(d<=today&&logCount(S.progress[d])) lockDay(d,true);
-  S.mode=m; ui.bview='home'; persist(); render(); toast(m==='custom'?'Your own workouts are on. Build and schedule them on this page.':"Spotter's plan is on. Every workout is built fresh for you.",u); }
+  S.mode=m; ui.bview='home'; persist(); render(); toast(m==='custom'?'Your own workouts are on. Build and schedule them on Train.':"Spotter's plan is on. Every workout is built fresh for you.",u); }

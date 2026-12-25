@@ -138,10 +138,6 @@ main{padding:18px 0 40px}
 @media (max-width:350px){ .days{gap:3px} .dchip b{font-size:10.5px;letter-spacing:0} .dchip span{font-size:16px} }
 .dchip span{font-size:17px;font-weight:800;color:var(--ink)}
 .dchip i{position:absolute;bottom:4px;left:50%;width:6px;height:6px;margin-left:-3px;border-radius:50%}
-.dchip .dd{background:var(--mint2)}
-.dchip .dp{border:1.6px solid var(--mint2)}
-.dchip .dw{background:var(--line)}
-.dchip .dm{background:transparent;border:1.5px solid var(--mut);opacity:.55}
 .dchip.tdy{border-color:var(--line);background:var(--card)}
 .dchip.on{background:var(--ink);border-color:var(--ink)}
 .dchip.on b,.dchip.on span{color:var(--bg)}
@@ -1693,7 +1689,6 @@ body.ses-on .tabbar{visibility:hidden}
 /* lists inside panels: spacing instead of rules */
 :root :is(.xlist li,.vlist li,.kpis li,.bnums,.xlist,.dprev,.lod,.fin){border-color:transparent}
 
-:root .dchip .dp{border-color:var(--mint)}
 :root .s-card .cue{border-color:transparent}
 /* the exercise guide: muscle chips in the heat colours, lit on the dark */
 :root .mchip{border:0;color:var(--ink)}
@@ -2960,12 +2955,6 @@ body.ses-on .tabbar{visibility:hidden}
 :root .hwd{display:flex;flex-direction:column;align-items:center;gap:5px}
 :root .hwd b{font-size:11px;font-weight:700;color:var(--mut)}
 :root .hwd i{display:block;width:10px;height:10px;border-radius:50%;background:color-mix(in srgb,var(--ov) 10%,transparent)}
-:root .hwd.ok i{background:var(--good);box-shadow:0 0 8px color-mix(in srgb,var(--good) 45%,transparent)}
-:root .hwd.ok b{color:var(--good)}
-:root .hwd.part i{background:var(--volt)}
-:root .hwd.now i{background:transparent;border:2px solid var(--volt)}
-:root .hwd.now b{color:var(--ink)}
-:root .hwd.pl i{background:color-mix(in srgb,var(--ov) 28%,transparent)}
 
 /* Train tab quick bar and sub-navigation */
 :root .trbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;margin-bottom:12px;border-radius:20px}
@@ -3529,7 +3518,10 @@ body[data-calm] #main *::after{animation-play-state:paused!important}
 .plact .btn .ic{width:16px;height:16px}
 .plact .iconb{width:42px;height:42px;border-radius:50%;border:1px solid var(--edge);background:color-mix(in srgb,var(--surface) 80%,transparent);color:var(--ink-2);font:700 17px var(--body)}
 /* this week, a card a day: the state is the card (weekCard, build.js) */
-.dcds{display:grid;gap:10px}
+:root .wkc{margin:0 0 26px;padding:15px 13px 13px;border:1px solid color-mix(in srgb,var(--ov) 9%,transparent);border-radius:24px;background:color-mix(in srgb,var(--well) 62%,transparent)}
+.wkc .sch{margin:0 4px 12px}
+.cols>div>.wkc:last-child{margin-bottom:0}
+.dcds{display:grid;gap:9px}
 :root .dcd{border:1px solid var(--edge);border-radius:18px;background:color-mix(in srgb,var(--surface) 80%,transparent);overflow:hidden}
 :root .dhd{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;align-content:center;gap:6px 13px;width:100%;min-height:70px;padding:13px 15px;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
 .ddt{display:grid;justify-items:center;line-height:1.1}
@@ -3554,9 +3546,9 @@ body[data-calm] #main *::after{animation-play-state:paused!important}
 .st-done .dgs i{color:var(--mut)}.st-done .dgs i::before{opacity:.6}
 :root .dcd.st-now{border-color:color-mix(in srgb,var(--accent) 78%,transparent);background:linear-gradient(170deg,color-mix(in srgb,var(--accent) 15%,transparent),transparent 70%),color-mix(in srgb,var(--surface) 88%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 30%,transparent),0 10px 34px -12px color-mix(in srgb,var(--accent) 62%,transparent)}
 .st-now .dmn>b{font-size:18px}
-.dft{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 13px 13px 62px}
+.dft{display:flex;align-items:center;gap:12px;margin:0;padding:0 15px 15px 62px}
+.dft .lbar{flex:1;min-width:40px;max-width:180px;height:6px}
 .dft span{font-size:14px;color:var(--ink-2);font-variant-numeric:tabular-nums}
-:root .dft .btn.go{flex:none;width:auto;min-width:112px;min-height:42px;margin:0;padding:8px 22px;border-radius:13px;font-size:15.5px;color:var(--cta-ink);background:linear-gradient(100deg,var(--cta-1),var(--cta-2));box-shadow:none}
 :root .dcd.st-missed{background:color-mix(in srgb,var(--surface) 46%,transparent)}
 .st-missed .dhd{min-height:50px;padding-block:7px}
 .st-missed .ddt small{font-size:16px;color:var(--mut)}
@@ -3566,7 +3558,7 @@ body[data-calm] #main *::after{animation-play-state:paused!important}
 .st-rest b{font-weight:600;font-variant-numeric:tabular-nums}
 :root .dcd.st-rest.tdy{min-height:46px;border-style:solid;border-color:color-mix(in srgb,var(--accent) 60%,transparent);color:var(--ink-2)}
 :root .dcd .wbody{padding:2px 15px 14px 15px;box-shadow:inset 0 1px 0 var(--hair)}
-@media(max-width:350px){:root .dhd{gap:6px 10px;padding-inline:12px}.dft,.dwhy{padding-left:12px}.p-moved{padding-inline:8px;font-size:12px}.dgs{gap:3px 10px}}
+@media(max-width:350px){:root .dhd{gap:6px 10px;padding-inline:12px}.dft{padding-left:56px}.dwhy{padding-left:12px}:root .wkc .sch h2{font-size:11.5px;letter-spacing:.035em}:root .seg.n4 button{padding-inline:3px}.p-moved{padding-inline:8px;font-size:12px}.dgs{gap:3px 10px}}
 .actnote{margin:10px 4px}
 /* the block: four steps, the one you're on in the accent */
 :root .wave li.on i{background:var(--accent);box-shadow:none}
@@ -3586,7 +3578,6 @@ body[data-calm] #main *::after{animation-play-state:paused!important}
 .ownr .excard{flex:1;min-width:0;padding:10px 0!important;background:none!important;box-shadow:none!important}
 
 /* ---------- Home ---------- */
-:root .dchip .dd{background:var(--good)}
 .fuelst,.cwhisp,.ngl{border:1px solid var(--edge);border-radius:18px;background:color-mix(in srgb,var(--surface) 80%,transparent)}
 :root .tview{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
 :root .tview>*{margin:0}
@@ -3647,6 +3638,20 @@ body[data-calm] #main *::after{animation-play-state:paused!important}
 .hwh b{display:block;font-family:var(--disp);font-stretch:var(--dstr);font-size:19px}
 .hwh small{color:var(--mut);font-size:14px}
 :root .hw7{background:none;border:0;padding:0;margin:0 0 16px;box-shadow:none}
+:root .hwd{align-content:start;gap:6px}
+:root .hwd.tdy b{color:var(--ink)}
+/* the dot for a day: one meaning everywhere it shows (dayDot, core.js) */
+:root .sdot{display:block;width:8px;height:8px;border-radius:50%;box-sizing:border-box}
+:root .hwd .sdot{width:10px;height:10px;background:none}
+:root .dchip .sdot{bottom:4px;width:7px;height:7px;margin-left:-3.5px}
+:root .sdot.s-done{background:var(--good);box-shadow:0 0 7px color-mix(in srgb,var(--good) 45%,transparent)}
+:root .sdot.s-now{background:var(--accent);box-shadow:0 0 8px color-mix(in srgb,var(--accent) 55%,transparent)}
+:root .sdot.s-moved{background:transparent;border:1.6px solid var(--mut)}
+:root .sdot.s-plan{background:color-mix(in srgb,var(--ov) 34%,transparent)}
+:root .dchip.on .sdot.s-now{background:var(--mintink);box-shadow:none}
+:root .dchip.on .sdot.s-done{box-shadow:0 0 0 1.5px var(--mintink)}
+:root .dchip.on .sdot.s-moved{border-color:var(--mintink)}
+:root .dchip.on .sdot.s-plan{background:color-mix(in srgb,var(--mintink) 60%,transparent)}
 /* fuel in one line */
 .fuelst{display:flex;align-items:center;gap:4px 18px;width:100%;padding:11px 14px;color:var(--ink);font:inherit;text-align:left}
 .fuelst>.ic{width:19px;height:19px;color:var(--fuel);flex:none}
@@ -12898,6 +12903,12 @@ function dayStatus(date){
   if(p&&p.fin) return 'done'; if(total&&done>=total) return 'done'; if(done>0) return 'part';
   return date<todayISO()? (date<S.since? 'past': S.missed&&S.missed[date]? 'moved': 'missed'): 'plan';
 }
+/* what the small dot for a day says, the same on Home's calendar, Home's week and Weekly plan (its cards take their look from it):
+   done, now (today, started or not), moved (missed, with its work on other days), plan (still to come) or rest. A day gone by
+   with anything logged is done, whether or not every set was, the same way the week's count sees it */
+function dayDot(d){ const t=todayISO(), L=planOf(d).L, st=dayStatus(d); if(st==='done'||(d<t&&hasWork(d))) return 'done'; if(d===t) return L? 'now': hasWork(d)? 'done': 'rest'; if(!L||(d<t&&d<S.since)) return 'rest'; return d<t? 'moved': 'plan'; }
+const DOTN={done:'done',now:'today',moved:'moved to other days',plan:'planned',rest:'rest'};
+const dotI=d=>{ const k=dayDot(d); return k==='rest'? '': `<i class="sdot s-${k}" aria-hidden="true"></i>`; };
 /* verdicts */
 const isFocus=m=>(S.body.focus||[]).some(f=>FOCUS[f].includes(m));
 const lowT=m=>isFocus(m)? 15: 10;
@@ -14473,7 +14484,7 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
   else if(W.wib===0&&W.blk>0&&d<=addD(ws,3)){ const [a,b]=repRange('anchor','',phase); why.push(`New block: some big lifts change for fresh variations, and the reps move to ${a} to ${b} ${phase?'for strength':'for size'}.`); }
   if(!why.length){ const more=items.filter(x=>x.pg&&x.pg[0]==='more').length, nw=items.filter(x=>x.pg&&x.pg[0]==='new').length;
     why.push(nw>=items.length-1? 'New moves today. Pick a weight you could lift two or three more times than asked, and the next session builds from what you log.'
-      : more? `${more===1?'One move asks':more+' moves ask'} for a little more than last time. Beat ${more===1?'it':'them'} and the weight goes up next.`
+      : more? `${more===1?'One move asks':more+' moves ask'} for a little more than last time. Beat ${more===1?'it':'them'} and ${items.filter(x=>x.pg&&x.pg[0]==='more').every(x=>+x.wt>0)? 'the weight goes up next': 'the target goes up next'}.`
       : `${ATYPES[type].n} today: the muscles it works have had the most rest and are the furthest behind on this week's sets.`); }
   if(SG) why.push(...SG.why);
   if(AG) why.push(...AG.why);
@@ -14620,7 +14631,7 @@ function setKind(k){ if(!KINDS[k]) return; const u=snapshot(), today=todayISO();
 function setMode(m){ const u=snapshot(), today=todayISO();
   // past and started days keep what they were, whichever plan made them
   for(const d in S.progress) if(d<=today&&logCount(S.progress[d])) lockDay(d,true);
-  S.mode=m; ui.bview='home'; persist(); render(); toast(m==='custom'?'Your own workouts are on. Build and schedule them on this page.':"Spotter's plan is on. Every workout is built fresh for you.",u); }
+  S.mode=m; ui.bview='home'; persist(); render(); toast(m==='custom'?'Your own workouts are on. Build and schedule them on Train.':"Spotter's plan is on. Every workout is built fresh for you.",u); }
 
 /* ---------- how a machine counts ----------
    Not every machine shows pounds. A pin stack can be numbered 1 to 10, a plate loaded machine is easiest as plates each side,
@@ -15714,9 +15725,10 @@ function cardioWeek(ws){ let sec=0; const today=todayISO();
     for(const it of itemsFor(d)) if(phaseOf(it)==='cardio') sec+=(it.sec||0)*it.sets+(it.rs||0)*Math.max(0,it.sets-1)+(it.reps? it.reps*3*it.sets: 0); }
   return sec; }
 
-/* this week, a card a day. What kind of day it is reads from the card itself: today shines and has its Start button, done days
-   are tinted green, a missed one is a single line with where its work went, a day still to come is plain, and a rest day is one
-   thin line. Tap a day to open it in place. */
+/* this week: one bordered section, its title at the top, and a card a day inside it. What kind of day it is reads from the card
+   itself (dayDot): today shines and says how far along it is, done days are tinted green, a missed one is a single line with where
+   its work went, a day still to come is plain, and a rest day is one thin line. Tap a day to open it in place. A workout is only
+   ever started or picked up again on Home, so nothing here does that. */
 function weekCard(ws,days){ const today=todayISO(), c=weekCount(ws), end=addD(ws,6), mon=d=>nice(d,{month:'short',day:'numeric'});
   const next=d=>days.filter(x=>x.d>d&&x.d>=today&&x.r.L&&x.st!=='done').map(x=>DOW[dowOf(x.d)]);
   const head=['This week',`${mon(ws)}–${parseD(ws).getMonth()===parseD(end).getMonth()? parseD(end).getDate(): mon(end)}`, c.planned? `${c.done} of ${c.planned} done${c.extra? `, plus ${c.extra} extra`: ''}`: weekCountTxt(c)];
@@ -15730,8 +15742,8 @@ function weekCard(ws,days){ const today=todayISO(), c=weekCount(ws), end=addD(ws
     const tag= st==='done'? pill('done',`${ico('check')}Done`): st==='now'? pill('now','Today'): st==='missed'? pill('moved',`Moved → ${esc(went)}`): `<span class="dmin">~${minsOf(its)} min</span>`;
     const why= st==='missed'? (to? (hasWork(to)? `Missed. Made up on ${dayName(to)}.`: `Missed. Moved to ${dayName(to)}, a rest day.`): `Missed. Its work moved ${nx.length?'to the days left':'into next week'}.`): '';
     return `<article class="dcd st-${st}${open?' open':''}"><button class="dhd" data-act="wkopen" data-d="${d}" aria-expanded="${open}">${dl}<span class="dmn"><b>${nm}</b>${chips}${from&&st!=='done'? `<small>Moved here from ${dayName(from)}</small>`: ''}</span>${tag}</button>
-      ${st==='now'? `<div class="dft"><span>${done? `${done} of ${sets} sets done`: `${minsOf(its)} min · ${plural(sets,'set')}`}</span><button class="btn go" data-act="trainstart">${done? 'Continue': 'Start'}</button></div>`: ''}${open? `${why? `<p class="dwhy">${why}</p>`: ''}${wkBody(d,its,st)}`: ''}</article>`; };
-  return `<section class="sct wkc">${sch(head.map(t=>`<span>${t}</span>`).join('<i> · </i>'))}<div class="dcds">${days.map(card).join('')}</div></section>`; }
+      ${st==='now'? `<p class="dft">${done? `<i class="lbar"><b style="width:${Math.round(done/sets*100)}%"></b></i>`: ''}<span>${done? `${done} of ${sets} sets done`: `${minsOf(its)} min · ${plural(sets,'set')}`}</span></p>`: ''}${open? `${why? `<p class="dwhy">${why}</p>`: ''}${wkBody(d,its,st)}`: ''}</article>`; };
+  return `<section class="wkc">${sch(head.map(t=>`<span>${t}</span>`).join('<i> · </i>'))}<div class="dcds">${days.map(card).join('')}</div></section>`; }
 // a day opened in place: every move in order, or what was logged
 function wkBody(d,its,st){ const today=todayISO();
   if(st==='done'){ const s=daySummary(d); return `<div class="wbody"><ul class="wlog">${s.rows.map(x=>`<li><b>${esc(EX[x.logs[0].e].name)}</b><span>${esc(logTxt(null,x.logs))}</span></li>`).join('')}</ul><div class="lrow"><button class="btn sm ghost" data-date="${d}">Open the day</button></div></div>`; }
@@ -15777,8 +15789,7 @@ function musWeek(m){ const ws=wkStart(todayISO()), today=todayISO(), days=[], mv
     days.push({d,dn,pl,today:d===today,past:d<today&&!did}); }
   return {ws,days,moves:Object.values(mv).sort((a,b)=>b.w-a.w||(b.done+b.plan)-(a.done+a.plan)),done:days.reduce((a,x)=>a+x.dn,0),plan:days.reduce((a,x)=>a+x.pl,0)}; }
 function autoHome(){ const today=todayISO(), ws=wkStart(today), W=waveOf(ws), dows=trainDows();
-  const left=d=>{ const p=S.progress[d]; if(!p||p.fin) return 0; return work(itemsFor(d)).reduce((a,it)=>a+Math.max(0,it.sets-doneOf(p,it)),0); };   // (today, started and not finished, is still today)
-  const days=wkDates(ws).map(d=>{ const r=planOf(d), st= hasWork(d)&&!(d===today&&r.L&&left(d))? 'done': d===today? (r.L?'now':'rest'): d<today? (r.L&&d>=S.since?'missed':'rest'): r.L? 'next': 'rest'; return {d,r,st}; });
+  const days=wkDates(ws).map(d=>({d,r:planOf(d),st:{done:'done',now:'now',moved:'missed',plan:'next',rest:'rest'}[dayDot(d)]}));
   const P=S.pref||{}, changed=prioMs(ws).length||Object.keys(P.skip||{}).length||P.str||(S.prof.cardio&&S.prof.cardio!=='auto')||S.prof.stretch===0||(P.wkno&&P.wkno.ex.length), out=actWorkedNote(ws);
   return `<header class="phd planh"><h1>Your plan</h1><p class="meta">${plural(dows.length,'day')} a week, about ${S.prof.mins||30} min</p>
       <div class="plact"><button class="btn mint" data-act="editplan">${ico('edit')}Edit plan</button><button class="iconb" data-act="howopen" aria-label="How your plan works">?</button></div></header>
@@ -15952,7 +15963,7 @@ function greet(d){ if(d!==todayISO()) return esc(nice(d,{weekday:'long',month:'l
   return esc(w+(S.prof.name? ', '+S.prof.name: '')); }
 function weekStrip(d){ const ws=wkStart(d), today=todayISO();
   const chips=[0,1,2,3,4,5,6].map(i=>{ const dt=addD(ws,i), rr=planOf(dt), st=dayStatus(dt);
-    return `<button class="dchip${dt===d?' on':''}${dt===today?' tdy':''}" data-date="${dt}" aria-pressed="${dt===d}" aria-label="${nice(dt,{weekday:'long',month:'long',day:'numeric'})}, ${esc(rr.L?dayTitle(dt):'Rest')}${st==='moved'?`, moved to ${dayName(S.missed[dt])}`:''}"><b>${DOW[i]}</b><span>${parseD(dt).getDate()}</span>${st==='done'?'<i class="dd" aria-hidden="true"></i>':st==='part'?'<i class="dp" aria-hidden="true"></i>':st==='moved'?'<i class="dm" aria-hidden="true"></i>':rr.L?'<i class="dw" aria-hidden="true"></i>':''}</button>`; }).join('');
+    return `<button class="dchip${dt===d?' on':''}${dt===today?' tdy':''}" data-date="${dt}" aria-pressed="${dt===d}" aria-label="${nice(dt,{weekday:'long',month:'long',day:'numeric'})}, ${esc(rr.L?dayTitle(dt):'Rest')}${st==='moved'?`, moved to ${dayName(S.missed[dt])}`:''}"><b>${DOW[i]}</b><span>${parseD(dt).getDate()}</span>${dotI(dt)}</button>`; }).join('');
   // the month and year always show, so it's clear where the week sits; a week across two months names both
   const e=addD(ws,6), a=parseD(ws), b=parseD(e), mo=(x,o)=>x.toLocaleDateString(undefined,o), lab= a.getMonth()===b.getMonth()? mo(a,{month:'long',year:'numeric'}): a.getFullYear()===b.getFullYear()? `${mo(a,{month:'short'})} to ${mo(b,{month:'short'})} ${b.getFullYear()}`: `${mo(a,{month:'short',year:'numeric'})} to ${mo(b,{month:'short',year:'numeric'})}`;
   return `<p class="wkmo"><b>${esc(lab)}</b>${ws!==wkStart(today)?`<button class="btn xs ghost" data-date="${today}">Back to today</button>`:''}</p><div class="wkrow"><button class="iconb" data-act="wk" data-d="-7" aria-label="Previous week">${ico('back')}</button><div class="days" role="group" aria-label="Day">${chips}</div><button class="iconb" data-act="wk" data-d="7" aria-label="Next week">${ico('fwd')}</button></div>`; }
@@ -16011,20 +16022,21 @@ const hAct=(attrs,ic,lab,sub,on)=>`<button class="hbtn${on?' on':''}" ${attrs}>$
 const hActivity=d=>{ const n=actsFor(d).length; return hAct(`data-act="actopen" data-d2="${d}"`,'out','Log activity',n? `${n} logged`: 'Golf, a hike',n); };
 function hAdjust(d){ const f=feelOf(d), so=(S.sore[d]||[]).length, X=S.dayx[d]||{}, sub= f? FEELN[f]||ROUGH[f].n: so? `${so} sore`: X.mins? `${X.mins} min`: AUTO()? 'Energy, time': 'Time, workout';
   return hAct(`data-act="wday" data-d2="${d}"`,'edit',d===todayISO()?'Adjust today':'Adjust day',sub,!!(f||so||X.mins||X.type)); }
-const hGear=d=>{ const g=gearOf(d); return `<button class="hbtn" data-act="gearpick" aria-label="Equipment: ${esc(g.name)}. Tap to change">${ico(g.icon||'custom')}<b>Equipment</b><small>${esc(g.name)}</small></button>`; };
+// (always the dumbbell, whatever is in use: a bodyweight set's own icon is a figure, too close to the one on Log activity)
+const hGear=d=>{ const g=gearOf(d); return `<button class="hbtn" data-act="gearpick" aria-label="Equipment: ${esc(g.name)}. Tap to change">${ico('db')}<b>Equipment</b><small>${esc(g.name)}</small></button>`; };
 const hRow=(...b)=>`<div class="hacts n${b.filter(Boolean).length}">${b.join('')}</div>`;
 // food in one line, only with Lifting + light fuel. With both on, Diet is one swipe away on the card above, so it isn't said twice
 function fuelStrip(d){ if(!appView().home.fuel) return ''; const ft=foodTargets(d), col=(v,l)=>`<span><b>${v}</b><small>${l}</small></span>`;
   return `<button class="fuelst" data-act="gofuel" aria-label="Food today">${ico('leaf')}${col(ft.cal.toLocaleString(),'kcal')}${col(`${ft.pro[0]} to ${ft.pro[1]} g`,'protein')}<i class="chev" aria-hidden="true">›</i></button>`; }
 // this week on Home: the seven days, how far each part of the body is, and cardio
 function homeWeekSummary(d){ const wkK=calOn()? burnWeek(wkStart(d)): 0, ws=wkStart(d), today=todayISO(), T= AUTO()? autoTargets(ws): targets(), doneV=wkDoneVol(ws);
-  const dots=wkDates(ws).map((x,i)=>{ const st=dayStatus(x), cls= st==='done'? 'ok': st==='part'? 'part': x===today? 'now': planOf(x).L? 'pl': 'rs'; return `<span class="hwd ${cls}" title="${DOW[i]}"><b>${DOW[i][0]}</b><i></i></span>`; }).join('');
+  const dots=wkDates(ws).map((x,i)=>`<span class="hwd${x===today?' tdy':''}" role="img" aria-label="${DAYS[i]}, ${DOTN[dayDot(x)]}"><b>${DOW[i][0]}</b>${dotI(x)}</span>`).join('');
   const bar=(n,v,pct,c)=>`<li><span>${n}</span><i class="lbar"><b style="width:${pct}%${c?`;background:${c}`:''}"></b></i><small>${v}</small></li>`, AM=activeMain();
   const grps=[['push','Push'],['pull','Pull'],...(seatedOn()?[]:[['legs','Legs']]),['core','Core']].map(([g,n])=>{ const ms=AM.filter(m=>GRP(m)===g), v=ms.reduce((a,m)=>a+(doneV[m]||0),0), tg=ms.reduce((a,m)=>a+(T[m]||0),0)||1;
     return bar(n,`${Math.round(v)} of ${Math.round(tg)} sets`,Math.min(100,Math.round(v/tg*100)),heat(Math.min(1,v/tg))); }).join('');
   const cTgt=RX().cardio.wk||0, act=weekActCardio(ws), tot=Math.round(cardioWeek(ws)/60)+act, out=actWorkedNote(ws);
   return `<section class="hweek"><button class="hwh" data-go="plan"><span><b>This week</b><small>${weekCountTxt(weekCount(ws))}${wkK>=5?`, ${kcalTxt(wkK)} kcal est.`:''}</small></span><i class="chev" aria-hidden="true">›</i></button>
-    <div class="hw7" aria-label="Days this week">${dots}</div>
+    <div class="hw7" role="group" aria-label="Days this week">${dots}</div>
     <ul class="hwl">${grps}${bar('Cardio',`${tot}${cTgt?` of ${cTgt}`:''} min`,cTgt? Math.min(100,Math.round(tot/cTgt*100)): tot? 100: 0,'var(--ph-cardio)')}</ul>
     ${out?`<p class="actnote">${esc(out)}</p>`:''}</section>`; }
 function notesCard(rows,title){

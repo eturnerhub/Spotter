@@ -146,7 +146,6 @@
 /* lists inside panels: spacing instead of rules */
 :root :is(.xlist li,.vlist li,.kpis li,.bnums,.xlist,.dprev,.lod,.fin){border-color:transparent}
 
-:root .dchip .dp{border-color:var(--mint)}
 :root .s-card .cue{border-color:transparent}
 /* the exercise guide: muscle chips in the heat colours, lit on the dark */
 :root .mchip{border:0;color:var(--ink)}
@@ -1413,12 +1412,6 @@
 :root .hwd{display:flex;flex-direction:column;align-items:center;gap:5px}
 :root .hwd b{font-size:11px;font-weight:700;color:var(--mut)}
 :root .hwd i{display:block;width:10px;height:10px;border-radius:50%;background:color-mix(in srgb,var(--ov) 10%,transparent)}
-:root .hwd.ok i{background:var(--good);box-shadow:0 0 8px color-mix(in srgb,var(--good) 45%,transparent)}
-:root .hwd.ok b{color:var(--good)}
-:root .hwd.part i{background:var(--volt)}
-:root .hwd.now i{background:transparent;border:2px solid var(--volt)}
-:root .hwd.now b{color:var(--ink)}
-:root .hwd.pl i{background:color-mix(in srgb,var(--ov) 28%,transparent)}
 
 /* Train tab quick bar and sub-navigation */
 :root .trbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;margin-bottom:12px;border-radius:20px}

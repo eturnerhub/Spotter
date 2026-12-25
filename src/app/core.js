@@ -1040,6 +1040,12 @@ function dayStatus(date){
   if(p&&p.fin) return 'done'; if(total&&done>=total) return 'done'; if(done>0) return 'part';
   return date<todayISO()? (date<S.since? 'past': S.missed&&S.missed[date]? 'moved': 'missed'): 'plan';
 }
+/* what the small dot for a day says, the same on Home's calendar, Home's week and Weekly plan (its cards take their look from it):
+   done, now (today, started or not), moved (missed, with its work on other days), plan (still to come) or rest. A day gone by
+   with anything logged is done, whether or not every set was, the same way the week's count sees it */
+function dayDot(d){ const t=todayISO(), L=planOf(d).L, st=dayStatus(d); if(st==='done'||(d<t&&hasWork(d))) return 'done'; if(d===t) return L? 'now': hasWork(d)? 'done': 'rest'; if(!L||(d<t&&d<S.since)) return 'rest'; return d<t? 'moved': 'plan'; }
+const DOTN={done:'done',now:'today',moved:'moved to other days',plan:'planned',rest:'rest'};
+const dotI=d=>{ const k=dayDot(d); return k==='rest'? '': `<i class="sdot s-${k}" aria-hidden="true"></i>`; };
 /* verdicts */
 const isFocus=m=>(S.body.focus||[]).some(f=>FOCUS[f].includes(m));
 const lowT=m=>isFocus(m)? 15: 10;
