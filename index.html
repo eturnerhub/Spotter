@@ -251,16 +251,12 @@ canvas.figc{object-fit:contain}
 /* Plan */
 
 .mlist,.tlist{list-style:none;margin:0;padding:0}
-.wrow{display:grid;grid-template-columns:52px minmax(0,1fr) auto auto;gap:10px;align-items:center;width:100%;text-align:left;border:0;background:transparent;border-bottom:1px solid var(--line);padding:10px 2px;color:var(--ink)}
 
 .wd{display:flex;flex-direction:column;align-items:center;font-size:17px;font-weight:800;line-height:1.1}
 .wd b{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
 .wn b{display:block}
 .wn small{display:block;color:var(--mut);font-size:13.5px}
 .ws{font-size:13.5px;font-weight:700;color:var(--mut)}
-.wrow.tdy .wd{color:var(--mint2)}
-.wrow.rest .wn b{color:var(--mut);font-weight:600}
-.wrow.missed .ws{color:var(--coralink)}
 .mlist li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;align-items:center;padding:10px 2px;border-bottom:1px solid var(--line)}
 .mlist li:last-child{border-bottom:0}
 .tlist li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
@@ -1041,10 +1037,7 @@ h4.mon:first-child{margin-top:0}
 .stg span:first-of-type small{transform:translateX(30%)}.stg span:last-of-type small{transform:translateX(-30%)}
 .stg em{position:absolute;top:-5px;width:16px;height:16px;border-radius:50%;background:var(--g-legs);box-shadow:0 0 0 3px var(--card);transform:translateX(-50%)}
 
-.ahead{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:8px}
-.ahead li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;padding:12px;border-radius:14px;background:var(--pan)}
 
-.ahead b{display:block;font-size:15px}.ahead p{margin:2px 0 0;font-size:14px;line-height:1.45;color:var(--mut)}
 .food{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;margin:4px 0 12px}
 
 @media(max-width:420px){.food{grid-template-columns:minmax(0,1fr)}}
@@ -1804,10 +1797,10 @@ body.ses-on .tabbar{visibility:hidden}
 :root .card{--tt:var(--accent-ink);background:color-mix(in srgb,var(--surface) 80%,transparent);border:1px solid var(--edge);border-radius:22px;box-shadow:var(--edge-in,none),var(--shadow);margin-bottom:14px}
 :root .card :is(.ttl h2,.ttl h3){color:var(--ink)}
 /* inside a zone: joined, not floating */
-:root .card :is(.crow,.cnotes .crow,.yrow,.ahead li,.gcard,.cwhy .whyl li){background:transparent;border:0;border-radius:0;box-shadow:none}
+:root .card :is(.crow,.cnotes .crow,.yrow,.gcard,.cwhy .whyl li){background:transparent;border:0;border-radius:0;box-shadow:none}
 
-:root .card :is(.crows,.yr,.ahead,.whyl)>*+*{border-top:1px solid color-mix(in srgb,var(--tt) 18%,transparent)}
-:root .card :is(.crows,.yr,.ahead,.whyl){gap:0}
+:root .card :is(.crows,.yr,.whyl)>*+*{border-top:1px solid color-mix(in srgb,var(--tt) 18%,transparent)}
+:root .card :is(.crows,.yr,.whyl){gap:0}
 :root .card .crow{padding:12px 2px}
 :root .card .yrow{padding:9px 2px}
 :root .card .yrow.now{background:color-mix(in srgb,var(--tt) 14%,transparent);border-radius:12px;padding:9px 8px}
@@ -1866,7 +1859,7 @@ body.ses-on .tabbar{visibility:hidden}
 :root .mfn{margin:0 2px 6px;font-size:13.5px;color:var(--mut);line-height:1.4}
 :root .lmus .lgrid{display:grid;gap:0;grid-template-columns:1fr}
 @media(min-width:900px){:root .lmus .lgrid{grid-template-columns:1fr 1fr;column-gap:16px}}
-:root .lmus .excard{background:transparent;border-radius:0;padding:9px 2px;box-shadow:none}
+:root .lmus .excard{background:transparent;border:0;border-radius:0;padding:12px 2px;box-shadow:none}
 :root .lmus .excard+.excard{border-top:1px solid color-mix(in srgb,var(--fc) 16%,transparent)}
 @media(min-width:900px){:root .lmus .excard:nth-child(2){border-top:0}}
 :root .lmus .excard:hover{background:color-mix(in srgb,var(--fc) 7%,transparent)}
@@ -1942,7 +1935,6 @@ body.ses-on .tabbar{visibility:hidden}
 :root .wz .zsh{padding-bottom:4px}
 
 /* coming up and limits: rows, not tiles */
-:root .card .ahead li{padding:12px 2px}
 
 /* ---------- sheets: each one is a zone in its own colour, lit from the top ---------- */
 :root .sheet{background:rgba(5,6,20,.6)}
@@ -2232,34 +2224,6 @@ body.ses-on .tabbar{visibility:hidden}
 /* ---------- This week ----------
    Done days glow green, today has a yellow edge, a missed day is ghosted with an arrow to where its work went.
    Each day opens in place to show every move. */
-:root .wrows{display:grid;gap:8px;margin-top:6px}
-:root .wrow{display:block;padding:0;border-radius:16px;border:1px solid var(--line);background:color-mix(in srgb,var(--card2) 60%,transparent);transition:box-shadow .2s}
-:root .wrh{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border:0;background:transparent;color:var(--ink);text-align:left;cursor:pointer;border-radius:16px}
-:root .wdy{flex:none;width:40px;display:flex;flex-direction:column;align-items:center;line-height:1.1}
-:root .wdy b{font:600 13px/1.2 var(--body);color:var(--mut)}
-:root .wdy small{font:700 19px/1.15 var(--disp);font-stretch:var(--dstr);color:var(--ink);font-variant-numeric:tabular-nums}
-:root .wmain{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
-:root .wmain>b{font:600 16px/1.25 var(--body)}
-:root .wmain>small{font-size:13px;color:var(--mut)}
-:root .wgs{display:flex;flex-wrap:wrap;gap:5px}
-:root .wgs i{font-style:normal;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;color:var(--gc);background:color-mix(in srgb,var(--gc) 16%,transparent)}
-:root .wgs i.g-push{--gc:var(--g-push)}:root .wgs i.g-pull{--gc:var(--g-pull)}:root .wgs i.g-legs{--gc:var(--g-legs)}:root .wgs i.g-core{--gc:var(--g-core)}
-:root .wtag{flex:none;display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;color:var(--mut);white-space:nowrap}
-:root .wtag .ic{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2.2}
-:root .wrh .chev{transition:transform .2s;color:var(--mut)}
-:root .wrow.open .wrh .chev{transform:rotate(90deg)}
-:root .wrow.st-done{border-color:color-mix(in srgb,var(--good) 55%,transparent);background:linear-gradient(90deg,color-mix(in srgb,var(--good) 16%,transparent),color-mix(in srgb,var(--good) 5%,transparent));box-shadow:0 0 18px -6px color-mix(in srgb,var(--good) 70%,transparent)}
-:root .wrow.st-done .wtag{color:var(--good)}
-:root .wrow.st-now{border:1.5px solid var(--hi);box-shadow:0 0 20px -4px color-mix(in srgb,var(--hi) 55%,transparent),inset 0 0 18px -10px color-mix(in srgb,var(--hi) 60%,transparent)}
-:root .wrow.st-now .wtag{color:var(--hi)}
-:root .wrow.st-missed{opacity:.6;border-style:dashed;background:transparent}
-:root .wrow.st-missed .wmain>b{text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--ink) 45%,transparent)}
-:root .wtag.t-moved{color:var(--hi)}
-:root .wtag.t-moved .ic{animation:wnudge 1.6s ease-in-out infinite}
-@keyframes wnudge{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}
-@media (prefers-reduced-motion:reduce){:root .wtag.t-moved .ic{animation:none}}
-:root .wrow.st-rest{display:flex;align-items:center;gap:12px;padding:8px 12px;border-style:dashed;background:transparent}
-:root .wrow.st-rest .wmain>b{font-weight:500;color:var(--mut)}
 :root .wbody{padding:2px 14px 12px 64px}
 :root .wbh{margin:8px 0 2px;font:600 13.5px/1.2 var(--body);color:var(--phase-ink)}
 :root .wbl,.wlog{list-style:none;margin:0;padding:0}
@@ -3022,10 +2986,7 @@ body.ses-on .tabbar{visibility:hidden}
 :root .aboutb p{font-size:14.5px;color:var(--mut);line-height:1.5;margin:0 0 8px}
 /* Phase 2: Primary Focus banner, 7 Universal Pillars, swap trade-off note */
 
-:root .pilgrid{display:flex;flex-direction:column;gap:12px}
-:root .pilcard{margin:0}
-:root .pilsess{display:flex;flex-direction:column;gap:8px;margin-top:8px}
-:root .pilsess .prow{margin:0;width:100%}
+:root .pilgrid{display:flex;flex-direction:column}
 :root .tradenote{display:block;font-size:12px;color:var(--gold);margin-top:3px;line-height:1.35}
 /* Phase 3: Smart Activity Logger */
 :root .actban{padding:13px 15px;margin:0}
@@ -3053,9 +3014,6 @@ body.ses-on .tabbar{visibility:hidden}
 /* Phase 4: Body-Fat Ladder, Diet & Weekly Weigh-Ins, Return-to-Impact box */
 :root .bmeas{display:flex;flex-direction:column;gap:8px;margin-top:8px}
 
-:root .wrow{display:flex;align-items:center;gap:8px;margin:6px 0 8px}
-:root .wrow input{width:96px;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--well);color:var(--ink);font:600 15px var(--body)}
-:root .wrow span{font-size:14px;color:var(--mut)}
 
 :root .rtibox{margin-top:10px;padding:10px 12px;border-radius:14px;background:var(--well)}
 /* Fixed-height swipeable Workout | Diet hero deck on Home */
@@ -3263,9 +3221,10 @@ html:has(body.ses-on),body.ses-on{overscroll-behavior-y:contain}
 /* ---------- the 3D muscle map (src/fighero.js) ----------
    The body stands on its own dark stone (--map-bg, looks.css), so the theme's light never mixes with the colours on it. The
    panel under it belongs to the same card. */
-:root .mmodel{padding:12px 0 0;overflow:hidden}
+:root .mmodel{padding:10px 0 0;overflow:hidden}
 .hbar{display:flex;align-items:center;justify-content:space-between;gap:8px 14px;flex-wrap:wrap;padding:0 14px}
-:root .mmodel .hstage{position:relative;height:clamp(340px,54vh,560px);margin:10px 10px 12px;border-radius:18px;overflow:hidden;touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;
+@media(max-width:350px){:root .hbar{padding:0 10px;gap:8px 6px;flex-wrap:nowrap}:root .hbar button{padding-inline:6px;font-size:13px;white-space:nowrap}}
+:root .mmodel .hstage{position:relative;height:clamp(230px,37vh,330px);margin:8px 10px 10px;border-radius:18px;overflow:hidden;touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;
   background:var(--map-bg)}
 :root .mmodel .hstage:active{cursor:grabbing}
 :root .mmodel .hstage:focus-visible{outline:2px solid var(--accent);outline-offset:-3px;border-radius:18px}
@@ -3277,12 +3236,12 @@ html:has(body.ses-on),body.ses-on{overscroll-behavior-y:contain}
 :root .mmodel .hstep .ic{width:22px;height:22px}
 :root .mmodel .hstep:active{transform:scale(.94)}
 /* a muscle is picked: the body gives some room to what the panel says about it */
-:root .mmodel:has(.insp:not(.all)) .hstage{height:clamp(270px,40vh,440px)}
-:root .hleg{display:flex;flex-wrap:wrap;gap:4px 14px;margin:10px 16px 0;padding:0;list-style:none;font-size:13px;color:var(--mut)}
+:root .mmodel:has(.insp:not(.all)) .hstage{height:clamp(220px,33vh,300px)}
+:root .hleg{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 16px 0;padding:0;list-style:none;font-size:13px;color:var(--mut)}
 :root .hleg li{display:flex;align-items:center;gap:6px}
 :root .hleg i{width:10px;height:10px;border-radius:50%;background:var(--map-rest)}
 :root .hleg .h-up{background:var(--heat-1)}:root .hleg .h-a{background:var(--heat-2)}:root .hleg .h-z{background:var(--heat-4)}
-:root .hcap{margin:0;padding:15px 16px 16px;border-top:1px solid var(--hair);background:color-mix(in srgb,var(--surface) 55%,transparent)}
+:root .hcap{margin:0;padding:13px 16px 16px;border-top:1px solid var(--hair);background:color-mix(in srgb,var(--surface) 55%,transparent)}
 /* a phone on its side, or a wide window: the model stands beside its panel */
 @media (orientation:landscape) and (max-height:520px){
   :root .card.mmodel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);grid-template-rows:auto auto 1fr;column-gap:6px;align-items:start}
@@ -3529,6 +3488,40 @@ body[data-calm] #main *::after{animation-play-state:paused!important}
 @keyframes ltry{to{transform:scaleX(0)}}
 @media(prefers-reduced-motion:reduce){.ltry{animation:none}.ltry>em{animation:none}}
 
+/* ---------- chapters ----------
+   Every page is three steps: the page's title, a chapter's title, a card. A chapter's title (sch, icons.js) is small, spaced out
+   and quiet, and sits above its cards, never inside one. 26 px from one chapter to the next, 10 px between cards of one chapter,
+   so you can tell where one thing ends without reading it. .eye is the same title inside a sheet or the Menu. */
+:root{--eye:color-mix(in srgb,var(--ov) 66%,transparent);--eye-2:color-mix(in srgb,var(--ov) 56%,transparent);--row-line:color-mix(in srgb,var(--ov) 7%,transparent);--amber:#E9B45C;--amber-ink:#F0C98A}
+:root [data-theme=daylight],:root[data-theme=daylight]{--eye:color-mix(in srgb,var(--ov) 78%,transparent);--eye-2:color-mix(in srgb,var(--ov) 72%,transparent);--amber:#B7791F;--amber-ink:#80500B}
+.sct{margin:0 0 26px}
+.cols>div>.sct:last-child,.pilgrid>.sct:last-child{margin-bottom:0}
+@media(max-width:899px){.cols:has(>div>.sct){gap:26px}}
+.sch{margin:0 5px 10px}
+:root .sch h2,:root .eye{margin:0;font:650 12.5px/1.35 var(--body);font-stretch:100%;letter-spacing:.08em;text-transform:uppercase;color:var(--eye)}
+.sch h2 span{white-space:nowrap}.sch h2 i{font-style:normal;opacity:.6}
+:root .sch h2 small{font:inherit;color:var(--eye-2);margin-left:3px}
+.sch p{margin:3px 0 0;font-size:13px;line-height:1.4;color:var(--eye-2)}
+:root .eye{margin:26px 0 10px}
+.shh+.eye,.drlist>.eye:first-child{margin-top:8px}
+.sct>.card,.sct>:last-child>.card:last-child{margin-bottom:0}
+.sct>.card+.card{margin-top:10px}
+:root .starc{margin-bottom:26px}
+/* rows in a card: a title, one quiet line, and room to breathe */
+:root .card.rows{padding:3px 16px}
+:root .prow{gap:13px;margin:0;padding:14px 0;min-height:64px;border-top:0;box-shadow:inset 0 1px 0 var(--row-line);flex-wrap:nowrap}
+:root .prow:first-child,:root .eye+.drow,:root .jlist li:first-child{box-shadow:none}
+:root .drow{box-shadow:inset 0 1px 0 var(--row-line)}
+:root .drow b{font-weight:650}:root .drow small{font-size:13px;line-height:1.4}
+:root .lmus{padding-top:4px}:root .lmus .excard+.excard{border-top:1px solid var(--row-line)}
+:root .prow .zi{flex:1;min-width:0;display:grid;gap:3px}
+:root .prow .zi b{font-size:16px;font-weight:650;line-height:1.25}
+:root .prow .zi small{margin:0;font-size:13px;line-height:1.4;color:var(--mut)}
+:root :is(.prow,.drow) .chev{width:auto;height:auto;background:none;font-size:21px;font-weight:500;color:var(--mut);opacity:.75}
+.mpill{flex:none;padding:4px 10px;border-radius:99px;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink-2);background:color-mix(in srgb,var(--ov) 8%,transparent);white-space:nowrap}
+.pic{flex:none;width:22px;display:grid;place-items:center;color:var(--accent)}
+.pic .ic{width:21px;height:21px}
+
 /* ---------- Train ---------- */
 :root .trnav{margin:2px 0 16px}
 :root .trbar{width:100%;margin:0 0 10px;padding:9px 14px;border:1px solid var(--edge);border-radius:14px;background:color-mix(in srgb,var(--surface) 80%,transparent);color:var(--ink-2);font:inherit;font-size:14px;text-align:left}
@@ -3542,29 +3535,45 @@ body[data-calm] #main *::after{animation-play-state:paused!important}
 .plact .btn{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
 .plact .btn .ic{width:16px;height:16px}
 .plact .iconb{width:42px;height:42px;border-radius:50%;border:1px solid var(--edge);background:color-mix(in srgb,var(--surface) 80%,transparent);color:var(--ink-2);font:700 17px var(--body)}
-/* this week: one card, a hairline between days. The day's state is in its tag, not in a coloured box */
-:root .wkc .wrows{gap:0;margin-top:2px}
-:root .wkc .wrow{display:block;margin:0;padding:0;border:0!important;border-radius:0;background:none!important;box-shadow:inset 0 1px 0 var(--hair)!important;opacity:1}
-:root .wkc .wrow:first-child{box-shadow:none!important}
-:root .wkc .wrh{padding:11px 0;border-radius:0;min-height:62px}
-:root .wkc .wrow.st-rest{display:flex;align-items:center;gap:12px;padding:9px 0}
-:root .wkc .wrow span{font-size:inherit;color:inherit}
-:root .wkc .wmain{flex:1;min-width:0;display:grid;gap:3px}
-:root .wkc .wmain>b{font-size:16px;line-height:1.2}
-:root .wkc .wmain small{color:var(--mut);font-size:13.5px}
-:root .wkc .st-rest .wmain>b{font-weight:600;font-size:15px}
-:root .wkc .st-rest .wdy small{color:var(--mut)}
-:root .wkc .st-now .wdy{background:var(--accent);border-radius:12px;padding:5px 0;margin:-5px 0}
-:root .wkc .st-now .wdy :is(b,small){color:var(--on-accent)}
-:root .wkc .wgs{gap:3px 12px}
-:root .wkc .wgs i{padding:0;background:none;display:inline-flex;align-items:center;gap:5px;font-size:13.5px;font-weight:500;color:var(--ink-2)}
-:root .wkc .wgs i::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--gc)}
-:root .wkc .wrow .wtag{font-size:13.5px;color:var(--mut)}
-:root .wkc .st-done .wtag{color:var(--good-ink)}
-:root .wkc .st-now .wtag{color:var(--accent-ink)}
-:root .wkc .st-missed .wmain>b{color:var(--mut)}
-:root .wkc .st-missed .wtag{color:var(--ink-2)}
-:root .wkc .wbody{padding:0 0 12px}
+/* this week, a card a day: the state is the card (weekCard, build.js) */
+.dcds{display:grid;gap:10px}
+:root .dcd{border:1px solid var(--edge);border-radius:18px;background:color-mix(in srgb,var(--surface) 80%,transparent);overflow:hidden}
+:root .dhd{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;align-content:center;gap:6px 13px;width:100%;min-height:70px;padding:13px 15px;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.ddt{display:grid;justify-items:center;line-height:1.1}
+.ddt b{font-size:13px;font-weight:600;color:var(--mut)}
+.ddt small{font:700 19px/1.15 var(--disp);font-stretch:var(--dstr);font-variant-numeric:tabular-nums}
+.dhd:has(.dgs) .ddt{grid-row:1/span 2}
+.dmn{display:contents}.dmn>*{grid-column:2/-1}.dmn>b:first-child{grid-column:2;grid-row:1}.dpill,.dmin{grid-column:3;grid-row:1}
+.dmn>b{font-size:16px;font-weight:650;line-height:1.2;overflow-wrap:break-word}
+.dmn small{font-size:13px;color:var(--mut);line-height:1.3}
+.dgs{display:flex;flex-wrap:wrap;gap:3px 13px}
+.dgs i{display:inline-flex;align-items:center;gap:5px;font-style:normal;font-size:13px;color:var(--ink-2)}
+.dgs i::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--gc)}
+.dgs .g-push{--gc:var(--g-push)}.dgs .g-pull{--gc:var(--g-pull)}.dgs .g-legs{--gc:var(--g-legs)}.dgs .g-core{--gc:var(--g-core)}
+.dmin{font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+/* the pill that names the day */
+.dpill{display:inline-flex;align-items:center;gap:5px;min-height:26px;padding:2px 11px;border-radius:99px;font-size:13px;font-weight:700;line-height:1.2;white-space:nowrap}
+.dpill .ic{width:13px;height:13px;stroke-width:3}
+.p-done{color:var(--good-ink);background:color-mix(in srgb,var(--good) 17%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--good) 38%,transparent)}
+.p-now{color:var(--on-accent);background:var(--accent);text-transform:uppercase;letter-spacing:.07em;font-size:12px}
+.p-moved{color:var(--amber-ink);background:color-mix(in srgb,var(--amber) 14%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--amber) 30%,transparent)}
+:root .dcd.st-done{border-color:color-mix(in srgb,var(--good) 26%,var(--edge));background:linear-gradient(90deg,color-mix(in srgb,var(--good) 13%,transparent),transparent 58%),color-mix(in srgb,var(--surface) 76%,transparent)}
+.st-done .dgs i{color:var(--mut)}.st-done .dgs i::before{opacity:.6}
+:root .dcd.st-now{border-color:color-mix(in srgb,var(--accent) 78%,transparent);background:linear-gradient(170deg,color-mix(in srgb,var(--accent) 15%,transparent),transparent 70%),color-mix(in srgb,var(--surface) 88%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 30%,transparent),0 10px 34px -12px color-mix(in srgb,var(--accent) 62%,transparent)}
+.st-now .dmn>b{font-size:18px}
+.dft{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 13px 13px 62px}
+.dft span{font-size:14px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+:root .dft .btn.go{flex:none;width:auto;min-width:112px;min-height:42px;margin:0;padding:8px 22px;border-radius:13px;font-size:15.5px;color:var(--cta-ink);background:linear-gradient(100deg,var(--cta-1),var(--cta-2));box-shadow:none}
+:root .dcd.st-missed{background:color-mix(in srgb,var(--surface) 46%,transparent)}
+.st-missed .dhd{min-height:50px;padding-block:7px}
+.st-missed .ddt small{font-size:16px;color:var(--mut)}
+.st-missed .dmn>b{font-size:15px;font-weight:600;color:var(--mut);text-decoration:line-through;text-decoration-thickness:1px}
+.dwhy{margin:0;padding:0 15px 10px 62px;font-size:13.5px;color:var(--mut)}
+:root .dcd.st-rest{display:flex;align-items:center;justify-content:space-between;min-height:38px;padding:5px 15px;border:1px dashed color-mix(in srgb,var(--ov) 15%,transparent);background:none;font-size:13.5px;color:var(--mut);border-radius:14px}
+.st-rest b{font-weight:600;font-variant-numeric:tabular-nums}
+:root .dcd.st-rest.tdy{min-height:46px;border-style:solid;border-color:color-mix(in srgb,var(--accent) 60%,transparent);color:var(--ink-2)}
+:root .dcd .wbody{padding:2px 15px 14px 15px;box-shadow:inset 0 1px 0 var(--hair)}
+@media(max-width:350px){:root .dhd{gap:6px 10px;padding-inline:12px}.dft,.dwhy{padding-left:12px}.p-moved{padding-inline:8px;font-size:12px}.dgs{gap:3px 10px}}
 .actnote{margin:10px 4px}
 /* the block: four steps, the one you're on in the accent */
 :root .wave li.on i{background:var(--accent);box-shadow:none}
@@ -3582,7 +3591,6 @@ body[data-calm] #main *::after{animation-play-state:paused!important}
 .ownr{display:flex;align-items:center;gap:8px;box-shadow:inset 0 1px 0 var(--hair)}
 .ownr:first-child{box-shadow:none}
 .ownr .excard{flex:1;min-width:0;padding:10px 0!important;background:none!important;box-shadow:none!important}
-.pilcard .prow{min-height:56px}
 
 /* ---------- Home ---------- */
 :root .dchip .dd{background:var(--good)}
@@ -3696,17 +3704,22 @@ body[data-calm] #main *::after{animation-play-state:paused!important}
 .insp h2{font-size:22px!important}
 .insp h2 small{font-family:var(--body);font-stretch:100%;font-size:15px;font-weight:500;color:var(--mut)}
 .insp>p{margin:6px 0 0;font-size:15px;line-height:1.4;color:var(--ink-2)}
-.insp.all .hwl{margin-top:15px}
-.insp header,.ahead header,.fuelc header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.insp header{display:flex;align-items:center;justify-content:space-between;gap:10px}.insp.all header{flex-wrap:wrap;gap:4px 12px}
 .insp header .btn{display:inline-flex;align-items:center;gap:6px;flex:none}
 .insp header .ic{width:14px;height:14px}
 .insp .mstate{color:var(--ink)}
 :root .insp .mstate{display:inline;margin:0;padding:0;background:none;border:0;font-size:inherit;line-height:inherit}
 :root .insp .mstate.s-low,:root .insp .mstate.s-close,:root .insp .mstate.s-over,:root .insp .mstate.s-on,:root .insp .mstate.s-skip{color:var(--ink)}
+/* push, pull, legs and core, two by two */
+.hw4{list-style:none;margin:13px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 22px}
+.hw4 li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:7px 8px}
+.hw4 span{font-size:14.5px;font-weight:650}
+.hw4 small{font-size:13.5px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.hw4 .lbar{grid-column:1/-1;height:6px}
 .lbar.two>u{position:absolute;inset:0 auto 0 0;border-radius:99px;background:color-mix(in srgb,var(--ov) 24%,transparent)}
 .lbar.big{height:9px;margin:12px 0 0}
-.lkey{display:flex;gap:16px;margin:12px 0 0!important;font-size:13px!important;color:var(--mut)!important}
-.lkey span{display:inline-flex;align-items:center;gap:6px}
+.lkey{display:flex;gap:12px;margin:0!important;font-size:13px!important;color:var(--mut)!important}
+.lkey span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .lkey i{width:14px;height:6px;border-radius:99px;background:var(--heat-2)}
 .lkey .k2{background:color-mix(in srgb,var(--ov) 24%,transparent)}
 .insl{list-style:none;margin:12px 0 0;padding:0}
@@ -3725,20 +3738,6 @@ body[data-calm] #main *::after{animation-play-state:paused!important}
 :root .ptime button{display:grid;gap:2px;text-align:left;padding:10px 12px;border:1px solid var(--hair);border-radius:14px;background:none;color:var(--ink);font:inherit}
 :root .ptime button[aria-pressed=true]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent)}
 .ptime b{font-size:15px}.ptime small{font-size:13px;color:var(--mut);line-height:1.3}
-/* where you're headed */
-.ahx{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:center;gap:4px 14px}
-:root .ahf{margin:0;height:300px;display:grid;place-items:center}
-:root .ahf :is(canvas,svg,.figsvg){height:100%!important;width:100%!important;max-width:none;object-fit:contain;background:none!important}
-.ahn h3{font-family:var(--disp);font-stretch:var(--dstr);font-size:21px;line-height:1.1}
-.ahn dl{margin:10px 0 0;display:grid;gap:9px}
-.ahn dt{font-size:13.5px;color:var(--mut)}
-.ahn dd{margin:0;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
-.ahs{margin:4px 0 8px}
-.ahs input[type=range]{width:100%}
-.aht{position:relative;height:18px;margin:4px 11px 0;font-size:13px;color:var(--mut)}
-.aht span{position:absolute;transform:translateX(-50%);white-space:nowrap}
-.aht span:first-child{transform:translateX(-11px)}.aht span:last-child{transform:translateX(calc(-100% + 11px))}
-.fitrow{padding-inline:16px!important}
 /* progress */
 .mbg{margin:8px 0 6px;font-size:15px;color:var(--ink-2);line-height:1.35}
 :root .mbg b{display:block;font-family:var(--disp);font-stretch:var(--dstr);font-size:33px;line-height:1.05;color:var(--ink);font-variant-numeric:tabular-nums}
@@ -3749,22 +3748,27 @@ body[data-calm] #main *::after{animation-play-state:paused!important}
 .tax{display:flex;justify-content:space-between;margin:2px 0 0;font-size:13px;color:var(--mut)}
 .momt .hst{margin-top:15px;justify-content:space-between;gap:10px}
 .momt .hst b{font-size:20px}.momt .hst span{font-size:13px;line-height:1.25}
-.jlist,.rcpt,.bdgs,.wgl{list-style:none;margin:8px 0 0;padding:0}
+.jlist,.bdgs,.wgl{list-style:none;margin:0;padding:0}.bdgs,.wgl{margin-top:8px}
 .jlist li{display:flex;align-items:center;gap:12px;padding:10px 0;box-shadow:inset 0 1px 0 var(--hair)}
 :root .jlist .zi{flex:1;min-width:0;display:grid;gap:2px}
 .jlist b{font-size:15.5px}
 :root .jlist small{display:flex;flex-wrap:wrap;align-items:center;gap:3px 6px;font-size:14px;color:var(--ink-2);font-variant-numeric:tabular-nums}
-.jlist s,.rcpt s{color:var(--mut);text-decoration-thickness:1px}
-:root .jlist .ic,:root .rcpt .ic{display:inline-block;width:13px;height:13px;color:var(--mut);flex:none}
+.jlist s{color:var(--mut);text-decoration-thickness:1px}
+:root .jlist .ic,:root .rcl .ic{display:inline-block;width:13px;height:13px;color:var(--mut);flex:none}
 .jlist em{font-style:normal;font-weight:800;font-size:16px;color:var(--good-ink);font-variant-numeric:tabular-nums;white-space:nowrap}
-.apcard h3{font-size:14.5px;color:var(--mut);font-weight:600;margin:12px 0 0}
-.apcard h3+.rcpt{margin-top:2px}
-.rcpt li{padding:10px 0 9px;box-shadow:inset 0 1px 0 var(--hair)}
-.rcpt li:first-child{box-shadow:none}
-.rcl{display:flex;flex-wrap:wrap;align-items:center;gap:2px 7px;margin:0;font-size:15.5px;line-height:1.3}
-.rcpt small{display:block;margin-top:3px;font-size:13.5px;line-height:1.35;color:var(--mut)}
-.lnk{margin:2px 0 -4px;padding:8px 0;border:0;background:none;color:var(--accent-ink);font:600 14px var(--body);text-align:left}
-.lnk:hover{text-decoration:underline}
+/* what Spotter changed, one card a change */
+:root .aph{font-family:var(--disp);font-stretch:var(--dstr);font-size:21px;line-height:1.1;font-weight:700;margin:0 4px 16px}
+.apcard .sct{margin-bottom:22px}.apcard .sct:last-of-type{margin-bottom:12px}
+.apl{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+:root .apc{margin:0;padding:14px 16px 15px;border-radius:18px;display:grid;justify-items:start;gap:7px}
+.appl{padding:3px 10px;border-radius:99px;font-size:11.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;line-height:1.35}
+.k-up{color:var(--accent-ink);background:color-mix(in srgb,var(--accent) 17%,transparent)}
+.k-bal{color:var(--amber-ink);background:color-mix(in srgb,var(--amber) 14%,transparent)}
+.rcl{display:flex;flex-wrap:wrap;align-items:center;gap:3px 8px;margin:0;font-size:16px;line-height:1.3}
+.rcl b{font-weight:650}
+.rcl s{color:var(--mut)}
+.apc small{font-size:13px;line-height:1.4;color:var(--mut)}
+:root .apc .btn{margin-top:5px;min-height:38px;padding:7px 14px;font-size:14px}
 /* the only card on this page that shines, and only when it's earned */
 :root .starc{display:flex;gap:14px;width:100%;text-align:left;font:inherit;color:var(--ink);border:1px solid color-mix(in srgb,var(--good) 42%,#E2B65A 40%);background:radial-gradient(100% 130% at 0 0,color-mix(in srgb,var(--good) 24%,transparent),transparent 62%),radial-gradient(90% 120% at 100% 100%,rgb(226 182 90 / .2),transparent 66%),color-mix(in srgb,var(--surface) 84%,transparent)}
 .stx{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--good),#E2B65A);color:#10230F}
@@ -3775,7 +3779,7 @@ body[data-calm] #main *::after{animation-play-state:paused!important}
 .starc span span{font-size:14.5px;line-height:1.4;color:var(--ink-2)}
 .starc em{font-style:normal;font-weight:700;font-size:14.5px;display:flex;align-items:center;gap:6px;margin-top:4px}
 .starc em .ic{width:14px;height:14px}
-:root .milb{border-radius:22px;padding:15px 16px;margin:0 0 14px}
+:root .milb{border-radius:22px;padding:15px 16px;margin:0 0 10px}
 :root details.fold{padding:0}
 .fold summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 16px;cursor:pointer;list-style:none}
 .fold summary::-webkit-details-marker{display:none}
@@ -3812,11 +3816,15 @@ body[data-calm] #main *::after{animation-play-state:paused!important}
 :root .slot,:root .slot.on{min-height:54px;padding:8px 0;gap:10px;border-top:1px solid var(--hair)}
 :root .slots>.slot:nth-child(2):not(.wide),:root .slots>.slot:first-child{border-top:0}
 :root .slots>.slot.wide{grid-column:1/-1}
+:root .slots>.dbpick{grid-column:1/-1;margin:2px 0 12px;padding:4px 13px 12px;border-radius:14px}
+:root .slots>.dbpick .lbl small{margin-left:0}
+:root .slots>.dbpick+.slot,:root .slots>.dbpick+.slot+.slot{border-top:1px solid var(--hair)}
 :root .slots>.slot.wide+.slot+.slot,:root .slots>.slot.wide+.slot{border-top:1px solid var(--hair)}
 :root .slot b{font-size:14.5px;line-height:1.22;overflow-wrap:anywhere}
 :root .slot>.ic{width:23px;height:23px;flex:none}
 :root .slot .tick{width:22px;height:22px}
-@media(max-width:350px){:root .slots{grid-template-columns:1fr}}
+@media(max-width:350px){:root .slots{grid-template-columns:1fr}:root .slots>.slot:nth-child(2):not(.wide){border-top:1px solid var(--hair)}}
+:root .pfields .pf:first-child{border-top:0;box-shadow:none}:root .pfields .pf>b,:root .pfields .setl>span:first-child{font-size:15.5px;font-weight:650}
 @media(min-width:900px){:root .slots{grid-template-columns:repeat(3,minmax(0,1fr))}}
 :root .lohero{border:1px solid var(--edge)}
 .bpanel>.seg.wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -3869,7 +3877,7 @@ body[data-calm] #main *::after{animation-play-state:paused!important}
 :root .lmus,:root .zs,:root .gw .steps,:root .gw .gcols{border:1px solid var(--edge);background:color-mix(in srgb,var(--surface) 80%,transparent);box-shadow:none}
 :root .lmus h3,:root .gw .h3,:root .gw .hist h3,:root .gw .gcols h3{color:var(--ink)}
 :root .lmus h3 i{width:9px;height:9px;background:var(--fc);box-shadow:none}
-:root .lmus .excard+.excard,:root .gw .gfacts,:root .gw .gfacts>div,:root .gw .steps li,:root .gw .gcols section,:root .zs .unused{border-color:var(--hair)}
+:root .gw .gfacts,:root .gw .gfacts>div,:root .gw .steps li,:root .gw .gcols section,:root .zs .unused{border-color:var(--hair)}
 :root .gw .steps li p b{background:color-mix(in srgb,var(--accent) 24%,transparent);color:var(--ink)}
 /* resting in Daylight: the words stay dark enough to read */
 [data-theme=daylight] #ses[data-state=rest],[data-theme=daylight] #ses[data-state=rest] [data-phase]{--now-ink:var(--phase-ink-light);--now-line:color-mix(in srgb,var(--phase-ink-light) 30%,#5A6090)}
@@ -3877,8 +3885,7 @@ body[data-calm] #main *::after{animation-play-state:paused!important}
 /* small phones and wide windows */
 .trend8{max-width:460px}
 @media(max-width:350px){
-  .planh h1{font-size:25px}
-  :root .wkc .wgs i:nth-child(n+3){display:none}
+  :root .planh h1{font-size:22px;white-space:nowrap}:root .planh .btn{padding-inline:12px}
   .momt .hst{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   .rcp{padding-inline:14px}.rcb{width:92px}
 }
@@ -11392,6 +11399,10 @@ const IC={thumb:'M7.5 10.5v9h-3v-9zM7.5 10.5l3.6-6.3c1.4 0 2.4 1 2.1 2.5l-.6 3.8
 // plus, minus and remove drawn as icons so they sit dead centre in their buttons (text glyphs sit low in this font)
 // a section title: a tinted icon tile, the title, and an optional short line under it
 const ttl=(icon,t,tone,sub,tag)=>`<div class="ttl t-${tone||'ac'}"><span class="ti">${ico(icon)}</span><div><${tag||'h3'}>${t}</${tag||'h3'}>${sub?`<small>${sub}</small>`:''}</div></div>`;
+/* a chapter of a page: a small spaced-out title that sits above its cards, never inside one, so every screen has the same few
+   steps down: page title, chapter, card. sub is one short line, and most chapters don't need it (.sch and .sct, screens.css) */
+const sch=(h,sub)=>`<header class="sch"><h2>${h}</h2>${sub?`<p>${sub}</p>`:''}</header>`;
+const sect=(h,body,sub,cls)=>`<section class="sct${cls?' '+cls:''}">${sch(h,sub)}${body}</section>`;
 // page header: icon tile, eyebrow and the big title
 const PM=d=> ico(d==='x'?'x':d<0?'minus':'plus','pm');
 const ico=(k,cls)=>`<svg viewBox="0 0 24 24" class="ic${cls?' '+cls:''}" aria-hidden="true"><path d="${IC[k]||IC.custom}"/></svg>`;
@@ -11609,35 +11620,35 @@ function trainLine(p){ p=p||S.prof; const pf=PFOCUS[pfocusOf(p)].n, vr=VARIETY[v
 
 /* ---------- 7 Universal Pillars ("Switch It Up / Try a Session" on Train Tab) ---------- */
 const PILLARS=[
-  {id:'strength', n:'Strength & Muscle', ic:'db', tone:'push', s:'Classic lifting for muscle and strength.',
+  {id:'strength', n:'Strength & Muscle', ic:'db', tone:'push',
     sessions:[
-      {id:'str_upper', n:'Upper Body Pump', mins:30, type:'upper', note:'Chest, back, shoulders, and arms in 30 minutes.', moves:['db_bench_press','one_arm_row','seated_ohp','lateral_raise','db_curl','oh_tricep_ext']},
-      {id:'str_lower', n:'Lower Body Strength', mins:35, type:'lower', note:'Quads, glutes, hamstrings, and calves.', moves:['goblet_squat','db_rdl','reverse_lunge','hip_thrust','single_leg_calf_raise','plank']},
-      {id:'str_full', n:'Full-Body Express', mins:25, type:'full', note:'Big compound lifts covering the whole body fast.', moves:['goblet_squat','db_bench_press','one_arm_row','db_rdl','plank']}]},
-  {id:'bodyweight', n:'Bodyweight & Skills', ic:'bw', tone:'pull', s:'No weights: strength from controlling your body.',
+      {id:'str_upper', t:'Chest, back, shoulders, arms', n:'Upper Body Pump', mins:30, type:'upper', note:'Chest, back, shoulders, and arms in 30 minutes.', moves:['db_bench_press','one_arm_row','seated_ohp','lateral_raise','db_curl','oh_tricep_ext']},
+      {id:'str_lower', t:'Quads, glutes, hamstrings, calves', n:'Lower Body Strength', mins:35, type:'lower', note:'Quads, glutes, hamstrings, and calves.', moves:['goblet_squat','db_rdl','reverse_lunge','hip_thrust','single_leg_calf_raise','plank']},
+      {id:'str_full', t:'The big lifts, done fast', n:'Full-Body Express', mins:25, type:'full', note:'Big compound lifts covering the whole body fast.', moves:['goblet_squat','db_bench_press','one_arm_row','db_rdl','plank']}]},
+  {id:'bodyweight', n:'Bodyweight & Skills', ic:'bw', tone:'pull',
     sessions:[
-      {id:'bw_flow', n:'Calisthenics Full Body', mins:25, type:'full', note:'Push-ups, rows or pull-ups, split squats, and hollow core.', moves:['push_up','pull_up','inverted_row','bulgarian_split_squat','glute_bridge','hollow_hold']},
-      {id:'bw_pushcore', n:'Push & Core Skill Builder', mins:20, type:'upper', note:'Crisp pressing control and deep trunk stability.', moves:['push_up','pike_push_up','diamond_push_up','dead_bug','plank','hollow_hold']}]},
-  {id:'cardio', n:'Cardio & Endurance', ic:'heart', tone:'push', s:'Steady or in bursts, with no lifting.',
+      {id:'bw_flow', t:'Push-ups, rows, split squats, core', n:'Calisthenics Full Body', mins:25, type:'full', note:'Push-ups, rows or pull-ups, split squats, and hollow core.', moves:['push_up','pull_up','inverted_row','bulgarian_split_squat','glute_bridge','hollow_hold']},
+      {id:'bw_pushcore', t:'Pressing control, steady trunk', n:'Push & Core Skill Builder', mins:20, type:'upper', note:'Crisp pressing control and deep trunk stability.', moves:['push_up','pike_push_up','diamond_push_up','dead_bug','plank','hollow_hold']}]},
+  {id:'cardio', n:'Cardio & Endurance', ic:'heart', tone:'push',
     sessions:[
-      {id:'car_z2', n:'Steady Zone-2 Engine', mins:30, rec:1, cardioMin:20, note:'Easy talk-through pace to build heart health and recovery.', moves:['arm_circles','leg_swings','brisk_walk','hip_flexor_stretch','calf_stretch']},
-      {id:'car_int', n:'Heart-Rate Intervals', mins:20, rec:1, cardioMin:12, note:'Short crisp bursts with full recovery between rounds.', moves:['march_in_place','arm_circles','shadow_boxing','high_knees','childs_pose','hamstring_stretch']}]},
-  {id:'conditioning', n:'Conditioning & Circuits', ic:'flame', tone:'gold', s:'Fast-paced work for your whole body and core.',
+      {id:'car_z2', t:'An easy pace you can talk through', n:'Steady Zone-2 Engine', mins:30, rec:1, cardioMin:20, note:'Easy talk-through pace to build heart health and recovery.', moves:['arm_circles','leg_swings','brisk_walk','hip_flexor_stretch','calf_stretch']},
+      {id:'car_int', t:'Short bursts, full recovery between', n:'Heart-Rate Intervals', mins:20, rec:1, cardioMin:12, note:'Short crisp bursts with full recovery between rounds.', moves:['march_in_place','arm_circles','shadow_boxing','high_knees','childs_pose','hamstring_stretch']}]},
+  {id:'conditioning', n:'Conditioning & Circuits', ic:'flame', tone:'gold',
     sessions:[
-      {id:'con_ath', n:'Athletic Conditioning Circuit', mins:25, type:'full', cardioMin:10, note:'Quick feet, total-body strength, and a steady sweat.', moves:['bodyweight_squat','push_up','mountain_climber','ath_fast_feet','ath_lateral_shuffle','plank']},
-      {id:'con_box', n:'Shadow-Box & Core Burn', mins:20, rec:1, cardioMin:12, note:'Boxing rounds paired with trunk endurance.', moves:['arm_circles','shadow_boxing','dead_bug','plank','chest_stretch','childs_pose']}]},
-  {id:'mobility', n:'Mobility & Recovery', ic:'leaf', tone:'good', s:'Loosen up and slow down. Counts as recovery.',
+      {id:'con_ath', t:'Quick feet, whole-body strength', n:'Athletic Conditioning Circuit', mins:25, type:'full', cardioMin:10, note:'Quick feet, total-body strength, and a steady sweat.', moves:['bodyweight_squat','push_up','mountain_climber','ath_fast_feet','ath_lateral_shuffle','plank']},
+      {id:'con_box', t:'Boxing rounds with core work', n:'Shadow-Box & Core Burn', mins:20, rec:1, cardioMin:12, note:'Boxing rounds paired with trunk endurance.', moves:['arm_circles','shadow_boxing','dead_bug','plank','chest_stretch','childs_pose']}]},
+  {id:'mobility', n:'Mobility & Recovery', ic:'leaf', tone:'good',
     sessions:[
-      {id:'mob_full', n:'Full-Body Joint Reset', mins:20, rec:1, note:'Opens hips, thoracic spine, hamstrings, and shoulders.', moves:['hip_circles','mob_thoracic_open_book','mob_worlds_greatest','hip_flexor_stretch','hamstring_stretch','figure_four_stretch','rec_breath_downreg']},
-      {id:'mob_desk', n:'Desk & Back Decompression', mins:15, rec:1, note:'Unwinds tight hips, rounded upper back, and stiff calves.', moves:['arm_circles','rock_back','chest_stretch','childs_pose','knee_to_chest','calf_stretch','rec_breath_downreg']}]},
-  {id:'mindbody', n:'Mind-Body & Low-Impact', ic:'breath', tone:'legs', s:'Yoga, mat Pilates and barre for control and balance.',
+      {id:'mob_full', t:'Hips, spine, hamstrings, shoulders', n:'Full-Body Joint Reset', mins:20, rec:1, note:'Opens hips, thoracic spine, hamstrings, and shoulders.', moves:['hip_circles','mob_thoracic_open_book','mob_worlds_greatest','hip_flexor_stretch','hamstring_stretch','figure_four_stretch','rec_breath_downreg']},
+      {id:'mob_desk', t:'Tight hips, upper back, calves', n:'Desk & Back Decompression', mins:15, rec:1, note:'Unwinds tight hips, rounded upper back, and stiff calves.', moves:['arm_circles','rock_back','chest_stretch','childs_pose','knee_to_chest','calf_stretch','rec_breath_downreg']}]},
+  {id:'mindbody', n:'Mind-Body & Low-Impact', ic:'breath', tone:'legs',
     sessions:[
-      {id:'mb_yoga', n:'Yoga & Mat Pilates Flow', mins:25, type:'full', note:'Breath-led mobility with mat Pilates core and hip control.', moves:['yog_cat_cow','yog_downward_dog','yog_warrior_2','pil_hundred','pil_side_lying_leg','pil_heel_slides','yog_supine_twist']},
-      {id:'mb_barre', n:'Barre Strength & Balance', mins:25, type:'lower', note:'Turnout, glute-hip endurance, and single-leg stability.', moves:['bal_tendu_degage','bal_center_balance','bal_barre_plie','bal_arabesque_lift','bal_turnout_clamshell','bal_releve_pointe_prep','figure_four_stretch']}]},
-  {id:'athletic', n:'Sports & Athletic Prep', ic:'up', tone:'ac', s:'Power, turning and soft landings for your sport.',
+      {id:'mb_yoga', t:'Yoga flow with Pilates core work', n:'Yoga & Mat Pilates Flow', mins:25, type:'full', note:'Breath-led mobility with mat Pilates core and hip control.', moves:['yog_cat_cow','yog_downward_dog','yog_warrior_2','pil_hundred','pil_side_lying_leg','pil_heel_slides','yog_supine_twist']},
+      {id:'mb_barre', t:'Turnout, glutes, one-leg balance', n:'Barre Strength & Balance', mins:25, type:'lower', note:'Turnout, glute-hip endurance, and single-leg stability.', moves:['bal_tendu_degage','bal_center_balance','bal_barre_plie','bal_arabesque_lift','bal_turnout_clamshell','bal_releve_pointe_prep','figure_four_stretch']}]},
+  {id:'athletic', n:'Sports & Athletic Prep', ic:'up', tone:'ac',
     sessions:[
-      {id:'ath_rot', n:'Golf & Tennis Rotation Prep', mins:25, type:'full', note:'Upper-back turn, rotational power, and anti-rotation core.', moves:['mob_golf_hip_tspine','rot_shadow_swing','rot_band_chop','rot_half_kneel_chop','rot_band_archer','one_arm_row','dead_bug']},
-      {id:'ath_court', n:'Court Agility & Soft Landings', mins:20, type:'lower', note:'Quiet deceleration, lateral control, and single-leg strength.', moves:['lnd_snap_down','lnd_mini_jump_stick','lnd_lateral_hop_stick','ply_lateral_skater','ath_lateral_shuffle','single_leg_rdl','calf_stretch']}]}
+      {id:'ath_rot', t:'Upper-back turn, power, core', n:'Golf & Tennis Rotation Prep', mins:25, type:'full', note:'Upper-back turn, rotational power, and anti-rotation core.', moves:['mob_golf_hip_tspine','rot_shadow_swing','rot_band_chop','rot_half_kneel_chop','rot_band_archer','one_arm_row','dead_bug']},
+      {id:'ath_court', t:'Soft landings, quick side steps', n:'Court Agility & Soft Landings', mins:20, type:'lower', note:'Quiet deceleration, lateral control, and single-leg strength.', moves:['lnd_snap_down','lnd_mini_jump_stick','lnd_lateral_hop_stick','ply_lateral_skater','ath_lateral_shuffle','single_leg_rdl','calf_stretch']}]}
 ];
 function findTrySession(sid){ for(const p of PILLARS){ const s=p.sessions.find(x=>x.id===sid); if(s) return {pillar:p, sess:s}; } return null; }
 function buildTryItems(sess,d){ const g=gearOf(d), lim=limSet(d), used=new Set(), items=[], low=RX().cardio.low, seated=seatedOn();
@@ -11664,9 +11675,8 @@ function trySessionPlanObj(sess,d){ const items=buildTryItems(sess,d), liftItems
   const rx= sess.rec||!liftItems.length? {walk:sess.cardioMin||0, mob:items.filter(x=>phaseOf(x)==='warm').map(x=>x.ex), str:items.filter(x=>phaseOf(x)==='cool').map(x=>x.ex), hold:40}: null;
   return {name:sess.n.slice(0,24), type:seatedOn()&&sess.type==='lower'? 'upper': (sess.type||'full'), mins:sess.mins||25, items:liftItems.length? liftItems: items, rec:sess.rec||!liftItems.length? 1: 0, rx, why:[`Switch-it-up session: ${sess.note} Remaining days this week rebalance automatically to protect your weekly muscle targets.`]}; }
 function viewTrySession(){
-  return `<header class="phd"><h1>Try a session</h1><p class="meta">Something different for today. You see how it changes your week before anything does.</p></header>
-    <div class="pilgrid">${PILLARS.map(p=>`<section class="card pilcard">${ttl(p.ic,p.n,'ac',p.s)}
-      <div class="pilsess">${p.sessions.map(s=>`<button class="zrow prow" data-act="tryopen" data-sid="${s.id}"><span class="zi"><b>${esc(s.n)}</b><small>${s.mins} min. ${esc(s.note)}</small></span><i class="chev" aria-hidden="true">›</i></button>`).join('')}</div></section>`).join('')}</div>`; }
+  return `<header class="phd"><h1>Try a session</h1><p class="meta">See how it changes your week before you start.</p></header>
+    <div class="pilgrid">${PILLARS.map(p=>sect(esc(p.n),`<div class="card rows">${p.sessions.map(s=>`<button class="zrow prow" data-act="tryopen" data-sid="${s.id}"><span class="zi"><b>${esc(s.n)}</b><small>${esc(s.t)}</small></span><span class="mpill">${s.mins} min</span><i class="chev" aria-hidden="true">›</i></button>`).join('')}</div>`,p.id==='mobility'? 'Counts as recovery': '')).join('')}</div>`; }
 function openTryPreview(sid){ const hit=findTrySession(sid); if(!hit) return; const d=todayISO(), {pillar,sess}=hit, obj=trySessionPlanObj(sess,d);
   const P=preview(d,()=>{ S.gen[d]={name:obj.name,type:obj.type,mins:obj.mins,light:0,dl:0,items:obj.items.map(x=>mkItem(x)),pg:{},why:obj.why,...(obj.rec&&obj.rx?{rec:1,rx:obj.rx,sd:1}:{})}; });
   const cNote= sess.cardioMin? `Adds ~${sess.cardioMin} min of cardio to this week.` : obj.rec? 'Easy on you: no heavy lifting, so your week stays fresh.' : 'Every hard set counts toward your week, and the days left adjust around it.';
@@ -14771,7 +14781,7 @@ const weekDone=w=>{ const t=todayISO(); return !trainDows().some(i=>addD(w,i)>=t
 function autopilotReceipt(ws){ const now=wkStart(todayISO()); ws=ws||addD(now,7); const R={ws, autoUpgrades:[], autoRebalances:[]}; if(!AUTO()) return R; const seen=new Set();
   for(const d of wkDates(ws)){ if(hasWork(d)) continue; const L=planOf(d).L; if(!L||!L.auto||L.rec) continue; const g=gearOf(d);
     for(const u of ((L.A||{}).upd||[])) if(!seen.has(u.from)){ seen.add(u.from); R.autoUpgrades.push({kind:'move',d,from:u.from,to:u.to,fromName:EX[u.from].name,toName:EX[u.to].name,did:u.did,keep:u.from,
-      why:`You did ${u.did} cleanly. ${EX[u.to].name} makes the same weight count for more.`}); }
+      why:`${u.did} was clean. Same weight, harder move.`}); }
     for(const it of L.items){ if(!it.pg||it.pg[0]!=='up'||seen.has(it.ex)) continue; seen.add(it.ex); const h=lastExp(it.ex,d), lv=it.lv!=null, w0=h? Math.max(...h.sets.map(x=>lv? x.lv||0: x.w||0)): 0; if(!(w0>0)) continue;
       const a=lv? `level ${w0}`: wDisp(w0), b=lv? `level ${it.lv}`: wDisp(+it.wt); if(a===b) continue;
       R.autoUpgrades.push({kind:'weight',d,ex:it.ex,from:a,to:b,fromName:a,toName:b,name:EX[it.ex].name,did:`${a} × ${Math.min(...h.sets.map(x=>x.r||0))}`,keep:null,why:`You hit every rep at ${a}.`}); } }
@@ -15114,11 +15124,11 @@ function drawerHTML(){ const g=gearOf(todayISO()), M=appView().menu, L=look(), l
   return `<div class="drpan" role="dialog" aria-modal="true" aria-label="Menu">
     <div class="drhd"><h2>Menu</h2><button class="iconb sm" data-act="drawer-close" aria-label="Close menu">${ico('x')}</button></div>
     <div class="drbody"><nav class="drlist" aria-label="Menu">
-      ${M.training? row('gear','home','Equipment & Loadouts',`${g.name}, ${plural(Object.keys(S.gear.sets).length,'place')}`): ''}
+      <p class="eye">Training</p>${M.training? row('gear','home','Equipment & Loadouts',`${g.name}, ${plural(Object.keys(S.gear.sets).length,'place')}`): ''}
       ${row('plan','spark','Plan & Focus',M.training? `${APPFOCI[appView().focus]}, ${plural(trainDows().length,'day')} a week`: APPFOCI[appView().focus])}
-      ${row('fit','body','Fitness Profile',`${hTxt(S.body.hIn)}, ${fmt(toU(S.body.lb))} ${unit()}`)}
+      <p class="eye">You</p>${row('fit','body','Fitness Profile',`${hTxt(S.body.hIn)}, ${fmt(toU(S.body.lb))} ${unit()}`)}
       ${row('safety','heart','Safety & Modes',[lim? plural(lim,'joint')+' to look after': '',inclusiveLine()!=='Standard'? inclusiveLine(): '',lifeLine()!=='Off'? lifeLine(): ''].filter(Boolean).join(', ')||'Nothing to look after')}
-      ${row('looks','flame','Appearance & Unlocks',`${LOOKS.theme[L.theme]}, ${Object.keys(S.appearance.earned).length} of ${Object.keys(LOOK_NEEDS).length} open`)}
+      <p class="eye">App</p>${row('looks','flame','Appearance & Unlocks',`${LOOKS.theme[L.theme]}, ${Object.keys(S.appearance.earned).length} of ${Object.keys(LOOK_NEEDS).length} open`)}
       ${row('prefs','gear','App Settings',`${S.unit==='kg'?'Kilograms':'Pounds'}, rest, sounds, backups`)}
     </nav></div></div>`; }
 function openDrawer(){ const el=$('#drawer'); if(!el) return; ui.drawer=true; el.innerHTML=drawerHTML(); el.hidden=false; document.body.style.overflow='hidden'; const b=$('.menub'); if(b) b.setAttribute('aria-expanded','true'); const c=$('[data-act=drawer-close]',el); c&&c.focus({preventScroll:true}); }
@@ -15128,9 +15138,10 @@ function openDrawerRoute(r){ const inMenu=ui.drawer; closeDrawer();
 // what Spotter is for, who builds the plan, and the way into the things that shape it
 function openPlanSheet(){ const M=appView().menu, dows=trainDows();
   openSheet(`<div class="shh"><h2>Plan &amp; Focus</h2><button class="btn ghost sm" data-act="close">Done</button></div>
-    <p class="lbl">What you use Spotter for</p><div class="bigopts afoc" role="group" aria-label="What you use Spotter for">${Object.entries(APPFOCI).map(([k,n])=>`<button class="bopt${appView().focus===k?' on':''}" data-act="appfocus" data-v="${k}" aria-pressed="${appView().focus===k}"><b>${n}</b><small>${APPFOCUS_S[k]}</small></button>`).join('')}</div>
-    ${M.training? `<p class="lbl">Who builds the plan</p><div class="seg sm wrap" role="group" aria-label="Who builds the plan"><button data-act="mode" data-v="auto" aria-pressed="${AUTO()}">Spotter</button><button data-act="mode" data-v="custom" aria-pressed="${!AUTO()}">I do</button></div>
+    <p class="eye">What you use Spotter for</p><div class="bigopts afoc" role="group" aria-label="What you use Spotter for">${Object.entries(APPFOCI).map(([k,n])=>`<button class="bopt${appView().focus===k?' on':''}" data-act="appfocus" data-v="${k}" aria-pressed="${appView().focus===k}"><b>${n}</b><small>${APPFOCUS_S[k]}</small></button>`).join('')}</div>
+    ${M.training? `<p class="eye">Who builds the plan</p><div class="seg sm wrap" role="group" aria-label="Who builds the plan"><button data-act="mode" data-v="auto" aria-pressed="${AUTO()}">Spotter</button><button data-act="mode" data-v="custom" aria-pressed="${!AUTO()}">I do</button></div>
     <p class="note sm">${AUTO()?'Spotter builds each workout from your recovery, your logs and the time you have.':'You make the workouts and place them on days, on Train.'}</p>
+    <p class="eye">What shapes it</p>
     <div class="zrows">${AUTO()? chevRow('data-act="editplan"','Days, minutes and split',`${plural(dows.length,'day')}, ${S.prof.mins||30} min, ${(SPLITN[S.prof.split]||SPLITN.auto).toLowerCase()}`): ''}
       ${chevRow('data-act="trainopen"','What you train for',trainLine())}
       ${chevRow('data-act="pq" data-q="focus"','Areas to bring up',pqVal('focus'))}
@@ -15141,24 +15152,24 @@ const APPFOCUS_S={both:'Workouts and food, side by side', workout:'No food anywh
 function openSchedSheet(){ editStart(); const dows=trainDows(), sp=S.prof.split in SPLITN? S.prof.split: 'auto', seq=autoSeq(dows.length), cd=S.prof.cardio||'auto', st= S.prof.stretch===0? 'off': {'-1':'less','0':'auto','1':'more'}[String((S.pref||{}).str||0)];
   const seg=(act,cur,o,lab)=>`<div class="seg sm wrap n4" role="group" aria-label="${lab}">${Object.entries(o).map(([k,n])=>`<button data-act="${act}" data-v="${k}" aria-pressed="${cur===k}">${n}</button>`).join('')}</div>`;
   openSheet(`<div class="shh"><h2>Edit plan</h2></div>
-    <p class="lbl">Training days</p>
+    <p class="eye">Training days</p>
     <div class="dowpick sm" role="group" aria-label="Training days">${DOW.map((n,i)=>`<button data-act="adow" data-v="${i}" aria-pressed="${dows.includes(i)}">${n.slice(0,2)}</button>`).join('')}</div>
-    <p class="lbl">Minutes per workout</p>${minsSlider('amins',S.prof.mins||30)}
-    <p class="lbl">How to split the week</p>
+    <p class="eye">Minutes per workout</p>${minsSlider('amins',S.prof.mins||30)}
+    <p class="eye">How to split the week</p>
     <div class="chips sm" role="group" aria-label="Split">${Object.entries(SPLITN).map(([k,n])=>`<button class="chip" data-act="asplit" data-v="${k}" aria-pressed="${sp===k}">${n}</button>`).join('')}</div>
     <p class="splt">${dows.map((x,i)=>`<span><b>${DOW[x]}</b>${esc(ATYPES[seq[i]].n)}</span>`).join('')}</p>
-    <p class="lbl">Cardio</p>${seg('cardset',cd,{off:'Off',less:'Less',auto:'Normal',more:'More'},'Cardio')}${(cd==='off'||cd==='less')&&cardioWhy().fatJob? `<p class="note sm mwarn">${ico('heart')}<span>With fat to lose, less cardio means slower fat loss. Lifting still counts, and easy walks on rest days help.</span></p>`: ''}
-    <p class="lbl">Stretching</p>${seg('strset',st,{off:'Off',less:'Light',auto:'Normal',more:'More'},'Stretching')}
+    <p class="eye">Cardio</p>${seg('cardset',cd,{off:'Off',less:'Less',auto:'Normal',more:'More'},'Cardio')}${(cd==='off'||cd==='less')&&cardioWhy().fatJob? `<p class="note sm mwarn">${ico('heart')}<span>With fat to lose, less cardio means slower fat loss. Lifting still counts, and easy walks on rest days help.</span></p>`: ''}
+    <p class="eye">Stretching</p>${seg('strset',st,{off:'Off',less:'Light',auto:'Normal',more:'More'},'Stretching')}
     <label class="tgl"><input type="checkbox" data-act="l4"${S.light.every4?' checked':''}><span><b>Every 4th week lighter</b><small>3 building weeks, then an easier one to recover</small></span></label>
     ${impactBar()}`,openSchedSheet); }
 function openSafetySheet(){ editStart(); const p=S.prof, age=+p.age||0, teenAuto=age>=13&&age<=17, tOn=teenOn(p), sOn=seniorOn(p), ad=adaptOf(p), side=p.adaptSide==='l'?'l':'r';
   openSheet(`<div class="shh"><h2>Safety &amp; Modes</h2></div>
     <p class="note">Tell Spotter what to look after. Safe swaps happen on their own.</p>
     <div class="zrows">${pqRow('limits')}${chevRow('data-act="stageopen"','Women\'s health and life stage',lifeLine())}</div>
-    <p class="lbl">Age</p>
+    <p class="eye">Age</p>
     <label class="tgl"><input type="checkbox" data-act="teenmode"${tOn?' checked':''}${teenAuto?' disabled':''}><span><b>Teen Mode (ages 13 to 17)</b><small>${teenAuto?'On for your age. ':''}Technique first, 8 to 15 reps, and food for growing. No weight-loss targets.</small></span></label>
     <label class="tgl"><input type="checkbox" data-act="seniormode"${sOn?' checked':''}><span><b>Senior Mode (60 and up, or your choice)</b><small>Slower tempo, longer warm-ups and a little balance work. Your experience still counts.</small></span></label>
-    <p class="lbl">Adaptive training</p>
+    <p class="eye">Adaptive training</p>
     <div class="chips sm" role="group" aria-label="Adaptive mode">${Object.entries(ADAPT_N).map(([k,n])=>`<button class="chip" data-act="adaptset" data-v="${k}" aria-pressed="${ad===k}">${esc(n)}</button>`).join('')}</div>
     ${ad==='seated'?'<p class="note sm">Upper body and core from a seat. Weekly targets follow, so your legs never show as behind.</p>':''}
     ${ad==='one_arm'||ad==='one_leg'?`<div class="setl"><span>Training side<small>One-sided moves log as a single side</small></span><div class="seg sm" role="group" aria-label="Training side"><button data-act="adaptside" data-v="l" aria-pressed="${side==='l'}">Left</button><button data-act="adaptside" data-v="r" aria-pressed="${side==='r'}">Right</button></div></div>`:''}
@@ -15166,12 +15177,15 @@ function openSafetySheet(){ editStart(); const p=S.prof, age=+p.age||0, teenAuto
     ${impactBar()}`,openSafetySheet); }
 function openAppSettings(){
   openSheet(`<div class="shh"><h2>App Settings</h2><button class="btn ghost sm" data-act="close">Done</button></div>
+    <p class="eye">Workouts</p>
     <div class="setl"><span>Units</span><div class="seg sm" role="group" aria-label="Units"><button data-act="unit" data-v="lb" aria-pressed="${S.unit==='lb'}">lb</button><button data-act="unit" data-v="kg" aria-pressed="${S.unit==='kg'}">kg</button></div></div>
     <div class="setl"><span>Rest between sets<small>Big lifts about ${restSec({m:{quads:1,glutes:1},type:'reps'})} sec, smaller moves about ${restSec({m:{biceps:1},type:'reps'})}</small></span><span class="stepper"><button data-act="rest" data-d="-15" aria-label="Less rest">${PM(-1)}</button><output>${restLab()}</output><button data-act="rest" data-d="15" aria-label="More rest">${PM(1)}</button></span></div>
-    <label class="tgl"><input type="checkbox" data-act="sound"${S.sound?' checked':''}><span><b>Sounds</b><small>Countdowns, rest, side changes and moving between moves</small></span></label>
-    ${teenOn()? '': `<label class="tgl"><input type="checkbox" data-act="calest"${S.prof.showCalorieEstimates!==0?' checked':''}><span><b>Calorie estimates</b><small>From your weight and the time you spend working, rests left out</small></span></label>`}
-    <label class="tgl"><input type="checkbox" data-act="geartips"${S.prof.showGearTips!==0?' checked':''}><span><b>Gear ideas</b><small>One at a time on the Equipment page, when something would really help</small></span></label>
-    <div class="zrows">${chevRow('data-act="drgo" data-r="data"','Backups','Save everything to a file, or bring it back')}${chevRow('data-act="drgo" data-r="about"','About and wellness','Works offline. General wellness, not medical advice')}</div>
+    <label class="tgl"><input type="checkbox" data-act="sound"${S.sound?' checked':''}><span><b>Sounds</b><small>Countdowns, rest and side changes</small></span></label>
+    <p class="eye">Estimates and ideas</p>
+    ${teenOn()? '': `<label class="tgl"><input type="checkbox" data-act="calest"${S.prof.showCalorieEstimates!==0?' checked':''}><span><b>Calorie estimates</b><small>From your weight and working time</small></span></label>`}
+    <label class="tgl"><input type="checkbox" data-act="geartips"${S.prof.showGearTips!==0?' checked':''}><span><b>Gear ideas</b><small>One at a time, only when it would really help</small></span></label>
+    <p class="eye">Your data</p>
+    <div class="zrows">${chevRow('data-act="drgo" data-r="data"','Backups','Save everything to a file, or bring it back')}${chevRow('data-act="drgo" data-r="about"','About and wellness','General wellness, not medical advice')}</div>
     <div class="lrow"><button class="btn ghost" data-act="resetup">Run setup again</button></div>`,openAppSettings); }
 function openDataSheet(){ const n=Object.keys(S.progress).filter(d=>logCount(S.progress[d])).length;
   openSheet(`<div class="shh"><h2>Backups</h2><button class="btn ghost sm" data-act="close">Done</button></div>
@@ -15189,23 +15203,22 @@ function openAboutSheet(){
       <p>If you're pregnant, recovering after birth, managing bone loss or have a medical condition, check with your doctor, midwife or physical therapist before changing how you train.</p>
     </div>`); }
 /* Fitness Profile: your body, your figure, where you're starting and how you recover. Nothing here has a second home */
-function viewProfile(){ const p=S.prof, b=S.body, fig=BUILD.f?'f':'m', zone=(ic,h,sub,keys)=>`<section class="card zone">${ttl(ic,h,'ac',sub)}<div class="zrows">${keys.map(pqRow).join('')}</div></section>`;
-  return `${menuHead('Fitness Profile','Every answer here changes your plan. It all stays on this device.')}
+function viewProfile(){ const p=S.prof, b=S.body, fig=BUILD.f?'f':'m', zone=(h,sub,keys)=>sect(h,`<div class="card rows">${keys.map(pqRow).join('')}</div>`,sub);
+  return `${menuHead('Fitness Profile','Every answer shapes your plan, and stays on this device.')}
   <div class="cols"><div>
-    <section class="card zone">${ttl('user','About you','ac','For your food targets, your figures and how weights start')}
-      <div class="zrows buildc pfields">
-        <label class="zrow pf"><b>First name</b><input id="bname" maxlength="20" autocomplete="given-name" value="${esc(p.name||'')}" placeholder="So the coach can greet you"></label>
+    <section class="sct">${sch('About you')}<div class="card rows"><div class="buildc pfields">
+        <label class="zrow pf"><b>First name</b><input id="bname" maxlength="20" autocomplete="given-name" value="${esc(p.name||'')}" placeholder="Optional"></label>
         <label class="zrow pf"><b>Height</b>${S.unit==='kg'? `<span class="two"><input id="bcm" type="number" inputmode="numeric" min="137" max="229" value="${Math.round(b.hIn*2.54)}">cm</span>`:
           `<span class="two"><select id="bft" aria-label="Feet">${[4,5,6,7].map(n=>`<option${n===Math.floor(b.hIn/12)?' selected':''}>${n}</option>`).join('')}</select>ft<select id="bin" aria-label="Inches">${[...Array(12).keys()].map(n=>`<option${n===b.hIn%12?' selected':''}>${n}</option>`).join('')}</select>in</span>`}</label>
         <label class="zrow pf"><b>Weight</b><span class="two"><input id="blb" type="number" inputmode="decimal" value="${fmt(toU(b.lb))}">${unit()}</span></label>
         <label class="zrow pf"><b>Sex</b><select id="bsex"><option value="">Rather not say</option><option value="m"${p.sex==='m'?' selected':''}>Male</option><option value="f"${p.sex==='f'?' selected':''}>Female</option><option value="x"${p.sex==='x'?' selected':''}>Another</option></select></label>
         <label class="zrow pf"><b>Age</b><input id="bage" type="number" inputmode="numeric" min="13" max="100" value="${p.age||''}" placeholder="Optional"></label></div>
-      <div class="setl"><span>3D figure<small>Here and in every exercise</small></span><div class="seg sm" role="group" aria-label="3D figure">${[['m','Male'],['f','Female']].map(([k,n])=>`<button data-act="figset" data-v="${k}" aria-pressed="${fig===k}">${n}</button>`).join('')}</div></div></section>
-    ${buildCard()}</div>
+      <div class="setl"><span>3D figure<small>Here and in every exercise</small></span><div class="seg sm" role="group" aria-label="3D figure">${[['m','Male'],['f','Female']].map(([k,n])=>`<button data-act="figset" data-v="${k}" aria-pressed="${fig===k}">${n}</button>`).join('')}</div></div></div></section>
+    ${sect('Your build',buildCard(),'Change anything and the figure follows')}</div>
   <div>
-    ${zone('up','Where you\'re starting','Picks which version of each move you get, and where the reps start',['exp','push','pull','jog'])}
-    ${zone('body','How you move','Picks moves your body can get into today, and works on the rest',['hinge','squat','ovh','tight'])}
-    ${zone('moon','Recovery','How much training your body can bounce back from',['sleep','stress','eat','pro'])}
+    ${zone('Where you\'re starting','Picks your version of each move',['exp','push','pull','jog'])}
+    ${zone('How you move','Picks moves you can get into today',['hinge','squat','ovh','tight'])}
+    ${zone('Recovery','Sets how much training you can bounce back from',['sleep','stress','eat','pro'])}
     ${AUTO()? '': coachWhyCard()}</div></div>`; }
 
 /* ---------- Plan: the week is where you change things; the month is the overview ---------- */
@@ -15417,7 +15430,7 @@ function openMuscle(m){ ui.msheet=m; ui.covOpen=m; ui.covSel=m; const shin=$('#s
 function muscleSheet(m){ const Tw=wkTpl(), v=tplVol(Tw), st=muscleWeek(m,Tw), gd=S.gear.sets[S.gear.def], lim=limSet(), main=MAIN.includes(m), g=GRP(m);
   const val=st.week, T=main? tgt(m): 0, t=main? tierOf(m,val): 'helper', done=0, sc=Math.max(4,T*2,val*1.1);
   const head=`<div class="mh1"><span class="gbadge">${GRPN[g]}</span><h2>${esc(mName(m))}</h2><button class="btn ghost sm" data-act="close">Done</button></div>
-    <div class="mhead"><div class="mmap">${bodySVG({},20,m,k=> k===m? 'var(--gc)': 'var(--mbase)')}</div><div class="mstat">
+    <div class="mhead"><div class="mmap">${bodySVG({},20,m,k=> k===m? heat(.72): 'var(--mbase)')}</div><div class="mstat">
     <div class="mh2"><b class="big">${fmt(val)}</b><span>${main?`of ${fmt(T)} target sets a week`:'sets a week, as a helper'}</span>${main?`<em class="tier t-${t}">${TIERN[t]}</em>`:''}</div>
     <span class="sbar"><i class="fill" style="width:${Math.min(100,val/sc*100)}%"></i>${main?`<i class="tick" style="left:${Math.min(100,T/sc*100)}%"></i>`:''}</span>
     <ul class="mchips"><li>${ico('clock')}${plural(st.days,'day')}</li><li>${ico('flame')}up to ${fmt(st.maxS)} in one session</li>${done?`<li>${ico('check')}${fmt(done)} done so far</li>`:''}</ul></div></div>`;
@@ -15619,7 +15632,7 @@ function trainTodayBar(){ const d=todayISO(), p=S.progress[d]; if(!p||p.fin||!lo
   return `<button class="trbar" data-act="trainstart"><span><b>${esc(dayTitle(d))}</b> ${done} of ${total} sets done</span><em>Continue</em></button>`; }
 function viewTrain(){ if((ui.bview||'home')!=='home') return viewBuild();
   const tab=ui.trainTab||'plan', T=(v,n)=>`<button role="tab" data-act="traintab" data-v="${v}" aria-selected="${tab===v}" aria-pressed="${tab===v}">${n}</button>`;
-  return `${trainTodayBar()}<div class="trnav"><div class="seg sm wrap" role="tablist" aria-label="Train sections">${T('plan','Weekly plan')}${T('try','Switch it up')}${T('lib','Exercises')}</div></div>${tab==='lib'? viewExercises(): tab==='try'? viewTrySession(): viewBuild()}`; }
+  return `${tab==='plan'&&AUTO()? '': trainTodayBar()}<div class="trnav"><div class="seg sm wrap" role="tablist" aria-label="Train sections">${T('plan','Weekly plan')}${T('try','Switch it up')}${T('lib','Exercises')}</div></div>${tab==='lib'? viewExercises(): tab==='try'? viewTrySession(): viewBuild()}`; }
 function viewBuild(){ const v=ui.bview||'home';
   if(v==='week'&&S.weeks[ui.btpl]) return buildWeek(S.weeks[ui.btpl]);
   if(v==='workout'&&S.loadouts[ui.bwo]) return buildWorkout(S.loadouts[ui.bwo]);
@@ -15641,11 +15654,10 @@ function calendarCard(){ const today=todayISO(), w0=wkStart(today), seq=S.rot.se
     return `<li><button class="yrow c-${T.c}${k===0?' now':''}" data-act="wkcal" data-ws="${ws}"><span class="yd">${esc(nice(ws,{month:'short',day:'numeric'}))}<small>${k===0?'this week':k===1?'next week':`in ${k} weeks`}</small></span><span class="yt"><i></i>${esc(T.name)}</span><span class="ym">${src==='set'?'<span class="xc set">set</span>':''}${gn?`<span class="xc">${ico('home')}${esc(gn)}</span>`:''}${light?'<span class="xc">light</span>':''}</span></button></li>`; };
   let yr='', lastM=-1;
   for(let k=4;k<52;k++){ const ws=addD(w0,7*k), mo=parseD(ws).getMonth(); if(mo!==lastM){ yr+=`${lastM>-1?'</ul>':''}<h4 class="mon">${MONTHS[mo]} ${parseD(ws).getFullYear()!==parseD(today).getFullYear()?parseD(ws).getFullYear():''}</h4><ul class="yr">`; lastM=mo; } yr+=row(k); }
-  return `<section class="card zone">${ttl('clock','Calendar','pull','Which week runs when. Tap any week to change it')}
-    ${rotLine}${rotEdit}
+  return sect('Calendar',`<div class="card">${rotLine}${rotEdit}
     <p class="lbl">Coming up</p><ul class="yr">${[0,1,2,3].map(row).join('')}</ul>
     <details class="more"><summary>The rest of the year</summary><div class="year">${yr}</ul></div></details>
-    <label class="tgl"><input type="checkbox" data-act="l4"${S.light.every4?' checked':''}><span><b>Every 4th week light</b><small>3 normal weeks, then 1 easier week to recover</small></span></label></section>`; }
+    <label class="tgl"><input type="checkbox" data-act="l4"${S.light.every4?' checked':''}><span><b>Every 4th week light</b><small>3 normal weeks, then 1 easier week to recover</small></span></label></div>`,'Tap any week to change it'); }
 // workouts no week uses, with one tap to clear them out
 function unusedRow(){ const un=Object.values(S.loadouts).filter(L=>!usedIn(L.id).length&&!Object.values(S.overrides).some(o=>o.lo===L.id)); if(!un.length) return '';
   return `<div class="unused"><span>${plural(un.length,'workout')} ${un.length===1?'isn\'t':'aren\'t'} in any week</span><button class="btn sm ${ui.confirm==='delun'?'danger':'ghost'}" data-act="delun">${ui.confirm==='delun'?`Tap again to delete ${un.length}`:'Delete them'}</button></div>`; }
@@ -15680,18 +15692,24 @@ function cardioWeek(ws){ let sec=0; const today=todayISO();
     for(const it of itemsFor(d)) if(phaseOf(it)==='cardio') sec+=(it.sec||0)*it.sets+(it.rs||0)*Math.max(0,it.sets-1)+(it.reps? it.reps*3*it.sets: 0); }
   return sec; }
 
-function weekCard(ws,days,dows){ const today=todayISO(), wc=weekCountTxt(weekCount(ws));
+/* this week, a card a day. What kind of day it is reads from the card itself: today shines and has its Start button, done days
+   are tinted green, a missed one is a single line with where its work went, a day still to come is plain, and a rest day is one
+   thin line. Tap a day to open it in place. */
+function weekCard(ws,days){ const today=todayISO(), c=weekCount(ws), end=addD(ws,6), mon=d=>nice(d,{month:'short',day:'numeric'});
   const next=d=>days.filter(x=>x.d>d&&x.d>=today&&x.r.L&&x.st!=='done').map(x=>DOW[dowOf(x.d)]);
-  const range=`${nice(ws,{month:'short',day:'numeric'})} to ${nice(addD(ws,6),{month:parseD(ws).getMonth()===parseD(addD(ws,6)).getMonth()?undefined:'short',day:'numeric'})}, ${parseD(addD(ws,6)).getFullYear()}`;
-  const rows=days.map(({d,r,st})=>{ const its=r.L? itemsFor(d): [], p=S.progress[d], v= st==='done'&&p&&p.v? p.v: loVol(work(its)), gs=dayGroups(v).slice(0,4), open=ui.wkOpen===d, dl=`<span class="wdy"><b>${DOW[dowOf(d)]}</b><small>${parseD(d).getDate()}</small></span>`;
-    if(!r.L&&st!=='done') return `<div class="wrow st-rest">${dl}<span class="wmain"><b>Rest</b>${d>=today?'<small>Recovery is when the muscle gets built</small>':''}</span></div>`;
-    // a missed workout that moved whole to a rest day: where it went, and on that day where it came from
-    const to= st==='missed'&&S.missed[d]&&mvOf(S.missed[d])? S.missed[d]: null, from=mvOf(d);
-    const nx=next(d), right= st==='done'? `<span class="wtag t-done">${ico('check')}Done</span>`: st==='now'? '<span class="wtag t-now">Today</span>': st==='missed'? `<span class="wtag t-moved">${ico('fwd')}${esc(to? DOW[dowOf(to)]: nx.length? nx.slice(0,2).join(', '): 'Next week')}</span>`: `<span class="wtag">${minsOf(its)} min</span>`;
-    const sub= st==='missed'? `<small class="wmv">${to? (hasWork(to)? `Missed. Made up on ${dayName(to)}.`: `Missed. Moved to ${dayName(to)}, a rest day.`): `Missed. Its work moved ${nx.length?'to the days left':'into next week'}.`}</small>`
-      : (gs.length? `<span class="wgs">${gs.map(x=>`<i class="g-${x.g}">${x.n}</i>`).join('')}</span>`: '')+(from&&st!=='done'? `<small class="wmv">Moved here from ${dayName(from)}</small>`: '');
-    return `<div class="wrow st-${st}${open?' open':''}"><button class="wrh" data-act="wkopen" data-d="${d}" aria-expanded="${open}">${dl}<span class="wmain"><b>${esc(r.L?r.L.name:'Workout')}</b>${sub}</span>${right}<i class="chev" aria-hidden="true">›</i></button>${open? wkBody(d,its,st): ''}</div>`; }).join('');
-  return `<section class="card zone wkc">${ttl('cal','This week','ac',`${range}. ${wc}`)}<div class="wrows">${rows}</div></section>`; }
+  const head=['This week',`${mon(ws)}–${parseD(ws).getMonth()===parseD(end).getMonth()? parseD(end).getDate(): mon(end)}`, c.planned? `${c.done} of ${c.planned} done${c.extra? `, plus ${c.extra} extra`: ''}`: weekCountTxt(c)];
+  const pill=(k,t)=>`<span class="dpill p-${k}">${t}</span>`;
+  const card=({d,r,st})=>{ const dl=`<span class="ddt"><b>${DOW[dowOf(d)]}</b><small>${parseD(d).getDate()}</small></span>`, now=d===today;
+    if(st==='rest') return `<div class="dcd st-rest${now?' tdy':''}"><span><b>${DOW[dowOf(d)]} ${parseD(d).getDate()}</b> · Rest</span>${now? pill('now','Today'): ''}</div>`;
+    const its=r.L? itemsFor(d): [], p=S.progress[d], open=ui.wkOpen===d, v= st==='done'&&p&&p.v? p.v: loVol(work(its)), gs=dayGroups(v).slice(0,4), from=mvOf(d), nm=esc(r.L? r.L.name: 'Workout');
+    const chips=gs.length&&st!=='missed'? `<span class="dgs">${gs.map(x=>`<i class="g-${x.g}">${x.n}</i>`).join('')}</span>`: '', sets=setsOf(work(its)), done=now&&p? work(its).reduce((a,it)=>a+doneOf(p,it),0): 0;
+    // a missed workout that moved whole to a rest day says which one; otherwise its work is spread over the days left
+    const to= st==='missed'&&S.missed[d]&&mvOf(S.missed[d])? S.missed[d]: null, nx=next(d), went= to? DOW[dowOf(to)]: nx.length? nx.slice(0,2).join(', '): 'next week';
+    const tag= st==='done'? pill('done',`${ico('check')}Done`): st==='now'? pill('now','Today'): st==='missed'? pill('moved',`Moved → ${esc(went)}`): `<span class="dmin">~${minsOf(its)} min</span>`;
+    const why= st==='missed'? (to? (hasWork(to)? `Missed. Made up on ${dayName(to)}.`: `Missed. Moved to ${dayName(to)}, a rest day.`): `Missed. Its work moved ${nx.length?'to the days left':'into next week'}.`): '';
+    return `<article class="dcd st-${st}${open?' open':''}"><button class="dhd" data-act="wkopen" data-d="${d}" aria-expanded="${open}">${dl}<span class="dmn"><b>${nm}</b>${chips}${from&&st!=='done'? `<small>Moved here from ${dayName(from)}</small>`: ''}</span>${tag}</button>
+      ${st==='now'? `<div class="dft"><span>${done? `${done} of ${sets} sets done`: `${minsOf(its)} min · ${plural(sets,'set')}`}</span><button class="btn go" data-act="trainstart">${done? 'Continue': 'Start'}</button></div>`: ''}${open? `${why? `<p class="dwhy">${why}</p>`: ''}${wkBody(d,its,st)}`: ''}</article>`; };
+  return `<section class="sct wkc">${sch(head.map(t=>`<span>${t}</span>`).join('<i> · </i>'))}<div class="dcds">${days.map(card).join('')}</div></section>`; }
 // a day opened in place: every move in order, or what was logged
 function wkBody(d,its,st){ const today=todayISO();
   if(st==='done'){ const s=daySummary(d); return `<div class="wbody"><ul class="wlog">${s.rows.map(x=>`<li><b>${esc(EX[x.logs[0].e].name)}</b><span>${esc(logTxt(null,x.logs))}</span></li>`).join('')}</ul><div class="lrow"><button class="btn sm ghost" data-date="${d}">Open the day</button></div></div>`; }
@@ -15704,8 +15722,7 @@ function blockCard(ws,W){ const nx=(W.blk+1)%2, [na,nb]=repRange('anchor','',nx)
   const cap= W.deload? (W.auto? 'A lighter week to recover: your sets fell short often lately.': 'A planned lighter week before the next block.')
     : WAVET[W.wib]+(W.wib===3? ` Next week the big lifts move to ${na} to ${nb} reps.`: '');
   const wave=[0,1,2,3].map(i=>{ const h= i===3&&(S.light.every4||(W.deload&&W.wib===3))? .6: [.9,1,1.08,1.08][i]; return `<li class="${i===W.wib?'on':''}${i===3&&h<1?' lt':''}"><i style="--h:${h}"></i><span>${(i===W.wib&&W.deload)||(i===3&&h<1)?'Lighter week':i===3?'Holding strong':WAVEN[i]}</span></li>`; }).join('');
-  return `<section class="card zone">${ttl('chart','This block','gold',`Week ${W.wib+1} of 4. Big lifts at ${a} to ${b} reps ${W.blk%2?'for strength':'for size'}`)}
-    <ol class="wave" aria-label="This 4-week block">${wave}</ol><p class="note">${esc(cap)}</p></section>`; }
+  return sect('This block',`<div class="card"><ol class="wave" aria-label="This 4-week block">${wave}</ol><p class="note">${esc(cap)}</p></div>`,`Week ${W.wib+1} of 4. Big lifts at ${a} to ${b} reps ${W.blk%2?'for strength':'for size'}`); }
 
 /* how the plan is built, behind the ? on Weekly plan: one tile per decision, a big number on each, and what decided it. Tap
    a tile for the longer story. Then the four rules every lift follows. */
@@ -15738,11 +15755,12 @@ function musWeek(m){ const ws=wkStart(todayISO()), today=todayISO(), days=[], mv
     days.push({d,dn,pl,today:d===today,past:d<today&&!did}); }
   return {ws,days,moves:Object.values(mv).sort((a,b)=>b.w-a.w||(b.done+b.plan)-(a.done+a.plan)),done:days.reduce((a,x)=>a+x.dn,0),plan:days.reduce((a,x)=>a+x.pl,0)}; }
 function autoHome(){ const today=todayISO(), ws=wkStart(today), W=waveOf(ws), dows=trainDows();
-  const days=wkDates(ws).map(d=>{ const r=planOf(d), st= hasWork(d)? 'done': d===today? (r.L?'now':'rest'): d<today? (r.L&&d>=S.since?'missed':'rest'): r.L? 'next': 'rest'; return {d,r,st}; });
+  const left=d=>{ const p=S.progress[d]; if(!p||p.fin) return 0; return work(itemsFor(d)).reduce((a,it)=>a+Math.max(0,it.sets-doneOf(p,it)),0); };   // (today, started and not finished, is still today)
+  const days=wkDates(ws).map(d=>{ const r=planOf(d), st= hasWork(d)&&!(d===today&&r.L&&left(d))? 'done': d===today? (r.L?'now':'rest'): d<today? (r.L&&d>=S.since?'missed':'rest'): r.L? 'next': 'rest'; return {d,r,st}; });
   const P=S.pref||{}, changed=prioMs(ws).length||Object.keys(P.skip||{}).length||P.str||(S.prof.cardio&&S.prof.cardio!=='auto')||S.prof.stretch===0||(P.wkno&&P.wkno.ex.length), out=actWorkedNote(ws);
   return `<header class="phd planh"><h1>Your plan</h1><p class="meta">${plural(dows.length,'day')} a week, about ${S.prof.mins||30} min</p>
       <div class="plact"><button class="btn mint" data-act="editplan">${ico('edit')}Edit plan</button><button class="iconb" data-act="howopen" aria-label="How your plan works">?</button></div></header>
-    <div class="cols"><div>${weekCard(ws,days,dows)}${out?`<p class="note actnote">${esc(out)}</p>`:''}</div>
+    <div class="cols"><div>${weekCard(ws,days)}${out?`<p class="note actnote">${esc(out)}</p>`:''}</div>
     <div>${blockCard(ws,W)}${changed?`<button class="btn ghost sugg" data-act="sugreset">${ico('restart')}Go back to Spotter's suggestion</button>`:''}</div></div>`; }
 
 /* Build: this week up top, then every week as its own coloured zone holding its workouts in day order (the way the
@@ -15762,8 +15780,7 @@ function buildHome(){ const today=todayISO(), now=wkStart(today), T0=tplFor(now)
     <section class="card zone sback">${ttl('spark',"Let Spotter plan it",'gold','Every workout built fresh from your logs, recovery, time and equipment')}<button class="btn mint" data-act="mode" data-v="auto">Use Spotter's plan</button></section>
     ${tipsCard(adhereTips(adherence(28)))}
     <div class="cols"><div>
-      <section class="card zone">${ttl('cal','This week','ac',`${esc(T0.name)}${T1.id!==T0.id?`, then ${esc(T1.name)} next week`:''}. Tap a day to see it`)}
-        <div class="tdays">${days}</div></section>
+      ${sect('This week',`<div class="card"><div class="tdays">${days}</div></div>`,`${esc(T0.name)}${T1.id!==T0.id?`, then ${esc(T1.name)} next week`:''}. Tap a day to see it`)}
       <h2 class="zh">Your weeks<small>${Ws.length}</small></h2>
       ${vis.map(weekZone).join('')}
       ${Ws.length>vis.length||all?`<button class="morebtn" data-act="ball" data-k="wk">${all?'Show fewer':`Show all ${Ws.length} weeks`}</button>`:''}
@@ -17076,7 +17093,7 @@ function recCard(id,cls){ const ex=EX[id], k=ex.rec, pc='var(--phase-ink,#7FB5DA
   let body='';
   if(k==='roll'||k==='ball'||k==='gun'){
     // the body map, front and back, with only today's area lit
-    const map=bodySVG(ex.hm||{},1,null,(m,v)=> v>0? `color-mix(in srgb, ${pc} ${Math.round(55+v*45)}%, #0B1440)`: '')
+    const map=bodySVG(ex.hm||{},1,null,(m,v)=> v>0? heat(Math.min(1,.35+v*.6)): '')
       .replace('<svg viewBox="0 0 410 420" class="bodysvg"','<svg x="0" y="4" width="232" height="212" viewBox="0 0 410 420" class="bodysvg"');
     const feet= ex.spots==='feet'? [76,124,286,334].map(x=>`<ellipse cx="${(x*232/410).toFixed(1)}" cy="${(4+402*212/420).toFixed(1)}" rx="7" ry="4" fill="${pc}"/>`).join(''): '';
     body=`${map}${feet}<circle cx="318" cy="92" r="60" fill="color-mix(in srgb, ${pc} 14%, transparent)" stroke="${pc}" stroke-width="3"/>${icon(ex.tool,270,44,4,pc)}
@@ -17164,7 +17181,7 @@ function loPreview(g,d){ const r=planOf(d); if(!r.L) return null; const keep=S.g
 // the pieces of a loadout as tiles; P is the action prefix ('lo' for a saved loadout, 'su' during setup)
 function slotsHTML(g,P,dbOpen,cards){
   const slot=k=>{ const on=hasEq(g,k), isDb=k==='db';
-    return `<button class="slot${isDb?' wide':''}${on?' on':''}${isDb&&dbOpen?' open':''}" data-act="${P}${isDb?'db':'tog'}" data-v="${k}" aria-pressed="${on}"${isDb?` aria-expanded="${!!dbOpen}"`:''}>${ico(EQ_IC[k]||k)}<span><b>${esc(EQN[k])}</b>${isDb? `<small>${esc(dbSummary(g))}</small>`: ''}</span>${isDb?'<i class="chev" aria-hidden="true">›</i>':`<i class="tick" aria-hidden="true">${on?ico('check'):''}</i>`}</button>`; };
+    return `<button class="slot${isDb?' wide':''}${on?' on':''}${isDb&&dbOpen?' open':''}" data-act="${P}${isDb?'db':'tog'}" data-v="${k}" aria-pressed="${on}"${isDb?` aria-expanded="${!!dbOpen}"`:''}>${ico(EQ_IC[k]||k)}<span><b>${esc(EQN[k].replace(/ \(.*\)$/,''))}</b>${isDb? `<small>${esc(dbSummary(g))}</small>`: ''}</span>${isDb?'<i class="chev" aria-hidden="true">›</i>':`<i class="tick" aria-hidden="true">${on?ico('check'):''}</i>`}</button>`; };
   const list=S.unit==='kg'? DB_KG: DB_LB, own=g.db.map(w=>toU(w)), oneU=(g.one||[]).map(w=>toU(w));
   // each weight: tap once for a pair, again if you have just one, again to take it off
   const st=w=> !own.some(o=>Math.abs(o-w)<.01)? 0: oneU.some(o=>Math.abs(o-w)<.01)? 1: 2;
@@ -17172,8 +17189,9 @@ function slotsHTML(g,P,dbOpen,cards){
     <div class="chips wts">${[...new Set(list.concat(own.filter(w=>!list.includes(w))))].sort((a,b)=>a-b).map(w=>{ const k=st(w); return `<button class="chip dbw${k===1?' one':''}" data-act="${P}wt" data-v="${w}" aria-pressed="${k>0}" aria-label="${fmt(w)} ${unit()}: ${k===2?'a pair':k===1?'just one':'not owned'}">${fmt(w)}${k?`<small>${k===2?'pair':'one'}</small>`:''}</button>`; }).join('')}</div>
     ${g.one&&g.one.length?`<p class="note">Moves that need a dumbbell in each hand use only your pairs. Moves with one dumbbell, like goblet squats and one-arm rows, can use every weight.</p>`:''}
     <div class="inl"><input id="${P}wnum" type="number" inputmode="decimal" placeholder="Other weight" aria-label="Add another weight"><button class="btn sm ghost" data-act="${P}wadd">Add</button>${g.db.length?`<button class="btn sm ghost" data-act="${P}wclr">None here</button>`:''}</div></div>`: '';
-  return SLOT_GROUPS.map(([h,ks])=> cards? `<section class="card"><h3>${h}</h3><div class="slots">${ks.map(slot).join('')}</div>${ks.includes('db')?dbEdit:''}</section>`
-    : `<p class="lbl">${h}</p><div class="slots">${ks.map(slot).join('')}</div>${ks.includes('db')?dbEdit:''}`).join(''); }
+  // the weights open right under their own row, ahead of the next piece
+  const grid=ks=>`<div class="slots">${ks.map(k=>slot(k)+(k==='db'? dbEdit: '')).join('')}</div>`;
+  return SLOT_GROUPS.map(([h,ks])=> cards? sect(esc(h),`<div class="card rows">${grid(ks)}</div>`): `<p class="lbl">${h}</p>${grid(ks)}`).join(''); }
 // toggling a piece or a weight on a loadout object
 function slotEdit(g,a,t){ const v=t.dataset.v;
   if(a==='tog'){
@@ -17198,7 +17216,7 @@ function viewLoadouts(){
     +(sets.length<8?`<button class="locls add" data-act="lonew"><span class="loi">${ico('plus')}</span><b>New set</b><small>From a template</small></button>`:'');
   const pv= g.id!==eq.id? loPreview(g,d): null;
   const pvHTML= pv? `<section class="card lopv"><h3>${d===todayISO()?'Today':esc(nice(d,{weekday:'long'}))} with ${esc(g.name)}</h3>${pv.ch.length? `<ul class="chg">${pv.ch.map(([k,a,b])=>`<li class="${k==='out'?'out':k==='swap'?'up':''}"><span class="cs" aria-hidden="true">${k==='out'?PM('x'):k==='swap'?'⇄':'≈'}</span><div><b>${esc(a)}</b><small>${esc(b)}</small></div></li>`).join('')}</ul>`: `<p class="note">${esc(pv.name)} works as planned with this loadout.</p>`}</section>`: '';
-  return `${menuHead('Equipment','One set for each place you train. Workouts fit the one you use.')}
+  return `${menuHead('Equipment','One set for each place you train.')}
   <div class="lolay"><div class="loclasses" role="list">${cards}</div>
     <div class="lodet">
       <section class="card lohero">${loIcon(g,'big')}<div class="lot"><input class="loname" id="loname" value="${esc(g.name)}" maxlength="24" aria-label="Equipment set name"><p class="meta">${g.id===eq.id?`<span class="pill">In use ${d===todayISO()?'today':esc(nice(d,{weekday:'short'}))}</span>`:''}${g.id===S.gear.def?'<span class="pill quiet">Usual</span>':''}</p></div>
@@ -17259,7 +17277,7 @@ function libResults(){ const g=gearOf(todayISO()), lim=limSet(), own=LIBOWN[ui.l
     if(['warm','cardio','cool'].includes(f)) return `<section class="lfam f-${f}"><h2>${n}<small>${list.length}</small></h2><div class="lmus lph"><div class="lgrid">${list.map(id=>exRow(id,g,lim)).join('')}</div></div></section>`;
     const ms=MKEYS.filter(m=>GRP(m)===f).sort((a,b)=>mcol(b)-mcol(a));
     return `<section class="lfam f-${f}"><h2>${n}<small>${list.length}</small></h2>${ms.map(m=>{ const L=list.filter(id=>mainM(id)===m); if(!L.length) return '';
-      return `<section class="lmus" style="${mStyle(m)}"><h3><i></i>${esc(MUSCLES[m].name)}<small>${L.length}</small></h3><p class="mfn">${esc(MUSCLES[m].fn)}</p><div class="lgrid">${L.map(id=>exRow(id,g,lim)).join('')}</div></section>`; }).join('')}</section>`; }).join(''); }
+      return sect(`${esc(MUSCLES[m].name)} <small>${L.length}</small>`,`<div class="lmus" style="${mStyle(m)}"><div class="lgrid">${L.map(id=>exRow(id,g,lim)).join('')}</div></div>`,esc(splitNote(MUSCLES[m].fn).h)); }).join('')}</section>`; }).join(''); }
 function viewExercises(){ const g=gearOf(todayISO()), n=k=>LIBOWN[k]().filter(id=>EX[id]).length, own=(k,lab)=>`<button class="chip" data-act="libg" data-g="${k}" aria-pressed="${ui.libG===k}">${ico(k==='fav'?'star':'minus')}${lab}${n(k)?` <small>${n(k)}</small>`:''}</button>`;
   return `<header class="phd"><h1>Exercises</h1><p class="meta">${Object.keys(EX).length} moves. Tap one to see how it's done.</p></header>
     <div class="libbar"><input class="search" id="lq" type="search" placeholder="Search by name or muscle" aria-label="Search exercises" value="${esc(ui.libQ)}"></div>
@@ -17407,7 +17425,7 @@ const PQS={
   exp:{h:'Lifting experience', s:'Newer lifters start with fewer sets and simpler moves.', map:()=>EXPS},
   push:{h:'Push-ups in a row', s:'Good form, chest close to the floor. Picks your pressing moves and where their reps start.', map:()=>PUSHES},
   pull:{h:'Pull-ups in a row', s:'From a dead hang, chin over the bar. Picks your back moves and where their reps start.', map:()=>PULLS},
-  jog:{h:'How long can you jog without stopping?', s:'Sets how hard your cardio gets.', map:()=>JOGS},
+  jog:{h:'How long can you jog without stopping?', r:'Jogging without a stop', s:'Sets how hard your cardio gets.', map:()=>JOGS},
   hinge:{h:POS.hinge.n, s:POS.hinge.q, map:()=>POS.hinge.opt, get:()=>mobOf(null,'hinge'), mob:1},
   squat:{h:POS.squat.n, s:POS.squat.q, map:()=>POS.squat.opt, get:()=>mobOf(null,'squat'), mob:1},
   ovh:{h:POS.ovh.n, s:POS.ovh.q, map:()=>POS.ovh.opt, get:()=>mobOf(null,'ovh'), mob:1},
@@ -17424,7 +17442,7 @@ const PQS={
   stretch:{h:'Stretches to cool down', s:'A few minutes for the muscles you just worked.', map:()=>({1:'On',0:'Off'}), get:()=>String(S.prof.stretch===0?0:1)}};
 const pqVal=k=>{ const q=PQS[k], m=q.map(); if(q.multi){ const c=q.cur().filter(x=>m[x]); return c.length? listJoin(c.map(x=>m[x])): 'None'; }
   const v= q.get? q.get(): (S.prof[k]||q.def); return m[v]||(q.mob?'Not checked yet':'Not set'); };
-const pqRow=k=>`<button class="zrow prow" data-act="pq" data-q="${k}"><span class="zi"><b>${esc(PQS[k].h)}</b><small>${esc(pqVal(k))}</small></span><i class="chev" aria-hidden="true">›</i></button>`;
+const pqRow=k=>`<button class="zrow prow" data-act="pq" data-q="${k}"><span class="zi"><b>${esc(PQS[k].r||PQS[k].h)}</b><small>${esc(pqVal(k))}</small></span><i class="chev" aria-hidden="true">›</i></button>`;
 function openPQ(k){ const draft=['limits','focus'].includes(k); if(draft) editStart(); const q=PQS[k], m=q.map(), cur= q.multi? q.cur(): (q.get? q.get(): (S.prof[k]||q.def)); ui.pq=k;
   const opts=Object.entries(m).map(([v,n])=>{ const on= q.multi? cur.includes(v): String(cur)===String(v);
     const extra= k==='limits'&&on&&LIMIT_FACTS[v]? `<small>Left out: ${esc(LIMIT_FACTS[v].avoid)}. Built up: ${esc(LIMIT_FACTS[v].build)}</small>`: '';
@@ -17709,7 +17727,7 @@ function buildCard(){ const b=S.body, p=S.prof, m=b.bfm||'pic', bf=bodyFat(b,p),
       <ul class="tunes">${Object.keys(BREGS).map(r=>`<li class="${ui.bsel===r?'on':''}"><button class="tname" data-act="bsel" data-r="${r}" aria-pressed="${ui.bsel===r}">${esc(BREG_N[r])}</button><span class="stepper"><button data-act="btune" data-r="${r}" data-d="-1" aria-label="${esc(BREG_N[r])} smaller"${(tune[r]||0)<=-2?' disabled':''}>${PM(-1)}</button><output>${tw(tune[r]||0)}</output><button data-act="btune" data-r="${r}" data-d="1" aria-label="${esc(BREG_N[r])} bigger"${(tune[r]||0)>=2?' disabled':''}>${PM(1)}</button></span></li>`).join('')}</ul>
       ${Object.values(tune).some(v=>v)?'<button class="btn ghost sm" data-act="btreset">Set every area back to even</button>':''}`; }
   const next=BTABS[ti+1];
-  return `<section class="card bbuild zfig">${ttl('body','Your build','ac','Change anything and the figure follows')}
+  return `<section class="card bbuild zfig">
     <div class="bbody">${buildPrev()}
       <div class="bctl"><div class="btabs" role="tablist" aria-label="Parts of your build">${BTABS.map(([k,n,ic])=>`<button role="tab" data-act="btab" data-v="${k}" aria-selected="${k===tab}">${ico(ic)}<span>${esc(n)}</span></button>`).join('')}</div>
         <div class="bpanel" role="tabpanel">${panel}
@@ -17733,41 +17751,6 @@ const STAGE_MARKS=[[0,'Start'],[2,'Week 2'],[6,'Week 6'],[12,'Month 3'],[26,'Mon
 // where a week count sits on the timeline (early weeks get more room)
 const stagePos=w=>{ const M=STAGE_MARKS.map(x=>x[0]); if(w>=26) return 100; let i=0; while(w>M[i+1]) i++; return STAGE_AT[i]+(w-M[i])/(M[i+1]-M[i])*(STAGE_AT[i+1]-STAGE_AT[i]); };
 function stageOf(c){ if(!c.n) return STAGES[0]; let s=STAGES[1]; for(const x of STAGES.slice(2)) if(c.weeks>=x.at) s=x; return s; }
-/* ----- where your body is headed: month by month, from your plan, how much of it you do, and how you're eating -----
-   Muscle: a newer lifter can add roughly 1 to 2 lb of muscle a month (about half that for women), less the more
-   muscle they already have, more when eating a little above maintenance and less in a calorie deficit. It goes to the
-   areas your plan trains most. Fat: eating less takes off about 0.5% of body weight a week (until you're lean), eating
-   more adds about 0.25%, and any muscle gained at a steady weight comes out of fat. Short sleep and little protein slow
-   the muscle side. These are averages; real bodies vary a lot. */
-const REG_W={legs:2,back:1.5,glutes:1.2,chest:1,sh:.8,arms:.8,calves:.4,core:.4};
-function planStim(){ const vol={};
-  // Spotter's plan: the weekly sets it aims each muscle at; your own workouts: the weeks you rotate through
-  if(AUTO()){ const T=autoTargets(wkStart(todayISO())); for(const m of activeMain()) vol[m]=T[m]||0; }
-  else { const T= S.rot.seq.length? S.rot.seq.map(id=>S.weeks[id]).filter(Boolean): [tplFor(wkStart(todayISO()))]; for(const t of T){ const v=tplVol(t); for(const k in v) vol[k]=(vol[k]||0)+v[k]/T.length; } }
-  const st={}, seated=seatedOn(); for(const r in BREGS){ const sets=BREGS[r].reduce((a,k)=>a+(vol[k]||0),0)/BREGS[r].length; st[r]=Math.min(1.15,sets/10)**.6; }
-  const actRegs=Object.keys(st).filter(r=>!seated||!['legs','glutes','calves'].includes(r));
-  const avg=actRegs.reduce((a,r)=>a+st[r]*REG_W[r],0)/Math.max(1,actRegs.reduce((a,r)=>a+REG_W[r],0));
-  return {st,avg,vol}; }
-function projectBody(months){ const b=S.body, p=S.prof, sx=sexOf(p), ad=adherence(28), k= ad&&ad.trained? Math.max(.3,Math.min(1,ad.overall)): .8;
-  const {st,avg}=planStim(), h=b.hIn*.0254, [f0,f1]=FFMI_R[sx], perM=(f1-f0)*h*h*2.2046;   // lb of lean mass per step of the muscle scale
-  // typical, not best case: most people don't train and eat perfectly every week
-  const R0={m:1.5,f:.75,x:1.1}[sx]*.8, ex={new:1,back:1.15,reg:.45}[p.exp]||1;
-  let lb=b.lb, bf=bodyFat(b,p); const out=[{n:0,lb,bf,lean:0,fat:0,gain:{}}], gain={}; for(const r in BREGS) gain[r]=0;
-  const wantLose=eatLess(p), wantGain=p.eat==='more'&&!pregOn(p), lean={m:11,f:20,x:15}[sx], pro={most:1,some:.88,rarely:.72}[p.pro]||.88, slp={lo:.85,mid:.94}[p.sleep]||1;
-  let leanT=0, fatT=0;
-  for(let n=1;n<=months;n++){ const B=bodyModel(b,p,{lb,bf}), m=B.m;
-    // eating less keeps taking weight off until you're lean, then it levels out; eating more adds a little each month
-    let dW=0; if(wantLose&&bf>lean) dW=-Math.min(lb*.005*4.35,(bf-lean)/100*lb)*k;
-    else if(wantGain) dW=lb*.0025*4.35*k;
-    const cal= dW<-.2? .5: dW>.2? 1: .85, room=Math.max(0,Math.min(1.3,(1.15-m)/.85))**1.5;
-    const dLean=R0*ex*(p.exp==='back'&&m>.7? .45/1.15: 1)*room*cal*k*avg*pro*slp;
-    let dFat=dW-dLean; const fatLb=lb*bf/100, minFat=(lb+dW)*(BF_MIN[sx]+2)/100; if(fatLb+dFat<minFat) dFat=minFat-fatLb;
-    lb=lb+dLean+dFat; bf=(fatLb+dFat)/lb*100; leanT+=dLean; fatT+=dFat;
-    const dm=dLean/perM; for(const r in BREGS) gain[r]+=dm*(avg>0? Math.min(2.2,st[r]/avg): 0)-dm;
-    out.push({n,lb,bf,lean:leanT,fat:fatT,gain:Object.assign({},gain)}); }
-  return out; }
-const futureBody=q=>{ const B=bodyModel(S.body,S.prof,{lb:q.lb,bf:q.bf,gain:q.gain}); B.key=bodyKey(B); return B; };
-
 const LIMIT_FACTS={
   shoulder:{h:'Your shoulder',avoid:'overhead presses, dips and other moves that put weight on the shoulder at the very end of its reach',build:'Rows, face pulls and rear-delt work strengthen the upper back and the small muscles around the shoulder blade, which help hold the joint in a good position.'},
   elbow:{h:'Your elbow',avoid:'skull crushers, overhead triceps extensions and dips',build:'Tendons, the tough cords that attach muscle to bone, usually heal better with steady, gentle work than with complete rest. Slow, pain-free reps for the forearms and upper arms are where physical therapists often start.'},
@@ -18086,7 +18069,8 @@ function tmpEnd(){ const T=S.gearTmp; if(!T) return; const t=todayISO(), p=S.pro
 /* ---------- Health: Body, Progress and Fuel ----------
    Body      the 3D map with what it says under it. Nothing is picked when you arrive: the panel sums up the week. Tap a muscle
              and the same panel becomes its inspector: where it stands, the moves behind it, and how to treat it, with what
-             that choice does to your plan shown before anything is applied. Then where your plan takes you, on one figure.
+             that choice does to your plan shown before anything is applied. Then Readiness & body care: three facts about you
+             that shape every workout, each one opening the place where you'd change it.
    Progress  proof: a line, a few numbers, the lifts that moved most, the next look to open, and what Spotter changed by itself.
              With food only, the same page is about eating instead.
    Fuel      today's numbers, the weekly weigh-in, and the reasons folded away.
@@ -18098,10 +18082,21 @@ function viewHealth(){ const t=healthTab();
 const srcList=a=>`<details class="more src"><summary>Sources</summary><ul class="src">${a.map(x=>`<li>${x}</li>`).join('')}</ul></details>`;
 
 /* ----- Body ----- */
-function bodyTab(){ return `<div class="cols"><div>${appView().tabs.plan? heroCard(): ''}</div><div>${aheadCard()}<button class="zrow fitrow" data-act="drgo" data-r="fit"><span class="zi"><b>Your measurements and figure</b><small>In Fitness Profile</small></span><i class="chev" aria-hidden="true">›</i></button></div></div>`; }
+function bodyTab(){ const hero=appView().tabs.plan? heroCard(): ''; return hero? `<div class="cols"><div>${hero}</div><div>${careCard()}</div></div>`: careCard(); }
+/* readiness and body care: only what's true today, from your own answers, and nothing guessed about the future */
+const MOB_W={tight:'tight',weak:'tires fast',hard:'hard to reach',pain:'hurts'};
+const careSpots=()=>{ const p=S.prof, T=(p.tight||[]).filter(k=>TIGHT[k]).map(k=>TIGHT[k].n), L=(p.limits||[]).filter(k=>LIMITS[k]).map(k=>LIMITS[k].n.toLowerCase()); return [T.length? listJoin(T.map((x,i)=>i? x.toLowerCase(): x)): '', L.length? `Easy on ${listJoin(L)}`: ''].filter(Boolean).join(' · ')||'No joint limits'; };
+const careMoves=()=>{ const m=S.prof.mob||{}, K=Object.keys(POS), set=K.filter(k=>m[k]), off=set.filter(k=>MOB_W[m[k]]); return !set.length? 'Not checked yet': `${set.length}/${K.length} checked · ${off.length>1? `${off.length} to work on`: off.length? `${POS[off[0]].n}: ${MOB_W[m[off[0]]]}`: 'All clear'}`; };
+function careCard(){ const plan=appView().tabs.plan, v=lifeOf(), row=(ic,act,h,t)=>`<button class="zrow prow" ${act}><span class="pic">${ico(ic)}</span><span class="zi"><b>${h}</b><small>${esc(t)}</small></span><i class="chev" aria-hidden="true">›</i></button>`;
+  return sect('Readiness &amp; body care',`<div class="card rows care">${row('out','data-act="lifeopen"','Daily life load',`${v}/10 · ${lifeBand(v).n}`)}${plan? row('heart','data-act="careopen"','Tight spots &amp; limits',careSpots())+row('body','data-act="mobopen"','Movement checks',careMoves()): ''}
+    ${row('user','data-act="drgo" data-r="fit"','Your measurements &amp; figure',`${hTxt(S.body.hIn)} · ${fmt(toU(S.body.lb))} ${unit()}`)}</div>`); }
+// tight spots and joints to go easy on, together. Each is saved as it's tapped, like everywhere else they can be changed
+function openCare(){ ui.pq='care'; const chips=k=>`<div class="chips" role="group" aria-label="${esc(PQS[k].h)}">${Object.entries(PQS[k].map()).map(([v,n])=>`<button class="chip" data-act="${PQS[k].act}" data-v="${v}" aria-pressed="${PQS[k].cur().includes(v)}">${esc(n)}</button>`).join('')}</div>`;
+  openSheet(`<div class="shh"><h2>Tight spots and limits</h2><button class="btn ghost sm" data-act="close">Done</button></div>
+    ${sch('Tight spots',PQS.tight.s)}${chips('tight')}${sch('Go easy on',PQS.limits.s)}${chips('limits')}`,openCare); }
 // what the panel under the map says: the week as a whole, or one muscle. m, and what the map knows about it, come from fighero.js
 const mapPanel=(m,D,mode)=> m? inspectHTML(m,D[m],mode): balanceHTML(D,mode);
-const weekBar=(name,done,plan,goal)=>{ const g=goal||1, a=Math.min(1,done/g), b=Math.min(1,(done+plan)/g); return `<li><span>${name}</span><i class="lbar two"><u style="width:${b*100}%"></u><b style="width:${a*100}%;background:${heat(a)}"></b></i><small>${fmt(Math.round(done))} of ${fmt(Math.round(goal))}</small></li>`; };
+const weekBar=(name,done,plan,goal)=>{ const g=goal||1, a=Math.min(1,done/g), b=Math.min(1,(done+plan)/g), n=x=>fmt(Math.round(x)); return `<li><span>${name}</span><small aria-label="${n(done)} of ${n(goal)} sets">${n(done)}/${n(goal)}</small><i class="lbar two" aria-hidden="true"><u style="width:${b*100}%"></u><b style="width:${a*100}%;background:${heat(a)}"></b></i></li>`; };
 function balanceHTML(D,mode){ const AM=activeMain();
   if(mode==='ready'){ const t=AM.filter(m=>D[m]&&D[m].ready<.6).sort((a,b)=>D[a].ready-D[b].ready), st=Math.round(wkStretch(wkStart(todayISO())).tot/60);
     return `<div class="insp all"><h2>${t.length? 'Still recovering': 'Rested and ready'}</h2><p>${t.length? `${esc(cap1(mList(t.slice(0,4))))} worked hard lately. Everything else is ready to train.`: 'Every muscle has had time to recover.'}${st? ` ${st} min of stretching this week.`: ''}</p></div>`; }
@@ -18111,7 +18106,7 @@ function balanceHTML(D,mode){ const AM=activeMain();
   const h= !any? 'Nothing planned yet': !low.length? 'All groups balanced': low.length<G.length-1? 'Mostly balanced': 'A lighter week';
   const t= !any? 'Add training days and this fills in.': !low.length? (few.length&&few.length<4? `Your week covers every group. ${esc(cap1(mList(few)))} ${few.length>1?'get':'gets'} a little less.`: 'Your week covers every group. Tap a muscle to look closer.'): low.length<G.length-1? `${esc(cap1(listJoin(low.map(x=>x.n.toLowerCase()))))} ${low.length>1?'get':'gets'} a little less this week.`: 'Missed days or short workouts leave less for each muscle. Next week picks it up.';
   const rows=G.map(x=>weekBar(x.n,x.done,x.plan,x.goal)).join('');
-  return `<div class="insp all"><h2>${h}</h2><p>${t}</p>${any? `<ul class="hwl">${rows}</ul><p class="lkey"><span><i class="k1"></i>Done</span><span><i class="k2"></i>Coming up</span></p>`: ''}</div>`; }
+  return `<div class="insp all"><header><h2>${h}</h2>${any? '<p class="lkey"><span><i class="k1"></i>Done</span><span><i class="k2"></i>Coming up</span></p>': ''}</header><p>${t}</p>${any? `<ul class="hw4">${rows}</ul>`: ''}</div>`; }
 // how a muscle stands this week, in a word
 function musState(m,ws){ const W=musWeek(m), T=autoTargets(ws), goal=T[m]>0? T[m]: MINOR[m]? TARGET[m][0]: 0, tot=W.done+W.plan, f=goal? tot/goal: 1, lv=mLevel(m,ws);
   const [k,t]= lv===-2? ['skip','Skipped this week']: !MAIN.includes(m)&&!(T[m]>0)? (f>=1? ['on','Covered by other moves']: ['low','Light']): f<.6? ['low','Light this week']: f<.9? ['close','Nearly there']: f<=1.3? ['on','On target']: ['over','Extra'];
@@ -18141,23 +18136,6 @@ function prioApply(){ const D=ui.prioD; if(!D) return; ui.prioD=null; const skip
 // a muscle tapped anywhere else (Home) opens it here
 function openMus(m){ if(!MUSCLES[m]) return; heroCard(); if(ui.view==='progress'&&healthTab()==='body'){ HERO.choose(HERO.sel()===m? null: m); return; } ui.healthTab='body'; go('progress'); HERO.choose(m); requestAnimationFrame(()=>{ const s=$('.mmodel'); if(s) s.scrollIntoView({block:'start'}); }); }
 
-/* where your plan takes you: one figure and one slider, a month at a time up to a year */
-const aheadAt=n=>{ const P=ui.proj&&ui.proj.k===GENV? ui.proj.P: (ui.proj={k:GENV,P:projectBody(12)}).P; return P[n]; };
-const aheadWhen=n=>{ const t=todayISO(), d=addD(t,Math.round(n*30.4)); return n? nice(d,{month:'long',year:d.slice(0,4)!==t.slice(0,4)?'numeric':undefined}): 'Now'; };
-function aheadBody(n){ const q=aheadAt(n), view=ui.bodyV||'front', now=bodyFat(S.body,S.prof), kg=S.unit==='kg'?KG:1, sg=x=>{ const v=Math.round(Math.abs(x*kg)*10)/10; return `${v<.1?'':x>0?'+':'−'}${fmt(v)} ${unit()}`; };
-  return `<figure class="ahf">${standSVG(n? futureBody(q): calcBuild(S.body,false),null,view)}</figure><div class="ahn"><h3>${esc(aheadWhen(n))}</h3><dl><div><dt>Weight</dt><dd>${n? 'about ': ''}${fmt(toU(Math.round(q.lb*2)/2))} ${unit()}</dd></div><div><dt>Body fat</dt><dd>${n? 'about ': ''}${Math.round(n? q.bf: now)}%</dd></div>${n? `<div><dt>Muscle</dt><dd>${sg(q.lean)}</dd></div><div><dt>Fat</dt><dd>${sg(q.fat)}</dd></div>`: ''}</dl></div>`; }
-function aheadCard(){ const p=S.prof, head='<h2>Where you\'re headed</h2>';
-  if(teenOn(p)) return `<section class="card ahead">${head}<p class="note">Growing bodies change on their own schedule, so there's no projection in Teen Mode. Steady technique, good food and sleep do the work.</p></section>`;
-  const n=ui.bodyT==null? 3: ui.bodyT, lift=appView().tabs.plan, {st,avg}=planStim(), regs=Object.keys(BREGS).filter(r=>r!=='core'&&(!seatedOn(p)||!['legs','glutes','calves'].includes(r))), top=regs.slice().sort((a,b)=>st[b]*REG_W[b]-st[a]*REG_W[a]), mx=Math.max(...regs.map(r=>st[r]||0)), even=regs.every(r=>(st[r]||0)>=.95*mx), ad=adherence(28), k=ad&&ad.trained? Math.round(Math.max(.3,Math.min(1,ad.overall))*100): 80;
-  const where= !lift||avg<.15? '': even? 'Your plan trains every area about evenly, so the change shows all over.': `It shows most in your ${listJoin(top.slice(0,2).map(r=>BREG_N[r].toLowerCase()))}, the areas your plan trains most.`;
-  return `<section class="card ahead zfig"><header>${head}<button class="btn xs ghost" data-act="bodyv" data-v="${(ui.bodyV||'front')==='front'?'side':'front'}">${(ui.bodyV||'front')==='front'?'Side view':'Front view'}</button></header>
-    <div class="ahx" id="ahx">${aheadBody(n)}</div>
-    <div class="ahs tsl"><input type="range" min="0" max="12" step="1" value="${n}" data-ahead="1" style="--p:${n/12*100}%" aria-label="Months from now" aria-valuetext="${esc(aheadWhen(n))}"><div class="aht" aria-hidden="true">${[[0,'Now'],[3,'3 months'],[6,'6'],[9,'9'],[12,'1 year']].map(([v,l])=>`<span style="left:${v/12*100}%">${l}</span>`).join('')}</div></div>
-    ${where? `<p class="note">${esc(where)}</p>`: ''}
-    <details class="more"><summary>Why?</summary><p class="note">Based on doing about ${k}% of your plan${ad&&ad.trained?', like you have lately':''}, and ${p.exp==='new'?'being newer to lifting, when muscle comes fastest':p.exp==='back'?'coming back to lifting, when muscle returns fast':'years of lifting, when muscle comes slower'}. It's a rough picture from your height, weight and build, not a body scan.</p></details></section>`; }
-// while the slider moves, only the figure and its numbers are redrawn, and painted straight away
-function aheadMove(r){ const n=+r.value; ui.bodyT=n; r.style.setProperty('--p',n/12*100+'%'); r.setAttribute('aria-valuetext',aheadWhen(n)); const el=$('#ahx'); if(!el) return; el.innerHTML=aheadBody(n); const cv=$('canvas.figc',el); if(cv){ cv.dataset.q=1; paintOne(cv); } }
-
 /* ----- Progress ----- */
 // each week since you started (eight at most): what you lifted, or sets where there's no weight to add up
 function weekLoads(){ const now=wkStart(todayISO()), first=allLogs()[0], out=[]; if(!first) return {W:[],lbs:false}; for(let w=wkStart(first.d); w<=now; w=addD(w,7)){ let lb=0, n=0, days=0; for(const d of wkDates(w)){ const p=S.progress[d]; if(!p||!logCount(p)) continue; const s=daySummary(d); lb+=s.lbs||0; n+=s.sets||0; days++; } out.push({w,lb,n,days,now:w===now}); }
@@ -18166,20 +18144,22 @@ function weekLoads(){ const now=wkStart(todayISO()), first=allLogs()[0], out=[];
 function trendSVG(vs,open,goal){ if(vs.length<2) return ''; const w=320, h=86, hi=Math.max(...vs,goal||0), lo=Math.min(...vs,goal||hi)*.82, X=i=>8+i/(vs.length-1)*(w-16), Y=v=>h-10-(v-lo)/((hi-lo)||1)*(h-24), P=vs.map((v,i)=>[X(i),Y(v)]), n=open? P.length-1: P.length, pt=a=>a.map(p=>p.map(q=>q.toFixed(1)).join(',')).join(' '), L=P.slice(0,n), e=L[L.length-1];
   return `<svg class="trend8" viewBox="0 0 ${w} ${h}" aria-hidden="true"><defs><linearGradient id="tr8" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="var(--accent)"/><stop offset="1" stop-color="var(--cta-1)"/></linearGradient><linearGradient id="tr8b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".28"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>
     ${goal? `<line class="tg" x1="0" x2="${w}" y1="${Y(goal).toFixed(1)}" y2="${Y(goal).toFixed(1)}"/>`: ''}${L.length>1? `<polygon points="${pt(L)} ${e[0].toFixed(1)},${h} ${L[0][0]},${h}" fill="url(#tr8b)"/><polyline points="${pt(L)}" stroke="url(#tr8)"/>`: ''}${e? `<circle cx="${e[0].toFixed(1)}" cy="${e[1].toFixed(1)}" r="4.5" fill="var(--cta-1)"/>`: ''}${open&&P[n]? `<circle class="op" cx="${P[n][0].toFixed(1)}" cy="${P[n][1].toFixed(1)}" r="4"/>`: ''}</svg>`; }
-function momentumCard(){ const c=trainCtx(); if(!c.n) return `<section class="card momt"><h2>Momentum</h2><p class="note">Your first workout starts this page. After a couple of weeks you'll see a line here.</p></section>`;
+function momentumCard(){ const c=trainCtx(); if(!c.n) return sect('Momentum',`<div class="card momt"><p class="note">Your first workout starts this page. After a couple of weeks you'll see a line here.</p></div>`);
   const {W,lbs}=weekLoads(), fin=W.filter(x=>!x.now&&x.days), last=fin[fin.length-1], prev=fin[fin.length-2], cur=W.find(x=>x.now), big=x=> lbs? `${Math.round(toU(x.lb)).toLocaleString()} ${unit()}`: plural(x.n,'set'), ch=last&&prev&&prev.v? Math.round((last.v/prev.v-1)*100): null, [a,b]=[addD(todayISO(),-27),todayISO()], nb=monthBests(a,b);
   const main=last||cur, sub= !last? 'so far this week': `last week${ch==null? '': ch>=3? `, ${ch}% more than the week before`: ch<=-3? ', a lighter one than the week before': ', about the same as the week before'}`;
-  return `<section class="card momt"><h2>Momentum</h2><p class="mbg"><b>${big(main)}</b> ${sub}</p>${trendSVG(W.map(x=>x.v),!!(cur&&W.length>1))}${W.length>1? `<p class="tax"><span>${esc(nice(W[0].w,{month:'short',day:'numeric'}))}</span><span>This week</span></p>`: ''}
-    ${heroStats([[c.n,c.n===1?'workout':'workouts'],c.mins?[c.mins>=600? `${Math.round(c.mins/60)} h`: hmTxt(c.mins).replace(/ min$/,' m'),'trained']:0,c.strength!=null&&c.strength>.005?[`+${Math.round(c.strength*100)}%`,'stronger']:0,[nb,`best${nb===1?'':'s'} in 4 weeks`]])}</section>`; }
+  return sect('Momentum',`<div class="card momt"><p class="mbg"><b>${big(main)}</b> ${sub}</p>${trendSVG(W.map(x=>x.v),!!(cur&&W.length>1))}${W.length>1? `<p class="tax"><span>${esc(nice(W[0].w,{month:'short',day:'numeric'}))}</span><span>This week</span></p>`: ''}
+    ${heroStats([[c.n,c.n===1?'workout':'workouts'],c.mins?[c.mins>=600? `${Math.round(c.mins/60)} h`: hmTxt(c.mins).replace(/ min$/,' m'),'trained']:0,c.strength!=null&&c.strength>.005?[`+${Math.round(c.strength*100)}%`,'stronger']:0,[nb,`best${nb===1?'':'s'} in 4 weeks`]])}</div>`); }
 function jumpsCard(){ const L=liftRows().filter(x=>x.rel>0), tx=x=> x.wt? `+${Math.round(x.rel*100)}%`: `+${plural(xReps(x.b)-xReps(x.a),'rep')}`, row=x=>`<li><span class="zi"><b>${esc(EX[x.k].name)}</b><small><s>${esc(setTxtS(x.a))}</s>${ico('fwd')}${esc(setTxtS(x.b))}</small></span><em>${esc(tx(x))}</em></li>`; if(!L.length) return '';
-  return `<section class="card jumps"><h2>Best lift jumps</h2><ul class="jlist">${L.slice(0,3).map(row).join('')}</ul>${L.length>3? `<details class="more"><summary>${plural(L.length-3,'more lift')}</summary><ul class="jlist">${L.slice(3).map(row).join('')}</ul></details>`: ''}</section>`; }
+  return sect('Best lift jumps',`<div class="card jumps"><ul class="jlist">${L.slice(0,3).map(row).join('')}</ul>${L.length>3? `<details class="more"><summary>${plural(L.length-3,'more lift')}</summary><ul class="jlist">${L.slice(3).map(row).join('')}</ul></details>`: ''}</div>`); }
 /* what Spotter changed by itself: this week, and what's lined up. There's nothing to do here; one quiet button turns a change down */
 function autopilotCard(){ if(!AUTO()) return ''; const now=wkStart(todayISO()), A=autopilotReceipt(now), B=autopilotReceipt(addD(now,7)), key=u=>(u.keep||u.ex)+u.kind+u.to, had=new Set(A.autoUpgrades.map(key)), hadM=new Set(A.autoRebalances.map(r=>r.muscle));
-  const up=u=>`<li><p class="rcl">${u.kind==='move'? `<s>${esc(u.fromName)}</s>${ico('fwd')}<b>${esc(u.toName)}</b>`: `${esc(u.name)} <s>${esc(u.from)}</s>${ico('fwd')}<b>${esc(u.to)}</b>`}</p><small>${esc(u.why)}</small>${u.keep? `<button class="lnk" data-act="apkeep" data-v="${u.keep}">Keep ${esc(exLow(u.keep))}</button>`: ''}</li>`;
-  const rb=r=>`<li><p class="rcl">${esc(r.name)} <s>${fmt(r.from)}</s>${ico('fwd')}<b>${fmt(r.to)} sets</b></p><small>${esc(r.why)}</small><button class="lnk" data-act="apkeep" data-v="${r.muscle}">Leave as is</button></li>`;
-  const sec=(h,R,f,g)=>{ const L=[...R.autoUpgrades.filter(f).sort((a,b)=>(a.kind==='move'?0:1)-(b.kind==='move'?0:1)).slice(0,4).map(up),...R.autoRebalances.filter(g).map(rb)]; return L.length? `<h3>${h}</h3><ul class="rcpt">${L.join('')}</ul>`: ''; };
+  // one change, one card: what kind it is, what became what, why in a line, and a quiet way to say no
+  const card=(k,diff,why,keep,txt)=>`<li class="card apc"><span class="appl k-${k}">${k==='up'? 'Upgrade': 'Auto-balance'}</span><p class="rcl">${diff}</p><small>${esc(why)}</small>${keep? `<button class="btn ghost sm" data-act="apkeep" data-v="${keep}">${txt}</button>`: ''}</li>`;
+  const up=u=>card('up',u.kind==='move'? `<s>${esc(u.fromName)}</s>${ico('fwd')}<b>${esc(u.toName)}</b>`: `<b>${esc(u.name)}</b> <s>${esc(u.from)}</s>${ico('fwd')}<b>${esc(u.to)}</b>`,u.why,u.keep,u.keep? `Keep ${esc(exLow(u.keep))}`: '');
+  const rb=r=>card('bal',`<b>${esc(r.name)}</b> <s>${fmt(r.from)}</s>${ico('fwd')}<b>${fmt(r.to)} sets</b>`,r.why,r.muscle,'Leave as is');
+  const sec=(h,R,f,g)=>{ const L=[...R.autoUpgrades.filter(f).sort((a,b)=>(a.kind==='move'?0:1)-(b.kind==='move'?0:1)).slice(0,4).map(up),...R.autoRebalances.filter(g).map(rb)]; return L.length? sect(h,`<ul class="apl">${L.join('')}</ul>`): ''; };
   const all=()=>true, body=sec('This week',A,all,all)+sec('Next week',B,u=>!had.has(key(u)),r=>!hadM.has(r.muscle)), kept=Object.keys(S.autoKeep.ex).length+Object.keys(S.autoKeep.mus).length;
-  return `<section class="card apcard"><h2>Handled by Spotter</h2>${body||'<p class="note">Nothing to change this week. When a lift gets easy or a muscle falls behind, it\'s sorted here on its own.</p>'}${kept? `<button class="lnk" data-act="apreset">Let Spotter change ${plural(kept,'thing')} you kept</button>`: ''}</section>`; }
+  return `<section class="sct apcard"><h2 class="aph">Handled by Spotter</h2>${body||'<p class="card note">Nothing to change this week. When a lift gets easy or a muscle falls behind, it\'s sorted here on its own.</p>'}${kept? `<button class="btn ghost sm" data-act="apreset">Let Spotter change ${plural(kept,'thing')} you kept</button>`: ''}</section>`; }
 // only when you've really outgrown the heaviest weight you own
 function starCard(){ const T=getGearSuggestion(null,null,gearOf(todayISO())); return T&&T.kind==='ceiling'? `<button class="card starc" data-act="golo" data-g="${T.loadoutId}"><span class="stx">${ico('star')}</span><span><small>Strength milestone</small><b>${esc(T.title)}</b><span>${esc(T.text)}</span><em>See it in Equipment${ico('fwd')}</em></span></button>`: ''; }
 const milestoneBar=()=>{ const C=computeMilestoneUnlocks(); return mileBar(C.next,Object.keys(S.appearance.earned).length,1); };
@@ -18188,37 +18168,37 @@ function stageFold(){ const c=trainCtx(), st=stageOf(c), wk=Math.max(1,Math.ceil
   return `<details class="card fold"><summary><b>What to expect${c.n? ` in week ${wk}`: ''}</b><span>${esc(st.h)}</span></summary><p>${esc(st.t)}</p>${S.prof.exp==='back'&&c.weeks<12? '<p>Muscle you built before comes back faster than it took to build: your muscle fibers keep the extra nuclei they gained the first time.</p>': ''}${c.gap!=null&&c.gap>=14? `<p>It's been ${plural(c.gap,'day')} since your last workout. Strength fades slowly, so picking back up now loses very little.</p>`: ''}
     <div class="stg"><i class="stgf" style="width:${pos}%"></i>${STAGE_MARKS.map(([w,l],i)=>`<span style="left:${STAGE_AT[i]}%"><b></b><small>${l}</small></span>`).join('')}<em style="left:${pos}%"></em></div>
     ${srcList(['Early strength gains are mostly your nervous system: Škarabot et al. 2021, European Journal of Applied Physiology.','Muscle growth you can measure within weeks: Damas et al. 2016, Journal of Physiology.','Soreness eases with repeated workouts: Hyldahl et al. 2017, Frontiers in Physiology.','0.5 to 2 lb of muscle a month for newer lifters: American Council on Exercise.','Muscle memory: Psilander et al. 2019, Journal of Applied Physiology.'])}</details>`; }
-function progressTab(){ const V=appView(); if(!V.tabs.plan) return `<div class="cols"><div>${foodMomentum()}${milestoneBar()}</div><div>${fuelGaps()}</div></div>`;
-  return `<div class="cols"><div>${momentumCard()}${starCard()}${jumpsCard()}${milestoneBar()}</div><div>${autopilotCard()}${V.progress.diet==='off'? weighCard(foodTargets(todayISO())): ''}${badgesFold()}${stageFold()}</div></div>`; }
+function progressTab(){ const V=appView(); if(!V.tabs.plan) return `<div class="cols"><div>${foodMomentum()}${sect('Milestones',milestoneBar())}</div><div>${fuelGaps()}</div></div>`;
+  return `<div class="cols"><div>${momentumCard()}${starCard()}${jumpsCard()}</div><div>${autopilotCard()}${V.progress.diet==='off'? weighCard(foodTargets(todayISO())): ''}${sect('Milestones',milestoneBar()+badgesFold()+stageFold())}</div></div>`; }
 // food only: how the last two weeks of eating went, and what's short
 function foodDays(n){ const t=todayISO(); return Array.from({length:n},(_,i)=>addD(t,i-n+1)).map(d=>({d,t:foodTotals(d)})).filter(x=>x.t.n>0); }
 function foodMomentum(){ const F=foodDays(14), t=todayISO(), ft=foodTargets(t), n=F.length, full=F.filter(x=>x.d<t), avg=k=>full.length? full.reduce((a,x)=>a+x.t[k],0)/full.length: 0;
-  if(n<2) return `<section class="card momt"><h2>Nutrition momentum</h2><p class="note">Log food on two days and your trend starts here.</p><button class="btn dgo" data-act="foodopen" data-d2="${t}" data-tab="add">Log food</button></section>`;
+  if(n<2) return sect('Nutrition momentum',`<div class="card momt"><p class="note">Log food on two days and your trend starts here.</p><button class="btn dgo" data-act="foodopen" data-d2="${t}" data-tab="add">Log food</button></div>`);
   const on=full.filter(x=>Math.abs(x.t.cal/ft.cal-1)<=.1).length, tr=weighTrend();
-  return `<section class="card momt food"><h2>Nutrition momentum</h2><p class="mbg"><b>${Math.round(avg('cal')).toLocaleString()} kcal</b> a day on average, target ${ft.cal.toLocaleString()}</p>${trendSVG(F.map(x=>x.t.cal),F[F.length-1].d===t,ft.cal)}<p class="tax"><span>${esc(nice(F[0].d,{month:'short',day:'numeric'}))}</span><span>Today</span></p>
-    ${heroStats([[n,`${n===1?'day':'days'} logged`],[on,'near target'],[`${Math.round(avg('p'))} g`,'protein a day'],tr&&tr.ready?[`${tr.perWk>0?'+':tr.perWk<0?'−':''}${fmt(Math.abs(toU(tr.perWk)))}`,`${unit()} a week`]:0])}</section>`; }
+  return sect('Nutrition momentum',`<div class="card momt food"><p class="mbg"><b>${Math.round(avg('cal')).toLocaleString()} kcal</b> a day on average, target ${ft.cal.toLocaleString()}</p>${trendSVG(F.map(x=>x.t.cal),F[F.length-1].d===t,ft.cal)}<p class="tax"><span>${esc(nice(F[0].d,{month:'short',day:'numeric'}))}</span><span>Today</span></p>
+    ${heroStats([[n,`${n===1?'day':'days'} logged`],[on,'near target'],[`${Math.round(avg('p'))} g`,'protein a day'],tr&&tr.ready?[`${tr.perWk>0?'+':tr.perWk<0?'−':''}${fmt(Math.abs(toU(tr.perWk)))}`,`${unit()} a week`]:0])}</div>`); }
 function fuelGaps(){ const t=todayISO(), F=foodDays(14).filter(x=>x.d<t), ft=foodTargets(t); if(F.length<2) return '';
   const av=k=>F.reduce((a,x)=>a+x.t[k],0)/F.length, oz=Math.round(ft.water*33.8), G=[['Protein',av('p'),ft.pro[0],'g','A cup of Greek yogurt adds about 20 g, a chicken breast about 40.'],['Water',av('w'),oz,'oz','A glass with each meal adds about 24 oz.'],...(S.prof.dietMode==='simple'? []: [['Carbs',av('c'),ft.carb,'g','A cup of cooked rice adds about 45 g.']]),['Calories',av('cal'),ft.cal,'kcal','A handful of nuts adds about 170.']].map(([n,v,g,u,tip])=>({n,v,g,u,tip,f:v/g})), low=G.filter(x=>x.f<.9).sort((a,b)=>a.f-b.f);
-  return `<section class="card"><h2>Fuel gaps</h2>${low.length? '': '<p class="note">None. The last two weeks cover what you need.</p>'}<ul class="hwl dbars">${G.map(x=>`<li><span>${x.n}</span><i class="lbar"><b style="width:${Math.min(100,Math.round(x.f*100))}%"></b></i><small>${Math.round(x.v).toLocaleString()} of ${x.g.toLocaleString()} ${x.u}</small></li>`).join('')}</ul>${low.slice(0,2).map(x=>`<p class="note"><b>${x.n}:</b> ${x.tip}</p>`).join('')}</section>`; }
+  return sect('Fuel gaps',`<div class="card">${low.length? '': '<p class="note">None. The last two weeks cover what you need.</p>'}<ul class="hwl dbars">${G.map(x=>`<li><span>${x.n}</span><i class="lbar"><b style="width:${Math.min(100,Math.round(x.f*100))}%"></b></i><small>${Math.round(x.v).toLocaleString()} of ${x.g.toLocaleString()} ${x.u}</small></li>`).join('')}</ul>${low.slice(0,2).map(x=>`<p class="note"><b>${x.n}:</b> ${x.tip}</p>`).join('')}</div>`); }
 
 /* ----- Fuel ----- */
 function weighCard(ft){ const W=Array.isArray(S.weighIns)? S.weighIns: [], tr=weighTrend(), pts=W.slice(-10), last=pts[pts.length-1], n0= last&&last.d===todayISO();
   const t= ft.teen? 'Steady fuel matters more than the number, so your targets don\'t move with it.': !tr? 'Once a week, same morning. After two weeks your calories follow the trend.': !tr.ready? 'Two weeks between your first and last starts the trend.': `${tr.perWk===0? 'Steady': `${tr.perWk>0?'Up':'Down'} ${fmt(Math.abs(toU(tr.perWk)))} ${unit()} a week`} over ${plural(Math.max(2,Math.round(tr.days/7)),'week')}.${ft.wiNudge? ` Your target moved ${ft.wiNudge>0?'up':'down'} ${Math.abs(ft.wiNudge)} kcal to match.`: ''}`;
-  return `<section class="card weigh"><h2>Weekly weigh-in</h2><div class="wgi"><label><input id="winp" type="number" inputmode="decimal" step=".2" value="${fmt(toU(S.body.lb))}" aria-label="Weight in ${unit()}"><span>${unit()}</span></label><button class="btn mint" data-act="wlog">${n0? 'Update today': 'Log today'}</button></div>
+  return sect('Weekly weigh-in',`<div class="card weigh"><div class="wgi"><label><input id="winp" type="number" inputmode="decimal" step=".2" value="${fmt(toU(S.body.lb))}" aria-label="Weight in ${unit()}"><span>${unit()}</span></label><button class="btn mint" data-act="wlog">${n0? 'Update today': 'Log today'}</button></div>
     ${pts.length>1? trendSVG(pts.map(x=>x.lb),false):''}<p class="note">${esc(t)}</p>
-    ${W.length? `<details class="more"><summary>Your weigh-ins</summary><ul class="wgl">${W.slice(-6).reverse().map(x=>`<li><span>${esc(nice(x.d,{month:'short',day:'numeric'}))}</span><b>${fmt(toU(x.lb))} ${unit()}</b><button class="btn xs ghost" data-act="wdel" data-d2="${x.d}" aria-label="Remove the weigh-in from ${esc(nice(x.d,{month:'short',day:'numeric'}))}">Remove</button></li>`).join('')}</ul></details>`: ''}</section>`; }
+    ${W.length? `<details class="more"><summary>Your weigh-ins</summary><ul class="wgl">${W.slice(-6).reverse().map(x=>`<li><span>${esc(nice(x.d,{month:'short',day:'numeric'}))}</span><b>${fmt(toU(x.lb))} ${unit()}</b><button class="btn xs ghost" data-act="wdel" data-d2="${x.d}" aria-label="Remove the weigh-in from ${esc(nice(x.d,{month:'short',day:'numeric'}))}">Remove</button></li>`).join('')}</ul></details>`: ''}</div>`); }
 function fuelTab(){ const light=appView().progress.diet==='light', dm= light? 'simple': S.prof.dietMode||'off', ft=foodTargets(todayISO()), kg=S.unit==='kg';
   const why= ft.preg? (ft.add? `About ${ft.add} more for this trimester.`: 'Maintenance, with nothing cut back.'): ft.lact? `Includes ${ft.lactAdd} for breastfeeding.`: ft.teen? 'Enough to train, recover and grow.': ft.lose? `About ${Math.max(0,ft.maint-ft.cal+ft.actKcal+ft.burnKcal).toLocaleString()} under maintenance, to lose fat slowly.`: ft.gain? 'About 300 over maintenance, to build.': 'Around maintenance.';
   const ex=[ft.burnKcal? `${ft.burnKcal} for today's workout`: '', ft.actKcal? `${ft.actKcal} for your activity`: ''].filter(Boolean), cell=(v,l)=>`<li><b>${v}</b><span>${l}</span></li>`;
   const tgt=`<div class="ftg"><p><b>${ft.cal.toLocaleString()}</b> kcal a day</p><small>${esc(why)}${ex.length? ` Today adds ${esc(listJoin(ex))}.`: ''}</small><ul>${cell(`${ft.pro[0]} to ${ft.pro[1]} g`,'protein')}${dm==='full'? cell(`${ft.carb} g`,'carbs')+cell(`${ft.fat} g`,'fat'): cell(kg? `${ft.water} L`: `${Math.round(ft.water*33.8)} oz`,'water')+cell(`${ft.fiber} g`,'fiber')}</ul></div>`;
   const fold=(h,t)=>`<details class="more"><summary>${h}</summary><p class="note">${t}</p></details>`;
-  return `<div class="cols"><div><section class="card fuelc"><header><h2>Daily targets</h2>${light? '': `<div class="seg sm" role="group" aria-label="How much to track">${[['off','Off'],['simple','Simple'],['full','Full']].map(([k,n])=>`<button data-act="dietmode" data-v="${k}" aria-pressed="${dm===k}">${n}</button>`).join('')}</div>`}</header>
+  return `<div class="cols"><div><section class="sct">${sch('Daily targets')}<div class="card fuelc">${light? '': `<div class="seg sm wrap"role="group" aria-label="How much to track">${[['off','Off'],['simple','Simple'],['full','Full']].map(([k,n])=>`<button data-act="dietmode" data-v="${k}" aria-pressed="${dm===k}">${n}</button>`).join('')}</div>`}
       ${dm==='off'? '<p class="note">Off. Simple shows calories and protein. Full adds carbs and fat.</p>': tgt}
       ${dm==='off'||light||!appView().tabs.plan? '': `<label class="tgl"><input type="checkbox" data-act="diethome"${S.prof.dietHome!==0?' checked':''}><span><b>Show on Home</b><small>One line under your workout</small></span></label>
       ${calOn()&&!ft.preg&&!ft.lact? `<label class="tgl"><input type="checkbox" data-act="burncred"${S.prof.burnCredit?' checked':''}><span><b>Match food to your workouts</b><small>${S.prof.burnCredit? 'Less on rest days, more after a workout': 'Off: training is averaged into every day'}</small></span></label>`: ''}`}
       ${dm==='off'? '': fold('Why this much protein?','It\'s set from your lean weight: enough to repair and build after lifting. Three or four meals of 25 to 40 g works well: eggs, chicken, Greek yogurt, fish or tofu.')+(dm==='full'? fold('Why carbs?','They refill the energy your muscles train on. Rice, potatoes, oats, fruit and bread all count.'): '')+fold('Why water and fiber?',`About ${ft.fiber} g of fiber and ${kg?ft.water+' L':Math.round(ft.water*33.8)+' oz'} of water a day keeps you full and training well.`)}
       <p class="note sm">${ft.rough?'Add your age and sex in Fitness Profile for a closer estimate. ':''}Estimates, not medical advice.</p>
-      ${dm==='off'? '': srcList(['Calories: Mifflin et al. 1990, American Journal of Clinical Nutrition.','Protein, 1.6 to 2.2 g per kg: Morton et al. 2018, British Journal of Sports Medicine.','Water, fiber and breastfeeding: National Academies Dietary Reference Intakes, 2005.'])}</section></div><div>${weighCard(ft)}</div></div>`; }
+      ${dm==='off'? '': srcList(['Calories: Mifflin et al. 1990, American Journal of Clinical Nutrition.','Protein, 1.6 to 2.2 g per kg: Morton et al. 2018, British Journal of Sports Medicine.','Water, fiber and breastfeeding: National Academies Dietary Reference Intakes, 2005.'])}</div></section></div><div>${weighCard(ft)}</div></div>`; }
 
 /* ---------- Smart Activity Logger (Phase 3: 2-Tap Real-Life Adaptive Coaching) ----------
    Offline catalog of ~28 everyday sports, activities and physical chores with 2024 Adult Compendium MET estimates
@@ -18956,6 +18936,7 @@ document.addEventListener('click',e=>{
     case 'howopen': openHow(); break;
     case 'pmob': { const k=t.dataset.k; S.prof.mob=Object.assign({},S.prof.mob,{[k]:t.dataset.v}); S.prof.mobAt=todayISO(); persist(); render(); reSheet(openMob); } break;
     case 'mobopen': openMob(); break;
+    case 'careopen': openCare(); break;
     case 'mus': openMus(t.dataset.m); break;
     // a muscle: focus on it, hold it where it is, or leave it to Spotter, for the rest of this 4-week block (autopilot.js)
     // how a muscle is treated: a draft in the inspector (health.js) until Apply
@@ -19207,7 +19188,6 @@ document.addEventListener('click',e=>{
     // your build: each change redraws the figure
     case 'bfm': { const b=S.body; if(t.dataset.v==='pic'&&b.bfm!=='pic'){ const ps=picChoices(b,S.prof), now=bodyFat(b,S.prof); b.bf=ps.reduce((x,y)=>Math.abs(y-now)<Math.abs(x-now)?y:x); }
       if(t.dataset.v==='pct'&&!b.bf) b.bf=Math.round(bodyFat(b,S.prof)); b.bfm=t.dataset.v; bodyChanged(); } break;
-    case 'bodyv': ui.bodyV=t.dataset.v; render(); break;
     case 'bfpic': S.body.bfm='pic'; S.body.bf=+t.dataset.v; bodyChanged(); break;
     case 'bshape': { const f=t.dataset.f; S.body[f]= f==='dist'? t.dataset.v: +t.dataset.v; bodyChanged(); } break;
     case 'btune': { const r=t.dataset.r, tu=S.body.tune||(S.body.tune={}); tu[r]=Math.max(-2,Math.min(2,(tu[r]||0)+(+t.dataset.d))); ui.bsel=r; bodyChanged(); } break;
@@ -19216,7 +19196,7 @@ document.addEventListener('click',e=>{
     case 'btab': { ui.btab=t.dataset.v; refreshBuild(); const tb=$('.bbuild .btabs [aria-selected=true]'); if(tb) tb.scrollIntoView({block:'nearest',inline:'nearest'}); } break;
     case 'pdays': S.prof.days=Math.max(2,Math.min(6,S.prof.days+(+t.dataset.d))); persist(); render(); break;
     case 'pmins': ui.planTab='week'; ui.wkT=+t.dataset.v; go('plan'); setTimeout(()=>{ const c=$('#wktime'); c&&c.scrollIntoView({block:'start'}); },60); break;
-    case 'plim': { const a2=S.prof.limits, i=a2.indexOf(t.dataset.v), u=snapshot(); if(i>-1) a2.splice(i,1); else a2.push(t.dataset.v); persist(); render(); if(ui.pq==='limits'&&!$('#sheet').hidden) reSheet(()=>openPQ('limits')); else if(i<0) toast(`Moves that load your ${LIMITS[t.dataset.v].n.toLowerCase()} are now swapped out.`,u); } break;
+    case 'plim': { const a2=S.prof.limits, i=a2.indexOf(t.dataset.v), u=snapshot(); if(i>-1) a2.splice(i,1); else a2.push(t.dataset.v); persist(); render(); if(['limits','care'].includes(ui.pq)&&!$('#sheet').hidden) reSheet(ui.pq==='care'? openCare: ()=>openPQ('limits')); else if(i<0) toast(`Moves that load your ${LIMITS[t.dataset.v].n.toLowerCase()} are now swapped out.`,u); } break;
     case 'sore': { const d=ui.adjD&&!$('#sheet').hidden? ui.adjD: ui.date, v=t.dataset.v; let a2=(S.sore[d]||[]).filter(x=>x!=='none'); if(v==='none') a2=(S.sore[d]||[]).includes('none')? []: ['none']; else { const i=a2.indexOf(v); if(i>-1) a2.splice(i,1); else a2.push(v); }
       if(a2.length) S.sore[d]=a2; else delete S.sore[d]; unlockDay(d); persist(); render(); if(ui.adjD&&!$('#sheet').hidden) reSheet(()=>openTodayAdj(d)); } break;
     case 'feel': { const d=ui.adjD||ui.date; feelSet(d,t.dataset.v); persist(); render(); reTop(); } break;
@@ -19231,7 +19211,7 @@ document.addEventListener('click',e=>{
       const u=snapshot(); S.prof.dow=a2; S.prof.days=a2.length; persist(); render(); reTop(); toast(`Training ${plural(a2.length,'day')} a week.`,u); } break;
     case 'asplit': { const u=snapshot(); S.prof.split=t.dataset.v; persist(); render(); reTop(); toast('Your week is reshaped.',u); } break;
     case 'recstart': startRecovery(ui.date,t); break;
-    case 'ptight': { const a2=S.prof.tight||(S.prof.tight=[]), i=a2.indexOf(t.dataset.v); if(i>-1) a2.splice(i,1); else a2.push(t.dataset.v); persist(); render(); if(ui.pq==='tight'&&!$('#sheet').hidden) reSheet(()=>openPQ('tight')); } break;
+    case 'ptight': { const a2=S.prof.tight||(S.prof.tight=[]), i=a2.indexOf(t.dataset.v); if(i>-1) a2.splice(i,1); else a2.push(t.dataset.v); persist(); render(); if(['tight','care'].includes(ui.pq)&&!$('#sheet').hidden) reSheet(ui.pq==='care'? openCare: ()=>openPQ('tight')); } break;
     case 'sutight': { const a2=ui.setup.d.tight||(ui.setup.d.tight=[]), i=a2.indexOf(t.dataset.v); if(i>-1) a2.splice(i,1); else a2.push(t.dataset.v); render(); } break;
     case 'ball': ui['ball'+t.dataset.k]=!ui['ball'+t.dataset.k]; render(); break;
     case 'focus-t': { const f=t.dataset.f, arr=S.body.focus||(S.body.focus=[]), i=arr.indexOf(f); if(i>-1) arr.splice(i,1); else arr.push(f); persist(); render(); if(ui.pq==='focus'&&!$('#sheet').hidden) reSheet(()=>openPQ('focus')); } break;
@@ -19437,7 +19417,6 @@ document.addEventListener('change',e=>{ const r=e.target; if(r.id==='susex'&&ui.
 // the name of something else you train or play
 document.addEventListener('input',e=>{ const r=e.target; if(!r.dataset||!r.dataset.tro) return; const f=r.dataset.f; if(!['discO','sportO'].includes(f)) return; const v=r.value.slice(0,30);
   if(r.dataset.tro==='su'){ if(ui.setup) ui.setup.d[f]=v; } else { S.prof[f]=v.trim(); persist(); } });
-document.addEventListener('input',e=>{ if(e.target.dataset&&e.target.dataset.ahead) aheadMove(e.target); });
 document.addEventListener('input',e=>{ const r=e.target; if(!r.dataset||!r.dataset.life) return; const v=+r.value, b=lifeBand(v), w=r.closest('.lifes');
   r.style.setProperty('--p',(v-1)/9*100+'%'); r.style.setProperty('--lc',b.c); const c=$('.lifec',w); if(c) c.outerHTML=lifeCard(v); });
 document.addEventListener('input',e=>{ const r=e.target; if(!r.dataset||!r.dataset.range) return; const v=+r.value, w=r.closest('.tsl'); r.style.setProperty('--p',minsPct(v)+'%'); $('output',w).textContent=v; $('small',w).textContent=minsHint(v); });
