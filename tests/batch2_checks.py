@@ -61,7 +61,7 @@ with sync_playwright() as p:
       // Safe moves open in swaps without discipline checkboxes
       S.prof.disc={strength:'main'}; S.prof.sports={}; S.prof.limits=[]; S.prof.stage='';
       S.prof.pfocus='sports'; S.prof.variety='explorer'; GENV++;
-      const openAll = grpOn('yog_warrior_2') && grpOn('bal_barre_plie') && grpOn('rot_band_chop');
+      const openAll = ['yog_warrior_2','bal_barre_plie','rot_band_chop'].every(k=>avail(k,g)&&!limSet(todayISO()).has(k));
       const tradeNote = swapTradeNote('db_bench_press','push_up');
       // 7 Universal Pillars exist & Try-Anything rebalances without dropping weekly targets
       const pillarCount = PILLARS.length;

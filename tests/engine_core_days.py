@@ -13,7 +13,7 @@ RUN="""(()=>{ const bad=[], o={days:0,core:0,over:0,none:0,weeks:0,miss:0}, sh={
  for(const mins of %s) for(const sp of %s) for(const n of %s){ S.prof.mins=mins; S.prof.split=sp; S.prof.dow=DAYMAP[n].slice(); S.prof.days=n; S.gen={}; S.dayx={}; S.missed={}; GENV++;
   for(let w=1;w<%d;w++){ const ws=addD(wkStart(todayISO()),7*w), CD=coreDow(ws), T=autoTargets(ws), V=wkPlanVol(ws), g={}, t={}; o.weeks++; if(!CD.size) o.none++; if([...CD].join()!==[...coreDow()].join()) bad.push(['this week and the usual one differ',mins,sp,n]);
    for(const m of MAIN) if(T[m]){ const k=GRP(m); g[k]=(g[k]||0)+Math.min(V[m]||0,T[m]); t[k]=(t[k]||0)+T[m]; } for(const k in sh) sh[k]+=(g[k]||0)/(t[k]||1);
-   for(const d of wkDates(ws)){ const L=planOf(d).L; if(!L||L.rec) continue; const I=work(itemsFor(d)).filter(x=>phaseOf(x)==='main'), c=I.some(x=>['abs','obliques'].includes(topM(x.ex))), want=CD.has(dowOf(d)); o.days++; o.core+=want; o.miss+=want&&!c; if(minsOf(I.filter(x=>!x.primer))>liftMins()+2) o.over++; if(c!==want) bad.push([want?'missing':'extra',mins,sp,n,DOW[dowOf(d)],L.type]); } } }
+   for(const d of wkDates(ws)){ const L=planOf(d).L; if(!L||L.rec) continue; const I=work(itemsFor(d)).filter(x=>phaseOf(x)==='main'), c=I.some(x=>['abs','obliques'].includes(topM(x.ex))), want=CD.has(dowOf(d)); o.days++; o.core+=want; o.miss+=want&&!c; if(minsOf(itemsFor(d))>mins+3) o.over++; if(c!==want) bad.push([want?'missing':'extra',mins,sp,n,DOW[dowOf(d)],L.type]); } } }
  for(const k in sh) sh[k]=Math.round(100*sh[k]/o.weeks); return {bad:bad.length,first:bad.slice(0,3),...o,sh}; })()"""
 ALL="['auto','full','ul','ppl']"
 with sync_playwright() as p:

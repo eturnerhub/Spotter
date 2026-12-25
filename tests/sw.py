@@ -22,7 +22,7 @@ with sync_playwright() as p:
     # slow drag halfway, screenshot mid-swipe
     pg.mouse.move(330,y); pg.mouse.down()
     for k in range(1,11): pg.mouse.move(330-k*14,y); pg.wait_for_timeout(16)
-    pg.wait_for_timeout(500); pg.screenshot(path='test/sp_sw_mid.png'); pg.mouse.up(); pg.wait_for_timeout(500)
+    pg.wait_for_timeout(500); pg.screenshot(path=_os.path.join(_O,'sp_sw_mid.png')); pg.mouse.up(); pg.wait_for_timeout(500)
     print('after slow 140px drag:', name())
     # fast short flick
     pg.mouse.move(300,y); pg.mouse.down(); pg.mouse.move(250,y,steps=3); pg.mouse.up(); pg.wait_for_timeout(500); print('after fast flick:', name())
@@ -35,8 +35,8 @@ with sync_playwright() as p:
     for k in range(1,15): pg.mouse.move(60+k*14,y); pg.wait_for_timeout(16)
     pg.mouse.up(); pg.wait_for_timeout(500); print('after swipe right:', name())
     # 360 view
-    pg.click('[data-act=sview][data-v=orbit]'); pg.wait_for_timeout(1500); pg.screenshot(path='test/sp_spin1.png')
+    pg.click('[data-act=sview][data-v=orbit]'); pg.wait_for_timeout(1500); pg.screenshot(path=_os.path.join(_O,'sp_spin1.png'))
     sb=pg.query_selector('.stage.orbit').bounding_box(); cy=sb['y']+sb['height']/2
     pg.mouse.move(200,cy); pg.mouse.down(); pg.mouse.move(80,cy,steps=8); pg.mouse.up(); pg.wait_for_timeout(400)
-    print('still on same exercise after spin drag:', name()); pg.screenshot(path='test/sp_spin2.png')
+    print('still on same exercise after spin drag:', name()); pg.screenshot(path=_os.path.join(_O,'sp_spin2.png'))
     print(errs[:3] or 'ok'); b.close()

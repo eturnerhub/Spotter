@@ -5,7 +5,7 @@ import os as _os, sys, io, json, re, colorsys; _T=_os.path.dirname(_os.path.absp
 import pathlib as _pl; _R=_os.path.dirname(_T); _U=_pl.Path(_R,'dist','index.html').as_uri(); _os.makedirs(_os.path.join(_T,'out'),exist_ok=True)
 import numpy as np
 from PIL import Image
-from gl import page, THREE
+from gl import page
 from playwright.sync_api import sync_playwright
 setup=open(_os.path.join(_T,'setup_line.txt')).read().strip(); setup=setup[setup.index('"')+1:setup.rindex('"')]
 W,H=(int(sys.argv[1]),int(sys.argv[2])) if len(sys.argv)>2 else (390,844)
@@ -14,7 +14,7 @@ def ok(c,msg):
     print(('PASS ' if c else 'FAIL ')+msg)
     if not c: bad.append(msg)
 P='#ses .pane:not(.peek) '
-WANT={'warmup':('#F2C94C','#F7D978','#8F6800'),'lifting':('#E65363','#F48A96','#A82034'),'cardio':('#F28430','#FAA868','#B04A04'),'cooldown':('#4EC3F7','#8AD9FC','#0B6696')}
+WANT={'warmup':('#F2C94C','#F7D978','#7D5B00'),'lifting':('#E65363','#F48A96','#A82034'),'cardio':('#F28430','#FAA868','#9C4103'),'cooldown':('#4EC3F7','#8AD9FC','#0B6696')}
 GLOW={'warmup':'#E5A924','lifting':'#D6384E','cardio':'#E06214','cooldown':'#1E9CE0'}
 KEY={'warm':'warmup','main':'lifting','cardio':'cardio','cool':'cooldown'}
 FF="""ms=>{ if(T){ T.end-=ms; if(T.start) T.start-=ms; if(T.swEnd) T.swEnd-=ms; if(T.hold) T.hold.until-=ms; } if(R){ if(R.up) R.st-=ms; else R.end-=ms; if(R.goEnd) R.goEnd-=ms; if(R.goAt) R.goAt-=ms; } onTick(); return 1; }"""
@@ -24,7 +24,6 @@ def ff(pg,ms): E(pg,f"({FF})({ms})"); pg.wait_for_timeout(80)
 def tap(pg,sel,ms=250): pg.click(sel); pg.wait_for_timeout(ms)
 def new(b,scheme='dark',motion='no-preference',scale=2):
     ctx=b.new_context(viewport={'width':W,'height':H},device_scale_factor=scale,has_touch=W<900,is_mobile=W<900,color_scheme=scheme,reduced_motion=motion)
-    ctx.route('https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js', lambda r: r.fulfill(status=200, content_type='application/javascript', body=THREE))
     pg=ctx.new_page(); errs=[]; pg.on('pageerror',lambda e: errs.append(str(e)[:300])); pg.on('console',lambda m: errs.append(m.text) if m.type=='error' else None)
     pg.goto(_U); pg.wait_for_timeout(700); E(pg,setup); pg.wait_for_timeout(200)
     items=[{'id':'sqat01','ex':'goblet_squat','sets':3,'reps':10,'wt':'25'},{'id':'bnch01','ex':'db_bench_press','sets':2,'reps':10,'wt':'25'},{'id':'rowx01','ex':'one_arm_row','sets':3,'reps':10,'wt':'25'}]

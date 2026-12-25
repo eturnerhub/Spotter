@@ -1,12 +1,10 @@
 import os as _os, pathlib as _pl; _T=_os.path.dirname(_os.path.abspath(__file__)); _R=_os.path.dirname(_T); _U=_pl.Path(_R,'dist','index.html').as_uri(); _O=_os.path.join(_T,'out'); _os.makedirs(_O,exist_ok=True)
-# render 3D figures with the CDN script routed to the local copy of three.js
+# a page with 3D turned on (in software), and a picture of any exercise: python3 tests/gl.py ids phases out.png
 import sys
 from playwright.sync_api import sync_playwright
-THREE=open(_os.path.join(_R,'vendor','three.min.js')).read()
 def page(p, w=1100, h=900, dark=False, dpr=1.5):
     b=p.chromium.launch(**({'executable_path':'/usr/bin/google-chrome'} if _os.path.exists('/usr/bin/google-chrome') else {}),args=['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
     ctx=b.new_context(viewport={'width':w,'height':h},device_scale_factor=dpr,color_scheme='dark' if dark else 'light')
-    ctx.route('https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js', lambda r: r.fulfill(status=200, content_type='application/javascript', body=THREE))
     pg=ctx.new_page(); errs=[]; pg.on('pageerror', lambda e: errs.append(str(e)+' @ '+(e.stack or '')[:400])); pg.on('console', lambda m: errs.append(m.text) if m.type=='error' else None)
     return b,ctx,pg,errs
 if __name__=='__main__':
