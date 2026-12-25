@@ -42,9 +42,31 @@ function autoSeq(n,sp){ const st=sp||S.prof.split||'auto';
   if(st==='ul'){ const a=[]; for(let i=0;i<n;i++) a.push(i%2?'lower':'upper'); return a; }
   if(st==='ppl'||st==='bro') return ({3:['push','pull','legs'],4:['push','pull','legs','upper'],5:['push','pull','legs','upper','lower'],6:['push','pull','legs','push','pull','legs']})[n]||['push','pull','legs','push','pull','legs','full'];
   return ({3:['full','full','full'],4:['upper','lower','upper','lower'],5:['upper','lower','push','pull','legs'],6:['push','pull','legs','push','pull','legs']})[n]||['push','pull','legs','push','pull','legs','full']; }
+/* Core gets days of its own. It's last on every day's list, so it was the first thing cut when time ran out: most weeks had none,
+   while everything else got about 85% of its sets. Now it has a set place on two days a week (one when the week is short, three
+   when it's long), with a day between them when there's room, on pull, full body or leg days first. The workout leaves room for
+   it (genDay0) and Your week shows it (weekPick). It keeps away from the days a sport works your middle, and the day before one.
+   ws: that week, with anything set aside for it; without: your usual week */
+const COREP={pull:3,full:3,lower:2.5,legs:2.5}, CORE_MIN=12;
+const abMove=k=>['abs','obliques'].includes(topM(k));   // (back extensions are core too, but not what core's days are for)
+function liftMins(){ const m=S.prof.mins||30; return Math.max(8,m-blockMins(m,false,RX())); }
+// (a round of golf, a day of digging: your middle has had its work)
+const midWorn=G=>!!G&&G.lvl<.5&&['abs','obliques','lower_back'].some(m=>G.ms.has(m));
+function coreDow(ws){ genFresh(); const K='core|'+(ws||''); if(TGTC[K]) return TGTC[K];
+  const dows=trainDows(), n=dows.length, seq=autoSeq(n), lv=ws? mLevel('abs',ws): prioOf('abs')==='focus'? 2: 0, lift=liftMins(), lim=limSet(ws||todayISO()), g=gearOf(ws||todayISO());
+  if(lv===-2||lift<CORE_MIN||!SLOT.core.some(k=>EX[k]&&!EX[k].warm&&!lim.has(k)&&avail(k,g))) return TGTC[K]=new Set();
+  if(seatedOn()) return TGTC[K]=new Set(dows);   // (upper body and core, every time)
+  const w0=ws||wkStart(todayISO()), p=i=>(COREP[seq[i]]||0)-(midWorn(sportGuard(addD(w0,dows[i])))? 8: 0), can=dows.filter((x,i)=>COREP[seq[i]]), L=n*lift, k=Math.min(n,L<50? 1: L<=130? 2: 3);
+  if(lv===2&&can.length>=k) return TGTC[K]=new Set(can);
+  let best=[], top=-1; const go=(a,i)=>{ if(a.length===k){ const x=a.map(j=>dows[j]), gap=k<2? 0: Math.min(...x.map((v,j)=>j? v-x[j-1]: v+7-x[k-1])), v=Math.min(gap,2)*10+gap*2+a.reduce((s,j)=>s+p(j),0); if(v>top){ top=v; best=x; } return; }
+    for(let j=i;j<n;j++) go(a.concat(j),j+1); }; go([],0);
+  return TGTC[K]=new Set(best); }
 // a training day that didn't go to plan: missed, kept as a rest day, changed to another kind, or left with under 60% of its sets done
 function dayOff(d,kind){ const X=S.dayx[d]||{}, t=todayISO(), p=S.progress[d]; if(d<S.since&&!hasWork(d)) return false; if(X.type&&!X.mv&&X.type!==kind) return true; if(d>=t) return false; if(!hasWork(d)) return true;
   const L=planOf(d).L, I=work(itemsFor(d)), n=I.reduce((a,it)=>a+it.sets,0); return !!(L&&ATYPES[L.type]&&L.type!==kind)||I.reduce((a,it)=>a+doneOf(p,it),0)<n*.6; }
+// a core day that went by without any, and wasn't moved whole to another day
+function coreMissed(d){ const t=todayISO(), p=S.progress[d], to=S.missed[d]; if(d>=t||d<S.since) return false; if(to&&to!==d&&(to>=t||hasWork(to))) return false;
+  return !(p&&itemsFor(d).some(it=>abMove(it.ex)&&doneOf(p,it)>0)); }
 function plannedType(d){ const dows=trainDows(), i=dows.indexOf(dowOf(d)); return i<0? null: autoSeq(dows.length)[i]; }
 
 /* ----- the 4-week wave ----- */
@@ -428,11 +450,12 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
   if(SG) for(const m of SG.ms) ready[m]=Math.min(ready[m]==null?1:ready[m],SG.lvl);
   if(AG) for(const m of AG.ms) ready[m]=Math.min(ready[m]==null?1:ready[m],AG.lvl);
   const later=dows.filter(x=>x>dw).map(x=>seq[dows.indexOf(x)]).filter(t=>t);
-  const left=m=>later.filter(t=>ATYPES[t].ms.includes(m)).length;
+  // (core goes by its own days, everything else by what kind of day it is)
+  const CD=coreDow(ws), has=(x,m)=> m==='abs'? CD.has(x): ATYPES[seq[dows.indexOf(x)]].ms.includes(m), left=m=>dows.filter(x=>x>dw&&has(x,m)).length;
   // starting partway through a week: only the days from your first one count toward its targets
-  const wk=m=>{ const all=dows.filter(x=>ATYPES[seq[dows.indexOf(x)]].ms.includes(m)), on=all.filter(x=>addD(ws,x)>=S.since||hasWork(addD(ws,x))); return all.length? (T[m]||0)*on.length/all.length: (T[m]||0); };
+  const wk=m=>{ const all=dows.filter(x=>has(x,m)), on=all.filter(x=>addD(ws,x)>=S.since||hasWork(addD(ws,x))); return all.length? (T[m]||0)*on.length/all.length: (T[m]||0); };
   const urg=m=>Math.max(0,wk(m)-(done[m]||0))/(left(m)+1);
-  const val=t=>ATYPES[t].ms.reduce((a,m)=>a+urg(m)*ready[m],0)/Math.sqrt(ATYPES[t].ms.length);
+  const val=t=>{ const q=ATYPES[t].ms.filter(m=>m!=='abs'); return q.reduce((a,m)=>a+urg(m)*ready[m],0)/Math.sqrt(q.length); };
   // what today trains: what you asked for, else the plan, unless sore muscles or missed days make another the better use of it
   let type= ATYPES[X.type]? X.type: planned||'full';
   if(!ATYPES[X.type]&&d>=today){ const cands=[...new Set(seq)]; let best=cands.sort((a,b)=>val(b)-val(a))[0];
@@ -447,13 +470,17 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
   else if(ATYPES[X.type]&&X.type!==planned&&!X.mv) why.push(`${ATYPES[type].n}, as you asked.`);
   if(seatedOn()&&(type==='lower'||type==='legs'||type==='full')) type='upper';
   const STg=lifeStage(d), seated=seatedOn(), sen=seniorOn(), senCap=seniorCapable(), teen=teenOn(), ad=adaptOf();
-  const baseMs=ATYPES[type].ms, ms=seated? [...new Set(baseMs.filter(m=>SEATED_MAIN.includes(m)).concat('abs'))]: baseMs;
-  const daySlots=seated? [...new Set(ATYPES[type].slots.filter(s=>!['squat','hinge','single','glutes','calves'].includes(s)).concat('core'))]: ATYPES[type].slots;
+  // core's turn: on its own days, on the day one of them moved to, or when the last one this week was missed. A kind of day you
+  // picked yourself keeps to what it trains
+  const base=ATYPES[type], ms0=seated? [...new Set(base.ms.filter(m=>SEATED_MAIN.includes(m)).concat('abs'))]: base.ms, slots0=seated? [...new Set(base.slots.filter(s=>!['squat','hinge','single','glutes','calves'].includes(s)).concat('core'))]: base.slots;
+  const asked0=!!ATYPES[X.type]&&!X.mv, owed=on&&!asked0&&!dows.some(x=>x>=dw&&CD.has(x))&&dows.some(x=>x<dw&&CD.has(x)&&coreMissed(addD(ws,x))),
+    turn= asked0? CD.size>0&&ms0.includes('abs')&&(seated||CD.has(dw)): CD.has(X.mv? dowOf(X.mv): dw)||owed, core1=(a,k)=> turn? (a.includes(k)? a: a.concat(k)): asked0? a: a.filter(x=>x!==k);
+  const ms=core1(ms0,'abs'), daySlots=core1(slots0,'core');
   const cap=S.prof.exp==='new'? 6: 8, en=(X.energy==='lo'? .7: X.energy==='hi'? 1.12: 1), dose={};
   // after a hard day on your feet (or heavy leg activity like walking 18 holes) legs get less; the rest of the week picks it up
   const legE= Math.min(X.hard===2? .6: X.hard===1? .75: 1, AG&&AG.legCut? Math.max(.45,1-AG.legCut): 1);
   // a normal session's share of each muscle's week, even when the week is ahead: what's owed comes on top, up to the cap
-  const slotsIn=m=>Math.max(1,dows.filter(x=>ATYPES[seq[dows.indexOf(x)]].ms.includes(m)||(seated&&m==='abs')).length), asked=!!ATYPES[X.type];
+  const slotsIn=m=>Math.max(1,dows.filter(x=>has(x,m)).length), asked=!!ATYPES[X.type];
   // and never less than a couple of sets for each muscle the day trains: short weeks still cover every main move, and time decides the rest
   for(const m of ms){ const share=(T[m]||0)/(asked? 2: slotsIn(m)), floor=(done[m]||0)>=wk(m)? 0: ['abs','calves'].includes(m)? 1.5: 2; dose[m]=Math.min(cap,Math.max(urg(m),share*.8,floor))*ready[m]*en*(LOWER.includes(m)?legE:1); }
   const mins=X.mins||(S.prof.mins||30)+(T._addMin||0), lowE=X.energy==='lo', lift=Math.max(8,(mins-blockMins(mins,false,R))*(lowE?.8:1)*(X.hard===2?.75:X.hard===1?.85:1)*(STg&&STg.s==='post'? STg.ramp: 1)), phase=W.blk%2;   // building back after birth: applied once, here (sets follow time)
@@ -513,14 +540,22 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
   // how far each muscle is toward this week's target, counting today so far
   const frac=m=>((done[m]||0)+(dose[m]||0)-(rem[m]||0))/Math.max(1,T[m]||1), mOf=slot=>Object.keys(MSLOT).find(m=>MSLOT[m]===slot);
   // the day's moves in order of importance, leaving room for the main lifts' third sets; smaller moves only for muscles still short this week
+  const cored=()=>items.some(x=>abMove(x.ex));
   for(const slot of daySlots){ if(items.length>=8||(items.length>=3&&minsOf(items)>=lift*.65)) break; const m0=mOf(slot); if(m0&&!ANCH_SLOTS.has(slot)&&frac(m0)>=1) continue; add(slot); }
+  // core on its day: a move of its own before anything else gets more sets. When there's no room, the biggest move gives up a set,
+  // and in a short workout core takes the place of the last move
+  // (not after a round of golf or anything else that worked your middle today: the next core day picks it up)
+  if(turn&&!midWorn(AG)&&!cored()){ const keep=rem.abs, give=(x,n)=>{ for(const [mm,ww] of Object.entries(EX[x.ex].m)) rem[mm]=(rem[mm]||0)+ww*n; }; rem.abs=Math.max(rem.abs||0,2); let ok=add('core',1);
+    for(let t=0;t<3&&!ok;t++){ const big=[...items].sort((a,b)=>b.sets-a.sets)[0]; if(!big||big.sets<=2) break; big.sets--; give(big,1); ok=add('core',1); }
+    if(!ok&&items.length>2){ const out=items.pop(); used.delete(out.ex); give(out,out.sets); ok=add('core',1); if(!ok){ items.push(out); used.add(out.ex); give(out,-out.sets); } }
+    if(!ok) rem.abs=keep; }
   // a muscle in focus gets a move of its own on every day that trains it, even when the big lifts already cover its sets
   if(!W.deload) for(const m of focusMs(ws)) if(ms.includes(m)&&MSLOT[m]&&(ready[m]==null||ready[m]>=.6)&&!items.some(x=>topM(x.ex)===m&&!ANCH_SLOTS.has(MSLOT[m]))){ const keep=rem[m]; rem[m]=Math.max(rem[m]||0,3); if(!add(MSLOT[m],1)) rem[m]=keep; }
   // (a muscle you're maintaining keeps its two sets a move: the time goes to the rest)
   const hold=new Set(MAIN.filter(m=>prioOf(m,ws)==='maintain')), foc=new Set(focusMs(ws));
-  // the main lifts get a third set before the day adds more moves
+  // the main lifts get a third set before the day adds more moves (with core already in, they can use all the time that's left)
   // (a lighter week keeps its lower set count: none of the time-filling below runs)
-  if(!W.deload) for(const x of items) if(x.role!=='iso'&&x.sets<3&&!hold.has(topM(x.ex))&&(ready[topM(x.ex)]==null||ready[topM(x.ex)]>=.6)&&!(AG&&AG.legCut>=.3&&LOWER.includes(topM(x.ex)))){ x.sets++; if(minsOf(items)>lift-3){ x.sets--; break; } for(const [mm,ww] of Object.entries(EX[x.ex].m)) rem[mm]=(rem[mm]||0)-ww; }
+  if(!W.deload) for(const x of items) if(x.role!=='iso'&&x.sets<3&&!hold.has(topM(x.ex))&&(ready[topM(x.ex)]==null||ready[topM(x.ex)]>=.6)&&!(AG&&AG.legCut>=.3&&LOWER.includes(topM(x.ex)))){ x.sets++; if(minsOf(items)>lift-(turn?0:3)){ x.sets--; break; } for(const [mm,ww] of Object.entries(EX[x.ex].m)) rem[mm]=(rem[mm]||0)-ww; }
   // time left: a move for whatever is furthest behind today, then extra sets where the need is still open
   for(const m of ms.filter(m=>(rem[m]||0)>=2).sort((a,b)=>rem[b]-rem[a])) if(items.length<8&&minsOf(items)<lift-4) add(MSLOT[m],1);
   // still time: another move from the day's list rather than a fifth set of one (different angles grow a muscle more evenly)
@@ -571,7 +606,7 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
     const it={id:gid(items.length,k),ex:k,sets:Math.max(2,Math.min(3,Math.round(need/hosts/(EX[k].m[m]||1)))),wt:Pz.wt,role:'iso',pg:Pz.pg}; if(Pz.sec) it.sec=Pz.sec; else { it.reps=Pz.reps; it.pr=Pz.reps; }
     let tries=0; while(minsOf(items.concat(it))>lift+1&&tries++<4){ const big=[...items].sort((a,b)=>b.sets-a.sets)[0]; if(!big||big.sets<=2) break; big.sets--; }
     if(minsOf(items.concat(it))<=lift+1){ items.push(it); used.add(k); why.push(`${EX[k].name} works your ${mLow(m)} directly, as you asked.`); } }
-  guard=0; while(minsOf(items)>lift+1&&items.length>1&&guard++<40){ const c=[...items].reverse().find(x=>x.sets>2); if(c) c.sets--; else items.pop(); }
+  guard=0; while(minsOf(items)>lift+1&&items.length>1&&guard++<40){ const c=[...items].reverse().find(x=>x.sets>2); if(c){ c.sets--; continue; } let i=items.length-1; if(turn&&items.length>2&&abMove(items[i].ex)) i--; items.splice(i,1); }
   // Senior Mode: weave in 1 brief balance / gait stability primer (nc:1, never inflates hypertrophy set bars)
   if(sen&&!seated&&!W.deload&&items.length>=1&&!items.some(x=>x.primer)){
     const n0=daysBetween('2024-01-01',d), BAL=['bal_center_balance','yog_tree_pose','bal_foot_doming','bal_tendu_degage'];
