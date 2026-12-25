@@ -64,18 +64,18 @@ function viewMenu(){ const g=gearOf(todayISO()), M=appView().menu, L=look(), lim
 
 const APPFOCUS_S={both:'Workouts and food, side by side', workout:'No food anywhere, just weigh-ins', diet:'Calories, macros and weight', lifting_light_fuel:'Workouts, plus calories and protein on one line'};
 /* Your week: which days you train and how they're split, picked in one place. Each day is its own button and says what it trains.
-   Its dots are push, pull and legs, always in that order, so a row of them reads straight across the week, and the line below
-   only has to count them. The split sits under the days, where a thumb doesn't cover what it changes. (Core isn't one of the
-   dots: it gets a few sets here and there, so no kind of day can promise it.) */
-const DAYT={full:'Full',upper:'Upper',lower:'Lower',push:'Push',pull:'Pull',legs:'Legs'}, trains=(t,g)=>ATYPES[t].ms.some(m=>GRP(m)===g);
-function weekPick(){ const dows=trainDows(), n=dows.length, seq=autoSeq(n), sit=seatedOn(), G=sit? ['push','pull']: ['push','pull','legs'],
+   Its dots are push, pull, legs and core, always in that order, so a row of them reads straight across the week, and the line
+   below only has to count them. The first three follow the kind of day; core has days of its own (coreDow, auto.js). The split
+   sits under the days, where a thumb doesn't cover what it changes. */
+const DAYT={full:'Full',upper:'Upper',lower:'Lower',push:'Push',pull:'Pull',legs:'Legs'};
+function weekPick(){ const dows=trainDows(), n=dows.length, seq=autoSeq(n), sit=seatedOn(), CD=coreDow(), G=['push','pull',...(sit? []: ['legs']),...(CD.size? ['core']: [])], trains=(i,g)=> g==='core'? CD.has(i): ATYPES[seq[dows.indexOf(i)]].ms.some(m=>GRP(m)===g),
     // the first weeks after birth, or stretching only: the days are all alike, and there's nothing to split (word, said aloud, hint)
     alike=stageGentle(todayISO())? ['Gentle','gentle recovery','move']: S.prof.kind==='stretch'? ['Stretch','stretching','stretch']: null, OP=sit? {auto:SPLITN.auto,ppl:'Push and pull'}: SPLITN, sp=OP[S.prof.split]? S.prof.split: S.prof.split==='bro'? 'ppl': 'auto',
     pick=!alike&&new Set(Object.keys(OP).map(k=>autoSeq(n,k).join())).size>1;
-  const day=(x,i)=>{ const t=seq[dows.indexOf(i)], on=!!t; return `<button class="ywd${on?' on':''}" data-act="adow" data-v="${i}" aria-pressed="${on}" aria-label="${DAYS[i]}, ${!on? 'rest': alike? alike[1]: ATYPES[t].n.toLowerCase()}"><b>${x}</b><span class="ywg" aria-hidden="true">${alike? ico('leaf'): G.map(g=>`<i class="g-${g}${on&&trains(t,g)?' on':''}"></i>`).join('')}</span><small>${!on? 'Rest': alike? alike[0]: DAYT[t]}</small></button>`; };
-  const note= n===1&&ui.wkMin? 'Keep at least one day.': n===1&&!alike&&!sit? 'One day a week is always full body.': pick&&sp==='ppl'&&n<3? `${OP.ppl} starts at 3 days a week. Until then, both days are ${ATYPES[seq[0]].n.toLowerCase()}.`: '';
+  const day=(x,i)=>{ const t=seq[dows.indexOf(i)], on=!!t; return `<button class="ywd${on?' on':''}" data-act="adow" data-v="${i}" aria-pressed="${on}" aria-label="${DAYS[i]}, ${!on? 'rest': alike? alike[1]: ATYPES[t].n.toLowerCase()+(CD.has(i)? ' and core': '')}"><b>${x}</b><span class="ywg" aria-hidden="true">${alike? ico('leaf'): G.map(g=>`<i class="g-${g}${on&&trains(i,g)?' on':''}"></i>`).join('')}</span><small>${!on? 'Rest': alike? alike[0]: DAYT[t]}</small></button>`; };
+  const note= n===1&&ui.wkMin? 'Keep at least one day.': n===1&&!alike&&!sit? 'One day a week is always full body.': pick&&sp==='ppl'&&n<3? `${OP.ppl} starts at 3 days a week. Until then, both days are ${ATYPES[seq[0]].n.toLowerCase()}.`: !alike&&liftMins()<CORE_MIN? 'Workouts this short stick to the big lifts. From 20 minutes there\'s room for core.': '';
   return sect(`<span>Your week</span><i> · </i><span>${plural(n,'day')}</span>`,`<div class="card pgc yw${alike?' alike':''}"><div class="yw7" role="group" aria-label="Training days">${DOW.map(day).join('')}</div>
-      ${alike? '': `<p class="ywf">${G.map(g=>`<span class="g-${g}"><i aria-hidden="true"></i>${GRPN[g]} <b>${seq.filter(t=>trains(t,g)).length}×</b></span>`).join('')}<em>a week</em></p>`}
+      ${alike? '': `<p class="ywf">${G.map(g=>`<span class="g-${g}"><i aria-hidden="true"></i>${GRPN[g]} <b>${dows.filter(i=>trains(i,g)).length}×</b></span>`).join('')}<em>a week</em></p>`}
       ${pick? `<div class="seg sm wrap n${Object.keys(OP).length}" role="group" aria-label="How to split the week">${Object.entries(OP).map(([k,x])=>`<button data-act="asplit" data-v="${k}" aria-pressed="${sp===k}">${x}</button>`).join('')}</div>`: ''}
       ${note? `<p class="note sm" role="status">${note}</p>`: ''}</div>`,`Tap a day to ${alike? alike[2]: 'train'} or rest`); }
 // changing one day, or the split, can change what the others train: the ones that did slide their new word in
