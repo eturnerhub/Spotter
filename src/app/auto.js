@@ -435,7 +435,8 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
     // most of today's muscles are sore and the next session trains fresh ones: trade places with it
     const sh=t=>ATYPES[t].ms.filter(m=>ready[m]<.5).length/ATYPES[t].ms.length, nx=later.find(t=>t!==type);
     if(sh(type)>=.5&&nx&&sh(nx)<.25) best=nx;
-    if(best&&best!==type&&(sh(type)>=.5? best===nx||val(best)>val(type)*1.1: val(best)>val(type)*1.35+.5)){ const sm=ATYPES[type].ms.filter(m=>ready[m]<.5);
+    // (on the first training day of the week nothing has had the chance to fall behind, so only sore muscles can change it)
+    if(best&&best!==type&&(sh(type)>=.5? best===nx||val(best)>val(type)*1.1: dows[0]<dw&&val(best)>val(type)*1.35+.5)){ const sm=ATYPES[type].ms.filter(m=>ready[m]<.5);
       why.push(sm.length? `${ATYPES[type].n} was planned, but your ${mList(sm.slice(0,3))} ${vb(sm.slice(0,3),'needs','need')} more rest, so today is ${ATYPES[best].n.toLowerCase()}.`
         : `${ATYPES[best].n} work fell behind this week, so today catches it up instead of ${ATYPES[type].n.toLowerCase()}.`);
       type=best; } }

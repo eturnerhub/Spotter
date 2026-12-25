@@ -362,5 +362,6 @@ Before you hand any change back:
    - **The lineup** on Home holds every part of the workout side by side in one track (`.ltrack`), so it's always as tall as the tallest part and nothing below it moves. A part with more than five moves shows five and scrolls inside (`.lpane.more`). `lineTo(ph)` lights the pill and slides, with no redraw. Its swipe is separate from the Workout and Diet card's.
    - **One dot for a day**: `dayDot(d)` (core.js) says done, now, moved, plan or rest, and Home's calendar, Home's week and Weekly plan all use it. Don't work a day's state out again somewhere else. A past day with anything logged is done.
    - **The week** sits in one bordered section (`.wkc`), the one place cards are inside a box with their name in it, because Ethan asked for it.
+   - **Catching up** needs something to catch up on: on the first training day of a week, only sore muscles can change what the day trains.
    - **Food on Home**: the line under the workout is only for Lifting + light fuel. The "Show on Home" switch is gone.
 13. Later, maybe: a "describe what you want" box that reads plain text with a built-in word list (no paid AI) and turns it into the same settings the buttons change. Buttons stay the main way to use the app.
