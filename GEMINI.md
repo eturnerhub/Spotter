@@ -36,7 +36,7 @@ GitHub (`eturnerhub/Spotter`) is the only home: `main` is the source, `gh-pages`
 - Plain words (Ethan, Dec 25): everyone should understand every word the first time. Headings say what's under them, with no clever names, gym slang or metaphors. "Exercises", not "moves"; "personal records", not "bests"; never "cleanly" or "asks for". Item 24 lists the names already settled.
 - Tone: a calm coach. Short, plain sentences. "Less reading, more looking": prefer a picture, a bar or a chip over a paragraph.
 - No text may be cut off at any screen size: 320x640, 390x844, 844x390 landscape, 1280x800 desktop.
-- No icon redesign work. Ethan disliked every attempt; leave the icons as they are.
+- No icon redesign work. Ethan disliked every attempt; leave the icons as they are. The brand mark (item 26) is his own design and locked: never change its shapes.
 - When a person's choice works against their goal (for example less cardio while trying to lose fat), the app must tell them the cost before going along with it, then respect their choice.
 - The workout screen stays front and center. Its one big button sits under the card, right where a thumb rests (Ethan, Dec 22), with the small links below it so it's never against the bottom edge.
 - Batch changes and ship them together instead of many small updates.
@@ -48,10 +48,11 @@ GitHub (`eturnerhub/Spotter`) is the only home: `main` is the source, `gh-pages`
 ```
 build.py            joins src/ into dist/index.html
 build_app.py        turns dist/index.html into the standalone app in app/
-appkit/             draws the app icons (uses Playwright)
+appkit/             draws the app icons from src/brand.svg (uses Playwright)
 vendor/             three.min.js and the Archivo font: build.py puts them in the page, build_app.py makes them files again
 dist/index.html     the current build (matches src/)
 src/index.tpl.html  page shell: markup, the oldest styles, and placeholders /*FONT*/ /*THEME*/ /*THREE*/ /*DATA*/ /*FIG*/ /*APP*/ <!--app-->
+src/brand.svg       the brand mark, the only drawing of it (item 26)
 src/theme.css       the older styles, by screen
 src/looks.css       the look: 8 themes as lists of colors, 5 heat maps, background glow and patterns, card finishes (items 20 and 21)
 src/screens.css     layout of the pages and sheets as they are now. Loaded last, so it wins
@@ -160,6 +161,7 @@ Tests run against `dist/index.html`, so build first. Opened from a `file:` URL, 
 | `python3 tests/ses2.py 390 844 tests/out/ses2.png` | the position swap flow |
 | `python3 tests/setup_checks.py` | setup from the first tap to the first workout for five people at four sizes, sizes and ages that can't be right, the food safety rules, and the life stage page (PASS/FAIL lines, then BAD; about 4 minutes) |
 | `python3 tests/audit_checks.py [saves engine teen taps leaks screens offline] [--quick]` | item 25: old and broken saves, thousands of days for hundreds of people, Teen Mode without calories, taps at random, nothing left running, every screen readable in three themes with nothing overlapping at four sizes, and nothing from the web (PASS/FAIL lines, then BAD; about 17 minutes, `screens` is 11 of them) |
+| `python3 tests/brand_checks.py` | item 26: the brand mark in the header, on the welcome screen and in every app icon, in the workout and food colors |
 | `python3 tests/walk.py OUTDIR [theme] [WxH] [pattern]` | pictures of every page, sheet and state (about 190), or the ones whose names match |
 | `python3 tests/aud.py` | cut-off text audit at 4 sizes (one known harmless hit: `div#live.sr`, a screen-reader element) |
 | `python3 tests/eng.py hit,short,quit,cardiofail` | engine simulation: logs weeks of workouts in each mode and prints what the engine builds next |
@@ -398,4 +400,8 @@ Before you hand any change back:
    - **Colors.** `--soft-1`, `--soft-2` and `--soft-3` are the see-through words, `--ink-2` the words on a picked card, `--on-bright` the words on a bright fill, `--scrim` what goes behind a sheet. `--deep` darkens a chip's own color in a light theme. Every word is at least 4.5 to 1 against what's behind it (3 to 1 when it's large): `audit_checks.py screens` measures it from the pixels in Daylight, Synth Pulse and Kinetic Carbon.
    - **A card's background starts at its border** (`background-origin:border-box` for everything), or a gradient starts over under the bottom edge and shows as a colored line.
    - **Gone:** the Claude account sync, the old focus for one week (`S.focus`, `focusPlan`), about 185 style rules no screen used, and the three.js and font downloads. `ui.celeF` looks unused, but the tests jump ahead with it.
+26. The brand mark (Dec 25). Test: `tests/brand_checks.py`.
+   - `src/brand.svg` is the one drawing: a ring and a hollow S, each in two halves, workouts and food. `build.py` puts it in the page's header and in `brandMark(id)` (icons.js); `appkit/` draws the app icons from it. Give every copy on screen its own `id`: a glow inside something hidden can't light another copy.
+   - Its colors are `--accent-workout` and `--accent-diet` (looks.css), with a deeper pair for Daylight, and `--spotter-ring-track` for the ring behind. Change a token and that half of the mark follows. The app icons are pictures, so they keep the brand's own purple and cyan.
+   - An app already on a home screen may keep its old icon until it's added again. That's the phone's choice, not a bug.
 13. Later, maybe: a "describe what you want" box that reads plain text with a built-in word list (no paid AI) and turns it into the same settings the buttons change. Buttons stay the main way to use the app.
