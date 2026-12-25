@@ -85,8 +85,8 @@ function needsDeload(ws){ let bad=0, all=0;
   // never two light weeks in a row
   const prev=addD(ws,-7), st=S.light.start||wkStart(S.since), n=Math.floor(daysBetween(st,prev)/7);
   return !(S.light.every4&&n%4===3); }
-const WAVEN=['Settling in','Building','Peak week','Lighter week'];
-const waveName=W=> W.deload? 'Lighter week': W.wib===3? 'Holding strong': WAVEN[W.wib];
+const WAVEN=['Easier start','More sets','Most sets','Lighter week'];
+const waveName=W=> W.deload? 'Lighter week': W.wib===3? 'Same sets': WAVEN[W.wib];
 
 /* ----- caches: everything here is worked out again whenever your data changes ----- */
 var GENV=GENV||0;   // bumped on every save (see persist), so two saves in the same millisecond still refresh
@@ -532,7 +532,7 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
     // bodyweight auto-scaling step-down: if a non-loaded tree move struggled last session, step cleanly to its prereq tier
     if(EX[k]&&EX[k].tree&&avail(k,g)==='bw'&&treeStruggled(k,d)){
       const pv=treePrevValid(k,g,lim);
-      if(pv&&!used.has(pv)){ why.push(`Stepped down from ${EX[k].name} to ${EX[pv].name} after a tough last session so your reps stay clean.`); k=pv; }
+      if(pv&&!used.has(pv)){ why.push(`Stepped down from ${EX[k].name} to ${EX[pv].name} after a tough last session, so you can hit every rep with good form.`); k=pv; }
     }
     // Autopilot: outgrown the heaviest weight here for this one, so a harder version of it takes over from this week
     { const old=pinned? null: Object.keys(S.autoKeep.ex).find(x=>(STEP_UP[x]||[]).includes(k)&&active.includes(x)); if(old) k=old; }
@@ -623,7 +623,7 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
     if(bk){ const e=EX[bk], it={id:gid(items.length,bk),ex:bk,sets:1,wt:'bw',role:'iso',primer:1,nc:1,pg:['hold','balance']};
       if(e.type==='time') it.sec=e.def.sec||25; else { it.reps=e.def.reps||10; it.pr=it.reps; }
       items.unshift(it); used.add(bk);
-      why.push(`${e.name} opens before lifting: a brief balance primer that stays separate from your weekly muscle sets.`); } }
+      why.push(`${e.name} comes before lifting: a short balance exercise. It doesn't count toward your weekly sets.`); } }
   // 80/20 Variety Dial: crisp, low-fatigue athletic/skill primer before lifting (nc:1 so it never inflates hypertrophy sets)
   { const vr=varietyOf(), pf=pfocusOf(), n0=daysBetween('2024-01-01',d);
     const wantPr= !W.deload&&!X.hard&&!R.cardio.low&&!seated&&lift>=22&&items.length>=2&&!items.some(x=>x.primer||(EX[x.ex]&&EX[x.ex].pw&&EX[x.ex].nc))
@@ -635,7 +635,7 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
       if(pk){ const Pz=presc(pk,'iso',d,g,{phase,deload:false,energy:X.energy});
         const it={id:gid(items.length,pk),ex:pk,sets:2,wt:'bw',role:'iso',primer:1,pg:Pz.pg,reps:Pz.reps||6,pr:Pz.reps||6};
         items.unshift(it); used.add(pk);
-        why.push(`${EX[pk].name} opens before lifting: crisp low-fatigue primer that stays separate from your weekly muscle sets.`); } } }
+        why.push(`${EX[pk].name} comes before lifting: a quick exercise to wake your legs up. It doesn't count toward your weekly sets.`); } } }
   // 3-rule science-first + station-clustered sequencing (physiological tiers -> station clustering -> same-station interleaving)
   for(const it of items) stampLevel(it,g,d);
   const ordered=sequenceWorkout(items);
@@ -648,16 +648,16 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
   if(missed.length&&d>=today) why.push(`You missed ${listJoin(missed.map(x=>nice(x,{weekday:'long'})))}, so ${missed.length>1?'their':'its'} work is spread over the days left this week.`);
   if(sore.length) why.push(`Nothing today loads your sore ${mList(sore.slice(0,4))}.`);
   const dnIt=items.find(x=>x.pg&&x.pg[0]==='down');
-  if(dnIt&&!W.deload) why.push(`${EX[dnIt.ex].name} ${/reps$/.test(dnIt.pg[1])? 'asks for fewer reps': 'goes a step lighter'}: last time fell short of the target. Clean reps at a weight you control build you faster than grinding out bad ones${/slow/.test(dnIt.pg[1])?', and going slow keeps the lighter weight challenging':''}.`);
-  for(const u of upd) if(items.some(x=>x.ex===u.to)) why.push(`${EX[u.to].name} takes over from ${EX[u.from].name}: ${u.did} was clean, and this one asks more of the same weight.`);
+  if(dnIt&&!W.deload) why.push(`${EX[dnIt.ex].name} ${/reps$/.test(dnIt.pg[1])? 'has fewer reps today': /help$/.test(dnIt.pg[1])? 'uses a stronger band today': /band$/.test(dnIt.pg[1])? 'uses a lighter band today': 'is a step lighter today'}: last time you fell short of the target. Good reps at a weight you control build you faster than struggling through bad ones${/slow/.test(dnIt.pg[1])?', and going slow keeps the lighter weight challenging':''}.`);
+  for(const u of upd) if(items.some(x=>x.ex===u.to)) why.push(`${EX[u.to].name} takes over from ${EX[u.from].name}: you ${u.said}, and this one builds more strength using the same weight.`);
   const upIt=items.find(x=>x.pg&&x.pg[0]==='up');
   if(upIt&&!W.deload) why.push(upWhy(upIt));
   if(W.deload) why.push(W.auto? 'A lighter week: your sets fell short often lately, a sign fatigue is building. Fewer sets at slightly lighter weights let you recover and come back stronger.'
     : 'A lighter week: fewer sets and slightly lighter weights after three building weeks. Your body catches up and the next block starts stronger.');
-  else if(W.wib===0&&W.blk>0&&d<=addD(ws,3)){ const [a,b]=repRange('anchor','',phase); why.push(`New block: some big lifts change for fresh variations, and the reps move to ${a} to ${b} ${phase?'for strength':'for size'}.`); }
+  else if(W.wib===0&&W.blk>0&&d<=addD(ws,3)){ const [a,b]=repRange('anchor','',phase); why.push(`A new 4-week block starts today. Some big lifts change, and the reps move to ${a} to ${b} ${phase?'to build strength':'to build muscle'}.`); }
   if(!why.length){ const more=items.filter(x=>x.pg&&x.pg[0]==='more').length, nw=items.filter(x=>x.pg&&x.pg[0]==='new').length;
-    why.push(nw>=items.length-1? 'New moves today. Pick a weight you could lift two or three more times than asked, and the next session builds from what you log.'
-      : more? `${more===1?'One move asks':more+' moves ask'} for a little more than last time. Beat ${more===1?'it':'them'} and ${items.filter(x=>x.pg&&x.pg[0]==='more').every(x=>+x.wt>0)? 'the weight goes up next': 'the target goes up next'}.`
+    why.push(nw>=items.length-1? 'New exercises today. Pick a weight you could lift two or three more times than asked, and the next session builds from what you log.'
+      : more? `${plural(more,'exercise')} ${more===1?'is':'are'} ready for a step up today. Hit your ${more===1?'target':'targets'} to progress next session.`
       : `${ATYPES[type].n} today: the muscles it works have had the most rest and are the furthest behind on this week's sets.`); }
   if(SG) why.push(...SG.why);
   if(AG) why.push(...AG.why);
@@ -665,9 +665,9 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
   if(X.per==='c') why.push('Cramps today: lighter sets, easy steady cardio, and stretches that relax your belly and lower back. Moving tends to ease period pain, and warmth helps too.');
   else if(X.per==='e') why.push('A low-energy day: fewer sets, and no weight increases. Showing up still counts.');
   else if(X.energy==='lo') why.push('Low energy today: fewer sets, and no weight increases. Showing up still counts.');
-  if(X.hard) why.push(X.hard===2? 'A brutal day at work: lighter legs, no heavy low-back moves, and extra decompression at the end.': 'A long day on your feet: lighter legs today, and extra calf and low-back stretches at the end.');
+  if(X.hard) why.push(X.hard===2? 'A brutal day at work: lighter legs, no heavy lower-back exercises, and extra back stretches at the end.': 'A long day on your feet: lighter legs today, and extra calf and low-back stretches at the end.');
   const BI= d>=today? breakIn(d,items): null; if(BI) why.unshift(`${BI.text}.`);
-  if(!fp.length&&useNew&&items.some(it=>exUsesDelta(it.ex,delta,g,baseG))) why.unshift(`Adapted for ${g.name} — prioritizing newly available ${deltaSummary(delta)} for today.`);
+  if(!fp.length&&useNew&&items.some(it=>exUsesDelta(it.ex,delta,g,baseG))) why.unshift(`Adapted for ${g.name}: today puts its ${deltaSummary(delta)} first.`);
   else if(!fp.length&&delta.size&&!useNew&&baseG) why.unshift(`Keeping your ${baseG.name} exercises at ${g.name} today so you can track your usual progression.`);
   if(seated) why.unshift('Seated / Wheelchair Mode: upper-body and core session with seated-accessible warm-up and cardio.');
   else if(ad==='one_arm') why.unshift(`One-Arm Mode (${S.prof.adaptSide==='l'?'Left':'Right'}): upper-body lifts tailored for single-arm training; lower body trains normally.`);

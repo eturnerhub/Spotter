@@ -23,7 +23,7 @@ function coachNotes(d){
     return notes; }
   const past=L.filter(x=>x.d<d);
   if(!past.length) notes.push('First workout. Pick weights you could lift a few more times than asked. I\'ll help you adjust from there.');
-  else { const gap=daysBetween(past[past.length-1].d,d); if(gap>=6) notes.push(`It has been ${gap} days. Keep the weights where they were and focus on clean reps; you'll be back in stride quickly.`); }
+  else { const gap=daysBetween(past[past.length-1].d,d); if(gap>=6) notes.push(`It has been ${gap} days. Keep the weights where they were and focus on good form. Your strength comes back quickly.`); }
   if(r.light) notes.push('Light day: 2 sets each. Easier days are part of the plan, not a step back.');
   const sw=items.filter(x=>x.auto&&x.auto.why==='gear');
   if(sw.length) notes.push(`You're on ${g.name}, so I swapped ${EX[sw[0].auto.from].name} for ${EX[sw[0].ex].name}${sw.length>1?` and ${sw.length-1} more`:''}.`);
@@ -58,7 +58,7 @@ function coachWhisper(d,said){ const r=planOf(d); if(!r.L) return '';
   const h=`${ico('spark')}<b>${esc(all[0])}</b>`, rest=all.slice(1,3); return rest.length? `<details class="cwhisp"><summary>${h}<i class="chev" aria-hidden="true">›</i></summary>${rest.map(t=>`<p>${esc(t)}</p>`).join('')}</details>`: `<div class="cwhisp">${h}</div>`; }
 // things to tell Spotter before the workout: a slim row above it, so they're seen without pushing the workout down
 function checkIns(d){ const today=todayISO(), p=S.progress[d], rows=[]; if(d!==today||(p&&logCount(p))) return '';
-  if(S.prof.done&&!Object.keys(S.prof.mob||{}).length) rows.push(['body','Tell Spotter how you move','Three quick checks','data-act="mobopen"']);
+  if(S.prof.done&&!Object.keys(S.prof.mob||{}).length) rows.push(['body','Do your Mobility Check','Three quick questions','data-act="mobopen"']);
   else if(mobDue()){ const k=Object.keys(POS).find(x=>['tight','weak','hard'].includes(mobOf(null,x))); rows.push(['body',`Recheck ${POS[k].n.toLowerCase()}`,'Three weeks in. Easier now?',`data-act="pq" data-q="${k}"`]); }
   const T=tmpOn(d); if(T) rows.push([S.gear.sets[T.g].icon||'custom',`${S.gear.sets[T.g].name} ${T.to===d?'today':'through '+nice(T.to,{weekday:'long'})}`,`Then back to ${S.gear.sets[S.gear.def].name}. Tap to change or end it`,'data-act="gearpick"']);
   return rows.map(([ic,h,t,go])=>`<button class="ckin" ${go}>${ico(ic)}<span><b>${esc(h)}</b><small>${esc(t)}</small></span><i class="chev" aria-hidden="true">›</i></button>`).join(''); }
@@ -130,7 +130,7 @@ function viewToday(){
   if(p.n&&d<today&&!p.fin&&!items.some(x=>p.l&&p.l[x.id]&&p.l[x.id].length)) return strip+`<div class="tview">${loggedCard(d)}</div>`;
   SES= sesLive(d)? d: null;   // the workout itself opens on its own layer (sessionView) over this page
   if(p.fin){ const s=daySummary(d), mins=p.s? Math.max(1,workMins(p)): 0, kc=calOn()? burnDay(d).kcal: 0;
-    const line= s.bests.length? `New best on ${listJoin(s.bests.slice(0,2).map(b=>exLow(b.it.ex)))}. That's real progress.`: s.sets>=s.total? 'Every set done. Recovery starts now: eat well and sleep.': `${s.sets} of ${s.total} sets. Showing up is the part that counts most.`;
+    const line= s.bests.length? `New personal record on ${listJoin(s.bests.slice(0,2).map(b=>exLow(b.it.ex)))}. That's real progress.`: s.sets>=s.total? 'Every set done. Recovery starts now: eat well and sleep.': `${s.sets} of ${s.total} sets. Showing up is the part that counts most.`;
     const wo=`<section class="hero done hhero">${scene('done')}<p class="hgr ok">${ico('check')}Done</p><h1>${esc(dayTitle(d))}</h1>${heroStats([[s.sets,'sets'],s.lbs?[Math.round(toU(s.lbs)).toLocaleString(),unit()]:[s.reps,'reps'],mins?[mins,'min']:0,kc>=5?[kcalTxt(kc),'kcal est.']:0])}<p class="hline">${esc(line)}</p>
         ${hRow(hAct('data-act="golive"','list','Open it','Every set'),hAct('data-act="reopen"','restart','Reopen','Add more'),hActivity(d))}</section>`;
     return strip+`<div class="tview">${homeHeroDeck(d,wo)}${actBanner}${fuelStrip(d)}
@@ -138,7 +138,7 @@ function viewToday(){
       <section class="card">${ttl('check','What you did','good')}<ul class="flog">${s.rows.map(x=>`<li><b>${esc(EX[x.logs[0].e].name)}</b><span>${esc(logTxt(null,x.logs))}</span></li>`).join('')}</ul></section></div>`; }
   // ready to start
   const v=loVol(items), top=Object.entries(v).filter(([m])=>MAIN.includes(m)).sort((a,b)=>b[1]-a[1]).slice(0,4), rec=!!r.L.rec, nEx=items.filter(x=>!exOf(x).warm).length, kc=calOn()? burnPlan(items): 0, easy=r.light||(r.L.A&&r.L.A.W&&r.L.A.W.deload);
-  const st= rec? [[minsOf(items),'min'],[items.length,'moves']]: [[minsOf(items),'min'],[total,'sets'],[nEx,nEx===1?'move':'moves']]; if(kc>=5) st.push([kcalTxt(kc),'kcal est.']);
+  const st= rec? [[minsOf(items),'min'],[items.length,'exercises']]: [[minsOf(items),'min'],[total,'sets'],[nEx,nEx===1?'exercise':'exercises']]; if(kc>=5) st.push([kcalTxt(kc),'kcal est.']);
   const wo=`<section class="hero lit hhero"><p class="hgr">${greet(d)}${easy?', a lighter week':''}</p><h1>${esc(dayTitle(d))}</h1>${heroStats(st)}
       ${movedHere(d)}
       ${top.length?`<div class="hmap"><div class="hbody tmb">${bodySVG(v,5)}</div><ul class="hmus">${top.map(([m,val])=>`<li><button class="hmb" data-act="mus" data-m="${m}"><i style="background:${heat(Math.min(1,val/5))}"></i><span>${esc(mName(m))}</span><small>${fmt(val)} ${fmt(val)==='1'?'set':'sets'}</small></button></li>`).join('')}</ul></div>`:''}
@@ -171,7 +171,7 @@ function skillReadyCards(d,items){ const g=gearOf(d), lim=limSet(d), p=S.progres
     if(ui.treeDismiss&&ui.treeDismiss[it.ex]===d) continue;
     const ev= it.treeUp? {state:'up',target:it.treeUp}: treeEval(it.ex,d,g,lim);
     if(ev.state==='up'&&ev.target&&EX[ev.target]&&!items.some(x=>x.ex===ev.target)){
-      out.push(`<div class="tupcard"><div class="tupt"><span class="tbadge">${esc(treeBadge(ev.target))}</span><b>Ready for next step: ${esc(EX[ev.target].name)}</b><small>You hit the clean target on ${esc(ex.name)}. Level up whenever you feel ready.</small></div><div class="tupb"><button class="btn mint sm" data-act="skillgo" data-id="${it.id}" data-ex="${ev.target}" data-d2="${d}">Try ${esc(EX[ev.target].name)}</button><button class="btn ghost sm" data-act="skillstay" data-ex="${it.ex}" data-d2="${d}">Stay here</button></div></div>`); }
+      out.push(`<div class="tupcard"><div class="tupt"><span class="tbadge">${esc(treeBadge(ev.target))}</span><b>Ready for next step: ${esc(EX[ev.target].name)}</b><small>You hit every rep of your ${esc(ex.name)} target. Move up whenever you feel ready.</small></div><div class="tupb"><button class="btn mint sm" data-act="skillgo" data-id="${it.id}" data-ex="${ev.target}" data-d2="${d}">Try ${esc(EX[ev.target].name)}</button><button class="btn ghost sm" data-act="skillstay" data-ex="${it.ex}" data-d2="${d}">Stay here</button></div></div>`); }
   }
   return out.join(''); }
 // Today's Workout visual showcase: phase flow tabs (defaulting to Lifting so key moves lead) + 2-column muscle-tinted exercise cards
@@ -188,7 +188,7 @@ function planList(d,items){ const NG=breakIn(d,items), parts=[]; for(const it of
   // every part side by side in one track, so they all share the height of the tallest: moving between them moves nothing below.
   // A part with more than five moves shows five and scrolls inside
   const many=parts.some(x=>x.its.length>5);
-  return skillReadyCards(d,items)+`<section class="wdeck" aria-label="Today's workout moves"><div class="wdeck-h"><h3>${d===todayISO()?"Today's":esc(nice(d,{weekday:'long'}))+"'s"} lineup</h3><span class="wdeck-n">${plural(items.length,'move')}</span></div>
+  return skillReadyCards(d,items)+`<section class="wdeck" aria-label="Today's exercises"><div class="wdeck-h"><h3>${d===todayISO()?"Today's":esc(nice(d,{weekday:'long'}))+"'s"} lineup</h3><span class="wdeck-n">${plural(items.length,'exercise')}</span></div>
     <div class="wflow" role="tablist" aria-label="Workout phases">${tabs}</div>
     <div class="lvp"><div class="ltrack${many?' many':''}" data-n="${parts.length}" data-at="${at}" style="transform:translate3d(${-100*at}%,0,0)">${parts.map(({ph,its},i)=>`<div class="lpane${its.length>5?' more':''}" data-ph="${ph}"${i===at?'':' inert'}><ol class="lineup" ${phA(ph)}>${rows(ph,its)}</ol></div>`).join('')}</div></div></section>`; }
 // to another part of the lineup: its pill lights up at once and the rows slide over (.ltrack, screens.css)
@@ -579,13 +579,13 @@ function curItem(items,p){ if(ui.active==='fin') return null; let it=items.find(
 function setLabel(it,done){ if(exOf(it).type==='time') return `Start set ${done+1} · ${it.sec} sec`; return it.sets>1? `Set ${done+1} of ${it.sets} done`: 'Done'; }
 /* one exercise fills the screen without scrolling: what to do at the top, the stage in the middle (the moving figure,
    or a big timer while a timed set or a rest runs, or the set editor), and the sets with the main button at the bottom */
-const CAL_CUE='Machine and cable weights vary by gym — pick a weight that leaves ~2 reps in reserve; Spotter locks onto your number after Set 1.';
+const CAL_CUE='Weights feel different on every machine. Pick one you could lift about 2 more times than asked. Spotter uses it from your first set on.';
 function calNote(it,p,d){ const ld=(NEED[it.ex]||{}).load; if((ld!=='stack'&&ld!=='mach')||it.lv) return '';
   if(doneOf(p,it)>0) return ''; return lastExp(it.ex,d)? '': CAL_CUE; }
 function skillCue(it,p,d){ const ex=exOf(it); if(!ex||!ex.tree||it.wt!=='bw'||it.ad||doneOf(p,it)>0) return '';
   const ev= it.treeUp? {state:'up',target:it.treeUp}: treeEval(it.ex,d,gearOf(d),limSet(d));
   if(ev.state==='up'&&ev.target&&EX[ev.target]) return `Ready for next step: ${EX[ev.target].name}. Open Swap anytime to try it.`;
-  if(ev.state==='down'&&ev.target&&EX[ev.target]) return `Last session felt tough — ${EX[ev.target].name} is an easier step in Swap if you want cleaner reps.`;
+  if(ev.state==='down'&&ev.target&&EX[ev.target]) return `Last session felt tough. ${EX[ev.target].name} is an easier step: open Swap to use it.`;
   return ''; }
 function paneFor(it,items,p,d){
   const ex=exOf(it), timing=T&&T.id===it.id&&T.date===d, pane=ui.pane==='swap'? 'watch': ui.pane||'watch';
@@ -597,7 +597,7 @@ function paneFor(it,items,p,d){
   const tm= fins? null: cele? TM_END: tmState(it,d), v=noPose(it.ex)? 'both': sesView(it.ex), spin= pane==='watch'&&v==='orbit', cur= pane==='steps'? 'steps': spin? 'orbit': 'both';
   // a recovery item has its card in place of the figure, and no 360° view
   const opts= noPose(it.ex)? [['both','Picture'],['steps','Steps']]: [['both','Two views']].concat(GLOK()?[['orbit','360°']]:[]).concat([['steps','Steps']]);
-  const seg=`<div class="vseg" role="group" aria-label="How to show the move">${opts.map(([k,l])=>`<button data-act="sview" data-v="${k}" aria-pressed="${cur===k}">${l}</button>`).join('')}</div>`;
+  const seg=`<div class="vseg" role="group" aria-label="How to show the exercise">${opts.map(([k,l])=>`<button data-act="sview" data-v="${k}" aria-pressed="${cur===k}">${l}</button>`).join('')}</div>`;
   const fig= pane==='steps'? stepsStage(it.ex,1)
     : noPose(it.ex)? `<div class="fbox stage rec">${figSVG(it.ex)}<span class="phase">${esc(ex.tempo||'')}</span></div>`
     : `<div class="fbox stage${spin?' orbit':''}" data-anim="${it.ex}"${spin?` data-yaw="${ui.yaw}" data-auto="1"`:''}>${figSVG(it.ex,0,'',v)}<span class="phase"></span>${spin?'<span class="spinhint">Drag to turn</span>':''}</div>`;
@@ -653,12 +653,12 @@ function skipStation(id,d){ d=d||ui.date; const items=itemsFor(d), p=S.progress[
   persist();
   sfx('next');
   render();
-  toast(`${EX[cur.ex].name} moved later — ${EX[pick.ex].name} up next.`,()=>{ u(); ui.active=prevAct; if(R&&R.date===d&&R.nid===pick.id){ R.nid=cur.id; R.next=EX[cur.ex].name; } render(); });
+  toast(`${EX[cur.ex].name} moved later. ${EX[pick.ex].name} is next.`,()=>{ u(); ui.active=prevAct; if(R&&R.date===d&&R.nid===pick.id){ R.nid=cur.id; R.next=EX[cur.ex].name; } render(); });
   return true; }
 const actKey=(it,p,d)=> finOn(it,d)? 'f': celeOn(it,d)? 'g': T&&T.id===it.id&&T.date===d? 't'+T.phase+(T.paused?'p':''): R&&R.date===d&&!R.up? 'r'+(R.paused?'p':''): doneOf(p,it)>=it.sets? 'n': flowOf(it,d,p)==='ready'? 's': 'g';
 // why a move was swapped on its own: your equipment, a move you set aside, a position that's out of reach for now, or a limit
 function autoWhy(it){ const f=it.auto.from, n=EX[f].name, no=(S.pref.no||{})[f];
-  return it.auto.why==='gear'? `swapped for your equipment (was ${n})`: no? `swapped: you ${no==='hurt'?'said it hurt':'set it aside'} (was ${n})`
+  return it.auto.why==='gear'? `swapped for your equipment (was ${n})`: no? `swapped: you ${no==='hurt'?'said it hurt':'left it out'} (was ${n})`
     : posFor(f)&&posLim(S.prof).includes(f)? `swapped for an easier position for now (was ${n})`: `swapped for your limits (was ${n})`; }
 /* quick edit for one logged set: reps and weight (or seconds), right above the button */
 function wSteps(it,d){ const g=gearOf(d), own=ownW(it.ex,g), ex=exOf(it), o=[];
@@ -679,7 +679,7 @@ function qEditor(it,p,E){ const lg=logOf(p,it,E.k)||{}, timed=lg.s!=null, ws=wSt
     + (dp.length<3? `<button class="qadd" data-act="qpadd">${PM(1)}<span>${dp.length?'Switched weights again? Add another part':'Switched weights mid-set? Add the rest of the set'}</span></button>`: '');
   return `<div class="qedit" role="group" aria-label="${cardioIt(it)?'Round':'Set'} ${E.k+1}"><div class="qh"><p><b>${cardioIt(it)?'Round':'Set'} ${E.k+1}</b><small>${esc(repNote(it,lg,E))}</small></p><button class="btn xs ghost qnd" data-act="qdel">Not done</button></div>
     <div class="qpt">${dp.length?'<p class="qpl"><b>Started with</b></p>':''}${main}</div>${parts}
-    <button class="btn go qsave" data-act="qok">${E.adv?(E.adv==='fin'?'Save and finish':'Save, next move'):'Save'}</button></div>`; }
+    <button class="btn go qsave" data-act="qok">${E.adv?(E.adv==='fin'?'Save and finish':'Save, next exercise'):'Save'}</button></div>`; }
 function setLog(date,it,k,patch){ const p=prog(date); p.l=p.l||{}; const L=p.l[it.id]=p.l[it.id]||[];
   for(let q=L.length;q<=k;q++) L[q]=logOf({d:{[it.id]:q+1}},it,q)||{e:it.ex};
   L[k]=Object.assign({},L[k],patch,{e:it.ex}); }
@@ -700,7 +700,7 @@ function swapStage(it,items,d){
   return `<div class="stage swap">
     ${subbed?`<button class="btn mint" data-act="unsub" data-id="${it.id}">Go back to ${esc(EX[base.ex].name)}</button>`:''}
     ${merges?`<h4>Move the work instead</h4><ul class="alist mgl">${merges}</ul>`:''}
-    <h4>Swap ${esc(EX[cur].name)} for</h4><p class="note">Ranked by how closely each one works the same muscles. Only moves you can do with ${esc(g.name)}, and nothing already in this workout.</p>
+    <h4>Swap ${esc(EX[cur].name)} for</h4><p class="note">Ranked by how closely each one works the same muscles. Only exercises you can do with ${esc(g.name)}, and nothing already in this workout.</p>
     ${altList(cur,k=>`<button class="btn sm ghost" data-act="subday" data-id="${it.id}" data-ex="${k}">Today only</button><button class="btn sm mint" data-act="subalways" data-id="${it.id}" data-ex="${k}">Always</button>`,inW,g)}</div>`; }
 
 /* ---------- swapping a move mid-workout ----------
@@ -731,17 +731,17 @@ function swapSheet(){ const d=ui.date, W=ui.sw, items=itemsFor(d), it=W&&items.f
   const skip=new Set([...items.map(x=>x.ex),...posLim(prof),...(P.no?[it.ex]:[])]);
   let lead='';
   if(P.mob){ const Pz=POS[P.mob[0]], lv=P.mob[1];
-    lead=`<div class="swnote"><b>From now on</b><ul><li>${lv==='hard'? `Moves that need ${esc(Pz.n.toLowerCase())} are swapped for ones you can do now.`: 'Moves that hold you there are swapped for supported ones, and the rest use a shorter range.'}</li>
-      ${lv!=='weak'? `<li>Stretches for your ${esc(listJoin(Pz.str.map(t=>TIGHT[t].n.toLowerCase())))} go into every warm-up and cool-down.</li>`: ''}${['weak','hard'].includes(lv)? `<li>A move that builds the strength to hold it joins your ${esc(Pz.days.includes('full')?'workouts':'leg days')}.</li>`: ''}
-      <li>In three weeks Spotter asks you to check it again, and moves come back as it gets easier.</li></ul></div>`; }
-  else if(P.no==='hurt') lead=`<div class="swnote"><b>Stop any move that hurts.</b> Spotter keeps ${esc(ex.name)} out of your plans until you bring it back in Profile. If the pain sticks around, add the spot under Go easy on, and see someone who can check it.</div>`;
+    lead=`<div class="swnote"><b>From now on</b><ul><li>${lv==='hard'? `Exercises that need ${esc(Pz.n.toLowerCase())} are swapped for ones you can do now.`: 'Exercises that hold you there are swapped for supported ones, and the rest use a shorter range.'}</li>
+      ${lv!=='weak'? `<li>Stretches for your ${esc(listJoin(Pz.str.map(t=>TIGHT[t].n.toLowerCase())))} go into every warm-up and cool-down.</li>`: ''}${['weak','hard'].includes(lv)? `<li>An exercise that builds the strength to hold it joins your ${esc(Pz.days.includes('full')?'workouts':'leg days')}.</li>`: ''}
+      <li>In three weeks Spotter asks you to check it again, and exercises come back as it gets easier.</li></ul></div>`; }
+  else if(P.no==='hurt') lead=`<div class="swnote"><b>Stop any exercise that hurts.</b> Spotter keeps ${esc(ex.name)} out of your plans until you bring it back in Profile. If the pain sticks around, add the spot under Go easy on, and see someone who can check it.</div>`;
   else if(P.no) lead=`<div class="swnote">${esc(ex.name)} stays out of your plans from now on. Bring it back any time in Profile.</div>`;
   // too hard or too easy: the weight is the first answer
   const ws=wSteps(it,d), w=+it.wt||0, lt=ws.filter(v=>v>0&&v<w-.01).pop(), hv=ws.find(v=>v>w+.01);
   if(W.why==='hard'||W.why==='easy'){ const nw= W.why==='hard'? lt: hv;
-    lead= nw? `<div class="swnote"><b>${W.why==='hard'?'Go lighter instead?':'Go heavier instead?'}</b> ${W.why==='hard'?'Same move, cleaner reps. Hard is fine while your form holds.':'Same move, more challenge.'}<div class="lrow"><button class="btn mint" data-act="swwt" data-w="${nw}">Use ${esc(wDisp(nw))} today</button></div></div>`
-      : `<div class="swnote">${W.why==='hard'? 'Hard is fine while your form holds. If it breaks down, a different move is the better call.': 'Your logged reps already push this up next time. For today, a harder move:'}</div>`; }
-  if(W.why==='gear') lead=`<div class="swnote">Only moves your equipment allows. Training somewhere else today? <button class="btn xs" data-act="gearpick">Change equipment</button></div>`;
+    lead= nw? `<div class="swnote"><b>${W.why==='hard'?'Go lighter instead?':'Go heavier instead?'}</b> ${W.why==='hard'?'Same exercise, better form. Hard is fine while your form holds.':'Same exercise, more challenge.'}<div class="lrow"><button class="btn mint" data-act="swwt" data-w="${nw}">Use ${esc(wDisp(nw))} today</button></div></div>`
+      : `<div class="swnote">${W.why==='hard'? 'Hard is fine while your form holds. If it breaks down, a different exercise is the better choice.': 'Your logged reps already move this up next time. For today, a harder exercise:'}</div>`; }
+  if(W.why==='gear') lead=`<div class="swnote">Only exercises your equipment allows. Training somewhere else today? <button class="btn xs" data-act="gearpick">Change equipment</button></div>`;
   const cust=!AUTO();
   const btns=k=>cust? `<button class="btn sm ghost" data-act="swuse" data-ex="${k}">Today</button><button class="btn sm mint" data-act="swuse" data-ex="${k}" data-al="1">Always</button>`: `<button class="btn sm mint" data-act="swuse" data-ex="${k}">Use this</button>`;
   // a warm-up, cardio or cool-down move swaps for another of its kind
@@ -757,7 +757,7 @@ function swapSheet(){ const d=ui.date, W=ui.sw, items=itemsFor(d), it=W&&items.f
   const tm= !ex.warm&&typeof treeMeta==='function'? treeMeta(it.ex): null;
   const pv= tm? treePrevValid(it.ex,g,lim): null, nx= tm? treeNextValid(it.ex,g,lim): null;
   const lad= tm&&(pv||nx)? `<div class="tladder"><div class="tlhd"><span class="tbadge">${esc(treeBadge(it.ex))}</span></div><div class="tlbtns">${pv&&!skip.has(pv)?`<button class="tlbtn" data-act="swuse" data-ex="${pv}"><span>Easier step</span><b>← ${esc(EX[pv].name)}</b></button>`:''}${nx&&!skip.has(nx)?`<button class="tlbtn" data-act="swuse" data-ex="${nx}"><span>Harder step</span><b>${esc(EX[nx].name)} →</b></button>`:''}</div></div>`: '';
-  return head+chosen+lad+lead+`<h4 class="swh">${lead&&(W.why==='hard'||W.why==='easy')?'Or a different move':'Do this instead'}</h4>${list}`
+  return head+chosen+lad+lead+`<h4 class="swh">${lead&&(W.why==='hard'||W.why==='easy')?'Or a different exercise':'Do this instead'}</h4>${list}`
     +(W.why? '': `<div class="swask"><button class="btn ghost sm" data-act="swask">Tell Spotter what's wrong</button></div>`); }
 // the moves swapped out of a day's workout, for the review at the end
 function noteSwap(d,from){ if(!from||(!S.progress[d]&&SES!==d)) return; const p=prog(d); p.sw=[...new Set([...(p.sw||[]).filter(k=>k!==from),from])].slice(-12); }
@@ -775,7 +775,7 @@ function doSwap(id,k,always){ const d=ui.date, items=itemsFor(d), it=items.find(
   if(key!==id&&S.order&&S.order[d]) S.order[d]=S.order[d].map(x=> x===id? key: x);
   xDrop(d,id); xDrop(d,key); if(R&&R.date===d&&!R.up&&R.nid===id) R.calm=1;
   ui.sw=null; ui.pane='watch'; if(ui.active===id) ui.active=key; persist(); closeAll(); render();
-  toast(`${EX[k].name} ${always?'is now part of this workout':'today'}.${P.mob?' Your plan now fits that position.':P.no?` ${EX[from].name} is set aside.`:''}`,u); }
+  toast(`${EX[k].name} ${always?'is now part of this workout':'today'}.${P.mob?' Your plan now fits that position.':P.no?` ${EX[from].name} is left out from now on.`:''}`,u); }
 
 // recovery in the swap list: rolling and massage first, then breathing, heat, and cold last
 const recOrd=k=>({roll:0,ball:1,gun:2,breath:3,heat:4,cold:5,contrast:6})[EX[k].rec]??9;
@@ -812,13 +812,13 @@ function receipt(items,p,d){ const B=calOn()? burnDay(d): null, s=daySummary(d),
     return `<li ${phA(ph)}><span><u aria-hidden="true"></u>${m?'Lifting':PHN[ph]}</span><i aria-hidden="true"></i><b>${k>=n? (m? plural(n,'set'): 'Done'): `${k} of ${n}${m?' sets':''}`}${kc>=5? `, ${kcalTxt(kc)} kcal`: ''}</b></li>`; }).join('');
   return `<section class="rcp"><header><div><h2>${esc(dayTitle(d))}</h2><p>${esc(nice(d,{weekday:'short',month:'short',day:'numeric'}))}${mins? `, ${hmTxt(mins)}`: ''}</p></div>${top.length? `<span class="rcb" aria-hidden="true">${bodySVG(v,5)}</span>`: ''}</header>
     <p class="rct"><b>${s.lbs? Math.round(toU(s.lbs)).toLocaleString(): s.reps}</b> ${s.lbs? `${unit()} lifted`: 'reps'}</p>
-    ${heroStats([[`${s.sets}<small>/${s.total}</small>`,'sets'],s.lbs?[s.reps,'reps']:0,[s.bests.length,s.bests.length===1?'new best':'new bests'],B&&B.kcal>=5?[kcalTxt(B.kcal),'kcal est.']:0])}
+    ${heroStats([[`${s.sets}<small>/${s.total}</small>`,'sets'],s.lbs?[s.reps,'reps']:0,[s.bests.length,s.bests.length===1?'personal record':'personal records'],B&&B.kcal>=5?[kcalTxt(B.kcal),'kcal est.']:0])}
     <ul class="rcl2 fph" aria-label="What you did in each part">${parts}</ul>
-    ${s.bests.length? `<ul class="rcl2 bests" aria-label="New bests">${s.bests.map(b=>line(`${ico('star')}${esc(exOf(b.it).name)}`,`${esc(amt(b.top))}${b.top.w>0? ` <em>+${b.up}%</em>`: ''}`)).join('')}</ul>`: ''}
+    ${s.bests.length? `<ul class="rcl2 bests" aria-label="Personal records">${s.bests.map(b=>line(`${ico('star')}${esc(exOf(b.it).name)}`,`${esc(amt(b.top))}${b.top.w>0? ` <em>+${b.up}%</em>`: ''}`)).join('')}</ul>`: ''}
     ${top.length? `<ul class="rcl2 rcm" aria-label="Muscles worked most">${top.map(([m,x])=>line(`<u aria-hidden="true" style="background:${heat(Math.min(1,x/5))}"></u>${esc(mName(m))}`,plural(Math.round(x*2)/2,'set'))).join('')}</ul>`: ''}</section>`; }
 function finPane(items,p,d){ const s=daySummary(d), left=s.total-s.sets, rows=finRows(items,p,d);
   if(p.fin) return `<div class="fin"><p class="finh ok">${ico('check')}Workout logged</p>${receipt(items,p,d)}${rateCard(items,p,d)}<div class="s-act">${finFoot(items,p,d)}</div>${rows}</div>${resetCard(p,d)}`;
-  const cl= left>0? `${plural(left,'set')} not done yet. Finish now and ${left===1?'it\'s':'they\'re'} marked as skipped. Everything you logged is kept.`: s.bests.length? `New best on ${listJoin(s.bests.slice(0,2).map(b=>exLow(b.it.ex)))}. That's real progress.`: 'Every set done. That\'s a full session.';
+  const cl= left>0? `${plural(left,'set')} not done yet. Finish now and ${left===1?'it\'s':'they\'re'} marked as skipped. Everything you logged is kept.`: s.bests.length? `New personal record on ${listJoin(s.bests.slice(0,2).map(b=>exLow(b.it.ex)))}. That's real progress.`: 'Every set done. That\'s a full session.';
   return `<div class="fin"><p class="finh">${esc(cl)}</p>${receipt(items,p,d)}<div class="s-act">${finFoot(items,p,d)}</div>${recAfter(items,d)}${rows}</div>${resetCard(p,d)}`; }
 /* after the workout, if where you trained has a sauna, steam room, bath or cold plunge: what fits now, and what to save.
    Heat is fine right after lifting as far as research shows (drink water after); a cold plunge right after lifting can blunt muscle growth,
@@ -851,7 +851,7 @@ function rateCard(items,p,d){ const R=S.wfb[d]||null, cur=effOf(R), seen=new Set
   const li=([k,sub])=>{ const n=esc(EX[k].name);
     return `<li><span class="rvn"><b>${n}</b>${sub?`<small>${sub}</small>`:''}</span><span class="rvb"><button class="rv up" data-act="wfav" data-ex="${k}" aria-pressed="${!!liked(k)}" aria-label="Like ${n}">${ico('thumb')}</button><button class="rv dn" data-act="wno" data-ex="${k}" aria-pressed="${!!(S.pref.no||{})[k]}" aria-label="Leave out ${n} from now on">${ico('thumb','flip')}</button></span></li>`; };
   const eff=[['easy','Too easy'],['ok','About right'],['hard','Too hard']];
-  return `<section class="rate" aria-label="Rate your moves"><h4>Rate your moves</h4><p class="rq">Optional. Thumbs up and you'll see a move more often. Thumbs down leaves it out from now on.</p>
+  return `<section class="rate" aria-label="Rate your exercises"><h4>Rate your exercises</h4><p class="rq">Optional. Thumbs up and you'll see an exercise more often. Thumbs down leaves it out from now on.</p>
     <ul class="rvl">${rows.map(li).join('')}</ul>
     <div class="reff"><span>How hard was it?</span><div class="chips sm" role="group" aria-label="How hard was it">${eff.map(([v,n])=>`<button class="chip" data-act="weff" data-v="${v}" aria-pressed="${cur===v}">${n}</button>`).join('')}</div></div>
     ${cur==='hard'||cur==='easy'? `<p class="rnote">${cur==='hard'?'A little less':'A little more'} work each week from here. It eases back as your next workouts come in.</p>`: ''}</section>`; }
@@ -882,7 +882,7 @@ function damp(d,src){ if(!src||SES!==d||d!==todayISO()) return 0; const e0=exOf(
     if(lo) m0.wt=String(lo); else if(it.reps>4) m0.reps=it.reps-2; else continue;
     m0.damp=hit; mods[it.id]=m0; n++; }
   return n; }
-const dampNote=(d,it)=>{ const m=((S.mods[d]||{})[it.id]||{}).damp; return m&&MUSCLES[m]? `A step lighter than planned: your ${MUSCLES[m].name.toLowerCase()} worked hard on the last move.`: ''; };
+const dampNote=(d,it)=>{ const m=((S.mods[d]||{})[it.id]||{}).damp; return m&&MUSCLES[m]? `A step lighter than planned: your ${MUSCLES[m].name.toLowerCase()} worked hard on the last exercise.`: ''; };
 function completeSet(id,secs,quiet){ ui.logv=null; ui.rested=null;
   lockDay(ui.date); const d=ui.date, items=itemsFor(d), it=items.find(x=>x.id===id); if(!it) return;
   const p=prog(d), now=Date.now(); if(!p.s) p.s=now; delete p.fin;
@@ -960,9 +960,9 @@ function openEquip(d){ const L=planOf(d).L; if(!L){ toast('Rest day: nothing to 
   const hasComm=Object.values(S.gear.sets).some(x=>hasEq(x,'barbell')&&hasEq(x,'cable')&&hasEq(x,'leg_press'));
   const hasTravel=Object.values(S.gear.sets).some(x=>hasEq(x,'bands')&&!hasEq(x,'db')&&!hasEq(x,'barbell'));
   openSheet(`<div class="shh"><h2>Equipment ${d===todayISO()?'today':'on '+esc(nice(d,{weekday:'long'}))}</h2><button class="btn ghost sm" data-act="close">Close</button></div>
-    <div class="eqopts">${Object.values(S.gear.sets).map(x=>`<button class="eqo${x.id===E2.g?' on':''}" data-act="eqpick" data-g="${x.id}">${loIcon(x,'sm')}<span><b>${esc(x.name)}</b><small>${esc(gearSum(x))}</small></span></button>`).join('')}${!hasComm&&Object.keys(S.gear.sets).length<8?`<button class="eqo" data-act="eqgym">${loIcon(GEAR_PRESETS.gym,'sm')}<span><b>+ Commercial Gym</b><small>1-tap full gym preset (barbells, cables &amp; machines)</small></span></button>`:''}${!hasTravel&&Object.keys(S.gear.sets).length<8?`<button class="eqo" data-act="eqtravel">${loIcon(GEAR_PRESETS.travel,'sm')}<span><b>+ Travel / Bands Only</b><small>1-tap hotel &amp; travel preset (bands + bodyweight)</small></span></button>`:''}</div>
-    ${delta.size?`<label class="tgl"><input type="checkbox" data-act="eqnewgear"${E2.newGear!==0?' checked':''}><span><b>Prioritize new gym gear</b><small>${E2.newGear!==0? `Prioritizing newly available ${esc(deltaSummary(delta))} for unstarted lifts`: `Keeping your usual ${esc(baseG?baseG.name:'baseline')} lifts today`}</small></span></label>`:''}
-    <div class="ins ${nsw?'':'good'}">${ico(nsw?'spark':'check')}<div><b>${nsw? `${plural(nsw,'exercise')} ${nsw===1?'changes':'change'} with ${esc(g.name)}`: `Everything works with ${esc(g.name)}`}</b><span>${nsw?(delta.size&&E2.newGear!==0?`Adapted for ${esc(g.name)} — prioritizing newly available ${esc(deltaSummary(delta))}.`:'Spotter picked the closest match for the same muscles. Tap another option to use it instead.'):'Weights round to what this equipment has.'}</span></div></div>
+    <div class="eqopts">${Object.values(S.gear.sets).map(x=>`<button class="eqo${x.id===E2.g?' on':''}" data-act="eqpick" data-g="${x.id}">${loIcon(x,'sm')}<span><b>${esc(x.name)}</b><small>${esc(gearSum(x))}</small></span></button>`).join('')}${!hasComm&&Object.keys(S.gear.sets).length<8?`<button class="eqo" data-act="eqgym">${loIcon(GEAR_PRESETS.gym,'sm')}<span><b>+ Commercial Gym</b><small>Barbells, cables and machines</small></span></button>`:''}${!hasTravel&&Object.keys(S.gear.sets).length<8?`<button class="eqo" data-act="eqtravel">${loIcon(GEAR_PRESETS.travel,'sm')}<span><b>+ Travel / Bands Only</b><small>Bands and your own body weight</small></span></button>`:''}</div>
+    ${delta.size?`<label class="tgl"><input type="checkbox" data-act="eqnewgear"${E2.newGear!==0?' checked':''}><span><b>Use the new equipment first</b><small>${E2.newGear!==0? `Lifts you haven't started use its ${esc(deltaSummary(delta))}`: `Today keeps your usual ${esc(baseG?baseG.name:'')} lifts`}</small></span></label>`:''}
+    <div class="ins ${nsw?'':'good'}">${ico(nsw?'spark':'check')}<div><b>${nsw? `${plural(nsw,'exercise')} ${nsw===1?'changes':'change'} with ${esc(g.name)}`: `Everything works with ${esc(g.name)}`}</b><span>${nsw?(delta.size&&E2.newGear!==0?`Its ${esc(deltaSummary(delta))} come first today.`:'Spotter picked the closest match for the same muscles. Tap another option to use it instead.'):'Weights round to what this equipment has.'}</span></div></div>
     <ul class="vlist eqlist">${rows}</ul>
     ${(()=>{ const away=E2.g!==S.gear.def&&d>=todayISO(), R=tmpRange(d), to= away&&E2.to? E2.to: d, more= away&&to>d? tmpDays(g,addD(d,1),to): [], T=S.gearTmp&&S.gear.sets[S.gearTmp.g]? S.gearTmp: null;
       return `${away?`<p class="lbl">For how long?</p><div class="chips" role="group" aria-label="For how long">${R.map(([x,n])=>`<button class="chip" data-act="eqto" data-v="${x}" aria-pressed="${to===x}">${esc(n)}</button>`).join('')}</div>

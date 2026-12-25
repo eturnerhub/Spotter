@@ -22,7 +22,7 @@ const PRIOS={auto:'Auto', focus:'Focus', maintain:'Maintain'}, PRIO_MAX=2;
 const LOOKS={
   theme:{'synth-pulse':'Synth Pulse','kinetic-carbon':'Kinetic Carbon','warm-forge':'Warm Forge','daylight':'Daylight','ultraviolet':'Ultraviolet','arctic-glass':'Arctic Glass','solar-flare':'Solar Flare','emerald-volt':'Emerald Volt'},
   heatPalette:{'classic-ember':'Classic Ember','glacier-pulse':'Glacier Pulse','plasma-violet':'Plasma Violet','emerald-surge':'Emerald Surge','solar-gold':'Solar Gold'},
-  ambient:{lush:'Lush',subtle:'Subtle',off:'Off'},
+  ambient:{lush:'Full',subtle:'Subtle',off:'Off'},
   pattern:{smooth:'Smooth Lush Glow',matte:'Clean Matte','tactical-grid':'Tactical Grid','carbon-weave':'Carbon Weave','topo-contours':'Topo Contours','aurora-drift':'Aurora Drift'},
   finish:{satin:'Satin Border','frosted-rim':'Frosted Glass Rim','prism-shimmer':'Prism Shimmer','brushed-gold':'Brushed Gold Edge'}};
 // which look needs which milestone (computeMilestoneUnlocks works out how far along each one is)

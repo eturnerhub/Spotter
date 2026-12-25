@@ -57,7 +57,7 @@ function tcard(o){ const P=o.P, d=P.d, rows=diffRows(P), later=Object.keys(P.aft
    lower back and adds decompression. The rest of the week picks up what it can. */
 const ROUGH={lo:{n:'Low on energy',s:'Fewer sets today and no weight jumps.',x:{energy:'lo'},h:'A lighter day',why:'Tired days still count. Fewer sets today, and the rest of the week picks some of them up.'},
   feet:{n:'Long day on my feet',s:'Lighter legs, extra calf and low-back stretches.',x:{hard:1},h:'Lighter legs today',why:'Your legs already worked all day, so their sets come down and the cool-down adds relief.'},
-  hard:{n:'Physically brutal day',s:'Lighter all round, back spared, more decompression.',x:{energy:'lo',hard:2},h:'A recovery-minded day',why:'Your body already did hard work today. Less of everything, nothing heavy on your lower back, and more decompression.'}};
+  hard:{n:'Physically brutal day',s:'Lighter weights, easy on your back, more stretching.',x:{energy:'lo',hard:2},h:'An easier day',why:'Your body already did hard work today. Less of everything, nothing heavy on your lower back, and more stretching.'}};
 // with period check-ins on: two more choices
 Object.assign(ROUGH,{pe:{n:'Period: low energy',s:'Fewer sets today and no weight jumps.',x:{energy:'lo',per:'e'},h:'A lighter day',why:'Some period days are harder. Fewer sets today, and the rest of the week picks some of them up.',cyc:1},
   pc:{n:'Period: cramps',s:'Lighter, easy cardio, stretches for your belly and back.',x:{energy:'lo',per:'c'},h:'Easier on cramps',why:'Moving tends to ease period pain, and warmth helps too. Lighter sets, easy steady cardio, and stretches that relax your belly and lower back.',cyc:1}});

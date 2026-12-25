@@ -66,7 +66,7 @@ inchworm:{name:'Inchworm', cat:'Warm-up', ph:'warm', warm:1, eq:'bw', zone:'floo
   cues:['Hinge forward and put your hands on the floor, bending your knees as much as you need.','Walk your hands out until you are in a push-up position.','Walk your hands back to your feet and stand up.'],
   feel:'A stretch in the back of your legs and your shoulders working.',
   avoid:['Letting your hips sag in the push-up position.'],
-  why:'Warms up your hamstrings, shoulders and core in one move.',
+  why:'Warms up your hamstrings, shoulders and core all at once.',
   steps:['Hinge down and put your hands on the floor.','Walk your hands out to a push-up position.'],
   anim:{props:[], db:'none', toes:'free', stepU:[.375,.5,.625,.75,.875],
     // roll down, then the hands walk out one at a time: each key has one hand planted and the other in the air

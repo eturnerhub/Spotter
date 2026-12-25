@@ -48,7 +48,7 @@ lateral_lunge:{name:'Side lunge', cat:'Legs', eq:'one', uni:1, zone:'db', inc:{s
   cues:['Sit your hips back and over to one side, bending that knee.','Keep the other leg straight with that foot flat.','Go as low as is comfortable, chest up.','Push back to the middle, then do the other side.'],
   feel:'The inside of the straight leg stretches; the bent leg\'s thigh and glute do the work.',
   avoid:['Lifting the heel of the bent leg.','Rounding your back as you sit down.'],
-  why:'Trains the legs side to side, which most leg moves skip. Works the inner thighs.',
+  why:'Trains the legs side to side, which most leg exercises skip. Works the inner thighs.',
   steps:["Wide stance, hands at your chest, toes forward.", "Sit your hips back and over one foot, other leg straight. Push back to centre."],
   anim:{best:'front', toe:14, props:[], db:'two', grip:'vert',
     A:{hip:[118,103,0], t:180, rl:0, aN:{rel:[25,11,6],e:-1,el:.35}, lN:{to:[121,176,42],k:1,f:90,kz:.6}},

@@ -9,7 +9,7 @@ const MILES=[
   ['w10','10 workouts','Log 10 workouts','workouts',10,'workout'],
   ['w25','25 workouts','Log 25 workouts','workouts',25,'workout'],
   ['block1','First 4-week block','Train four weeks in a row','run',4,'week'],
-  ['pr10','10 personal bests','Beat your best 10 times','prs',10,'best'],
+  ['pr10','10 personal records','Set 10 personal records','prs',10,'record'],
   ['weeks6','6 weeks of training','Train in 6 different weeks','weeks',6,'week'],
   ['sets500','500 sets','Finish 500 lifting sets','sets',500,'set'],
   ['cardio300','300 minutes of cardio','Add up 300 minutes of cardio','cardio',300,'minute'],
@@ -18,7 +18,7 @@ const MILES=[
   ['weeks12','12 weeks of training','Train in 12 different weeks','weeks',12,'week'],
   ['lb100k','100,000 lb lifted','Lift 100,000 lb in all','lbs',100000,'lb'],
   ['sets1000','1,000 sets','Finish 1,000 lifting sets','sets',1000,'set'],
-  ['pr25','25 personal bests','Beat your best 25 times','prs',25,'best'],
+  ['pr25','25 personal records','Set 25 personal records','prs',25,'record'],
   ['w100','100 workouts','Log 100 workouts','workouts',100,'workout']];
 // everything the milestones count, in one pass over the log
 function trainStats(history){ const st={workouts:0,sets:0,reps:0,lbs:0,prs:0,cardio:0,cools:0,weeks:0,run:0}, best={}, wk={}; let sec=0;

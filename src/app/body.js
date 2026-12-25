@@ -72,22 +72,22 @@ function refreshBuild(prevOnly){ const el= prevOnly? $('.bbuild .bprev'): $('.bb
 /* ----- 1. where your body is: stages of the first months of training ----- */
 const STAGES=[
   {id:'day1', at:0, h:'Day one', t:'Your first workouts mostly teach your brain the movements. Expect some soreness a day or two after. It fades quickly: after one or two sessions your muscles adapt and the same workout leaves you far less sore.'},
-  {id:'learn', at:0, h:'Learning the moves', t:'Right now your brain is getting better at each exercise: smoother reps, better balance, the right muscles firing at the right time. Soreness peaks 1 to 3 days after a workout and gets milder every week.'},
-  {id:'neural', at:2, h:'Strength jumps first', t:'Most of the strength you gain in these weeks comes from your nervous system: your brain is learning to switch on more of each muscle at once. That\'s why the weights climb fast before anything looks different.'},
+  {id:'learn', at:0, h:'Learning the exercises', t:'Right now your brain is getting better at each exercise: smoother reps, better balance, the right muscles working at the right time. Soreness peaks 1 to 3 days after a workout and gets milder every week.'},
+  {id:'neural', at:2, h:'You get stronger first', t:'Most of the strength you gain in these weeks comes from your nervous system: your brain is learning to switch on more of each muscle at once. That\'s why the weights climb fast before anything looks different.'},
   {id:'grow', at:6, h:'Muscle starts to grow', t:'Around now, muscle growth starts to show up on measurements. Each workout switches on muscle building for a day or two afterward, and those small gains are starting to add up. Clothes may fit a little differently through the shoulders and legs.'},
   {id:'visible', at:12, h:'Changes you can see', t:'Three months in, the changes are usually visible. A newer lifter training steadily and eating enough protein can add roughly 0.5 to 2 lb of muscle a month, and strength keeps climbing week to week.'},
-  {id:'base', at:26, h:'Building on a base', t:'Progress is slower now than in the first months, which is normal. Small, steady increases in weight or reps, plus a fresh mix of exercises every so often, keep it moving.'}];
+  {id:'base', at:26, h:'Slower, steady progress', t:'Progress is slower now than in the first months, which is normal. Small, steady increases in weight or reps, plus different exercises every so often, keep you improving.'}];
 const STAGE_MARKS=[[0,'Start'],[2,'Week 2'],[6,'Week 6'],[12,'Month 3'],[26,'Month 6']], STAGE_AT=[0,22,45,71,100];
 // where a week count sits on the timeline (early weeks get more room)
 const stagePos=w=>{ const M=STAGE_MARKS.map(x=>x[0]); if(w>=26) return 100; let i=0; while(w>M[i+1]) i++; return STAGE_AT[i]+(w-M[i])/(M[i+1]-M[i])*(STAGE_AT[i+1]-STAGE_AT[i]); };
 function stageOf(c){ if(!c.n) return STAGES[0]; let s=STAGES[1]; for(const x of STAGES.slice(2)) if(c.weeks>=x.at) s=x; return s; }
 const LIMIT_FACTS={
-  shoulder:{h:'Your shoulder',avoid:'overhead presses, dips and other moves that put weight on the shoulder at the very end of its reach',build:'Rows, face pulls and rear-delt work strengthen the upper back and the small muscles around the shoulder blade, which help hold the joint in a good position.'},
+  shoulder:{h:'Your shoulder',avoid:'overhead presses, dips and other exercises that put weight on the shoulder at the very end of its reach',build:'Rows, face pulls and rear-delt work strengthen the upper back and the small muscles around the shoulder blade, which help hold the joint in a good position.'},
   elbow:{h:'Your elbow',avoid:'skull crushers, overhead triceps extensions and dips',build:'Tendons, the tough cords that attach muscle to bone, usually heal better with steady, gentle work than with complete rest. Slow, pain-free reps for the forearms and upper arms are where physical therapists often start.'},
-  wrist:{h:'Your wrist',avoid:'push-ups and other moves that bend your wrist back while it holds weight',build:'Holding dumbbells or push-up handles keeps your wrist straight. Grip work like carries and curls builds the forearm muscles that support the joint.'},
+  wrist:{h:'Your wrist',avoid:'push-ups and other exercises that bend your wrist back while it holds weight',build:'Holding dumbbells or push-up handles keeps your wrist straight. Grip work like carries and curls builds the forearm muscles that support the joint.'},
   back:{h:'Your lower back',avoid:'Romanian deadlifts, back extensions and other heavy lifts where you bend forward',build:'Exercise is one of the most recommended treatments for long-lasting lower back pain. Learning to brace your core and building stronger glutes spreads out the work that would otherwise land on your back.'},
   knee:{h:'Your knee',avoid:'deep lunges, split squats, step-ups and goblet squats',build:'Stronger quads and glutes take strain off the knee, and exercise is a first-line treatment for knee pain. Going only partway down, as far as feels fine, is a good place to start.'}};
-const PAIN_RULE='A little discomfort, up to about 3 out of 10, that settles by the next day is usually fine. Sharp pain, swelling, numbness, or pain that\'s worse the next morning means stop that move and get it checked by a doctor or physical therapist.';
+const PAIN_RULE='A little discomfort, up to about 3 out of 10, that settles by the next day is usually fine. Sharp pain, swelling, numbness, or pain that\'s worse the next morning means stop that exercise and get it checked by a doctor or physical therapist.';
 
 /* ----- 4. coming up ----- */
 /* daily targets. What you burn: resting burn (Mifflin-St Jeor) times activity, where activity is your days (1 sitting most

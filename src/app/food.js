@@ -88,7 +88,7 @@ function addWaterOz(d,delta){ d=d||ui.date||todayISO(); const u=snapshot();
 
 /* ---------- Diet Hero Pane (same 4-part height & structure as Workout Hero for flicker-free swiping) ---------- */
 function dietHeroPane(d){ const ft=foodTargets(d), tot=foodTotals(d), full=S.prof.dietMode!=='simple', rem=ft.cal-tot.cal, kg=S.unit==='kg', oz=Math.round(ft.water*33.8);
-  const why= ft.burnKcal? `${ft.burnKcal} added for your workout`: ft.actKcal? `${ft.actKcal} added for your activity`: ft.lact? 'Extra for breastfeeding': ft.preg? 'Extra for pregnancy': ft.teen? 'Enough to grow on': ft.lose? 'Set to lose fat': ft.gain? 'Set to build': 'Set for your training';
+  const why= ft.burnKcal? `${ft.burnKcal} added for your workout`: ft.actKcal? `${ft.actKcal} added for your activity`: ft.lact? 'Extra for breastfeeding': ft.preg? 'Extra for pregnancy': ft.teen? 'Enough to grow on': ft.lose? 'Set to lose fat': ft.gain? 'Set to build muscle': 'For your size and activity';
   const bar=(n,v,pct)=>`<li><span>${n}</span><i class="lbar"><b style="width:${Math.min(100,Math.round(pct*100))}%"></b></i><small>${v}</small></li>`;
   return `<section class="hero dhero hhero"><p class="hgr">Food ${d===todayISO()?'today':esc(nice(d,{weekday:'long'}))}</p>
     <h1>${tot.n? `${Math.abs(rem).toLocaleString()}`: ft.cal.toLocaleString()} <small>kcal ${tot.n? (rem>=0? 'left': 'over'): 'to eat'}</small></h1><p class="hline">${esc(why)}</p>
@@ -133,7 +133,7 @@ function openFoodLogger(d,tab){ d=d||ui.date||todayISO();
         <label class="field">Carbs (g)<input id="fcc" type="number" inputmode="numeric" min="0" max="600" placeholder="0"></label>
         <label class="field">Fat (g)<input id="fcf" type="number" inputmode="numeric" min="0" max="250" placeholder="0"></label>
       </div>
-      <p class="note sm">Leave Calories blank to calculate automatically from your macros (4 kcal/g protein &amp; carbs, 9 kcal/g fat).</p>
+      <p class="note sm">Leave Calories blank and Spotter adds them up from the protein, carbs and fat.</p>
       <div class="lrow"><button class="btn mint" data-act="foodcust">Add to today</button></div>`; }
   else {
     const wTgt=Math.round(ft.water*33.8);
@@ -142,7 +142,7 @@ function openFoodLogger(d,tab){ d=d||ui.date||todayISO();
       : `<p class="note">Nothing logged yet for ${d===todayISO()?'today':nice(d,{month:'short',day:'numeric'})}. Switch to Add food or Custom to log a meal.</p>`;
     body=`<div class="fwater"><div><b>Water today</b><small>${F.w} of ${wTgt} oz</small></div><div class="fwb"><button class="btn xs ghost" data-act="wateradd" data-d2="${d}" data-oz="-8" aria-label="Minus 8 oz">−8</button><button class="btn xs mint" data-act="wateradd" data-d2="${d}" data-oz="8">+8 oz</button><button class="btn xs ghost" data-act="wateradd" data-d2="${d}" data-oz="16">+16 oz</button></div></div>
       <p class="lbl">Meals &amp; snacks</p>${itemsHTML}
-      <div class="lrow"><button class="btn ghost sm" data-go="progress">Diet mode &amp; weekly weigh-ins</button></div>`; }
+      <div class="lrow"><button class="btn ghost sm" data-go="progress">Daily calories &amp; weigh-ins</button></div>`; }
   openSheet(`<div class="shh"><h2>Daily food log</h2><button class="btn ghost sm" data-act="close">Done</button></div>
     <p class="note sm">${rem>=0?`${rem.toLocaleString()} kcal remaining`:`${Math.abs(rem).toLocaleString()} kcal over target`} · saved only on this device.</p>
     ${sumBar}${tabs}${body}`); }

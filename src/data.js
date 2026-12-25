@@ -1,23 +1,23 @@
 /* ---------- muscles ---------- */
 const MUSCLES = {
   chest:      {name:'Chest', grp:'Push', fn:'Pushes your arms forward. Pecs give the front of your shirt its shape.'},
-  front_delts:{name:'Front delts', grp:'Push', fn:'Raise the arm forward and help every press.'},
-  side_delts: {name:'Side delts', grp:'Push', fn:'Raise the arm out to the side. The biggest factor in how wide your shoulders look.'},
-  triceps:    {name:'Triceps', grp:'Push', fn:'Straighten the elbow. About two thirds of your upper arm.'},
-  lats:       {name:'Lats', grp:'Pull', fn:'Pull your arms down and back. They make your back look wide.'},
-  upper_back: {name:'Upper back', grp:'Pull', fn:'Rhomboids, mid traps and teres. Squeeze the shoulder blades together and fix posture.'},
-  rear_delts: {name:'Rear delts', grp:'Pull', fn:'Pull the arm back. They round out the back of the shoulder.'},
-  traps:      {name:'Traps', grp:'Pull', fn:'Shrug and steady the shoulder blades. Thicken the neck and upper back.'},
-  biceps:     {name:'Biceps', grp:'Pull', fn:'Bend the elbow and turn the palm up.'},
+  front_delts:{name:'Front delts', grp:'Push', fn:'Raises your arm forward and helps every press.'},
+  side_delts: {name:'Side delts', grp:'Push', fn:'Raises your arm out to the side. The biggest factor in how wide your shoulders look.'},
+  triceps:    {name:'Triceps', grp:'Push', fn:'Straightens your elbow. About two thirds of your upper arm.'},
+  lats:       {name:'Lats', grp:'Pull', fn:'Pulls your arms down and back. Makes your back look wide.'},
+  upper_back: {name:'Upper back', grp:'Pull', fn:'Squeezes your shoulder blades together and helps you stand tall.'},
+  rear_delts: {name:'Rear delts', grp:'Pull', fn:'Pulls your arm back. Rounds out the back of the shoulder.'},
+  traps:      {name:'Traps', grp:'Pull', fn:'Shrugs and steadies your shoulder blades. Fills out your neck and upper back.'},
+  biceps:     {name:'Biceps', grp:'Pull', fn:'Bends your elbow and turns your palm up.'},
   forearms:   {name:'Forearms', grp:'Pull', fn:'Grip and wrist control.'},
-  abs:        {name:'Abs', grp:'Core', fn:'Curl and brace the spine.'},
-  obliques:   {name:'Obliques', grp:'Core', fn:'Twist, side bend and brace the waist.'},
-  lower_back: {name:'Lower back', grp:'Core', fn:'Spinal erectors. Hold your spine straight when you hinge or squat.'},
-  glutes:     {name:'Glutes', grp:'Legs', fn:'Drive the hips forward. Your strongest muscle.'},
-  quads:      {name:'Quads', grp:'Legs', fn:'Straighten the knee. Most of the front of the thigh.'},
-  hamstrings: {name:'Hamstrings', grp:'Legs', fn:'Bend the knee and drive the hips forward. Back of the thigh.'},
-  adductors:  {name:'Inner thighs', grp:'Legs', fn:'Pull the legs together and help squats and lunges.'},
-  calves:     {name:'Calves', grp:'Legs', fn:'Point the foot. Gastrocnemius and soleus.'}
+  abs:        {name:'Abs', grp:'Core', fn:'Curls your body forward and keeps your middle steady.'},
+  obliques:   {name:'Obliques', grp:'Core', fn:'Turns and bends your body to the side, and steadies your waist.'},
+  lower_back: {name:'Lower back', grp:'Core', fn:'Keeps your back straight when you bend or squat.'},
+  glutes:     {name:'Glutes', grp:'Legs', fn:'Drives your hips forward. Your strongest muscle.'},
+  quads:      {name:'Quads', grp:'Legs', fn:'Straightens your knee. Most of the front of your thigh.'},
+  hamstrings: {name:'Hamstrings', grp:'Legs', fn:'Bends your knee and drives your hips forward. The back of your thigh.'},
+  adductors:  {name:'Inner thighs', grp:'Legs', fn:'Pulls your legs together and helps squats and lunges.'},
+  calves:     {name:'Calves', grp:'Legs', fn:'Points your foot and pushes you off the ground.'}
 };
 const MKEYS = Object.keys(MUSCLES);
 /* rough weekly hard-set ranges for growth; smaller or heavily assisted muscles need less direct work */
@@ -75,7 +75,7 @@ db_pullover:{name:'Dumbbell pullover', cat:'Pull', eq:'one', zone:'db', inc:{sea
   setup:['Lie on the bench holding one dumbbell with both hands cupping the top plate.','Start with the weight over your chest, arms almost straight.'],
   cues:['Lock a slight bend in your elbows and keep it.','Lower the weight back behind your head in an arc until you feel a big stretch.','Pull it back over your chest using your lats, the big muscles down the sides of your back.','Keep your ribs down so your lower back stays flat.'],
   feel:'Down the sides of your back under the armpits, plus the lower chest.',
-  avoid:['Bending and straightening the elbows. That turns it into a triceps move.','Going so deep your back arches off the bench.'],
+  avoid:['Bending and straightening the elbows. That turns it into a triceps exercise.','Going so deep your back arches off the bench.'],
   why:'One of the few lat builders you can do with only a bench. Adds back width.',
   steps:["Lie on the bench holding one dumbbell over your chest with both hands, elbows slightly bent.", "Lower it back past your head until your arms line up with your body. Pull it back over your chest."],
   anim:{pitch:20, props:[{b:'bench',x:40,w:115}], db:'two', grip:'axial',
@@ -153,7 +153,7 @@ lateral_raise:{name:'Lateral raise', cat:'Push', eq:'pair', zone:'db', inc:{seat
   cues:['Raise your arms out to the sides, leading with your elbows.','Think about pushing the weights out wide, not up.','Stop at shoulder height.','Lower slowly over 2 seconds.'],
   feel:'The round cap on the side of your shoulder.',
   avoid:['Shrugging your shoulders up toward your ears.','Swinging the weights.','Raising above shoulder height.'],
-  why:'The best single move for wider-looking shoulders.',
+  why:'The best single exercise for wider-looking shoulders.',
   steps:["Stand tall, dumbbells at your sides, slight bend in the elbows.", "Raise your arms out to shoulder height, slightly in front of you, elbows leading. Lower slowly."],
   anim:{hfb:'a', best:'front', props:[], db:'pair', grip:'neut', A:{hip:[118,94], t:180, n:0, sh:0, aN:[12,18,9,9], lN:{to:[121,176,10],k:1,f:90}}, B:{t:178.6, sh:1.5, aN:[22,30,86,79]}, tAB:1, tBA:2, hA:.3, hB:.3, lAB:'Raise', lBA:'Lower'}},
 

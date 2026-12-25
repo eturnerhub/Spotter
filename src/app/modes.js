@@ -53,7 +53,7 @@ const MODE_WHY={weight:'You pick a weight in pounds or kilos.',plates_per_side:'
 function modeSet(id,v){ const d=ui.date, it=itemsFor(d).find(x=>x.id===id), g=gearOf(d); if(!it||v===modeOf(it.ex,g)||!setInputMode(g.id,it.ex,v)) return false;
   const m=S.mods[d]&&S.mods[d][it.id]; if(m){ delete m.wt; delete m.lv; delete m.dl; if(!Object.keys(m).length) delete S.mods[d][it.id]; } persist(); render(); return true; }
 const modeNext=(k,g)=>{ const M=modesFor(k); return M[(M.indexOf(modeOf(k,g))+1)%M.length]; };
-function modeCycle(id){ const it=itemsFor(ui.date).find(x=>x.id===id); if(!it) return; const g=gearOf(ui.date), v=modeNext(it.ex,g); if(modeSet(id,v)) toast(`${({weight:'Weight',plates_per_side:'Plates on each side',level:'The number on the stack',dial_time:'Dial and time',bw:'Time only'})[v]||IMODES[v]}, for this move at ${g.name}.`); }
+function modeCycle(id){ const it=itemsFor(ui.date).find(x=>x.id===id); if(!it) return; const g=gearOf(ui.date), v=modeNext(it.ex,g); if(modeSet(id,v)) toast(`${({weight:'Weight',plates_per_side:'Plates on each side',level:'The number on the stack',dial_time:'Dial and time',bw:'Time only'})[v]||IMODES[v]}, for this exercise at ${g.name}.`); }
 /* the sheet behind the Weight, Level or Dial tile in a workout: how this machine counts here, and where to set it */
 function openMode(id){ const d=ui.date, it=itemsFor(d).find(x=>x.id===id); if(!it) return; const g=gearOf(d), M=modesFor(it.ex), m=modeOf(it.ex,g), ex=exOf(it); ui.modeId=id;
   const val= m==='level'? it.lv: m==='dial_time'? it.dl: +it.wt||0, lab= m==='level'? 'Level': m==='dial_time'? 'Dial': 'Weight', show= m==='level'||m==='dial_time'? String(val): val>0? esc(loadTxt(it.ex,val,d)): 'None';

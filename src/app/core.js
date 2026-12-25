@@ -165,14 +165,14 @@ function ownW(exId,g){ const ld=(NEED[exId]||{}).load;
 const FULL_BAR={bar:45,max:0,step:5}, GYM_CFG={barbell:FULL_BAR,ez_bar:{bar:20,max:'share'},trap_bar:{bar:45,max:'share'},bench:{t:'dec'},pullup:{t:'full'},step:{k:['low','med','full']},cable:{t:'dual'},leg_ext_curl:{t:'both'},treadmill:{t:'std'},bike:{k:['up','rec','air']}};
 const GEAR_PRESETS={
   home:{gv:2,name:'Home',icon:'home',has:{db:1,bench:1,out:1},db:[10,15,20,25],gearConfig:{bench:{t:'inc'}},note:'A few pairs of dumbbells and an adjustable bench'},
-  apt:{gv:2,name:'Apartment gym',icon:'apt',has:{db:1,bench:1,step:1,cable:1,treadmill:1,tread:1,bike:1},db:[5,10,15,20,25,30,35,40,45,50],gearConfig:{bench:{t:'inc'},step:{k:['med']},cable:{t:'single'},treadmill:{t:'std'},bike:{k:['up']}},note:'Dumbbells to 50, a bench and a cable machine'},
-  hotel:{gv:2,name:'Hotel gym',icon:'hotel',has:{db:1,bench:1,treadmill:1,tread:1,bike:1},db:[5,10,15,20,25,30,35,40,45,50],gearConfig:{bench:{t:'inc'},treadmill:{t:'std'},bike:{k:['up']}},note:'Dumbbells to 50 and a bench'},
+  apt:{gv:2,name:'Apartment gym',icon:'apt',has:{db:1,bench:1,step:1,cable:1,treadmill:1,tread:1,bike:1},db:[5,10,15,20,25,30,35,40,45,50],gearConfig:{bench:{t:'inc'},step:{k:['med']},cable:{t:'single'},treadmill:{t:'std'},bike:{k:['up']}},note:'Dumbbells, a bench, a cable machine, a treadmill and a bike'},
+  hotel:{gv:2,name:'Hotel gym',icon:'hotel',has:{db:1,bench:1,treadmill:1,tread:1,bike:1},db:[5,10,15,20,25,30,35,40,45,50],gearConfig:{bench:{t:'inc'},treadmill:{t:'std'},bike:{k:['up']}},note:'Dumbbells, a bench, a treadmill and a bike'},
   gym:{gv:2,name:'Commercial Gym',icon:'gym',
     has:{db:1,bench:1,step:1,barbell:1,bb:1,ez_bar:1,trap_bar:1,plates:1,rack:1,smith:1,kettlebell:1,kb:1,pullup:1,dip_bar:1,landmine:1,bands:1,ab_wheel:1,med_ball:1,slam_ball:1,
       cable:1,lat_pull:1,chest_mach:1,shoulder_mach:1,row_mach:1,assist_mach:1,leg_press:1,leg_ext_curl:1,calf_mach:1,hip_abd:1,hip_thrust_mach:1,back_ext:1,preacher:1,machines:1,
       treadmill:1,tread:1,stair_climber:1,elliptical:1,bike:1,rower:1,skierg:1,sled:1,ropes:1,mat:1,foam_roller:1,foam:1},
     db:[5,10,15,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95,100,110,120], gearConfig:GYM_CFG,
-    note:'Full dumbbells 5–120 lb, barbells/rack, EZ-bar, Smith, cables, machines, pull-up/dip & cardio'},
+    note:'Every dumbbell, barbells, cables, machines and cardio'},
   travel:{gv:2,name:'Travel / Bands Only',icon:'hotel',has:{bands:1,out:1},db:[],gearConfig:{bands:{loop:LOOP5,door:1}},note:'A set of loop bands, bodyweight and room to walk or run'},
   park:{gv:2,name:'Park',icon:'park',has:{pullup:1,bench:1,step:1,out:1},db:[],gearConfig:{pullup:{t:'full'},bench:{t:'flat'},step:{k:['med']}},note:'A pull-up bar, a bench, steps and room to run'},
   bw:{gv:2,name:'Bodyweight',icon:'bw',has:{chair:1,table:1,out:1},db:[],note:'Just you, a sturdy chair and a table'}
@@ -321,7 +321,7 @@ const EX_KINDS=['steady','int','cond','mob','rec'];
 const TREES={
   push_h:{n:'Push-Up Ladder'}, push_v:{n:'Handstand Push-Up Ladder'}, dip:{n:'Dip Ladder'},
   pull_v:{n:'Pull-Up Ladder'}, pull_h:{n:'Inverted Row Ladder'},
-  squat_uni:{n:'Pistol Squat Ladder'}, hinge_bw:{n:'Posterior Chain Ladder'},
+  squat_uni:{n:'Pistol Squat Ladder'}, hinge_bw:{n:'Glute & Hamstring Ladder'},
   core_lsit:{n:'Core & L-Sit Ladder'}, balance:{n:'Core Balance Ladder'}
 };
 const TREE_STEPS={};
@@ -376,7 +376,7 @@ const POS={
     note:'Lower only as far as your back stays flat. That point gets lower as you loosen up.'},
   squat:{n:'Squatting low', s:'squat', q:'Feet about shoulder width, heels down. How low can you sit while your chest stays up?',
     held:[], deep:['back_squat','bulgarian_split_squat','lateral_lunge'], all:['goblet_squat','kb_goblet_squat','sumo_squat'],
-    opt:{ok:'Thighs level with the floor, heels down', tight:'My heels lift or I tip forward', weak:'I get down, but standing up is a grind or my knees cave in', hard:"I can't get very low", pain:'It hurts my knees or hips'},
+    opt:{ok:'Thighs level with the floor, heels down', tight:'My heels lift or I tip forward', weak:'I get down, but standing up is hard or my knees cave in', hard:"I can't get very low", pain:'It hurts my knees or hips'},
     str:['calves','hips'], build:['glute_bridge','wall_sit','step_up'], days:['lower','legs','full'],
     note:'Heels on a small plate or a book, and only as low as your heels stay down.'},
   ovh:{n:'Arms overhead', s:'reach', q:'Stand with your back against a wall and raise straight arms overhead. Can your thumbs touch the wall while your lower back stays on it?',
@@ -386,7 +386,7 @@ const POS={
     note:'Press only as high as you can without your back arching.'}};
 const MOBLV=['ok','tight','weak','hard','pain'];
 // what can be off about a workout, from the rating at the end of one
-const WFB_WHY={long:'Too long',hard:'Too hard',easy:'Too easy',cardio:'Too much cardio',moves:"Didn't like some moves",awk:'Some positions felt awkward'};
+const WFB_WHY={long:'Too long',hard:'Too hard',easy:'Too easy',cardio:'Too much cardio',moves:"Didn't like some exercises",awk:'Some positions felt awkward'};
 const mobOf=(p,k)=>((p||S.prof).mob||{})[k]||'';
 // what waits for now, for each answer
 function posLim(p){ const o=[]; for(const k in POS){ const v=mobOf(p,k), P=POS[k]; if(!v||v==='ok') continue; o.push(...P.held,...P.deep); if(v==='hard'||v==='pain') o.push(...P.all); } return o; }
@@ -497,17 +497,17 @@ const STRESS={lo:'Pretty calm',mid:'About normal',hi:'A lot going on'};
 const SPORTS={none:'Not really',some:'1 or 2 days a week',lots:'3 or more days a week'};
 /* how hands-on Spotter is: each one sets the parts around the workout (cardio, stretching, mobility) to a starting point
    you can still change one by one on the Plan page */
-const KINDS={full:{n:'The full Spotter experience',s:'Warm-ups, workouts, cardio and cool-downs. Spotter handles all of it.',tag:'Recommended'},
+const KINDS={full:{n:'Complete plan',s:'Spotter plans your warm-ups, workouts, cardio and cool-downs.',tag:'Recommended'},
   lift:{n:'Workouts first',s:'The main workout and a quick warm-up. No extra cardio, short cool-downs.'},
   care:{n:'Fitness and body care',s:'Workouts with extra stretching and mobility, to feel good as well as get stronger.'},
   stretch:{n:'Stretching and recovery only',s:'No workouts. Mobility and stretching on your days, to keep your body feeling good.'},
   custom:{n:'Build my own',s:'You pick the workouts and the days. Spotter coaches you through them.'}};
 /* your daily life, 1 to 10: how much your body already works before you train. Five bands, each with its color and what changes */
-const LIFE=[{lo:1,hi:2,n:'Mostly seated',c:'#7D9BFF',ex:'Desk work, studying, driving',a:'Adds hip and upper-back resets. Full energy for your workouts.'},
+const LIFE=[{lo:1,hi:2,n:'Mostly seated',c:'#7D9BFF',ex:'Desk work, studying, driving',a:'Adds hip and upper-back stretches. Full energy for your workouts.'},
   {lo:3,hi:4,n:'Lightly moving',c:'#4FD1C5',ex:'Errands, walks, light chores',a:'Standard warm-ups and a balanced plan.'},
-  {lo:5,hi:6,n:'On your feet',c:'#F6AD55',ex:'Parenting, nursing, retail, teaching',a:'Adds foot, calf and low-back relief, and keeps leg work sensible.'},
-  {lo:7,hi:8,n:'Physically demanding',c:'#F5C242',ex:'Trades, heavy yard work, chasing kids',a:'Spares your lower back and grip, and adds joint prep and recovery.'},
-  {lo:9,hi:10,n:'Heavy daily strain',c:'#F56565',ex:'Construction, moving, long shifts',a:'Counts your day as hard work: less volume, back and knees protected, more decompression.'}];
+  {lo:5,hi:6,n:'On your feet',c:'#F6AD55',ex:'Parenting, nursing, retail, teaching',a:'Adds foot, calf and lower-back stretches, and keeps leg work moderate.'},
+  {lo:7,hi:8,n:'Physically demanding',c:'#F5C242',ex:'Trades, heavy yard work, chasing kids',a:'Goes easy on your lower back and grip, with longer warm-ups and more recovery.'},
+  {lo:9,hi:10,n:'Heavy daily strain',c:'#F56565',ex:'Construction, moving, long shifts',a:'Counts your day as hard work: fewer sets, easy on your back and knees, more stretching.'}];
 const LIFE_T={feet:'On my feet all day',load:'Lifting kids or heavy things',bend:'Bending and kneeling',reach:'Reaching overhead',floor:'Hard floors',sleep:'Long days or broken sleep'};
 // your answer, or one from the older three-way question
 const lifeOf=p=>{ p=p||S.prof; return +p.life>=1? +p.life: ({sit:2,mix:4,feet:6})[p.move]||4; };

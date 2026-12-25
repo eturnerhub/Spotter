@@ -6,27 +6,27 @@
    day before and the day of play go easy on the parts the sport works hardest, so you play fresh. */
 const DISC={
   strength:{n:'Strength and muscle',s:'Free weights, machines and cables',ic:'db',live:1,fx:{main:'Your lifting plan, built around muscle and strength',some:'Some lifting in the week',demand:'Lifting when you ask for it'}},
-  calis:{n:'Bodyweight and calisthenics',s:'Push-ups, pull-ups, dips and bodyweight skills',ic:'bw',live:1,fx:{main:'Push-ups, pull-ups and dips over the weighted versions',some:'One bodyweight skill move in your workouts',demand:'Bodyweight moves when you swap or add them'}},
+  calis:{n:'Bodyweight and calisthenics',s:'Push-ups, pull-ups, dips and bodyweight skills',ic:'bw',live:1,fx:{main:'Push-ups, pull-ups and dips over the weighted versions',some:'One bodyweight skill in your workouts',demand:'Bodyweight exercises when you swap or add them'}},
   cardio:{n:'Cardio and conditioning',s:'Steady cardio, intervals, jump rope and circuits',ic:'heart',live:1,fx:{main:'More cardio, with short hard bursts when you\'re fit for them',some:'Cardio at the end of workouts',demand:'Cardio when you add it'}},
   endurance:{n:'Endurance and distance',s:'Running, cycling, rowing and long walks',ic:'out',live:1,fx:{main:'More easy, steady cardio, and leg strength stays in your week',some:'A little more steady cardio',demand:'Steady cardio when you add it'}},
   mobility:{n:'Stretching, mobility and joint care',s:'Flexibility, posture resets and joint care. No yoga needed.',ic:'leaf',live:1,fx:{main:'Longer cool-downs and extra mobility in every warm-up',some:'A stretch more in your cool-downs',demand:'Stretching days when you ask for them'}},
   combat:{n:'Combat and martial arts',s:'Boxing, kickboxing, bag work and footwork',ic:'flame',live:1,fx:{main:'Shadow boxing as your cardio, and a little more of it',some:'Shadow boxing as your cardio more often',demand:'Shadow boxing when you add it'}},
   swim:{n:'Swimming',s:'Pool strokes, drills and swim fitness',ic:'pool',live:0},
-  yoga:{n:'Yoga, Pilates and mind-body',s:'Yoga poses, mat Pilates and breath-led movement',ic:'breath',live:1,fx:{main:'Yoga poses in your warm-ups and cool-downs, and a Pilates move in every workout',some:'A yoga pose or a Pilates move worked into your week',demand:'Yoga and Pilates moves when you swap or add them'}},
-  dance:{n:'Dance, ballet and barre',s:'Barre, turnout, balance and posture',ic:'spark',live:1,fx:{main:'Barre moves in your warm-ups, and barre strength in every leg workout',some:'A barre move worked into your week',demand:'Barre moves when you swap or add them'}},
-  athletic:{n:'Athletic power and agility',s:'Jumps, landings, quick feet and explosive moves',ic:'up',live:1,fx:{main:'Jumps and quick feet in every workout, in short, crisp sets',some:'A jump or quick-feet drill worked into your week',demand:'Power moves when you swap or add them'}},
+  yoga:{n:'Yoga, Pilates and mind-body',s:'Yoga poses, mat Pilates and breath-led movement',ic:'breath',live:1,fx:{main:'Yoga poses in your warm-ups and cool-downs, and a Pilates exercise in every workout',some:'A yoga pose or a Pilates exercise in your week',demand:'Yoga and Pilates when you swap or add them'}},
+  dance:{n:'Dance, ballet and barre',s:'Barre, turnout, balance and posture',ic:'spark',live:1,fx:{main:'Barre exercises in your warm-ups, and barre strength in every leg workout',some:'A barre exercise in your week',demand:'Barre exercises when you swap or add them'}},
+  athletic:{n:'Athletic power and agility',s:'Jumps, landings, quick feet and power exercises',ic:'up',live:1,fx:{main:'Jumps and quick feet in every workout, in short sets',some:'A jump or quick-feet drill in your week',demand:'Power exercises when you swap or add them'}},
   other:{n:'Something else',s:'Name it and Spotter keeps it in mind',ic:'custom',live:0}};
 const DLV={main:'Main focus',some:'Sprinkle in',demand:'On demand'};
 // Primary Focus + 3-step Variety Dial (replaces rigid discipline lockouts with smart ranking & structured rotation)
 const PFOCUS={
-  strength:{n:'Build Muscle & Strength',s:'Progressive lifting with protected core lifts and clear muscle targets.',ic:'db'},
-  health:{n:'Whole-Body Health',s:'Balanced strength, mobility, and easy cardio to feel good and stay resilient.',ic:'leaf'},
-  stamina:{n:'Stamina & Conditioning',s:'More aerobic and conditioning work paired with strength that supports it.',ic:'heart'},
-  sports:{n:'Sports & Athletic Prep',s:'Explosive primers, rotational control, and strength built around play days.',ic:'up'}};
+  strength:{n:'Build Muscle & Strength',s:'Lifting that gets heavier over time, with a clear weekly target for each muscle.',ic:'db'},
+  health:{n:'Whole-Body Health',s:'A balance of strength, mobility and easy cardio, to feel good and stay healthy.',ic:'leaf'},
+  stamina:{n:'Stamina & Conditioning',s:'More cardio, with strength work that supports it.',ic:'heart'},
+  sports:{n:'Sports & Athletic Prep',s:'Quick power work, turning strength, and lifting planned around the days you play.',ic:'up'}};
 const VARIETY={
-  focused:{n:'Focused',s:'Repeatable core lifts, minimal surprises.'},
-  balanced:{n:'Balanced',s:'~80% protected core lifts + 1 rotated athletic primer or mobility/conditioning finisher.'},
-  explorer:{n:'Explorer',s:'Actively rotates variations, primers, and finishers while guarding weekly muscle targets.'}};
+  focused:{n:'Low',s:'The same main lifts most weeks, with few changes.'},
+  balanced:{n:'Medium',s:'Mostly the same main lifts, plus one exercise that changes: power, mobility or conditioning.'},
+  explorer:{n:'High',s:'Exercises change often. Your weekly muscle targets stay the same.'}};
 const pfocusOf=p=>PFOCUS[(p||S.prof).pfocus]? (p||S.prof).pfocus: 'strength';
 const varietyOf=p=>VARIETY[(p||S.prof).variety]? (p||S.prof).variety: 'balanced';
 // what each sport asks of your body. tr: its traits; guard: the muscles it works hardest, rested before and on play days
@@ -83,9 +83,9 @@ const TRAIT={
   // calisthenics sprinkled in: one bodyweight skill move
   calis:{n:'A bodyweight skill',lift:['pike_push_up','hollow_hold','pull_up','diamond_push_up'],ty:ANYD},
   // disciplines as traits (d:1): sprinkled in, or with a slot of their own in every workout as a main focus. msg is the reason line.
-  yoga:{n:'Yoga and Pilates',d:1,msg:'a Pilates move for your core and hips.',lift:['pil_hundred','pil_side_lying_leg','pil_heel_slides'],ty:ANYD,warm:['yog_cat_cow','yog_downward_dog','yog_warrior_2','yog_warrior_1','yog_tree_pose'],cool:['yog_low_lunge','yog_supine_twist']},
+  yoga:{n:'Yoga and Pilates',d:1,msg:'a Pilates exercise for your core and hips.',lift:['pil_hundred','pil_side_lying_leg','pil_heel_slides'],ty:ANYD,warm:['yog_cat_cow','yog_downward_dog','yog_warrior_2','yog_warrior_1','yog_tree_pose'],cool:['yog_low_lunge','yog_supine_twist']},
   dance:{n:'Barre',d:1,msg:'barre strength, from your dance and barre.',lift:['bal_barre_plie','bal_arabesque_lift','bal_turnout_clamshell','bal_releve_pointe_prep','bal_barre_squat_pulse'],ty:LOWERD,warm:['bal_tendu_degage','bal_rond_de_jambe','bal_center_balance','bal_foot_doming']},
-  athletic:{n:'Power and agility',d:1,msg:'short, crisp power work.',lift:['ply_squat_jump','ply_lateral_skater','ply_broad_jump','ath_pogo_hop','ply_box_jump','ath_explosive_step_up','ath_db_push_press'],ty:ANYD,card:['ath_fast_feet','ath_lateral_shuffle']}};
+  athletic:{n:'Power and agility',d:1,msg:'short, quick power work.',lift:['ply_squat_jump','ply_lateral_skater','ply_broad_jump','ath_pogo_hop','ply_box_jump','ath_explosive_step_up','ath_db_push_press'],ty:ANYD,card:['ath_fast_feet','ath_lateral_shuffle']}};
 const traitLive=t=>{ const x=TRAIT[t]; return !!x&&!!((x.lift&&x.lift.length)||(x.warm&&x.warm.length)||(x.cool&&x.cool.length)); };
 // your picks (with defaults from your starting point for anyone who hasn't picked yet)
 function discOf(p){ p=p||S.prof; if(p.disc&&Object.keys(p.disc).length) return p.disc; const k=p.kind;
@@ -137,9 +137,9 @@ function focusBoost(k,p){ const ex=EX[k]; if(!ex) return 0; const pf=pfocusOf(p)
 function swapTradeNote(fromId,toId){ const a=EX[fromId], b=EX[toId]; if(!a||!b||a.warm||b.warm) return '';
   const aLoad=!!(NEED[fromId]||{}).load, bLoad=!!(NEED[toId]||{}).load;
   const aBig=Object.values(a.m||{}).filter(v=>v>=.5).length, bBig=Object.values(b.m||{}).filter(v=>v>=.5).length;
-  if(b.nc&&!a.nc) return `Skill & power focus — won't count toward weekly muscle sets like ${a.name}.`;
-  if(aLoad&&!bLoad&&b.eq==='bw') return `Bodyweight swap — lighter muscle-building load than ${a.name}, great for joint ease or control.`;
-  if(aBig>=2&&bBig<2&&cosSim(a.m,b.m)<.72) return `Isolates fewer muscles than ${a.name}; Spotter keeps your weekly targets balanced.`;
+  if(b.nc&&!a.nc) return `Trains skill and power. It doesn't count toward your weekly muscle sets the way ${exLow(fromId)} does.`;
+  if(aLoad&&!bLoad&&b.eq==='bw') return `Uses only your body weight, so it's lighter than ${exLow(fromId)}. Good if your joints need a break.`;
+  if(aBig>=2&&bBig<2&&cosSim(a.m,b.m)<.72) return `Works fewer muscles than ${exLow(fromId)}. Spotter makes up the rest later in the week.`;
   return ''; }
 // whose trait it is, for the reason line
 function traitWho(tr){ if(tr==='calis') return 'bodyweight training'; const x=sportsOn().find(x=>SPORT[x.k].tr.includes(tr)); return x? (x.k==='other'&&S.prof.sportO? S.prof.sportO: SPORT[x.k].n).toLowerCase(): ''; }
@@ -192,33 +192,33 @@ function trainSave(T){ const today=todayISO(); for(const d in S.progress) if(d<=
 const PILLARS=[
   {id:'strength', n:'Strength & Muscle', ic:'db', tone:'push',
     sessions:[
-      {id:'str_upper', t:'Chest, back, shoulders, arms', n:'Upper Body Pump', mins:30, type:'upper', note:'Chest, back, shoulders, and arms in 30 minutes.', moves:['db_bench_press','one_arm_row','seated_ohp','lateral_raise','db_curl','oh_tricep_ext']},
+      {id:'str_upper', t:'Chest, back, shoulders, arms', n:'Upper Body Strength', mins:30, type:'upper', note:'Chest, back, shoulders, and arms in 30 minutes.', moves:['db_bench_press','one_arm_row','seated_ohp','lateral_raise','db_curl','oh_tricep_ext']},
       {id:'str_lower', t:'Quads, glutes, hamstrings, calves', n:'Lower Body Strength', mins:35, type:'lower', note:'Quads, glutes, hamstrings, and calves.', moves:['goblet_squat','db_rdl','reverse_lunge','hip_thrust','single_leg_calf_raise','plank']},
-      {id:'str_full', t:'The big lifts, done fast', n:'Full-Body Express', mins:25, type:'full', note:'Big compound lifts covering the whole body fast.', moves:['goblet_squat','db_bench_press','one_arm_row','db_rdl','plank']}]},
+      {id:'str_full', t:'The big lifts in less time', n:'Quick Full Body', mins:25, type:'full', note:'The big lifts that work the whole body, in less time.', moves:['goblet_squat','db_bench_press','one_arm_row','db_rdl','plank']}]},
   {id:'bodyweight', n:'Bodyweight & Skills', ic:'bw', tone:'pull',
     sessions:[
-      {id:'bw_flow', t:'Push-ups, rows, split squats, core', n:'Calisthenics Full Body', mins:25, type:'full', note:'Push-ups, rows or pull-ups, split squats, and hollow core.', moves:['push_up','pull_up','inverted_row','bulgarian_split_squat','glute_bridge','hollow_hold']},
-      {id:'bw_pushcore', t:'Pressing control, steady trunk', n:'Push & Core Skill Builder', mins:20, type:'upper', note:'Crisp pressing control and deep trunk stability.', moves:['push_up','pike_push_up','diamond_push_up','dead_bug','plank','hollow_hold']}]},
+      {id:'bw_flow', t:'Push-ups, rows, split squats, core', n:'Bodyweight Full Body', mins:25, type:'full', note:'Push-ups, rows or pull-ups, split squats and a core hold.', moves:['push_up','pull_up','inverted_row','bulgarian_split_squat','glute_bridge','hollow_hold']},
+      {id:'bw_pushcore', t:'Harder push-ups and core holds', n:'Push-Up & Core Practice', mins:20, type:'upper', note:'Practice harder push-ups and core holds with good control.', moves:['push_up','pike_push_up','diamond_push_up','dead_bug','plank','hollow_hold']}]},
   {id:'cardio', n:'Cardio & Endurance', ic:'heart', tone:'push',
     sessions:[
-      {id:'car_z2', t:'An easy pace you can talk through', n:'Steady Zone-2 Engine', mins:30, rec:1, cardioMin:20, note:'Easy talk-through pace to build heart health and recovery.', moves:['arm_circles','leg_swings','brisk_walk','hip_flexor_stretch','calf_stretch']},
-      {id:'car_int', t:'Short bursts, full recovery between', n:'Heart-Rate Intervals', mins:20, rec:1, cardioMin:12, note:'Short crisp bursts with full recovery between rounds.', moves:['march_in_place','arm_circles','shadow_boxing','high_knees','childs_pose','hamstring_stretch']}]},
+      {id:'car_z2', t:'An easy pace you can talk through', n:'Easy Steady Cardio', mins:30, rec:1, cardioMin:20, note:'An easy pace you can talk through, for your heart and for recovery.', moves:['arm_circles','leg_swings','brisk_walk','hip_flexor_stretch','calf_stretch']},
+      {id:'car_int', t:'Short bursts, full recovery between', n:'Heart-Rate Intervals', mins:20, rec:1, cardioMin:12, note:'Short, hard bursts with a full rest between rounds.', moves:['march_in_place','arm_circles','shadow_boxing','high_knees','childs_pose','hamstring_stretch']}]},
   {id:'conditioning', n:'Conditioning & Circuits', ic:'flame', tone:'gold',
     sessions:[
-      {id:'con_ath', t:'Quick feet, whole-body strength', n:'Athletic Conditioning Circuit', mins:25, type:'full', cardioMin:10, note:'Quick feet, total-body strength, and a steady sweat.', moves:['bodyweight_squat','push_up','mountain_climber','ath_fast_feet','ath_lateral_shuffle','plank']},
-      {id:'con_box', t:'Boxing rounds with core work', n:'Shadow-Box & Core Burn', mins:20, rec:1, cardioMin:12, note:'Boxing rounds paired with trunk endurance.', moves:['arm_circles','shadow_boxing','dead_bug','plank','chest_stretch','childs_pose']}]},
+      {id:'con_ath', t:'Quick feet, whole-body strength', n:'Full-Body Cardio Circuit', mins:25, type:'full', cardioMin:10, note:'Quick feet and whole-body strength that keep your heart rate up.', moves:['bodyweight_squat','push_up','mountain_climber','ath_fast_feet','ath_lateral_shuffle','plank']},
+      {id:'con_box', t:'Boxing rounds with core work', n:'Shadow Boxing & Core', mins:20, rec:1, cardioMin:12, note:'Boxing rounds with core work between them.', moves:['arm_circles','shadow_boxing','dead_bug','plank','chest_stretch','childs_pose']}]},
   {id:'mobility', n:'Mobility & Recovery', ic:'leaf', tone:'good',
     sessions:[
-      {id:'mob_full', t:'Hips, spine, hamstrings, shoulders', n:'Full-Body Joint Reset', mins:20, rec:1, note:'Opens hips, thoracic spine, hamstrings, and shoulders.', moves:['hip_circles','mob_thoracic_open_book','mob_worlds_greatest','hip_flexor_stretch','hamstring_stretch','figure_four_stretch','rec_breath_downreg']},
-      {id:'mob_desk', t:'Tight hips, upper back, calves', n:'Desk & Back Decompression', mins:15, rec:1, note:'Unwinds tight hips, rounded upper back, and stiff calves.', moves:['arm_circles','rock_back','chest_stretch','childs_pose','knee_to_chest','calf_stretch','rec_breath_downreg']}]},
+      {id:'mob_full', t:'Hips, spine, hamstrings, shoulders', n:'Full-Body Mobility', mins:20, rec:1, note:'Loosens your hips, upper back, hamstrings and shoulders.', moves:['hip_circles','mob_thoracic_open_book','mob_worlds_greatest','hip_flexor_stretch','hamstring_stretch','figure_four_stretch','rec_breath_downreg']},
+      {id:'mob_desk', t:'Tight hips, upper back, calves', n:'Desk & Back Stretch', mins:15, rec:1, note:'Loosens tight hips, a rounded upper back and stiff calves.', moves:['arm_circles','rock_back','chest_stretch','childs_pose','knee_to_chest','calf_stretch','rec_breath_downreg']}]},
   {id:'mindbody', n:'Mind-Body & Low-Impact', ic:'breath', tone:'legs',
     sessions:[
-      {id:'mb_yoga', t:'Yoga flow with Pilates core work', n:'Yoga & Mat Pilates Flow', mins:25, type:'full', note:'Breath-led mobility with mat Pilates core and hip control.', moves:['yog_cat_cow','yog_downward_dog','yog_warrior_2','pil_hundred','pil_side_lying_leg','pil_heel_slides','yog_supine_twist']},
-      {id:'mb_barre', t:'Turnout, glutes, one-leg balance', n:'Barre Strength & Balance', mins:25, type:'lower', note:'Turnout, glute-hip endurance, and single-leg stability.', moves:['bal_tendu_degage','bal_center_balance','bal_barre_plie','bal_arabesque_lift','bal_turnout_clamshell','bal_releve_pointe_prep','figure_four_stretch']}]},
+      {id:'mb_yoga', t:'Yoga flow with Pilates core work', n:'Yoga & Mat Pilates Flow', mins:25, type:'full', note:'Slow yoga poses with mat Pilates for your core and hips.', moves:['yog_cat_cow','yog_downward_dog','yog_warrior_2','pil_hundred','pil_side_lying_leg','pil_heel_slides','yog_supine_twist']},
+      {id:'mb_barre', t:'Legs turned out, glutes, balance', n:'Barre Strength & Balance', mins:25, type:'lower', note:'Turned-out legs, strong glutes and hips, and one-leg balance.', moves:['bal_tendu_degage','bal_center_balance','bal_barre_plie','bal_arabesque_lift','bal_turnout_clamshell','bal_releve_pointe_prep','figure_four_stretch']}]},
   {id:'athletic', n:'Sports & Athletic Prep', ic:'up', tone:'ac',
     sessions:[
-      {id:'ath_rot', t:'Upper-back turn, power, core', n:'Golf & Tennis Rotation Prep', mins:25, type:'full', note:'Upper-back turn, rotational power, and anti-rotation core.', moves:['mob_golf_hip_tspine','rot_shadow_swing','rot_band_chop','rot_half_kneel_chop','rot_band_archer','one_arm_row','dead_bug']},
-      {id:'ath_court', t:'Soft landings, quick side steps', n:'Court Agility & Soft Landings', mins:20, type:'lower', note:'Quiet deceleration, lateral control, and single-leg strength.', moves:['lnd_snap_down','lnd_mini_jump_stick','lnd_lateral_hop_stick','ply_lateral_skater','ath_lateral_shuffle','single_leg_rdl','calf_stretch']}]}
+      {id:'ath_rot', t:'Turning, power and a steady core', n:'Golf & Tennis Strength', mins:25, type:'full', note:'Turning your upper back, turning power, and a core that stays steady.', moves:['mob_golf_hip_tspine','rot_shadow_swing','rot_band_chop','rot_half_kneel_chop','rot_band_archer','one_arm_row','dead_bug']},
+      {id:'ath_court', t:'Quick feet, small jumps, balance', n:'Side Steps & Soft Landings', mins:20, type:'lower', note:'Slowing down softly, moving side to side, and one-leg strength.', moves:['lnd_snap_down','lnd_mini_jump_stick','lnd_lateral_hop_stick','ply_lateral_skater','ath_lateral_shuffle','single_leg_rdl','calf_stretch']}]}
 ];
 function findTrySession(sid){ for(const p of PILLARS){ const s=p.sessions.find(x=>x.id===sid); if(s) return {pillar:p, sess:s}; } return null; }
 function buildTryItems(sess,d){ const g=gearOf(d), lim=limSet(d), used=new Set(), items=[], low=RX().cardio.low, seated=seatedOn();
@@ -243,17 +243,17 @@ function buildTryItems(sess,d){ const g=gearOf(d), lim=limSet(d), used=new Set()
   return items; }
 function trySessionPlanObj(sess,d){ const items=buildTryItems(sess,d), liftItems=items.filter(x=>!exOf(x).warm);
   const rx= sess.rec||!liftItems.length? {walk:sess.cardioMin||0, mob:items.filter(x=>phaseOf(x)==='warm').map(x=>x.ex), str:items.filter(x=>phaseOf(x)==='cool').map(x=>x.ex), hold:40}: null;
-  return {name:sess.n.slice(0,24), type:seatedOn()&&sess.type==='lower'? 'upper': (sess.type||'full'), mins:sess.mins||25, items:liftItems.length? liftItems: items, rec:sess.rec||!liftItems.length? 1: 0, rx, why:[`Switch-it-up session: ${sess.note} Remaining days this week rebalance automatically to protect your weekly muscle targets.`]}; }
+  return {name:sess.n.slice(0,24), type:seatedOn()&&sess.type==='lower'? 'upper': (sess.type||'full'), mins:sess.mins||25, items:liftItems.length? liftItems: items, rec:sess.rec||!liftItems.length? 1: 0, rx, why:[`Extra workout: ${sess.note} The rest of the week adjusts by itself, so your weekly targets still add up.`]}; }
 function viewTrySession(){
-  return `<header class="phd"><h1>Try a session</h1><p class="meta">See how it changes your week before you start.</p></header>
+  return `<header class="phd"><h1>Extra Workouts</h1><p class="meta">One-off workouts you can swap in anytime.</p></header>
     <div class="pilgrid">${PILLARS.map(p=>sect(esc(p.n),`<div class="card rows">${p.sessions.map(s=>`<button class="zrow prow" data-act="tryopen" data-sid="${s.id}"><span class="zi"><b>${esc(s.n)}</b><small>${esc(s.t)}</small></span><span class="mpill">${s.mins} min</span><i class="chev" aria-hidden="true">›</i></button>`).join('')}</div>`,p.id==='mobility'? 'Counts as recovery': '')).join('')}</div>`; }
 function openTryPreview(sid){ const hit=findTrySession(sid); if(!hit) return; const d=todayISO(), {pillar,sess}=hit, obj=trySessionPlanObj(sess,d);
   const P=preview(d,()=>{ S.gen[d]={name:obj.name,type:obj.type,mins:obj.mins,light:0,dl:0,items:obj.items.map(x=>mkItem(x)),pg:{},why:obj.why,...(obj.rec&&obj.rx?{rec:1,rx:obj.rx,sd:1}:{})}; });
   const cNote= sess.cardioMin? `Adds ~${sess.cardioMin} min of cardio to this week.` : obj.rec? 'Easy on you: no heavy lifting, so your week stays fresh.' : 'Every hard set counts toward your week, and the days left adjust around it.';
   openSheet(`<div class="shh"><h2>${esc(sess.n)}</h2><button class="btn ghost sm" data-act="close">Close</button></div>
     <p class="note">${esc(pillar.n)}, about ${sess.mins} min. ${esc(cNote)}</p>
-    ${tcard({ic:pillar.ic, h:`Use "${sess.n}" today`, why:sess.note, P, applyAct:`data-act="tryapply" data-sid="${sess.id}"`, applyTxt:'Use this session today', keepAct:'data-act="close"', keepTxt:'Keep original'})}`); }
+    ${tcard({ic:pillar.ic, h:`Use "${sess.n}" today`, why:sess.note, P, applyAct:`data-act="tryapply" data-sid="${sess.id}"`, applyTxt:'Use this workout today', keepAct:'data-act="close"', keepTxt:'Keep original'})}`); }
 function applyTrySession(sid){ const hit=findTrySession(sid); if(!hit) return; const d=todayISO(), u=snapshot(), {sess}=hit, obj=trySessionPlanObj(sess,d);
   S.gen[d]={name:obj.name,type:obj.type,mins:obj.mins,light:0,dl:0,items:obj.items.map(x=>mkItem(x)),pg:{},why:obj.why,...(obj.rec&&obj.rx?{rec:1,rx:obj.rx,sd:1}:{})};
   GENV++; persist(); closeAll(); goDate(d); go('today');
-  toast(`${sess.n} is set for today.`,u,'Remaining days this week rebalance automatically.'); }
+  toast(`${sess.n} is set for today.`,u,'The rest of your week adjusts to match.'); }

@@ -327,7 +327,7 @@ function fitItems(cur,T,wv,fq,F){
   const per= fq>1? 'a week': 'this week';
   const out=[...ops.values()].filter(o=>o.to!==o.from).map(o=>{ const ex=EX[o.ex], main=Object.entries(ex.m).filter(([m,w])=>MAIN.includes(m)&&w>=.5).map(([m])=>m);
     o.why= o.kind==='add'? `${cap1(mList(main))} ${F.some(m=>main.includes(m))?vb(main,'is your focus','are your focus'):vb(main,'gets the most from extra sets','get the most from extra sets')}; ${main.map(m=>`${mLow(m)} goes to ${fmt(wv[m]||0)}`).join(', ')} ${per}.`
-      : o.kind==='skip'? `Least useful in the time; other moves here still work ${mList(main)}, now ${main.map(m=>fmt(wv[m]||0)).join(' and ')} ${per}.`
+      : o.kind==='skip'? `Least useful in the time. Other exercises here still work ${mList(main)}, now ${main.map(m=>fmt(wv[m]||0)).join(' and ')} ${per}.`
       : `Fewest lost: ${main.map(m=>`${mLow(m)} still at ${fmt(wv[m]||0)}`).join(', ')} sets ${per}.`; return o; });
   return {m0,m1:mins(),ops:out}; }
 function timePlan(date,T){ const ws=wkStart(date), wv=wkPlanVol(ws), cur=itemsFor(date).map(x=>Object.assign({},x));

@@ -201,6 +201,8 @@ main:has(#main>.impact){padding-bottom:calc(var(--tabh) + env(safe-area-inset-bo
 
 /* ---------- Train ---------- */
 :root .trnav{margin:2px 0 16px}
+@media(max-width:379px){:root .trnav .seg{grid-template-columns:minmax(0,.95fr) minmax(0,1.2fr) minmax(0,.85fr)}}
+@media(max-width:350px){:root .trnav .seg button{padding-inline:4px;font-size:13.5px}}
 .phd h1{font-size:29px;line-height:1.05}
 :root .phd:not(.mast){padding:4px 4px 0;margin:0 0 14px;background:none;box-shadow:none;border:0}
 .planh{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 12px}

@@ -6,7 +6,7 @@ const STYLES={
   ppl:{n:'Push / Pull / Legs',d:'Pushing muscles, pulling muscles, then legs.',days:[3,4,5,6]},
   bro:{n:'Body-part split',d:'One area a day: chest, back, legs, shoulders, arms.',days:[4,5]},
   daily:{n:'Full body every day',d:'Short sessions most days, each touching a few muscles.',days:[5,6,7]},
-  cali:{n:'Calisthenics',d:'Bodyweight moves only, whatever equipment you have.',days:[2,3,4,5,6]},
+  cali:{n:'Calisthenics',d:'Bodyweight exercises only, whatever equipment you have.',days:[2,3,4,5,6]},
   custom:{n:'Pick muscles per day',d:'Choose what each day trains. Spotter fills in the exercises.',days:[1,2,3,4,5,6,7]}
   // (yoga isn't a style here: pick it under what you train in Profile, and its moves come into your warm-ups, cool-downs and workouts)
 };
@@ -26,7 +26,7 @@ function styleNote(B,g){ const n=B.days;
     ppl: n===3? 'At 3 days each muscle is trained once a week. The same weekly sets can work, but twice a week tends to build more. At 6 days you run it twice.': n===6? 'Each muscle gets two sessions a week. Plenty of work, so watch your recovery and sleep.': 'Push, pull and legs plus extra days, so most muscles get trained twice.',
     bro:'Each muscle gets one big session a week. Studies lean toward twice a week for the same sets, and one workout can only make good use of about 10 sets per muscle, so this limits how much each muscle can grow. If faster progress is the goal, Upper / Lower or Push / Pull / Legs at 6 days hits everything twice.',
     daily:'Short sessions most days. Total weekly sets matter most, and spreading them thin keeps each day easy to recover from and easy to fit in.',
-    cali:`Bodyweight only. Push-ups, dips, split squats and core work cover most of the body.${g.has.pullup?' Your pull-up bar adds pull-ups and chin-ups for your back and biceps.':' Back work is limited without pulling moves, so the plan will show your back as short.'}`,
+    cali:`Bodyweight only. Push-ups, dips, split squats and core work cover most of the body.${g.has.pullup?' Your pull-up bar adds pull-ups and chin-ups for your back and biceps.':' Back work is limited without pulling exercises, so the plan will show your back as short.'}`,
     custom:'You choose the muscles; Spotter fills the exercises and checks the week. Giving each muscle two days beats one.'})[B.style]||''; }
 // how often each main muscle gets a real session in a plan
 function freqMap(P){ const f={}; for(const lo of P.week){ const L=lo&&P.loadouts[lo]; if(!L) continue; const s={}; for(const it of L.items){ if(exOf(it).warm) continue; for(const [k,w] of Object.entries(exOf(it).m)) s[k]=(s[k]||0)+w*it.sets; } for(const k in s) if(s[k]>=1) f[k]=(f[k]||0)+1; } return f; }
@@ -77,7 +77,7 @@ function designerInner(B,where){ const st=STYLES[B.style], g=S.gear.sets[B.gear]
     return `<li class="g-${GRP(m)}"><span class="mn"><span class="gd g-${GRP(m)}"></span>${esc(mName(m))}${(fq[m]||0)>1?`<small>${fq[m]}×</small>`:''}</span><span class="tbar">${!same&&Math.abs(dl)>.2?`<i class="ghost" style="left:${Math.min(100,b/sc*100)}%"></i>`:''}<i class="fill" style="width:${Math.min(100,a/sc*100)}%"></i><i class="tick" style="left:${Math.min(100,tgt(m)/sc*100)}%"></i></span><b>${fmt(a)}</b><span class="st">${statusTag(t)}</span></li>`; };
   const lag=lagging(v), zero=lag.filter(m=>(v[m]||0)<.75), light=lag.filter(m=>!zero.includes(m)), hv=heavyM(v), sum=weekSummary(v,B.days,B.mins);
   const ins=[`<div class="ins good">${ico('check')}<div><b>${esc(sum.head)}</b><span>${esc(sum.tline)} ${esc(sum.text)}</span></div></div>`,
-    zero.length? `<div class="ins">${ico('spark')}<div><b>${esc(listJoin(zero.map(mName)))}: not trained</b><span>${B.style==='cali'?'Back and biceps need something to pull on. A pull-up bar or a band covers them.':B.style==='custom'?'Add them to a day above to bring them in.':B.mins<30?'More minutes per workout would bring them in.':'Your gear has no moves for them yet.'}</span></div></div>`: '',
+    zero.length? `<div class="ins">${ico('spark')}<div><b>${esc(listJoin(zero.map(mName)))}: not trained</b><span>${B.style==='cali'?'Back and biceps need something to pull on. A pull-up bar or a band covers them.':B.style==='custom'?'Add them to a day above to bring them in.':B.mins<30?'More minutes per workout would bring them in.':'Your equipment has no exercises for them yet.'}</span></div></div>`: '',
     light.length? `<div class="ins">${ico('spark')}<div><b>${esc(listJoin(light.slice(0,3).map(mName)))}: below target</b><span>${B.mins<30||B.days<3?'More minutes or another day would even it out.':'You can add sets to it any time from Build.'}</span></div></div>`: '',
     hv.length? `<div class="ins">${ico('spark')}<div><b>${esc(listJoin(hv.map(mName)))}: above target</b><span>${vb(hv,'It rides','They ride')} along with other lifts.</span></div></div>`: '',
     los.length&&mins<B.mins-6? `<div class="ins good">${ico('up')}<div><b>Done in about ${mins} minutes</b><span>Every muscle is already near the top of the useful range, so more sets wouldn't add growth. Spare time is great for a longer warm-up, cardio or mobility.</span></div></div>`: '',
