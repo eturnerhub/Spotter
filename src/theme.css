@@ -185,17 +185,8 @@
 
 :root :is(.ins,.crow) .chip:not([aria-pressed=true]){background:var(--card2)}
 
-/* the brand mark (src/brand.svg). Its two halves are the two sides of the app, workouts and food, in their own colors */
-.glows{position:absolute}
-.spotter-mark{display:block;flex:none;overflow:visible}
-.spotter-mark circle{stroke:var(--spotter-ring-track)}
-.spotter-mark :is(.boot-ring-w,.boot-s-w){stroke:var(--accent-workout)}
-.spotter-mark :is(.boot-ring-d,.boot-s-d){stroke:var(--accent-diet)}
 /* first run: the mark, lit by its own colors. The light ends inside the box, so the box never shows */
 .hart{display:grid;place-items:center;height:184px;margin:0 -16px 10px;background:radial-gradient(closest-side at 40% 50%,color-mix(in srgb,var(--accent-workout) 26%,transparent),transparent),radial-gradient(closest-side at 60% 50%,color-mix(in srgb,var(--accent-diet) 20%,transparent),transparent)}
-/* one glow for every copy on the page (<!--GLOW-->), softer on a light surface, and none on a copy under 24 px */
-[data-theme=daylight] .spotter-mark g{filter:url(#spotter-glow-soft)}
-.spotter-mark.tiny g{filter:none}
 :root body[data-view=setup] h1{font-size:clamp(44px,12vw,56px);line-height:.95}
 :root body[data-view=setup] h2{font-family:var(--disp);font-stretch:var(--dstr);font-weight:700;font-size:27px;line-height:1}
 /* the suggested workout: each part under its own colour */

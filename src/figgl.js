@@ -4,21 +4,67 @@
    skin as a heat map. One offscreen renderer draws every figure and copies it into page canvases.
    World coordinates are the same as the 2D engine (x forward, y down, z to the figure's left side);
    three.js gets (x, -y, -z), which is a rotation, so all the camera maths carries over. */
-const GL={ok:false};
-(function(){
-  if(typeof THREE==='undefined'||!FB.make||!KIT) return;
+const GL={};
+/* ---------- starting 3D ----------
+   Opening the app doesn't start it. The 3D library, the renderer and its one WebGL canvas wait until a figure is on its way: the
+   Body page, a workout, an exercise's guide. GL.ok: this phone should be able to draw in 3D, so pages leave room for the pictures.
+   GL.up: it's running. need3D() gets it going a step at a time, between frames, then draws whatever was waiting; asking twice is
+   fine. GL.now() does it on the spot. If the phone turns out not to be able to, GL.ok goes false and the page is drawn again with
+   the flat figures. While Home sits there with nothing to do, the body is unpacked (FB.prep) and the library read, so the first
+   workout opens without a wait (rest3D, events.js). */
+GL.ok=typeof WebGLRenderingContext!=='undefined'; GL.up=false; GL.torsoDims=b=>FB.torsoDims(b); GL.cached=()=>false;
+// the library: inside this page when the app is one file, a file next to it when it's installed (build_app.py). now: only if it can be had at once
+let LIB3D=null, LIBWAIT=0;   // LIBWAIT: it couldn't be had, and when to ask again (a few seconds on, not on every frame)
+function lib3D(now){ if(typeof THREE!=='undefined') return now||Promise.resolve();
+  const t=document.getElementById('lib3d'), s=document.createElement('script');
+  if(t){ s.textContent=t.textContent; t.remove(); document.head.append(s); s.remove(); return now||Promise.resolve(); }
+  // (a second try asks the web itself: the browser may have remembered that it wasn't there)
+  if(now) return false; const f='three.min.js';
+  return LIB3D=LIB3D||(LIBWAIT? fetch(f,{cache:'reload'}).catch(()=>{}): Promise.resolve()).then(()=>new Promise((ok,no)=>{ s.src=f; s.onload=()=>ok(); s.onerror=()=>{ LIB3D=null; s.remove(); no(new Error(f)); }; document.head.append(s); })); }
+function begin3D(){ if(GL.up) return; if(!FB.make) FB.start(); if(!KIT) KIT=kitMake(); if(!glMake()) throw new Error('This device has no WebGL'); GL.up=true; dress3D(); }
+// the finish picked in Appearance, on the figure
+function dress3D(){ FB.setLook(Object.assign({accent:null},FB.LOOKS.clay,FB.FINISH[LOOK_ON]||{})); GL.theme(); }
+function flat3D(e){ if(!GL.ok) return; console.warn('Spotter is drawing flat figures:',e.message); GL.ok=false; delete GL.torsoDims; for(const k in EX){ const a=EX[k].anim; if(a) delete a._vb, delete a._ext, delete a._ob; } LASTV=''; if(BOOT.up) render(); }
+GL.now=()=>{ if(GL.up) return true; if(!GL.ok||!lib3D(true)) return false; try{ begin3D(); return true; }catch(e){ flat3D(e); return false; } };
+for(const k of ['paint','orbit','cache']) GL[k]=(...a)=>{ if(GL.now()) GL[k](...a); };
+const nextFrame=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r)));
+let NEED3D=null;
+function need3D(){ if(GL.up||!GL.ok||performance.now()<LIBWAIT) return Promise.resolve(GL.up);
+  return NEED3D=NEED3D||(async()=>{ try{ await nextFrame(); await lib3D(); const g=FB.prep(BUILD); let t=performance.now(); while(!g.next().done) if(performance.now()-t>16){ await nextFrame(); t=performance.now(); }
+    begin3D(); await nextFrame(); paintStills(); animRun(); }catch(e){ if(typeof THREE==='undefined'){ LIBWAIT=performance.now()+4000; console.warn('Spotter could not read the 3D library yet:',e.message); } else flat3D(e); } NEED3D=null; return GL.up; })(); }
+/* 360 view. Framing is worked out once over the whole rep and every angle, so the figure never jumps while it turns. */
+function orbitCam(yaw,cx,an){ const p=rad(yaw), F=[-Math.cos(p),0,Math.sin(p)], R=[F[2],0,-F[0]], D0=[0,1,0], f=rad((an&&an.pitch)||14);
+  const F2=nrm3(add3(mul3(F,Math.cos(f)),mul3(D0,Math.sin(f)))), D2=nrm3(sub3(mul3(D0,Math.cos(f)),mul3(F,Math.sin(f))));
+  return {view:'orbit', R, D:D2, F:F2, O:[cx,118,0], cx:0, cy:0, s:1}; }
+function orbitBox(an){ if(an._ob) return an._ob; poses(an); const pts=[];
+  for(let k=0;k<=8;k++){ const S=skeleton(an,poseAt(an,k/8),BUILD); pts.push(S.hip,S.neckB,add3(S.headC,[0,-L.HR,0]));
+    for(const s of [-1,1]){ const a=S.arms[s], l=S.legs[s]; if(a) pts.push(a.sh,a.E,a.H); if(l) pts.push(l.K,l.toe,l.heel); }
+    for(const ln of (an.lines||[])) if(ln.k!=='rope'&&!ln.path) for(const e of [ln.a,ln.b]){ const q=ptRef(S,e); if(q&&q[1]>-14) pts.push(q); }
+    for(const q of dbPlace(an,S,DBSIZE[an.wt||'25']||7.6)){ const r=q.size||DBSIZE[an.wt||'25']||7.6, h= q.half!=null? q.half: q.kind==='kb'? r*1.3: r*1.25+4; for(const k of [-1,1]){ const c=add3(q.c,mul3(q.u,k*h)); for(const v of [[r,0,0],[0,r,0],[0,0,r]]){ const w=orth3(v,q.u); pts.push(add3(c,w),sub3(c,w)); } } } }
+  let x0=1e9,x1=-1e9; for(const p of pts){ x0=Math.min(x0,p[0]); x1=Math.max(x1,p[0]); } const cx=(x0+x1)/2;
+  for(const p of (an.props||[])) if(p.b==='bench'||p.b==='benchEnd'||p.b==='step'){ for(const x of [p.x,p.x+p.w]) for(const z of [-14,14]) pts.push([x,p.b==='step'?GY-p.h:BT,z],[x,GY,z]); }
+    else if(p.b==='pbar'){ for(const z of [-44,44]) pts.push([p.x,p.y-16,z],[p.x,p.y,z]); }
+    else if(p.b==='pulley') pts.push([p.x,p.y-4,0],[p.x,p.y+4,0]);
+    else if(p.b==='blk'){ for(const z of [-(p.d||13),p.d||13]) pts.push([p.x,p.y,(p.z||0)+z],[p.x+p.w,p.y+p.h,(p.z||0)+z]); }
+    else if(p.b==='cable'){ for(const z of [-9,9]) pts.push([p.x,p.top||22,(p.z||0)+z],[p.x,GY,(p.z||0)+z]); }
+    else if(p.b==='tilt') pts.push(...tiltCorners(p));
+    else for(const q of kitCorners(p)) pts.push(q);
+  let hw=0,y0=1e9,y1=-1e9;
+  for(let yaw=0;yaw<360;yaw+=20){ const c=orbitCam(yaw,cx,an); for(const p of pts){ const q=proj(p,c); hw=Math.max(hw,Math.abs(q[0])+10); y0=Math.min(y0,q[1]-12); y1=Math.max(y1,q[1]+8); } }
+  return an._ob={cx,hw,y0,y1,w:2*hw,h:y1-y0}; }
+GL.orbitBox=id=>orbitBox(figEx(id).ex.anim);
+function glMake(){
   let R=null;
   try{ const cv=document.createElement('canvas'); R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,preserveDrawingBuffer:true,powerPreference:'low-power'}); }catch(e){ R=null; }
-  if(!R||!R.getContext()) return;
+  if(!R||!R.getContext()) return false;
   R.setPixelRatio(1); R.setClearColor(0x000000,0); R.autoClear=false;
-  GL.ok=true; GL.R=R;
+  GL.R=R;
   const V=(p)=>new THREE.Vector3(p[0],-p[1],-p[2]);
   // the body comes from figbody.js; everything else in the picture shares its matte studio finish
   // and the kit from figkit.js
   const MAT=KIT.M;
   /* the parts of one exercise, built once and re-posed every frame */
   const RIGS=new Map(), FC={value:new THREE.Color('#ece5dc')};
-  GL.torsoDims=FB.torsoDims;
   /* The floor. Each part of the body shades it by how much of the sky it covers from there, so shadows are tight and dark where
      a foot or a back touches, wide and faint where something is held up high, and they move with the body. */
   const FLOOR=()=>new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uB:{value:Array.from({length:18},()=>new THREE.Vector4())},uC:FC,uO:{value:new THREE.Vector3()}},
@@ -169,27 +215,6 @@ const GL={ok:false};
   // the muscle map stands on its own neutral stone, not the theme's (each figure sets its floor again before it's drawn)
   GL.floorTone=c=>FC.value.set(c);
   GL.cache=on=>{ cacheOK=on; };
-  /* 360 view. Framing is worked out once over the whole rep and every angle, so the figure never jumps while it turns. */
-  function orbitCam(yaw,cx,an){ const p=rad(yaw), F=[-Math.cos(p),0,Math.sin(p)], R=[F[2],0,-F[0]], D0=[0,1,0], f=rad((an&&an.pitch)||14);
-    const F2=nrm3(add3(mul3(F,Math.cos(f)),mul3(D0,Math.sin(f)))), D2=nrm3(sub3(mul3(D0,Math.cos(f)),mul3(F,Math.sin(f))));
-    return {view:'orbit', R, D:D2, F:F2, O:[cx,118,0], cx:0, cy:0, s:1}; }
-  function orbitBox(an){ if(an._ob) return an._ob; poses(an); const pts=[];
-    for(let k=0;k<=8;k++){ const S=skeleton(an,poseAt(an,k/8),BUILD); pts.push(S.hip,S.neckB,add3(S.headC,[0,-L.HR,0]));
-      for(const s of [-1,1]){ const a=S.arms[s], l=S.legs[s]; if(a) pts.push(a.sh,a.E,a.H); if(l) pts.push(l.K,l.toe,l.heel); }
-      for(const ln of (an.lines||[])) if(ln.k!=='rope'&&!ln.path) for(const e of [ln.a,ln.b]){ const q=ptRef(S,e); if(q&&q[1]>-14) pts.push(q); }
-      for(const q of dbPlace(an,S,DBSIZE[an.wt||'25']||7.6)){ const r=q.size||DBSIZE[an.wt||'25']||7.6, h= q.half!=null? q.half: q.kind==='kb'? r*1.3: r*1.25+4; for(const k of [-1,1]){ const c=add3(q.c,mul3(q.u,k*h)); for(const v of [[r,0,0],[0,r,0],[0,0,r]]){ const w=orth3(v,q.u); pts.push(add3(c,w),sub3(c,w)); } } } }
-    let x0=1e9,x1=-1e9; for(const p of pts){ x0=Math.min(x0,p[0]); x1=Math.max(x1,p[0]); } const cx=(x0+x1)/2;
-    for(const p of (an.props||[])) if(p.b==='bench'||p.b==='benchEnd'||p.b==='step'){ for(const x of [p.x,p.x+p.w]) for(const z of [-14,14]) pts.push([x,p.b==='step'?GY-p.h:BT,z],[x,GY,z]); }
-      else if(p.b==='pbar'){ for(const z of [-44,44]) pts.push([p.x,p.y-16,z],[p.x,p.y,z]); }
-      else if(p.b==='pulley') pts.push([p.x,p.y-4,0],[p.x,p.y+4,0]);
-      else if(p.b==='blk'){ for(const z of [-(p.d||13),p.d||13]) pts.push([p.x,p.y,(p.z||0)+z],[p.x+p.w,p.y+p.h,(p.z||0)+z]); }
-      else if(p.b==='cable'){ for(const z of [-9,9]) pts.push([p.x,p.top||22,(p.z||0)+z],[p.x,GY,(p.z||0)+z]); }
-      else if(p.b==='tilt') pts.push(...tiltCorners(p));
-      else for(const q of kitCorners(p)) pts.push(q);
-    let hw=0,y0=1e9,y1=-1e9;
-    for(let yaw=0;yaw<360;yaw+=20){ const c=orbitCam(yaw,cx,an); for(const p of pts){ const q=proj(p,c); hw=Math.max(hw,Math.abs(q[0])+10); y0=Math.min(y0,q[1]-12); y1=Math.max(y1,q[1]+8); } }
-    return an._ob={cx,hw,y0,y1,w:2*hw,h:y1-y0}; }
-  GL.orbitBox=id=>orbitBox(figEx(id).ex.anim);
   GL.orbit=function(cv,id,u,yaw,sec){
     const F=figEx(id), an=F.ex.anim, m=F.ex.hm||F.ex.m, bld=BUILD, ob=orbitBox(an), vbw=ob.w, vbh=ob.h;
     const cw=cv.clientWidth, ch=cv.clientHeight; let cssW=cw; if(ch>4&&cw/ch>vbw/vbh) cssW=ch*vbw/vbh;
@@ -207,4 +232,4 @@ const GL={ok:false};
   };
   function vbW(vb,mode){ const E=vb.ext; return mode==='both'? (E[0].x1-E[0].x0)+10+(E[1].x1-E[1].x0): E[0].x1-E[0].x0; }
   function vbH(vb){ const p=vb.str.split(' '); return +p[3]; }
-})();
+  return true; }

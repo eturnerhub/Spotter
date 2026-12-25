@@ -1,14 +1,21 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="synth-pulse" data-heat="classic-ember" data-ambient="lush" data-pattern="smooth" data-finish="satin">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Spotter</title>
 <!--FAVICON-->
 <!--app-->
-<style>/*FONT*/</style>
 <meta name="theme-color" content="#080915">
-<style>
+<script>/*BOOT*/</script>
+<style>/*FIRST*/</style>
+</head>
+<body data-view="today">
+<!--GLOW-->
+<div id="boot" aria-hidden="true"><!--MARK 132--><!--WORD--></div>
+<script>BOOT.show()</script>
+<style id="font">/*FONT*/</style>
+<style id="css">
 /* The bones of every screen: layout, sizes, and how each part is put together. It's read first; theme.css, fighero.css, looks.css and
    screens.css follow, and later files win. Every colour comes from looks.css by way of the names at the top of theme.css. The few
    written here belong to the backup figure (drawn when a phone can't do 3D): skin, muscle and the things it holds. */
@@ -1357,9 +1364,6 @@ body.ses-on .tabbar{visibility:hidden}
 .kpis b,.selv b,.sv,.nums b{font-family:var(--disp);font-stretch:var(--dstr,94%);font-weight:700;letter-spacing:.01em}
 /*THEME*/
 </style>
-</head>
-<body data-view="today" data-theme="synth-pulse" data-heat="classic-ember" data-ambient="lush" data-pattern="smooth" data-finish="satin">
-<!--GLOW-->
 <header class="top"><div class="wrap">
   <div class="brand"><!--MARK 40-->Spotter</div>
   <nav class="tabbar" aria-label="Sections">
@@ -1376,13 +1380,13 @@ body.ses-on .tabbar{visibility:hidden}
 <div class="sheet" id="sheet" hidden></div>
 <div class="toast" id="toast" role="status" hidden></div>
 <div class="sr" aria-live="polite" id="live"></div>
-<script>/*THREE*/</script>
-<script>
-{
+<script type="text/plain" id="lib3d">/*THREE*/</script>
+<script id="app">
+BOOT.run((function*(){
 /*DATA*/
 /*FIG*/
 /*APP*/
-}
+}));
 </script>
 </body>
 </html>

@@ -52,6 +52,6 @@ let LOOK_ON='satin';
 const LOOK_AT=k=> k==='heatPalette'? 'heat': k;   // the attribute each choice goes by on the page
 // (on <html> as well as <body>, so the page behind everything takes the theme's colour too)
 function applyLook(L){ L=L||look(); for(const el of [document.documentElement,document.body]) { for(const k in L) el.dataset[LOOK_AT(k)]=L[k]; for(const k in SIDES){ const v=S.appearance[SIDES[k]]; if(v) el.dataset[k]=v; else delete el.dataset[k]; } }
-  readHeat(); if(typeof GL!=='undefined'&&GL&&GL.theme) GL.theme(); const css=getComputedStyle(document.body), mt=$('meta[name=theme-color]'); if(mt) mt.content=css.getPropertyValue('--canvas').trim()||'#080915'; tabLook(css);
-  // the figure only changes when the finish does
-  if(L.finish!==LOOK_ON&&typeof FB!=='undefined'&&FB.setLook&&typeof THREE!=='undefined'){ LOOK_ON=L.finish; FB.setLook(Object.assign({accent:null},FB.LOOKS.clay,FB.FINISH[L.finish]||{})); } }
+  readHeat(); if(GL.up) GL.theme(); const css=getComputedStyle(document.body), mt=$('meta[name=theme-color]'); if(mt) mt.content=css.getPropertyValue('--canvas').trim()||'#080915'; tabLook(css);
+  // the figure only changes when the finish does (figgl.js puts it on when 3D starts later than this)
+  if(L.finish!==LOOK_ON){ LOOK_ON=L.finish; if(GL.up) dress3D(); } }

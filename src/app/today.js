@@ -111,17 +111,20 @@ function homeHeroDeck(d,woHTML){ const V=Object.assign({},appView().home), p=S.p
   </section>`; }
 // the numbers under a hero's title, in one line
 const heroStats=a=>`<ul class="hst">${a.filter(Boolean).map(([v,l])=>`<li><b>${v}</b><span>${l}</span></li>`).join('')}</ul>`;
-function viewToday(){
+// Home, a part at a time: it stops between them while the app is opening (src/boot.js), and is drawn in one go every other time
+function viewToday(){ const g=todaySteps(); let r; do r=g.next(); while(!r.done); return r.value; }
+function* inTurn(...F){ let h=''; for(const f of F){ if(BOOT.due()) yield; h+=f(); } return h; }
+function* todaySteps(){
   const d=ui.date, r=planOf(d), items=itemsFor(d), p=S.progress[d]||{d:{}}, today=todayISO(), g=gearOf(d), V=appView().home;
   const total=setsOf(work(items)), done=work(items).reduce((a,it)=>a+doneOf(p,it),0);
-  const strip=`<header class="thd">${weekStrip(d)}</header>`+loadFailCard()+saveFailCard(), actBanner=actDayBanner(d);
+  if(BOOT.due()) yield; const strip=`<header class="thd">${weekStrip(d)}</header>`+loadFailCard()+saveFailCard(), actBanner=actDayBanner(d); if(BOOT.due()) yield;
   // food only: no workout cards, unless one is already underway
   if(!V.hero.includes('workout')&&!(logCount(p)&&!p.fin)&&ui.live!==d){ SES=null; return strip+`<div class="tview">${homeHeroDeck(d,'')}${actBanner}</div>`; }
   // rest day: what's next, a way to train anyway, and a short recovery session
   if(!r.L){ let nx=null; for(let k=1;k<8;k++){ const dt=addD(d,k); if(planOf(dt).L){ nx=dt; break; } }
     const wo=`<section class="hero rest hhero">${scene('night')}<p class="hgr">${greet(d)}</p><h1>Rest day</h1><p class="meta">${nx?`Next up: ${esc(dayTitle(nx))}, ${esc(nice(nx,{weekday:'long'}))}`:'Nothing planned this week'}</p>${restKept(d)}
         ${hRow(hAct(AUTO()? `data-act="dayadj" data-d2="${d}"`: 'data-act="sugopen"','spark','Train today','Your call'),nx?hAct(`data-date="${nx}"`,'cal','See next',nice(nx,{weekday:'long'})):'',hActivity(d))}</section>`;
-    return strip+`<div class="tview">${homeHeroDeck(d,wo)}${actBanner}${fuelStrip(d)}${recoveryCard(d)}${homeWeekSummary(d)}${coachPanel(d)}</div>`; }
+    return strip+`<div class="tview">${yield* inTurn(()=>homeHeroDeck(d,wo)+actBanner+fuelStrip(d),()=>recoveryCard(d),()=>homeWeekSummary(d),()=>coachPanel(d))}</div>`; }
   // your own workout, and none of it can be done here (Spotter's warm-up or cardio alone isn't a workout), or it's still empty
   if(!items.length||(!AUTO()&&!r.L.rec&&!r.L.sd&&!items.some(x=>!x.blk)&&!hasWork(d))){
     const wo=`<section class="hero hhero">${scene()}<p class="hgr">${greet(d)}</p><h1>${esc(r.L.name)}</h1><p class="meta">${r.L.items.length? `Nothing in this workout works with ${esc(g.name)}.`: 'This workout has no exercises yet. Add some on Train.'}</p>${hRow(hGear(d),hAct('data-act="goplan"','edit','Adjust day','Pick another'),hActivity(d))}</section>`;
@@ -144,7 +147,7 @@ function viewToday(){
       <div class="hgo"><button class="btn go" data-act="start">${rec?(r.L.id==='auto'||r.L.sd?'Start stretching':'Start recovery'):done>0?`Continue, ${done} of ${total} sets`:'Start workout'}</button>
       ${hRow(hGear(d),r.bonus? hAct('data-act="bonusdel"','x','Not today','Remove it'): hAdjust(d),hActivity(d))}</div></section>`;
   const NG=breakIn(d,items), ban=NG&&!NG.seen? `<div class="ngl">${ico('spark')}<span>${esc(NG.text)}</span><button class="iconb sm" data-act="ngseen" aria-label="Got it">${ico('x')}</button></div>`: '';
-  return strip+`<div class="tview">${homeHeroDeck(d,wo)}${ban}${actBanner}${checkIns(d)}${fuelStrip(d)}${coachWhisper(d,!!ban)}${coachPanel(d,true)}${planList(d,items)}${homeWeekSummary(d)}</div>`; }
+  return strip+`<div class="tview">${yield* inTurn(()=>homeHeroDeck(d,wo)+ban+actBanner,()=>checkIns(d)+fuelStrip(d),()=>coachWhisper(d,!!ban),()=>coachPanel(d,true),()=>planList(d,items),()=>homeWeekSummary(d))}</div>`; }
 /* a rest day's recovery: a quick check-in on how you feel, then a short session built from your last few days */
 function recoveryCard(d){ const P=recoveryPlan(d), B=dayBlocks(d,[],gearOf(d),{plan:P}), items=[...B.warm,...B.cardio,...B.cool], past=d<todayISO(), ft=foodTargets();
   const basics= S.prof.sleep==='lo'? `Most repair happens while you sleep, so tonight's the night for 7 hours or more. Aim for ${ft.pro[0]} to ${ft.pro[1]} g of protein today too.`
@@ -555,7 +558,7 @@ function sesAnim(el,kind,after){ const r=ui.sesFrom, rm=RM.matches;
     const cv=$('canvas.bfig',burst); if(cv&&hid){ const t0=performance.now(), ez=q=>q<.5? 2*q*q: 1-2*(1-q)*(1-q);
       const step=now=>{ if(!burst.isConnected) return; const t=(now-t0)/1000;
         const u= t<.7? 0: t<1.45? ez((t-.7)/.75): t<1.6? 1: t<2.25? 1-ez((t-1.6)/.65): 0;
-        try{ GL.paint(cv,hid,Math.round(u*50)/50,mode,BUILD); }catch(e){ return; } if(t<2.9) requestAnimationFrame(step); };
+        if(!GL.up) need3D(); else try{ GL.paint(cv,hid,Math.round(u*50)/50,mode,BUILD); }catch(e){ return; } if(t<2.9) requestAnimationFrame(step); };
       requestAnimationFrame(step); } }
   // done when every animation in it has finished (with a timer as a backstop)
   let fired=false; const end=()=>{ if(fired) return; fired=true; clearTimeout(sesAnim.t); el.classList.remove(kind); if(burst) burst.remove(); if(after) after(); };

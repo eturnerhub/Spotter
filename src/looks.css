@@ -12,6 +12,8 @@
      4 the same in every theme: the four parts of a workout (theme.css, [data-phase]) and --good, the green that only ever
                  means done, a new best, or gear you have
    Any element can carry data-theme to show another theme inside it: that's how the locker draws its cards. */
+/* (everything between the "first" marks is also read before the first frame, for the opening screen: boot.css, build.py) */
+/*<first*/
 [data-theme=synth-pulse]{--canvas:#080915;--surface:#14152B;--raise:#212343;--well:#0A0B1A;--nav:#0B0C1B;--sheet-bg:#12132A;
   --ink:#F2F0FF;--ink-2:#CDCBEA;--mut:#A5A3CB;--ambient-1:#B324C9;--ambient-2:#5A3BFF;
   --accent:#A896FF;--accent-ink:#C3B6FF;--on-accent:#140C36;--hi:#F6B8FF;--hi-ink:#F9D2FF;
@@ -82,6 +84,7 @@
 [data-diet]{--fuel-1:color-mix(in oklab,var(--accent-diet) 74%,#FFFFFF);--fuel-2:var(--accent-diet);--fuel-ink:color-mix(in oklab,var(--accent-diet) 14%,#07081A)}
 [data-theme=daylight][data-work]{--go-1:var(--accent-workout);--go-2:color-mix(in oklab,var(--accent-workout) 84%,#000000);--go-ink:#FFFFFF}
 [data-theme=daylight][data-diet]{--fuel-1:var(--accent-diet);--fuel-2:color-mix(in oklab,var(--accent-diet) 84%,#000000);--fuel-ink:#FFFFFF}
+/*first>*/
 
 /* ---------- the muscle map: its own colours, whatever the theme ----------
    data-heat is a separate choice (Appearance & Unlocks, "Muscle heat map"). --heat-1 to --heat-4 run from a little to a full
@@ -107,15 +110,17 @@
 
 /* ---------- the room: two wide washes of light behind every page ----------
    Fixed behind the page, so scrolling costs nothing. Lush, subtle or off only changes how strong they are. */
+/*<first*/
 html{background:var(--canvas)}
 :root body{background:transparent}
 body::before,body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none}
-body::before{background:radial-gradient(130% 58% at 4% -6%,color-mix(in srgb,var(--ambient-1) 52%,transparent),color-mix(in srgb,var(--ambient-1) 17%,transparent) 42%,transparent 74%),
+body::before,#boot::before{background:radial-gradient(130% 58% at 4% -6%,color-mix(in srgb,var(--ambient-1) 52%,transparent),color-mix(in srgb,var(--ambient-1) 17%,transparent) 42%,transparent 74%),
   radial-gradient(120% 62% at 106% 30%,color-mix(in srgb,var(--ambient-2) 44%,transparent),color-mix(in srgb,var(--ambient-2) 14%,transparent) 46%,transparent 76%),
   radial-gradient(110% 40% at 20% 108%,color-mix(in srgb,var(--ambient-1) 26%,transparent),transparent 70%);opacity:var(--amb-on,1);transition:opacity .4s}
 [data-ambient=lush]{--amb-on:1;--amb-ses:1}[data-ambient=subtle]{--amb-on:.42;--amb-ses:.55}[data-ambient=off]{--amb-on:0;--amb-ses:0}
 /* the light theme's washes are pale already */
-[data-theme=daylight] body::before,body[data-theme=daylight]::before{opacity:calc(var(--amb-on,1)*.9)}
+[data-theme=daylight] :is(body,#boot)::before,body[data-theme=daylight]::before{opacity:calc(var(--amb-on,1)*.9)}
+/*first>*/
 
 /* ---------- patterns ----------
    One layer over the washes and under the cards, drawn in CSS. Aurora is the only one that moves, slowly, and not with

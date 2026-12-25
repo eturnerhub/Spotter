@@ -31,7 +31,8 @@ let ANCHOR=null;
 const VIEWS={today:viewToday, plan:viewTrain, exercises:()=>{ ui.trainTab='lib'; ui.bview='home'; return viewTrain(); }, progress:viewHealth, builder:viewBuilder,
   menu:viewMenu, loadouts:viewLoadouts, sched:viewSched, focus:viewFocus, profile:viewProfile, safety:viewSafety, looks:viewLooks, prefs:viewPrefs, data:viewData, about:viewAbout, sub:viewSub};
 let LASTV='';
-function render(){
+// home: Home's page, when it's already been put together (the first screen, below)
+function render(home){
   const setup=!!ui.setup; if(!setup){ autoMove(); autoFold(); } document.body.dataset.view= setup? 'setup': ui.view;
   // a page opened over a tab leaves that tab lit: it's where the back button goes
   const root=ui.nav.length? ui.nav[0].v: ui.view, tv= MENU_PAGES.includes(root)? 'menu': (root==='builder'||root==='exercises')? 'plan': root; if(LPREV&&ui.view!=='looks') endTry(1);
@@ -41,7 +42,7 @@ function render(){
   const sesUp=!setup&&ui.view==='today'&&SES&&SES===ui.date&&!$('#ses').hidden&&!$('#ses').classList.contains('leave')&&sesLive(SES);
   // the same page again: change only what changed, so nothing blinks, pictures keep moving and the scroll stays put.
   // A different page is drawn fresh.
-  if(!sesUp){ const m=$('#main'), key= setup? 'setup:'+(ui.setup.i||0): ui.view+(ui.view==='plan'?':'+(ui.trainTab||'plan'): ui.view==='progress'? ':'+healthTab(): ui.view==='sub'? ':'+ui.sub: ''), html= setup? viewSetup(): VIEWS[ui.view]();
+  if(!sesUp){ const m=$('#main'), key= setup? 'setup:'+(ui.setup.i||0): ui.view+(ui.view==='plan'?':'+(ui.trainTab||'plan'): ui.view==='progress'? ':'+healthTab(): ui.view==='sub'? ':'+ui.sub: ''), html= setup? viewSetup(): home||VIEWS[ui.view]();
     if(key===LASTV&&m.firstChild) morphHTML(m,html); else { m.innerHTML=html; LASTV=key; }
     // a page opened over another comes in from the right, once
     if(ui.pgIn){ ui.pgIn=0; const b=$('.pgb',m); if(b){ b.classList.add('in'); b.addEventListener('animationend',()=>b.classList.remove('in'),{once:true}); } } }
@@ -77,9 +78,9 @@ function anim(ts){ ANRAF=0;
 function animRun(){ if(!ANRAF) ANRAF=requestAnimationFrame(anim); }
 function paintAnim(el,ts){
       if(el.dataset.paused) return; const r=el.getBoundingClientRect(); if(r.bottom<0||r.top>innerHeight||!r.width) return;
+      const cv=el.querySelector('canvas.figc'); if(cv&&!GL.up){ need3D(); return; }
       if(!el.dataset.t0) el.dataset.t0=ts; if(!el.dataset.fid) el.dataset.fid='a'+(++FIGN)+'_';
       const id=el.dataset.anim, sec=(ts-el.dataset.t0)/1000, ph=phaseAt(EX[id].anim,sec), u=RM.matches?(ph.u>.5?1:0):ph.u, ms=RM.matches? null: sec;
-      const cv=el.querySelector('canvas.figc');
       if(cv&&cv.dataset.mode==='orbit'){ if(el.dataset.auto==='1'){ const dt=el.dataset.lt? ts-el.dataset.lt: 0; ui.yaw=(+el.dataset.yaw+dt*.018)%360; el.dataset.yaw=ui.yaw; } el.dataset.lt=ts; GL.orbit(cv,id,u,+el.dataset.yaw,ms); }
       else if(cv){ GL.paint(cv,id,u,cv.dataset.mode||'both',undefined,undefined,ms); cv.dataset.done=1; }
       else { const g=el.querySelector('.figg'), sv=el.querySelector('svg'); if(g) g.innerHTML=figInner(id,u,el.dataset.fid,(sv&&sv.dataset.mode)||'both'); }
@@ -90,15 +91,18 @@ animRun();
 // so a tab appears at once and the pictures fill in; each one is drawn once and copied from a cache after that
 let paintQ=false; const PQ=new Set();
 const io= 'IntersectionObserver' in window? new IntersectionObserver(es=>{ for(const e of es) if(e.isIntersecting){ PQ.add(e.target); io.unobserve(e.target); } pump(); },{rootMargin:'300px 0px'}): null;
+// before 3D is up, the first picture that's really on the screen starts it; one further down the page (a rest day's stretches on Home) doesn't
+const io3= 'IntersectionObserver' in window? new IntersectionObserver(es=>{ if(es.some(e=>e.isIntersecting)){ io3.disconnect(); need3D(); } }): null;
 let pumping=false;
 function pump(){ if(pumping||!PQ.size) return; pumping=true; requestAnimationFrame(function step(){ const t0=performance.now();
     for(const cv of PQ){ PQ.delete(cv); if(!cv.isConnected||!cv.clientWidth) continue; paintOne(cv); if(performance.now()-t0>10) break; }
     if(PQ.size) requestAnimationFrame(step); else pumping=false; }); }
-function paintOne(cv){ const id=cv.dataset.fig, bld= id==='STAND'&&cv.dataset.bld? JSON.parse(cv.dataset.bld): BUILD, m= cv.dataset.m? JSON.parse(cv.dataset.m): undefined;
+function paintOne(cv){ if(!GL.up){ need3D(); return; } const id=cv.dataset.fig, bld= id==='STAND'&&cv.dataset.bld? JSON.parse(cv.dataset.bld): BUILD, m= cv.dataset.m? JSON.parse(cv.dataset.m): undefined;
   try{ GL.paint(cv,id,+(cv.dataset.u||0),cv.dataset.mode||'both',bld,m); cv.dataset.done=1; }catch(e){ console.error(e); } }
 // (the figure's own colours are read again only when the look changes, applyLook: reading them adds an element to the page for a
 // moment, and doing that here made the watcher below call this again on every frame a figure moved)
 function paintStills(all){ paintQ=false; if(!GLOK()) return;
+  if(!GL.up){ for(const cv of $$('canvas.figc')) if(io3) io3.observe(cv); else need3D(); return; }
   for(const cv of $$('canvas.figc')){ if(cv.closest('[data-anim]')||(!all&&(cv.dataset.done||cv.dataset.q))) continue;
     if(all) delete cv.dataset.done;
     if(io&&!all){ cv.dataset.q=1; io.observe(cv); } else { PQ.add(cv); } }
@@ -106,6 +110,9 @@ function paintStills(all){ paintQ=false; if(!GLOK()) return;
 const queuePaint=()=>{ if(!paintQ){ paintQ=true; requestAnimationFrame(()=>paintStills(false)); } };
 new MutationObserver(queuePaint).observe(document.body,{childList:true,subtree:true});
 addEventListener('resize',()=>requestAnimationFrame(()=>paintStills(true)));
+/* once Home is up and the phone has nothing to do: unpack the body, a small step at a time, then read the 3D library, so the first
+   workout or the Body page opens without a wait. The renderer itself still waits until it's asked for */
+function rest3D(){ if(GL.ok&&!GL.up) BOOT.idle(function*(){ yield* FB.prep(BUILD); setTimeout(()=>{ if(!GL.up) lib3D().catch(()=>{}); },1500); }); }
 
 /* ---------- gestures ---------- */
 // 360 view: drag sideways to turn the figure
@@ -828,27 +835,33 @@ function migrateMode(){ if(S.mode!=='new') return; if(!S.prof.dow.length){ const
 /* startup: saved data that couldn't be read while loading is read again now that every part of the app exists; then old
    saves are brought up to date (migrateMode, freezePast) with saving held, and checked: if most logged days went missing on
    the way, or anything throws, the stored copy is left exactly as it was (LOADERR, a copy in KEY+':rescue') and the app
-   shows what it could read without saving. Only a clean load is saved, once, and then the copy kept safe is dropped. */
-function bootData(){
+   shows what it could read without saving. Only a clean load is saved, once, right after Home is up (below), and then the copy
+   kept safe is dropped. Nothing is saved before that: HOLDSAVE is on from the start (core.js). */
+function* bootData(){
   const fail=e=>{ LOADERR=e; HOLDSAVE=false; keepRescue(LOADRAW); try{ S=sanitize(LOADRAW? JSON.parse(LOADRAW): null); }catch(_){ S=sanitize(null); }
     BUILD=calcBuild(S.body,false); GENV++; console.error('Spotter could not open your saved data; it is kept safe on this device.', e); };
   if(LOADERR){ try{ S=sanitize(JSON.parse(LOADRAW)); LOADERR=null; }catch(e){ return fail(e); } }
   HOLDSAVE=true;
-  try{ if(LOADRAW){ const m=lostIn(JSON.parse(LOADRAW),S); if(m) throw new Error(m); }
-       migrateMode(); freezePast(); claimUnlocks(); }
+  try{ if(LOADRAW){ const m=lostIn(LOADOBJ||JSON.parse(LOADRAW),S); LOADOBJ=null; if(m) throw new Error(m); }
+       if(BOOT.due()) yield; migrateMode(); freezePast(); }
   catch(e){ return fail(e); }
-  HOLDSAVE=false; BUILD=calcBuild(S.body,false); GENV++;
-  if(saveLocal()) dropRescue(); }
-bootData(); applyLook();
+  HOLDSAVE=false; BUILD=calcBuild(S.body,false); GENV++; }
+yield* bootData(); while(!BOOT.styled) yield; applyLook(); if(BOOT.due()) yield;
+// what can wait until Home is on the screen: milestones earned since last time, the first save, and getting 3D ready for later
+BOOT.soon(()=>{ if(LOADERR) return; if(claimUnlocks().length) applyLook(); if(saveLocal()) dropRescue(); });
+BOOT.soon(()=>{ if(appView().home.hero.includes('workout')) rest3D(); });
 // opening or reloading always lands on Home, whatever was on screen before. A workout under way waits there behind Continue, with
 // its stopwatch stopped where it was when the app was last open
 ui.view='today'; navSync();
 for(const d of [addD(todayISO(),-1),todayISO()]){ const X=(S.progress[d]||{}).xt; if(X&&X.c){ X.t[X.c]=Math.max(0,Math.floor((Math.min(Date.now(),Math.max(X.sn||0,S.updatedAt||0,X.at))-X.at)/1000)); X.c=''; X.at=0; delete X.sn; } }
 // the first screen. Saved data that loaded but can't be shown gets the same way out as data that can't be read: it's kept
 // exactly as it was stored, and Home says so. Never an empty page
-const firstDraw=()=>{ if(!S.prof.done) startSetup(); else { render(); window.scrollTo(0,0); } };
-try{ firstDraw(); }
+function* firstDraw(){ if(!S.prof.done) startSetup(); else { const h=yield* todaySteps(); if(BOOT.due()) yield; render(h); window.scrollTo(0,0); } }
+// what Home needs worked out, a day at a time so the opening screen keeps moving. Each day's plan is kept until something changes
+// (genFresh, auto.js), so drawing the page after this mostly puts them together
+function* firstPlans(){ if(!S.prof.done) return; autoMove(); if(BOOT.due()) yield; autoFold(); const ws=wkStart(todayISO()); for(let i=0;i<7;i++){ if(BOOT.due()) yield; planOf(addD(ws,i)); } if(BOOT.due()) yield; }
+try{ yield* firstPlans(); yield* firstDraw(); }
 catch(e){ if(!LOADRAW||LOADERR) throw e; LOADERR=e; try{ localStorage.setItem(KEY,LOADRAW); }catch(_){} keepRescue(LOADRAW); console.error('Spotter could not show your saved data; it is kept safe on this device.', e);
-  S=sanitize(null); BUILD=calcBuild(S.body,false); GENV++; ui.setup=null; LASTV=''; applyLook(); firstDraw(); }
+  S=sanitize(null); BUILD=calcBuild(S.body,false); GENV++; ui.setup=null; LASTV=''; applyLook(); yield* firstDraw(); }
 // local testing only: lets the test scripts read app state when the page is opened from a file
-if(location.protocol==='file:') window.__t=c=>eval(c);
+if(location.protocol==='file:') window.__t=c=>{ BOOT.clear(); return eval(c); };

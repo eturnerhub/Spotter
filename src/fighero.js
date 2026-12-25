@@ -52,7 +52,7 @@ function heroMake(){
     H.raf=requestAnimationFrame(tick); }
   function unmount(){ if(!H) return; cancelAnimationFrame(H.raf); H.fig.dispose(); H.floor.geometry.dispose(); H.floor.material.dispose(); for(const o of H.own){ o.geometry.dispose(); o.material.dispose(); } if(H.rt) H.rt.dispose(); if(H.pm) H.pm.dispose(); H.scene.clear(); yaw0=((Math.round(H.to==null?H.yaw:H.to)%360)+360)%360; H=null; }
   // the page redraws often: keep the same scene while the canvas is still there, start or stop when it comes or goes
-  function sync(){ const cv=$('.mmodel .hcv'); if(!cv){ unmount(); return; } if(!H||H.cv!==cv||H.bld!==(bodyKey?bodyKey(BUILD):'')) mount(cv); else { H.D=null; wake(); } }
+  function sync(){ const cv=$('.mmodel .hcv'); if(!cv){ unmount(); return; } if(!GL.up){ need3D().then(ok=>ok&&sync()); return; } if(!H||H.cv!==cv||H.bld!==(bodyKey?bodyKey(BUILD):'')) mount(cv); else { H.D=null; wake(); } }
   const wake=()=>{ if(H){ H.dirty=true; if(!H.raf) H.raf=requestAnimationFrame(tick); } };
   function aim(m){ if(!H) return; const [a]=LOOK[m], p=near(H.yaw,a), q=near(H.yaw,-a); H.to=H.yaw+(Math.abs(p)<=Math.abs(q)? p: q); H.v=0; H.flash=1; wake(); }
 

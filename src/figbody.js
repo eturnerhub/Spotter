@@ -3,9 +3,16 @@
    smooths it, draws every muscle on it and hands it to the graphics card once per build. A shader then bends that mesh with
    the skeleton from fig3d.js, so shoulders, hips, elbows and knees stay one continuous surface in every pose.
    Model space: x across (+ the figure's left, the far side), y up from the hip joints, z toward the front. The arms rest
-   45 degrees out and the legs 10 degrees apart. No files, textures or downloads. */
+   45 degrees out and the legs 10 degrees apart. No files, textures or downloads.
+   Unpacking takes a phone a second or two, so it's done in small steps (step), a few at a time while nothing else is going on
+   (FB.prep), and only when a figure is on its way. What draws it needs the 3D library, and waits in FB.start (figgl.js calls it). */
 const FB={};
 (function(){
+  /* a long job with a name: g is its steps, have() its result once there is one. now() finishes it on the spot, later() is for another
+     job that needs it and moves it on a step at a time. Either one carries on from wherever it had got to */
+  const JOBS={}, step=(k,have,g)=>{ const r=(JOBS[k]=JOBS[k]||g()).next(); if(r.done) delete JOBS[k]; };
+  const now=(k,have,g)=>{ while(!have()) step(k,have,g); return have(); };
+  function* later(k,have,g){ while(!have()){ step(k,have,g); yield; } return have(); }
   const S2=Math.SQRT1_2, AD=[S2,-S2,0], AO=[S2,S2,0], LG=rad(10), LD=[Math.sin(LG),-Math.cos(LG),0], LO=[Math.cos(LG),Math.sin(LG),0], Zf=[0,0,1];
   FB.MUS=['chest','front_delts','side_delts','rear_delts','biceps','triceps','forearms','abs','obliques','lats','upper_back','traps','lower_back','glutes','quads','hamstrings','adductors','calves'];
   const GI=Object.fromEntries(FB.MUS.map((k,i)=>[k,i])), NG=FB.MUS.length;
@@ -22,41 +29,43 @@ const FB={};
   /* ---- unpacking the shape ---- */
   const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)), i16=s=>new Int16Array(bytes(s).buffer), u16=s=>new Uint16Array(bytes(s).buffer);
   let RAW=null;
-  function raw(){ if(RAW) return RAW; const M=FIGMESH, n=M.nv, D={}, B=i16(M.m), m=new Float32Array(n*3); for(let i=0;i<n*3;i++) m[i]=B[i]/300;
-    for(const k in M.d){ const [q,s]=M.d[k], b=new Int8Array(bytes(s).buffer), o=new Float32Array(n*3); for(let i=0;i<n*3;i++) o[i]=b[i]*q; D[k]=o; }
+  const raw=()=>now('raw',()=>RAW,rawG);
+  function* rawG(){ const M=FIGMESH, n=M.nv, D={}, B=i16(M.m), m=new Float32Array(n*3); for(let i=0;i<n*3;i++) m[i]=B[i]/300;
+    for(const k in M.d){ yield; const [q,s]=M.d[k], b=new Int8Array(bytes(s).buffer), o=new Float32Array(n*3); for(let i=0;i<n*3;i++) o[i]=b[i]*q; D[k]=o; }
     const w=bytes(M.w), W=new Float32Array(n*4); for(let i=0;i<n*4;i++) W[i]=w[i]/255; const o=bytes(M.o), O=new Float32Array(n); for(let i=0;i<n;i++) O[i]=o[i]/255;
     const mid=new Uint8Array(n); for(let i=0;i<n;i++) if(Math.abs(m[i*3])<.004){ mid[i]=1; m[i*3]=0; }
     // the body the muscle outlines were drawn on
     const ref=new Float32Array(n*3); for(let i=0;i<n*3;i++) ref[i]=m[i]+.55*D.mM[i];
-    return RAW={n,m,D,W,O,K:bytes(M.k),Q:u16(M.q),mid,ref}; }
+    RAW={n,m,D,W,O,K:bytes(M.k),Q:u16(M.q),mid,ref}; }
 
   /* ---- smoothing: one round of Catmull-Clark, worked out once as a list of what each new point is made of ---- */
   const NETS=[];
-  function net(fine){ if(NETS[fine]) return NETS[fine]; const R=raw(), n=R.n, Q=R.Q, nq=Q.length/4, faces=[];
+  const net=fine=>now('net'+fine,()=>NETS[fine],()=>netG(fine));
+  function* netG(fine){ const R=yield* later('raw',()=>RAW,rawG), n=R.n, Q=R.Q, nq=Q.length/4, faces=[];
     for(let f=0;f<nq;f++){ const a=[Q[f*4],Q[f*4+1],Q[f*4+2]]; if(Q[f*4+3]!==65535) a.push(Q[f*4+3]); faces.push(a); }
-    const T=[]; const done=(o)=>{ // the outlines, and which area each point grows with
-      o.mus=paintAll(o.ref,o.K); return NETS[fine]=o; };
-    if(!fine){ for(const a of faces){ T.push(a[0],a[1],a[2]); if(a.length>3) T.push(a[0],a[2],a[3]); } return done({n,T:Uint32Array.from(T),pick:null,pair:null,mid:R.mid,ref:R.ref,K:R.K,W:R.W,O:R.O}); }
+    const T=[]; const done=function*(o){ // the outlines, and which area each point grows with
+      o.mus=yield* paintAll(o.ref,o.K); NETS[fine]=o; };
+    if(!fine){ for(const a of faces){ T.push(a[0],a[1],a[2]); if(a.length>3) T.push(a[0],a[2],a[3]); } return yield* done({n,T:Uint32Array.from(T),pick:null,pair:null,mid:R.mid,ref:R.ref,K:R.K,W:R.W,O:R.O}); }
     // S: lists of [point, share, mirrored]. A point on the middle line also counts its neighbours on the other side
     const E=new Map(), ek=(a,b)=>a<b? a*8192+b: b*8192+a, VF=Array.from({length:n},()=>[]), VE=Array.from({length:n},()=>[]); let ne=0; const EV=[];
     faces.forEach((a,f)=>{ for(let i=0;i<a.length;i++){ const p=a[i], q=a[(i+1)%a.length], k=ek(p,q); let e=E.get(k); if(e==null){ e=ne++; E.set(k,e); EV.push([p,q,[]]); VE[p].push(e); VE[q].push(e); } EV[e][2].push(f); VF[p].push(f); } });
     const N=n+ne+faces.length, off=new Uint32Array(N+1), I=[], Wt=[], Wx=[]; let cur=null;
     const add=(v,w,m)=>{ const c=cur.get(v)||[0,0]; c[0]+=w; c[1]+= m? -w: w; cur.set(v,c); }, face=(f,w,m)=>{ const a=faces[f]; for(const v of a) add(v,w/a.length,m); };
     const flush=o=>{ off[o]=I.length; for(const [v,c] of cur){ I.push(v); Wt.push(c[0]); Wx.push(c[1]); } };
-    for(let v=0;v<n;v++){ cur=new Map(); const on=R.mid[v], fs=VF[v], es=VE[v]; const sides=on? [0,1]: [0], eAll=[]; for(const s of sides) for(const e of es){ const q=EV[e][0]===v? EV[e][1]: EV[e][0]; if(s&&R.mid[q]) continue; eAll.push([q,s]); }
+    for(let v=0;v<n;v++){ if(!(v&255)) yield; cur=new Map(); const on=R.mid[v], fs=VF[v], es=VE[v]; const sides=on? [0,1]: [0], eAll=[]; for(const s of sides) for(const e of es){ const q=EV[e][0]===v? EV[e][1]: EV[e][0]; if(s&&R.mid[q]) continue; eAll.push([q,s]); }
       const nf=fs.length*sides.length, val=eAll.length; if(nf!==val){ add(v,1); } else { for(const s of sides) for(const f of fs) face(f,1/(nf*nf),s); for(const [q,s] of eAll){ add(v,1/(val*val)); add(q,1/(val*val),s); } add(v,(val-3)/val); } flush(v); }
-    EV.forEach(([p,q,fs],e)=>{ cur=new Map(); const mm=R.mid[p]&&R.mid[q]; if(mm){ add(p,.25); add(q,.25); face(fs[0],.25,0); face(fs[0],.25,1); } else if(fs.length>1){ add(p,.25); add(q,.25); face(fs[0],.25); face(fs[1],.25); } else { add(p,.5); add(q,.5); } flush(n+e); });
-    faces.forEach((a,f)=>{ cur=new Map(); face(f,1); flush(n+ne+f); }); off[N]=I.length;
+    for(let e=0;e<EV.length;e++){ if(!(e&511)) yield; const [p,q,fs]=EV[e]; cur=new Map(); const mm=R.mid[p]&&R.mid[q]; if(mm){ add(p,.25); add(q,.25); face(fs[0],.25,0); face(fs[0],.25,1); } else if(fs.length>1){ add(p,.25); add(q,.25); face(fs[0],.25); face(fs[1],.25); } else { add(p,.5); add(q,.5); } flush(n+e); }
+    yield; faces.forEach((a,f)=>{ cur=new Map(); face(f,1); flush(n+ne+f); }); off[N]=I.length; yield;
     faces.forEach((a,f)=>{ const c=n+ne+f, L=a.length; for(let i=0;i<L;i++){ const v=a[i], e1=n+E.get(ek(v,a[(i+1)%L])), e0=n+E.get(ek(a[(i+L-1)%L],v)); T.push(v,e1,c,v,c,e0); } });
     const IA=Uint32Array.from(I), WA=Float32Array.from(Wt), XA=Float32Array.from(Wx), mid=new Uint8Array(N); for(let v=0;v<n;v++) mid[v]=R.mid[v]; EV.forEach(([p,q],e)=>{ if(R.mid[p]&&R.mid[q]) mid[n+e]=1; });
     const pick=(src,k)=>{ const o=new Float32Array(N*k); for(let v=0;v<N;v++) for(let j=off[v];j<off[v+1];j++){ const s=IA[j]*k; for(let c=0;c<k;c++) o[v*k+c]+=src[s+c]*(k===3&&c===0? XA[j]: WA[j]); } if(k===3) for(let v=0;v<N;v++) if(mid[v]) o[v*3]=0; return o; };
     // the same for a few points only, handing each one over: a is this side's move, b the one the other side's points make
     const pair=(rows,a,b,out)=>{ for(let r=0;r<rows.length;r++){ const v=rows[r]; let x=0, y=0, z=0; for(let j=off[v];j<off[v+1];j++){ const s=IA[j]*3, w=WA[j]; if(b===a){ x+=a[s]*XA[j]; y+=a[s+1]*w; z+=a[s+2]*w; } else { const o=(w+XA[j])/2, m=w-o; x+=a[s]*o-b[s]*m; y+=a[s+1]*o+b[s+1]*m; z+=a[s+2]*o+b[s+2]*m; } } out(r,x,y,z); } };
     // a point belongs to a limb when most of what it's made of does
-    const K=new Uint8Array(N), W=new Float32Array(N*4); for(let v=0;v<N;v++){ const c=[0,0,0,0]; for(let j=off[v];j<off[v+1];j++) c[R.K[IA[j]]]+=WA[j]*R.W[IA[j]*4]; let b=0; for(let k=1;k<4;k++) if(c[k]>.001&&c[k]>=(b? c[b]: 0)) b=k; K[v]=b; for(let j=off[v];j<off[v+1];j++) if(R.K[IA[j]]===b) for(let k=0;k<4;k++) W[v*4+k]+=WA[j]*R.W[IA[j]*4+k];
+    yield; const K=new Uint8Array(N), W=new Float32Array(N*4); for(let v=0;v<N;v++){ if(!(v&2047)) yield; const c=[0,0,0,0]; for(let j=off[v];j<off[v+1];j++) c[R.K[IA[j]]]+=WA[j]*R.W[IA[j]*4]; let b=0; for(let k=1;k<4;k++) if(c[k]>.001&&c[k]>=(b? c[b]: 0)) b=k; K[v]=b; for(let j=off[v];j<off[v+1];j++) if(R.K[IA[j]]===b) for(let k=0;k<4;k++) W[v*4+k]+=WA[j]*R.W[IA[j]*4+k];
       if(b===1||b===2){ // the shader takes the joints in order: the next one only counts once a point is all on the one before
         if(W[v*4]<.985){ W[v*4+1]=0; if(b===2) W[v*4+2]=W[v*4+3]=0; } else { W[v*4]=1; if(b===2){ if(W[v*4+1]<.985) W[v*4+2]=W[v*4+3]=0; else { W[v*4+1]=1; if(W[v*4+2]<.985) W[v*4+3]=0; else W[v*4+2]=1; } } } } }
-    return done({n:N,T:Uint32Array.from(T),pick,pair,mid,ref:pick(R.ref,3),K,W,O:pick(R.O,1)}); }
+    yield* done({n:N,T:Uint32Array.from(T),pick,pair,mid,ref:pick(R.ref,3),K,W,O:pick(R.O,1)}); }
 
   /* ---- the muscles ----
      Each one is drawn as an outline on the skin. f and b: seen from the front or the back, points are [x, y]. t: round the trunk,
@@ -84,9 +93,9 @@ const FB={};
   const wrap=(a,c)=>{ while(a-c>180) a-=360; while(a-c<-180) a+=360; return a; };
   // round off the outline: a closed curve through its points
   const curve=P=>{ const o=[], n=P.length; for(let i=0;i<n;i++){ const a=P[(i+n-1)%n], b=P[i], c=P[(i+1)%n], d=P[(i+2)%n]; for(let k=0;k<5;k++){ const t=k/5, t2=t*t, t3=t2*t; o.push([0,1].map(j=>.5*(2*b[j]+(c[j]-a[j])*t+(2*a[j]-5*b[j]+4*c[j]-d[j])*t2+(3*b[j]-a[j]-3*c[j]+d[j])*t3))); } } return o; };
-  function paintAll(ref,K){ const n=ref.length/3, d=new Float32Array(n*NG).fill(-8), rel=new Float32Array(n), gro=new Float32Array(n) , sx=FIGMESH.SW, hx=FIGMESH.HW, parts=[];
+  function* paintAll(ref,K){ const n=ref.length/3, d=new Float32Array(n*NG).fill(-8), rel=new Float32Array(n), gro=new Float32Array(n) , sx=FIGMESH.SW, hx=FIGMESH.HW, parts=[];
     for(const k in OUT) for(const [z,pts] of OUT[k]){ const C=curve(pts); let c=0; for(const q of C) c+=q[0]/C.length; let lo=1e9, hi=-1e9; for(const q of C){ lo=Math.min(lo,q[1]); hi=Math.max(hi,q[1]); } parts.push({g:GI[k],z,C,c,lo,hi}); }
-    const PD=new Float32Array(parts.length); for(let v=0;v<n;v++){ const x=ref[v*3], y=ref[v*3+1], z=ref[v*3+2], qx=x-sx, qy=y-47.4, al=(qx-qy)*S2, ot=(qx+qy)*S2, za=z+.3, lx=x-hx, la=lx*LD[0]+y*LD[1], lo=lx*LO[0]+y*LO[1], lz=z+.6, tz=z+1;
+    const PD=new Float32Array(parts.length); for(let v=0;v<n;v++){ if(!(v&255)) yield; const x=ref[v*3], y=ref[v*3+1], z=ref[v*3+2], qx=x-sx, qy=y-47.4, al=(qx-qy)*S2, ot=(qx+qy)*S2, za=z+.3, lx=x-hx, la=lx*LD[0]+y*LD[1], lo=lx*LO[0]+y*LO[1], lz=z+.6, tz=z+1;
       const at=[Math.atan2(ot,za)*180/Math.PI,al,Math.hypot(ot,za)], lt=[Math.atan2(lo,lz)*180/Math.PI,la,Math.hypot(lo,lz)], tt=[Math.atan2(x,tz)*180/Math.PI,y,Math.hypot(x,tz)];
       PD.fill(-8); for(let pi=0;pi<parts.length;pi++){ const p=parts[pi]; let u,w,s=1,lim=9;
         if(p.z==='a'){ if(K[v]===2||al<-11||(al<4&&y<30)) continue; u=wrap(at[0],p.c); w=at[1]; s=at[2]*Math.PI/180; lim=(al+11)*1.2; if(al<4) lim=Math.min(lim,(ot+13)*1.0); }
@@ -107,10 +116,11 @@ const FB={};
   const AREA={chest:'chest',front_delts:'sh',side_delts:'sh',rear_delts:'sh',biceps:'arms',triceps:'arms',forearms:'arms',abs:'core',obliques:'core',lats:'back',upper_back:'back',traps:'back',lower_back:'back',glutes:'glutes',quads:'legs',hamstrings:'legs',adductors:'legs',calves:'calves'}, AK=['arms','sh','chest','back','core','glutes','legs','calves'];
   let GROW=null;
   // how much each point of the coarse body follows each area's muscle, spread softly so neighbours grow together
-  function growth(){ if(GROW) return GROW; const R=raw(), n=R.n, m=net(0).mus.d, A=new Float32Array(n*8), nb=Array.from({length:n},()=>new Set()), Q=R.Q; for(let f=0;f<Q.length;f+=4){ const a=[Q[f],Q[f+1],Q[f+2]]; if(Q[f+3]!==65535) a.push(Q[f+3]); a.forEach((v,i)=>{ const u=a[(i+1)%a.length]; nb[v].add(u); nb[u].add(v); }); }
+  const growth=()=>now('grow',()=>GROW,growG);
+  function* growG(){ const R=yield* later('raw',()=>RAW,rawG), n=R.n, m=(yield* later('net0',()=>NETS[0],()=>netG(0))).mus.d, A=new Float32Array(n*8), nb=Array.from({length:n},()=>new Set()), Q=R.Q; for(let f=0;f<Q.length;f+=4){ const a=[Q[f],Q[f+1],Q[f+2]]; if(Q[f+3]!==65535) a.push(Q[f+3]); a.forEach((v,i)=>{ const u=a[(i+1)%a.length]; nb[v].add(u); nb[u].add(v); }); }
     for(let v=0;v<n;v++){ let b=-1, bd=-99; for(let g=0;g<NG;g++) if(m[v*NG+g]>bd){ bd=m[v*NG+g]; b=g; } if(bd>-7.5) A[v*8+AK.indexOf(AREA[FB.MUS[b]])]=1; else A[v*8+(R.K[v]===1?0:R.K[v]===2?(R.ref[v*3+1]<-46?7:6):R.K[v]===3?3:4)]=1; }
-    let B=A; for(let it=0;it<7;it++){ const C=new Float32Array(n*8); for(let v=0;v<n;v++){ const l=nb[v], k=l.size||1; for(let c=0;c<8;c++){ let q=0; for(const u of l) q+=B[u*8+c]; C[v*8+c]=B[v*8+c]*.4+.6*q/k; } } B=C; }
-    return GROW=B; }
+    let B=A; for(let it=0;it<7;it++){ yield; const C=new Float32Array(n*8); for(let v=0;v<n;v++){ const l=nb[v], k=l.size||1; for(let c=0;c<8;c++){ let q=0; for(const u of l) q+=B[u*8+c]; C[v*8+c]=B[v*8+c]*.4+.6*q/k; } } B=C; }
+    GROW=B; }
   function shape(P){ const R=raw(), n=R.n, D=R.D, f=P.f, p=new Float32Array(n*3), G=growth(), L=f? D.fL: D.mL, F=f? D.fF: D.mF, M=f? D.fM: D.mM, W=f? D.fW: D.mW;
     const lv=AK.map(k=>.42+1.45*P[k]), fat=(P.fl-.1)*(f&&P.fl>.1?3.1:1.7), dS=P.SW-FIGMESH.SW, dH=P.HW-FIGMESH.HW;
     for(let v=0;v<n;v++){ let t=0, q=0; for(let c=0;c<8;c++){ const w=G[v*8+c]; t+=w*lv[c]; q+=w; } t/=q||1; const i=v*3, y=R.m[i+1], z=R.m[i+2], k=R.K[v], a=R.W[v*4];
@@ -135,6 +145,16 @@ const FB={};
     const L=T.length, idx=new Uint32Array(L*2); for(let i=0;i<L;i+=3){ const a=T[i], b=T[i+1], d=T[i+2]; idx[i]=a; idx[i+1]=b; idx[i+2]=d; idx[L+i]=map[a]; idx[L+i+1]=map[d]; idx[L+i+2]=map[b]; }
     return {pos,nor,aL,aK,ms,idx,n:N,sc:P,half:p,S,J:Jt}; }
   FB.bake=bake;
+  const geoKey=(bld,lod)=>[lod,bld.f?1:0,(bld.bw||1).toFixed(2),bld.key||'',bld.mus?'':(bld.waist||1).toFixed(2)].join('|');
+  /* ---- how wide and deep the trunk is along its length, so arms and weights stay outside it ---- */
+  const TD=new Map();
+  FB.torsoDims=bld=>{ const k=geoKey(bld,'d'); if(TD.has(k)) return TD.get(k); const p=shape(paramsOf(bld)), R=raw(), rows=[]; for(let i=0;i<=20;i++) rows.push([i/20,3,3,-3]);
+    for(let v=0;v<R.n;v++){ if(R.K[v]===1&&R.W[v*4]>.25||R.K[v]===3) continue; const x=p[v*3], y=p[v*3+1], z=p[v*3+2]; if(R.K[v]===2&&y<-6) continue; const i0=Math.max(0,Math.ceil((y-2)/2.6)), i1=Math.min(20,Math.floor((y+2)/2.6)); for(let i=i0;i<=i1;i++){ const r=rows[i]; r[1]=Math.max(r[1],x); if(x<7){ r[2]=Math.max(r[2],z); r[3]=Math.min(r[3],z); } } }
+    if(TD.size>40) TD.clear(); TD.set(k,rows); return rows; };
+  /* everything a figure of this build needs before it can be drawn, a small step at a time: the trunk (pictures are laid out with it),
+     then the smooth body and its joints */
+  FB.prep=function*(bld){ yield* later('grow',()=>GROW,growG); FB.torsoDims(bld); yield; const id=(bld.f?'f':'m')+1; yield* later('jt'+id,()=>JT[id],()=>jointG(bld.f?1:0,1,id)); };
+
 
   /* ---- the joints ----
      Turning skin with a bone is only half of it: over a raised shoulder the muscle bunches up, a bent hip rounds the seat, a bent
@@ -152,25 +172,31 @@ const FB={};
   // turn point i of p about an axis through c
   const turnTo=(o,p,i,q,a,cx,cy,cz)=>{ const x=p[i]-cx, y=p[i+1]-cy, z=p[i+2]-cz, c=Math.cos(a), s=Math.sin(a), d=(q[0]*x+q[1]*y+q[2]*z)*(1-c); o[i]=x*c+(q[1]*z-q[2]*y)*s+q[0]*d+cx; o[i+1]=y*c+(q[2]*x-q[0]*z)*s+q[1]*d+cy; o[i+2]=z*c+(q[0]*y-q[1]*x)*s+q[2]*d+cz; };
   const JT={};
-  function joints(f,fine){ const id=(f?'f':'m')+fine; if(JT[id]) return JT[id]; const R=raw(), n=R.n, S=net(fine), J=FIGMESH.j[f?'f':'m'], TQ=net(0).T, W=R.W, K=R.K, D=R.D, p=new Float32Array(n*3); for(let i=0;i<n*3;i++) p[i]=R.m[i]+(f? D.f[i]+.3*D.fM[i]: .45*D.mM[i]);
+  const joints=(f,fine)=>{ const id=(f?'f':'m')+fine; return now('jt'+id,()=>JT[id],()=>jointG(f,fine,id)); };
+  function* jointG(f,fine,id){ const R=yield* later('raw',()=>RAW,rawG), n=R.n, S=yield* later('net'+fine,()=>NETS[fine],()=>netG(fine)), J=FIGMESH.j[f?'f':'m'], TQ=(yield* later('net0',()=>NETS[0],()=>netG(0))).T, W=R.W, K=R.K, D=R.D, p=new Float32Array(n*3); for(let i=0;i<n*3;i++) p[i]=R.m[i]+(f? D.f[i]+.3*D.fM[i]: .45*D.mM[i]);
     const un=(k,q)=>{ const [ix,sc,b]=J[k], I=u16(ix), d=new Int8Array(bytes(b).buffer), o=new Float32Array(n*3), m=I.length*3*q; for(let i=0;i<I.length;i++) for(let c=0;c<3;c++) o[I[i]*3+c]=d[m+i*3+c]*sc[q]; return o; };
     // the direction the skin faces: this half, plus what the other half (A2, seen in the mirror) adds along the middle line
     const face=(A,A2)=>{ const N=new Float32Array(n*3), half=(P,only)=>{ for(let i=0;i<TQ.length;i+=3){ const t=[TQ[i],TQ[i+1],TQ[i+2]]; if(only&&!R.mid[t[0]]&&!R.mid[t[1]]&&!R.mid[t[2]]) continue; const a=t[0]*3, b=t[1]*3, c=t[2]*3, ux=P[b]-P[a], uy=P[b+1]-P[a+1], uz=P[b+2]-P[a+2], vx=P[c]-P[a], vy=P[c+1]-P[a+1], vz=P[c+2]-P[a+2], X=uy*vz-uz*vy, Y=uz*vx-ux*vz, Z=ux*vy-uy*vx; for(const v of t) if(!only||R.mid[v]){ N[v*3]+= only? -X: X; N[v*3+1]+=Y; N[v*3+2]+=Z; } } }; half(A,false); half(A2,true); for(let i=0;i<n*3;i+=3){ const l=Math.hypot(N[i],N[i+1],N[i+2])||1; N[i]/=l; N[i+1]/=l; N[i+2]/=l; } return N; };
     const n0=face(p,p), sw=FIGMESH.SW, hw=FIGMESH.HW, sets={S:[],H:[],O:[],E:[],K:[]};
     const posed=(d,q,kind,wi,c,sh)=>{ const o=new Float32Array(n*3); for(let i=0;i<n*3;i++) o[i]=p[i]+d[i]; if(q) for(let v=0;v<n;v++) if(K[v]===kind){ const w=W[v*4+wi]; if(w>0){ turnTo(o,o,v*3,q,q[3]*w,c[0],c[1],c[2]); if(sh) for(let k=0;k<3;k++) o[v*3+k]+=sh[k]*w; } } return o; };
     const back=(N,q,kind,wi)=>{ const o=new Float32Array(n*3); for(let v=0;v<n;v++){ const i=v*3, w= q&&K[v]===kind? W[v*4+wi]: 0; if(w>0) turnTo(o,N,i,q,-q[3]*w,0,0,0); else { o[i]=N[i]; o[i+1]=N[i+1]; o[i+2]=N[i+2]; } o[i]-=n0[i]; o[i+1]-=n0[i+1]; o[i+2]-=n0[i+2]; } return o; };
-    for(let k=0;k<NS.S;k++){ const d=un('S',k), b=FIGMESH.jd.S[k+1], q=swing(AD,b), P=posed(d,q,1,0,[sw,47.4,0],shGive(b[1],b[2])); sets.S.push([d,back(face(P,P),q,1,0)]); }
-    for(let k=0;k<NS.H;k++){ const d=un('H',k), e=un('O',k), q=swing(LD,FIGMESH.jd.H[k+1]), A=posed(d,q,2,0,[hw,0,0]), B=posed(e,null); sets.H.push([d,back(face(A,B),q,2,0)]); sets.O.push([e,back(face(B,A),null)]); }
-    for(const [k,kind,ax,at] of [['E',1,[-AO[0],-AO[1],0],[sw+30*S2,47.4-30*S2,0]],['K',2,LO,[hw+42*LD[0],42*LD[1],0]]]) for(let i=0;i<NS[k];i++){ const d=un(k,i), q=[...ax,rad(FIGMESH.jd[k][i+1])], P=posed(d,q,kind,1,at); sets[k].push([d,back(face(P,P),q,kind,1)]); }
+    for(let k=0;k<NS.S;k++){ yield; const d=un('S',k), b=FIGMESH.jd.S[k+1], q=swing(AD,b), P=posed(d,q,1,0,[sw,47.4,0],shGive(b[1],b[2])); sets.S.push([d,back(face(P,P),q,1,0)]); }
+    for(let k=0;k<NS.H;k++){ yield; const d=un('H',k), e=un('O',k), q=swing(LD,FIGMESH.jd.H[k+1]), A=posed(d,q,2,0,[hw,0,0]), B=posed(e,null); sets.H.push([d,back(face(A,B),q,2,0)]); sets.O.push([e,back(face(B,A),null)]); }
+    for(const [k,kind,ax,at] of [['E',1,[-AO[0],-AO[1],0],[sw+30*S2,47.4-30*S2,0]],['K',2,LO,[hw+42*LD[0],42*LD[1],0]]]) for(let i=0;i<NS[k];i++){ yield; const d=un(k,i), q=[...ax,rad(FIGMESH.jd[k][i+1])], P=posed(d,q,kind,1,at); sets[k].push([d,back(face(P,P),q,kind,1)]); }
     // spread to the smooth body. A point near the middle line also takes in its mirror image, where the two legs trade places
     const has=(k)=>{ const h=new Float32Array(n); for(const i of u16(J[k][0])) h[i]=1; return S.pick? S.pick(h,1): h; }, hS=has('S'), hE=has('E'), hH=has('H'), hO=has('O'), hK=has('K');
     const row=new Float32Array(S.n).fill(-1), A=[], L=[]; for(let v=0;v<S.n;v++){ const a=hS[v]+hE[v], l=hH[v]+hO[v]+hK[v]; if(a>0&&a>=l) A.push(v); else if(l>0) L.push(v); } A.forEach((v,i)=>row[v]=i); L.forEach((v,i)=>row[v]=A.length+i);
-    const tx=(A.length*NA+L.length*NL)*2, H=Math.ceil(tx/TW), px=new Uint16Array(TW*H*4), hf=THREE.DataUtils.toHalfFloat;
+    const tx=(A.length*NA+L.length*NL)*2, H=Math.ceil(tx/TW), px=new Uint16Array(TW*H*4);
     const pair=S.pair||((rows,a,b,out)=>rows.forEach((v,r)=>out(r,a[v*3],a[v*3+1],a[v*3+2])));
-    const fill=(rows,base,slot,per,d,g,d2,g2)=>{ const o0=(base+slot*2)*4, st=per*8, to=k=>(r,x,y,z)=>{ const o=o0+r*st+k; px[o]=hf(x); px[o+1]=hf(y); px[o+2]=hf(z); }; pair(rows,d,d2||d,to(0)); pair(rows,g,g2||g,to(4)); };
-    const lb=A.length*NA*2; sets.S.forEach(([d,g],k)=>fill(A,0,k,NA,d,g)); sets.E.forEach(([d,g],k)=>fill(A,0,NS.S+k,NA,d,g));
-    sets.H.forEach(([d,g],k)=>{ const [e,h]=sets.O[k]; fill(L,lb,k,NL,d,g,e,h); fill(L,lb,NS.H+NS.K+k,NL,e,h,d,g); }); sets.K.forEach(([d,g],k)=>fill(L,lb,NS.H+k,NL,d,g));
-    const t=new THREE.DataTexture(px,TW,H,THREE.RGBAFormat,THREE.HalfFloatType); t.minFilter=t.magFilter=THREE.NearestFilter; t.generateMipmaps=false; t.needsUpdate=true; return JT[id]={t,row,dim:[A.length,TW,H]}; }
+    const fill=(rows,base,slot,per,d,g,d2,g2)=>{ const o0=(base+slot*2)*4, st=per*8, to=k=>(r,x,y,z)=>{ const o=o0+r*st+k; px[o]=half(x); px[o+1]=half(y); px[o+2]=half(z); }; pair(rows,d,d2||d,to(0)); pair(rows,g,g2||g,to(4)); };
+    const lb=A.length*NA*2; for(const [k,[d,g]] of sets.S.entries()){ yield; fill(A,0,k,NA,d,g); } for(const [k,[d,g]] of sets.E.entries()){ yield; fill(A,0,NS.S+k,NA,d,g); }
+    for(const [k,[d,g]] of sets.H.entries()){ yield; const [e,h]=sets.O[k]; fill(L,lb,k,NL,d,g,e,h); fill(L,lb,NS.H+NS.K+k,NL,e,h,d,g); } for(const [k,[d,g]] of sets.K.entries()){ yield; fill(L,lb,NS.H+k,NL,d,g); }
+    // (the texture itself is made when the first figure is)
+    let t=null; JT[id]={get t(){ if(!t){ t=new THREE.DataTexture(px,TW,H,THREE.RGBAFormat,THREE.HalfFloatType); t.minFilter=t.magFilter=THREE.NearestFilter; t.generateMipmaps=false; t.needsUpdate=true; } return t; },row,dim:[A.length,TW,H]}; }
+  // a number as the half-size kind the graphics card reads: the 3D library's own sums, done here so this doesn't have to wait for it
+  const HBASE=new Uint32Array(512), HSHIFT=new Uint32Array(512), HFLOAT=new Float32Array(1), HBITS=new Uint32Array(HFLOAT.buffer);
+  for(let i=0;i<256;i++){ const e=i-127; HBASE[i]= e<-27? 0: e<-14? 1024>>-e-14: e<=15? e+15<<10: 31744; HSHIFT[i]= e<-27? 24: e<-14? -e-1: e<=15? 13: e<128? 24: 13; HBASE[256|i]=HBASE[i]|32768; HSHIFT[256|i]=HSHIFT[i]; }
+  const half=v=>{ HFLOAT[0]=v; const b=HBITS[0], e=b>>>23; return HBASE[e]+((b&8388607)>>HSHIFT[e]); };
 
   /* ---- hands: open, relaxed or closed round a handle. y runs from the wrist to the fingertips, z is the back of the hand ---- */
   const GRIP=FIGMESH.grip;   // where a held handle sits in the closed hand: along it, and toward the palm
@@ -190,6 +216,8 @@ const FB={};
   FB.look=Object.assign({},FB.LOOKS.clay);
   // what each figure wears: 0 nothing, the plain mannequin; 1 shorts; 2 a sports top and shorts
   FB.FIT={m:1,f:2};
+  /* ---- drawing it: everything from here to the end needs the 3D library, so it waits until a figure is wanted ---- */
+  FB.start=()=>{
   const lin=FB.lin=h=>{ const c=new THREE.Color(h); return new THREE.Vector3(Math.pow(c.r,2.2),Math.pow(c.g,2.2),Math.pow(c.b,2.2)); };
   const SHARE={uKey:{value:new THREE.Vector3(0,1,1)},uFill:{value:new THREE.Vector3(1,0,1)},uRimA:{value:new THREE.Vector3(1,0,-1)},uRimB:{value:new THREE.Vector3(-1,0,-1)},uView:{value:new THREE.Vector3(0,0,1)},uBase:{value:lin(FB.look.base)},uTrim:{value:lin(FB.look.trim)},uCloth:{value:lin(FB.look.cloth)},uRimC:{value:lin(FB.look.rim)},uKit:{value:0}};
   FB.setLook=l=>{ Object.assign(FB.look,typeof l==='string'? FB.LOOKS[l]||{}: l||{}); SHARE.uBase.value.copy(lin(FB.look.base)); SHARE.uTrim.value.copy(lin(FB.look.trim)); SHARE.uCloth.value.copy(lin(FB.look.cloth)); SHARE.uRimC.value.copy(lin(FB.look.rim)); SHARE.uKit.value={bands:1,shorts:2}[FB.look.kit]||0; };
@@ -309,7 +337,7 @@ const FB={};
     U.uSb.value.set(sb[0],sb[1]); }
 
   /* ---- one figure ---- */
-  const GEO=new Map(), geoKey=(bld,lod)=>[lod,bld.f?1:0,(bld.bw||1).toFixed(2),bld.key||'',bld.mus?'':(bld.waist||1).toFixed(2)].join('|');
+  const GEO=new Map();
   FB.geo=(bld,lod)=>{ const k=geoKey(bld,lod||0); if(GEO.has(k)){ const g=GEO.get(k); GEO.delete(k); GEO.set(k,g); return g; }
     while(GEO.size>=12){ const [ok,old]=GEO.entries().next().value; GEO.delete(ok); old.g.dispose(); }
     const b=bake(bld,lod===2?0:1), g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(b.pos,3)); g.setAttribute('normal',new THREE.BufferAttribute(b.nor,3)); g.setAttribute('aL',new THREE.BufferAttribute(b.aL,4)); g.setAttribute('aK',new THREE.BufferAttribute(b.aK,3)); b.ms.forEach((m,i)=>g.setAttribute('m'+i,new THREE.BufferAttribute(m,4,true))); g.setIndex(new THREE.BufferAttribute(b.idx,1));
@@ -332,12 +360,7 @@ const FB={};
     return fig; };
   FB.owns=g=>{ for(const e of GEO.values()) if(e.g===g) return true; for(const k in HANDS) if(HANDS[k]===g) return true; return false; };
   FB.ownsMat=m=>m===SKIN;
+  };
   // how hard a muscle works in a move: main, helping, a little
   FB.workCol=w=> w<=0? null: w>=1? ['#d8402c',1]: w>=.5? ['#ef8654',.96]: ['#f3bd72',.9];
-
-  /* ---- how wide and deep the trunk is along its length, so arms and weights stay outside it ---- */
-  const TD=new Map();
-  FB.torsoDims=bld=>{ const k=geoKey(bld,'d'); if(TD.has(k)) return TD.get(k); const p=shape(paramsOf(bld)), R=raw(), rows=[]; for(let i=0;i<=20;i++) rows.push([i/20,3,3,-3]);
-    for(let v=0;v<R.n;v++){ if(R.K[v]===1&&R.W[v*4]>.25||R.K[v]===3) continue; const x=p[v*3], y=p[v*3+1], z=p[v*3+2]; if(R.K[v]===2&&y<-6) continue; const i0=Math.max(0,Math.ceil((y-2)/2.6)), i1=Math.min(20,Math.floor((y+2)/2.6)); for(let i=i0;i<=i1;i++){ const r=rows[i]; r[1]=Math.max(r[1],x); if(x<7){ r[2]=Math.max(r[2],z); r[3]=Math.min(r[3],z); } } }
-    if(TD.size>40) TD.clear(); TD.set(k,rows); return rows; };
 })();

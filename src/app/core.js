@@ -628,16 +628,25 @@ function cleanGearSet(id,g){ const has={}; for(const [k] of EQUIP) if(g&&g.has&&
   return o; }
 /* what was stored, as plain data. A number that isn't a real one, and the few words every object already answers to ("constructor"
    and the like, which would pass for a match in any list of choices), are dropped here once, so no check below has to think of them */
-const plainData=v=> Array.isArray(v)? v.map(plainData): v&&typeof v==='object'? Object.fromEntries(Object.entries(v).filter(([k])=>!(k in Object.prototype)).map(([k,x])=>[k,plainData(x)]))
-  : (typeof v==='string'&&v in Object.prototype)||(typeof v==='number'&&!Number.isFinite(v))? null: v;
+const OBJP=Object.prototype;
+// a stored text with none of those words in it, and no number too big to be one, is plain already (nearly every save is): it doesn't need the copy
+const plainText=t=>!['constructor','__','OwnProperty','PrototypeOf','IsEnumerable','oString','oLocaleString','valueOf'].some(w=>t.includes(w))&&!/\de\+?\d{3}|\d{300}/i.test(t);
+function plainData(v){ if(v===null||typeof v!=='object') return (typeof v==='string'&&v in OBJP)||(typeof v==='number'&&!Number.isFinite(v))? null: v;
+  if(Array.isArray(v)) return v.map(plainData); const o={}; for(const k of Object.keys(v)) if(!(k in OBJP)) o[k]=plainData(v[k]); return o; }
+// the same for a whole save, stopping to breathe between its days while the app is opening (src/boot.js)
+function* plainSave(d){ if(!d||typeof d!=='object'||Array.isArray(d)) return plainData(d); const o={};
+  for(const k of Object.keys(d)) if(!(k in OBJP)){ const v=d[k]; if(!v||typeof v!=='object'||Array.isArray(v)){ o[k]=plainData(v); continue; } const q=o[k]={}; for(const j of Object.keys(v)) if(!(j in OBJP)){ q[j]=plainData(v[j]); if(BOOT.due()) yield; } }
+  return o; }
 // a line of text up to n letters (d when there isn't one), a whole number held between a and b (0 when it isn't above zero), and a moment in time
 const lineOf=(v,n,d)=> (typeof v==='string'||typeof v==='number'? String(v): '').slice(0,n)||d||'';
 const upTo=(v,b,a)=> +v>0? Math.min(b,Math.max(a||1,Math.round(+v)))||0: 0, momentOf=v=> +v>0&&+v<4e12? Math.round(+v): 0;
 // colours for week templates, so Week A and Week B are told apart at a glance
 const WCOL=['ac','gold','pull','legs','push','good'];
 const DAYTYPES=['full','upper','lower','push','pull','legs'];
-function sanitize(d){
-  d=plainData(d); if(d && !d.loadouts && d.plan) d=migrateV1(d);
+// (it pauses here and there while the app is opening, so it's written as steps; everywhere else sanitize() runs them all at once)
+function sanitize(d){ const g=sanitizing(d); let r; do r=g.next(); while(!r.done); return r.value; }
+function* sanitizing(d,plain){
+  if(!plain) d=yield* plainSave(d); if(d && !d.loadouts && d.plan) d=migrateV1(d); if(BOOT.due()) yield;
   // new only when there's nothing in it: a save with one part missing or broken keeps every other part
   const today=todayISO(), fresh=!d||!['loadouts','prof','progress','gear','weeks'].some(k=>d[k]&&typeof d[k]==='object');
   const s={v:4, loadouts:{}, week:[null,null,null,null,null,null,null], overrides:{}, subs:{}, mods:{}, extra:{}, order:{}, bonus:{}, progress:{}, pref:{no:{},like:{},vol:0,card:0,mus:{},skip:{},str:0,tree:{}}, wfb:{},
@@ -684,7 +693,7 @@ function sanitize(d){
       cool:(Array.isArray(x.cool)?x.cool:[]).filter(c=>EX[c]).slice(0,5), applied:x.applied===0? 0: 1, why:lineOf(x.why,260)}));
     if(arr.length) s.acts[k]=arr; }
   // daily food & water logs (kept 120 days on device)
-  if(d.food&&typeof d.food==='object') for(const k in d.food){ const v=d.food[k]; if(!DATERE.test(k)||daysBetween(k,today)>120||!v||typeof v!=='object') continue;
+  if(d.food&&typeof d.food==='object') for(const k in d.food){ if(BOOT.due()) yield; const v=d.food[k]; if(!DATERE.test(k)||daysBetween(k,today)>120||!v||typeof v!=='object') continue;
     const w=Math.max(0,Math.min(300,Math.round(+v.w)||0));
     const items=(Array.isArray(v.items)?v.items:[]).slice(0,40).filter(x=>x&&typeof x==='object'&&lineOf(x.n,60).trim()).map(x=>({
       id:IDRE.test(x.id||'')? x.id: 'f'+newId(), n:lineOf(x.n,60).trim().slice(0,42),
@@ -698,7 +707,7 @@ function sanitize(d){
   // Spotter's plan or your own workouts; a save from before this choice starts on Spotter's plan once its past days are kept (see events)
   s.mode= d.mode==='custom'||d.mode==='auto'? d.mode: 'new';
   // days whose workout is fixed because it started (or happened before the plan changed)
-  if(d.gen&&typeof d.gen==='object') for(const k in d.gen){ const G=d.gen[k]; if(!DATERE.test(k)||!G||!Array.isArray(G.items)||daysBetween(k,today)>400||daysBetween(today,k)>14) continue;
+  if(d.gen&&typeof d.gen==='object') for(const k in d.gen){ if(BOOT.due()) yield; const G=d.gen[k]; if(!DATERE.test(k)||!G||!Array.isArray(G.items)||daysBetween(k,today)>400||daysBetween(today,k)>14) continue;
     const items=normItems(G.items), ids=new Set(items.map(x=>x.id)), pg={};
     if(G.pg&&typeof G.pg==='object') for(const id in G.pg){ const v=G.pg[id]; if(ids.has(id)&&Array.isArray(v)&&['up','more','hold','down','new'].includes(v[0])) pg[id]=[v[0],lineOf(v[1],40)]; }
     s.gen[k]={name:lineOf(G.name,24,'Workout'),type:DAYTYPES.includes(G.type)? G.type: '',mins:+G.mins>=10&&+G.mins<=120? Math.round(+G.mins): 0,light:G.light?1:0,dl:G.dl?1:0,items,pg,why:(Array.isArray(G.why)?G.why:[]).map(x=>lineOf(x,300)).filter(Boolean).slice(0,5),...(G.rec&&G.rx&&typeof G.rx==='object'?{rec:1,rx:cleanRx(G.rx),sd:G.sd?1:0}:{})}; }
@@ -720,7 +729,7 @@ function sanitize(d){
     s.fold[k]={kind:f.kind==='catch'?'catch':'fold', from:(Array.isArray(f.from)?f.from:[]).filter(x=>DATERE.test(x)).slice(0,7),
       add:(Array.isArray(f.add)?f.add:[]).filter(a=>a&&IDRE.test(a.id)&&DATERE.test(a.from||'')).slice(0,12).map(a=>{ const o={id:a.id,from:a.from}; if(+a.bump) o.bump=Math.min(5,Math.round(+a.bump)); return o; }),
       prev, m0:upTo(f.m0,600), m1:upTo(f.m1,600), areas:(Array.isArray(f.areas)?f.areas:[]).filter(x=>['legs','back','chest','shoulders','arms','core'].includes(x)).slice(0,6)}; }
-  if(d.progress&&typeof d.progress==='object') for(const k in d.progress){
+  if(d.progress&&typeof d.progress==='object') for(const k in d.progress){ if(BOOT.due()) yield;
     if(!DATERE.test(k)||daysBetween(k,today)>800) continue; const v=d.progress[k]; if(!v||typeof v!=='object') continue;
     const o={d:{}}; for(const id in (v.d||{})) if(okId(id)) o.d[id]=Math.max(0,Math.min(10,Math.round(+v.d[id])||0));
     if(v.l&&typeof v.l==='object'){ o.l={}; for(const id in v.l){ if(!okId(id)||!Array.isArray(v.l[id])) continue;
@@ -848,15 +857,16 @@ function minsOfRaw(items,rest){ return items.reduce((a,it)=>{ const ex=EX[it.ex]
    backup (views.js, restoreBackup) is the other way out of the lock. In December 2026 a load-order bug threw here and the
    empty state was saved over everyone's data on every open; this guards against any bug like it. */
 function readRaw(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
-let HOLDSAVE=false;   // true while startup or a restore is still checking the data: persist() waits
+let HOLDSAVE=true;   // while startup or a restore is still checking the data, persist() waits. Startup lets go once it's sure (bootData, events.js)
 // what gets written: your data, but with the plan as it was while an edit sheet is still open (edit.js)
 const saveable=()=> EDIT? Object.assign({},S,EDIT.was): S;
 function saveLocal(){ if(LOADERR||HOLDSAVE) return false; try{ localStorage.setItem(KEY, JSON.stringify(saveable())); return true; }catch(e){ return false; } }
 function keepRescue(raw){ if(raw) try{ localStorage.setItem(KEY+':rescue', raw); }catch(e){} }
 function dropRescue(){ try{ localStorage.removeItem(KEY+':rescue'); }catch(e){} }
 // the stored copy, or the copy kept safe if the stored one has gone missing
-let S, LOADRAW=readRaw(KEY)||readRaw(KEY+':rescue'), LOADERR=null;
-try{ S=sanitize(LOADRAW? JSON.parse(LOADRAW): null); }catch(e){ LOADERR=e; S=sanitize(null); }
+// (read already, for the look of the opening screen: src/boot.js)
+let S, LOADRAW=BOOT.raw, LOADOBJ=null, LOADERR=null; BOOT.raw=null; if(BOOT.due()) yield;
+try{ LOADOBJ= LOADRAW? JSON.parse(LOADRAW): null; if(BOOT.due()) yield; S=yield* sanitizing(LOADOBJ,!!LOADRAW&&plainText(LOADRAW)); }catch(e){ LOADERR=e; S=sanitize(null); }
 if(LOADERR) keepRescue(LOADRAW);
 // how many days have logged sets: startup compares the stored text with what loaded, so data that quietly went missing
 // while loading (no error, just less) is caught too

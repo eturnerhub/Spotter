@@ -17,7 +17,7 @@ function drawTry(){ const m=mileFor(LPREV.v), old=$('.ltry'); if(old) old.remove
 // the figure on the preview card, in the finish being worn
 // (and the small body in the heat slot, in the heat being worn)
 const LKMAP={chest:5,front_delts:3.4,side_delts:2,biceps:1.4,abs:.6,quads:4.6,upper_back:3,lats:4,rear_delts:1.6,triceps:2.4,glutes:5,hamstrings:3.2,lower_back:.8};
-function paintLocker(){ const mp=$('.lkmap'); if(mp) mp.innerHTML=bodySVG(LKMAP,5); const cv=$('.lkfig canvas'); if(!cv||!GLOK()) return; try{ GL.paint(cv,'lateral_raise',.9,bestView('lateral_raise'),BUILD); }catch(e){} }
+function paintLocker(){ const mp=$('.lkmap'); if(mp) mp.innerHTML=bodySVG(LKMAP,5); const cv=$('.lkfig canvas'); if(!cv||!GLOK()) return; if(!GL.up){ need3D().then(ok=>ok&&paintLocker()); return; } try{ GL.paint(cv,'lateral_raise',.9,bestView('lateral_raise'),BUILD); }catch(e){} }
 function lockTile(kind,v,C,cur){ const open=lookOpen(v), m=open? null: mileFor(v,C), n=LOOKS[kind][v], on=cur===v, tr=LPREV&&LPREV.v===v;
   const art= kind==='theme'? `<span class="lsw" data-theme="${v}"><span class="lsc"><i></i><i></i></span><span class="lsb"></span><span class="lsd"><i></i><i></i><i></i></span></span>`
     : kind==='heatPalette'? `<span class="lsw lht" data-heat="${v}"><span class="lsh"></span></span>`
