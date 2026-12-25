@@ -35,7 +35,7 @@ function loPreview(g,d){ const r=planOf(d); if(!r.L) return null; const keep=S.g
 // the pieces of a loadout as tiles; P is the action prefix ('lo' for a saved loadout, 'su' during setup)
 function slotsHTML(g,P,dbOpen,cards){
   const slot=k=>{ const on=hasEq(g,k), isDb=k==='db';
-    return `<button class="slot${isDb?' wide':''}${on?' on':''}${isDb&&dbOpen?' open':''}" data-act="${P}${isDb?'db':'tog'}" data-v="${k}" aria-pressed="${on}"${isDb?` aria-expanded="${!!dbOpen}"`:''}>${ico(EQ_IC[k]||k)}<span><b>${esc(EQN[k])}</b>${isDb? `<small>${esc(dbSummary(g))}</small>`: ''}</span>${isDb?'<i class="chev" aria-hidden="true">›</i>':`<i class="tick" aria-hidden="true">${on?ico('check'):''}</i>`}</button>`; };
+    return `<button class="slot${isDb?' wide':''}${on?' on':''}${isDb&&dbOpen?' open':''}" data-act="${P}${isDb?'db':'tog'}" data-v="${k}" aria-pressed="${on}"${isDb?` aria-expanded="${!!dbOpen}"`:''}>${ico(EQ_IC[k]||k)}<span><b>${esc(EQN[k].replace(/ \(.*\)$/,''))}</b>${isDb? `<small>${esc(dbSummary(g))}</small>`: ''}</span>${isDb?'<i class="chev" aria-hidden="true">›</i>':`<i class="tick" aria-hidden="true">${on?ico('check'):''}</i>`}</button>`; };
   const list=S.unit==='kg'? DB_KG: DB_LB, own=g.db.map(w=>toU(w)), oneU=(g.one||[]).map(w=>toU(w));
   // each weight: tap once for a pair, again if you have just one, again to take it off
   const st=w=> !own.some(o=>Math.abs(o-w)<.01)? 0: oneU.some(o=>Math.abs(o-w)<.01)? 1: 2;
@@ -43,8 +43,9 @@ function slotsHTML(g,P,dbOpen,cards){
     <div class="chips wts">${[...new Set(list.concat(own.filter(w=>!list.includes(w))))].sort((a,b)=>a-b).map(w=>{ const k=st(w); return `<button class="chip dbw${k===1?' one':''}" data-act="${P}wt" data-v="${w}" aria-pressed="${k>0}" aria-label="${fmt(w)} ${unit()}: ${k===2?'a pair':k===1?'just one':'not owned'}">${fmt(w)}${k?`<small>${k===2?'pair':'one'}</small>`:''}</button>`; }).join('')}</div>
     ${g.one&&g.one.length?`<p class="note">Moves that need a dumbbell in each hand use only your pairs. Moves with one dumbbell, like goblet squats and one-arm rows, can use every weight.</p>`:''}
     <div class="inl"><input id="${P}wnum" type="number" inputmode="decimal" placeholder="Other weight" aria-label="Add another weight"><button class="btn sm ghost" data-act="${P}wadd">Add</button>${g.db.length?`<button class="btn sm ghost" data-act="${P}wclr">None here</button>`:''}</div></div>`: '';
-  return SLOT_GROUPS.map(([h,ks])=> cards? `<section class="card"><h3>${h}</h3><div class="slots">${ks.map(slot).join('')}</div>${ks.includes('db')?dbEdit:''}</section>`
-    : `<p class="lbl">${h}</p><div class="slots">${ks.map(slot).join('')}</div>${ks.includes('db')?dbEdit:''}`).join(''); }
+  // the weights open right under their own row, ahead of the next piece
+  const grid=ks=>`<div class="slots">${ks.map(k=>slot(k)+(k==='db'? dbEdit: '')).join('')}</div>`;
+  return SLOT_GROUPS.map(([h,ks])=> cards? sect(esc(h),`<div class="card rows">${grid(ks)}</div>`): `<p class="lbl">${h}</p>${grid(ks)}`).join(''); }
 // toggling a piece or a weight on a loadout object
 function slotEdit(g,a,t){ const v=t.dataset.v;
   if(a==='tog'){
@@ -69,7 +70,7 @@ function viewLoadouts(){
     +(sets.length<8?`<button class="locls add" data-act="lonew"><span class="loi">${ico('plus')}</span><b>New set</b><small>From a template</small></button>`:'');
   const pv= g.id!==eq.id? loPreview(g,d): null;
   const pvHTML= pv? `<section class="card lopv"><h3>${d===todayISO()?'Today':esc(nice(d,{weekday:'long'}))} with ${esc(g.name)}</h3>${pv.ch.length? `<ul class="chg">${pv.ch.map(([k,a,b])=>`<li class="${k==='out'?'out':k==='swap'?'up':''}"><span class="cs" aria-hidden="true">${k==='out'?PM('x'):k==='swap'?'⇄':'≈'}</span><div><b>${esc(a)}</b><small>${esc(b)}</small></div></li>`).join('')}</ul>`: `<p class="note">${esc(pv.name)} works as planned with this loadout.</p>`}</section>`: '';
-  return `${menuHead('Equipment','One set for each place you train. Workouts fit the one you use.')}
+  return `${menuHead('Equipment','One set for each place you train.')}
   <div class="lolay"><div class="loclasses" role="list">${cards}</div>
     <div class="lodet">
       <section class="card lohero">${loIcon(g,'big')}<div class="lot"><input class="loname" id="loname" value="${esc(g.name)}" maxlength="24" aria-label="Equipment set name"><p class="meta">${g.id===eq.id?`<span class="pill">In use ${d===todayISO()?'today':esc(nice(d,{weekday:'short'}))}</span>`:''}${g.id===S.gear.def?'<span class="pill quiet">Usual</span>':''}</p></div>

@@ -207,7 +207,7 @@ function openMuscle(m){ ui.msheet=m; ui.covOpen=m; ui.covSel=m; const shin=$('#s
 function muscleSheet(m){ const Tw=wkTpl(), v=tplVol(Tw), st=muscleWeek(m,Tw), gd=S.gear.sets[S.gear.def], lim=limSet(), main=MAIN.includes(m), g=GRP(m);
   const val=st.week, T=main? tgt(m): 0, t=main? tierOf(m,val): 'helper', done=0, sc=Math.max(4,T*2,val*1.1);
   const head=`<div class="mh1"><span class="gbadge">${GRPN[g]}</span><h2>${esc(mName(m))}</h2><button class="btn ghost sm" data-act="close">Done</button></div>
-    <div class="mhead"><div class="mmap">${bodySVG({},20,m,k=> k===m? 'var(--gc)': 'var(--mbase)')}</div><div class="mstat">
+    <div class="mhead"><div class="mmap">${bodySVG({},20,m,k=> k===m? heat(.72): 'var(--mbase)')}</div><div class="mstat">
     <div class="mh2"><b class="big">${fmt(val)}</b><span>${main?`of ${fmt(T)} target sets a week`:'sets a week, as a helper'}</span>${main?`<em class="tier t-${t}">${TIERN[t]}</em>`:''}</div>
     <span class="sbar"><i class="fill" style="width:${Math.min(100,val/sc*100)}%"></i>${main?`<i class="tick" style="left:${Math.min(100,T/sc*100)}%"></i>`:''}</span>
     <ul class="mchips"><li>${ico('clock')}${plural(st.days,'day')}</li><li>${ico('flame')}up to ${fmt(st.maxS)} in one session</li>${done?`<li>${ico('check')}${fmt(done)} done so far</li>`:''}</ul></div></div>`;

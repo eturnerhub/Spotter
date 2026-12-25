@@ -7,7 +7,7 @@ function trainTodayBar(){ const d=todayISO(), p=S.progress[d]; if(!p||p.fin||!lo
   return `<button class="trbar" data-act="trainstart"><span><b>${esc(dayTitle(d))}</b> ${done} of ${total} sets done</span><em>Continue</em></button>`; }
 function viewTrain(){ if((ui.bview||'home')!=='home') return viewBuild();
   const tab=ui.trainTab||'plan', T=(v,n)=>`<button role="tab" data-act="traintab" data-v="${v}" aria-selected="${tab===v}" aria-pressed="${tab===v}">${n}</button>`;
-  return `${trainTodayBar()}<div class="trnav"><div class="seg sm wrap" role="tablist" aria-label="Train sections">${T('plan','Weekly plan')}${T('try','Switch it up')}${T('lib','Exercises')}</div></div>${tab==='lib'? viewExercises(): tab==='try'? viewTrySession(): viewBuild()}`; }
+  return `${tab==='plan'&&AUTO()? '': trainTodayBar()}<div class="trnav"><div class="seg sm wrap" role="tablist" aria-label="Train sections">${T('plan','Weekly plan')}${T('try','Switch it up')}${T('lib','Exercises')}</div></div>${tab==='lib'? viewExercises(): tab==='try'? viewTrySession(): viewBuild()}`; }
 function viewBuild(){ const v=ui.bview||'home';
   if(v==='week'&&S.weeks[ui.btpl]) return buildWeek(S.weeks[ui.btpl]);
   if(v==='workout'&&S.loadouts[ui.bwo]) return buildWorkout(S.loadouts[ui.bwo]);
@@ -29,11 +29,10 @@ function calendarCard(){ const today=todayISO(), w0=wkStart(today), seq=S.rot.se
     return `<li><button class="yrow c-${T.c}${k===0?' now':''}" data-act="wkcal" data-ws="${ws}"><span class="yd">${esc(nice(ws,{month:'short',day:'numeric'}))}<small>${k===0?'this week':k===1?'next week':`in ${k} weeks`}</small></span><span class="yt"><i></i>${esc(T.name)}</span><span class="ym">${src==='set'?'<span class="xc set">set</span>':''}${gn?`<span class="xc">${ico('home')}${esc(gn)}</span>`:''}${light?'<span class="xc">light</span>':''}</span></button></li>`; };
   let yr='', lastM=-1;
   for(let k=4;k<52;k++){ const ws=addD(w0,7*k), mo=parseD(ws).getMonth(); if(mo!==lastM){ yr+=`${lastM>-1?'</ul>':''}<h4 class="mon">${MONTHS[mo]} ${parseD(ws).getFullYear()!==parseD(today).getFullYear()?parseD(ws).getFullYear():''}</h4><ul class="yr">`; lastM=mo; } yr+=row(k); }
-  return `<section class="card zone">${ttl('clock','Calendar','pull','Which week runs when. Tap any week to change it')}
-    ${rotLine}${rotEdit}
+  return sect('Calendar',`<div class="card">${rotLine}${rotEdit}
     <p class="lbl">Coming up</p><ul class="yr">${[0,1,2,3].map(row).join('')}</ul>
     <details class="more"><summary>The rest of the year</summary><div class="year">${yr}</ul></div></details>
-    <label class="tgl"><input type="checkbox" data-act="l4"${S.light.every4?' checked':''}><span><b>Every 4th week light</b><small>3 normal weeks, then 1 easier week to recover</small></span></label></section>`; }
+    <label class="tgl"><input type="checkbox" data-act="l4"${S.light.every4?' checked':''}><span><b>Every 4th week light</b><small>3 normal weeks, then 1 easier week to recover</small></span></label></div>`,'Tap any week to change it'); }
 // workouts no week uses, with one tap to clear them out
 function unusedRow(){ const un=Object.values(S.loadouts).filter(L=>!usedIn(L.id).length&&!Object.values(S.overrides).some(o=>o.lo===L.id)); if(!un.length) return '';
   return `<div class="unused"><span>${plural(un.length,'workout')} ${un.length===1?'isn\'t':'aren\'t'} in any week</span><button class="btn sm ${ui.confirm==='delun'?'danger':'ghost'}" data-act="delun">${ui.confirm==='delun'?`Tap again to delete ${un.length}`:'Delete them'}</button></div>`; }
@@ -68,18 +67,24 @@ function cardioWeek(ws){ let sec=0; const today=todayISO();
     for(const it of itemsFor(d)) if(phaseOf(it)==='cardio') sec+=(it.sec||0)*it.sets+(it.rs||0)*Math.max(0,it.sets-1)+(it.reps? it.reps*3*it.sets: 0); }
   return sec; }
 
-function weekCard(ws,days,dows){ const today=todayISO(), wc=weekCountTxt(weekCount(ws));
+/* this week, a card a day. What kind of day it is reads from the card itself: today shines and has its Start button, done days
+   are tinted green, a missed one is a single line with where its work went, a day still to come is plain, and a rest day is one
+   thin line. Tap a day to open it in place. */
+function weekCard(ws,days){ const today=todayISO(), c=weekCount(ws), end=addD(ws,6), mon=d=>nice(d,{month:'short',day:'numeric'});
   const next=d=>days.filter(x=>x.d>d&&x.d>=today&&x.r.L&&x.st!=='done').map(x=>DOW[dowOf(x.d)]);
-  const range=`${nice(ws,{month:'short',day:'numeric'})} to ${nice(addD(ws,6),{month:parseD(ws).getMonth()===parseD(addD(ws,6)).getMonth()?undefined:'short',day:'numeric'})}, ${parseD(addD(ws,6)).getFullYear()}`;
-  const rows=days.map(({d,r,st})=>{ const its=r.L? itemsFor(d): [], p=S.progress[d], v= st==='done'&&p&&p.v? p.v: loVol(work(its)), gs=dayGroups(v).slice(0,4), open=ui.wkOpen===d, dl=`<span class="wdy"><b>${DOW[dowOf(d)]}</b><small>${parseD(d).getDate()}</small></span>`;
-    if(!r.L&&st!=='done') return `<div class="wrow st-rest">${dl}<span class="wmain"><b>Rest</b>${d>=today?'<small>Recovery is when the muscle gets built</small>':''}</span></div>`;
-    // a missed workout that moved whole to a rest day: where it went, and on that day where it came from
-    const to= st==='missed'&&S.missed[d]&&mvOf(S.missed[d])? S.missed[d]: null, from=mvOf(d);
-    const nx=next(d), right= st==='done'? `<span class="wtag t-done">${ico('check')}Done</span>`: st==='now'? '<span class="wtag t-now">Today</span>': st==='missed'? `<span class="wtag t-moved">${ico('fwd')}${esc(to? DOW[dowOf(to)]: nx.length? nx.slice(0,2).join(', '): 'Next week')}</span>`: `<span class="wtag">${minsOf(its)} min</span>`;
-    const sub= st==='missed'? `<small class="wmv">${to? (hasWork(to)? `Missed. Made up on ${dayName(to)}.`: `Missed. Moved to ${dayName(to)}, a rest day.`): `Missed. Its work moved ${nx.length?'to the days left':'into next week'}.`}</small>`
-      : (gs.length? `<span class="wgs">${gs.map(x=>`<i class="g-${x.g}">${x.n}</i>`).join('')}</span>`: '')+(from&&st!=='done'? `<small class="wmv">Moved here from ${dayName(from)}</small>`: '');
-    return `<div class="wrow st-${st}${open?' open':''}"><button class="wrh" data-act="wkopen" data-d="${d}" aria-expanded="${open}">${dl}<span class="wmain"><b>${esc(r.L?r.L.name:'Workout')}</b>${sub}</span>${right}<i class="chev" aria-hidden="true">›</i></button>${open? wkBody(d,its,st): ''}</div>`; }).join('');
-  return `<section class="card zone wkc">${ttl('cal','This week','ac',`${range}. ${wc}`)}<div class="wrows">${rows}</div></section>`; }
+  const head=['This week',`${mon(ws)}–${parseD(ws).getMonth()===parseD(end).getMonth()? parseD(end).getDate(): mon(end)}`, c.planned? `${c.done} of ${c.planned} done${c.extra? `, plus ${c.extra} extra`: ''}`: weekCountTxt(c)];
+  const pill=(k,t)=>`<span class="dpill p-${k}">${t}</span>`;
+  const card=({d,r,st})=>{ const dl=`<span class="ddt"><b>${DOW[dowOf(d)]}</b><small>${parseD(d).getDate()}</small></span>`, now=d===today;
+    if(st==='rest') return `<div class="dcd st-rest${now?' tdy':''}"><span><b>${DOW[dowOf(d)]} ${parseD(d).getDate()}</b> · Rest</span>${now? pill('now','Today'): ''}</div>`;
+    const its=r.L? itemsFor(d): [], p=S.progress[d], open=ui.wkOpen===d, v= st==='done'&&p&&p.v? p.v: loVol(work(its)), gs=dayGroups(v).slice(0,4), from=mvOf(d), nm=esc(r.L? r.L.name: 'Workout');
+    const chips=gs.length&&st!=='missed'? `<span class="dgs">${gs.map(x=>`<i class="g-${x.g}">${x.n}</i>`).join('')}</span>`: '', sets=setsOf(work(its)), done=now&&p? work(its).reduce((a,it)=>a+doneOf(p,it),0): 0;
+    // a missed workout that moved whole to a rest day says which one; otherwise its work is spread over the days left
+    const to= st==='missed'&&S.missed[d]&&mvOf(S.missed[d])? S.missed[d]: null, nx=next(d), went= to? DOW[dowOf(to)]: nx.length? nx.slice(0,2).join(', '): 'next week';
+    const tag= st==='done'? pill('done',`${ico('check')}Done`): st==='now'? pill('now','Today'): st==='missed'? pill('moved',`Moved → ${esc(went)}`): `<span class="dmin">~${minsOf(its)} min</span>`;
+    const why= st==='missed'? (to? (hasWork(to)? `Missed. Made up on ${dayName(to)}.`: `Missed. Moved to ${dayName(to)}, a rest day.`): `Missed. Its work moved ${nx.length?'to the days left':'into next week'}.`): '';
+    return `<article class="dcd st-${st}${open?' open':''}"><button class="dhd" data-act="wkopen" data-d="${d}" aria-expanded="${open}">${dl}<span class="dmn"><b>${nm}</b>${chips}${from&&st!=='done'? `<small>Moved here from ${dayName(from)}</small>`: ''}</span>${tag}</button>
+      ${st==='now'? `<div class="dft"><span>${done? `${done} of ${sets} sets done`: `${minsOf(its)} min · ${plural(sets,'set')}`}</span><button class="btn go" data-act="trainstart">${done? 'Continue': 'Start'}</button></div>`: ''}${open? `${why? `<p class="dwhy">${why}</p>`: ''}${wkBody(d,its,st)}`: ''}</article>`; };
+  return `<section class="sct wkc">${sch(head.map(t=>`<span>${t}</span>`).join('<i> · </i>'))}<div class="dcds">${days.map(card).join('')}</div></section>`; }
 // a day opened in place: every move in order, or what was logged
 function wkBody(d,its,st){ const today=todayISO();
   if(st==='done'){ const s=daySummary(d); return `<div class="wbody"><ul class="wlog">${s.rows.map(x=>`<li><b>${esc(EX[x.logs[0].e].name)}</b><span>${esc(logTxt(null,x.logs))}</span></li>`).join('')}</ul><div class="lrow"><button class="btn sm ghost" data-date="${d}">Open the day</button></div></div>`; }
@@ -92,8 +97,7 @@ function blockCard(ws,W){ const nx=(W.blk+1)%2, [na,nb]=repRange('anchor','',nx)
   const cap= W.deload? (W.auto? 'A lighter week to recover: your sets fell short often lately.': 'A planned lighter week before the next block.')
     : WAVET[W.wib]+(W.wib===3? ` Next week the big lifts move to ${na} to ${nb} reps.`: '');
   const wave=[0,1,2,3].map(i=>{ const h= i===3&&(S.light.every4||(W.deload&&W.wib===3))? .6: [.9,1,1.08,1.08][i]; return `<li class="${i===W.wib?'on':''}${i===3&&h<1?' lt':''}"><i style="--h:${h}"></i><span>${(i===W.wib&&W.deload)||(i===3&&h<1)?'Lighter week':i===3?'Holding strong':WAVEN[i]}</span></li>`; }).join('');
-  return `<section class="card zone">${ttl('chart','This block','gold',`Week ${W.wib+1} of 4. Big lifts at ${a} to ${b} reps ${W.blk%2?'for strength':'for size'}`)}
-    <ol class="wave" aria-label="This 4-week block">${wave}</ol><p class="note">${esc(cap)}</p></section>`; }
+  return sect('This block',`<div class="card"><ol class="wave" aria-label="This 4-week block">${wave}</ol><p class="note">${esc(cap)}</p></div>`,`Week ${W.wib+1} of 4. Big lifts at ${a} to ${b} reps ${W.blk%2?'for strength':'for size'}`); }
 
 /* how the plan is built, behind the ? on Weekly plan: one tile per decision, a big number on each, and what decided it. Tap
    a tile for the longer story. Then the four rules every lift follows. */
@@ -126,11 +130,12 @@ function musWeek(m){ const ws=wkStart(todayISO()), today=todayISO(), days=[], mv
     days.push({d,dn,pl,today:d===today,past:d<today&&!did}); }
   return {ws,days,moves:Object.values(mv).sort((a,b)=>b.w-a.w||(b.done+b.plan)-(a.done+a.plan)),done:days.reduce((a,x)=>a+x.dn,0),plan:days.reduce((a,x)=>a+x.pl,0)}; }
 function autoHome(){ const today=todayISO(), ws=wkStart(today), W=waveOf(ws), dows=trainDows();
-  const days=wkDates(ws).map(d=>{ const r=planOf(d), st= hasWork(d)? 'done': d===today? (r.L?'now':'rest'): d<today? (r.L&&d>=S.since?'missed':'rest'): r.L? 'next': 'rest'; return {d,r,st}; });
+  const left=d=>{ const p=S.progress[d]; if(!p||p.fin) return 0; return work(itemsFor(d)).reduce((a,it)=>a+Math.max(0,it.sets-doneOf(p,it)),0); };   // (today, started and not finished, is still today)
+  const days=wkDates(ws).map(d=>{ const r=planOf(d), st= hasWork(d)&&!(d===today&&r.L&&left(d))? 'done': d===today? (r.L?'now':'rest'): d<today? (r.L&&d>=S.since?'missed':'rest'): r.L? 'next': 'rest'; return {d,r,st}; });
   const P=S.pref||{}, changed=prioMs(ws).length||Object.keys(P.skip||{}).length||P.str||(S.prof.cardio&&S.prof.cardio!=='auto')||S.prof.stretch===0||(P.wkno&&P.wkno.ex.length), out=actWorkedNote(ws);
   return `<header class="phd planh"><h1>Your plan</h1><p class="meta">${plural(dows.length,'day')} a week, about ${S.prof.mins||30} min</p>
       <div class="plact"><button class="btn mint" data-act="editplan">${ico('edit')}Edit plan</button><button class="iconb" data-act="howopen" aria-label="How your plan works">?</button></div></header>
-    <div class="cols"><div>${weekCard(ws,days,dows)}${out?`<p class="note actnote">${esc(out)}</p>`:''}</div>
+    <div class="cols"><div>${weekCard(ws,days)}${out?`<p class="note actnote">${esc(out)}</p>`:''}</div>
     <div>${blockCard(ws,W)}${changed?`<button class="btn ghost sugg" data-act="sugreset">${ico('restart')}Go back to Spotter's suggestion</button>`:''}</div></div>`; }
 
 /* Build: this week up top, then every week as its own coloured zone holding its workouts in day order (the way the
@@ -150,8 +155,7 @@ function buildHome(){ const today=todayISO(), now=wkStart(today), T0=tplFor(now)
     <section class="card zone sback">${ttl('spark',"Let Spotter plan it",'gold','Every workout built fresh from your logs, recovery, time and equipment')}<button class="btn mint" data-act="mode" data-v="auto">Use Spotter's plan</button></section>
     ${tipsCard(adhereTips(adherence(28)))}
     <div class="cols"><div>
-      <section class="card zone">${ttl('cal','This week','ac',`${esc(T0.name)}${T1.id!==T0.id?`, then ${esc(T1.name)} next week`:''}. Tap a day to see it`)}
-        <div class="tdays">${days}</div></section>
+      ${sect('This week',`<div class="card"><div class="tdays">${days}</div></div>`,`${esc(T0.name)}${T1.id!==T0.id?`, then ${esc(T1.name)} next week`:''}. Tap a day to see it`)}
       <h2 class="zh">Your weeks<small>${Ws.length}</small></h2>
       ${vis.map(weekZone).join('')}
       ${Ws.length>vis.length||all?`<button class="morebtn" data-act="ball" data-k="wk">${all?'Show fewer':`Show all ${Ws.length} weeks`}</button>`:''}

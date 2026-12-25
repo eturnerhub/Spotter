@@ -266,6 +266,7 @@ document.addEventListener('click',e=>{
     case 'howopen': openHow(); break;
     case 'pmob': { const k=t.dataset.k; S.prof.mob=Object.assign({},S.prof.mob,{[k]:t.dataset.v}); S.prof.mobAt=todayISO(); persist(); render(); reSheet(openMob); } break;
     case 'mobopen': openMob(); break;
+    case 'careopen': openCare(); break;
     case 'mus': openMus(t.dataset.m); break;
     // a muscle: focus on it, hold it where it is, or leave it to Spotter, for the rest of this 4-week block (autopilot.js)
     // how a muscle is treated: a draft in the inspector (health.js) until Apply
@@ -517,7 +518,6 @@ document.addEventListener('click',e=>{
     // your build: each change redraws the figure
     case 'bfm': { const b=S.body; if(t.dataset.v==='pic'&&b.bfm!=='pic'){ const ps=picChoices(b,S.prof), now=bodyFat(b,S.prof); b.bf=ps.reduce((x,y)=>Math.abs(y-now)<Math.abs(x-now)?y:x); }
       if(t.dataset.v==='pct'&&!b.bf) b.bf=Math.round(bodyFat(b,S.prof)); b.bfm=t.dataset.v; bodyChanged(); } break;
-    case 'bodyv': ui.bodyV=t.dataset.v; render(); break;
     case 'bfpic': S.body.bfm='pic'; S.body.bf=+t.dataset.v; bodyChanged(); break;
     case 'bshape': { const f=t.dataset.f; S.body[f]= f==='dist'? t.dataset.v: +t.dataset.v; bodyChanged(); } break;
     case 'btune': { const r=t.dataset.r, tu=S.body.tune||(S.body.tune={}); tu[r]=Math.max(-2,Math.min(2,(tu[r]||0)+(+t.dataset.d))); ui.bsel=r; bodyChanged(); } break;
@@ -526,7 +526,7 @@ document.addEventListener('click',e=>{
     case 'btab': { ui.btab=t.dataset.v; refreshBuild(); const tb=$('.bbuild .btabs [aria-selected=true]'); if(tb) tb.scrollIntoView({block:'nearest',inline:'nearest'}); } break;
     case 'pdays': S.prof.days=Math.max(2,Math.min(6,S.prof.days+(+t.dataset.d))); persist(); render(); break;
     case 'pmins': ui.planTab='week'; ui.wkT=+t.dataset.v; go('plan'); setTimeout(()=>{ const c=$('#wktime'); c&&c.scrollIntoView({block:'start'}); },60); break;
-    case 'plim': { const a2=S.prof.limits, i=a2.indexOf(t.dataset.v), u=snapshot(); if(i>-1) a2.splice(i,1); else a2.push(t.dataset.v); persist(); render(); if(ui.pq==='limits'&&!$('#sheet').hidden) reSheet(()=>openPQ('limits')); else if(i<0) toast(`Moves that load your ${LIMITS[t.dataset.v].n.toLowerCase()} are now swapped out.`,u); } break;
+    case 'plim': { const a2=S.prof.limits, i=a2.indexOf(t.dataset.v), u=snapshot(); if(i>-1) a2.splice(i,1); else a2.push(t.dataset.v); persist(); render(); if(['limits','care'].includes(ui.pq)&&!$('#sheet').hidden) reSheet(ui.pq==='care'? openCare: ()=>openPQ('limits')); else if(i<0) toast(`Moves that load your ${LIMITS[t.dataset.v].n.toLowerCase()} are now swapped out.`,u); } break;
     case 'sore': { const d=ui.adjD&&!$('#sheet').hidden? ui.adjD: ui.date, v=t.dataset.v; let a2=(S.sore[d]||[]).filter(x=>x!=='none'); if(v==='none') a2=(S.sore[d]||[]).includes('none')? []: ['none']; else { const i=a2.indexOf(v); if(i>-1) a2.splice(i,1); else a2.push(v); }
       if(a2.length) S.sore[d]=a2; else delete S.sore[d]; unlockDay(d); persist(); render(); if(ui.adjD&&!$('#sheet').hidden) reSheet(()=>openTodayAdj(d)); } break;
     case 'feel': { const d=ui.adjD||ui.date; feelSet(d,t.dataset.v); persist(); render(); reTop(); } break;
@@ -541,7 +541,7 @@ document.addEventListener('click',e=>{
       const u=snapshot(); S.prof.dow=a2; S.prof.days=a2.length; persist(); render(); reTop(); toast(`Training ${plural(a2.length,'day')} a week.`,u); } break;
     case 'asplit': { const u=snapshot(); S.prof.split=t.dataset.v; persist(); render(); reTop(); toast('Your week is reshaped.',u); } break;
     case 'recstart': startRecovery(ui.date,t); break;
-    case 'ptight': { const a2=S.prof.tight||(S.prof.tight=[]), i=a2.indexOf(t.dataset.v); if(i>-1) a2.splice(i,1); else a2.push(t.dataset.v); persist(); render(); if(ui.pq==='tight'&&!$('#sheet').hidden) reSheet(()=>openPQ('tight')); } break;
+    case 'ptight': { const a2=S.prof.tight||(S.prof.tight=[]), i=a2.indexOf(t.dataset.v); if(i>-1) a2.splice(i,1); else a2.push(t.dataset.v); persist(); render(); if(['tight','care'].includes(ui.pq)&&!$('#sheet').hidden) reSheet(ui.pq==='care'? openCare: ()=>openPQ('tight')); } break;
     case 'sutight': { const a2=ui.setup.d.tight||(ui.setup.d.tight=[]), i=a2.indexOf(t.dataset.v); if(i>-1) a2.splice(i,1); else a2.push(t.dataset.v); render(); } break;
     case 'ball': ui['ball'+t.dataset.k]=!ui['ball'+t.dataset.k]; render(); break;
     case 'focus-t': { const f=t.dataset.f, arr=S.body.focus||(S.body.focus=[]), i=arr.indexOf(f); if(i>-1) arr.splice(i,1); else arr.push(f); persist(); render(); if(ui.pq==='focus'&&!$('#sheet').hidden) reSheet(()=>openPQ('focus')); } break;
@@ -747,7 +747,6 @@ document.addEventListener('change',e=>{ const r=e.target; if(r.id==='susex'&&ui.
 // the name of something else you train or play
 document.addEventListener('input',e=>{ const r=e.target; if(!r.dataset||!r.dataset.tro) return; const f=r.dataset.f; if(!['discO','sportO'].includes(f)) return; const v=r.value.slice(0,30);
   if(r.dataset.tro==='su'){ if(ui.setup) ui.setup.d[f]=v; } else { S.prof[f]=v.trim(); persist(); } });
-document.addEventListener('input',e=>{ if(e.target.dataset&&e.target.dataset.ahead) aheadMove(e.target); });
 document.addEventListener('input',e=>{ const r=e.target; if(!r.dataset||!r.dataset.life) return; const v=+r.value, b=lifeBand(v), w=r.closest('.lifes');
   r.style.setProperty('--p',(v-1)/9*100+'%'); r.style.setProperty('--lc',b.c); const c=$('.lifec',w); if(c) c.outerHTML=lifeCard(v); });
 document.addEventListener('input',e=>{ const r=e.target; if(!r.dataset||!r.dataset.range) return; const v=+r.value, w=r.closest('.tsl'); r.style.setProperty('--p',minsPct(v)+'%'); $('output',w).textContent=v; $('small',w).textContent=minsHint(v); });

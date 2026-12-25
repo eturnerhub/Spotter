@@ -57,7 +57,7 @@ function buildCard(){ const b=S.body, p=S.prof, m=b.bfm||'pic', bf=bodyFat(b,p),
       <ul class="tunes">${Object.keys(BREGS).map(r=>`<li class="${ui.bsel===r?'on':''}"><button class="tname" data-act="bsel" data-r="${r}" aria-pressed="${ui.bsel===r}">${esc(BREG_N[r])}</button><span class="stepper"><button data-act="btune" data-r="${r}" data-d="-1" aria-label="${esc(BREG_N[r])} smaller"${(tune[r]||0)<=-2?' disabled':''}>${PM(-1)}</button><output>${tw(tune[r]||0)}</output><button data-act="btune" data-r="${r}" data-d="1" aria-label="${esc(BREG_N[r])} bigger"${(tune[r]||0)>=2?' disabled':''}>${PM(1)}</button></span></li>`).join('')}</ul>
       ${Object.values(tune).some(v=>v)?'<button class="btn ghost sm" data-act="btreset">Set every area back to even</button>':''}`; }
   const next=BTABS[ti+1];
-  return `<section class="card bbuild zfig">${ttl('body','Your build','ac','Change anything and the figure follows')}
+  return `<section class="card bbuild zfig">
     <div class="bbody">${buildPrev()}
       <div class="bctl"><div class="btabs" role="tablist" aria-label="Parts of your build">${BTABS.map(([k,n,ic])=>`<button role="tab" data-act="btab" data-v="${k}" aria-selected="${k===tab}">${ico(ic)}<span>${esc(n)}</span></button>`).join('')}</div>
         <div class="bpanel" role="tabpanel">${panel}
@@ -81,41 +81,6 @@ const STAGE_MARKS=[[0,'Start'],[2,'Week 2'],[6,'Week 6'],[12,'Month 3'],[26,'Mon
 // where a week count sits on the timeline (early weeks get more room)
 const stagePos=w=>{ const M=STAGE_MARKS.map(x=>x[0]); if(w>=26) return 100; let i=0; while(w>M[i+1]) i++; return STAGE_AT[i]+(w-M[i])/(M[i+1]-M[i])*(STAGE_AT[i+1]-STAGE_AT[i]); };
 function stageOf(c){ if(!c.n) return STAGES[0]; let s=STAGES[1]; for(const x of STAGES.slice(2)) if(c.weeks>=x.at) s=x; return s; }
-/* ----- where your body is headed: month by month, from your plan, how much of it you do, and how you're eating -----
-   Muscle: a newer lifter can add roughly 1 to 2 lb of muscle a month (about half that for women), less the more
-   muscle they already have, more when eating a little above maintenance and less in a calorie deficit. It goes to the
-   areas your plan trains most. Fat: eating less takes off about 0.5% of body weight a week (until you're lean), eating
-   more adds about 0.25%, and any muscle gained at a steady weight comes out of fat. Short sleep and little protein slow
-   the muscle side. These are averages; real bodies vary a lot. */
-const REG_W={legs:2,back:1.5,glutes:1.2,chest:1,sh:.8,arms:.8,calves:.4,core:.4};
-function planStim(){ const vol={};
-  // Spotter's plan: the weekly sets it aims each muscle at; your own workouts: the weeks you rotate through
-  if(AUTO()){ const T=autoTargets(wkStart(todayISO())); for(const m of activeMain()) vol[m]=T[m]||0; }
-  else { const T= S.rot.seq.length? S.rot.seq.map(id=>S.weeks[id]).filter(Boolean): [tplFor(wkStart(todayISO()))]; for(const t of T){ const v=tplVol(t); for(const k in v) vol[k]=(vol[k]||0)+v[k]/T.length; } }
-  const st={}, seated=seatedOn(); for(const r in BREGS){ const sets=BREGS[r].reduce((a,k)=>a+(vol[k]||0),0)/BREGS[r].length; st[r]=Math.min(1.15,sets/10)**.6; }
-  const actRegs=Object.keys(st).filter(r=>!seated||!['legs','glutes','calves'].includes(r));
-  const avg=actRegs.reduce((a,r)=>a+st[r]*REG_W[r],0)/Math.max(1,actRegs.reduce((a,r)=>a+REG_W[r],0));
-  return {st,avg,vol}; }
-function projectBody(months){ const b=S.body, p=S.prof, sx=sexOf(p), ad=adherence(28), k= ad&&ad.trained? Math.max(.3,Math.min(1,ad.overall)): .8;
-  const {st,avg}=planStim(), h=b.hIn*.0254, [f0,f1]=FFMI_R[sx], perM=(f1-f0)*h*h*2.2046;   // lb of lean mass per step of the muscle scale
-  // typical, not best case: most people don't train and eat perfectly every week
-  const R0={m:1.5,f:.75,x:1.1}[sx]*.8, ex={new:1,back:1.15,reg:.45}[p.exp]||1;
-  let lb=b.lb, bf=bodyFat(b,p); const out=[{n:0,lb,bf,lean:0,fat:0,gain:{}}], gain={}; for(const r in BREGS) gain[r]=0;
-  const wantLose=eatLess(p), wantGain=p.eat==='more'&&!pregOn(p), lean={m:11,f:20,x:15}[sx], pro={most:1,some:.88,rarely:.72}[p.pro]||.88, slp={lo:.85,mid:.94}[p.sleep]||1;
-  let leanT=0, fatT=0;
-  for(let n=1;n<=months;n++){ const B=bodyModel(b,p,{lb,bf}), m=B.m;
-    // eating less keeps taking weight off until you're lean, then it levels out; eating more adds a little each month
-    let dW=0; if(wantLose&&bf>lean) dW=-Math.min(lb*.005*4.35,(bf-lean)/100*lb)*k;
-    else if(wantGain) dW=lb*.0025*4.35*k;
-    const cal= dW<-.2? .5: dW>.2? 1: .85, room=Math.max(0,Math.min(1.3,(1.15-m)/.85))**1.5;
-    const dLean=R0*ex*(p.exp==='back'&&m>.7? .45/1.15: 1)*room*cal*k*avg*pro*slp;
-    let dFat=dW-dLean; const fatLb=lb*bf/100, minFat=(lb+dW)*(BF_MIN[sx]+2)/100; if(fatLb+dFat<minFat) dFat=minFat-fatLb;
-    lb=lb+dLean+dFat; bf=(fatLb+dFat)/lb*100; leanT+=dLean; fatT+=dFat;
-    const dm=dLean/perM; for(const r in BREGS) gain[r]+=dm*(avg>0? Math.min(2.2,st[r]/avg): 0)-dm;
-    out.push({n,lb,bf,lean:leanT,fat:fatT,gain:Object.assign({},gain)}); }
-  return out; }
-const futureBody=q=>{ const B=bodyModel(S.body,S.prof,{lb:q.lb,bf:q.bf,gain:q.gain}); B.key=bodyKey(B); return B; };
-
 const LIMIT_FACTS={
   shoulder:{h:'Your shoulder',avoid:'overhead presses, dips and other moves that put weight on the shoulder at the very end of its reach',build:'Rows, face pulls and rear-delt work strengthen the upper back and the small muscles around the shoulder blade, which help hold the joint in a good position.'},
   elbow:{h:'Your elbow',avoid:'skull crushers, overhead triceps extensions and dips',build:'Tendons, the tough cords that attach muscle to bone, usually heal better with steady, gentle work than with complete rest. Slow, pain-free reps for the forearms and upper arms are where physical therapists often start.'},

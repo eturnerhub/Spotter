@@ -102,8 +102,8 @@ App files, in build order:
 | queue.js | today's exercises, pulled down from the workout's header: the list, the pull gesture, jumping to a move (`queueJump`) |
 | loadouts.js | equipment setups, including dumbbell weights (a pair or a single) |
 | views.js | setup steps, Exercises (with the Favorites and Set aside filters), backups |
-| body.js | the numbers behind Health: food targets, weight trend, where your body is headed, the build editor |
-| health.js | the Health page: Body (map panel and inspector, `openMus`), Progress (or eating, with food only), Fuel |
+| body.js | the numbers behind Health: food targets, weight trend, the build editor |
+| health.js | the Health page: Body (map panel and inspector, `openMus`, the readiness rows, `careCard`), Progress (or eating, with food only), Fuel |
 | missed.js | missed workouts: folding them into the next workout, or moving them to the next rest day |
 | change.js | suggested changes shown one way (`tcard`): what changes today, where the sets go, Apply or Keep original. Also the hard-day check-in (`openRough`) and equipment for a few days (`gearTmp`) |
 | events.js | `render()`, `VIEWS`, the one click handler (switch on `data-act`), sheets, toasts |
@@ -169,6 +169,7 @@ Tests run against `dist/index.html`, so build first. Opened from a `file:` URL, 
 | `python3 tests/overhaul_checks.py [bugs modes burn plan gear looks]` | item 19: weekly counts, machine modes, calories, plan previews, muscle focus, Autopilot, app focus, the gear advisor, new gear, milestones and looks (PASS/FAIL lines, then BAD; about 3 minutes) |
 | `python3 tests/gen.py "<js>"` | run any JavaScript in the app and print the result |
 | `python3 tests/screens_checks.py [looks home train health menu workout sizes]` (commas between them) | item 20: themes and the locker, Home, Train, Health, the Menu and its sheets, the workout's switch, calories and receipt, and every page at four sizes (PASS/FAIL lines, then BAD; about 5 minutes) |
+| `python3 tests/chapters_checks.py [heads body week small sizes]` (commas between them) | item 22: names above their cards and the spacing, readable in every theme, Body on one screen and its rows, the week's day cards, the dumbbell picker's place, small maps in the picked colors, nothing cut on four screens |
 | `python3 tests/polish_checks.py [swipe ticks heat]` (commas between them) | item 21: phase colors change with the swipe (timed on real drags), the done tick and the numbers on the pills, the theme and the heat map as two separate choices |
 | `python3 tests/shots.py OUTDIR "<js>" "shot:name" "click:selector"` | scripted screenshots (set W and H in the environment) |
 
@@ -345,4 +346,11 @@ Before you hand any change back:
    - **Done** in the row of pills is one green tick on the pill's top left corner (`.ok::before`), for the big pill and the small ones alike. The pill keeps its own number or symbol, so nothing moves when a move is finished. The number is the move's place in the lifting, finished ones counted, so it always matches "Lifting 2 of 3".
    - **The heat map is its own choice**: `S.appearance.heatPalette`, `data-heat` on the page, five sets of `--heat-1` to `--heat-4` in looks.css, each with a deeper set for Daylight. Classic Ember is the default; Glacier Pulse is open too; Plasma Violet, Emerald Surge and Solar Gold open with 10 workouts, 6 weeks and 1,000 sets. Milestone bars and the Momentum line use the theme's accent, not the heat.
    - **The map's backdrop** (`--map-bg`) is a neutral dark stone (pale in Daylight) with 7% of the theme at the edge. 8% is the most it may have. Muscles that haven't worked are slate (`--map-rest`). Every heat stop is at least 3 to 1 on it, and each stop is a step brighter than the last (deeper on Daylight).
+22. Done: spacing, Body and week pass (Dec 24). Tests: `tests/chapters_checks.py [heads,body,week,small,sizes]`.
+   - **Chapters.** Every group of cards has its name above it, never inside a card: `sect(title, body, sub, cls)` and `sch(title, sub)` in icons.js, and `<p class="eye">` inside a sheet or the Menu. 26 px from one group to the next, 10 px between cards of one group. A line under the name (`sub`) only when it says something the name doesn't. Don't put an `h2` inside a `.card` for a new group.
+   - **Rows** are `.card.rows` with `.prow` (Menu: `.drow`): a 16 px title, one 13 px line, two at most, 14 px of room above and below, a `--row-line` between. Minutes go in an `.mpill`. The names use `--eye` and `--eye-2`, a little brighter than the spec's 62% and 48% so they pass 4.5 to 1 in all eight themes.
+   - **Health > Body** fits on one screen up to the four bars at 390x844: the stage is 37vh, 330 px at most. Under it are `careCard()` rows, each opening its own editor (`openCare` holds tight spots and limits together). The guess about the future ("Where you're headed") is gone for good, with its numbers (`projectBody` and the rest of it): only say what's true today.
+   - **The week** (`weekCard`, build.js) is a card a day on the page itself: `st-done`, `st-now`, `st-missed`, `st-next`, `st-rest`. The state is a tint, a border and a pill, never a bar down the side. Only today has a button: Start, or Continue once a set is logged. The slim "Continue" line shows on the other two tabs.
+   - **What Spotter changed** is one card a change (`.apc`): a kind (Upgrade, Auto-balance), old and new, one reason, one quiet button.
+   - **Dumbbell weights** open inside the equipment list right after the Dumbbells row (`slotsHTML`). **Every small body map** (finish, rolling guide, a muscle's page) takes its colors from `heat()`, so it follows the heat map you picked.
 13. Later, maybe: a "describe what you want" box that reads plain text with a built-in word list (no paid AI) and turns it into the same settings the buttons change. Buttons stay the main way to use the app.

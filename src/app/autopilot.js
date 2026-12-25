@@ -66,7 +66,7 @@ const weekDone=w=>{ const t=todayISO(); return !trainDows().some(i=>addD(w,i)>=t
 function autopilotReceipt(ws){ const now=wkStart(todayISO()); ws=ws||addD(now,7); const R={ws, autoUpgrades:[], autoRebalances:[]}; if(!AUTO()) return R; const seen=new Set();
   for(const d of wkDates(ws)){ if(hasWork(d)) continue; const L=planOf(d).L; if(!L||!L.auto||L.rec) continue; const g=gearOf(d);
     for(const u of ((L.A||{}).upd||[])) if(!seen.has(u.from)){ seen.add(u.from); R.autoUpgrades.push({kind:'move',d,from:u.from,to:u.to,fromName:EX[u.from].name,toName:EX[u.to].name,did:u.did,keep:u.from,
-      why:`You did ${u.did} cleanly. ${EX[u.to].name} makes the same weight count for more.`}); }
+      why:`${u.did} was clean. Same weight, harder move.`}); }
     for(const it of L.items){ if(!it.pg||it.pg[0]!=='up'||seen.has(it.ex)) continue; seen.add(it.ex); const h=lastExp(it.ex,d), lv=it.lv!=null, w0=h? Math.max(...h.sets.map(x=>lv? x.lv||0: x.w||0)): 0; if(!(w0>0)) continue;
       const a=lv? `level ${w0}`: wDisp(w0), b=lv? `level ${it.lv}`: wDisp(+it.wt); if(a===b) continue;
       R.autoUpgrades.push({kind:'weight',d,ex:it.ex,from:a,to:b,fromName:a,toName:b,name:EX[it.ex].name,did:`${a} × ${Math.min(...h.sets.map(x=>x.r||0))}`,keep:null,why:`You hit every rep at ${a}.`}); } }

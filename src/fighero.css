@@ -1,9 +1,10 @@
 /* ---------- the 3D muscle map (src/fighero.js) ----------
    The body stands on its own dark stone (--map-bg, looks.css), so the theme's light never mixes with the colours on it. The
    panel under it belongs to the same card. */
-:root .mmodel{padding:12px 0 0;overflow:hidden}
+:root .mmodel{padding:10px 0 0;overflow:hidden}
 .hbar{display:flex;align-items:center;justify-content:space-between;gap:8px 14px;flex-wrap:wrap;padding:0 14px}
-:root .mmodel .hstage{position:relative;height:clamp(340px,54vh,560px);margin:10px 10px 12px;border-radius:18px;overflow:hidden;touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;
+@media(max-width:350px){:root .hbar{padding:0 10px;gap:8px 6px;flex-wrap:nowrap}:root .hbar button{padding-inline:6px;font-size:13px;white-space:nowrap}}
+:root .mmodel .hstage{position:relative;height:clamp(230px,37vh,330px);margin:8px 10px 10px;border-radius:18px;overflow:hidden;touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;
   background:var(--map-bg)}
 :root .mmodel .hstage:active{cursor:grabbing}
 :root .mmodel .hstage:focus-visible{outline:2px solid var(--accent);outline-offset:-3px;border-radius:18px}
@@ -15,12 +16,12 @@
 :root .mmodel .hstep .ic{width:22px;height:22px}
 :root .mmodel .hstep:active{transform:scale(.94)}
 /* a muscle is picked: the body gives some room to what the panel says about it */
-:root .mmodel:has(.insp:not(.all)) .hstage{height:clamp(270px,40vh,440px)}
-:root .hleg{display:flex;flex-wrap:wrap;gap:4px 14px;margin:10px 16px 0;padding:0;list-style:none;font-size:13px;color:var(--mut)}
+:root .mmodel:has(.insp:not(.all)) .hstage{height:clamp(220px,33vh,300px)}
+:root .hleg{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 16px 0;padding:0;list-style:none;font-size:13px;color:var(--mut)}
 :root .hleg li{display:flex;align-items:center;gap:6px}
 :root .hleg i{width:10px;height:10px;border-radius:50%;background:var(--map-rest)}
 :root .hleg .h-up{background:var(--heat-1)}:root .hleg .h-a{background:var(--heat-2)}:root .hleg .h-z{background:var(--heat-4)}
-:root .hcap{margin:0;padding:15px 16px 16px;border-top:1px solid var(--hair);background:color-mix(in srgb,var(--surface) 55%,transparent)}
+:root .hcap{margin:0;padding:13px 16px 16px;border-top:1px solid var(--hair);background:color-mix(in srgb,var(--surface) 55%,transparent)}
 /* a phone on its side, or a wide window: the model stands beside its panel */
 @media (orientation:landscape) and (max-height:520px){
   :root .card.mmodel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);grid-template-rows:auto auto 1fr;column-gap:6px;align-items:start}
