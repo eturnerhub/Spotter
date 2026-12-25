@@ -1,11 +1,12 @@
 import os as _os, pathlib as _pl; _T=_os.path.dirname(_os.path.abspath(__file__)); _R=_os.path.dirname(_T); _U=_pl.Path(_R,'dist','index.html').as_uri(); _O=_os.path.join(_T,'out'); _os.makedirs(_O,exist_ok=True)
 # cut-off audit for this round: Today, Plan (with the week map), Profile and its sheets, the workout, swap, rating
-import sys; sys.path.insert(0,_T)
+import sys,json; sys.path.insert(0,_T)
 from gl import page
 from playwright.sync_api import sync_playwright
 setup=open(_os.path.join(_T,'setup_line.txt')).read().strip(); setup=setup[setup.index('"')+1:setup.rindex('"')]
 CLIP=open(_os.path.join(_T,'clip.js')).read(); hist=open(_os.path.join(_T,'sim2.js')).read()
 def E(pg,c): return pg.evaluate("c=>window.__t(c)",c)
+def J(pg,c): return json.loads(E(pg,f'JSON.stringify({c})'))
 with sync_playwright() as p:
   for (w,h) in [(320,640),(390,844),(844,390),(1280,800)]:
     b,ctx,pg,errs=page(p,w=w,h=h,dpr=1)
@@ -25,9 +26,14 @@ with sync_playwright() as p:
     for t in ['try','lib']:
         E(pg,f"(()=>{{ ui.trainTab='{t}'; go('plan'); return 0; }})()"); pg.wait_for_timeout(400); chk('train '+t)
     E(pg,"(()=>{ ui.trainTab='plan'; return 0; })()")
-    for f in ['openHow','openPlanSheet','openSchedSheet','openTrain','openSafetySheet','openAppSettings','openDataSheet','openAboutSheet','openDrawer']:
-        E(pg,f"(()=>{{ closeAll(); closeDrawer(); {f}(); return 0; }})()"); pg.wait_for_timeout(300); chk(f,'#drawer' if f=='openDrawer' else '#sheet')
-    E(pg,"(()=>{ closeAll(); closeDrawer(); openTodayAdj(todayISO()); feelSet(todayISO(),'lo'); reTop(); return 0; })()"); pg.wait_for_timeout(500); chk('adjust today','#sheet')
+    E(pg,"(()=>{ go('plan'); openHow(); return 0; })()"); pg.wait_for_timeout(300); chk('openHow','#sheet')
+    E(pg,"(()=>{ closeAll(); go('menu'); return 0; })()"); pg.wait_for_timeout(300); chk('menu')
+    for f in J(pg,"Object.keys(PAGE_N)"):
+        E(pg,f"(()=>{{ go('menu'); openPage('{f}'); return 0; }})()"); pg.wait_for_timeout(300); chk('page '+f)
+    for f in ["openPQ('limits')","openPQ('focus')",'openLifeStage()','openKind()','openLife()']:
+        E(pg,f"(()=>{{ go('menu'); openPage('focus'); {f}; return 0; }})()"); pg.wait_for_timeout(300); chk('page '+f)
+    E(pg,"(()=>{ go('today'); return 0; })()"); pg.wait_for_timeout(200)
+    E(pg,"(()=>{ closeAll(); openTodayAdj(todayISO()); feelSet(todayISO(),'lo'); reTop(); return 0; })()"); pg.wait_for_timeout(500); chk('adjust today','#sheet')
     for q in ['hinge','squat','ovh']:
         E(pg,f"(()=>{{ closeAll(); openPQ('{q}'); return 0; }})()"); pg.wait_for_timeout(250); chk('pq '+q,'#sheet')
     E(pg,"(()=>{ closeAll(); S.pref.no={db_bent_row:'dis',kb_swing:'hurt',seated_ohp:'pos'}; S.pref.like={goblet_squat:1}; persist(); ui.trainTab='lib'; ui.libG='no'; go('plan'); return 0; })()"); pg.wait_for_timeout(250); chk('set aside')

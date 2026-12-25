@@ -1,7 +1,7 @@
 window.__clip=function(root){ root=root||document.body; const out=[], seen=new Set(), W=innerWidth, H=innerHeight;
   const desc=e=>{ let s=e.tagName.toLowerCase(); if(e.id) s+='#'+e.id; if(e.className&&typeof e.className==='string') s+='.'+e.className.trim().split(/\s+/).slice(0,3).join('.'); const p=e.parentElement; return (p? (p.className&&typeof p.className==='string'? p.tagName.toLowerCase()+'.'+p.className.trim().split(/\s+/)[0]: p.tagName.toLowerCase())+' > ': '')+s; };
   const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
-  let n; while(n=tw.nextNode()){ const txt=n.textContent.trim(); if(!txt) continue; const e=n.parentElement; if(!e||e.closest('svg,.peek,[hidden],script,style,template')) continue; { const dd=e.closest('details:not([open])'); if(dd&&!e.closest('summary')) continue; }
+  let n; while(n=tw.nextNode()){ const txt=n.textContent.trim(); if(!txt) continue; const e=n.parentElement; if(!e||e.closest('svg,.peek,[inert],[hidden],script,style,template')) continue; { const dd=e.closest('details:not([open])'); if(dd&&!e.closest('summary')) continue; }
     const c=getComputedStyle(e); if(c.visibility==='hidden'||+c.opacity===0) continue;
     const rg=document.createRange(); rg.selectNodeContents(n); const rs=[...rg.getClientRects()].filter(r=>r.width>0&&r.height>0); if(!rs.length) continue;
     const r={left:Math.min(...rs.map(x=>x.left)),right:Math.max(...rs.map(x=>x.right)),top:Math.min(...rs.map(x=>x.top)),bottom:Math.max(...rs.map(x=>x.bottom))};

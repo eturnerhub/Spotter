@@ -1,4 +1,4 @@
-"""Batch 2 checks: 3-tab + 8-row side drawer, Primary Focus + Variety Dial + 7 Universal Pillars,
+"""Batch 2 checks: 4 tabs and the Menu's 9 pages, Primary Focus + Variety Dial + 7 Universal Pillars,
 Smart Activity Logger (Golf cart vs walking, zero fake hypertrophy sets, reload & Undo),
 Capability-First Joint Cushion, Body-Fat Ladder, Diet modes, Weekly Weigh-Ins, Lactation,
 Postpartum Return-to-Impact, and Menopause Bone-Caution.
@@ -34,27 +34,26 @@ with sync_playwright() as p:
     pg.goto(_U); pg.wait_for_timeout(700)
     E(pg, setup); pg.wait_for_timeout(300)
 
-    # ---------- 1. 3-tab navigation & all 6 Menu rows with zero text clipping at 390x844 ----------
+    # ---------- 1. the 4 tabs & all 9 Menu rows with zero text clipping at 390x844 ----------
     tabs = J(pg, "[...document.querySelectorAll('.tabbar .tab')].map(t=>t.textContent.trim())")
-    ok(tabs == ['Home', 'Train', 'Health'], f'3 bottom tabs are Home, Train, Health ({tabs})')
+    ok(tabs == ['Home', 'Train', 'Health', 'Menu'], f'4 bottom tabs are Home, Train, Health, Menu ({tabs})')
     for go_id, label in [('today', 'Home'), ('plan', 'Train'), ('progress', 'Health')]:
         E(pg, f"go('{go_id}')"); pg.wait_for_timeout(200)
         clips = check_clip(pg)
         ok(len(clips) == 0, f'{label} tab renders cleanly with zero clipping at 390x844 ({clips[:3]})')
 
-    pg.click('[data-act=drawer]'); pg.wait_for_timeout(200)
-    drows = J(pg, "[...document.querySelectorAll('#drawer .drow')].map(x=>x.dataset.r)")
-    ok(drows == ['gear', 'plan', 'fit', 'safety', 'looks', 'prefs'], f'The Menu has its 6 rows ({drows})')
-    dclips = check_clip(pg, '#drawer')
-    ok(len(dclips) == 0, f'Side drawer has zero text clipping ({dclips[:3]})')
-    # three rows are pages and the rest are sheets; Backups and About open from App Settings
-    for r in drows + ['data', 'about']:
-        E(pg, f"openDrawerRoute('{r}')"); pg.wait_for_timeout(180)
-        sel = '#main' if r in ('gear', 'fit', 'looks') else '#sheet'
-        ok(len(pg.inner_text(sel)) > 60, f'Menu row "{r}" shows something in {sel}')
-        clips = check_clip(pg, sel)
+    pg.click('.tab[data-go=menu]'); pg.wait_for_timeout(200)
+    drows = J(pg, "[...document.querySelectorAll('#main [data-act=page]')].map(x=>x.dataset.v)")
+    ok(drows == ['loadouts', 'sched', 'focus', 'profile', 'safety', 'looks', 'prefs', 'data', 'about'], f'The Menu has its 9 rows ({drows})')
+    dclips = check_clip(pg, '#main')
+    ok(len(dclips) == 0, f'The Menu has zero text clipping ({dclips[:3]})')
+    # every row opens a page of its own
+    for r in drows:
+        pg.click(f'#main [data-act=page][data-v={r}]'); pg.wait_for_timeout(250)
+        ok(J(pg, "ui.view") == r and len(pg.inner_text('#main')) > 60 and not pg.query_selector('#sheet:not([hidden])'), f'Menu row "{r}" opens a full page')
+        clips = check_clip(pg, '#main')
         ok(len(clips) == 0, f'Menu row "{r}" opens cleanly with zero clipping ({clips[:3]})')
-        E(pg, "closeAll()")
+        pg.click('.pgbar .backb'); pg.wait_for_timeout(200)
 
     # ---------- 2. Primary Focus + Variety Dial + Try-Anything 7 Universal Pillars ----------
     r2 = J(pg, """(()=>{
@@ -170,11 +169,9 @@ with sync_playwright() as p:
       // 3-tier Body-Fat Ladder: Navy formula works
       const navyM = bfFromNavy(70, 35, 15.5, 0, 'm');
       const navyF = bfFromNavy(65, 30, 13, 39, 'f');
-      // Diet modes & Home fueling strip toggle
-      S.prof.dietMode='full'; S.prof.dietHome=1;
-      const stripOn = /kcal/.test(fuelStrip(todayISO())) && /carbs/.test(fuelStrip(todayISO()));
-      S.prof.dietMode='off';
-      const stripOff = fuelStrip(todayISO()) === '';
+      // The food line on Home: only with Lifting + light fuel, never with both on (Diet is a swipe away there)
+      const f0=S.appFocus; S.appFocus='lifting_light_fuel'; const stripOn = /kcal/.test(fuelStrip(todayISO())) && /protein/.test(fuelStrip(todayISO()));
+      S.appFocus='both'; S.prof.dietMode='full'; const stripOff = fuelStrip(todayISO()) === ''; S.appFocus=f0; S.prof.dietMode='off';
       // Weekly weigh-in persistence & 2+ week auto-nudge
       S.prof.sex='f'; S.prof.age=34; S.prof.eat='less'; S.prof.stage=''; S.prof.lact=0; S.body.lb=160; S.body.hIn=65;
       S.weighIns = [{d:addD(todayISO(),-21), lb:160}, {d:addD(todayISO(),-14), lb:160.2}, {d:todayISO(), lb:160.1}];
@@ -199,7 +196,7 @@ with sync_playwright() as p:
       return {navyOk: navyM>10 && navyM<30 && navyF>15 && navyF<40, stripOn, stripOff, wiNudgeStall, lactSuppressesDeficit, postGated, postUnlocked, boneFilters};
     })()""")
     ok(r5['navyOk'], 'Body-Fat Ladder Tier 2 US Navy formula produces accurate body fat % for men and women')
-    ok(r5['stripOn'] and r5['stripOff'], 'Diet mode toggles Home fueling strip cleanly (Full macros vs Off)')
+    ok(r5['stripOn'] and r5['stripOff'], 'The food line on Home shows with Lifting + light fuel, and never with both on')
     ok(r5['wiNudgeStall'] == -150, f"Weekly weigh-in trend nudges daily calories after 2+ weeks ({r5['wiNudgeStall']} kcal)")
     ok(r5['lactSuppressesDeficit'], 'Lactation toggle adds +350 kcal buffer and suppresses calorie deficits')
     ok(r5['postGated'] and r5['postUnlocked'], 'Postpartum Return-to-Impact checklist gates running/jumping until all 3 symptom checks pass')
