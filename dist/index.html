@@ -9388,8 +9388,10 @@ function gymEven(c){ const P=[c.A,c.M,c.B,...(c.keys||[])].filter(Boolean), A0=c
   for(const q of P) if(Array.isArray(q.hip)&&q.hip.length<3) q.hip=[q.hip[0],q.hip[1],0];
   if(A0) for(const f of ['n','sh']) if(A0[f]==null&&P.some(q=>q[f]!=null)) A0[f]=0;
   return c; }
-// put a set of clips on their moves; steps that were waiting for a pose keep their own places in the rep
-const setClips=C=>{ if(typeof EX!=='undefined') for(const [k,a] of Object.entries(C)) if(EX[k]&&!EX[k].rec){ const was=EX[k].anim||{}, c=gymEven(JSON.parse(JSON.stringify(a))); if(!c.stepU&&was.stepU) c.stepU=was.stepU; EX[k].anim=c; } };
+// put a set of clips on their moves; steps that were waiting for a pose keep their own places in the rep. There are hundreds and opening
+// the app needs a handful, so each copy is made the first time something looks at it
+const setClips=C=>{ for(const [k,a] of Object.entries(C)) if(EX[k]&&!EX[k].rec){ const x=EX[k], had=Object.getOwnPropertyDescriptor(x,'anim')||{}, own=v=>{ Object.defineProperty(x,'anim',{value:v,writable:true,enumerable:true,configurable:true}); };
+  Object.defineProperty(x,'anim',{enumerable:true,configurable:true,set:own,get(){ const was=(had.get? had.get(): had.value)||{}, c=gymEven(JSON.parse(JSON.stringify(a))); if(!c.stepU&&was.stepU) c.stepU=was.stepU; own(c); return c; }}); } };
 setClips(ANIM_GYM);
 
 /* ---------- Pack B (skill ladders) and Pack C (kettlebells and bands) ----------
@@ -10562,6 +10564,8 @@ function figSVG(id,u,cls,mode){ if(EX[id]&&EX[id].rec) return recCard(id,cls); i
   if(mode==='orbit'&&typeof GL!=='undefined'&&GL.ok){ const ob=GL.orbitBox(id); return `<canvas class="figsvg figc ${cls||''}" data-fig="${id}" data-mode="orbit" style="aspect-ratio:${Math.round(ob.w)} / ${Math.round(ob.h)}" aria-hidden="true"></canvas>`; }
   if(typeof GL!=='undefined'&&GL.ok){ const p=vbox(id,mode).str.split(' '); return `<canvas class="figsvg figc ${cls||''}" data-fig="${id}" data-u="${u==null?1:u}" data-mode="${mode}" style="aspect-ratio:${p[2]} / ${p[3]}" aria-hidden="true"></canvas>`; }
   return `<svg viewBox="${vbox(id,mode).str}" class="figsvg ${cls||''}" data-mode="${mode}" aria-hidden="true"><g class="figg">${figInner(id,u==null?1:u,null,mode)}</g></svg>`; }
+// a small still of an exercise for a list. Its box has a size of its own (.athumb), so the page doesn't wait while the figure's frame is worked out
+function figThumb(id){ const x=EX[id]; return GL.ok&&x&&!x.rec&&!(x.anim||{}).np? `<canvas class="figsvg figc" data-fig="${id}" data-u="1" data-mode="${bestView(id)}" aria-hidden="true"></canvas>`: figSVG(id,1); }
 const STAND={db:'none',A:{hip:[120,95],t:180,aN:[4,4,8,6],lN:{to:[121,176,10],k:1,f:90}},B:{},tAB:1,tBA:1};
 // a standing figure for a body (bld from bodyModel). view: front (default), side or back
 function standSVG(bld,m,view){ view=view||'front';
@@ -12247,7 +12251,7 @@ const EX_KINDS=['steady','int','cond','mob','rec'];
     if(ex.tree){ ex.inc.tree=ex.tree; ex.inc.tier=ex.tier; ex.inc.prereq=ex.prereq||null; }
     else if(inc.tree){ ex.tree=inc.tree; ex.tier=inc.tier; ex.prereq=inc.prereq||null; }
     // guaranteed clean no-animation fallback stub for any pose-less exercise
-    if(!ex.anim&&!ex.rec) ex.anim={np:1, db:'none', props:[], tAB:ex.pw?.6:1.2, tBA:ex.pw?1.4:1.6, stepU:(ex.steps||[]).map((_,i)=>i)};
+    if(!ex.rec&&!('anim' in ex)) ex.anim={np:1, db:'none', props:[], tAB:ex.pw?.6:1.2, tBA:ex.pw?1.4:1.6, stepU:(ex.steps||[]).map((_,i)=>i)};
   }
 })();
 /* ---------- bodyweight skill trees & progression ladders (Pack B) ----------
@@ -13129,7 +13133,7 @@ function diffTxt(fromId,toId){ const a=EX[fromId].m, b=EX[toId].m, more=[], less
 function altList(fromId,btns,skip,g,d){ const dt=d||(typeof ui!=='undefined'&&ui.date)||todayISO(), a=alts(fromId,5,skip,g,dt); if(!a.length) return '<p class="note">Nothing else your equipment allows works these muscles.</p>';
   const delta=typeof deltaGearOf==='function'&&prioritizeNewGear(dt)? deltaGearOf(dt): null, base=S.gear&&S.gear.sets[S.gear.def];
   return `<ul class="alist">${a.map(([k,sim])=>{ const tn=swapTradeNote(fromId,k), tb=typeof treeBadge==='function'? treeBadge(k): '', gt=delta&&delta.size&&exUsesDelta(k,delta,g,base);
-    return `<li><span class="athumb">${figSVG(k,1)}</span><div><b>${esc(EX[k].name)}</b>${gt?'<span class="gtag">Gym gear</span>':''}${tb?`<span class="tbadge">${esc(tb)}</span>`:''}<small>${Math.round(sim*100)}% match · ${esc(diffTxt(fromId,k))}</small>${tn?`<small class="tradenote">${esc(tn)}</small>`:''}</div><div class="ab"><button class="btn sm ghost" data-guide="${k}">How</button>${btns(k)}</div></li>`; }).join('')}</ul>`; }
+    return `<li><span class="athumb">${figThumb(k)}</span><div><b>${esc(EX[k].name)}</b>${gt?'<span class="gtag">Gym gear</span>':''}${tb?`<span class="tbadge">${esc(tb)}</span>`:''}<small>${Math.round(sim*100)}% match · ${esc(diffTxt(fromId,k))}</small>${tn?`<small class="tradenote">${esc(tn)}</small>`:''}</div><div class="ab"><button class="btn sm ghost" data-guide="${k}">How</button>${btns(k)}</div></li>`; }).join('')}</ul>`; }
 
 /* ---------- starter plan builder ----------
    Picks a split from days a week, fills each workout slot with the best exercise your gear and limits allow,
@@ -15878,7 +15882,7 @@ function muscleSheet(m){ const Tw=wkTpl(), v=tplVol(Tw), st=muscleWeek(m,Tw), gd
   const notes=muscleVerdict(m,st,v).map(([k,x])=>`<div class="ins ${k==='good'?'good':k==='warn'?'warn':''}">${ico(k==='good'?'check':k==='warn'?'flame':'spark')}<div><span class="lone">${esc(x)}</span></div></div>`).join('');
   const step=(act,id,val2,lab,dn,up)=>`<span class="stp"><button data-act="${act}" data-id="${id}" data-d="-1" aria-label="${dn}">${PM(-1)}</button><output>${val2}</output><button data-act="${act}" data-id="${id}" data-d="1" aria-label="${up}">${PM(1)}</button><small>${lab}</small></span>`;
   const srcRow=r=>{ const it=r.item, ex=EX[r.ex], L=r.lo&&S.loadouts[r.lo], wt= it&&it.wt!=='bw'? fmt(toU(+it.wt)): it&&wtOptions(it).length>1? 'BW': null;
-    return `<li class="src" data-anchor="src-${m}-${r.id}"><div class="srh"><span class="athumb sm">${figSVG(r.ex,1)}</span><div><b>${esc(ex.name)}</b>
+    return `<li class="src" data-anchor="src-${m}-${r.id}"><div class="srh"><span class="athumb sm">${figThumb(r.ex)}</span><div><b>${esc(ex.name)}</b>
         <span class="srm">${L?`<span class="wkp k-${LOKIND(L.name)}">${esc(L.name)}</span>`:`<span class="wkp">Extra</span>`}<span>${esc(r.days.join(', '))}</span><span class="cnt">${fmt(r.tot)} a week</span></span>${srcTag(m,r,v)}</div></div>
       ${it?`<div class="eds">${step('covset',r.id,it.sets,'sets',it.sets<=1?'Remove':'One set less','One set more').replace(`data-d="-1" aria-label="Remove">${PM(-1)}`,`data-d="-1" aria-label="Remove">${PM('x')}`)}${ex.type==='time'? step('covrep',r.id,tLen(it.sec),'time','Less time','More time'): step('covrep',r.id,it.reps,'reps','One rep less','One rep more')}${wt!=null? step('covwt',r.id,wt,unit(),'Lighter','Heavier'): ''}</div>`:''}</li>`; };
   const direct=st.src.filter(r=>r.w>=1), helps=st.src.filter(r=>r.w<1);
@@ -15891,7 +15895,7 @@ function muscleSheet(m){ const Tw=wkTpl(), v=tplVol(Tw), st=muscleWeek(m,Tw), gd
   const addList= cands.length? `<ul class="madd">${cands.map(k=>{
       const btns=los.map(lo=>{ const L=S.loadouts[lo], has=L.items.find(x=>x.ex===k), n= has? 1: base, e=addEffect(k,lo,n,v);
         return `<button class="chip sm${e.block?' blocked':''}" data-act="covadd" data-ex="${k}" data-lo="${lo}"${e.block?` data-why="${esc(e.block)}"`:''}><span class="lk k-${LOKIND(L.name)}"></span>${esc(L.name)}<small>+${n}</small>${e.warn&&!e.block?'<i class="wdot" title="Pushes something above target"></i>':''}</button>`; }).join('');
-      return `<li data-anchor="add-${m}-${k}"><span class="athumb sm">${figSVG(k,1)}</span><div><b>${esc(EX[k].name)}</b><small>${esc(worksTxt(EX[k]))}</small><div class="chips">${btns||'<span class="note">Add a workout to your week first.</span>'}</div></div></li>`; }).join('')}</ul>`
+      return `<li data-anchor="add-${m}-${k}"><span class="athumb sm">${figThumb(k)}</span><div><b>${esc(EX[k].name)}</b><small>${esc(worksTxt(EX[k]))}</small><div class="chips">${btns||'<span class="note">Add a workout to your week first.</span>'}</div></div></li>`; }).join('')}</ul>`
     : main? `<p class="note">Nothing you can do with ${esc(gd.name)} works this muscle directly yet.</p>`: '';
   const needs= main&&['none','light','close'].includes(t);
   const add= !addList? '': needs? `<h4 class="sec"><span class="role r3">Add an exercise</span><small>tap a workout to add it there</small></h4>${addList}`
@@ -16139,7 +16143,7 @@ function weekCard(ws,days){ const today=todayISO(), c=weekCount(ws), end=addD(ws
 function wkBody(d,its,st){ const today=todayISO();
   if(st==='done'){ const s=daySummary(d); return `<div class="wbody"><ul class="wlog">${s.rows.map(x=>`<li><b>${esc(EX[x.logs[0].e].name)}</b><span>${esc(logTxt(null,x.logs))}</span></li>`).join('')}</ul><div class="lrow"><button class="btn sm ghost" data-date="${d}">Open the day</button></div></div>`; }
   const parts=[]; for(const it of its){ const ph=phaseOf(it); if(!parts.length||parts[parts.length-1].ph!==ph) parts.push({ph,its:[]}); parts[parts.length-1].its.push(it); }
-  return `<div class="wbody">${parts.map(({ph,its:a})=>`<p class="wbh" ${phA(ph)}>${ph==='main'?'Lifting':PHN[ph]}</p><ul class="wbl">${a.map(it=>`<li><span class="athumb xs">${figSVG(it.ex,1)}</span><span><b>${esc(exOf(it).name)}</b><small>${rxLine(it)}</small></span></li>`).join('')}</ul>`).join('')}
+  return `<div class="wbody">${parts.map(({ph,its:a})=>`<p class="wbh" ${phA(ph)}>${ph==='main'?'Lifting':PHN[ph]}</p><ul class="wbl">${a.map(it=>`<li><span class="athumb xs">${figThumb(it.ex)}</span><span><b>${esc(exOf(it).name)}</b><small>${rxLine(it)}</small></span></li>`).join('')}</ul>`).join('')}
     <div class="lrow"><button class="btn sm ghost" data-date="${d}">Open in Today</button>${d>=today?`<button class="btn sm ghost" data-act="wday" data-d2="${d}">${ico('edit')}Adjust</button>`:''}</div></div>`; }
 
 // the 4-week block: where this week sits, and what that means
@@ -16497,7 +16501,7 @@ function recoveryCard(d){ const P=recoveryPlan(d), B=dayBlocks(d,[],gearOf(d),{p
     : `The repair itself happens in sleep and food: 7 hours or more tonight, and ${ft.pro[0]} to ${ft.pro[1]} g of protein today.`;
   return `<section class="card zone z-rec">${ttl('leaf','Recovery','good',`About ${P.mins} minutes, built from your last few days`)}
     ${past?'':`<p class="lbl">Anything sore today? <small>Tap the exact muscles</small></p>${soreChips(d)}`}
-    <ol class="rlist">${items.map(it=>{ const ph=phaseOf(it); return `<li class="g-${ph}"><button class="rrow" data-guide="${it.ex}"><span class="athumb">${figSVG(it.ex,1)}</span><span class="exm"><b>${esc(exOf(it).name)}</b><span class="rxl">${rxLine(it)}</span><small>${ph==='cardio'?'Easy pace, you can talk':ph==='warm'?'Loosen up':'Stretch, breathe slowly'}</small></span></button></li>`; }).join('')}</ol>
+    <ol class="rlist">${items.map(it=>{ const ph=phaseOf(it); return `<li class="g-${ph}"><button class="rrow" data-guide="${it.ex}"><span class="athumb">${figThumb(it.ex)}</span><span class="exm"><b>${esc(exOf(it).name)}</b><span class="rxl">${rxLine(it)}</span><small>${ph==='cardio'?'Easy pace, you can talk':ph==='warm'?'Loosen up':'Stretch, breathe slowly'}</small></span></button></li>`; }).join('')}</ol>
     <ul class="rwhy">${P.why.map(w=>`<li>${esc(w)}</li>`).join('')}<li>${esc(basics)}</li></ul>
     ${past?'':`<button class="btn go" data-act="recstart">${ico('check')}Start recovery</button>`}</section>`; }
 /* the plan for a day, in its parts: visual exercise cards with interactive phase tabs instead of a long dull list */
@@ -17093,7 +17097,7 @@ function swapSheet(){ const d=ui.date, W=ui.sw, items=itemsFor(d), it=W&&items.f
   // you picked something cold on a lifting day: say why that's a poor time, what to do today instead, and when it fits
   if(W.cold&&EX[W.cold]) return head+chosen+coldGuard(it,W.cold,d);
   const sub=k=>{ const e=EX[k]; return e.rec? (e.cold&&!e.mild&&liftDay(d)? 'Best on a rest day': e.tempo||''): e.lo?'Easy on the joints':e.kind==='int'?'Short bursts':'Steady pace'; };
-  const rows=ks=>`<ul class="alist">${ks.map(k=>`<li${EX[k].cold&&!EX[k].mild&&liftDay(d)?' class="later"':''}><span class="athumb${noPose(k)?' rc':''}">${figSVG(k,1)}</span><div><b>${esc(EX[k].name)}</b><small>${esc(sub(k))}</small></div><div class="ab"><button class="btn sm ghost" data-guide="${k}">How</button>${btns(k)}</div></li>`).join('')}</ul>`;
+  const rows=ks=>`<ul class="alist">${ks.map(k=>`<li${EX[k].cold&&!EX[k].mild&&liftDay(d)?' class="later"':''}><span class="athumb${noPose(k)?' rc':''}">${figThumb(k)}</span><div><b>${esc(EX[k].name)}</b><small>${esc(sub(k))}</small></div><div class="ab"><button class="btn sm ghost" data-guide="${k}">How</button>${btns(k)}</div></li>`).join('')}</ul>`;
   const list= wl? (wl.length||wr.length? (wl.length? rows(wl): '')+(wr.length? `<h4 class="swh">Recovery you have here</h4>${rows(wr)}`: ''): '<p class="note">Nothing else fits here with your equipment.</p>'): altList(it.ex,btns,skip,g,d);
   const tm= !ex.warm&&typeof treeMeta==='function'? treeMeta(it.ex): null;
   const pv= tm? treePrevValid(it.ex,g,lim): null, nx= tm? treeNextValid(it.ex,g,lim): null;
@@ -17791,7 +17795,7 @@ function libMatch(id,q){ if(!q) return true; const ex=EX[id]; q=q.trim().toLower
   return ex.name.toLowerCase().includes(q)||Object.keys(ex.m).some(k=>MUSCLES[k].name.toLowerCase().includes(q))||LFAM.find(g=>g[0]===libFam(id))[1].toLowerCase().includes(q); }
 function exRow(id,g,lim){ const ex=EX[id], ok=avail(id,g), lm=lim.has(id), main=mainM(id), help=Object.entries(ex.m).filter(([k,w])=>k!==main&&w>=.5).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
   const tb=typeof treeBadge==='function'? treeBadge(id): '';
-  return `<button class="excard" data-guide="${id}"><span class="athumb">${figSVG(id,1)}</span><span class="exi"><b>${esc(ex.name)}</b>
+  return `<button class="excard" data-guide="${id}"><span class="athumb">${figThumb(id)}</span><span class="exi"><b>${esc(ex.name)}</b>
     ${tb?`<span class="tbadge">${esc(tb)}</span>`:''}
     ${help.length?`<span class="helps">${help.map(k=>`<i style="${mStyle(k)}">${esc(MUSCLES[k].name)}</i>`).join('')}</span>`:ex.warm&&ex.wk?`<small>${esc(ex.wk.join(', '))}</small>`:''}
     <small class="eq">${esc(gearText(id))}${gearOpt(id)?', weights optional':''}</small>${!ok?`<em>Not with ${esc(g.name)}</em>`:lm?'<em>Not in your plan for now</em>':''}</span></button>`; }
@@ -17857,7 +17861,7 @@ function openAddTo(exId){
 // pick an exercise to add to a workout (from the Plan tab)
 function pickList(){ const g=S.gear.sets[S.gear.def], L=S.loadouts[ui.pickLo], inL=new Set(L? L.items.map(x=>x.ex): []);
   return Object.keys(EX).filter(id=>libMatch(id,ui.libQ)&&!inL.has(id)).sort((a,b)=>(avail(b,g)?1:0)-(avail(a,g)?1:0)).map(id=>{ const ex=EX[id], ok=avail(id,g);
-    return `<li><span class="athumb">${figSVG(id,1)}</span><div><b>${esc(ex.name)}</b><small>${esc(worksTxt(ex))}${ok?'':` · not with ${esc(g.name)}`}</small></div><div class="ab"><button class="btn sm ghost" data-guide="${id}">How</button><button class="btn sm mint" data-act="padd" data-ex="${id}"${ok?'':' disabled'}>Add</button></div></li>`; }).join('')||'<li class="empty">No exercises match.</li>'; }
+    return `<li><span class="athumb">${figThumb(id)}</span><div><b>${esc(ex.name)}</b><small>${esc(worksTxt(ex))}${ok?'':` · not with ${esc(g.name)}`}</small></div><div class="ab"><button class="btn sm ghost" data-guide="${id}">How</button><button class="btn sm mint" data-act="padd" data-ex="${id}"${ok?'':' disabled'}>Add</button></div></li>`; }).join('')||'<li class="empty">No exercises match.</li>'; }
 function openPicker(lo){ ui.pickLo=lo; ui.libQ='';
   openSheet(`<div class="shh"><h2>Add to ${esc(S.loadouts[lo].name)}</h2><button class="btn ghost sm" data-act="close">Close</button></div>
     <input class="search" id="pq" type="search" placeholder="Search by name or muscle" aria-label="Search exercises"><ul class="alist" id="plist">${pickList()}</ul>`); }
@@ -19302,9 +19306,6 @@ function paintStills(all){ paintQ=false; if(!GLOK()) return;
 const queuePaint=()=>{ if(!paintQ){ paintQ=true; requestAnimationFrame(()=>paintStills(false)); } };
 new MutationObserver(queuePaint).observe(document.body,{childList:true,subtree:true});
 addEventListener('resize',()=>requestAnimationFrame(()=>paintStills(true)));
-// work out every exercise's picture frame while the app is idle, so the Exercises tab opens instantly
-(window.requestIdleCallback||(f=>setTimeout(f,400)))(function warm(dl){ const ids=Object.keys(EX); let i=0;
-  (function go(d){ while(i<ids.length&&(!d||d.timeRemaining()>4)){ try{ vbox(ids[i],bestView(ids[i])); }catch(e){} i++; } if(i<ids.length) (window.requestIdleCallback||(f=>setTimeout(f,50)))(go); })(dl); });
 
 /* ---------- gestures ---------- */
 // 360 view: drag sideways to turn the figure

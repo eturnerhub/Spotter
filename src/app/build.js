@@ -86,7 +86,7 @@ function weekCard(ws,days){ const today=todayISO(), c=weekCount(ws), end=addD(ws
 function wkBody(d,its,st){ const today=todayISO();
   if(st==='done'){ const s=daySummary(d); return `<div class="wbody"><ul class="wlog">${s.rows.map(x=>`<li><b>${esc(EX[x.logs[0].e].name)}</b><span>${esc(logTxt(null,x.logs))}</span></li>`).join('')}</ul><div class="lrow"><button class="btn sm ghost" data-date="${d}">Open the day</button></div></div>`; }
   const parts=[]; for(const it of its){ const ph=phaseOf(it); if(!parts.length||parts[parts.length-1].ph!==ph) parts.push({ph,its:[]}); parts[parts.length-1].its.push(it); }
-  return `<div class="wbody">${parts.map(({ph,its:a})=>`<p class="wbh" ${phA(ph)}>${ph==='main'?'Lifting':PHN[ph]}</p><ul class="wbl">${a.map(it=>`<li><span class="athumb xs">${figSVG(it.ex,1)}</span><span><b>${esc(exOf(it).name)}</b><small>${rxLine(it)}</small></span></li>`).join('')}</ul>`).join('')}
+  return `<div class="wbody">${parts.map(({ph,its:a})=>`<p class="wbh" ${phA(ph)}>${ph==='main'?'Lifting':PHN[ph]}</p><ul class="wbl">${a.map(it=>`<li><span class="athumb xs">${figThumb(it.ex)}</span><span><b>${esc(exOf(it).name)}</b><small>${rxLine(it)}</small></span></li>`).join('')}</ul>`).join('')}
     <div class="lrow"><button class="btn sm ghost" data-date="${d}">Open in Today</button>${d>=today?`<button class="btn sm ghost" data-act="wday" data-d2="${d}">${ico('edit')}Adjust</button>`:''}</div></div>`; }
 
 // the 4-week block: where this week sits, and what that means

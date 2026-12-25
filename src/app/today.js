@@ -151,7 +151,7 @@ function recoveryCard(d){ const P=recoveryPlan(d), B=dayBlocks(d,[],gearOf(d),{p
     : `The repair itself happens in sleep and food: 7 hours or more tonight, and ${ft.pro[0]} to ${ft.pro[1]} g of protein today.`;
   return `<section class="card zone z-rec">${ttl('leaf','Recovery','good',`About ${P.mins} minutes, built from your last few days`)}
     ${past?'':`<p class="lbl">Anything sore today? <small>Tap the exact muscles</small></p>${soreChips(d)}`}
-    <ol class="rlist">${items.map(it=>{ const ph=phaseOf(it); return `<li class="g-${ph}"><button class="rrow" data-guide="${it.ex}"><span class="athumb">${figSVG(it.ex,1)}</span><span class="exm"><b>${esc(exOf(it).name)}</b><span class="rxl">${rxLine(it)}</span><small>${ph==='cardio'?'Easy pace, you can talk':ph==='warm'?'Loosen up':'Stretch, breathe slowly'}</small></span></button></li>`; }).join('')}</ol>
+    <ol class="rlist">${items.map(it=>{ const ph=phaseOf(it); return `<li class="g-${ph}"><button class="rrow" data-guide="${it.ex}"><span class="athumb">${figThumb(it.ex)}</span><span class="exm"><b>${esc(exOf(it).name)}</b><span class="rxl">${rxLine(it)}</span><small>${ph==='cardio'?'Easy pace, you can talk':ph==='warm'?'Loosen up':'Stretch, breathe slowly'}</small></span></button></li>`; }).join('')}</ol>
     <ul class="rwhy">${P.why.map(w=>`<li>${esc(w)}</li>`).join('')}<li>${esc(basics)}</li></ul>
     ${past?'':`<button class="btn go" data-act="recstart">${ico('check')}Start recovery</button>`}</section>`; }
 /* the plan for a day, in its parts: visual exercise cards with interactive phase tabs instead of a long dull list */
@@ -747,7 +747,7 @@ function swapSheet(){ const d=ui.date, W=ui.sw, items=itemsFor(d), it=W&&items.f
   // you picked something cold on a lifting day: say why that's a poor time, what to do today instead, and when it fits
   if(W.cold&&EX[W.cold]) return head+chosen+coldGuard(it,W.cold,d);
   const sub=k=>{ const e=EX[k]; return e.rec? (e.cold&&!e.mild&&liftDay(d)? 'Best on a rest day': e.tempo||''): e.lo?'Easy on the joints':e.kind==='int'?'Short bursts':'Steady pace'; };
-  const rows=ks=>`<ul class="alist">${ks.map(k=>`<li${EX[k].cold&&!EX[k].mild&&liftDay(d)?' class="later"':''}><span class="athumb${noPose(k)?' rc':''}">${figSVG(k,1)}</span><div><b>${esc(EX[k].name)}</b><small>${esc(sub(k))}</small></div><div class="ab"><button class="btn sm ghost" data-guide="${k}">How</button>${btns(k)}</div></li>`).join('')}</ul>`;
+  const rows=ks=>`<ul class="alist">${ks.map(k=>`<li${EX[k].cold&&!EX[k].mild&&liftDay(d)?' class="later"':''}><span class="athumb${noPose(k)?' rc':''}">${figThumb(k)}</span><div><b>${esc(EX[k].name)}</b><small>${esc(sub(k))}</small></div><div class="ab"><button class="btn sm ghost" data-guide="${k}">How</button>${btns(k)}</div></li>`).join('')}</ul>`;
   const list= wl? (wl.length||wr.length? (wl.length? rows(wl): '')+(wr.length? `<h4 class="swh">Recovery you have here</h4>${rows(wr)}`: ''): '<p class="note">Nothing else fits here with your equipment.</p>'): altList(it.ex,btns,skip,g,d);
   const tm= !ex.warm&&typeof treeMeta==='function'? treeMeta(it.ex): null;
   const pv= tm? treePrevValid(it.ex,g,lim): null, nx= tm? treeNextValid(it.ex,g,lim): null;

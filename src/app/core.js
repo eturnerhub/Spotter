@@ -320,7 +320,7 @@ const EX_KINDS=['steady','int','cond','mob','rec'];
     if(ex.tree){ ex.inc.tree=ex.tree; ex.inc.tier=ex.tier; ex.inc.prereq=ex.prereq||null; }
     else if(inc.tree){ ex.tree=inc.tree; ex.tier=inc.tier; ex.prereq=inc.prereq||null; }
     // guaranteed clean no-animation fallback stub for any pose-less exercise
-    if(!ex.anim&&!ex.rec) ex.anim={np:1, db:'none', props:[], tAB:ex.pw?.6:1.2, tBA:ex.pw?1.4:1.6, stepU:(ex.steps||[]).map((_,i)=>i)};
+    if(!ex.rec&&!('anim' in ex)) ex.anim={np:1, db:'none', props:[], tAB:ex.pw?.6:1.2, tBA:ex.pw?1.4:1.6, stepU:(ex.steps||[]).map((_,i)=>i)};
   }
 })();
 /* ---------- bodyweight skill trees & progression ladders (Pack B) ----------

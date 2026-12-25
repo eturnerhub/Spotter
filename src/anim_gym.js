@@ -514,6 +514,8 @@ function gymEven(c){ const P=[c.A,c.M,c.B,...(c.keys||[])].filter(Boolean), A0=c
   for(const q of P) if(Array.isArray(q.hip)&&q.hip.length<3) q.hip=[q.hip[0],q.hip[1],0];
   if(A0) for(const f of ['n','sh']) if(A0[f]==null&&P.some(q=>q[f]!=null)) A0[f]=0;
   return c; }
-// put a set of clips on their moves; steps that were waiting for a pose keep their own places in the rep
-const setClips=C=>{ if(typeof EX!=='undefined') for(const [k,a] of Object.entries(C)) if(EX[k]&&!EX[k].rec){ const was=EX[k].anim||{}, c=gymEven(JSON.parse(JSON.stringify(a))); if(!c.stepU&&was.stepU) c.stepU=was.stepU; EX[k].anim=c; } };
+// put a set of clips on their moves; steps that were waiting for a pose keep their own places in the rep. There are hundreds and opening
+// the app needs a handful, so each copy is made the first time something looks at it
+const setClips=C=>{ for(const [k,a] of Object.entries(C)) if(EX[k]&&!EX[k].rec){ const x=EX[k], had=Object.getOwnPropertyDescriptor(x,'anim')||{}, own=v=>{ Object.defineProperty(x,'anim',{value:v,writable:true,enumerable:true,configurable:true}); };
+  Object.defineProperty(x,'anim',{enumerable:true,configurable:true,set:own,get(){ const was=(had.get? had.get(): had.value)||{}, c=gymEven(JSON.parse(JSON.stringify(a))); if(!c.stepU&&was.stepU) c.stepU=was.stepU; own(c); return c; }}); } };
 setClips(ANIM_GYM);

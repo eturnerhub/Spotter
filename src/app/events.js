@@ -106,9 +106,6 @@ function paintStills(all){ paintQ=false; if(!GLOK()) return;
 const queuePaint=()=>{ if(!paintQ){ paintQ=true; requestAnimationFrame(()=>paintStills(false)); } };
 new MutationObserver(queuePaint).observe(document.body,{childList:true,subtree:true});
 addEventListener('resize',()=>requestAnimationFrame(()=>paintStills(true)));
-// work out every exercise's picture frame while the app is idle, so the Exercises tab opens instantly
-(window.requestIdleCallback||(f=>setTimeout(f,400)))(function warm(dl){ const ids=Object.keys(EX); let i=0;
-  (function go(d){ while(i<ids.length&&(!d||d.timeRemaining()>4)){ try{ vbox(ids[i],bestView(ids[i])); }catch(e){} i++; } if(i<ids.length) (window.requestIdleCallback||(f=>setTimeout(f,50)))(go); })(dl); });
 
 /* ---------- gestures ---------- */
 // 360 view: drag sideways to turn the figure
