@@ -45,10 +45,12 @@ function lifeStage(d,p){ p=p||S.prof; d=d||todayISO(); const s=p.stage; if(!LSTA
     const gentle=!p.clear, early=!gentle&&(wk==null||wk<12), rti=!gentle&&!early&&rtiReady(p);
     return {s, wk, gentle, early, rti, ramp: gentle? 1: wk==null? .6: Math.min(1,.6+.4*Math.max(0,wk-6)/6)}; }   // cleared with no birth date: start at 60%
   return {s, bone:!!p.bone}; }
-// pregnant, lactating, or teen (13–17): no calorie deficit, no fat-loss cardio, no weight-loss projection
+// pregnant, lactating, teen (13–17), or already light for their height (a BMI under 18.5): no calorie deficit, no fat-loss cardio, no weight-loss projection
 const pregOn=(p,d)=>{ const T=lifeStage(d||todayISO(),p); return !!(T&&T.s==='preg'); };
 const lactOn=p=>!!(p||S.prof).lact;
-const eatLess=p=>(p||S.prof).eat==='less'&&!pregOn(p||S.prof)&&!lactOn(p||S.prof)&&!teenOn(p||S.prof);
+// why food isn't cut, for anyone it's never cut for
+const noCut=p=>{ p=p||S.prof; return teenOn(p)? 'Teen Mode is on, so your food stays enough to grow on.': pregOn(p)? 'Food is never cut back during pregnancy.': lactOn(p)? 'Food is never cut back while breastfeeding.': 703*S.body.lb/(S.body.hIn*S.body.hIn)<18.5? "You're already light for your height, so your food stays at what you burn.": ''; };
+const eatLess=p=>(p||S.prof).eat==='less'&&!noCut(p);
 /* extra calories a day when pregnant, by trimester: none in the first (to 13 weeks), about 340 in the second (14 to 27),
    about 450 from 28 weeks (Institute of Medicine Dietary Reference Intakes, repeated by ACOG's nutrition guidance). */
 const pregKcal=T=> !T||T.s!=='preg'||T.wk==null||T.wk<14? 0: T.wk<28? 340: 450;
@@ -80,7 +82,7 @@ function stageWhyLines(p){ p=p||S.prof; const T=lifeStage(todayISO(),p), out=[];
       ? ['up','Menopause, with care for your bones','Strength and balance come first. Exercises that bend or twist your back under load, and hard jumps, are left out.']
       : ['up','Strong bones','Lifting that gets heavier over time, plus some safe impact, helps keep bones strong, and balance and upper-back exercises take turns to keep you steady and upright.']); }
   else if(p.bone) out.push(['up','Extra care for your bones','Exercises that bend or twist your back under load, and hard jumps, are left out. Strength work stays, because it supports your bones.']);
-  if(p.lact) out.push(['leaf','Extra food while breastfeeding','Adds about 350 kcal and extra water to your daily targets, and turns off eating less to lose weight.']);
+  if(p.lact) out.push(['leaf','Extra food while breastfeeding',(calFood()? 'Adds about 350 kcal and extra water': 'Adds extra food and water')+' to your daily targets, and turns off eating less to lose weight.']);
   if(p.cyc&&p.cycCtx&&!(T&&T.s==='preg')) out.push(['heart',`Your cycle: ${CYC_CTX[p.cycCtx]||''}`,'Nothing is off limits. Train by how you feel today.']);
   return out; }
 // pregnancy warning signs (ACOG): shown with the day's reasons
@@ -110,7 +112,7 @@ function lifeEd(L,P){ const T=lifeStage(todayISO(),L), on=(k,v)=>`aria-pressed="
     ${L.stage==='meno'?`<p class="tfx">Strength training that gets heavier over time comes first, with balance work, to keep your bones and muscles strong.</p>`:''}
     ${L.stage?`<div class="lrow"><button class="btn ghost sm" data-act="${P}stg" data-v="">None of these</button></div>`:''}
     <p class="lbl">Food &amp; bone protection</p>
-    <label class="tgl"><input type="checkbox" data-act="${P}lact"${L.lact?' checked':''}><span><b>Breastfeeding</b><small>Adds about 350 kcal and extra water a day, and turns off eating less to lose weight</small></span></label>
+    <label class="tgl"><input type="checkbox" data-act="${P}lact"${L.lact?' checked':''}><span><b>Breastfeeding</b><small>${calFood()? 'Adds about 350 kcal and extra water a day': 'Adds extra food and water every day'}, and turns off eating less to lose weight</small></span></label>
     <label class="tgl"><input type="checkbox" data-act="${P}bone"${L.bone?' checked':''}><span><b>Extra care for low bone density</b><small>For osteopenia or osteoporosis. Leaves out hard jumps, and bending or twisting your back under load</small></span></label>`; }
 function lifeTap(L,f,t){ const v=t.dataset.v;
   if(f==='cyc') L.cyc=+v?1:0;

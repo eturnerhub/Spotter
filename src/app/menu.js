@@ -62,7 +62,7 @@ function viewMenu(){ const g=gearOf(todayISO()), M=appView().menu, L=look(), lim
       ${sect('Profile &amp; safety',rowsCard(row('profile','user',`${hTxt(S.body.hIn)}, ${fmt(toU(S.body.lb))} ${unit()}`), row('safety','heart',safe)))}</div>
     <div>${sect('App settings',rowsCard(row('looks','flame',`${LOOKS.theme[L.theme]}, ${Object.keys(S.appearance.earned).length} of ${Object.keys(LOOK_NEEDS).length} unlocked`), row('prefs','gear',`${S.unit==='kg'?'Kilograms':'Pounds'}, rest, sounds`), row('data','list','Save a backup, or bring one back'), row('about','leaf','General wellness, not medical advice')))}</div></div>`; }
 
-const APPFOCUS_S={both:'Workouts and food, side by side', workout:'No food screens, just weigh-ins', diet:'Food, calories and weight', lifting_light_fuel:'Workouts, plus calories and protein on one line'};
+const APPFOCUS_S={both:'Workouts and food, side by side', workout:'No food screens, just weigh-ins', diet:'Food, calories and weight', lifting_light_fuel:'Workouts, plus calories and protein on one line'}, APPFOCUS_T={diet:'Food, water and weight', lifting_light_fuel:'Workouts, plus protein and water on one line'};
 /* Your week: which days you train and how they're split, picked in one place. Each day is its own button and says what it trains.
    Its dots are push, pull, legs and core, always in that order, so a row of them reads straight across the week, and the line
    below only has to count them. The first three follow the kind of day; core has days of its own (coreDow, auto.js). The split
@@ -98,7 +98,7 @@ function viewSched(){ editStart(); const A=AUTO(), cd=S.prof.cardio||'auto', st=
     ${who}</div></div>${impactBar()}`; }
 /* Focus & Variety: what you use Spotter for, what you train for, and what else shapes each workout */
 function viewFocus(){ editStart(); ui.pq='train'; const M=appView().menu, T=trainOf(S.prof), F=appView().focus;
-  const use=sect('What you use Spotter for',`<div class="card pgc"><div class="bigopts afoc" role="group" aria-label="What you use Spotter for">${Object.entries(APPFOCI).map(([k,n])=>`<button class="bopt${F===k?' on':''}" data-act="appfocus" data-v="${k}" aria-pressed="${F===k}"><b>${n}</b><small>${APPFOCUS_S[k]}</small></button>`).join('')}</div>${M.training? '': '<p class="note sm">Your workouts and equipment are kept. Pick another one any time to bring them back.</p>'}</div>`);
+  const use=sect('What you use Spotter for',`<div class="card pgc"><div class="bigopts afoc" role="group" aria-label="What you use Spotter for">${Object.entries(APPFOCI).map(([k,n])=>`<button class="bopt${F===k?' on':''}" data-act="appfocus" data-v="${k}" aria-pressed="${F===k}"><b>${n}</b><small>${(teenOn()&&APPFOCUS_T[k])||APPFOCUS_S[k]}</small></button>`).join('')}</div>${M.training? '': '<p class="note sm">Your workouts and equipment are kept. Pick another one any time to bring them back.</p>'}</div>`);
   if(!M.training) return `${pgHead(PAGE_N.focus)}<div class="pgb one">${use}</div>${impactBar()}`;
   const E=trainEdParts(T,'pd');
   return `${pgHead(PAGE_N.focus)}<div class="pgb cols"><div>
@@ -129,7 +129,7 @@ function viewPrefs(){ const box=h=>`<div class="card pgc">${h}</div>`;
     ${sect('Setup',rowsCard(chevRow('data-act="resetup"','Run setup again','Your logged workouts stay')))}</div></div>`; }
 function viewData(){ const n=Object.keys(S.progress).filter(d=>logCount(S.progress[d])).length;
   return `${pgHead(PAGE_N.data)}<div class="pgb one">
-    ${sect('On this device',`<div class="card pgc"><p class="pgn"><b>${n}</b><span>${n===1?'logged workout':'logged workouts'}</span></p><p class="note">${esc(syncMsg)}</p><p class="note sm">Spotter has no server and no account. Save a backup file before you clear your browser or move to a new phone.</p></div>`)}
+    ${sect('On this device',`<div class="card pgc"><p class="pgn"><b>${n}</b><span>${n===1?'logged workout':'logged workouts'}</span></p><p class="note">${SAVEBAD? "This phone isn't letting Spotter save. Download a backup below so nothing is lost.": 'Saved on this device.'}</p><p class="note sm">Spotter has no server and no account. Save a backup file before you clear your browser or move to a new phone.</p></div>`)}
     ${sect('Backups',rowsCard(chevRow('data-act="bkdown"','Download a backup','Everything, in one file you keep'),chevRow('data-act="bkopen"','Restore a backup','From a file, or pasted text')))}</div>`; }
 function viewAbout(){ const box=h=>`<div class="card pgc aboutb">${h}</div>`;
   return `${pgHead(PAGE_N.about)}<div class="pgb one">
@@ -143,11 +143,11 @@ function viewProfile(){ const p=S.prof, b=S.body, fig=BUILD.f?'f':'m', zone=(h,s
   <div class="pgb cols"><div>
     <section class="sct">${sch('About you')}<div class="card rows"><div class="buildc pfields">
         <label class="zrow pf"><b>First name</b><input id="bname" maxlength="20" autocomplete="given-name" value="${esc(p.name||'')}" placeholder="Optional"></label>
-        <label class="zrow pf"><b>Height</b>${S.unit==='kg'? `<span class="two"><input id="bcm" type="number" inputmode="numeric" min="137" max="229" value="${Math.round(b.hIn*2.54)}">cm</span>`:
+        <label class="zrow pf"><b>Height</b>${S.unit==='kg'? `<span class="two"><input id="bcm" type="number" inputmode="numeric" value="${Math.round(b.hIn*2.54)}">cm</span>`:
           `<span class="two"><select id="bft" aria-label="Feet">${[4,5,6,7].map(n=>`<option${n===Math.floor(b.hIn/12)?' selected':''}>${n}</option>`).join('')}</select>ft<select id="bin" aria-label="Inches">${[...Array(12).keys()].map(n=>`<option${n===b.hIn%12?' selected':''}>${n}</option>`).join('')}</select>in</span>`}</label>
         <label class="zrow pf"><b>Weight</b><span class="two"><input id="blb" type="number" inputmode="decimal" value="${fmt(toU(b.lb))}">${unit()}</span></label>
         <label class="zrow pf"><b>Sex</b><select id="bsex"><option value="">Rather not say</option><option value="m"${p.sex==='m'?' selected':''}>Male</option><option value="f"${p.sex==='f'?' selected':''}>Female</option><option value="x"${p.sex==='x'?' selected':''}>Another</option></select></label>
-        <label class="zrow pf"><b>Age</b><input id="bage" type="number" inputmode="numeric" min="13" max="100" value="${p.age||''}" placeholder="Optional"></label></div>
+        <label class="zrow pf"><b>Age</b><input id="bage" type="number" inputmode="numeric" value="${p.age||''}" placeholder="Optional"></label></div>
       <div class="setl"><span>3D figure<small>Here and in every exercise</small></span><div class="seg sm" role="group" aria-label="3D figure">${[['m','Male'],['f','Female']].map(([k,n])=>`<button data-act="figset" data-v="${k}" aria-pressed="${fig===k}">${n}</button>`).join('')}</div></div></div></section>
     ${sect('Your build',buildCard(),'Change anything and the figure follows')}</div>
   <div>

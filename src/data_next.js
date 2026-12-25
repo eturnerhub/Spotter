@@ -587,72 +587,7 @@ const NEED_NEXT = {
   lnd_single_leg_hop_stick:{}, lnd_quarter_turn_stick:{}
 };
 
-/* Groupings to wire into DISC and TRAIT in src/app/disc.js */
-const GROUPS_NEXT = {
-  yoga:{
-    warm:['yog_cat_cow','yog_downward_dog','yog_warrior_1','yog_warrior_2','yog_tree_pose'],
-    lift:['pil_side_lying_leg','pil_hundred','pil_heel_slides'],
-    cool:['yog_supine_twist','yog_low_lunge']
-  },
-  dance:{
-    warm:['bal_tendu_degage','bal_rond_de_jambe','bal_center_balance','bal_foot_doming'],
-    lift:['bal_barre_plie','bal_barre_squat_pulse','bal_releve_pointe_prep','bal_arabesque_lift','bal_turnout_clamshell']
-  },
-  athletic:{
-    lift:['ply_squat_jump','ply_broad_jump','ply_lateral_skater','ply_box_jump','ath_pogo_hop','ath_explosive_step_up','ath_db_push_press'],
-    cardio:['ath_lateral_shuffle','ath_fast_feet']
-  },
-  trot:{
-    warm:['mob_thoracic_open_book','mob_golf_hip_tspine','mob_worlds_greatest','rot_thread_the_needle','rot_quadruped_twist','rot_seated_chair_twist','rot_wall_open_book'],
-    lift:['rot_band_archer'],
-    cool:['mob_thoracic_open_book','rot_thread_the_needle']
-  },
-  rotpow:{
-    warm:['rot_shadow_swing'],
-    lift:['rot_step_pivot_drive','rot_db_chop','rot_db_lift','rot_half_kneel_chop','rot_band_chop','rot_band_lift','rot_band_punch']
-  },
-  landing:{
-    warm:['lnd_snap_down','lnd_single_leg_snap'],
-    lift:['lnd_step_off_stick','lnd_mini_jump_stick','lnd_broad_hop_stick','lnd_lateral_hop_stick','lnd_single_leg_hop_stick','lnd_quarter_turn_stick']
-  }
-};
 
-/* Risk flag index to merge into core.js (LIMITS.knee, LIMITS.back) and stage.js (SUPINE, JUMPS, PREG_SKIP / PREG_MODIFY). */
-const RISK_NEXT = {
-  // Candidates to add to LIMITS.knee in core.js
-  knee:[
-    'yog_cat_cow','yog_warrior_1','yog_warrior_2','yog_low_lunge',
-    'bal_barre_plie','bal_barre_squat_pulse',
-    'ply_squat_jump','ply_broad_jump','ply_lateral_skater','ply_box_jump','ath_pogo_hop','ath_lateral_shuffle','ath_fast_feet','ath_explosive_step_up','ath_db_push_press',
-    'mob_worlds_greatest','rot_thread_the_needle','rot_quadruped_twist',
-    'rot_step_pivot_drive','rot_half_kneel_chop',
-    'lnd_snap_down','lnd_single_leg_snap','lnd_step_off_stick','lnd_mini_jump_stick','lnd_broad_hop_stick','lnd_lateral_hop_stick','lnd_single_leg_hop_stick','lnd_quarter_turn_stick'
-  ],
-  // Candidates to add to LIMITS.back in core.js
-  back:[
-    'yog_warrior_1','yog_supine_twist','pil_hundred',
-    'bal_arabesque_lift',
-    'ply_squat_jump','ply_broad_jump','ath_db_push_press',
-    'mob_golf_hip_tspine',
-    'rot_shadow_swing','rot_step_pivot_drive','rot_db_chop','rot_db_lift','rot_half_kneel_chop','rot_band_chop','rot_band_lift','rot_band_punch',
-    'lnd_step_off_stick','lnd_mini_jump_stick'
-  ],
-  // Candidates to add to SUPINE in stage.js (skip from 20 weeks pregnant)
-  supine:['yog_supine_twist','pil_hundred','pil_heel_slides'],
-  // Candidates to add to JUMPS in stage.js (skip from 20 weeks pregnant & before 12 weeks postpartum)
-  jumps:[
-    'ply_squat_jump','ply_broad_jump','ply_lateral_skater','ply_box_jump','ath_pogo_hop','ath_fast_feet',
-    'lnd_step_off_stick','lnd_mini_jump_stick','lnd_broad_hop_stick','lnd_lateral_hop_stick','lnd_single_leg_hop_stick','lnd_quarter_turn_stick'
-  ],
-  // Other pregnancy cautions (inversion, deep closed twist, fast loaded rotation, balance shift)
-  pregModify:[
-    'yog_downward_dog','yog_tree_pose','bal_center_balance',
-    'ath_lateral_shuffle','ath_explosive_step_up','ath_db_push_press',
-    'mob_worlds_greatest',
-    'rot_shadow_swing','rot_step_pivot_drive','rot_db_chop','rot_db_lift','rot_half_kneel_chop','rot_band_chop','rot_band_lift','rot_band_punch',
-    'lnd_single_leg_snap'
-  ]
-};
 
 /* Until the poses arrive (the .glb character), each move gets a timing-only animation stub: Spotter times a rep from
    anim.tAB and anim.tBA, and steps from anim.stepU. np:1 means "no pose yet", so the app draws a muscle-map card instead

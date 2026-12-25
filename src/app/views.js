@@ -104,8 +104,11 @@ function dayLog(d){ const p=S.progress[d]; if(!p) return null;
   if(!p.v) snapVol(d); const v=S.progress[d].v||{}, tot=setsOf(items);
   return {d,name:r.L.name,done,tot,full:!!p.fin||done>=tot,mins:p.s&&(p.fin||p.e)? Math.max(1,workMins(p)): null,top:Object.entries(v).filter(([m])=>MAIN.includes(m)).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([m])=>m),v,end:p.fin||p.e}; }
 const allLogs=()=>Object.keys(S.progress).sort().map(dayLog).filter(Boolean);
-function monthOf(m){ const d=parseD(m); return [iso(new Date(d.getFullYear(),d.getMonth(),1,12)), iso(new Date(d.getFullYear(),d.getMonth()+1,0,12))]; }
-function perfectWeek(w){ const ds=wkDates(w).filter(d=>planOf(d).L&&d>=S.since); return ds.length>0&&ds.every(d=>{ const s=dayStatus(d); return s==='done'||(s==='moved'&&dayStatus(S.missed[d])==='done'); }); }
+// whether a day has a workout on it, without building the workout: looking back over a year would build hundreds
+function hasPlan(d){ if(S.gen[d]) return true; const X=S.dayx[d]||{}; if(!AUTO()||S.prof.kind==='stretch'||stageGentle(d)||(S.bonus&&S.bonus[d])) return !!planOf(d).L; return X.type!=='rest'&&(!!ATYPES[X.type]||trainDows().includes(dowOf(d))); }
+// every planned workout of the week done (one that moved counts on the day it moved to); a week with none planned isn't one
+function perfectWeek(w){ let n=0; for(const d of wkDates(w)){ if(d<S.since) continue; const P=S.progress[d], did=!!P&&logCount(P)>0; if(!did&&!hasPlan(d)) continue; const s= did||S.missed[d]? dayStatus(d): d<todayISO()? 'missed': 'plan';
+    if(s==='rest') continue; if(s!=='done'&&!(s==='moved'&&dayStatus(S.missed[d])==='done')) return false; n++; } return n>0; }
 function streaks(){ const cw=wkStart(todayISO()); let best=0,run=0;
   for(let w=wkStart(S.since); w<=cw; w=addD(w,7)){ if(perfectWeek(w)){ run++; best=Math.max(best,run); } else if(w<cw) run=0; }
   return {cur:run,best}; }
@@ -139,12 +142,6 @@ function bestLifts(){ const B={};
   return Object.values(B).sort((a,b)=>b.d.localeCompare(a.d)); }
 const bestTxt=x=> x.lv? `Level ${x.lv} × ${x.r}`: x.s!=null? `${x.s} sec`: x.w>0? `${wDisp(x.w)} × ${x.r}`: `${x.r} reps${withTxt(x)? ` · ${withTxt(x)}`: ''}`;
 /* ---------- Progress: how consistent you've been, and whether you're getting stronger ---------- */
-// each week of the month: one square per planned workout (done, missed, today or still to come), plus any extra workouts
-function monthWeeks(a,b,L){ const today=todayISO(), out=[];
-  for(let w=wkStart(a); w<=b; w=addD(w,7)){ const days=wkDates(w).filter(d=>d>=a&&d<=b); if(!days.length) continue;
-    const cells=days.map(d=>{ const lg=L.some(x=>x.d===d), pl=!!planOf(d).L&&d>=S.since; return lg? 'done': !pl? null: d>today? 'next': d===today? 'today': S.missed[d]? 'moved': 'miss'; }).filter(Boolean);
-    out.push({w, from:days[0], to:days[days.length-1], cells, done:cells.filter(c=>c==='done').length, plan:cells.filter(c=>c!=='moved').length}); }
-  return out; }
 // new personal bests set during a month (one per exercise per day)
 function monthBests(a,b){ const best={}, hits=new Set();
   for(const d of Object.keys(S.progress).sort()){ if(d>b) break; const l=S.progress[d].l; if(!l) continue;
@@ -163,13 +160,6 @@ function liftTrends(){ const T={};
 const spark=pts=>{ const vs=pts.slice(-10).map(p=>p.s), lo=Math.min(...vs), hi=Math.max(...vs), r=hi-lo||1, n=vs.length;
   const xy=vs.map((v,i)=>[n<2?40:i/(n-1)*76+2, 22-(v-lo)/r*18]); return `<svg viewBox="0 0 80 26" class="spark" aria-hidden="true"><polyline points="${xy.map(p=>p.map(q=>q.toFixed(1)).join(',')).join(' ')}"/><circle cx="${xy[n-1][0].toFixed(1)}" cy="${xy[n-1][1].toFixed(1)}" r="2.4"/></svg>`; };
 const hmTxt=m=> m>=60? `${Math.floor(m/60)} h${m%60?` ${m%60} min`:''}`: `${m} min`;
-function openLogDay(d){ const x=dayLog(d), p=S.progress[d]; if(!x) return; const rows=[];
-  for(const id in (p.l||{})){ const l=p.l[id]; if(l.length) rows.push(`<li><b>${esc(EX[l[0].e].name)}</b><span>${esc(logTxt(null,l))}</span></li>`); }
-  openSheet(`<div class="shh"><h2>${esc(x.name)}</h2><button class="btn ghost sm" data-act="close">Close</button></div>
-    <p class="note">${esc(nice(d,{weekday:'long',month:'long',day:'numeric'}))} · ${x.done}${x.full?'':` of ${x.tot}`} sets${x.mins?` · ${x.mins} min`:''}</p>
-    ${rows.length?`<ul class="flog">${rows.join('')}</ul>`:''}
-    ${x.top.length?`<p class="note">Worked most: ${esc(mList(x.top))}.</p>`:''}
-    ${d>=addD(todayISO(),-7)?`<button class="btn ghost" data-act="openday" data-d2="${d}">Open in Today</button>`:''}`); }
 
 /* ---------- Profile ---------- */
 // the coach explains itself: what it read from your answers, and what it did about it
@@ -206,7 +196,7 @@ const pqVal=k=>{ const q=PQS[k], m=q.map(); if(q.multi){ const c=q.cur().filter(
 const pqRow=k=>`<button class="zrow prow" data-act="pq" data-q="${k}"><span class="zi"><b>${esc(PQS[k].r||PQS[k].h)}</b><small>${esc(pqVal(k))}</small></span><i class="chev" aria-hidden="true">›</i></button>`;
 function openPQ(k){ const draft=['limits','focus'].includes(k); if(draft) editStart(); const q=PQS[k], m=q.map(), cur= q.multi? q.cur(): (q.get? q.get(): (S.prof[k]||q.def)); ui.pq=k;
   const opts=Object.entries(m).map(([v,n])=>{ const on= q.multi? cur.includes(v): String(cur)===String(v);
-    const extra= k==='limits'&&on&&LIMIT_FACTS[v]? `<small>Left out: ${esc(LIMIT_FACTS[v].avoid)}. Built up: ${esc(LIMIT_FACTS[v].build)}</small>`: '';
+    const extra= k==='limits'&&on&&LIMIT_FACTS[v]? `<small>Left out: ${esc(LIMIT_FACTS[v].avoid)}. Built up: ${esc(LIMIT_FACTS[v].build)}</small>`: k==='eat'&&v==='less'&&noCut()? `<small>${esc(noCut())}</small>`: '';
     return `<button class="opt${on?' on':''}" ${q.multi? `data-act="${q.act}" data-${q.key}="${v}"`: `data-act="pqset" data-f="${k}" data-v="${v}"`} aria-pressed="${on}"><span><b>${esc(n)}</b>${extra}</span>${on?`<em>${ico('check')}</em>`:''}</button>`; }).join('');
   openSheet(`<div class="shh"><h2>${esc(q.h)}</h2>${draft?'':`<button class="btn ghost sm" data-act="close">${q.multi?'Done':'Close'}</button>`}</div>
     <p class="note">${esc(q.s)}${q.multi?' Pick any that fit.':''}</p><div class="optl">${opts}</div>
@@ -221,14 +211,9 @@ function openMob(){ ui.pq='mob'; const m=S.prof.mob||{};
 /* backups: everything Spotter knows, as one file you keep. Moving to a new device or a new copy of the app is a
    download here and a restore there. */
 function backupText(){ return JSON.stringify(Object.assign(clone(S),{app:'spotter',savedAt:new Date().toISOString()})); }
-// inside Claude a page can't download on its own: the platform's save does it. Anywhere else, a normal download.
-async function downloadBackup(raw){ const txt=raw||backupText(), name=`spotter-backup-${todayISO()}.json`, n=raw? 0: Object.keys(S.progress).filter(d=>logCount(S.progress[d])).length;
+function downloadBackup(raw){ const txt=raw||backupText(), name=`spotter-backup-${todayISO()}.json`, n=raw? 0: Object.keys(S.progress).filter(d=>logCount(S.progress[d])).length;
   const more= raw? 'Your saved data, exactly as it was. Restore it once Spotter is updated.': `${plural(n,'workout')} in it. Restore it in any copy of Spotter.`;
   try{ navigator.clipboard&&navigator.clipboard.writeText(txt).catch(()=>{}); }catch(e){}
-  let dl=null; try{ dl= window.claude&&typeof window.claude.use==='function'? await window.claude.use('downloads'): null; }catch(e){ dl=null; }
-  if(dl){ try{ await dl.save({filename:name, data:txt}); toast('Backup saved.', null, more); }
-    catch(e){ const c=e&&e.code; if(c==='declined') toast('Backup not saved.'); else if(c==='rate_limited') toast('One moment, then try again.'); else showBackupText(txt); }
-    return; }
   try{ const url=URL.createObjectURL(new Blob([txt],{type:'application/json'})), a=document.createElement('a'); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),4000); toast('Backup saved as a file.', null, more); }
   catch(e){ showBackupText(txt); } }
 // when no file can be saved: the backup as text to copy by hand
@@ -248,7 +233,7 @@ function restoreBackup(txt){ let d=null; try{ d=JSON.parse(String(txt||'').trim(
   if(!d||typeof d!=='object'||!d.prof||!d.progress) return bad("That isn't a Spotter backup. Download one from the Menu, in Data, Backups & Restore, in the copy that has your data.");
   const was={S, err:LOADERR, raw:readRaw(KEY), rescue:readRaw(KEY+':rescue'), build:BUILD};
   HOLDSAVE=true;
-  try{ S=sanitize(d); if(S.mode==='new') migrateMode(); S.prof.done=S.prof.done||1; }
+  try{ S=sanitize(d); const m=lostIn(d,S); if(m) throw new Error(m); if(S.mode==='new') migrateMode(); S.prof.done=S.prof.done||1; }
   catch(e){ HOLDSAVE=false; S=was.S; return bad("That backup couldn't be read. Download a fresh one from the copy that has your data and try again."); }
   HOLDSAVE=false; LOADERR=null; dropRescue();
   BUILD=calcBuild(S.body,false); ui.setup=null; claimUnlocks(); applyLook(); persist(); ui.date=todayISO(); go('today');
@@ -257,46 +242,38 @@ function restoreBackup(txt){ let d=null; try{ d=JSON.parse(String(txt||'').trim(
     try{ if(was.raw!=null) localStorage.setItem(KEY,was.raw); else localStorage.removeItem(KEY); if(was.rescue!=null) localStorage.setItem(KEY+':rescue',was.rescue); }catch(e){}
     render(); }); }
 function saveBody(){ const b=S.body, g=id=>$('#'+id), p=S.prof, prevAge=+p.age||0;
-  if(g('bcm')){ const cm=+g('bcm').value; if(cm>=137&&cm<=229) b.hIn=Math.round(cm/2.54); } else if(g('bft')&&g('bin')) b.hIn=Math.min(90,Math.max(54,(+g('bft').value)*12+(+g('bin').value)));
-  if(g('blb')){ const lb=fromU(parseFloat(g('blb').value)); if(lb>=80&&lb<=450){ b.lb=Math.round(lb*10)/10; b.goal=b.lb; } }
+  let bad='';
+  if(g('bcm')){ const h=Math.round(+g('bcm').value/2.54); if(sizeOk('h',h)) b.hIn=h; else bad=sizeAsk('h'); } else if(g('bft')&&g('bin')) b.hIn=sizeFit('h',(+g('bft').value)*12+(+g('bin').value));
+  if(g('blb')){ const lb=fromU(parseFloat(g('blb').value)); if(sizeOk('lb',lb)){ b.lb=Math.round(lb*10)/10; b.goal=b.lb; } else bad=sizeAsk('lb'); }
   if(g('bname')) p.name=(g('bname').value||'').trim().slice(0,20);
   if(g('bsex')) p.sex=g('bsex').value;
-  if(g('bage')){ const age=Math.round(+g('bage').value); p.age= age>=13&&age<=100? age: 0; }
+  if(g('bage')){ p.age=ageOf(g('bage').value); if(p.age&&+g('bage').value<12.5) bad=YOUNG; }
   const newAge=+p.age||0;
   if(newAge!==prevAge){
     if(newAge>=60&&prevAge<60) p.seniorOff=0;
     if(typeof unlockUpcoming==='function') unlockUpcoming(); else { unlockDay(todayISO()); GENV++; }
   }
   BUILD=calcBuild(b,false); persist(); render();
-  if(newAge!==prevAge){
+  if(bad) toast(bad);
+  else if(newAge!==prevAge){
     if(newAge>=60&&prevAge<60) toast('Age updated. Senior Mode is on, and your workouts match it.');
     else if(newAge>=13&&newAge<=17&&!(prevAge>=13&&prevAge<=17)) toast('Age updated. Teen Mode is on: 8 to 15 reps, and food for growing.');
     else toast('Age updated. Workouts you haven\'t started are up to date.');
   } }
-/* rebuild: show the new plan first, then replace on request */
-function openRebuild(days){ const g=S.gear.sets[S.gear.def], prof= days? Object.assign({},S.prof,{days}): S.prof, P=buildPlan(prof,g,S.body.focus), v=weekVol(P), los=[...new Set(P.week.filter(Boolean))];
-  ui.rebuilt=P; ui.rebuiltDays=days||null;
-  openSheet(`<div class="shh"><h2>Your new plan</h2><button class="btn ghost sm" data-act="close">Close</button></div>
-    <p class="note">${plural(prof.days,'workout')} a week · about ${prof.mins} min, warm-up to cool-down · ${esc(g.name)}</p>
-    <div class="pat sm">${DOW.map((n,i)=>`<div class="pchip${P.week[i]?' on':''}"><b>${n}</b><span>${esc(P.week[i]?P.loadouts[P.week[i]].name:'Rest')}</span></div>`).join('')}</div>
-    ${los.map(id=>{ const L=P.loadouts[id], k=LOKIND(L.name); return `<details class="lod k-${k}" open><summary><span class="kb">${esc(initials(L.name))}</span><b>${esc(L.name)}</b><span class="lom"><span class="xc">${fullMins(L.items)} min</span></span><i class="chev" aria-hidden="true">›</i></summary>${exList(L.items)}</details>`; }).join('')}
-    ${(()=>{ const k=TGTO; TGTO=targetsFor(P,S.body.focus); try{ return readyLine(v,prof); } finally{ TGTO=k; } })()}
-    <p class="note">This replaces your workouts and weekly pattern. Your logged history stays.</p>
-    <div class="lrow"><button class="btn mint" data-act="userebuild">Use this plan</button><button class="btn ghost" data-act="close">Keep my current plan</button></div>`); }
 function useBuilt(P){ const t=todayISO(); for(const d in S.progress) if(d<=t&&!S.progress[d].n) freezeDay(d);
   // the new workouts replace the main week; other weeks keep theirs, and unused workouts are cleared away
   for(const id in P.loadouts) S.loadouts[id]=P.loadouts[id]; setDays(S.wmain,P.week);
   const inUse=new Set(Object.values(S.weeks).flatMap(T=>T.days).filter(Boolean)); for(const id in S.loadouts) if(!inUse.has(id)) delete S.loadouts[id];
   for(const k of ['overrides','subs','mods','extra','fold']) for(const d in S[k]) if(d>=t&&!(S.progress[d]&&logCount(S.progress[d]))) delete S[k][d];
   for(const m in S.missed) if(S.missed[m]&&!S.fold[S.missed[m]]) delete S.missed[m];
-  S.focus=null; ui.active=null; }
+  ui.active=null; }
 
 /* ---------- first run ---------- */
 // what a plan leaves short, said plainly and without alarm
 function readyLine(v,d){ const g=gapsOf(v), s=weekSummary(v,d.days,d.mins), z=g.filter(x=>x.zero), lo=g.filter(x=>!x.zero);
   return `<div class="ins good">${ico('check')}<div><b>${esc(s.head)}</b><span>${esc(s.tline)}${d.exp==='new'?' Newer lifters grow well on fewer sets, so this is a great start.':''}</span></div></div>
     ${z.length?`<div class="ins">${ico('spark')}<div><b>${esc(listJoin(z.map(x=>mName(x.m))))}: no work yet</b><span>${(d.limits||[]).length?'Your equipment or limits leave no option for now.':'More time or another day would make room.'}</span></div></div>`:''}
-    ${lo.length?`<div class="ins">${ico('spark')}<div><b>${esc(listJoin(lo.map(x=>mName(x.m))))}: below target</b><span>Build can even this out any time.</span></div></div>`:''}`; }
+    ${lo.length?`<div class="ins">${ico('spark')}<div><b>${esc(listJoin(lo.map(x=>mName(x.m))))}: below target</b><span>You can even this out on Train any time.</span></div></div>`:''}`; }
 // 7-screen streamlined onboarding: welcome, focus & variety, capability, schedule, gear, body & safety, ready
 const SETUP=['welcome','train','start','days','gear','body','ready'];
 // steps a starting point doesn't need: stretching only skips lifting capability checks
@@ -326,7 +303,6 @@ function startSetup(){ const p=S.prof, g=S.gear.sets[S.gear.def];
       disc:p.disc&&Object.keys(p.disc).length? clone(p.disc): null, sports:clone(p.sports||{}), discO:p.discO||'', sportO:p.sportO||''},
     gear:Object.assign(clone(g),{id:g.id}), tpl: S.prof.done||S.prof.legacy? 'mine': '', dbOpen:false, bfOpen:false, bfMode:'pic', bf:S.body.bf||0, waistIn:S.body.waistIn||0, body:{hIn:S.body.hIn,lb:S.body.lb}}; render(); }
 function viewSetup(){ const U=ui.setup, step=SETUP[U.i]||'start', d=U.d, n=SETUP.length;
-  const pick=(f,map,sub)=>`<div class="bigopts">${Object.entries(map).map(([k,v])=>`<button class="bopt${d[f]===k?' on':''}" data-act="su" data-f="${f}" data-v="${k}"><b>${esc(v)}</b>${sub&&sub[k]?`<small>${esc(sub[k])}</small>`:''}</button>`).join('')}</div>`;
   const ch=(f,map)=>`<div class="chips big" role="group">${Object.entries(map).map(([k,v])=>`<button class="chip" data-act="su" data-f="${f}" data-v="${k}" aria-pressed="${d[f]===k}">${esc(v)}</button>`).join('')}</div>`;
   let body='';
   if(step==='welcome') body=loadFailCard()+`<div class="hello"><div class="hart">${scene()}<span class="mark" aria-hidden="true">${LOGO}</span></div><h1>Welcome to Spotter</h1>
@@ -336,7 +312,7 @@ function viewSetup(){ const U=ui.setup, step=SETUP[U.i]||'start', d=U.d, n=SETUP
     body=`<h2>What's your main focus?</h2><p class="note">Every safe exercise for your equipment stays open. Your focus puts the best matches first.</p>
       <div class="bigopts">${Object.entries(PFOCUS).map(([k,x])=>`<button class="bopt${d.pfocus===k?' on':''}" data-act="su" data-f="pfocus" data-v="${k}" aria-pressed="${d.pfocus===k}"><b>${esc(x.n)}</b><small>${esc(x.s)}</small></button>`).join('')}</div>
       <p class="lbl">Session variety</p>
-      <div class="seg sm wrap n3" role="group" aria-label="Variety dial">${Object.entries(VARIETY).map(([k,x])=>`<button data-act="su" data-f="variety" data-v="${k}" aria-pressed="${d.variety===k}">${esc(x.n)}</button>`).join('')}</div>
+      <div class="seg sm wrap n3" role="group" aria-label="Variety">${Object.entries(VARIETY).map(([k,x])=>`<button data-act="su" data-f="variety" data-v="${k}" aria-pressed="${d.variety===k}">${esc(x.n)}</button>`).join('')}</div>
       <p class="note sm">${esc(VARIETY[d.variety||'balanced'].s)}</p>
       <details class="more"><summary>Play any sports or prefer stretching-only?</summary>
         <p class="lbl">Sports &amp; hobbies<small>Optional</small></p>
@@ -360,7 +336,7 @@ function viewSetup(){ const U=ui.setup, step=SETUP[U.i]||'start', d=U.d, n=SETUP
     ${U.tpl?`<h3 class="h3">What's in it</h3><p class="note">Tap anything that isn't right.</p><label class="field">Name<input id="sugname" maxlength="24" value="${esc(g.name)}"></label>${eqBrowser(g,'su')}`:''}`; }
   else if(step==='body'){ const bb=Object.assign({},S.body,{hIn:U.body.hIn,lb:U.body.lb,bfm:'est',bf:0}), pp=Object.assign({},S.prof,{sex:d.sex,age:d.age,exp:d.exp}), ps=picChoices(bb,pp), wU=S.unit==='kg'?'cm':'in';
     const wVal= U.waistIn? (S.unit==='kg'? Math.round(U.waistIn*2.54): U.waistIn): '';
-    body=`<h2>About you &amp; your build</h2><p class="note">Sets your calorie targets, your 3D figure and how careful to be with your joints. Everything stays on this device.</p>
+    body=`<h2>About you &amp; your build</h2><p class="note">Sets your food targets, your 3D figure and how careful to be with your joints. Everything stays on this device.</p>
     <div class="bgrid sub">
       <label class="wide">First name<input id="suname" maxlength="20" autocomplete="given-name" value="${esc(d.name||'')}" placeholder="Optional, so the coach can greet you"></label>
       <label>Height${S.unit==='kg'? `<input id="subcm" type="number" inputmode="numeric" value="${Math.round(U.body.hIn*2.54)}">`:`<span class="two"><select id="suft" aria-label="Feet">${[4,5,6,7].map(n=>`<option${n===Math.floor(U.body.hIn/12)?' selected':''}>${n}</option>`).join('')}</select>ft<select id="suin" aria-label="Inches">${[...Array(12).keys()].map(n=>`<option${n===U.body.hIn%12?' selected':''}>${n}</option>`).join('')}</select>in</span>`}</label>
@@ -378,11 +354,10 @@ function viewSetup(){ const U=ui.setup, step=SETUP[U.i]||'start', d=U.d, n=SETUP
     <div class="chips">${Object.entries(LIMITS).map(([k,l])=>`<button class="chip" data-act="sulim" data-v="${k}" aria-pressed="${d.limits.includes(k)}">${l.n}</button>`).join('')}</div>
     ${d.sex==='m'?'':`<details class="more"><summary>Cycle and life stage (optional)</summary>${lifeEd(d.life2||(d.life2=lifeDraft(S.prof)),'su')}</details>`}`; }
   else if(step==='ready'){ const g=cleanGearSet(U.gear.id,U.gear), P=buildPlan(Object.assign({},S.prof,d),g,d.focus,{style:d.style,custom:d.custom,dayset:d.dayset}), los=[...new Set(P.week.filter(Boolean))], v=weekVol(U.keep? S: P);
-    ui.rebuilt=P;
     body=`<h2>${U.keep?'Your plan, fitted to your equipment':"Here's your plan"}</h2>
     <p class="note"><b>${esc(PFOCUS[d.pfocus||'strength'].n)}</b> · ${esc(VARIETY[d.variety||'balanced'].n)} variety</p>
     ${U.legacy?`<div class="bigopts two"><button class="bopt${U.keep?' on':''}" data-act="sukeep" data-v="1"><b>Keep my current plan</b><small>${esc(Object.values(S.loadouts).map(L=>L.name).join(', '))}, with weights fitted to your equipment</small></button><button class="bopt${U.keep?'':' on'}" data-act="sukeep" data-v="0"><b>Build me a new one</b><small>${esc(los.map(id=>P.loadouts[id].name).join(', '))}, based on your answers</small></button></div>`:''}
-    ${U.keep?'':d.style!=='custom'? autoPreview(d,g): `<div class="pat sm">${DOW.map((n,i)=>`<div class="pchip${P.week[i]?' on':''}"><b>${n}</b><span>${esc(P.week[i]?P.loadouts[P.week[i]].name:'Rest')}</span></div>`).join('')}</div>
+    ${U.keep?'':d.style!=='custom'? autoPreview(d,g): `<div class="pat sm">${DOW.map((n,i)=>{ const L=P.loadouts[P.week[i]]; return L? `<div class="pchip on k-${LOKIND(L.name)}"><b>${n}</b><span class="kb" title="${esc(L.name)}">${esc(initials(L.name))}</span></div>`: `<div class="pchip"><b>${n}</b><span>Rest</span></div>`; }).join('')}</div>
     ${d.style!=='custom'?'':los.map(id=>{ const L=P.loadouts[id], k=LOKIND(L.name); return `<details class="lod k-${k}"><summary><span class="kb">${esc(initials(L.name))}</span><b>${esc(L.name)}</b><span class="lom"><span class="xc">${plural(L.items.length,'exercise')}</span><span class="xc">${fullMins(L.items)} min</span></span><i class="chev" aria-hidden="true">›</i></summary>${exList(L.items)}</details>`; }).join('')}`}
     ${d.kind==='stretch'?'':(()=>{ const k=TGTO; TGTO=targetsFor(P,d.focus); try{ return readyLine(v,d); } finally{ TGTO=k; } })()}${coachCard(["I'll check in before each workout with what matters that day, and react to your sets as you log them."],1)}`; }
   const last=U.i===n-1, vis=SETUP.filter(s=>!suHidden(s,d)), vi=Math.max(0,vis.indexOf(step));
@@ -405,13 +380,15 @@ function autoPreview(d,g){ const keep={prof:S.prof,gear:S.gear,body:S.body,mode:
       ${A?`<details class="lod k-${ATYPE_G[A.type]}" open><summary><span class="kb">${esc(initials(A.name))}</span><b>${esc(first===t?'Today':nice(first,{weekday:'long'}))}: ${esc(A.name)}</b><span class="lom"><span class="xc">${plural(items.length,'exercise')}</span><span class="xc">${minsOf(withBlocks(first,items.map(x=>Object.assign({},x)),gearOf(first),null))} min</span></span><i class="chev" aria-hidden="true">›</i></summary>${exList(items)}</details>`:''}`; }
   catch(e){ console.error(e); return ''; }
   finally{ Object.assign(S,keep); GENV++; } }
-function setupRead(){ const U=ui.setup; if(!U) return; const g=id=>$('#'+id);
+// takes in what's typed on this step. Gives back what to say when a size can't be right, so setup waits for a better one
+function setupRead(){ const U=ui.setup; if(!U) return ''; let bad=''; const g=id=>$('#'+id);
   if(g('sugname')) U.gear.name=g('sugname').value.slice(0,24);
-  if(g('sulb')){ const lb=fromU(parseFloat(g('sulb').value)); if(lb>=80&&lb<=450) U.body.lb=Math.round(lb*10)/10;
-    if(g('subcm')){ const cm=+g('subcm').value; if(cm>=137&&cm<=229) U.body.hIn=Math.round(cm/2.54); } else U.body.hIn=(+g('suft').value)*12+(+g('suin').value);
-    U.d.name=(g('suname')?g('suname').value:'').trim().slice(0,20); U.d.sex=g('susex').value; const a=Math.round(+g('suage').value); U.d.age= a>=13&&a<=100? a: 0; }
-  if(g('suwaist')){ let w=parseFloat(g('suwaist').value); if(S.unit==='kg') w/=2.54; if(w>=20&&w<=70){ U.waistIn=Math.round(w*4)/4; U.bfMode='waist'; } }
-  if(g('subfpct')){ const p=parseFloat(g('subfpct').value); if(p>=3&&p<=60){ U.bf=Math.round(p*10)/10; U.bfMode='pct'; } } }
+  if(g('sulb')){ const lb=fromU(parseFloat(g('sulb').value)); if(sizeOk('lb',lb)) U.body.lb=Math.round(lb*10)/10; else bad=sizeAsk('lb');
+    if(g('subcm')){ const h=Math.round(+g('subcm').value/2.54); if(sizeOk('h',h)) U.body.hIn=h; else bad=sizeAsk('h'); } else U.body.hIn=(+g('suft').value)*12+(+g('suin').value);
+    U.d.name=(g('suname')?g('suname').value:'').trim().slice(0,20); U.d.sex=g('susex').value; U.d.age=ageOf(g('suage').value); if(U.d.age&&+g('suage').value<12.5) toast(YOUNG); }
+  if(g('suwaist')&&g('suwaist').value.trim()){ let w=parseFloat(g('suwaist').value); if(S.unit==='kg') w/=2.54; if(sizeOk('waist',w)){ U.waistIn=Math.round(w*4)/4; U.bfMode='waist'; } else bad=sizeAsk('waist'); }
+  if(g('subfpct')&&g('subfpct').value.trim()){ const p=parseFloat(g('subfpct').value); if(sizeOk('bf',p)){ U.bf=Math.round(p*10)/10; U.bfMode='pct'; } else bad=sizeAsk('bf'); }
+  return bad; }
 function finishSetup(){ const U=ui.setup, d=U.d, u=snapshot();
   S.prof=Object.assign({},S.prof,{pfocus:d.pfocus||'strength',variety:d.variety||'balanced',life:d.life,lifeT:(d.lifeT||[]).slice(),sleep:d.sleep,move:moveOfLife(d.life||lifeOf(d)),eat:d.eat,push:d.push||'',pull:d.pull||'',jog:d.jog||'',stress:d.stress||'mid',sport:trainSport(d),disc:clone(d.disc||discOf({kind:d.kind})),sports:clone(d.sports||{}),discO:(d.discO||'').trim(),sportO:(d.sportO||'').trim(),...(d.life2&&d.sex!=='m'? lifeDraft(d.life2): {}),tight:(d.tight||[]).slice(),mob:Object.assign({},d.mob),mobAt:Object.keys(d.mob||{}).length?todayISO():S.prof.mobAt,exp:d.exp,days:d.days,mins:d.mins,split:d.style,limits:d.limits,sex:d.sex,age:d.age,name:d.name||'',done:1,
     dow:(d.dayset&&d.dayset.length? d.dayset: defaultDays(d)).slice()}); delete S.prof.legacy; S.mode= d.style==='custom'||U.keep? 'custom': 'auto';

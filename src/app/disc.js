@@ -91,7 +91,6 @@ const traitLive=t=>{ const x=TRAIT[t]; return !!x&&!!((x.lift&&x.lift.length)||(
 function discOf(p){ p=p||S.prof; if(p.disc&&Object.keys(p.disc).length) return p.disc; const k=p.kind;
   return k==='stretch'? {mobility:'main'}: k==='care'? {strength:'main',mobility:'main'}: k==='lift'? {strength:'main'}: {strength:'main',cardio:'some'}; }
 const dLv=(k,p)=> discOf(p)[k]||'';
-const dLive=(k,lv,p)=> DISC[k]&&DISC[k].live&&dLv(k,p)===lv;
 // sports you have, in season or off season (paused ones are left out)
 function sportsOn(p){ p=p||S.prof; return Object.entries(p.sports||{}).filter(([k,v])=>SPORT[k]&&v&&v.s!=='pause').map(([k,v])=>Object.assign({k},v)); }
 // how much other hard activity your week has, from your in-season play days (feeds recovery and cardio)
@@ -125,7 +124,6 @@ const traitCoolMain=()=>[...new Set(traitMain().flatMap(t=>TRAIT[t].cool||[]))];
 let NXG=null;
 function nxGroups(k){ if(!NXG){ NXG={}; if(typeof EX_NEXT!=='undefined') for(const [t,x] of Object.entries(TRAIT)) for(const id of [...(x.lift||[]),...(x.warm||[]),...(x.cool||[]),...(x.card||[])]) if(EX_NEXT[id]) (NXG[id]=NXG[id]||[]).push(t); }
   return NXG[k]||null; }
-function grpOn(k){ return true; }
 // Primary Focus ranking boost (0..0.18) so search and swaps surface best matches first without locking others out
 function focusBoost(k,p){ const ex=EX[k]; if(!ex) return 0; const pf=pfocusOf(p);
   if(pf==='strength'){ const big=Object.values(ex.m||{}).filter(v=>v>=.5).length; return (!ex.warm&&!ex.nc&&((NEED[k]||{}).load||big>=2))? .14: (!ex.warm&&!ex.nc)? .06: 0; }
@@ -159,7 +157,7 @@ function sportFx(k,v){ const x=SPORT[k], tr=x.tr.filter(traitLive).map(t=>TRAIT[
   return `${(v.days||[]).length>=3? 'The day before you play goes a little lighter on': 'The day before you play goes easy on'} ${x.gn}. ${adds}${later}`.trim(); }
 function trainEdParts(T,P){ const sp=T.sports||{}, pf=T.pfocus||'strength', vr=T.variety||'balanced';
   const pfCards=Object.entries(PFOCUS).map(([k,x])=>`<button class="bopt${pf===k?' on':''}" data-act="${P}pfc" data-v="${k}" aria-pressed="${pf===k}"><b>${esc(x.n)}</b><small>${esc(x.s)}</small></button>`).join('');
-  const vrSeg=`<div class="seg sm wrap n3" role="group" aria-label="Variety dial">${Object.entries(VARIETY).map(([k,x])=>`<button data-act="${P}var" data-v="${k}" aria-pressed="${vr===k}">${esc(x.n)}</button>`).join('')}</div>
+  const vrSeg=`<div class="seg sm wrap n3" role="group" aria-label="Variety">${Object.entries(VARIETY).map(([k,x])=>`<button data-act="${P}var" data-v="${k}" aria-pressed="${vr===k}">${esc(x.n)}</button>`).join('')}</div>
     <p class="note sm">${esc(VARIETY[vr].s)}</p>`;
   const sps=Object.keys(SPORT).filter(k=>sp[k]).map(k=>{ const v=sp[k], x=SPORT[k];
     return `<div class="sprow" data-anchor="sp-${k}"><b>${esc(k==='other'? (T.sportO||'Something else'): x.n)}</b>
@@ -190,32 +188,32 @@ function trainSave(T){ const today=todayISO(); for(const d in S.progress) if(d<=
 
 /* ---------- 7 Universal Pillars ("Switch It Up / Try a Session" on Train Tab) ---------- */
 const PILLARS=[
-  {id:'strength', n:'Strength & Muscle', ic:'db', tone:'push',
+  {id:'strength', n:'Strength & Muscle', ic:'db',
     sessions:[
       {id:'str_upper', t:'Chest, back, shoulders, arms', n:'Upper Body Strength', mins:30, type:'upper', note:'Chest, back, shoulders, and arms in 30 minutes.', moves:['db_bench_press','one_arm_row','seated_ohp','lateral_raise','db_curl','oh_tricep_ext']},
       {id:'str_lower', t:'Quads, glutes, hamstrings, calves', n:'Lower Body Strength', mins:35, type:'lower', note:'Quads, glutes, hamstrings, and calves.', moves:['goblet_squat','db_rdl','reverse_lunge','hip_thrust','single_leg_calf_raise','plank']},
       {id:'str_full', t:'The big lifts in less time', n:'Quick Full Body', mins:25, type:'full', note:'The big lifts that work the whole body, in less time.', moves:['goblet_squat','db_bench_press','one_arm_row','db_rdl','plank']}]},
-  {id:'bodyweight', n:'Bodyweight & Skills', ic:'bw', tone:'pull',
+  {id:'bodyweight', n:'Bodyweight & Skills', ic:'bw',
     sessions:[
       {id:'bw_flow', t:'Push-ups, rows, split squats, core', n:'Bodyweight Full Body', mins:25, type:'full', note:'Push-ups, rows or pull-ups, split squats and a core hold.', moves:['push_up','pull_up','inverted_row','bulgarian_split_squat','glute_bridge','hollow_hold']},
       {id:'bw_pushcore', t:'Harder push-ups and core holds', n:'Push-Up & Core Practice', mins:20, type:'upper', note:'Practice harder push-ups and core holds with good control.', moves:['push_up','pike_push_up','diamond_push_up','dead_bug','plank','hollow_hold']}]},
-  {id:'cardio', n:'Cardio & Endurance', ic:'heart', tone:'push',
+  {id:'cardio', n:'Cardio & Endurance', ic:'heart',
     sessions:[
       {id:'car_z2', t:'An easy pace you can talk through', n:'Easy Steady Cardio', mins:30, rec:1, cardioMin:20, note:'An easy pace you can talk through, for your heart and for recovery.', moves:['arm_circles','leg_swings','brisk_walk','hip_flexor_stretch','calf_stretch']},
       {id:'car_int', t:'Short bursts, full recovery between', n:'Heart-Rate Intervals', mins:20, rec:1, cardioMin:12, note:'Short, hard bursts with a full rest between rounds.', moves:['march_in_place','arm_circles','shadow_boxing','high_knees','childs_pose','hamstring_stretch']}]},
-  {id:'conditioning', n:'Conditioning & Circuits', ic:'flame', tone:'gold',
+  {id:'conditioning', n:'Conditioning & Circuits', ic:'flame',
     sessions:[
       {id:'con_ath', t:'Quick feet, whole-body strength', n:'Full-Body Cardio Circuit', mins:25, type:'full', cardioMin:10, note:'Quick feet and whole-body strength that keep your heart rate up.', moves:['bodyweight_squat','push_up','mountain_climber','ath_fast_feet','ath_lateral_shuffle','plank']},
       {id:'con_box', t:'Boxing rounds with core work', n:'Shadow Boxing & Core', mins:20, rec:1, cardioMin:12, note:'Boxing rounds with core work between them.', moves:['arm_circles','shadow_boxing','dead_bug','plank','chest_stretch','childs_pose']}]},
-  {id:'mobility', n:'Mobility & Recovery', ic:'leaf', tone:'good',
+  {id:'mobility', n:'Mobility & Recovery', ic:'leaf',
     sessions:[
       {id:'mob_full', t:'Hips, spine, hamstrings, shoulders', n:'Full-Body Mobility', mins:20, rec:1, note:'Loosens your hips, upper back, hamstrings and shoulders.', moves:['hip_circles','mob_thoracic_open_book','mob_worlds_greatest','hip_flexor_stretch','hamstring_stretch','figure_four_stretch','rec_breath_downreg']},
       {id:'mob_desk', t:'Tight hips, upper back, calves', n:'Desk & Back Stretch', mins:15, rec:1, note:'Loosens tight hips, a rounded upper back and stiff calves.', moves:['arm_circles','rock_back','chest_stretch','childs_pose','knee_to_chest','calf_stretch','rec_breath_downreg']}]},
-  {id:'mindbody', n:'Mind-Body & Low-Impact', ic:'breath', tone:'legs',
+  {id:'mindbody', n:'Mind-Body & Low-Impact', ic:'breath',
     sessions:[
       {id:'mb_yoga', t:'Yoga flow with Pilates core work', n:'Yoga & Mat Pilates Flow', mins:25, type:'full', note:'Slow yoga poses with mat Pilates for your core and hips.', moves:['yog_cat_cow','yog_downward_dog','yog_warrior_2','pil_hundred','pil_side_lying_leg','pil_heel_slides','yog_supine_twist']},
       {id:'mb_barre', t:'Legs turned out, glutes, balance', n:'Barre Strength & Balance', mins:25, type:'lower', note:'Turned-out legs, strong glutes and hips, and one-leg balance.', moves:['bal_tendu_degage','bal_center_balance','bal_barre_plie','bal_arabesque_lift','bal_turnout_clamshell','bal_releve_pointe_prep','figure_four_stretch']}]},
-  {id:'athletic', n:'Sports & Athletic Prep', ic:'up', tone:'ac',
+  {id:'athletic', n:'Sports & Athletic Prep', ic:'up',
     sessions:[
       {id:'ath_rot', t:'Turning, power and a steady core', n:'Golf & Tennis Strength', mins:25, type:'full', note:'Turning your upper back, turning power, and a core that stays steady.', moves:['mob_golf_hip_tspine','rot_shadow_swing','rot_band_chop','rot_half_kneel_chop','rot_band_archer','one_arm_row','dead_bug']},
       {id:'ath_court', t:'Quick feet, small jumps, balance', n:'Side Steps & Soft Landings', mins:20, type:'lower', note:'Slowing down softly, moving side to side, and one-leg strength.', moves:['lnd_snap_down','lnd_mini_jump_stick','lnd_lateral_hop_stick','ply_lateral_skater','ath_lateral_shuffle','single_leg_rdl','calf_stretch']}]}

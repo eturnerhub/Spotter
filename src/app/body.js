@@ -42,9 +42,9 @@ function buildCard(){ const b=S.body, p=S.prof, m=b.bfm||'pic', bf=bodyFat(b,p),
     panel=`${seg('bfm',tier==='t1'?'pic':tier==='t2'?(m==='navy'?'navy':'waist'):'pct',{pic:'By eye',waist:'Tape',pct:'I know it'})}<p class="psub">${esc(how)}</p>
       ${tier==='t1'?`<div class="bpics">${pics.map(v=>fatPic(b,p,v,(b.bfm==='pic'&&Math.round(b.bf)===v)||(!b.bf&&v===near),'bfpic')).join('')}</div>`:''}
       ${tier==='t2'?`<div class="seg sm" role="group" aria-label="Tape method"><button data-act="bfm" data-v="waist" aria-pressed="${m!=='navy'}">Waist only (RFM)</button><button data-act="bfm" data-v="navy" aria-pressed="${m==='navy'}">Navy method</button></div>
-        <div class="bmeas"><label class="bin">Waist (belly button)<span class="unitin"><input id="bwaist" type="number" inputmode="decimal" min="${S.unit==='kg'?50:20}" max="${S.unit==='kg'?178:70}" step=".5" value="${wVal}" placeholder="${S.unit==='kg'?'86':'34'}"><i>${wU}</i></span></label>
-        ${m==='navy'?`<label class="bin">Neck<span class="unitin"><input id="bneck" type="number" inputmode="decimal" min="${S.unit==='kg'?23:9}" max="${S.unit==='kg'?76:30}" step=".25" value="${nVal}" placeholder="${S.unit==='kg'?'38':'15'}"><i>${wU}</i></span></label>
-        ${sx!=='m'?`<label class="bin">Hips (widest point)<span class="unitin"><input id="bhip" type="number" inputmode="decimal" min="${S.unit==='kg'?60:24}" max="${S.unit==='kg'?190:75}" step=".5" value="${hVal}" placeholder="${S.unit==='kg'?'99':'39'}"><i>${wU}</i></span></label>`:''}`:''}</div>`:''}
+        <div class="bmeas"><label class="bin">Waist (belly button)<span class="unitin"><input id="bwaist" type="number" inputmode="decimal"  step=".5" value="${wVal}" placeholder="${S.unit==='kg'?'86':'34'}"><i>${wU}</i></span></label>
+        ${m==='navy'?`<label class="bin">Neck<span class="unitin"><input id="bneck" type="number" inputmode="decimal"  step=".25" value="${nVal}" placeholder="${S.unit==='kg'?'38':'15'}"><i>${wU}</i></span></label>
+        ${sx!=='m'?`<label class="bin">Hips (widest point)<span class="unitin"><input id="bhip" type="number" inputmode="decimal"  step=".5" value="${hVal}" placeholder="${S.unit==='kg'?'99':'39'}"><i>${wU}</i></span></label>`:''}`:''}</div>`:''}
       ${tier==='t3'?`<label class="bin">Body fat %<span class="unitin"><input id="bfpct" type="number" inputmode="decimal" min="3" max="60" step=".5" value="${b.bf||Math.round(bf)}"><i>%</i></span></label>`:''}
       <p class="note">Lean weight is everything that isn't fat: muscle, bone, organs and water. Compared with your height, it shows how much muscle you carry.</p>`; }
   else if(tab==='frame') panel=`<p class="psub">Your bone structure: how wide you're built at the shoulders and hips. It doesn't change with training.</p>
@@ -111,7 +111,7 @@ function weighNudge(p){ p=p||S.prof; if(pregOn(p)||lactOn(p)||teenOn(p)) return 
     if(pctWk<=0.0005) return 150;          // stalled while trying to gain
     if(pctWk>0.006) return -150; }         // gaining faster than target
   return 0; }
-function logWeighIn(lb){ lb=Math.round(lb*10)/10; if(!(lb>=60&&lb<=450)) return false;
+function logWeighIn(lb){ lb=Math.round(lb*10)/10; if(!sizeOk('lb',lb)){ toast(sizeAsk('lb')); return false; }
   const d=todayISO(), u=snapshot(); S.weighIns=Array.isArray(S.weighIns)? S.weighIns.filter(x=>x.d!==d): [];
   S.weighIns.push({d,lb}); S.weighIns.sort((a,b)=>a.d<b.d?-1:1); S.weighIns=S.weighIns.slice(-104);
   S.body.lb=lb; BUILD=calcBuild(S.body,false); persist(); render();
@@ -127,13 +127,16 @@ function foodTargets(d){ const b=S.body, p=S.prof, kg=b.lb*KG, cm=b.hIn*2.54, ag
   const T=lifeStage(d||todayISO(),p), preg=!!(T&&T.s==='preg'), lact=lactOn(p), teen=teenOn(p), add=preg? pregKcal(T): 0, lactAdd=lact? 350: 0;
   const lose=eatLess(p), gain=!preg&&!lact&&p.eat==='more', wiNudge=weighNudge(p);
   const baseCal= preg? maint+add+lactAdd: lact? maint+lactAdd: lose? maint*.82: gain? maint+300: maint;
-  let cal= Math.max(30*ffm, baseCal + wiNudge) + extraKcal; const r=x=>Math.round(x/10)*10;
+  // (eating less never goes under 1,500 calories a day for men or 1,200 for anyone else, the usual limit without a doctor's care,
+  // or under what you burn when that's already less than that)
+  const low= lose? Math.min(maint, p.sex==='m'? 1500: 1200): 0, atLow= lose&&Math.max(30*ffm, baseCal + wiNudge)<=low;
+  let cal= Math.max(30*ffm, low, baseCal + wiNudge) + extraKcal; const r=x=>Math.round(x/10)*10;
   const pro=[Math.round(ffm*2.0/5)*5, Math.round(ffm*2.4/5)*5], pm=(pro[0]+pro[1])/2, cMin=3*ffm;
   let fat=(cal-extraKcal)*.27/9, carb=(cal-pm*4-fat*9)/4;
   if(carb<cMin){ fat=Math.max(.6*kg,(cal-pm*4-cMin*4)/9); carb=(cal-pm*4-fat*9)/4; if(carb<cMin){ carb=cMin; cal=pm*4+fat*9+carb*4; } }
   fat=Math.round(fat); carb=Math.round(carb);
   const water= Math.round(((p.sex==='f'? 2.7: 3.7) + (lact? .7: 0) + extraWaterL)*10)/10, fiber=Math.round(cal/1000*14);
-  return {cal:r(cal), maint:r(maint), pro, fat, carb, water, fiber, lose, gain, preg, lact, teen, add, lactAdd, wiNudge, actKcal:AF.kcal, actCarb:AF.carb, actWaterOz:AF.waterOz, cred, burnKcal:burn, cardioKcal:cred? 0: CF.kcal, cardioMin:CF.min, cardioWaterOz:CF.waterOz, rough:!age||!p.sex}; }
+  return {cal:r(cal), maint:r(maint), pro, fat, carb, water, fiber, lose, atLow, gain, preg, lact, teen, add, lactAdd, wiNudge:atLow&&wiNudge<0? 0: wiNudge, actKcal:AF.kcal, actCarb:AF.carb, actWaterOz:AF.waterOz, cred, burnKcal:burn, cardioKcal:cred? 0: CF.kcal, cardioMin:CF.min, cardioWaterOz:CF.waterOz, rough:!age||!p.sex}; }
 
 /* ----- the page ----- */
 /* your lifts: the best set on each lift at the start and lately, so progress reads as real weights and reps.

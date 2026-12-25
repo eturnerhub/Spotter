@@ -83,7 +83,7 @@ const GL={ok:false};
     const G=cd.o.geometry; if(cd.n!==n){ cd.n=n; G.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); G.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3)); const ix=[], C=NR+1; for(let i=0;i<n-1;i++) for(let j=0;j<NR;j++){ const a=i*C+j; ix.push(a,a+1,a+C,a+1,a+C+1,a+C, a,a+C,a+1,a+1,a+C,a+C+1); } G.setIndex(ix); }
     else { G.attributes.position.array.set(pos); G.attributes.normal.array.set(nor); G.attributes.position.needsUpdate=true; G.attributes.normal.needsUpdate=true; } }
   /* place every part for a pose */
-  const M4=new THREE.Matrix4(), tmpS=new THREE.Vector3();
+  const M4=new THREE.Matrix4();
   function frame(o,A,B,fHint,L0){ // limb from A to B, front toward fHint
     const ax=nrm3(sub3(B,A)), len=Math.max(.01,len3(sub3(B,A)));
     let f=sub3(fHint,mul3(ax,dot3(fHint,ax))); if(len3(f)<1e-3) f= Math.abs(ax[1])<.9? [0,-1,0]: [1,0,0]; f=nrm3(sub3(f,mul3(ax,dot3(f,ax))));
@@ -156,7 +156,8 @@ const GL={ok:false};
       R.setViewport(px,0,pw,H); R.setScissor(px,0,pw,H); R.render(rig.scene,camO); });
     R.setScissorTest(false); const fade=fadeOf(an,sec);
     const x=cv.getContext('2d'); x.clearRect(0,0,W,H); x.globalAlpha=fade; x.drawImage(R.domElement,0,bufH-H,W,H,0,0,W,H); x.globalAlpha=1;
-    if(mode==='both'&&id!=='STAND'){ x.font=`600 ${Math.round(8.5*k)}px Barlow, sans-serif`; x.fillStyle=css.lab; x.textBaseline='top';
+    // the views' names, never smaller than 10 px. On the small step pictures there's no room for that, and the big picture above has them
+    const px=Math.min(2,window.devicePixelRatio||1); if(mode==='both'&&id!=='STAND'&&W/px/2>=100){ x.font=`600 ${Math.round(Math.max(10*px,8.5*k))}px Archivo, sans-serif`; x.fillStyle=css.lab; x.textBaseline='top';
       views.forEach((v,i)=>{ const e=vb.ext[i], off=i?vb.off:0; x.fillText(v==='side'?'Side':v==='back'?'Back':'Front',(e.x0+off-X0+5)*k,3*k); }); }
     if(key&&fade===1){ const c=document.createElement('canvas'); c.width=W; c.height=H; c.getContext('2d').drawImage(cv,0,0); PC.set(key,c); if(PC.size>160) PC.delete(PC.keys().next().value); }
   };

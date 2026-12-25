@@ -33,16 +33,12 @@ function coachNotes(d){
       const up=nextLoad(it,g,d); if(up){ notes.push(`You got every rep on ${exOf(it).name} last time. ${up}`); break; }
       const nw= w>0? nextWeight(w,g,it.ex): null;
       notes.push(nw? `You got every rep on ${exOf(it).name} last time. Try ${wDisp(nw)} today, or stay at ${wDisp(w)} and add a rep or two.`: `You got every rep on ${exOf(it).name} last time. Aim for one or two more reps per set today.`); break; } }
-  const ws=wkStart(d), cf=curFocus(ws); if(cf&&cf!=='balanced') notes.push(`${FOCUS_OPTS[cf].n} focus this week, so a few of today's sets are extra.`);
-  if(d===today&&new Date().getHours()>=20&&notes.length<2) notes.push('Late session. Keep the warm-up, then get after it.');
+  if(d===today&&new Date().getHours()>=20&&notes.length<2) notes.push('Training late? Do the whole warm-up first, then lift as planned.');
   return notes; }
 // coaching notes as tiles: the first sentence is the headline, the rest a short line under it
 const coachCard=(notes,n)=>`<section class="notes">${notes.slice(0,n||2).map((t,i)=>{ const k=t.indexOf('. '), cut=k>0&&k<96, h=cut? t.slice(0,k+1): t, r=cut? t.slice(k+2): '';
   return `<div class="ins${i?'':' lead'}">${ico(/best|every rep|progress|done|real/i.test(t)?'up':/day|rest|recover|sleep/i.test(t)?'moon':'spark')}<div><b>${esc(h)}</b>${r?`<span>${esc(r)}</span>`:''}</div></div>`; }).join('')}</section>`;
 
-// sets done on a day: logged sets if there are any, otherwise the sets checked off
-function daySets(d){ const p=S.progress[d]; if(!p) return 0; if(p.l&&Object.keys(p.l).length) return doneSets(p);
-  return itemsFor(d).filter(it=>!exOf(it).warm).reduce((a,it)=>a+doneOf(p,it),0); }
 const splitNote=n=>{ const k=n.indexOf('. '), cut=k>0&&k<96; return cut? {h:n.slice(0,k+1), t:n.slice(k+2)}: {h:n, t:''}; };
 // everything the coach has to say about a day, grouped cleanly (when compact=true, plain "why" moves to coachWhisper so Home stays visual)
 function coachPanel(d,compact){ const r=planOf(d), today=todayISO(), rows=[], p=S.progress[d], done=p&&logCount(p)>0;
@@ -73,7 +69,7 @@ const hGear=d=>{ const g=gearOf(d); return `<button class="hbtn" data-act="gearp
 const hRow=(...b)=>`<div class="hacts n${b.filter(Boolean).length}">${b.join('')}</div>`;
 // food in one line, only with Lifting + light fuel. With both on, Diet is one swipe away on the card above, so it isn't said twice
 function fuelStrip(d){ if(!appView().home.fuel) return ''; const ft=foodTargets(d), col=(v,l)=>`<span><b>${v}</b><small>${l}</small></span>`;
-  return `<button class="fuelst" data-act="gofuel" aria-label="Food today">${ico('leaf')}${col(ft.cal.toLocaleString(),'kcal')}${col(`${ft.pro[0]} to ${ft.pro[1]} g`,'protein')}<i class="chev" aria-hidden="true">›</i></button>`; }
+  return `<button class="fuelst" data-act="gofuel" aria-label="Food today">${ico('leaf')}${calFood()? col(ft.cal.toLocaleString(),'kcal'): ''}${col(`${ft.pro[0]} to ${ft.pro[1]} g`,'protein')}${calFood()? '': col(S.unit==='kg'? `${ft.water} L`: `${Math.round(ft.water*33.8)} oz`,'water')}<i class="chev" aria-hidden="true">›</i></button>`; }
 // this week on Home: the seven days, how far each part of the body is, and cardio
 function homeWeekSummary(d){ const wkK=calOn()? burnWeek(wkStart(d)): 0, ws=wkStart(d), today=todayISO(), T= AUTO()? autoTargets(ws): targets(), doneV=wkDoneVol(ws);
   const dots=wkDates(ws).map((x,i)=>`<span class="hwd${x===today?' tdy':''}" role="img" aria-label="${DAYS[i]}, ${DOTN[dayDot(x)]}"><b>${DOW[i][0]}</b>${dotI(x)}</span>`).join('');
@@ -88,6 +84,8 @@ function homeWeekSummary(d){ const wkK=calOn()? burnWeek(wkStart(d)): 0, ws=wkSt
 function notesCard(rows,title){
   return `<section class="card cnotes">${ttl('spark',title||'Coach notes','ac')}<ul class="crows">${rows.map(x=>{ const body=`${x.tag?`<span class="ctag c-${x.tone}">${esc(x.tag)}</span>`:''}<b>${esc(x.h)}</b>${x.viz||''}${x.t?`<p>${esc(x.t)}</p>`:''}`;
     return `<li class="crow k-${x.tone}">${x.go? `<button class="crowb" ${x.go}><span>${body}</span><i class="chev" aria-hidden="true">›</i></button>`: body+(x.btn||'')}</li>`; }).join('')}</ul></section>`; }
+// the phone won't save: say so before anything is lost, with the way to keep it
+const saveFailCard=()=> SAVEBAD&&!LOADERR? `<section class="card loadfail"><h3>Spotter can't save right now</h3><p>This phone's storage is full, or the browser is blocking it. What you log could be lost when you close Spotter, so save a backup file now.</p><div class="lrow"><button class="btn mint" data-act="bkdown">Save a backup file</button></div></section>`: '';
 // saved data that couldn't be opened: say so, and offer it as a backup file (it's never written over)
 const loadFailCard=()=> LOADERR? `<section class="card loadfail"><h3>Your saved data couldn't be opened</h3><p>It's kept safe on this device, and nothing will be saved over it. Save it as a backup file now, then restore it after Spotter updates.</p><div class="lrow"><button class="btn mint" data-act="rescuedl">Save it as a backup file</button><button class="btn ghost" data-act="bkopen">Restore a backup</button></div></section>`: '';
 // fixed-height swipeable Hero Window on Home: Workout | Diet (both panes share one CSS Grid row so height never shifts on swipe)
@@ -101,7 +99,7 @@ function homeHeroDeck(d,woHTML){ const V=Object.assign({},appView().home), p=S.p
   return `<section class="hdeck" data-tab="${tab}">
     <div class="hdeck-tabs" role="tablist" aria-label="Today focus">
       <button role="tab" class="hdt${!isD?' on':''}" data-act="htab" data-v="workout" aria-selected="${!isD}">${ico('db')}<span>Workout</span></button>
-      <button role="tab" class="hdt d${isD?' on':''}" data-act="htab" data-v="diet" aria-selected="${isD}">${ico('leaf')}<span>Diet</span>${tot.n?`<em>${tot.cal.toLocaleString()}</em>`:''}</button>
+      <button role="tab" class="hdt d${isD?' on':''}" data-act="htab" data-v="diet" aria-selected="${isD}">${ico('leaf')}<span>Diet</span>${tot.n?`<em>${calFood()? tot.cal.toLocaleString(): `${tot.p} g`}</em>`:''}</button>
       <i class="hdt-ind" aria-hidden="true"></i>
     </div>
     <div class="hdeck-vp" data-hdeck="1">
@@ -115,8 +113,8 @@ function homeHeroDeck(d,woHTML){ const V=Object.assign({},appView().home), p=S.p
 const heroStats=a=>`<ul class="hst">${a.filter(Boolean).map(([v,l])=>`<li><b>${v}</b><span>${l}</span></li>`).join('')}</ul>`;
 function viewToday(){
   const d=ui.date, r=planOf(d), items=itemsFor(d), p=S.progress[d]||{d:{}}, today=todayISO(), g=gearOf(d), V=appView().home;
-  const total=setsOf(work(items)), done=work(items).reduce((a,it)=>a+doneOf(p,it),0), ws=wkStart(d);
-  const strip=`<header class="thd">${weekStrip(d)}</header>`+loadFailCard(), actBanner=actDayBanner(d);
+  const total=setsOf(work(items)), done=work(items).reduce((a,it)=>a+doneOf(p,it),0);
+  const strip=`<header class="thd">${weekStrip(d)}</header>`+loadFailCard()+saveFailCard(), actBanner=actDayBanner(d);
   // food only: no workout cards, unless one is already underway
   if(!V.hero.includes('workout')&&!(logCount(p)&&!p.fin)&&ui.live!==d){ SES=null; return strip+`<div class="tview">${homeHeroDeck(d,'')}${actBanner}</div>`; }
   // rest day: what's next, a way to train anyway, and a short recovery session
@@ -124,8 +122,9 @@ function viewToday(){
     const wo=`<section class="hero rest hhero">${scene('night')}<p class="hgr">${greet(d)}</p><h1>Rest day</h1><p class="meta">${nx?`Next up: ${esc(dayTitle(nx))}, ${esc(nice(nx,{weekday:'long'}))}`:'Nothing planned this week'}</p>${restKept(d)}
         ${hRow(hAct(AUTO()? `data-act="dayadj" data-d2="${d}"`: 'data-act="sugopen"','spark','Train today','Your call'),nx?hAct(`data-date="${nx}"`,'cal','See next',nice(nx,{weekday:'long'})):'',hActivity(d))}</section>`;
     return strip+`<div class="tview">${homeHeroDeck(d,wo)}${actBanner}${fuelStrip(d)}${recoveryCard(d)}${homeWeekSummary(d)}${coachPanel(d)}</div>`; }
-  if(!items.length){
-    const wo=`<section class="hero hhero">${scene()}<p class="hgr">${greet(d)}</p><h1>${esc(r.L.name)}</h1><p class="meta">Nothing in this workout works with ${esc(g.name)}.</p>${hRow(hGear(d),hAct('data-act="goplan"','edit','Adjust day','Pick another'),hActivity(d))}</section>`;
+  // your own workout, and none of it can be done here (Spotter's warm-up or cardio alone isn't a workout), or it's still empty
+  if(!items.length||(!AUTO()&&!r.L.rec&&!r.L.sd&&!items.some(x=>!x.blk)&&!hasWork(d))){
+    const wo=`<section class="hero hhero">${scene()}<p class="hgr">${greet(d)}</p><h1>${esc(r.L.name)}</h1><p class="meta">${r.L.items.length? `Nothing in this workout works with ${esc(g.name)}.`: 'This workout has no exercises yet. Add some on Train.'}</p>${hRow(hGear(d),hAct('data-act="goplan"','edit','Adjust day','Pick another'),hActivity(d))}</section>`;
     return strip+`<div class="tview">${homeHeroDeck(d,wo)}</div>`; }
   if(p.n&&d<today&&!p.fin&&!items.some(x=>p.l&&p.l[x.id]&&p.l[x.id].length)) return strip+`<div class="tview">${loggedCard(d)}</div>`;
   SES= sesLive(d)? d: null;   // the workout itself opens on its own layer (sessionView) over this page
@@ -147,7 +146,7 @@ function viewToday(){
   const NG=breakIn(d,items), ban=NG&&!NG.seen? `<div class="ngl">${ico('spark')}<span>${esc(NG.text)}</span><button class="iconb sm" data-act="ngseen" aria-label="Got it">${ico('x')}</button></div>`: '';
   return strip+`<div class="tview">${homeHeroDeck(d,wo)}${ban}${actBanner}${checkIns(d)}${fuelStrip(d)}${coachWhisper(d,!!ban)}${coachPanel(d,true)}${planList(d,items)}${homeWeekSummary(d)}</div>`; }
 /* a rest day's recovery: a quick check-in on how you feel, then a short session built from your last few days */
-function recoveryCard(d){ const P=recoveryPlan(d), B=dayBlocks(d,[],gearOf(d),{plan:P}), items=[...B.warm,...B.cardio,...B.cool], sore=S.sore[d]||[], past=d<todayISO(), ft=foodTargets();
+function recoveryCard(d){ const P=recoveryPlan(d), B=dayBlocks(d,[],gearOf(d),{plan:P}), items=[...B.warm,...B.cardio,...B.cool], past=d<todayISO(), ft=foodTargets();
   const basics= S.prof.sleep==='lo'? `Most repair happens while you sleep, so tonight's the night for 7 hours or more. Aim for ${ft.pro[0]} to ${ft.pro[1]} g of protein today too.`
     : `The repair itself happens in sleep and food: 7 hours or more tonight, and ${ft.pro[0]} to ${ft.pro[1]} g of protein today.`;
   return `<section class="card zone z-rec">${ttl('leaf','Recovery','good',`About ${P.mins} minutes, built from your last few days`)}
@@ -315,7 +314,7 @@ function renderSes(){ const el=$('#ses'); if(!el) return; const d= ui.view==='to
   el.hidden=false; document.body.classList.add('ses-on'); SES_A=aid;
   const pn=$('.pane',el), rm=RM.matches;
   // a new figure is drawn straight away, not a frame later
-  const now=performance.now(); for(const a of $$('[data-anim]',el)) if(!a.dataset.t0) paintAnim(a,now);
+  const now=performance.now(); for(const a of $$('[data-anim]',el)) if(!a.dataset.t0) paintAnim(a,now); animRun();
   subFit(); carMeasure(); carGo(had&&!rm); cueFit($('.pane:not(.peek)',el)||el);
   if(wasCele&&!$('.pane:not(.peek) .sx3.cele',el)&&!rm){ const st=$('.pane:not(.peek) .sxt-s',el); if(st) st.animate([{boxShadow:'inset 0 0 0 200px rgba(67,222,154,.85)'},{boxShadow:'inset 0 0 0 200px rgba(67,222,154,0)'}],{duration:650,easing:'ease-out'}); }
   const sec=$('#ssec',el), sk= sec? sec.dataset.k: ''; if(had&&sec&&sk!==SES_SEC) secIn(sec); SES_SEC=sk;
@@ -444,7 +443,7 @@ const effChips=(it,fv)=>`<div class="seff"><span>Reps you had left</span><div cl
 /* ---------- the timer: the number at the top middle of the card, and the card's border filling clockwise ----------
    Yellow while a timed set runs. Rest is blue: the move fades and the set you just did comes up to check; five seconds
    out the border turns slowly to green and the next set comes back; at zero, Go. */
-function tmState(it,d){ const now=Date.now(), X=exOf(it);
+function tmState(it,d){ const now=Date.now();
   // the line held full for a moment at the end of a lead-in (Go) or a timed set (Done), so it visibly reaches the pill
   if(T&&T.date===d&&T.id===it.id&&T.hold) return T.hold.k==='go'? {cls:'tm-lead tm-go', lab:'', dig:'Go', pr:100}: {cls:'tm-work tm-done', lab:'', dig:'Done', pr:100};
   if(T&&T.date===d&&T.id===it.id){ const lead=T.phase==='lead', left= T.paused? T.paused/1000: (T.end-now)/1000, wl= lead? left: tWorkLeft(now);
@@ -535,9 +534,6 @@ function cueFit(root){ for(const c of $$('.sxf .cue, .s-dock .cue',root)){ const
   sp.style.fontSize=''; const box=parseFloat(getComputedStyle(c).minHeight)||0; let f=parseFloat(getComputedStyle(sp).fontSize);
   while(box&&sp.offsetHeight>box+1&&f>12){ f-=.5; sp.style.fontSize=f+'px'; }
   CUEM.set(k,sp.style.fontSize); if(CUEM.size>300) CUEM.delete(CUEM.keys().next().value); } }
-function fitNames(root){ for(const h of $$('.s-ex',root)){ h.style.fontSize=''; h.style.whiteSpace=''; let f=parseFloat(getComputedStyle(h).fontSize), n=0;
-  while(h.scrollWidth>h.clientWidth+1&&f>18&&n++<20){ f-=1; h.style.fontSize=f+'px'; }
-  if(h.scrollWidth>h.clientWidth+1) h.style.whiteSpace='normal'; } }
 // the day's main lift: the working exercise with the most sets, favoring weighted moves that use several big muscles
 function heroItem(d){ const its=itemsFor(d).filter(x=>!exOf(x).warm); if(!its.length) return null;
   const sc=x=>{ const e=exOf(x), big=Object.values(e.m||{}).filter(v=>v>=.5).length; return x.sets*(1+.2*big)*(+x.wt>0?1.3:1)*(e.type==='time'?.5:1); };
@@ -576,7 +572,6 @@ function fromTop(d){ if((T&&T.date===d)||(R&&R.date===d)) return; const p=S.prog
   if(!hasWork(d)) unjump(d); else if(n>0&&n<it.sets) return;
   if(d===ui.date){ ui.active=null; ui.pane='watch'; ui.step=0; } }
 function curItem(items,p){ if(ui.active==='fin') return null; let it=items.find(x=>x.id===ui.active); if(!it) it=items.find(x=>doneOf(p,x)<x.sets); return it||null; }
-function setLabel(it,done){ if(exOf(it).type==='time') return `Start set ${done+1} · ${it.sec} sec`; return it.sets>1? `Set ${done+1} of ${it.sets} done`: 'Done'; }
 /* one exercise fills the screen without scrolling: what to do at the top, the stage in the middle (the moving figure,
    or a big timer while a timed set or a rest runs, or the set editor), and the sets with the main button at the bottom */
 const CAL_CUE='Weights feel different on every machine. Pick one you could lift about 2 more times than asked. Spotter uses it from your first set on.';
@@ -665,7 +660,7 @@ function wSteps(it,d){ const g=gearOf(d), own=ownW(it.ex,g), ex=exOf(it), o=[];
   if(ex.eq==='bw'||!NEED[it.ex].load) return [0]; if((NEED[it.ex]||{}).bwOk||!own.length) o.push(0); return o.concat(own); }
 // a short coaching reaction to what was logged
 function repNote(it,lg,E){ if(E.auto) return 'Logged as planned'; const g=gearOf(ui.date);
-  if(lg.dp&&lg.dp.length) return xReps(lg)>=it.reps? `Nice save. Going lighter let you finish all ${it.reps}.`: 'Logged. Dropping the weight still counts.';
+  if(lg.dp&&lg.dp.length) return xReps(lg)>=it.reps? `Going lighter let you finish all ${it.reps}.`: 'Logged. Dropping the weight still counts.';
   if(lg.s!=null){ return lg.s>=it.sec+10? 'Strong hold. Try a little longer next time.': lg.s<it.sec-10? 'Good effort. Build toward the full time.': 'Logged'; }
   if(lg.r>=it.reps+3){ const nw= lg.w>0? nextWeight(lg.w,g,it.ex): null; return nw? `Strong. Try ${wDisp(nw)} next time.`: 'Strong. Add reps next time.'; }
   if(lg.r>0&&lg.r<=it.reps-3) return `That's fine. Stay here until you hit ${it.reps}.`;
@@ -707,7 +702,7 @@ function swapStage(it,items,d){
    Swap opens straight on the moves to use instead. Telling Spotter why is optional (a button under the list): the answer
    decides what comes next and what Spotter learns. A position you can't get into
    updates your profile (so every plan after today fits it); a move that hurts or that you don't like is set aside until
-   you bring it back in Profile. Too hard or too easy is about today: a weight change comes first, then other moves. */
+   you bring it back in Exercises. Too hard or too easy is about today: a weight change comes first, then other moves. */
 const SWR={pos:"Can't get into the position",hurt:'It hurts',hard:'Too hard right now',easy:'Too easy',dis:"I don't like it",gear:"I don't have what it needs"};
 const SWC={tight:'Feels too tight, like a stretch',weak:"I get there, but can't hold it",hard:"I can't get there at all",unsure:'Not sure'};
 function openSwap(id){ ui.sw={id,why:'',cause:''}; openSheet(swapSheet()); }
@@ -734,8 +729,8 @@ function swapSheet(){ const d=ui.date, W=ui.sw, items=itemsFor(d), it=W&&items.f
     lead=`<div class="swnote"><b>From now on</b><ul><li>${lv==='hard'? `Exercises that need ${esc(Pz.n.toLowerCase())} are swapped for ones you can do now.`: 'Exercises that hold you there are swapped for supported ones, and the rest use a shorter range.'}</li>
       ${lv!=='weak'? `<li>Stretches for your ${esc(listJoin(Pz.str.map(t=>TIGHT[t].n.toLowerCase())))} go into every warm-up and cool-down.</li>`: ''}${['weak','hard'].includes(lv)? `<li>An exercise that builds the strength to hold it joins your ${esc(Pz.days.includes('full')?'workouts':'leg days')}.</li>`: ''}
       <li>In three weeks Spotter asks you to check it again, and exercises come back as it gets easier.</li></ul></div>`; }
-  else if(P.no==='hurt') lead=`<div class="swnote"><b>Stop any exercise that hurts.</b> Spotter keeps ${esc(ex.name)} out of your plans until you bring it back in Profile. If the pain sticks around, add the spot under Go easy on, and see someone who can check it.</div>`;
-  else if(P.no) lead=`<div class="swnote">${esc(ex.name)} stays out of your plans from now on. Bring it back any time in Profile.</div>`;
+  else if(P.no==='hurt') lead=`<div class="swnote"><b>Stop any exercise that hurts.</b> Spotter keeps ${esc(ex.name)} out of your plans. To bring it back, go to Train, then Exercises, then Left out. If the pain sticks around, add the spot under Go easy on, and see someone who can check it.</div>`;
+  else if(P.no) lead=`<div class="swnote">${esc(ex.name)} stays out of your plans from now on. To bring it back, go to Train, then Exercises, then Left out.</div>`;
   // too hard or too easy: the weight is the first answer
   const ws=wSteps(it,d), w=+it.wt||0, lt=ws.filter(v=>v>0&&v<w-.01).pop(), hv=ws.find(v=>v>w+.01);
   if(W.why==='hard'||W.why==='easy'){ const nw= W.why==='hard'? lt: hv;
@@ -747,7 +742,7 @@ function swapSheet(){ const d=ui.date, W=ui.sw, items=itemsFor(d), it=W&&items.f
   // a warm-up, cardio or cool-down move swaps for another of its kind
   // (a cool-down move also lists the recovery you have here: rolling, massage, breathing, heat and cold)
   // (low-impact cardio for you, from your knees, back, age or weight: no jumping or jogging in the list either)
-  const lowC=RX().cardio.low, lim=limSet(d), wl0= ex.warm? Object.keys(EX).filter(k=>k!==it.ex&&!skip.has(k)&&!lim.has(k)&&!(lowC&&(JUMPS.includes(k)||RUNS.includes(k)))&&avail(k,g)&&grpOn(k)&&(partOf(EX[k])===phaseOf(it)||(phaseOf(it)==='cardio'&&k==='march_in_place'))): null;
+  const lowC=RX().cardio.low, lim=limSet(d), wl0= ex.warm? Object.keys(EX).filter(k=>k!==it.ex&&!skip.has(k)&&!lim.has(k)&&!(lowC&&(JUMPS.includes(k)||RUNS.includes(k)))&&avail(k,g)&&(partOf(EX[k])===phaseOf(it)||(phaseOf(it)==='cardio'&&k==='march_in_place'))): null;
   const wl= wl0&&wl0.filter(k=>!EX[k].rec).slice(0,5), wr= wl0? wl0.filter(k=>EX[k].rec).sort((a,b)=>recOrd(a)-recOrd(b)): [];
   // you picked something cold on a lifting day: say why that's a poor time, what to do today instead, and when it fits
   if(W.cold&&EX[W.cold]) return head+chosen+coldGuard(it,W.cold,d);
@@ -823,7 +818,7 @@ function finPane(items,p,d){ const s=daySummary(d), left=s.total-s.sets, rows=fi
 /* after the workout, if where you trained has a sauna, steam room, bath or cold plunge: what fits now, and what to save.
    Heat is fine right after lifting as far as research shows (drink water after); a cold plunge right after lifting can blunt muscle growth,
    and no study has shown how long a gap is enough, so it waits for a day without lifting. */
-function recAfter(items,d){ const g=gearOf(d), lim=limSet(d), lift=items.some(x=>!exOf(x).warm), have=new Set(items.map(x=>x.ex)), rows=[], lc=s=>s.charAt(0).toLowerCase()+s.slice(1);
+function recAfter(items,d){ const g=gearOf(d), lim=limSet(d), lift=items.some(x=>!exOf(x).warm), have=new Set(items.map(x=>x.ex)), rows=[];
   // (through your limits for the day: pregnant, no sauna, steam room, hot bath or cold plunge)
   const heat=['rec_sauna','sauna_session','rec_steam_room','rec_hot_bath'].find(k=>EX[k]&&avail(k,g)&&!have.has(k)&&!lim.has(k)), cold=['rec_ice_bath','cold_plunge'].find(k=>EX[k]&&avail(k,g)&&!have.has(k)&&!lim.has(k));
   if(heat) rows.push([EX[heat].tool||'sauna',`${EX[heat].name}: ${EX[heat].tempo.toLowerCase()}`,'Good after a workout. Drink water after.']);
@@ -841,7 +836,7 @@ function finRows(items,p,d){ let lastPh=''; const work=items.filter(x=>!exOf(x).
     const ph=phaseOf(it), head= ph!==lastPh? phPill(ph): ''; lastPh=ph;
     return `<li class="${open?'open':''}${n?'':' skip'}">${head}<div class="fxr"><span class="xn" aria-hidden="true">${n>=it.sets?'✓':n?n:'–'}</span><div><b>${esc(ex.name)}</b><small>${esc(sum)}</small></div><button class="btn sm ghost" data-act="fxopen" data-id="${it.id}" aria-expanded="${open}">${open?'Done':'Edit'}</button></div>${body}</li>`; }).join('')}</ul>`; }
 /* the review at the end: the moves you did (and the ones you swapped out), each with a thumbs up or down, all of it optional.
-   Up: Spotter picks it more often. Down: it's left out from now on (bring it back in Profile). One optional row for how hard
+   Up: Spotter picks it more often. Down: it's left out from now on (bring it back in Exercises). One optional row for how hard
    the whole thing was nudges how much work the next weeks hold. */
 const effOf=R=> !R? '': R.why.includes('hard')? 'hard': R.why.includes('easy')? 'easy': 'ok';
 function rateCard(items,p,d){ const R=S.wfb[d]||null, cur=effOf(R), seen=new Set(), rows=[];
@@ -920,7 +915,7 @@ function completeSet(id,secs,quiet){ ui.logv=null; ui.rested=null;
   // the moment for a key move: the rest waits for it (so no rest time is lost), and it ends by itself
   if(itemDone&&SES===d&&ui.view==='today'){ const key=keyMove(it,items), ms=RM.matches?600:key?CELE:850; ui.cele={id,d,lite:key?0:1}; if(R){ if(R.up) R.st+=ms; else R.end+=ms; }
     if(key){ sfx('cele'); buzz([40,50,40,50,60,320,140]); } else if(!quiet) sfx('done');
-    clearTimeout(ui.celeT); ui.celeF=goNext; ui.celeT=setTimeout(()=>{ ui.cele=null; ui.celeF=null; goNext(); render(); },ms); }
+    clearTimeout(ui.celeT); ui.celeF=goNext; ui.celeT=setTimeout(()=>{ ui.cele=null; ui.celeF=null; goNext(); render(); },ms); }   // (celeF: what the timer is about to do, so the tests can jump ahead)
   else{ goNext(); if(allDone){ if(!quiet) sfx('done'); buzz([80,60,80,60,200]); } else if(!quiet) sfx('set'); }
   render(); if(autoT) startTimed(id);
 }

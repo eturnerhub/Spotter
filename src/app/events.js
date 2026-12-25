@@ -16,7 +16,7 @@ function openSheet(html,fn,here){ if(CAP){ CAP.html=html; return; } if(onPage()&
 function closeSheet(){ const sh=$('#sheet'); if(sh.hidden){ if(ui.view==='sub') pageBack(); return; }
   const lv=sheetStack.length-1, done=EDIT&&!EDIT.pg&&lv<EDIT.level;
   if(sheetStack.length){ const b=sheetStack.pop(), sn=$('.shin',sh); SHFN=b.fn; if(done) editEnd(); sn.innerHTML=b.html; if(b.fn) reSheet(b.fn); sn.scrollTop=b.top||0; animRun(); return; }
-  SHFN=null; sh.hidden=true; sh.innerHTML=''; sh.classList.remove('over'); $('#ses').classList.remove('under'); if(!WQ) holdSes(false); document.body.style.overflow=''; ui.gdraft=null; ui.msheet=null; ui.covOpen=null; if(lastFocus&&lastFocus.isConnected) lastFocus.focus({preventScroll:true}); if(done) editEnd(); if(ui.gs) gearDone(); }
+  SHFN=null; sh.hidden=true; sh.innerHTML=''; sh.classList.remove('over'); $('#ses').classList.remove('under'); if(!WQ) holdSes(false); document.body.style.overflow=''; ui.msheet=null; if(lastFocus&&lastFocus.isConnected) lastFocus.focus({preventScroll:true}); if(done) editEnd(); if(ui.gs) gearDone(); }
 function closeAll(){ sheetStack=[]; if($('#sheet').hidden&&ui.view==='sub'){ let n=1; while(n<ui.nav.length&&ui.nav[ui.nav.length-n].v==='sub') n++; pageBack(n); return; } closeSheet(); }
 // the page behind a sheet never moves under your finger: a sheet long enough to scroll keeps the scroll to itself (.shin), and on a
 // short one, or the dimmed part around it, a drag up or down does nothing
@@ -46,7 +46,7 @@ function render(){
     if(key===LASTV&&m.firstChild) morphHTML(m,html); else { m.innerHTML=html; LASTV=key; }
     // a page opened over another comes in from the right, once
     if(ui.pgIn){ ui.pgIn=0; const b=$('.pgb',m); if(b){ b.classList.add('in'); b.addEventListener('animationend',()=>b.classList.remove('in'),{once:true}); } } }
-  renderSes();
+  renderSes(); animRun();
   // a workout is open: the moving patterns and shimmers behind it stop (looks.css)
   document.body.toggleAttribute('data-calm',!setup&&!!SES&&!$('#ses').hidden);
   // an open muscle sheet is redrawn in place, so its numbers follow every change
@@ -71,8 +71,8 @@ function anim(ts){ ANRAF=0;
   // the workout covers the page behind it, and a sheet (or the pulled-down list) covers the workout: only what's on top moves
   const over=HOLD.on, on= over? '#sheet [data-anim]': SES&&!$('#ses').hidden? '#ses [data-anim],#sheet [data-anim]': '[data-anim]';
   if(ts-lastF>33&&!(SW&&SW.on)){ lastF=ts; const L=$$(on); for(const el of L) paintAnim(el,ts);
-    // nothing moving in what's on top: the loop stops until it closes or shows a figure (animRun)
-    if(over&&!L.length) return; }
+    // nothing moving in what's on top: the loop stops, so a still page costs the phone nothing. Every redraw starts it again (animRun)
+    if(!L.some(el=>!el.dataset.paused)) return; }
   animRun();
 }
 function animRun(){ if(!ANRAF) ANRAF=requestAnimationFrame(anim); }
@@ -97,7 +97,9 @@ function pump(){ if(pumping||!PQ.size) return; pumping=true; requestAnimationFra
     if(PQ.size) requestAnimationFrame(step); else pumping=false; }); }
 function paintOne(cv){ const id=cv.dataset.fig, bld= id==='STAND'&&cv.dataset.bld? JSON.parse(cv.dataset.bld): BUILD, m= cv.dataset.m? JSON.parse(cv.dataset.m): undefined;
   try{ GL.paint(cv,id,+(cv.dataset.u||0),cv.dataset.mode||'both',bld,m); cv.dataset.done=1; }catch(e){ console.error(e); } }
-function paintStills(all){ paintQ=false; if(!GLOK()) return; GL.theme();
+// (the figure's own colours are read again only when the look changes, applyLook: reading them adds an element to the page for a
+// moment, and doing that here made the watcher below call this again on every frame a figure moved)
+function paintStills(all){ paintQ=false; if(!GLOK()) return;
   for(const cv of $$('canvas.figc')){ if(cv.closest('[data-anim]')||(!all&&(cv.dataset.done||cv.dataset.q))) continue;
     if(all) delete cv.dataset.done;
     if(io&&!all){ cv.dataset.q=1; io.observe(cv); } else { PQ.add(cv); } }
@@ -105,7 +107,6 @@ function paintStills(all){ paintQ=false; if(!GLOK()) return; GL.theme();
 const queuePaint=()=>{ if(!paintQ){ paintQ=true; requestAnimationFrame(()=>paintStills(false)); } };
 new MutationObserver(queuePaint).observe(document.body,{childList:true,subtree:true});
 addEventListener('resize',()=>requestAnimationFrame(()=>paintStills(true)));
-matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>paintStills(true));
 // work out every exercise's picture frame while the app is idle, so the Exercises tab opens instantly
 (window.requestIdleCallback||(f=>setTimeout(f,400)))(function warm(dl){ const ids=Object.keys(EX); let i=0;
   (function go(d){ while(i<ids.length&&(!d||d.timeRemaining()>4)){ try{ vbox(ids[i],bestView(ids[i])); }catch(e){} i++; } if(i<ids.length) (window.requestIdleCallback||(f=>setTimeout(f,50)))(go); })(dl); });
@@ -145,13 +146,13 @@ function swNeighbors(){ const items=itemsFor(ui.date), p=S.progress[ui.date]||{d
 // would picking this move put it on screen? (not while another move's timer runs, nor in a rest's last seconds)
 function showsMove(id){ const items=itemsFor(ui.date), p=S.progress[ui.date]||{d:{}}, was=ui.active; ui.active=id; const t=sesCur(ui.date,items,p); ui.active=was; return (t?t.id:'fin')===id; }
 // the card that slides in looks exactly like the real one (a still picture, so it stays light)
-function peekHTML(it){ const keep=[ui.pane,ui.spin,ui.edit,ui.fx,ui.fxSwap,ui.logv]; ui.pane='watch'; ui.spin=false; ui.edit=null; ui.fx=null; ui.fxSwap=null; ui.logv=null;
-  const items=itemsFor(ui.date), p=S.progress[ui.date]||{d:{}}, h= it.id==='fin'? finPane(items,p,ui.date): paneFor(it,items,p,ui.date); [ui.pane,ui.spin,ui.edit,ui.fx,ui.fxSwap,ui.logv]=keep;
+function peekHTML(it){ const keep=[ui.pane,ui.edit,ui.fx,ui.fxSwap,ui.logv]; ui.pane='watch'; ui.edit=null; ui.fx=null; ui.fxSwap=null; ui.logv=null;
+  const items=itemsFor(ui.date), p=S.progress[ui.date]||{d:{}}, h= it.id==='fin'? finPane(items,p,ui.date): paneFor(it,items,p,ui.date); [ui.pane,ui.edit,ui.fx,ui.fxSwap,ui.logv]=keep;
   return h.replace(/ data-anim="/g,' data-still="').replace(/ data-act="/g,' data-x="').replace(/ id="/g,' data-id2="'); }
 function makePeek(w,pane,k,it,hidden){ const el=document.createElement('div'); el.className='pane peek'; el.setAttribute('aria-hidden','true'); el.dataset.for=it.id;
   el.style.cssText=`top:${pane.offsetTop}px;height:${pane.offsetHeight}px;width:${pane.offsetWidth}px;left:${pane.offsetLeft+(k==='nx'?pane.offsetWidth:-pane.offsetWidth)}px${hidden?';visibility:hidden':''}`;
-  el.innerHTML=peekHTML(it); w.appendChild(el); fitNames(el); cueFit(el); el.scrollTop=0;
-  if(GLOK()){ GL.theme(); for(const cv of $$('canvas.figc',el)) if(!cv.dataset.done) paintOne(cv); }
+  el.innerHTML=peekHTML(it); w.appendChild(el); cueFit(el); el.scrollTop=0;
+  if(GLOK()){ for(const cv of $$('canvas.figc',el)) if(!cv.dataset.done) paintOne(cv); }
   return el; }
 // the cards either side of this one, built and painted while the screen is idle
 function prepPeeks(){ const ses=$('#ses'), pane=ses&&!ses.hidden&&$('.win .pane:not(.peek)',ses); if(!pane||SW||STP) return; const w=pane.closest('.win');
@@ -252,7 +253,6 @@ document.addEventListener('click',e=>{
   switch(a){
     /* doing the workout */
     case 'set': ui.edit=null; if(R) stopRest(true); completeSet(id); break;
-    case 'timed': startTimed(id); break;
     // Start: the same button for every move, reps or timed
     case 'begin': beginMove(id); break;
     // today's exercises, pulled down from the header
@@ -270,7 +270,6 @@ document.addEventListener('click',e=>{
       if(SES&&id!==ui.active) sfx('next'); if(SES&&tapSlide(id)) break; syncTabs(id); ui.active=id; ui.pane='watch'; ui.step=0; ui.edit=null; ui.logv=null; render(); break;
     // the sets done so far, in the card: tap one to change it
     case 'logv': ui.logv= ui.logv===id? null: id; if(ui.edit&&!ui.edit.auto) ui.edit=null; render(); break;
-    case 'spin': ui.spin=!ui.spin; render(); break;
     case 'sview': if(t.dataset.v==='steps'){ ui.pane='steps'; ui.step=0; } else { ui.pane='watch'; ui.sview=t.dataset.v; } ui.edit=null; render(); break;
     case 'fxopen': ui.fx= ui.fx===id? null: id; ui.fxSwap=null; ui.edit=null; render(); break;
     case 'fxswap': ui.fxSwap=id; render(); break;
@@ -310,7 +309,6 @@ document.addEventListener('click',e=>{
         if(EX[k]&&EX[k].cold&&!EX[k].mild&&liftDay(ui.date)&&!t.dataset.ok){ ui.sw.cold=k; reSheet(()=>openSheet(swapSheet())); break; }
         doSwap(ui.sw.id,k,!!t.dataset.al); } break;
     case 'swwt': if(ui.sw){ const d=ui.date, m=S.mods[d]=S.mods[d]||{}, sid=ui.sw.id, w=+t.dataset.w, u=snapshot(); m[sid]=Object.assign({},m[sid],{wt:String(w)}); ui.sw=null; persist(); closeAll(); render(); toast(`${wDisp(w)} for the rest of today.`,u); } break;
-    case 'pane': ui.pane=t.dataset.p; ui.step=0; ui.edit=null; render(); break;
     case 'step': ui.stepDir=+t.dataset.d; ui.step=Math.max(0,ui.step+(+t.dataset.d)); render(); break;
     case 'sedit': { const k=+t.dataset.k, E=ui.edit; ui.edit= E&&E.id===id&&E.k===k? (E.auto? Object.assign(E,{auto:0}): null): {id,k}; render(); } break;
     case 'qadj': { const x=editTarget(); if(!x) break; const [E,it]=x, p=prog(ui.date), lg=Object.assign({},logOf(p,it,E.k)), f=t.dataset.f, dd=+t.dataset.d;
@@ -382,7 +380,6 @@ document.addEventListener('click',e=>{
       setLog(ui.date,it,E.k,lg); E.auto=0; ui.editScroll=1; snapVol(ui.date); persist(); render(); } break;
     case 'qpdel': { const x=editTarget(); if(!x) break; const [E,it]=x, p=prog(ui.date), lg=Object.assign({},logOf(p,it,E.k)), dp=(lg.dp||[]).slice(); dp.splice(+t.dataset.p,1);
       if(dp.length) lg.dp=dp; else delete lg.dp; const L=p.l&&p.l[it.id]; if(L&&L[E.k]){ L[E.k]=lg; } else setLog(ui.date,it,E.k,lg); E.auto=0; snapVol(ui.date); persist(); render(); } break;
-    case 'qclose': closeEdit(false); break;
     case 'qdel': { const x=editTarget(); if(!x) break; const [E,it]=x, p=prog(ui.date), n=doneOf(p,it);
       if(p.l&&p.l[it.id]){ p.l[it.id]=p.l[it.id].slice(0,n); p.l[it.id].splice(E.k,1); }
       p.d[it.id]=Math.max(0,n-1); delete p.e; delete p.fin; if(E.auto) stopRest(true); ui.edit=null; if(ui.active!=='fin') ui.active=it.id; snapVol(ui.date); persist(); render(); } break;
@@ -399,7 +396,6 @@ document.addEventListener('click',e=>{
     case 'sugshuf': if(ui.sug){ ui.sug.seed++; reSheet(()=>openSuggest(ui.sug.d)); } break;
     case 'sugstart': startSuggest(t); break;
     case 'bonusdel': { const d=ui.date, u=snapshot(); delete S.bonus[d]; if(S.progress[d]&&!logCount(S.progress[d])) delete S.progress[d]; ui.live=null; persist(); render(); toast('Bonus workout removed.',u); } break;
-    case 'gocover': toWeek(tplFor(wkStart(ui.date)).id); break;
     case 'evenout': { const ev=evenPlan(); if(!ev||!ev.log.length){ toast('Already as even as your time allows.'); break; } const u=snapshot();
       ui.covPrev=clone(ev.before); for(const lo of ev.los) S.loadouts[lo].items=normItems(ev.P.loadouts[lo].items); EVC={k:'',v:null}; persist(); render();
       const tm=ev.los.filter(lo=>Math.abs(ev.mins[lo][1]-ev.mins[lo][0])>=2).map(lo=>`${S.loadouts[lo].name} ${ev.mins[lo][0]} → ${ev.mins[lo][1]} min`);
@@ -430,20 +426,17 @@ document.addEventListener('click',e=>{
     case 'rpause': if(R&&!R.go&&!R.up){ const n=Date.now(); if(R.paused){ R.end=n+R.paused; R.paused=0; R.last=4; } else R.paused=Math.max(1000,R.end-n); render(); onTick(); } break;
     // the set just done is right: back to the move, or on to the next one if this move is finished
     case 'sdok': { const E=ui.edit; if(!E) break; if(E.adv&&E.adv!=='fin') nextUp(); else closeEdit(false); } break;
-    case 'rgo': restDone(); break;
     case 'close': if(onPage()) pageBack(); else closeSheet(); break;
-    case 'pp': { const fb=t.closest('.fbox'); if(fb.dataset.paused){ delete fb.dataset.paused; t.textContent='Pause'; } else { fb.dataset.paused='1'; t.textContent='Play'; } } break;
+    case 'pp': { const fb=t.closest('.fbox'); if(fb.dataset.paused){ delete fb.dataset.paused; t.textContent='Pause'; animRun(); } else { fb.dataset.paused='1'; t.textContent='Play'; } } break;
     case 'undo-toast': if(toast.undo){ const f=toast.undo; hideToast(); f(); } break;
     case 'toast-x': hideToast(); break;
 
     /* Plan tab */
-    case 'ptab': ui.planTab=t.dataset.p; ui.wkT=null; ui.focusPick=null; render(); break;
     case 'skipday': { const u=snapshot(), d=t.dataset.d2||ui.date, ex2=(S.extra[d]||[]).find(x=>x.id===id);
       if(ex2){ S.extra[d]=S.extra[d].filter(x=>x.id!==id); if(!S.extra[d].length) delete S.extra[d]; } else (S.mods[d]=S.mods[d]||{})[id]={skip:1};
       ui.dayT=null; persist(); render(); if(inSheet) reSheet(()=>openDay(d)); toast(`Skipped for ${d===todayISO()?'today':nice(d,{weekday:'long'})}.`,u); } break;
     case 'unskip': { const d=t.dataset.d2||ui.date, m=S.mods[d]; if(m){ delete m[id]; if(!Object.keys(m).length) delete S.mods[d]; } persist(); render(); if(inSheet) reSheet(()=>openDay(d)); } break;
     case 'reset': { const d=t.dataset.d2||ui.date; confirmTap('reset'+d,()=>{ const u=snapshot(); for(const k of ['progress','subs','mods','extra','order','gearDay','overrides']) delete S[k][d]; if(d===ui.date){ ui.active=null; ui.edit=null; stopRest(true); } persist(); closeAll(); render(); toast(`${d===todayISO()?'Today':nice(d,{weekday:'long'})} is back to the plan.`,u); }, ()=>{ render(); if(!$('#sheet').hidden) reSheet(()=>openDay(d)); }); } break;
-    case 'dayT': ui.dayT= ui.dayT===+t.dataset.t? null: +t.dataset.t; reSheet(()=>openDay(t.dataset.d2)); break;
     case 'applyT': { const d=t.dataset.d2||ui.date, tp=timePlan(d,ui.dayT), u=snapshot(), m=S.mods[d]=S.mods[d]||{};
       for(const o of tp.ops) m[o.id]= o.to===0? {skip:1}: Object.assign({},m[o.id]&&!m[o.id].skip?m[o.id]:{},{sets:o.to});
       if(!Object.keys(m).length) delete S.mods[d]; ui.dayT=null; if(d===ui.date) ui.active=null; persist(); render(); if(inSheet) reSheet(()=>openDay(d)); toast(`${d===todayISO()?'Today':nice(d,{weekday:'long'})} now fits about ${tp.m1} min.`,u); } break;
@@ -454,9 +447,9 @@ document.addEventListener('click',e=>{
         if(loc.lo){ const e=addEffect(it.ex,loc.lo,1,v); if(e.block){ toast(e.block); break; } } }
       const u=snapshot(); ui.covPrev=v;
       if(dd<0&&it.sets<=1){ if(loc.lo){ const L=S.loadouts[loc.lo]; L.items=L.items.filter(x=>x.id!==id); toast(`${EX[it.ex].name} removed from ${L.name}.`,u); } else { S.extra[loc.extra]=S.extra[loc.extra].filter(x=>x.id!==id); if(!S.extra[loc.extra].length) delete S.extra[loc.extra]; toast(`${EX[it.ex].name} removed.`,u); } }
-      else { it.sets=Math.max(1,it.sets+dd); for(const d of wkDates(ui.wk)){ const md=S.mods[d]&&S.mods[d][id]; if(md&&md.sets) md.sets=Math.max(1,Math.min(LIM.exCap,md.sets+dd)); } }
+      else { it.sets=Math.max(1,it.sets+dd); for(const d of wkDates(wkStart(todayISO()))){ const md=S.mods[d]&&S.mods[d][id]; if(md&&md.sets) md.sets=Math.max(1,Math.min(LIM.exCap,md.sets+dd)); } }
       persist(); render(); ui.covPrev=null; const jv=judge(v,tplVol(wkTpl())); if(jv) toast(jv,u); } break;
-    case 'covrep': case 'covwt': { const loc=locate(id); if(!loc.item) break; const it=loc.item, ex=exOf(it), dd=+t.dataset.d, u=snapshot();
+    case 'covrep': case 'covwt': { const loc=locate(id); if(!loc.item) break; const it=loc.item, ex=exOf(it), dd=+t.dataset.d;
       if(a==='covrep'){ if(ex.type==='time'){ it.sec=tStep(it.sec||30,dd,10,TMAX); } else { it.reps=Math.max(3,Math.min(30,(it.reps||10)+dd)); }
         for(const d in S.mods){ const md=S.mods[d][id]; if(md){ delete md.reps; delete md.sec; } } }
       else { const opts=wtOptions(it).map(o=>o[0]), i=opts.indexOf(String(it.wt)), n=opts[Math.max(0,Math.min(opts.length-1,(i<0?0:i)+dd))]; if(n==null||n===String(it.wt)) break;
@@ -471,28 +464,18 @@ document.addEventListener('click',e=>{
       ui.covPrev= ui.view==='plan'? v: null; applyOp(op); persist(); render(); ui.covPrev=null; if(inSheet&&op.date) reSheet(()=>openDay(op.date));
       toast(`${EX[op.ex].name}: ${op.kind==='new'?`added, ${plural(op.to,'set')}`:op.to===0?'removed':`${op.from} → ${op.to} sets`}${op.date?` on ${nice(op.date,{weekday:'long'})}`:''}.`,u,judge(v,tplVol(wkTpl()))); } break;
     case 'balall': { const rb=rebalancePlan(t.dataset.m2); if(!rb||!rb.ops.length) break; const u=snapshot(), v=tplVol(wkTpl()); ui.covPrev=v; for(const op of rb.ops) applyOp(op); persist(); render(); ui.covPrev=null; toast(`${mName(t.dataset.m2)} rebalanced.`,u,judge(v,tplVol(wkTpl()))); } break;
-    case 'wkT': ui.wkT= ui.wkT===+t.dataset.t? null: +t.dataset.t; render(); break;
-    case 'applyWT': { const wt=weekTimePlan(ui.wkT), u=snapshot(); ui.covPrev=tplVol(wkTpl()); applyWeekTime(wt); ui.wkT=null; persist(); render(); ui.covPrev=null; toast(`Every workout now fits about ${wt.T} minutes.`,u,'Your profile is updated too. Add sets any time; the numbers follow.'); } break;
     case 'tip': { startBuilder(); if(t.dataset.k==='time') ui.bld.mins=+t.dataset.v; else if(t.dataset.k==='days'){ ui.bld.days=+t.dataset.v; ui.bld.dayset=null; fixBld(); } toDesigner(); } break;
     case 'breset': startBuilder(); render(); break;
     case 'dkeep': { const B=ui.bld, wt=weekTimePlan(B.mins), u=snapshot(); applyWeekTime(wt); S.prof.mins=B.mins; ui.bld=null; ui.wiz=null; persist(); if(ui.view==='plan') toWeek(S.wmain); else render(); toast(`Your workouts now fit about ${B.mins} minutes.`,u,'Same exercises; sets were trimmed or added to fit. Add sets any time.'); } break;
     case 'hand': e.preventDefault(); ui.handOpen=!ui.handOpen; render(); break;
-    case 'fpick': ui.focusPick= ui.focusPick===t.dataset.f? null: t.dataset.f; render(); break;
-    case 'applyF': { const fp=focusPlan(ui.focusPick), u=snapshot();
-      if(t.dataset.w==='plan'){ applyFocusPlan(fp); toast(`${FOCUS_OPTS[fp.f].n} focus saved to your plan.`,u); } else { applyFocusWeek(fp,ui.wk); toast(`${FOCUS_OPTS[fp.f].n} focus for this week.`,u); }
-      ui.focusPick=null; persist(); render(); } break;
-    case 'unfocus': { const u=snapshot(); clearFocus(ui.wk); persist(); render(); toast('Back to your normal plan.',u); } break;
-    case 'wknav': ui.wk=addD(ui.wk,+t.dataset.d); ui.focusPick=null; render(); break;
     case 'mvrest': { const d=t.dataset.d2, u=snapshot(), from=keepRest(d); if(!from) break; persist(); render();
       toast(`${d===todayISO()?'Today':dayName(d)} stays a rest day.`,u, AUTO()? `${dayName(from)}'s sets are spread over your next workouts.`: `${dayName(from)}'s main exercises go into your next workout.`); } break;
     case 'mvback': { const d=t.dataset.d2, u=snapshot(); undoRest(d); persist(); render(); window.scrollTo({top:0,behavior:'smooth'}); if(planOf(d).L) toast(`${dayName(mvOf(d)||d)}'s workout is back on ${d===todayISO()?'today':dayName(d)}.`,u); } break;
     case 'wday': ui.dayT=null; if(AUTO()){ ui.adjD=t.dataset.d2; openTodayAdj(ui.adjD); } else openDay(t.dataset.d2); break;
-    case 'smode': ui.statMode=t.dataset.m2; render(); break;
     case 'setday': { const u=snapshot(); setDay(t.dataset.d2,t.dataset.v); persist(); render(); if(inSheet) reSheet(()=>openDay(t.dataset.d2)); toast(`${nice(t.dataset.d2)} updated.`,u); } break;
     case 'openday': goDate(t.dataset.d2); go('today'); break;
     case 'pattern': openPattern(+t.dataset.i,t.dataset.w); break;
     case 'setpat': { const u=snapshot(), i=+t.dataset.i, T=S.weeks[t.dataset.w]||S.weeks[S.wmain]; freezePast(); T.days[i]= t.dataset.v==='rest'? null: t.dataset.v; persist(); closeAll(); render(); toast(`${DAYS[i]} in ${T.name} is now ${t.dataset.v==='rest'?'a rest day':S.loadouts[t.dataset.v].name}.`,u); } break;
-    case 'lotoggle': ui.openLo= ui.openLo===t.dataset.lo? null: t.dataset.lo; render(); break;
     case 'editex': openEditEx(t.dataset.lo,id); break;
     case 'ed': { const [L,i]=findItem(t.dataset.lo,id); if(!L||i<0) break; const it=L.items[i], f=t.dataset.f, lim={sets:[1,10],reps:[1,50],sec:[5,TMAX]}[f]; it[f]= f==='sec'? tStep(it[f],+t.dataset.d,5,TMAX): Math.max(lim[0],Math.min(lim[1],it[f]+(+t.dataset.d))); persist(); render(); reSheet(()=>openEditEx(t.dataset.lo,id)); } break;
     case 'mv': { const [L,i]=findItem(t.dataset.lo,id), j=i+(+t.dataset.d); if(L&&j>=0&&j<L.items.length){ const x=L.items.splice(i,1)[0]; L.items.splice(j,0,x); persist(); render(); reSheet(()=>openEditEx(t.dataset.lo,id)); } } break;
@@ -502,23 +485,19 @@ document.addEventListener('click',e=>{
       const u=snapshot(); Object.assign(bd,mergeInto(bs,bd)); L.items=L.items.filter(x=>x.id!==bs.id); persist(); closeAll(); render(); toast(`${exOf(bs).name} removed. ${exOf(bd).name} now has its sets.`,u); } break;
     case 'pick': openPicker(t.dataset.lo); break;
     case 'padd': { const L=S.loadouts[ui.pickLo]; if(!L) break; const u=snapshot(); L.items.push(newItem(t.dataset.ex)); persist(); closeAll(); render(); toast(`Added ${EX[t.dataset.ex].name} to ${L.name}.`,u); } break;
-    case 'rename': { const L=S.loadouts[t.dataset.lo]; openSheet(`<div class="shh"><h2>Rename workout</h2><button class="btn ghost sm" data-act="close">Close</button></div><form id="rnf" data-lo="${L.id}"><input class="search" id="rnv" maxlength="24" value="${esc(L.name)}" aria-label="Workout name"><button class="btn go" type="submit">Save</button></form>`); setTimeout(()=>{ const i=$('#rnv'); i&&i.select(); },30); } break;
     case 'dup': { const L=S.loadouts[t.dataset.lo]; if(!L||Object.keys(S.loadouts).length>=60) break; const u=snapshot(), nid=newId(); S.loadouts[nid]={id:nid,name:(L.name+' copy').slice(0,24),items:L.items.map(it=>Object.assign({},it,{id:newId()}))}; ui.openLo=nid; if(ui.view==='plan'){ ui.bview='workout'; ui.bwo=nid; } persist(); render(); scrollTo(0,0); toast(`Made a copy of ${L.name}.`,u,'Put it on a day from any week\'s page.'); } break;
     case 'del': { const lo=t.dataset.lo; if(!S.loadouts[lo]) break; confirmTap('del'+lo,()=>{ const u=snapshot(), nm=S.loadouts[lo].name, used=Object.values(S.weeks).some(T=>T.days.includes(lo)); delete S.loadouts[lo]; for(const T of Object.values(S.weeks)) for(let i=0;i<7;i++) if(T.days[i]===lo) T.days[i]=null; for(const k in S.overrides) if(S.overrides[k].lo===lo) delete S.overrides[k]; if(ui.bview==='workout') ui.bview='home'; persist(); render(); toast(`Deleted ${nm}.`,u,used?'Its days are rest days now. Tap a day on a week\'s page to give it another workout.':''); }); } break;
-    case 'newlo': { if(Object.keys(S.loadouts).length>=60) break; const u=snapshot(), nid=newId(); S.loadouts[nid]={id:nid,name:'New workout',items:[]}; ui.openLo=nid; persist(); render(); toast('New workout created. Add exercises, then put it in your weekly pattern.',u); } break;
-    case 'rebuild': case 'gobuild': startBuilder(); toDesigner(); break;
+    case 'rebuild': startBuilder(); toDesigner(); break;
     case 'bst': if(STYLES[t.dataset.v].soon){ toast('Yoga and mobility are coming with the next batch of exercises.'); break; } ui.bld.style=t.dataset.v; fixBld(); render(); break;
     case 'bdays': ui.bld.days=+t.dataset.v; render(); break;
-    case 'bmins': ui.bld.mins=+t.dataset.v; render(); break;
     case 'bfoc': { const a2=ui.bld.focus, i=a2.indexOf(t.dataset.v); if(i>-1) a2.splice(i,1); else a2.push(t.dataset.v); render(); } break;
     case 'bgear': ui.bld.gear=t.dataset.v; render(); break;
     case 'bcday': { const c=ui.bld.custom, d=+t.dataset.d; if(c[d]&&c[d].length) delete c[d]; else c[d]=['chest','back']; fixBld(); render(); } break;
     case 'bcgrp': { const c=ui.bld.custom, d=+t.dataset.d, a2=c[d]||(c[d]=[]), i=a2.indexOf(t.dataset.g); if(i>-1){ if(a2.length>1) a2.splice(i,1); else { toast('Each training day needs at least one muscle group. Tap the day to make it a rest day.'); break; } } else a2.push(t.dataset.g); render(); } break;
-    case 'buse': { const B=ui.bld, P=ui.built; if(!P) break; const u=snapshot(), was=ui.view; useBuilt(P); Object.assign(S.prof,{split:B.style,days:B.days,mins:B.mins}); S.body.focus=B.focus.slice(); ui.bld=null; ui.wiz=null; persist(); toWeek(S.wmain); toast(B.style==='custom'?'Your custom plan is in place.':`New plan in place: ${STYLES[B.style].n}.`,u,'History is kept. Tap any muscle to fine-tune it.'); } break;
+    case 'buse': { const B=ui.bld, P=ui.built; if(!P) break; const u=snapshot(); useBuilt(P); Object.assign(S.prof,{split:B.style,days:B.days,mins:B.mins}); S.body.focus=B.focus.slice(); ui.bld=null; ui.wiz=null; persist(); toWeek(S.wmain); toast(B.style==='custom'?'Your custom plan is in place.':`New plan in place: ${STYLES[B.style].n}.`,u,'History is kept. Tap any muscle to fine-tune it.'); } break;
     case 'busenew': { const B=ui.bld, P=ui.built; if(!P) break; const u=snapshot(), name=nextWeekName(), map={};
       for(const id in P.loadouts){ const L=P.loadouts[id], nid=newId(); S.loadouts[nid]={id:nid,name:uniqLo(L.name),items:L.items.map(it=>Object.assign({},it,{id:newId()}))}; map[id]=nid; }
       const w=newWeek(name,P.week.map(x=>x?map[x]:null),B.gear!==S.gear.def?B.gear:null); ui.bld=null; ui.wiz=null; persist(); toWeek(w); toast(`${name} saved.`,u,'Add it to the rotation or set it for any week from Build.'); } break;
-    case 'userebuild': { if(!ui.rebuilt) break; const u=snapshot(); if(ui.rebuiltDays) S.prof.days=ui.rebuiltDays; useBuilt(ui.rebuilt); ui.rebuilt=null; persist(); closeAll(); render(); toast('Your new plan is in place. History is kept.',u); } break;
 
     /* Exercises tab */
     case 'libg': ui.libG=t.dataset.g; render(); break;
@@ -528,8 +507,6 @@ document.addEventListener('click',e=>{
     case 'addlo': { const L=S.loadouts[t.dataset.lo]; if(!L) break; const u=snapshot(); L.items.push(newItem(t.dataset.ex)); persist(); closeAll(); render(); toast(`Added ${EX[t.dataset.ex].name} to ${L.name}.`,u); } break;
 
     /* Progress tab */
-    case 'mnav': ui.month=addMonths(ui.month,+t.dataset.d); render(); break;
-    case 'logday': openLogDay(t.dataset.d2); break;
 
     /* Profile tab */
     case 'pq': openPQ(t.dataset.q); break;
@@ -538,7 +515,6 @@ document.addEventListener('click',e=>{
     case 'bkpaste': restoreBackup(($('#bktxt')||{}).value); break;
     case 'pqset': { const f=t.dataset.f; if(PQS[f].mob){ S.prof.mob=Object.assign({},S.prof.mob,{[f]:t.dataset.v}); S.prof.mobAt=todayISO(); persist(); closeSheet(); render(); toast(`${PQS[f].h}: ${pqVal(f)}.`); break; }
       S.prof[f]= f==='stretch'? +t.dataset.v: t.dataset.v; BUILD=calcBuild(S.body,false); persist(); closeSheet(); render(); toast(`${PQS[f].h}: ${pqVal(f)}.`); } break;
-    case 'pset': S.prof[t.dataset.f]= t.dataset.f==='stretch'? +t.dataset.v: t.dataset.v; BUILD=calcBuild(S.body,false); persist(); render(); break;
     // your build: each change redraws the figure
     case 'bfm': { const b=S.body; if(t.dataset.v==='pic'&&b.bfm!=='pic'){ const ps=picChoices(b,S.prof), now=bodyFat(b,S.prof); b.bf=ps.reduce((x,y)=>Math.abs(y-now)<Math.abs(x-now)?y:x); }
       if(t.dataset.v==='pct'&&!b.bf) b.bf=Math.round(bodyFat(b,S.prof)); b.bfm=t.dataset.v; bodyChanged(); } break;
@@ -548,8 +524,6 @@ document.addEventListener('click',e=>{
     case 'bsel': ui.bsel= ui.bsel===t.dataset.r? null: t.dataset.r; refreshBuild(); break;
     case 'btreset': S.body.tune={}; ui.bsel=null; bodyChanged(); break;
     case 'btab': { ui.btab=t.dataset.v; refreshBuild(); const tb=$('.bbuild .btabs [aria-selected=true]'); if(tb) tb.scrollIntoView({block:'nearest',inline:'nearest'}); } break;
-    case 'pdays': S.prof.days=Math.max(2,Math.min(6,S.prof.days+(+t.dataset.d))); persist(); render(); break;
-    case 'pmins': ui.planTab='week'; ui.wkT=+t.dataset.v; go('plan'); setTimeout(()=>{ const c=$('#wktime'); c&&c.scrollIntoView({block:'start'}); },60); break;
     case 'plim': { const a2=S.prof.limits, i=a2.indexOf(t.dataset.v), u=snapshot(); if(i>-1) a2.splice(i,1); else a2.push(t.dataset.v); persist(); render(); if(['limits','care'].includes(ui.pq)&&!$('#sheet').hidden) reSheet(ui.pq==='care'? openCare: ()=>openPQ('limits')); else if(i<0) toast(`Exercises that load your ${LIMITS[t.dataset.v].n.toLowerCase()} are now swapped out.`,u); } break;
     case 'sore': { const d=ui.adjD&&!$('#sheet').hidden? ui.adjD: ui.date, v=t.dataset.v; let a2=(S.sore[d]||[]).filter(x=>x!=='none'); if(v==='none') a2=(S.sore[d]||[]).includes('none')? []: ['none']; else { const i=a2.indexOf(v); if(i>-1) a2.splice(i,1); else a2.push(v); }
       if(a2.length) S.sore[d]=a2; else delete S.sore[d]; unlockDay(d); persist(); render(); if(ui.adjD&&!$('#sheet').hidden) reSheet(()=>openTodayAdj(d)); } break;
@@ -569,7 +543,6 @@ document.addEventListener('click',e=>{
     case 'asplit': { const u=snapshot(); S.prof.split=t.dataset.v; persist(); weekRedraw(); toast('Your week is reshaped.',u); } break;
     case 'recstart': startRecovery(ui.date,t); break;
     case 'ptight': { const a2=S.prof.tight||(S.prof.tight=[]), i=a2.indexOf(t.dataset.v); if(i>-1) a2.splice(i,1); else a2.push(t.dataset.v); persist(); render(); if(['tight','care'].includes(ui.pq)&&!$('#sheet').hidden) reSheet(ui.pq==='care'? openCare: ()=>openPQ('tight')); } break;
-    case 'sutight': { const a2=ui.setup.d.tight||(ui.setup.d.tight=[]), i=a2.indexOf(t.dataset.v); if(i>-1) a2.splice(i,1); else a2.push(t.dataset.v); render(); } break;
     case 'ball': ui['ball'+t.dataset.k]=!ui['ball'+t.dataset.k]; render(); break;
     case 'focus-t': { const f=t.dataset.f, arr=S.body.focus||(S.body.focus=[]), i=arr.indexOf(f); if(i>-1) arr.splice(i,1); else arr.push(f); persist(); render(); if(ui.pq==='focus'&&!$('#sheet').hidden) reSheet(()=>openPQ('focus')); } break;
     case 'golo': openPage('loadouts'); if(t.dataset.g){ ui.loSel=t.dataset.g; render(); } break;
@@ -622,10 +595,8 @@ document.addEventListener('click',e=>{
     case 'wkset': { const u=snapshot(), ws=t.dataset.ws, w=t.dataset.w; freezePast(); if(w) S.weekSet[ws]=w; else delete S.weekSet[ws]; persist(); render(); reSheet(()=>openWeek(ws)); toast(`Week of ${nice(ws,{month:'short',day:'numeric'})}: ${tplFor(ws).name}.`,u); } break;
     case 'wkgear': { const u=snapshot(), ws=t.dataset.ws, g=t.dataset.g; if(g) S.weekGear[ws]=g; else delete S.weekGear[ws]; persist(); render(); reSheet(()=>openWeek(ws)); toast(g? `Week of ${nice(ws,{month:'short',day:'numeric'})} uses ${S.gear.sets[g].name}. Workouts adjust to it.`: 'Back to the usual equipment for that week.',u); } break;
     case 'tplgear': { const u=snapshot(), T=S.weeks[t.dataset.w]; T.gear=t.dataset.g||null; persist(); render(); toast(`${T.name} uses ${T.gear?S.gear.sets[T.gear].name:'your default equipment'}.`,u); } break;
-    case 'tplnew': { const u=snapshot(), id=newWeek(null,S.week); persist(); toWeek(id); toast(`${S.weeks[id].name} made from your main week. Change its days or equipment here.`,u); } break;
     case 'tpldup': { const u=snapshot(), T=S.weeks[t.dataset.w], id=newWeek(`${T.name} copy`,T.days,T.gear); persist(); toWeek(id); toast(`Copied ${T.name}.`,u); } break;
     case 'tpldupfor': { const u=snapshot(), T=S.weeks[t.dataset.w], ws=t.dataset.ws, id=newWeek(`${T.name} · ${nice(ws,{month:'short',day:'numeric'})}`,T.days,T.gear); S.weekSet[ws]=id; persist(); toWeek(id); toast(`A copy of ${T.name} is set for the week of ${nice(ws,{month:'short',day:'numeric'})}. Pick its equipment here.`,u); } break;
-    case 'tplvar': closeAll(); ui.bview='wiz'; ui.wiz={kind:'weekvar',src:t.dataset.w,mix:'some',picks:{},rot:true}; go('plan'); scrollTo(0,0); break;
     case 'tpldel': { const w=t.dataset.w; if(!S.weeks[w]) break; if(Object.keys(S.weeks).length<=1){ toast('You need at least one week. Change this one instead, or build another first.'); break; }
       confirmTap('tpl'+w,()=>{ const u=snapshot(), nm=S.weeks[w].name, wasMain=w===S.wmain; freezePast(); delete S.weeks[w]; S.rot.seq=S.rot.seq.filter(x=>x!==w);
         if(wasMain){ S.wmain=S.rot.seq.find(x=>S.weeks[x])||Object.keys(S.weeks)[0]; S.week=S.weeks[S.wmain].days; }
@@ -652,7 +623,7 @@ document.addEventListener('click',e=>{
     case 'wizgrp': { const g=ui.wiz.groups||(ui.wiz.groups=[]), i=g.indexOf(t.dataset.v); if(i>-1){ if(g.length>1) g.splice(i,1); else { toast('Pick at least one muscle group.'); break; } } else g.push(t.dataset.v); ui.wiz.name=''; render(); } break;
     case 'wizsave': wizSave(); break;
     case 'bcmp': openCompare(t.dataset.w,t.dataset.v); break;
-    case 'gearpick': openEquip(ui.date); break;
+    case 'gearpick': ui.eq=null; openEquip(ui.date); break;   // (a place looked at and closed isn't picked, and may be gone by now)
     case 'eqpick': ui.eq={d:ui.eq.d,g:t.dataset.g,subs:{},to:ui.eq.to||ui.eq.d,newGear:1}; reSheet(()=>openEquip(ui.eq.d)); break;
     case 'eqgym': { const u=snapshot(), id='gym'+newId().slice(0,5); S.gear.sets[id]=cleanGearSet(id,GEAR_PRESETS.gym); persist();
       ui.eq={d:(ui.eq&&ui.eq.d)||ui.date,g:id,subs:{},to:(ui.eq&&ui.eq.to)||ui.date,newGear:1}; reSheet(()=>openEquip(ui.eq.d)); toast('Commercial Gym added.',u); } break;
@@ -692,13 +663,12 @@ document.addEventListener('click',e=>{
     case 'lifeopen': openLife(); break;
     case 'pllt': { const k=t.dataset.v, a2=S.prof.lifeT||[]; S.prof.lifeT= a2.includes(k)? a2.filter(x=>x!==k): a2.concat(k); persist(); render(); reSheet(openLife); } break;
     case 'sult': { const k=t.dataset.v, a2=ui.setup.d.lifeT||[]; ui.setup.d.lifeT= a2.includes(k)? a2.filter(x=>x!==k): a2.concat(k); render(); } break;
-    case 'sukind': { const d=ui.setup.d; d.kind=t.dataset.v; if(d.kind==='custom') d.style='custom'; else if(d.style==='custom') d.style='auto'; render(); } break;
+    case 'sukind': { const d=ui.setup.d; d.kind=t.dataset.v; if(d.kind==='custom') d.style='custom'; else if(d.style==='custom') d.style='auto'; fixBld(d); render(); } break;
     case 'suquick': { const d=ui.setup.d; d.kind='full'; if(d.style==='custom') d.style='auto'; finishSetup(); } break;
     case 'covclr': ui.covSel=null; render(); break;
-    case 'sust': if(STYLES[t.dataset.v].soon){ toast('Yoga and mobility are coming with the next batch of exercises.'); break; } ui.setup.d.style=t.dataset.v; ui.setup.d.custom=null; fixBld(ui.setup.d); render(); break;
     case 'sucday': { const D=ui.setup.d, c=D.custom, d=+t.dataset.d; if(c[d]&&c[d].length) delete c[d]; else c[d]=['chest','back']; fixBld(D); render(); } break;
     case 'sucgrp': { const D=ui.setup.d, c=D.custom, d=+t.dataset.d, a2=c[d]||(c[d]=[]), i=a2.indexOf(t.dataset.g); if(i>-1){ if(a2.length>1) a2.splice(i,1); else { toast('Each training day needs at least one muscle group. Tap the day to make it a rest day.'); break; } } else a2.push(t.dataset.g); render(); } break;
-    case 'sulim': case 'sufoc': { const arr= a==='sulim'? ui.setup.d.limits: ui.setup.d.focus, i=arr.indexOf(t.dataset.v); if(i>-1) arr.splice(i,1); else arr.push(t.dataset.v); render(); } break;
+    case 'sulim': { const arr=ui.setup.d.limits, i=arr.indexOf(t.dataset.v); if(i>-1) arr.splice(i,1); else arr.push(t.dataset.v); render(); } break;
     case 'supre': { const P=GEAR_PRESETS[t.dataset.v], U=ui.setup; U.gear=cleanGearSet(U.gear.id,clone(P)); U.tpl=t.dataset.v; eqReset(); render(); } break;
     case 'sutog': { const nm=$('#sugname'), g=ui.setup.gear; if(nm) g.name=nm.value; eqKeep(t.dataset.v); gearPut(g,t.dataset.v,!hasEq(g,t.dataset.v)); render(); } break;
     case 'sukeep': ui.setup.keep=t.dataset.v==='1'; render(); break;
@@ -726,16 +696,16 @@ document.addEventListener('click',e=>{
     case 'foodmeal': if(ui.food){ ui.food.meal=t.dataset.v||'snk'; openFoodLogger(ui.food.d,ui.food.tab); } break;
     case 'foodmult': if(ui.food){ ui.food.mult=+t.dataset.v||1; openFoodLogger(ui.food.d,ui.food.tab); } break;
     case 'foodadd': if(ui.food){ const f=FOODS[+t.dataset.i]; if(f){ const m=ui.food.mult||1; addFoodItem(ui.food.d,{n:m===1?f.n:`${f.n} (${m}×)`,m:ui.food.meal,cal:Math.round(f.cal*m),p:Math.round(f.p*m),c:Math.round(f.c*m),f:Math.round(f.f*m),qty:m}); } } break;
-    case 'foodrec': if(ui.food){ const f=recentFoods()[+t.dataset.i]; if(f){ const m=ui.food.mult||1; addFoodItem(ui.food.d,{n:f.n,m:ui.food.meal,cal:Math.round(f.cal*m),p:Math.round(f.p*m),c:Math.round(f.c*m),f:Math.round(f.f*m),qty:m}); } } break;
+    case 'foodrec': if(ui.food){ const f=recentFoods()[+t.dataset.i]; if(f){ const m=ui.food.mult||1; addFoodItem(ui.food.d,{n:f.n,m:ui.food.meal,cal:Math.round(foodCal(f)*m),p:Math.round(f.p*m),c:Math.round(f.c*m),f:Math.round(f.f*m),qty:m}); } } break;
     case 'foodcust': if(ui.food){ const n=($('#fcn')&&$('#fcn').value.trim())||'Quick entry', p=Math.max(0,parseFloat($('#fcp')&&$('#fcp').value)||0), c=Math.max(0,parseFloat($('#fcc')&&$('#fcc').value)||0), f=Math.max(0,parseFloat($('#fcf')&&$('#fcf').value)||0);
       const rawCal=parseFloat($('#fccal')&&$('#fccal').value), cal= !isNaN(rawCal)&&rawCal>=0? Math.round(rawCal): Math.round(p*4+c*4+f*9);
-      if(cal>0||p>0||c>0||f>0){ addFoodItem(ui.food.d,{n,m:ui.food.meal,cal,p,c,f,qty:1}); ui.food.tab='log'; openFoodLogger(ui.food.d,'log'); } else toast('Enter calories, or at least one of protein, carbs or fat.'); } break;
+      if(cal>0||p>0||c>0||f>0){ addFoodItem(ui.food.d,{n,m:ui.food.meal,cal,p,c,f,qty:1}); ui.food.tab='log'; openFoodLogger(ui.food.d,'log'); } else toast(calFood()? 'Enter calories, or at least one of protein, carbs or fat.': 'Enter at least one of protein, carbs or fat.'); } break;
     case 'fooddel': removeFoodItem(t.dataset.d2||ui.date, t.dataset.fid); break;
     case 'wateradd': addWaterOz(t.dataset.d2||ui.date, +t.dataset.oz||8); break;
     case 'dietmode': { const v=t.dataset.v; if(['off','simple','full'].includes(v)){ const u=snapshot(); S.prof.dietMode=v; persist(); render(); toast(v==='off'? 'Daily calories are off.': v==='simple'? 'Daily calories: calories and protein.': 'Daily calories: calories, protein, carbs and fat.',u); } } break;
-    case 'wlog': { const inp=$('#winp'); const raw=inp? parseFloat(inp.value): NaN; if(!isNaN(raw)) logWeighIn(fromU(raw)); } break;
+    case 'wlog': { const inp=$('#winp'); logWeighIn(fromU(inp? parseFloat(inp.value): NaN)); } break;
     case 'wdel': { const dt=t.dataset.d2; if(dt&&Array.isArray(S.weighIns)){ const u=snapshot(); S.weighIns=S.weighIns.filter(x=>x.d!==dt); persist(); render(); toast('Weigh-in removed.',u); } } break;
-    case 'sunext': setupRead(); suStep(ui.setup,1); render(); window.scrollTo(0,0); break;
+    case 'sunext': { const bad=setupRead(); if(bad){ toast(bad); break; } } suStep(ui.setup,1); render(); window.scrollTo(0,0); break;
     case 'suback': setupRead(); suStep(ui.setup,-1); render(); window.scrollTo(0,0); break;
     case 'sudone': setupRead(); finishSetup(); break;
     case 'suskip': S.prof.done=1; delete S.prof.legacy; ui.setup=null; persist(); render(); break;
@@ -782,8 +752,9 @@ document.addEventListener('click',e=>{
   document.addEventListener('pointerup',up); document.addEventListener('pointercancel',up);
   document.addEventListener('click',e=>{ if(performance.now()<block&&e.target.closest&&e.target.closest('.lvp')){ e.preventDefault(); e.stopPropagation(); } },true); }
 // minutes sliders: the number and hint follow your finger; the plan updates when you let go
-// a due date or birth date in the life stage editor; and in setup, picking sex shows or hides that editor
-document.addEventListener('change',e=>{ const r=e.target; if(r.id==='susex'&&ui.setup){ setupRead(); render(); return; }
+// a due date or birth date in the life stage editor
+// (your size or sex, typed in setup: the pictures to choose from follow it right away)
+document.addEventListener('change',e=>{ const r=e.target; if(ui.setup&&r.closest('.subody .bgrid')){ const bad=setupRead(); if(bad) toast(bad); else render(); return; }
   if(!r.dataset||!r.dataset.lfo) return; const f=r.dataset.f, v=DATERE.test(r.value)? r.value: ''; if(!['due','born'].includes(f)) return;
   if(r.dataset.lfo==='su'){ const d=ui.setup&&ui.setup.d; if(!d) return; setupRead(); (d.life2||(d.life2=lifeDraft(S.prof)))[f]=v; render(); }
   else { const L=lifeDraft(S.prof); L[f]=v; lifeSave(L); render(); reSheet(openLifeStage); } });
@@ -822,7 +793,6 @@ document.addEventListener('change',e=>{
   else if(a==='seniormode'){ const u=snapshot(); const age=+S.prof.age||0; if(t.checked){ S.prof.seniorMode=1; S.prof.seniorOff=0; } else { S.prof.seniorMode=0; S.prof.seniorOff=age>=60?1:0; } unlockUpcoming(); persist(); render(); toast(t.checked?'Senior Mode on.':'Senior Mode off.',u); }
   else if(a==='dxnewgear'){ const d=t.dataset.d2||ui.adjD||ui.date, on=t.checked?1:0, u=snapshot(); setDx(d,'newGear',on?null:0); render(); reSheet(()=>openTodayAdj(d)); toast(on?'Prioritizing newly available gym gear for unstarted lifts.':'Keeping your usual baseline lifts today.',u); }
   else if(a==='eqnewgear'){ if(ui.eq){ ui.eq.newGear=t.checked?1:0; reSheet(()=>openEquip(ui.eq.d)); } }
-  else if(a==='lgoal'){ S.light.goal=t.checked; persist(); render(); }
   else if(a==='l4'){ S.light.every4=t.checked; if(t.checked&&!AUTO()) S.light.start=wkStart(todayISO()); persist(); render(); reTop(); }
   else if(a==='libfit'){ ui.libAll=!t.checked; render(); }
   else if(a==='woname'){ const L=S.loadouts[t.dataset.lo]; if(L){ L.name=(t.value.trim()||L.name).slice(0,24); persist(); render(); } }
@@ -830,16 +800,17 @@ document.addEventListener('change',e=>{
   else if(a==='tplname'){ const T=S.weeks[t.dataset.w]; if(T){ T.name=(t.value.trim()||T.name).slice(0,24); persist(); render(); } }
   else if(a==='daylight'){ const dt=t.dataset.d2, r=planOf(dt), u=snapshot(); S.overrides[dt]={lo:r.lo, light:t.checked?1:0}; persist(); render(); reSheet(()=>openDay(dt)); toast(`${nice(dt)} ${t.checked?'is a light day':'is back to full sets'}.`,u); }
   else if(t.id==='loname'){ const v=t.value.trim().slice(0,24); if(v){ loEdit(g=>{ g.name=v; if(g.icon==='custom') g.icon=guessIcon(v); }); } }
-  else if(t.id==='bfpct'||t.id==='bwaist'||t.id==='bneck'||t.id==='bhip') buildInput(t);
+  else if(t.id==='bfpct'||t.id==='bwaist'||t.id==='bneck'||t.id==='bhip') buildInput(t,true);
   else if(a==='bkfile'&&t.files&&t.files[0]){ t.files[0].text().then(restoreBackup); }
   else if(t.closest('.buildc')) saveBody();
 });
 // typing a body fat % or tape measurement (waist, neck, hip): the figure follows as you type
-function buildInput(t){ if(t.id==='bfpct'){ const v=parseFloat(t.value); if(v>=3&&v<=60){ S.body.bf=Math.round(v*10)/10; S.body.bfm='pct'; bodyChanged(true); } return; }
-  let v=parseFloat(t.value); if(S.unit==='kg') v/=2.54;
-  if(t.id==='bwaist'&&v>=20&&v<=70){ S.body.waistIn=Math.round(v*4)/4; if(S.body.bfm!=='navy') S.body.bfm='waist'; bodyChanged(true); }
-  else if(t.id==='bneck'&&v>=9&&v<=30){ S.body.neckIn=Math.round(v*4)/4; S.body.bfm='navy'; bodyChanged(true); }
-  else if(t.id==='bhip'&&v>=24&&v<=75){ S.body.hipIn=Math.round(v*4)/4; S.body.bfm='navy'; bodyChanged(true); } }
+function buildInput(t,done){ const k={bfpct:'bf',bwaist:'waist',bneck:'neck',bhip:'hip'}[t.id]; let v=parseFloat(t.value); if(k!=='bf'&&S.unit==='kg') v/=2.54;
+  // (done: they've finished typing, so a size that can't be right is asked for again)
+  if(!sizeOk(k,v)){ if(done&&t.value.trim()) toast(sizeAsk(k)); return; }
+  if(k==='bf'){ S.body.bf=Math.round(v*10)/10; S.body.bfm='pct'; }
+  else { S.body[k+'In']=Math.round(v*4)/4; if(k!=='waist') S.body.bfm='navy'; else if(S.body.bfm!=='navy') S.body.bfm='waist'; }
+  bodyChanged(true); }
 document.addEventListener('input',e=>{ const t=e.target;
   if(t.id==='bfpct'||t.id==='bwaist'||t.id==='bneck'||t.id==='bhip'){ clearTimeout(buildInput.t); buildInput.t=setTimeout(()=>buildInput(t),250); return; }
   if(t.id==='actq'&&ui.act){ ui.act.q=t.value; const el=$('#actlist'); if(el) el.innerHTML=actGridHTML(ui.act.d,ui.act.q); return; }
@@ -848,7 +819,6 @@ document.addEventListener('input',e=>{ const t=e.target;
   if(t.id==='pq'){ ui.libQ=t.value; $('#plist').innerHTML=pickList(); }
   else if(t.id==='eqq'){ ui.eqq=t.value; eqDraw(); }
   else if(t.id==='lq'){ ui.libQ=t.value; $('#lres').innerHTML=libResults(); } });
-document.addEventListener('submit',e=>{ if(e.target.id==='rnf'){ e.preventDefault(); const L=S.loadouts[e.target.dataset.lo], v=$('#rnv').value.trim().slice(0,24); if(L&&v){ L.name=v; persist(); } closeAll(); render(); } });
 $('#sheet').addEventListener('click',e=>{ if(e.target.id==='sheet') closeAll(); });
 // an address typed by hand: a tab, or a page from the Menu with the Menu under it
 function route(){ let h=location.hash.slice(1); h={home:'today',train:'plan',health:'progress',workout:'today',week:'plan',stats:'plan',month:'progress',settings:'prefs'}[h]||h; ui.nav= PAGE_N[h]? [{v:'menu'}]: []; ui.sub=0; ui.view= VIEWS[h]&&h!=='sub'? h: 'today'; ui.live=null; NAV.p=0;
@@ -867,8 +837,7 @@ function bootData(){
     BUILD=calcBuild(S.body,false); GENV++; console.error('Spotter could not open your saved data; it is kept safe on this device.', e); };
   if(LOADERR){ try{ S=sanitize(JSON.parse(LOADRAW)); LOADERR=null; }catch(e){ return fail(e); } }
   HOLDSAVE=true;
-  try{ if(LOADRAW){ const raw=JSON.parse(LOADRAW), had=loggedDays(raw), kept=loggedDays(S);
-         if((raw.prof&&raw.prof.done&&!S.prof.done)||(had>=3&&kept<had/2)) throw new Error(`Saved data lost most of its workouts while loading (${kept} of ${had} days)`); }
+  try{ if(LOADRAW){ const m=lostIn(JSON.parse(LOADRAW),S); if(m) throw new Error(m); }
        migrateMode(); freezePast(); claimUnlocks(); }
   catch(e){ return fail(e); }
   HOLDSAVE=false; BUILD=calcBuild(S.body,false); GENV++;
@@ -878,7 +847,11 @@ bootData(); applyLook();
 // its stopwatch stopped where it was when the app was last open
 ui.view='today'; navSync();
 for(const d of [addD(todayISO(),-1),todayISO()]){ const X=(S.progress[d]||{}).xt; if(X&&X.c){ X.t[X.c]=Math.max(0,Math.floor((Math.min(Date.now(),Math.max(X.sn||0,S.updatedAt||0,X.at))-X.at)/1000)); X.c=''; X.at=0; delete X.sn; } }
-if(!S.prof.done) startSetup(); else { render(); window.scrollTo(0,0); }
-initDb();
+// the first screen. Saved data that loaded but can't be shown gets the same way out as data that can't be read: it's kept
+// exactly as it was stored, and Home says so. Never an empty page
+const firstDraw=()=>{ if(!S.prof.done) startSetup(); else { render(); window.scrollTo(0,0); } };
+try{ firstDraw(); }
+catch(e){ if(!LOADRAW||LOADERR) throw e; LOADERR=e; try{ localStorage.setItem(KEY,LOADRAW); }catch(_){} keepRescue(LOADRAW); console.error('Spotter could not show your saved data; it is kept safe on this device.', e);
+  S=sanitize(null); BUILD=calcBuild(S.body,false); GENV++; ui.setup=null; LASTV=''; applyLook(); firstDraw(); }
 // local testing only: lets the test scripts read app state when the page is opened from a file
 if(location.protocol==='file:') window.__t=c=>eval(c);

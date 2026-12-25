@@ -1,4 +1,5 @@
-import re
+# Joins src/, the font and the 3D library into dist/index.html: one file with everything in it, so it loads nothing from the web.
+import base64
 t=open('src/index.tpl.html').read()
 # disc and stage come before core: core reads your saved data while loading, and checks it against their lists (DISC, SPORT, LSTAGE)
 APP=['icons','disc','stage','lists','core','plan','coach','auto','modes','loads','burn','appview','autopilot','impact','gearfx','looks','locker','edit','menu','planner','builder','build','today','queue','recov','loadouts','gearset','views','body','missed','change','health','activity','food','events']
@@ -13,6 +14,12 @@ parts={'DATA':'\n'.join(open('src/'+f).read() for f in DATA_FILES),
        'APP':'\n'.join(open('src/app/%s.js'%f).read() for f in APP),
        'THEME':'\n'.join(open('src/'+f).read() for f in ('theme.css','fighero.css','looks.css','screens.css'))}
 for f in ('anim_gym.js','anim_skills_kb.js','anim_next.js','anim_cardio.js','anim_reach.js'): parts['DATA']+='\n'+open('src/'+f).read()   # animation clips: after every data file, before core.js stubs moves with none; anim_gym.js first (it holds the shared helpers)
-for k,v in parts.items(): t=t.replace('/*%s*/'%k, v)
+# the font (Archivo, one variable file for every weight and width) and the 3D library, kept in vendor/. build_app.py serves both as files of their own
+FONT='vendor/fonts/archivo-latin-standard-normal.woff2'; parts['THREE']=open('vendor/three.min.js').read()
+assert '</script' not in parts['THREE'].lower()
+parts['FONT']="@font-face{font-family:'Archivo';font-style:normal;font-weight:100 900;font-stretch:62% 125%;font-display:swap;src:url(data:font/woff2;base64,"+base64.b64encode(open(FONT,'rb').read()).decode()+") format('woff2')}"
+for k,v in parts.items():
+    assert t.count('/*%s*/'%k)==1, k
+    t=t.replace('/*%s*/'%k, v)
 open('dist/index.html','w').write(t)
 print(len(t), 'bytes')

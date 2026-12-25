@@ -6,6 +6,8 @@
      2 accents   --accent (tabs, picked things, sliders, switches) with --accent-ink for words and --on-accent on top of it,
                  --hi for a number worth a look, --cta-1 -2 -ink for the workout's big button and --fuel-1 -2 -ink for food's
      3 split     --g-push --g-pull --g-legs --g-core
+     3b on a light theme only: --sa --sb --sc, how strong the see-through words are, and --deep, how much of its own colour a
+                 coloured word keeps (the rest is ink)
      4 the same in every theme: the four parts of a workout (theme.css, [data-phase]) and --good, the green that only ever
                  means done, a new best, or gear you have
    Any element can carry data-theme to show another theme inside it: that's how the locker draws its cards. */
@@ -25,11 +27,12 @@
   --cta-1:#FFB770;--cta-2:#FF8A4F;--cta-ink:#2A0F02;--cta-glow:#FF7A33;--fuel:#D9C27A;--fuel-1:#EBD694;--fuel-2:#CDAE5E;--fuel-ink:#251A02;
   --g-push:#FF9276;--g-pull:#9DB9D9;--g-legs:#D79BB8;--g-core:#F0C26E}
 [data-theme=daylight]{color-scheme:light;--canvas:#EEF0F8;--surface:#FFFFFF;--raise:#E6E9F5;--well:#E9ECF6;--nav:#FFFFFF;--sheet-bg:#FFFFFF;
-  --ink:#15172E;--ink-2:#3A3E5C;--mut:#585D7C;--ov:#262B57;--sh:#5A6288;--ambient-1:#B9A8FF;--ambient-2:#9CC7FF;--hair:rgb(38 43 87 / .13);
+  --ink:#15172E;--ink-2:#363A57;--mut:#4E5372;--ov:#262B57;--sh:#5A6288;--ambient-1:#B9A8FF;--ambient-2:#9CC7FF;--hair:rgb(38 43 87 / .13);
   --accent:#4F46DD;--accent-ink:#4038BE;--on-accent:#FFFFFF;--hi:#7A2FB5;--hi-ink:#6A259F;
   --cta-1:#5B4FF0;--cta-2:#4338CA;--cta-ink:#FFFFFF;--cta-glow:#8F86F5;--fuel:#0B6E86;--fuel-1:#0E7C95;--fuel-2:#0A5F78;--fuel-ink:#FFFFFF;
   --g-push:#C43D5C;--g-pull:#2C66C9;--g-legs:#7A45CC;--g-core:#96660A;
-  --good:#0B7D50;--good-ink:#0A6A45;--on-good:#FFFFFF;--warn:#C0402E;--warn-ink:#A33323;--ph-warm:#8F6800;--ph-lift:#A82034;--ph-cardio:#B04A04;--ph-cool:#0B6696;--ph-cool-ink:#0B6696}
+  --good:#0B7D50;--good-ink:#085E3C;--on-good:#FFFFFF;--warn:#C0402E;--warn-ink:#A33323;--ph-warm:#7D5B00;--ph-cardio:#9C4103;--ph-cool:#0B6696;--ph-cool-ink:#0B6696;
+  --sa:93%;--sb:86%;--sc:82%;--deep:.62}
 [data-theme=ultraviolet]{--canvas:#0B0416;--surface:#1A0F2C;--raise:#2D1B4A;--well:#0E061B;--nav:#10071E;--sheet-bg:#180D29;
   --ink:#F8F0FF;--ink-2:#DCCBEF;--mut:#B49FCB;--ambient-1:#8A1BE6;--ambient-2:#2B1BD6;
   --accent:#D08BFF;--accent-ink:#E0B0FF;--on-accent:#260540;--hi:#9BE8FF;--hi-ink:#C2F1FF;
@@ -57,6 +60,9 @@
    is the only place they're written). On the dark they get brighter with work, on Daylight they get deeper: every stop is at
    least 3 to 1 on the map's own backdrop. That backdrop (--map-bg) is a neutral dark stone with 7% of the theme at the edge and
    none in the middle, and muscles that haven't worked are slate (--map-rest), so any theme goes with any heat. */
+/* the same in every theme: words on a bright colour (the day's-work scale), the small sun and moon on a finished day, and the
+   dark that goes behind a sheet */
+:root{--on-bright:#0B0E22;--sun:#E2B65A;--sun-far:#8F9DE0;--sun-pale:#F4EBD0;--scrim:rgb(5 6 20 / .6);--scrim-2:rgb(6 8 24 / .78)}
 :root,[data-theme]{--map-in:#1B1D23;--map-bg:radial-gradient(80% 66% at 50% 44%,var(--map-in),color-mix(in srgb,var(--accent) 7%,#0C0D10));--map-rest:#4B515E;--map-sil:#2B2E36;--map-line:#101116;--map-pick:#C6CCD8;--map-floor:#24272E}
 [data-theme=daylight]{--map-in:#F8F9FB;--map-bg:radial-gradient(80% 66% at 50% 44%,var(--map-in),color-mix(in srgb,var(--accent) 6%,#E8EAEF));--map-rest:#A9AFBC;--map-sil:#D3D7DF;--map-line:#F8F9FB;--map-pick:#5C6476;--map-floor:#FFFFFF}
 [data-heat=classic-ember]{--heat-1:#B54A34;--heat-2:#E0592F;--heat-3:#FF8F3A;--heat-4:#FFC94D}

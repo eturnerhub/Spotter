@@ -6,18 +6,20 @@
    TYPE Archivo throughout. Titles and numbers set a touch narrow at a firm weight; reading text at its normal width.
    Rules are prefixed with :root so they sit above the older layers without !important. */
 :root{--good:#43DE9A;--good-ink:#8FF0C3;--on-good:#05301C;--warn:#FF8A7A;--warn-ink:#FFB3A8;--ov:#FFFFFF;--sh:#000000;
---ph-warm:#F2C94C;--ph-lift:#E65363;--ph-cardio:#F28430;--ph-cool:#4EC3F7;--ph-cool-ink:#8AD9FC;
+--ph-warm:#F2C94C;--ph-cardio:#F28430;--ph-cool:#4EC3F7;--ph-cool-ink:#8AD9FC;
 --disp:'Archivo','Archivo Variable',system-ui,-apple-system,'Segoe UI',sans-serif;--dstr:94%;--body:'Archivo','Archivo Variable',system-ui,-apple-system,'Segoe UI',sans-serif}
 :root:not([data-theme=daylight]){color-scheme:dark}
 :root,[data-theme]{--bg:var(--canvas);--card:var(--surface);--card2:var(--raise);--cardb:transparent;--pan:var(--surface);--floor:var(--surface);
+--soft-1:color-mix(in srgb,var(--ov) var(--sa,86%),transparent);--soft-2:color-mix(in srgb,var(--ov) var(--sb,72%),transparent);--soft-3:color-mix(in srgb,var(--ov) var(--sc,62%),transparent);
 --sel:color-mix(in srgb,var(--accent) 24%,var(--surface));--line:color-mix(in srgb,var(--ov) 11%,transparent);
 --mint:var(--accent);--mintink:var(--on-accent);--mint2:var(--accent-ink);--minttint:color-mix(in srgb,var(--accent) 16%,transparent);
 --volt:var(--hi);--voltink:var(--cta-ink);--gold:var(--hi);--navy:var(--surface);--navy2:var(--raise);
 --goodt:color-mix(in srgb,var(--good) 14%,transparent);--sand:color-mix(in srgb,var(--hi) 13%,transparent);--sandink:var(--hi-ink);--coral:color-mix(in srgb,var(--warn) 15%,transparent);--coralink:var(--warn-ink);--red:var(--warn);
---g-warm:var(--ph-warm);--g-cardio:var(--ph-cardio);--g-cool:var(--ph-cool);--k-up:var(--accent-ink);--k-rest:var(--raise);
---coach:var(--card2);--coachline:transparent;--shadow:0 14px 34px color-mix(in srgb,var(--sh) 26%,transparent);
---mbase:var(--map-rest);--sil:var(--map-sil);--wall:var(--raise);--wall2:var(--surface);--wall3:var(--well);
---pg:var(--accent);--pg2:var(--accent-ink)}
+--g-warm:var(--ph-warm);--k-up:var(--accent-ink);--k-rest:var(--raise);
+--shadow:0 14px 34px color-mix(in srgb,var(--sh) 26%,transparent);
+--mbase:var(--map-rest);--sil:var(--map-sil);--wall:var(--raise);--wall3:var(--well);
+--pg:var(--accent)}
+:root ::placeholder{color:var(--mut);opacity:1}
 :root body{font-family:'Archivo','Archivo Variable',system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--ink)}
 
 /* ===================== the four parts of a session =====================
@@ -36,9 +38,9 @@
    These are the same in every theme. --phase-ink-light is the ink for a light background: Daylight switches to it. */
 [data-phase]{--phase-btn-fg:#FFFFFF;--phase-chip:rgba(0,0,0,.26);--phase-solid:var(--phase-accent);--phase-glow:var(--phase-accent);
   --phase-surface:color-mix(in srgb,var(--phase-accent) 18%,transparent);--phase-border:color-mix(in srgb,var(--phase-accent) 44%,transparent)}
-:is([data-phase=warmup],.g-warm,.f-warm,.shin:has(.gw.f-warm)){--phase-accent:#F2C94C;--phase-glow:#E5A924;--phase-ink:#F7D978;--phase-ink-light:#8F6800;--phase-btn-fg:#1B1506;--phase-chip:rgba(255,255,255,.36);--phase-tint:rgb(242 201 76 / .08)}
+:is([data-phase=warmup],.g-warm,.f-warm,.shin:has(.gw.f-warm)){--phase-accent:#F2C94C;--phase-glow:#E5A924;--phase-ink:#F7D978;--phase-ink-light:#7D5B00;--phase-btn-fg:#1B1506;--phase-chip:rgba(255,255,255,.36);--phase-tint:rgb(242 201 76 / .08)}
 [data-phase=lifting]{--phase-accent:#E65363;--phase-glow:#D6384E;--phase-ink:#F48A96;--phase-ink-light:#A82034;--phase-solid:#C93A4B;--phase-tint:rgb(230 83 99 / .11)}
-:is([data-phase=cardio],.g-cardio,.f-cardio,.shin:has(.gw.f-cardio)){--phase-accent:#F28430;--phase-glow:#E06214;--phase-ink:#FAA868;--phase-ink-light:#B04A04;--phase-btn-fg:#241003;--phase-chip:rgba(255,255,255,.34);--phase-tint:rgb(242 132 48 / .11)}
+:is([data-phase=cardio],.g-cardio,.f-cardio,.shin:has(.gw.f-cardio)){--phase-accent:#F28430;--phase-glow:#E06214;--phase-ink:#FAA868;--phase-ink-light:#9C4103;--phase-btn-fg:#241003;--phase-chip:rgba(255,255,255,.34);--phase-tint:rgb(242 132 48 / .11)}
 :is([data-phase=cooldown],.g-cool,.f-cool,.shin:has(.gw.f-cool)){--phase-accent:#4EC3F7;--phase-glow:#1E9CE0;--phase-ink:#8AD9FC;--phase-ink-light:#0B6696;--phase-btn-fg:#071A26;--phase-chip:rgba(255,255,255,.36);--phase-tint:rgb(78 195 247 / .09)}
 /* the finish isn't a part of the session: the app's own gold */
 [data-phase=finish]{--phase-accent:#FFD166;--phase-glow:#E5A924;--phase-ink:#FFD166;--phase-ink-light:#7A5410;--phase-btn-fg:#2A1B00;--phase-chip:rgba(255,255,255,.36);--phase-tint:rgb(255 209 102 / .09)}
@@ -49,8 +51,8 @@
 .phb>em{font-style:normal;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
 
 /* type: titles and numbers in Archivo, slightly narrow, never in capitals by force */
-:root :is(h1,.hero h1,.pht h1,.tt h1,.fin h2,.bhd .tname,.lohd h1){font-family:var(--disp);font-stretch:var(--dstr);font-weight:700;letter-spacing:.005em}
-:root :is(.dchip b,.wd b,.pchip b,.gfacts dt,.stl b,.ld b,.cdh b,.eyebrow,.stp small,.gbadge,.role,.xn2 small,.pey,.dowpick small,h4.mon,.tday b,.bfig figcaption b,.sgp h4,.s-ph,.s-sets,.slab,.bprev figcaption){text-transform:none;letter-spacing:.005em}
+:root :is(h1,.hero h1,.fin h2,.bhd .tname,.lohd h1){font-family:var(--disp);font-stretch:var(--dstr);font-weight:700;letter-spacing:.005em}
+:root :is(.dchip b,.pchip b,.gfacts dt,.ld b,.cdh b,.stp small,.gbadge,.role,.xn2 small,.dowpick small,h4.mon,.tday b,.bfig figcaption b,.sgp h4,.s-sets,.slab,.bprev figcaption){text-transform:none;letter-spacing:.005em}
 :root :is(.kpis b,.selv b,.sv,.nums b,.bnums b){font-family:var(--disp);font-stretch:var(--dstr);font-weight:700;letter-spacing:.01em}
 
 /* surfaces: no borders; a section is a lit panel, and what sits inside it is a raised tile */
@@ -60,7 +62,7 @@
 :root .ttl h3,:root .ttl h2{font-family:var(--disp);font-stretch:var(--dstr);font-weight:700;font-size:24px;line-height:1;letter-spacing:.005em;color:var(--tt,var(--ink))}
 :root .ttl small{font-size:14px;color:var(--mut);font-weight:500;margin-top:4px}
 /* a title's tone only colours its small icon */
-:root :is(.t-ac,.t-gold,.t-good,.t-push,.t-pull,.t-legs,.t-plain){--tt:var(--accent-ink);--tb:var(--minttint)}
+:root :is(.t-ac,.t-gold,.t-good,.t-legs,.t-plain){--tt:var(--accent-ink);--tb:var(--minttint)}
 
 /* controls */
 :root .btn{border:0;border-radius:14px;background:var(--card2);color:var(--ink);font-weight:700}
@@ -98,8 +100,6 @@
 /* ---------- Today ---------- */
 :root .tab[aria-current=page] svg{background:transparent;color:var(--pg);padding:2px 12px}
 :root .hero{background:var(--card);border:0}
-:root .hero.lit{background:radial-gradient(110% 70% at 12% 34%,color-mix(in srgb,var(--ga) 34%,transparent),transparent 62%),radial-gradient(90% 60% at 92% 50%,color-mix(in srgb,var(--gb) 24%,transparent),transparent 62%),var(--card);border-radius:30px;padding:20px 18px 18px;box-shadow:var(--shadow)}
-:root .hero .eyebrow{color:var(--mut);font-size:15px;font-weight:600;letter-spacing:0}
 :root .hero h1{font-size:clamp(46px,15.2vw,64px);line-height:.86;margin:4px 0 14px;color:var(--ink)}
 
 :root .hero .hmus li{font-size:17px}
@@ -116,18 +116,15 @@
 :root :is(.g-warm,.g-cardio,.g-cool){--gc:var(--phase-ink)}
 
 /* no grey outlines anywhere: shapes are told apart by fill and light. Selected states keep their coloured edge. */
-:root :where(.card,.iconb,.chip,.search,.field input,.opt,.gearpill,.win,.xt,.sarr,.sdot,.qedit,.alist li,.pchip,.locard,.ed select,.excard,.gcard,.bgrid input,.bgrid select,.bopt,.lod,.hero,.locls,.slot,.tpl,.msrc li,.madd li,.cday,.ins,.dowpick button,.bway,.mix,.eqo,.designer,.stile,.kpis li,.s-card,.s-timer,.qadd,.sreset,.bnext,.bpic){border-color:transparent}
+:root :where(.card,.iconb,.chip,.search,.field input,.opt,.win,.xt,.sarr,.sdot,.qedit,.alist li,.pchip,.ed select,.excard,.bgrid input,.bgrid select,.bopt,.lod,.hero,.locls,.slot,.tpl,.msrc li,.madd li,.cday,.ins,.dowpick button,.bway,.mix,.eqo,.designer,.stile,.kpis li,.qadd,.sreset,.bnext,.bpic){border-color:transparent}
 
 /* coach notes: each kind of note has its own light */
 :root .cnotes .crow{border:0;border-radius:20px;background:var(--card2)}
-:root .cnotes .crow.k-week{background:radial-gradient(120% 120% at 0% 0%,color-mix(in srgb,var(--hi) 16%,transparent),transparent 60%),var(--card2)}
-:root .cnotes .crow.k-tip{background:radial-gradient(120% 120% at 0% 0%,color-mix(in srgb,var(--g-legs) 18%,transparent),transparent 60%),var(--card2)}
-:root .cnotes .crow.k-good{background:radial-gradient(120% 120% at 0% 0%,color-mix(in srgb,var(--good) 16%,transparent),transparent 60%),var(--card2)}
-:root .cnotes .crow.k-miss,:root .cnotes .crow.k-rest{background:radial-gradient(120% 120% at 0% 0%,color-mix(in srgb,var(--accent) 18%,transparent),transparent 60%),var(--card2)}
+:root .cnotes .crow.k-miss{background:radial-gradient(120% 120% at 0% 0%,color-mix(in srgb,var(--accent) 18%,transparent),transparent 60%),var(--card2)}
 :root .crow p{color:var(--ink-2)}
 
 /* selected things are filled with light instead of outlined */
-:root :is(.opt.on,.bopt.on,.locls.on,.slot.on,.tpl.on,.cday.on,.mix.on,.stile.on,.gcard.on){border-color:transparent;box-shadow:none;background:radial-gradient(130% 150% at 0% 0%,color-mix(in srgb,var(--accent) 38%,transparent),transparent 62%),var(--sel)}
+:root :is(.opt.on,.bopt.on,.locls.on,.slot.on,.tpl.on,.cday.on,.mix.on,.stile.on){border-color:transparent;box-shadow:none;background:radial-gradient(130% 150% at 0% 0%,color-mix(in srgb,var(--accent) 38%,transparent),transparent 62%),var(--sel)}
 :root :is(.eqo.on){border-color:transparent;box-shadow:none;background:radial-gradient(130% 150% at 0% 0%,color-mix(in srgb,var(--good) 26%,transparent),transparent 62%),var(--sel)}
 :root .slot.on .tick,:root .slot .tick{border-color:transparent}
 :root .slot .tick{background:var(--well)}
@@ -146,11 +143,10 @@
 /* lists inside panels: spacing instead of rules */
 :root :is(.xlist li,.vlist li,.kpis li,.bnums,.xlist,.dprev,.lod,.fin){border-color:transparent}
 
-:root .s-card .cue{border-color:transparent}
 /* the exercise guide: muscle chips in the heat colours, lit on the dark */
 :root .mchip{border:0;color:var(--ink)}
 
-:root .mchip small{font-size:12px;font-weight:600;opacity:.75;margin-left:3px}
+:root .mchip small{font-size:12px;font-weight:500;margin-left:3px}
 
 /* ---------- the workout ---------- */
 :root .s-band{background:radial-gradient(90% 150% at 100% 0%,color-mix(in srgb,var(--accent) 24%,transparent),transparent 55%),radial-gradient(70% 120% at 0% 0%,color-mix(in srgb,var(--hi) 10%,transparent),transparent 60%),#171B42;box-shadow:0 12px 30px color-mix(in srgb,var(--sh) 35%,transparent);border-radius:0 0 28px 28px}
@@ -161,7 +157,6 @@
 :root .ses .xt.on .xl{color:var(--mintink)}
 :root .ses .xt.on .xn{background:var(--mintink);color:var(--mint)}
 :root .ses .xt.fint.on{background:var(--volt)}:root .ses .xt.fint.on .xl{color:var(--voltink)}
-:root .s-ex{font-family:var(--disp);font-stretch:var(--dstr);font-weight:700;font-size:clamp(29px,8.4vw,37px);line-height:1;letter-spacing:.005em}
 
 :root .s-fig .vseg{background:var(--well)}
 :root .s-fig .vseg button[aria-pressed=true]{background:var(--mint);color:var(--mintink)}
@@ -169,7 +164,6 @@
 :root .sdot.on{background:color-mix(in srgb,var(--good) 18%,transparent);color:var(--good)}
 :root .sdot.cur{background:var(--mint);color:var(--mintink)}
 :root .sdot.nx{border:0;background:color-mix(in srgb,var(--accent) 20%,transparent);color:var(--accent-ink)}
-:root .s-timer{border:0;background:var(--card)}
 
 /* ---------- Exercises ---------- */
 
@@ -180,8 +174,6 @@
 
 :root .excard{background:var(--card);box-shadow:none;border-radius:20px}
 :root .excard .athumb,:root .excard .figsvg{background:radial-gradient(circle at 50% 62%,color-mix(in srgb,var(--fc,var(--mint)) 42%,transparent),transparent 72%),var(--well)!important;border-radius:16px}
-
-/* ---------- Profile: who you are, as a scoreboard ---------- */
 
 /* ---------- Body ---------- */
 :root details.more{margin-top:8px}
@@ -225,8 +217,6 @@
 
 :root .ttl h3,:root .ttl h2{font-size:18px}
 
-:root .s-ex{font-size:clamp(22px,6.4vw,27px)}
-
 :root .s-tt b{font-size:22px}
 
 :root .dchip span{font-size:17px}
@@ -237,12 +227,11 @@
 :root .hart .mark{width:84px;height:84px;border-radius:26px}
 :root .hart .mark svg{width:50px;height:50px}
 
-/* zones */
 /* one surface for every card (its light comes from the room behind it), one edge (the finish), and one accent inside */
 :root .card{--tt:var(--accent-ink);background:color-mix(in srgb,var(--surface) 80%,transparent);border:1px solid var(--edge);border-radius:22px;box-shadow:var(--edge-in,none),var(--shadow);margin-bottom:14px}
 :root .card :is(.ttl h2,.ttl h3){color:var(--ink)}
 /* inside a zone: joined, not floating */
-:root .card :is(.crow,.cnotes .crow,.yrow,.gcard,.cwhy .whyl li){background:transparent;border:0;border-radius:0;box-shadow:none}
+:root .card :is(.crow,.cnotes .crow,.yrow,.cwhy .whyl li){background:transparent;border:0;border-radius:0;box-shadow:none}
 
 :root .card :is(.crows,.yr,.whyl)>*+*{border-top:1px solid color-mix(in srgb,var(--tt) 18%,transparent)}
 :root .card :is(.crows,.yr,.whyl){gap:0}
@@ -250,7 +239,7 @@
 :root .card .yrow{padding:9px 2px}
 :root .card .yrow.now{background:color-mix(in srgb,var(--tt) 14%,transparent);border-radius:12px;padding:9px 8px}
 
-:root .card :is(.yrow,.gcard):hover{background:color-mix(in srgb,var(--tt) 8%,transparent)}
+:root .card :is(.yrow):hover{background:color-mix(in srgb,var(--tt) 8%,transparent)}
 
 :root .card .chip:not([aria-pressed=true]),:root .card :is(.ins,.crow) .chip:not([aria-pressed=true]){background:color-mix(in srgb,var(--tt) 12%,var(--card2))}
 :root .card .chip[aria-pressed=true]{background:var(--tt);color:var(--on-accent)}
@@ -283,6 +272,7 @@
 :root .tday.k-rest{background:color-mix(in srgb,var(--ov) 4%,transparent)}
 :root .tday.tdy{box-shadow:inset 0 0 0 2px var(--tt)}
 :root .tday b{text-transform:none;letter-spacing:0;font-size:12.5px}
+:root .tday:not(.k-rest) :is(b,span){color:var(--ink)}
 :root .rotl{margin:2px 0 6px;font-size:15px;line-height:1.7}
 :root .wname2{display:inline-flex;align-items:center;gap:6px;font-weight:800;padding:1px 10px 1px 8px;border-radius:999px;background:color-mix(in srgb,var(--wc) 20%,transparent);white-space:nowrap}
 :root .wname2 i{width:9px;height:9px;border-radius:50%;background:var(--wc)}
@@ -299,9 +289,8 @@
 :root .lfam>h2 small,:root .lmus h3 small{font-family:var(--body);font-stretch:100%;font-size:14px;font-weight:600;color:var(--mut)}
 :root .lmus{--mb:50%;--mh:16%;--mt:80%;border:1.5px solid color-mix(in srgb,var(--fc) var(--mb),transparent);border-radius:22px;padding:12px 12px 4px;margin:0 0 12px;
   background:radial-gradient(120% 80% at 0% 0%,color-mix(in srgb,var(--fc) var(--mh),transparent),transparent 65%),color-mix(in srgb,var(--fc) 4%,var(--surface))}
-:root .lmus h3{display:flex;align-items:center;gap:8px;margin:0 2px 2px;font-family:var(--disp);font-stretch:var(--dstr);font-weight:700;font-size:18px;color:color-mix(in srgb,var(--fc) var(--mt),var(--ink))}
+:root .lmus h3{display:flex;align-items:center;gap:8px;margin:0 2px 2px;font-family:var(--disp);font-stretch:var(--dstr);font-weight:700;font-size:18px;color:color-mix(in srgb,var(--fc) calc(var(--mt)*var(--deep,.88)),var(--ink))}
 :root .lmus h3 i{width:12px;height:12px;border-radius:50%;background:color-mix(in srgb,var(--fc) var(--mt),var(--card2));box-shadow:0 0 10px color-mix(in srgb,var(--fc) var(--mb),transparent)}
-:root .mfn{margin:0 2px 6px;font-size:13.5px;color:var(--mut);line-height:1.4}
 :root .lmus .lgrid{display:grid;gap:0;grid-template-columns:1fr}
 @media(min-width:900px){:root .lmus .lgrid{grid-template-columns:1fr 1fr;column-gap:16px}}
 :root .lmus .excard{background:transparent;border:0;border-radius:0;padding:12px 2px;box-shadow:none}
@@ -310,7 +299,7 @@
 :root .lmus .excard:hover{background:color-mix(in srgb,var(--fc) 7%,transparent)}
 :root .lmus .excard .athumb,:root .lmus .excard .figsvg{background:radial-gradient(circle at 50% 62%,color-mix(in srgb,var(--fc) 40%,transparent),transparent 72%),var(--well)!important}
 :root .helps{display:flex;flex-wrap:wrap;gap:4px;margin:3px 0 2px}
-:root .helps i{font-style:normal;font-size:12.5px;font-weight:700;padding:1px 8px;border-radius:999px;background:color-mix(in srgb,var(--fc) var(--mh),transparent);color:color-mix(in srgb,var(--fc) var(--mt),var(--ink))}
+:root .helps i{font-style:normal;font-size:12.5px;font-weight:700;padding:1px 8px;border-radius:999px;background:color-mix(in srgb,var(--fc) var(--mh),transparent);color:color-mix(in srgb,var(--fc) calc(var(--mt)*var(--deep,.88)),var(--ink))}
 :root .helps::before{content:"Helps";font-size:12.5px;color:var(--mut);margin-right:2px;align-self:center}
 :root .chip.lc::before{background:var(--fc);box-shadow:0 0 8px var(--fc)}
 :root .chip.lc[aria-pressed=true]{background:var(--fc)}
@@ -325,17 +314,6 @@
 :root .setrow{display:flex;gap:6px;flex-wrap:wrap}
 :root .sdot{width:38px;height:38px}
 :root .s-dock .s-go{min-height:52px}
-/* the stage while a timer runs */
-
-:root .t-lead .tdig{color:var(--ink);text-shadow:none;font-size:clamp(56px,17.6vw,80px)}
-:root .t-lead .rf{stroke:var(--ink-2)}
-
-/* changing sides: a short pause in cornflower, like a rest */
-:root .t-sw .rf{stroke:var(--mint)}
-
-:root .t-sw .tdig{color:var(--accent-ink)}
-
-:root .tx{position:absolute;right:6px;top:4px;z-index:1;background:color-mix(in srgb,var(--ov) 8%,transparent);color:var(--mut)}
 
 /* the set editor takes the stage */
 :root .sedit{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:grid;gap:10px;align-content:start;padding:4px 4px 2px}
@@ -377,12 +355,9 @@
 :root .cols>div>.lrow{margin:4px 0 16px}
 /* Body: each workout of the week as a zone in the colour of what it trains */
 :root .f-good{--fc:var(--good)}:root .f-none{--fc:var(--mut)}
-:root .wz .zsh{padding-bottom:4px}
-
-/* coming up and limits: rows, not tiles */
 
 /* ---------- sheets: each one is a zone in its own colour, lit from the top ---------- */
-:root .sheet{background:rgba(5,6,20,.6)}
+:root .sheet{background:var(--scrim)}
 :root .shin{--fc:var(--accent-ink);--sbg:radial-gradient(120% 300px at 0 0,color-mix(in srgb,var(--fc) 16%,transparent),transparent 60%),var(--sheet-bg);
   background:var(--sbg);border:1.5px solid color-mix(in srgb,var(--fc) 45%,transparent);border-bottom:0;box-shadow:0 -10px 50px -10px color-mix(in srgb,var(--fc) 40%,transparent)}
 :root .shh{background:radial-gradient(120% 300px at 0 16px,color-mix(in srgb,var(--fc) 16%,transparent),transparent 60%),var(--sheet-bg)}
@@ -392,9 +367,9 @@
 :root .shin .lbl{color:var(--ink)}
 /* options and choices in sheets: rows split by soft lines; the picked one lights up */
 :root :is(.opts,.bways,.eqopts){display:grid;gap:0}
-:root .shin :is(.opt,.bway,.eqo){background:transparent;border:0;border-radius:14px;border-top:1px solid color-mix(in srgb,var(--fc) 16%,transparent);padding:12px 8px;box-shadow:none}
+:root .shin :is(.opt,.bway,.eqo){background:transparent;border:0;border-radius:0;border-top:1px solid color-mix(in srgb,var(--fc) 16%,transparent);padding:12px 8px;box-shadow:none}
 :root .shin :is(.opt,.bway,.eqo):first-child{border-top:0}
-:root .shin :is(.opt.on,.eqo.on){background:color-mix(in srgb,var(--fc) 16%,transparent);border-top-color:transparent}
+:root .shin :is(.opt.on,.eqo.on){border-radius:14px;background:color-mix(in srgb,var(--fc) 16%,transparent);border-top-color:transparent}
 :root .shin :is(.opt.on,.eqo.on)+*{border-top-color:transparent}
 :root .bway .ti{background:color-mix(in srgb,var(--tt) 18%,transparent);border-radius:12px}
 :root .shin .ins{background:color-mix(in srgb,var(--fc) 10%,transparent)}
@@ -413,7 +388,7 @@
 
 /* ---------- the exercise guide ---------- */
 :root .gw .fbox.big{background:radial-gradient(80% 70% at 50% 60%,color-mix(in srgb,var(--fc) 22%,transparent),transparent 70%),var(--well);border-radius:20px}
-:root .gw .mchip{border:0;background:color-mix(in srgb,var(--fc) var(--mh,16%),transparent);color:color-mix(in srgb,var(--fc) var(--mt,80%),var(--ink));padding:3px 10px}
+:root .gw .mchip{border:0;background:color-mix(in srgb,var(--fc) var(--mh,16%),transparent);color:color-mix(in srgb,var(--fc) calc(var(--mt,80%)*var(--deep,.88)),var(--ink));padding:3px 10px}
 :root .gw .gfacts{display:block;border-top:1px solid color-mix(in srgb,var(--fc) 18%,transparent);margin:12px 0 0}
 :root .gw .gfacts>div{display:flex;justify-content:space-between;gap:16px;background:none;border-radius:0;padding:10px 2px;border-bottom:1px solid color-mix(in srgb,var(--fc) 18%,transparent)}
 :root .gw .gfacts dt{font-size:14px;font-weight:600;color:var(--mut);text-transform:none;letter-spacing:0;flex:none}
@@ -433,6 +408,7 @@
 :root .gw .gcols li::marker{color:color-mix(in srgb,var(--fc) 80%,var(--ov))}
 
 /* ---------- equipment ---------- */
+:root :is(.opt,.bopt,.locls,.slot,.tpl,.cday,.mix,.stile,.eqo).on small{color:var(--ink-2)}
 :root .locls{border:0;background:var(--card);box-shadow:none}
 :root .locls.on{background:var(--sel)}
 :root .locls.on .loi{background:var(--accent);color:var(--on-accent)}
@@ -476,19 +452,12 @@
 :root .designer{--tt:var(--hi);border:1.5px solid color-mix(in srgb,var(--hi) 40%,transparent);background:radial-gradient(120% 50% at 0% 0%,color-mix(in srgb,var(--hi) 14%,transparent),transparent 62%),var(--surface);box-shadow:0 0 42px -16px color-mix(in srgb,var(--hi) 50%,transparent)}
 /* the time scales with the ring, so it always fits inside it */
 
-@supports (font-size:1cqh){
-
- :root .t-lead .tdig{font-size:clamp(27px,42cqh,88px)}
-
-}
-
 :root .sedit .qh{flex-wrap:wrap}
 
 /* ===================== ROUND 4: Spotter's plan ===================== */
 /* what moved since last time, on a plan row or a tile */
 :root .pg{display:inline-block;font-style:normal;font-size:12px;font-weight:800;line-height:1.3;padding:0 7px;border-radius:999px;margin-right:6px;vertical-align:1px;white-space:nowrap}
-:root .pg-up{background:color-mix(in srgb,var(--good) 18%,transparent);color:var(--good-ink)}
-:root .pg-more{background:color-mix(in srgb,var(--accent) 20%,transparent);color:var(--accent-ink)}
+:root :is(.pg-up,.pg-more){background:color-mix(in srgb,var(--accent) 20%,transparent);color:var(--accent-ink)}
 :root .pg-down{background:color-mix(in srgb,var(--hi) 18%,transparent);color:var(--hi-ink)}
 :root .pg-new{background:color-mix(in srgb,var(--hi) 16%,transparent);color:var(--hi-ink)}
 
@@ -531,8 +500,6 @@
 /* the body timeline: the first and last labels sit inside the track instead of hanging past its ends */
 .stg span:first-of-type{transform:none;align-items:flex-start}.stg span:last-of-type{transform:translateX(-100%);align-items:flex-end}
 .stg span:first-of-type small,.stg span:last-of-type small{transform:none}
-/* many rounds (cardio intervals): one row of smaller dots, so the move keeps its room on small phones */
-:root .setrow.many{flex-wrap:nowrap;gap:4px}:root .setrow.many .sdot{flex:1 1 0;min-width:0;max-width:38px;width:auto;height:30px;font-size:12.5px}
 
 /* Plan: the block under the week, and minutes on upcoming days */
 :root .blk{border-top:1px solid color-mix(in srgb,var(--fc,var(--tt)) 18%,transparent);margin-top:6px;padding-top:12px}
@@ -552,17 +519,8 @@
 :root .prow .zi small{color:color-mix(in srgb,var(--fc,var(--tt)) 55%,var(--ink-2))}
 :root .shin .opt small{display:block;margin-top:3px}
 :root .shin .opt>em{color:var(--mint2)}
-:root .lifts .trend{flex:none}
 
-/* equipment rows: the "in use" mark sits with the name, so the contents get the full width */
-:root .gcard .gnow{font-style:normal;font-size:12px;font-weight:700;color:var(--good-ink);background:color-mix(in srgb,var(--good) 14%,transparent);border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:2px;white-space:nowrap}
-:root .gcard .gnow.q{color:var(--mut);background:color-mix(in srgb,var(--ov) 7%,transparent)}
-:root .card .gcard{padding:11px 2px}
-/* badges: one row each, earned first, with soft lines between */
-
-:root .shin .optl .opt:not(.on){border-radius:0}
 /* backups */
-
 :root .bkfile{display:inline-flex;margin:4px 0 6px;cursor:pointer}
 :root .bktxt{width:100%;box-sizing:border-box;border:1px solid var(--line);background:var(--well,var(--well));color:var(--ink);border-radius:12px;padding:10px 12px;font:500 14px/1.35 var(--body);resize:vertical}
 /* ---------- the workout, as one list in order ----------
@@ -577,8 +535,6 @@
 :root .plan .exm small,:root .rlist .exm small{display:flex;text-align:left;font-size:13.5px;color:var(--mut);display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 :root .rlist .exm .rxl{color:color-mix(in srgb,var(--ink) 78%,var(--mut))}
 /* the swap button next to the move's name in the workout */
-:root .s-exh{display:flex;align-items:center;gap:10px;margin:0 0 8px}
-:root .s-exh .s-ex{flex:1;min-width:0;margin:0}
 :root .s-swap{flex:none;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:6px 12px 6px 9px;font:600 13.5px/1 var(--body);cursor:pointer}
 :root .s-swap .ic{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2}
 :root .s-swap:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
@@ -685,25 +641,16 @@
 @media(max-width:420px){:root .wbody{padding-left:14px}}
 /* ---------- Shape your plan ---------- */
 
-
-
-:root .shape .fam .bodysvg{max-width:300px;margin:12px auto 0}
-:root .shape .fam .dleg{max-width:300px;margin:8px auto 0}
-:root .shape .fam .bl{display:none}
-
 :root .mn{display:flex;flex-direction:column;min-width:0}
 :root .mn em{font-style:normal;font-size:11.5px;font-weight:600;color:var(--mut)}
 :root .mn em.up{color:var(--mint)}
-:root .mn em.sk{color:var(--warn-ink)}
 :root .mn .ic{width:16px;height:16px;fill:none;stroke-width:2;vertical-align:-3px;margin-right:6px}
-:root .mn .ic.hrt{stroke:var(--ph-cardio)}
 
 :root .sugg{width:100%;margin-top:14px}
 
 /* one muscle: Spotter's read, the dial, and moves to leave out this week */
 
 :root .mdial button{padding-left:2px;padding-right:2px;font-size:13.5px}
-:root .mma{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
 :root .mstate.s-skip{background:color-mix(in srgb,var(--warn) 20%,transparent);color:var(--warn-ink)}
 /* ---------- How your plan works: tiles ---------- */
 :root .htg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:6px}
@@ -726,7 +673,7 @@
 :root .hrules b{font:600 13.5px/1.25 var(--body)}
 :root .hrules li>span:last-child{font-size:13px;color:var(--mut)}
 :root .hrules .hti{width:26px;height:26px;margin-bottom:2px}
-:root .hrules li:nth-child(1) .hti{background:color-mix(in srgb,var(--good) 18%,transparent)}:root .hrules li:nth-child(1) .ic{stroke:var(--good)}
+:root .hrules li:nth-child(1) .hti{background:var(--minttint)}:root .hrules li:nth-child(1) .ic{stroke:var(--mint2)}
 :root .hrules li:nth-child(3) .hti{background:color-mix(in srgb,var(--ph-cardio) 18%,transparent)}:root .hrules li:nth-child(3) .ic{stroke:var(--warn)}
 /* the hero's muscles: each one opens its week */
 :root .hmb{display:flex;align-items:center;gap:9px;width:100%;padding:3px 0;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
@@ -746,23 +693,12 @@
 
 /* the set bar */
 
-:root .sbr{font-size:15px;color:var(--mut);white-space:nowrap}
-:root .sbr b{font:700 22px/1 var(--disp);font-stretch:var(--dstr);color:var(--ink);font-variant-numeric:tabular-nums}
-
-:root .sg{height:30px;border-radius:9px;border:0;padding:0;background:color-mix(in srgb,var(--ink) 9%,transparent);display:grid;place-items:center;font:600 13px/1 var(--body);color:var(--ink);font-variant-numeric:tabular-nums}
-:root .sg.nx{background:transparent;box-shadow:inset 0 0 0 2px var(--hi),0 0 12px -2px color-mix(in srgb,var(--hi) 60%,transparent)}
-:root .sg.on{background:var(--good);color:var(--on-good);cursor:pointer}
-:root .sg.on.sp{background:linear-gradient(90deg,var(--good) 55%,var(--good-ink))}
-:root .sg.on.cur{box-shadow:0 0 0 2px var(--ink)}
-
 :root .s-dock{display:grid;gap:8px}
 :root .s-dock .s-go{min-height:56px;font-size:18px;border-radius:18px}
 @media (max-height:700px){
 
  :root .sxw-m{margin-top:4px}
 
- :root .sbr b{font-size:19px}
- :root .sg{height:26px}
  :root .s-dock .s-go{min-height:50px}
 }
 /* wide screens and phones on their side: the window on the left, the bar and button on the right */
@@ -779,9 +715,8 @@
 :root .s-dock>.s-sets{margin-top:2px}
 /* dumbbell weights: a pair, or just one */
 :root .chips.wts .chip.dbw{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:44px;line-height:1.1}
-:root .chips.wts .chip.dbw small{font-size:10.5px;font-weight:600;opacity:.8}
+:root .chips.wts .chip.dbw small{font-size:11.5px;font-weight:600;opacity:.8}
 :root .chips.wts .chip.dbw.one[aria-pressed=true]{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--mint)}
-:root .dbpick .lbl small{display:block;margin-top:2px;font-weight:500;color:var(--mut)}
 
 /* a missed workout moved to today: one line under the name, with a way to rest instead */
 :root .hero .hmv{display:flex;align-items:center;gap:10px;margin:2px 0 14px;padding:10px 10px 10px 12px;border-radius:14px;
@@ -796,16 +731,16 @@
 /* ---------- how hands-on Spotter is: each starting point, and the session parts it turns on ---------- */
 :root .kinds .kopt{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left}
 :root .kopt>b{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-:root .ktag{font:600 11px/1 var(--body);font-style:normal;padding:4px 8px;border-radius:999px;background:color-mix(in srgb,var(--g-core) 22%,transparent);color:var(--g-core)}
+:root .ktag{font:600 11px/1 var(--body);font-style:normal;padding:4px 8px;border-radius:999px;background:var(--accent);color:var(--on-accent)}
 :root .kparts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 :root .kp{font:600 11.5px/1 var(--body);font-style:normal;padding:5px 9px;border-radius:999px;border:1px solid transparent;color:var(--ink)}
 :root .kp{--kc:var(--phase-ink)}
 :root .kp.k-on,:root .kp.k-plus{background:color-mix(in srgb,var(--kc) 24%,transparent);border-color:color-mix(in srgb,var(--kc) 55%,transparent)}
 :root .kp.k-plus::after{content:' +';font-weight:800;color:var(--kc)}
-:root .kp.k-short,:root .kp.k-walk{background:color-mix(in srgb,var(--kc) 10%,transparent);border-color:color-mix(in srgb,var(--kc) 35%,transparent);color:var(--mut)}
+:root .kp.k-short,:root .kp.k-walk{background:color-mix(in srgb,var(--kc) 10%,transparent);border-color:color-mix(in srgb,var(--kc) 35%,transparent);color:var(--ink-2)}
 :root .kp.k-short::after{content:' short'}:root .kp.k-walk::after{content:': walk'}
-:root .kp.k-off{color:color-mix(in srgb,var(--mut) 60%,transparent);border-color:var(--line);text-decoration:line-through}
-:root .kp.k-you{border-color:var(--line);color:var(--mut)}
+:root .kp.k-off{color:var(--ink-2);border-color:var(--line);text-decoration:line-through}
+:root .kp.k-you{border-color:var(--line);color:var(--ink-2)}
 :root .kwarn{display:flex;align-items:center;gap:6px;color:var(--warn-ink)}
 :root .kwarn .ic{width:15px;height:15px;flex:none;stroke:var(--ph-cardio)}
 
@@ -813,7 +748,7 @@
 :root .lifes{margin:6px 0 4px}
 :root .lifec{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:18px;border:1px solid color-mix(in srgb,var(--lc) 55%,transparent);
   background:radial-gradient(120% 140% at 0% 0%,color-mix(in srgb,var(--lc) 30%,transparent),transparent 65%),var(--card);box-shadow:0 0 28px -8px color-mix(in srgb,var(--lc) 65%,transparent);transition:border-color .25s,box-shadow .25s,background .25s}
-:root .lfn{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;font:800 26px/1 var(--disp);color:var(--on-accent);background:var(--lc);box-shadow:0 0 18px color-mix(in srgb,var(--lc) 70%,transparent)}
+:root .lfn{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;font:800 26px/1 var(--disp);color:var(--on-bright);background:var(--lc);box-shadow:0 0 18px color-mix(in srgb,var(--lc) 70%,transparent)}
 :root .lifec>span{display:flex;flex-direction:column;gap:3px;min-width:0}
 :root .lifec>span>b{font:700 17px/1.2 var(--body);color:var(--ink)}
 :root .lifec small{color:var(--mut);font-size:13px;line-height:1.35}
@@ -850,8 +785,8 @@
 :root .tcg span b{color:var(--ink);font-weight:600}
 :root .tcg.sm span{font-size:13px;font-weight:600;color:var(--mut)}
 :root .tcm{margin:12px 0 2px}
-:root .tbar{display:block;height:8px;border-radius:999px;background:var(--card2);overflow:hidden}
-:root .tbar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--mint),var(--good-ink))}
+:root .tbar{display:block;height:8px;border-radius:999px;background:var(--card2)}
+:root .tbar i:not(.tick,.ghost){display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--mint),var(--mint2))}
 :root .tcm small{display:block;margin-top:6px;font-size:13px;color:var(--mut)}
 :root .tca{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
 :root .tca .btn{flex:1 1 140px}
@@ -883,7 +818,7 @@
 #ses .s-gear{min-height:32px;padding:3px 10px 3px 8px;font-size:12.5px;background:color-mix(in srgb,var(--now-line) 10%,color-mix(in srgb,var(--ov) 7%,transparent));transition:background-color var(--ph-ease)}
 #ses .s-gear .ic{color:var(--now-ink);transition:color var(--ph-ease)}
 #ses .s-tt b.s-sec{display:flex;align-items:baseline;justify-content:center;flex-wrap:wrap;gap:0 7px;font-family:var(--disp);font-stretch:var(--dstr);font-weight:800;font-size:18px;line-height:1.15;color:var(--now-ink);transition:color var(--ph-ease)}
-#ses .s-sec em{font-style:normal;font-weight:700;font-size:13.5px;color:color-mix(in srgb,var(--ov) 72%,transparent);text-shadow:none}
+#ses .s-sec em{font-style:normal;font-weight:700;font-size:13.5px;color:var(--soft-2);text-shadow:none}
 #ses .s-tt small{margin-top:1px;font-size:12px;text-wrap:balance}
 #ses .s-prog{height:4px;margin:2px auto 4px;background:color-mix(in srgb,var(--ov) 10%,transparent)}
 #ses .s-prog{overflow:visible}
@@ -900,7 +835,7 @@
 #ses .xcar .xt.wrap .xl{text-wrap:balance}
 #ses .xcar .xt:focus-visible,#ses .xcar .xsp:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 #ses .xcar .xsp{padding:5px 10px;min-height:28px;border-radius:15px;border:1px solid color-mix(in srgb,var(--now-line) 42%,color-mix(in srgb,var(--ov) 10%,transparent));background:color-mix(in srgb,var(--ov) 7%,transparent);color:var(--ink);white-space:normal;transition:border-color var(--ph-ease)}
-#ses .xcar .xsp .xl{display:block;min-width:0;font-size:12px;font-weight:700;line-height:1.2;color:color-mix(in srgb,var(--ov) 86%,transparent);text-align:center;text-wrap:balance;overflow-wrap:normal}
+#ses .xcar .xsp .xl{display:block;min-width:0;font-size:12px;font-weight:700;line-height:1.2;color:var(--soft-1);text-align:center;text-wrap:balance;overflow-wrap:normal}
 /* done: a green tick on the pill's top left corner, the big pill and the small ones alike, so it takes no room from the name
    and stays put when you go to a finished move */
 #ses .xcar :is(.xt,.xsp).ok::before{content:'✓';position:absolute;z-index:1;top:-6px;left:-5px;width:17px;height:17px;border-radius:50%;display:grid;place-items:center;background:var(--good);color:var(--on-good);font-size:10px;font-weight:900;line-height:1}
@@ -908,7 +843,7 @@
 #ses .xsub{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 12px;padding:0 14px;min-height:30px}
 #ses .xsub .sxw-m{display:flex;margin:0;justify-content:center;font-size:12.5px}
 #ses .xsub .sxw-m i{color:var(--ink);font-size:12.5px}
-#ses .xsub .sxw-m i.h{color:color-mix(in srgb,var(--ov) 66%,transparent)}
+#ses .xsub .sxw-m i.h{color:var(--soft-2)}
 #ses .xsub .sxw-m i::before{box-shadow:0 0 0 2px color-mix(in srgb,var(--halo) 38%,transparent),0 0 8px color-mix(in srgb,var(--halo) 60%,transparent);transition:box-shadow var(--ph-ease)}
 #ses .xsub .s-swap{min-height:28px;padding:3px 11px 3px 8px;font-size:12.5px;color:var(--ink);border-color:color-mix(in srgb,var(--now-line) 40%,color-mix(in srgb,var(--ov) 20%,transparent))}
 
@@ -952,23 +887,23 @@
 /* at work the top of the screen steps back: its fills, light and colour go, but every word stays easy to read (it used to
    fade as a whole, which left the exercise names too faint) */
 #ses[data-state=work] .s-band{border-color:color-mix(in srgb,var(--ov) 5%,transparent)}
-#ses[data-state=work] :is(.s-sec em,.s-tt small){color:color-mix(in srgb,var(--ov) 60%,transparent)}
-#ses[data-state=work] :is(.s-head .iconb,.s-gear){background:color-mix(in srgb,var(--ov) 4.5%,transparent);color:color-mix(in srgb,var(--ov) 70%,transparent)}
+#ses[data-state=work] :is(.s-sec em,.s-tt small){color:var(--soft-3)}
+#ses[data-state=work] :is(.s-head .iconb,.s-gear){background:color-mix(in srgb,var(--ov) 4.5%,transparent);color:var(--soft-2)}
 #ses[data-state=work] .s-gear .ic{color:inherit}
-#ses[data-state=work] .xcar .xt{background:color-mix(in srgb,var(--phase-accent) 17%,color-mix(in srgb,var(--surface) 60%,transparent));color:color-mix(in srgb,var(--ov) 88%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--phase-accent) 50%,transparent),0 0 14px -4px var(--halo)}
+#ses[data-state=work] .xcar .xt{background:color-mix(in srgb,var(--phase-accent) 17%,color-mix(in srgb,var(--surface) 60%,transparent));color:var(--soft-1);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--phase-accent) 50%,transparent),0 0 14px -4px var(--halo)}
 #ses[data-state=work] .xcar .xt .xn{background:color-mix(in srgb,var(--ov) 10%,transparent)}
 #ses[data-state=work] .xcar .xsp{background:transparent;border-color:color-mix(in srgb,var(--ov) 10%,transparent)}
-#ses[data-state=work] .xcar .xsp .xl{color:color-mix(in srgb,var(--ov) 60%,transparent)}
+#ses[data-state=work] .xcar .xsp .xl{color:var(--soft-3)}
 #ses[data-state=work] .xcar .xsp.ok::before,#ses[data-state=work] .xcar .xbg{opacity:.6}
-#ses[data-state=work] .xsub .sxw-m i{color:color-mix(in srgb,var(--ov) 70%,transparent)}
-#ses[data-state=work] .xsub .sxw-m i.h{color:color-mix(in srgb,var(--ov) 56%,transparent)}
+#ses[data-state=work] .xsub .sxw-m i{color:var(--soft-2)}
+#ses[data-state=work] .xsub .sxw-m i.h{color:var(--soft-3)}
 #ses[data-state=work] .xsub .sxw-m i::before{opacity:.65}
-#ses[data-state=work] .xsub .s-swap{border-color:color-mix(in srgb,var(--ov) 12%,transparent);color:color-mix(in srgb,var(--ov) 70%,transparent)}
-#ses[data-state=work] .vseg button{color:color-mix(in srgb,var(--ov) 56%,transparent)}
-#ses[data-state=work] .vseg button[aria-pressed=true]{background:color-mix(in srgb,var(--ov) 8%,transparent);color:color-mix(in srgb,var(--ov) 74%,transparent)}
+#ses[data-state=work] .xsub .s-swap{border-color:color-mix(in srgb,var(--ov) 12%,transparent);color:var(--soft-2)}
+#ses[data-state=work] .vseg button{color:var(--soft-3)}
+#ses[data-state=work] .vseg button[aria-pressed=true]{background:color-mix(in srgb,var(--ov) 8%,transparent);color:var(--soft-1)}
 #ses .sxt>small{transition:color var(--ph-ease)}
 #ses[data-state=work] .pane:not(.peek) .sxt{border-color:color-mix(in srgb,var(--tc) 40%,color-mix(in srgb,var(--ov) 16%,transparent));background-color:color-mix(in srgb,var(--ov) 5%,transparent)}
-#ses[data-state=work] .pane:not(.peek) .sxt>small{color:color-mix(in srgb,var(--ov) 86%,transparent)}
+#ses[data-state=work] .pane:not(.peek) .sxt>small{color:var(--soft-1)}
 /* rest: softer all round */
 #ses[data-state=rest] .pane:not(.peek) .sxc{border-color:color-mix(in srgb,var(--ov) 6%,transparent)}
 /* the border is the timer: it fills clockwise from the top middle */
@@ -1004,7 +939,7 @@
 #ses .sx3.tm-done .tbd-g{opacity:.4}
 #ses .sx3.tm-go .tpill .tdig{color:var(--on-good);transition:color .15s ease;animation:goPop .5s cubic-bezier(.2,1.5,.4,1) backwards}
 @keyframes goPop{from{opacity:0;transform:scale(.5)}}
-#ses .sx3.paused .tpill .tdig{opacity:.55}
+#ses .sx3.paused .tpill .tdig{opacity:.76}
 /* the top of the card: the set, the reps and the weight, each in its own tile, set in from the edges */
 #ses .sxs{flex:none;display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:8px;margin:0 4px;position:relative;z-index:2}
 #ses .sxt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;margin:0;padding:8px 8px 9px;border-radius:16px;text-align:center;color:var(--ink);font:inherit;
@@ -1014,7 +949,7 @@
 #ses button.sxt:hover{border-color:color-mix(in srgb,var(--tc) 40%,color-mix(in srgb,var(--ov) 10%,transparent))}
 #ses .sxt>small{display:flex;align-items:baseline;justify-content:center;gap:6px;font-size:12px;font-weight:600;line-height:1.1;color:var(--mut)}
 #ses .sxt{position:relative;container-type:inline-size}
-#ses .sxt>small em{position:absolute;top:5px;right:8px;font-style:normal;font-size:10.5px;font-weight:700;color:var(--mint2)}
+#ses .sxt>small em{position:absolute;top:5px;right:8px;font-style:normal;font-size:11.5px;font-weight:700;color:color-mix(in srgb,var(--mint2) calc(100%*var(--deep,1)),var(--ink))}
 /* a narrow tile: Edit sits beside the label instead of in the corner */
 @container (max-width:112px){ #ses .sxt>small em{position:static;font-size:11px} }
 #ses .sxt>b{display:flex;align-items:baseline;justify-content:center;gap:4px;font-family:var(--disp);font-stretch:var(--dstr);font-weight:800;font-size:25px;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}
@@ -1080,9 +1015,9 @@
 #ses[data-state=rest] .sx3 .s-ctl .btn.s-go{background-image:none;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--ov) 8%,transparent)}
 #ses .s-ctl[data-k~=going]{opacity:.45;pointer-events:none;transition:opacity .3s}
 #ses .s-subact{min-height:26px;display:flex;align-items:center;justify-content:center;margin-top:4px}
-#ses .s-skip{background:none;border:0;padding:4px 12px;border-radius:999px;font:600 12.5px/1.2 var(--body);color:var(--mut);cursor:pointer;white-space:nowrap;transition:color .18s,background-color .18s}
+#ses .s-skip{background:none;border:0;padding:4px 12px;border-radius:999px;font:600 12.5px/1.2 var(--body);color:var(--ink-2);cursor:pointer;white-space:nowrap;transition:color .18s,background-color .18s}
 #ses .s-skip:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 7%,transparent)}
-#ses[data-state=work] .s-skip{color:color-mix(in srgb,var(--ov) 58%,transparent)}
+#ses[data-state=work] .s-skip{color:var(--soft-3)}
 @media (prefers-reduced-motion:reduce){#ses .sxl-f,#ses .sxl-p,#ses .tpill,#ses .tbd path,#ses .sxf{transition:none!important}#ses .sx3.tm-go .tpill .tdig{animation:none}}
 /* short screens */
 @media (max-height:700px){
@@ -1266,7 +1201,7 @@
 /* recovery cards (in place of the 3D figure): words in the app's own colours */
 .reccard{font-family:var(--body);overflow:visible}
 .reccard .rct{fill:var(--ink);font-weight:750}
-.reccard .rcs{fill:var(--mut);font-weight:600}
+.reccard .rcs{fill:var(--ink-2);font-weight:600}
 .reccard .brw{fill:var(--ink);font-weight:750;opacity:0}
 .reccard .bodysvg .sil{opacity:.75}
 @media (prefers-reduced-motion:reduce){ .reccard .brc{animation:none!important;transform:scale(.8)} .reccard .brw{animation:none!important} .reccard .brw:first-of-type{opacity:1} }
@@ -1302,10 +1237,6 @@
 /* tile labels stay on one line (a wrapped "Reps each side" made its row taller than the others) */
 #ses .sxt>small{white-space:nowrap;font-size:clamp(10px,12cqw,13px);height:15px;line-height:15px}
 /* ---------- what you train: disciplines and sports ---------- */
-
-:root .tro{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:8px 10px;border-radius:14px;cursor:pointer}
-:root .tro:focus-visible{outline:2px solid var(--mint2);outline-offset:2px}
-:root .tro[aria-disabled=true]{cursor:default}
 
 :root .tfx{margin:2px 10px 8px;font-size:13px;line-height:1.35;color:var(--mut)}
 :root .tfx.warn{display:flex;gap:6px;align-items:flex-start;color:var(--coralink)}
@@ -1344,7 +1275,6 @@
   :root .tab{justify-content:center;min-width:0}
 }
 
-
 /* Home Hero: compact stat pills so the workout + Start button sit boldly above the fold */
 :root .hhero{padding:18px 18px 16px}
 
@@ -1366,7 +1296,7 @@
 :root .wflow{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin-bottom:12px}
 :root .wtab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px 4px;border-radius:13px;border:1px solid color-mix(in srgb,var(--ov) 8%,transparent);background:color-mix(in srgb,var(--ov) 3%,transparent);color:var(--mut);min-width:0;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
 :root .wtab b{font-size:12.5px;line-height:1.1;white-space:nowrap}
-:root .wtab small{font-size:10.5px;opacity:.85;white-space:nowrap}
+:root .wtab small{font-size:11.5px;opacity:.85;white-space:nowrap}
 :root .wtab.on{background:color-mix(in srgb,var(--phase-ink) 16%,color-mix(in srgb,var(--ov) 4%,transparent));border-color:color-mix(in srgb,var(--phase-ink) 48%,transparent);color:var(--ink)}
 :root .wtab.on b{color:var(--phase-ink)}
 
@@ -1384,7 +1314,7 @@
 
 :root .hw7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:12px;padding:8px 6px;border-radius:14px;background:color-mix(in srgb,var(--ov) 3%,transparent)}
 :root .hwd{display:flex;flex-direction:column;align-items:center;gap:5px}
-:root .hwd b{font-size:11px;font-weight:700;color:var(--mut)}
+:root .hwd b{font-size:12px;font-weight:700;color:var(--mut)}
 :root .hwd i{display:block;width:10px;height:10px;border-radius:50%;background:color-mix(in srgb,var(--ov) 10%,transparent)}
 
 /* Train tab quick bar and sub-navigation */
@@ -1415,15 +1345,16 @@
 :root .acttile b{font-size:14px;line-height:1.2;overflow-wrap:anywhere}
 :root .acttile small{font-size:11.5px;color:var(--mut)}
 :root .actmeta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0 12px}
+
+:root .actmeta.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
 :root .actmeta span{background:var(--well);border-radius:12px;padding:8px 6px;text-align:center;min-width:0}
 :root .actmeta b{display:block;font-family:var(--disp);font-size:15px;color:var(--volt)}
-:root .actmeta small{display:block;font-size:11px;color:var(--mut);margin-top:1px}
+:root .actmeta small{display:block;font-size:12px;color:var(--mut);margin-top:1px}
 @media(max-width:360px){:root .actmeta{grid-template-columns:repeat(2,minmax(0,1fr))}}
 :root .actempty{padding:12px 0;text-align:center}
 :root .actnote{margin:8px 0 0;font-size:12.5px;color:var(--mut);line-height:1.4}
 /* Phase 4: Body-Fat Ladder, Diet & Weekly Weigh-Ins, Return-to-Impact box */
 :root .bmeas{display:flex;flex-direction:column;gap:8px;margin-top:8px}
-
 
 :root .rtibox{margin-top:10px;padding:10px 12px;border-radius:14px;background:var(--well)}
 /* Fixed-height swipeable Workout | Diet hero deck on Home */
@@ -1432,9 +1363,7 @@
 :root .hdt{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:7px;padding:9px 8px;border:0;border-radius:12px;background:transparent;color:var(--mut);font-size:14px;font-weight:750;cursor:pointer;transition:color .2s ease;min-width:0}
 :root .hdt .ic{width:17px;height:17px;flex:none}
 :root .hdt.on{color:var(--ink)}
-:root .hdt.d.on .ic{color:var(--good)}
-:root .hdt:not(.d).on .ic{color:var(--volt)}
-:root .hdt em{font-style:normal;font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:color-mix(in srgb,var(--good) 16%,transparent);color:var(--good);white-space:nowrap}
+:root .hdt em{font-style:normal;font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:color-mix(in srgb,var(--fuel) 16%,transparent);color:color-mix(in srgb,var(--fuel) calc(100%*var(--deep,.88)),var(--ink));white-space:nowrap}
 :root .hdt-ind{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:12px;background:color-mix(in srgb,var(--ov) 10%,transparent);border:1px solid color-mix(in srgb,var(--ov) 12%,transparent);transition:transform .24s cubic-bezier(.2,.8,.25,1),background-color .24s ease,border-color .24s ease;pointer-events:none}
 :root .hdeck[data-tab=diet] .hdt-ind{transform:translateX(100%);background:color-mix(in srgb,var(--good) 14%,transparent);border-color:color-mix(in srgb,var(--good) 30%,transparent)}
 :root .hdeck-vp{overflow:hidden;border-radius:26px;touch-action:pan-y}
@@ -1450,7 +1379,7 @@
 :root .fsum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0 10px}
 :root .fsum span{padding:8px 5px;border-radius:12px;background:var(--well);text-align:center;min-width:0}
 :root .fsum b{display:block;font-family:var(--disp);font-size:15px;color:var(--volt);white-space:nowrap}
-:root .fsum small{display:block;font-size:11px;color:var(--mut);margin-top:1px}
+:root .fsum small{display:block;font-size:12px;color:var(--mut);margin-top:1px}
 @media(max-width:350px){:root .fsum{grid-template-columns:repeat(2,minmax(0,1fr))}}
 :root .fmult{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0}
 :root .fmult>span{font-size:13px;font-weight:700;color:var(--mut)}
@@ -1460,7 +1389,7 @@
 :root .ftile>div{min-width:0;flex:1}
 :root .ftile b{display:block;font-size:14px;line-height:1.2}
 :root .ftile small{display:block;font-size:12px;color:var(--mut);margin-top:2px;line-height:1.25}
-:root .fcalp{flex:none;padding:4px 9px;border-radius:999px;background:color-mix(in srgb,var(--good) 16%,transparent);color:var(--good);font-family:var(--disp);font-size:13.5px;font-weight:800;white-space:nowrap}
+:root .fcalp{flex:none;padding:4px 9px;border-radius:999px;background:color-mix(in srgb,var(--fuel) 16%,transparent);color:color-mix(in srgb,var(--fuel) calc(100%*var(--deep,.88)),var(--ink));font-family:var(--disp);font-size:13.5px;font-weight:800;white-space:nowrap}
 :root .fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:6px 0}
 :root .fwater{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;border-radius:16px;background:color-mix(in srgb,var(--ph-cool) 10%,transparent);border:1px solid color-mix(in srgb,var(--ph-cool) 25%,transparent);margin:10px 0}
 :root .fwater b{display:block;font-size:14.5px}
@@ -1474,7 +1403,7 @@
 :root .tlbtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
 :root .tlbtn{display:flex;flex-direction:column;gap:2px;text-align:left;padding:9px 11px;border-radius:12px;background:var(--card2);border:1px solid var(--line);color:var(--ink);cursor:pointer;min-width:0}
 :root .tlbtn:hover{background:var(--card)}
-:root .tlbtn span{font-size:11px;color:var(--mut);font-weight:600}
+:root .tlbtn span{font-size:12px;color:var(--mut);font-weight:600}
 :root .tlbtn b{font-size:13px;line-height:1.25;word-break:break-word}
 :root .tupcard{display:flex;flex-direction:column;gap:9px;margin:0 0 12px;padding:13px 14px;border-radius:20px;background:color-mix(in srgb,var(--good) 10%,transparent);border:1px solid color-mix(in srgb,var(--good) 28%,transparent)}
 :root .tupt b{display:block;font-size:14.5px;margin-top:3px;line-height:1.25}
@@ -1499,7 +1428,7 @@
 #ses .s-rested.ok{color:var(--good)}
 #ses .s-rested .ic{width:14px;height:14px}
 /* the exercise clock: small and quiet, just above the card's top right corner */
-#ses .xclk{position:absolute;right:8px;top:-26px;z-index:2;display:inline-flex;align-items:center;gap:4px;height:20px;font:650 13px/1 var(--body);color:color-mix(in srgb,var(--ov) 62%,transparent);font-variant-numeric:tabular-nums;pointer-events:none;animation:xclkIn .5s cubic-bezier(.2,.8,.25,1) both}
+#ses .xclk{position:absolute;right:8px;top:-26px;z-index:2;display:inline-flex;align-items:center;gap:4px;height:20px;font:650 13px/1 var(--body);color:var(--soft-3);font-variant-numeric:tabular-nums;pointer-events:none;animation:xclkIn .5s cubic-bezier(.2,.8,.25,1) both}
 #ses .xclk .ic{width:13px;height:13px;color:var(--now-ink)}
 #ses .xclk b{font-weight:inherit}
 @keyframes xclkIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
@@ -1537,7 +1466,7 @@ html:has(body.ses-on),body.ses-on{overscroll-behavior-y:contain}
 /* the list: a solid panel that comes down from the top and stops short of the bottom, with a handle to push it back up */
 .wq{position:fixed;inset:0;z-index:48;isolation:isolate;overflow:hidden;overscroll-behavior:contain}
 .wq[hidden]{display:none}
-.wq .wq-s{position:absolute;inset:0;background:rgba(6,8,24,.78);opacity:0;touch-action:none}
+.wq .wq-s{position:absolute;inset:0;background:var(--scrim-2);opacity:0;touch-action:none}
 .wq .wq-p{position:absolute;left:0;right:0;top:0;margin:0 auto;max-width:620px;max-height:calc(100% - 56px);display:flex;flex-direction:column;background:var(--sheet-bg);color:var(--ink);border-radius:0 0 26px 26px;border:1px solid color-mix(in srgb,var(--ov) 12%,transparent);border-top:0;
   box-shadow:0 26px 60px color-mix(in srgb,var(--sh) 50%,transparent);padding-top:env(safe-area-inset-top,0px);transform:translate3d(0,-100%,0);will-change:transform}
 .wq.mv .wq-p{transition:transform .26s cubic-bezier(.2,.8,.25,1)} .wq.mv .wq-s{transition:opacity .26s ease}
@@ -1557,7 +1486,7 @@ html:has(body.ses-on),body.ses-on{overscroll-behavior-y:contain}
 .wq .wqn{min-width:0}
 .wq .wqn b{display:block;font-size:15.5px;font-weight:700;line-height:1.2;overflow-wrap:break-word}
 .wq .wqn small{display:block;margin-top:2px;font-size:13px;line-height:1.25;color:var(--mut);font-weight:600}
-.wq .wqz{padding:4px 9px;border-radius:999px;background:color-mix(in srgb,var(--ov) 8%,transparent);font-size:12.5px;font-weight:700;line-height:1.2;color:color-mix(in srgb,var(--ov) 86%,transparent);text-align:center;white-space:nowrap}
+.wq .wqz{padding:4px 9px;border-radius:999px;background:color-mix(in srgb,var(--ov) 8%,transparent);font-size:12.5px;font-weight:700;line-height:1.2;color:var(--soft-1);text-align:center;white-space:nowrap}
 .wq .wqr.st-cur{border-color:color-mix(in srgb,var(--phase-accent) 62%,transparent);background:color-mix(in srgb,var(--phase-accent) 14%,transparent);box-shadow:0 0 18px -6px var(--phase-glow)}
 .wq .wqr.st-cur .wqi{background:var(--phase-solid);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--phase-accent) 80%,transparent),0 0 12px -1px var(--phase-glow);color:var(--phase-btn-fg)}
 /* the part's pill: beside the group's name for its first move, then on its own line whenever the part changes */

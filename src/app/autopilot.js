@@ -64,7 +64,7 @@ const weekDone=w=>{ const t=todayISO(); return !trainDows().some(i=>addD(w,i)>=t
    What changed by itself for a week: next week by default once this one is underway. autoUpgrades holds new versions of a lift
    (kind 'move') and heavier weights ('weight'); autoRebalances the muscles that got a bit more, in sets a week. */
 function autopilotReceipt(ws){ const now=wkStart(todayISO()); ws=ws||addD(now,7); const R={ws, autoUpgrades:[], autoRebalances:[]}; if(!AUTO()) return R; const seen=new Set();
-  for(const d of wkDates(ws)){ if(hasWork(d)) continue; const L=planOf(d).L; if(!L||!L.auto||L.rec) continue; const g=gearOf(d);
+  for(const d of wkDates(ws)){ if(hasWork(d)) continue; const L=planOf(d).L; if(!L||!L.auto||L.rec) continue;
     for(const u of ((L.A||{}).upd||[])) if(!seen.has(u.from)){ seen.add(u.from); R.autoUpgrades.push({kind:'move',d,from:u.from,to:u.to,fromName:EX[u.from].name,toName:EX[u.to].name,did:u.did,keep:u.from,
       why:`You ${u.said}. This one builds more strength using the same weight.`}); }
     for(const it of L.items){ if(!it.pg||it.pg[0]!=='up'||seen.has(it.ex)) continue; seen.add(it.ex); const h=lastExp(it.ex,d), lv=it.lv!=null, w0=h? Math.max(...h.sets.map(x=>lv? x.lv||0: x.w||0)): 0; if(!(w0>0)) continue;

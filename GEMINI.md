@@ -20,8 +20,10 @@ There are two plan modes:
 Inside Spotter's plan, `S.prof.kind` is the starting point picked in setup: `full`, `lift` (workouts first), `care` (fitness and body care) or `stretch` (stretching and recovery only, where every day is a `stretchDay`). `applyKind()` sets cardio and stretching to match; the person can still change each one. `S.prof.life` (1 to 10) and `S.prof.lifeT` (detail tags) describe how physical their days are; they lower volume, spare the lower back and add relief stretches (`RX()` in coach.js, `lifeStretch()`).
 
 There are two builds of the same code:
-1. `dist/index.html`: one self-contained file, used as a Claude artifact. It loads three.js from jsdelivr and the font from Google Fonts. It contains code that calls `window.claude.use(...)` (account sync, downloads). That code finds nothing outside Claude and falls back safely.
-2. `app/` (made by `build_app.py`): the standalone installable web app that testers use. It serves three.js and the font locally and adds a manifest, icons and an offline service worker. Account sync is removed, so data stays on the device. Ethan zips this folder and drags it onto his Netlify site (fancy-blini-53bf73.netlify.app). Every update has to go onto that same site so testers keep their data.
+1. `dist/index.html`: one self-contained file. three.js and the font are inside it, so it opens from anywhere with no connection. The tests run against it.
+2. `app/` (made by `build_app.py`): the installable web app. three.js, the font, the icons and the manifest are files of their own, and `sw.js` keeps every one of them for offline. This is what's live, at https://eturnerhub.github.io/Spotter/.
+
+GitHub (`eturnerhub/Spotter`) is the only home: `main` is the source, `gh-pages` is the published `app/`. The Netlify site and the copy in Claude are retired. Work on a branch; `main` and `gh-pages` change only when Ethan says so. Nothing is ever loaded from another website: `build_app.py` stops if a web address turns up.
 
 ## Rules from the owner (follow these)
 
@@ -47,9 +49,9 @@ There are two builds of the same code:
 build.py            joins src/ into dist/index.html
 build_app.py        turns dist/index.html into the standalone app in app/
 appkit/             draws the app icons (uses Playwright)
-vendor/             three.min.js and the Archivo font, used by build_app.py
+vendor/             three.min.js and the Archivo font: build.py puts them in the page, build_app.py makes them files again
 dist/index.html     the current build (matches src/)
-src/index.tpl.html  page shell: markup, fonts, and placeholders /*THEME*/ /*DATA*/ /*FIG*/ /*APP*/
+src/index.tpl.html  page shell: markup, the oldest styles, and placeholders /*FONT*/ /*THEME*/ /*THREE*/ /*DATA*/ /*FIG*/ /*APP*/ <!--app-->
 src/theme.css       the older styles, by screen
 src/looks.css       the look: 8 themes as lists of colors, 5 heat maps, background glow and patterns, card finishes (items 20 and 21)
 src/screens.css     layout of the pages and sheets as they are now. Loaded last, so it wins
@@ -145,8 +147,7 @@ You need Python 3 with Playwright (`pip install playwright`, then `playwright in
 
 ```
 python3 build.py          # src/ -> dist/index.html
-python3 build_app.py      # dist/index.html -> app/ (standalone app)
-cd app && zip -r -X ../Spotter-app.zip .     # the zip Ethan drags onto Netlify
+python3 build_app.py      # dist/index.html -> app/ (what gets published to gh-pages)
 ```
 
 Tests run against `dist/index.html`, so build first. Opened from a `file:` URL, the page exposes `window.__t(code)`, which runs JavaScript inside the app so tests can set up any situation. `tests/setup_line.txt` holds a ready-made test profile. Screenshots go to `tests/out/`.
@@ -157,7 +158,9 @@ Tests run against `dist/index.html`, so build first. Opened from a `file:` URL, 
 | `python3 tests/sw.py` | swapping a move during a workout |
 | `python3 tests/ses.py 390 844 tests/out/ses.png` | the full workout session flow, as a screenshot strip |
 | `python3 tests/ses2.py 390 844 tests/out/ses2.png` | the position swap flow |
-| `python3 tests/sp.py 390` | the full setup flow and main screens at that width (try 390 and 1280; add `dark` for dark mode) |
+| `python3 tests/setup_checks.py` | setup from the first tap to the first workout for five people at four sizes, sizes and ages that can't be right, the food safety rules, and the life stage page (PASS/FAIL lines, then BAD; about 4 minutes) |
+| `python3 tests/audit_checks.py [saves engine teen taps leaks screens offline] [--quick]` | item 25: old and broken saves, thousands of days for hundreds of people, Teen Mode without calories, taps at random, nothing left running, every screen readable in three themes with nothing overlapping at four sizes, and nothing from the web (PASS/FAIL lines, then BAD; about 17 minutes, `screens` is 11 of them) |
+| `python3 tests/walk.py OUTDIR [theme] [WxH] [pattern]` | pictures of every page, sheet and state (about 190), or the ones whose names match |
 | `python3 tests/aud.py` | cut-off text audit at 4 sizes (one known harmless hit: `div#live.sr`, a screen-reader element) |
 | `python3 tests/eng.py hit,short,quit,cardiofail` | engine simulation: logs weeks of workouts in each mode and prints what the engine builds next |
 | `python3 tests/missed_move.py`, `missed_chain.py`, `missed_sizes.py` | a missed workout moving to the next rest day |
@@ -236,7 +239,7 @@ Before you hand any change back:
      - Combat: main makes every other cardio shadow boxing; sprinkled in makes shadow boxing the burst move whenever bursts come up (`cardioPick`).
      - Sports in a workout (`genDay0`, auto.js): one move from a trait, rotating day to day, that fits the day's muscles and isn't a second move for a muscle already trained today. Sprinkled-in calisthenics joins the same rotation as the trait `calis`. A sport's warm-up move goes first in the warm-up, and its stretches score higher in the cool-down.
      - In season: the day before a play day, `sportGuard` lowers readiness for the sport's guard muscles to 0.3 (0.6 when you play 3+ days, or those muscles would never train), so moves that load them sit out and the rest of the week makes the sets up, with a reason line ("Golf tomorrow: today goes easy on your lower back and grip"). The play day and the day before also get extra stretches for those muscles (`sportCare`), on workout and rest days.
-   - Tests: `tests/engine_disciplines.py` (two weeks of plans for each choice), `tests/setup_train.py` (setup step and Profile sheet at 4 sizes: taps, saving, nothing cut off).
+   - Tests: `tests/engine_disciplines.py` (two weeks of plans for each choice), `tests/setup_checks.py` (picking them in setup).
    - Next for this layer: moves for the traits and disciplines that wait on them (swimming, yoga, dance, athletic power, rotation work), then On demand sessions you can start from Today.
 8. Done: cycle and life stage (v2 spec 1.3). All of it is in src/app/stage.js. Names are `LSTAGE` and `lifeStage()` because body.js already has `STAGES` and `stageOf()` for progress stages: never reuse those names (a second `function stageOf` silently replaces the first).
    - Settings: `S.prof.cyc` (period check-ins), `stage` ('', preg, post, meno), `due`, `born`, `clear` (cleared for exercise after birth). Cleaned in core.js, part of the RX cache key (as `lifeStage(today)`). Profile row "Cycle and life stage" opens `openLifeStage`; the same editor (`lifeEd`, prefix pd or su, handlers by regex in events.js, dates through a 'change' listener on `data-lfo`) shows in the setup body step unless sex is Male (picking sex re-renders the step).
@@ -246,14 +249,14 @@ Before you hand any change back:
    - Perimenopause or menopause (LIFTMOR; Strong, Steady and Straight 2022): the traits `balance` and `thext` join the sport trait rotation (`stageTraits`), warm-ups start with jumping jacks unless low impact applies, and cardio puts walking and jogging before the bike and rower.
    - New item: `rec_pelvic_floor` (data_rec.js), drawn by the breathing card with its own words (`brw`).
    - Also fixed: the explain-first card matched moves by slot, so a move that changed slots showed as "left out" and "new today". `diffRows` now matches by the move when the slot moved.
-   - Tests: `tests/engine_life_stage.py` (two weeks per stage against its rules), `tests/setup_life_stage.py` (sheet, period choices, warning row and setup section at 320 and 390). With no stage set, plans are byte-for-byte unchanged.
+   - Tests: `tests/engine_life_stage.py` (two weeks per stage against its rules), `tests/setup_checks.py` (the page and the setup section). With no stage set, plans are byte-for-byte unchanged.
 9. Done: Gemini's newer moves (src/data_next.js, notes in GEMINI_NOTES.md) are wired in, with the owner's answers to its five questions:
    - Counting: yoga, mobility and balance moves are `warm:1` (never counted). Jumps and landing drills carry `nc:1`: `addVol` and the saved-log totals skip them, so they never take lifting volume, and swaps for a counted move never offer them. Pilates and barre strength moves count normally. `pw:1` (jumps, landings, pogo hops, quick step-ups) makes `presc` return 5 to 8 crisp reps that never climb toward 15 or 20; a swap into one does the same (`swapItem`).
    - Knees: gentle kneeling stretches (cat-cow, thread the needle, the hands-and-knees twist, low lunge, half-kneeling chop) and warrior holds stay, and their `risk.knee` line becomes the cue when someone has a knee limit (`riskNote` in stage.js). Jumps, landings, snap-downs, pliés, deep lunges and quick step-ups join `LIMITS.knee`. For a sore lower back, hard landings, the Pilates hundred and loaded dumbbell twisting join `LIMITS.back`; band rotation, the shadow swing and gentle twists stay with their `risk.back` line as the cue.
    - Pregnancy: the three new moves on your back join `SUPINE`, the jumps join `JUMPS` (so they're also out after birth until 12 weeks), and the milder ones in `PREG_MOD` stay with their `risk.preg` line as the cue.
    - No medicine ball: rotational power stays on bodyweight, dumbbells and bands.
    - Disciplines: Yoga, Dance and barre, and Athletic power are live. Each is a trait in `TRAIT` with `d:1` (yoga, dance, athletic) and joins `traitList` at Main focus or Sprinkle in. A main focus gets its own move slot in every workout (plus its warm-up moves first and its stretches favored); sprinkled in shares the one rotating slot with sport traits. Athletic also puts quick feet and side shuffles first in cardio bursts. Upper-back rotation (golf), rotational power (tennis), landing (court sports) and rotational core (paddling) now have moves.
-   - Newer moves stay out of everyone else's plans and swaps: `grpOn(k)` (disc.js) allows a data_next move only when one of its groups is part of the person's week (On demand counts for swaps). With nothing new picked, plans are byte-for-byte unchanged.
+   - Every exercise is open to everyone in swaps and plans; a focus only puts its best matches first. (There used to be a gate here, `grpOn`. It let everything through by the end, so it's gone.)
    - Poses: all 52 have clips in anim_next.js. The timing-only stubs (`np:1`) at the bottom of data_next.js stay as the fallback: a move with no clip gets `moveCard` (recov.js) through `noPose(id)`.
    - Research audit (GEMINI_NOTES.md section 4): pregnancy defaults are now worded as Spotter's cautious choices, not guideline rules; 12 weeks after birth is a floor for running and jumping, not a green light; menopause copy no longer calls walking bone work; the cold plunge "4 to 6 hours" window is gone (no study shows how long a gap is enough); a short cold shower no longer triggers the cold guard (`mild:1`; the research used immersion); sauna and breathing copy say only what's shown.
    - Tests: `tests/engine_next_moves.py` (which moves each pick brings, crisp reps, nothing uncounted counted, limits and pregnancy), `tests/workout_new_moves.py W H` (all 52 on the workout card and in the guide).
@@ -267,7 +270,7 @@ Before you hand any change back:
    - Rests can pause (`R.paused`, act `rpause`): a rest before a timed set (which starts by itself) has Pause in place of −15s; paused, the buttons are Skip, Resume and +15s.
    - Tests: `tests/session_smooth.py W H`.
 11. Done: data security (Dec 18). Saved data on the device has one reader and one writer, and nothing can save an empty state over it.
-   - core.js: `readRaw(k)` reads, `saveLocal()` writes (persist and the Claude account sync both use it). `LOADERR` (saved data couldn't be opened) and `HOLDSAVE` (startup or a restore still checking) stop every write. `keepRescue`/`dropRescue` manage the copy kept safe in `KEY+':rescue'`; if the stored copy is gone but the safe copy is there, it loads from the safe copy.
+   - core.js: `readRaw(k)` reads, `saveLocal()` writes, and only `persist()` calls it. `LOADERR` (saved data couldn't be opened) and `HOLDSAVE` (startup or a restore still checking) stop every write. `keepRescue`/`dropRescue` manage the copy kept safe in `KEY+':rescue'`; if the stored copy is gone but the safe copy is there, it loads from the safe copy.
    - Nothing is written while core.js loads. events.js `bootData()` re-reads data that failed, runs `migrateMode` and `freezePast` with saving held, and checks `loggedDays` (raw text vs what loaded): if the profile lost its done flag or at least half of 3+ logged days went missing, or anything throws, the lock goes on and the stored text is left exactly as it was. Only a clean load is saved, once, then the safe copy is dropped.
    - `restoreBackup` (views.js): cleans and migrates with saving held; a backup that fails is refused with a message and changes nothing. A good one lifts the lock and drops the safe copy before `persist()`, so it survives a reload. Undo writes back exactly what was stored before (text, safe copy, lock). The failure notice (`loadFailCard`) has Restore a backup beside Save it as a backup file.
    - `snapshot()` (Undo) includes `bonus` and `sore`.
@@ -307,7 +310,7 @@ Before you hand any change back:
 16. Done: the colors of the four parts (Dec 22). Tests: `tests/phase_colors_check.py [W H]`.
    - One place: the token block near the top of theme.css. `data-phase="warmup|lifting|cardio|cooldown"` (and `finish`) on an element gives it `--phase-accent`, `--phase-ink` (text), `--phase-btn-fg` (text on the accent), `--phase-tint`, `--phase-surface`, `--phase-border`, plus `--phase-solid` (behind small white text), `--phase-chip` and `--phase-glow`. Never write one of these hexes anywhere else. In code: `phA(ph)` writes the attribute from `phaseOf` (warm, main, cardio, cool), `phPill(ph)` is a part's name on a soft pill with its dot. The old `ph-*`, `sec-*`, `--ph-*`, `--pc`, `--sc` and `--pt` are gone. `.g-warm`, `.f-warm`, `.l-warm` and friends (the library, chips) ask for the same tokens.
    - Text passes WCAG AA everywhere: the test draws each screen with and without its text and measures it. White on cardio's orange is 2.6 to 1, so cardio's buttons carry dark text (`#241003`), like the gold and cyan ones (Ethan's spec asked for white there and for AA; both can't be had). White on the crimson rose is 3.6 to 1: fine for the big bold buttons only, so small white text sits on `--phase-solid`, a deeper red.
-   - The app has one look, dark. The inks for a light background are in the block (`--phase-ink-light`, used under `data-theme=light`), but nothing else has a light version.
+   - One theme is light, Daylight (item 20). The phase words use `--phase-ink-light` there.
    - In the workout, `--now`, `--now-ink`, `--now-line` and `--now-btn` are the part's color as it's lit at the moment: full at ready and work, a quiet neutral at rest (only the timer keeps a hint). `--mint` and friends follow them inside `#ses`, so picked chips, Confirm and Edit are never the app's blue.
    - The screen looks the same from the first set of a part to the last. There is no `--heat` and nothing may count sets to brighten a glow: Ethan has had a building glow taken out twice (Dec 19 and Dec 22). See item 18.
    - Start is the part's color with a play mark (it was yellow). At work the header steps back by losing its fills and light, not by fading: it used to fade twice (to 25%) and names were unreadable.
@@ -385,4 +388,14 @@ Before you hand any change back:
    - **The advisor** can name a kind or a size: `bands:m`, `bands:t30`, `bench:inc`, `kb:44`, `rope:w`. `ADVCFG` is how each is set up on "I have it now", which opens its setup sheet.
    - **Reminders** for gear with no weight of its own (straps, a belt, yoga blocks): `GEAR_CUES`, one line before an exercise's first set.
    - **Names settled**: Weekly Plan, Extra Workouts and Exercises (Train); Body, Progress and Nutrition (Health); Daily Calories; Automatic Plan Updates; Weekly progress; Most improved lifts; Background Glow; Active Theme; Fitness Baseline; Mobility Check; Daily activity level; Equipment. Variety is Low, Medium or High. Exercises you don't want are "left out". `tests/equipment_checks.py words` fails if an old name comes back.
+25. Done: the audit (Dec 25). Tests: `tests/audit_checks.py`, `tests/setup_checks.py`, with `tests/walk.py` (opens every screen) and `tests/audit_engine.js` (random people through the engine).
+   - **Saves.** `sanitize()` takes anything: text is cut to a length (`lineOf`), numbers are finite and inside their range (`upTo`), times are real (`momentOf`), and a save with strange names in it (`constructor`, `__proto__`) is safe (`plainData`). `lostIn(before,after)` counts what a cleaning dropped: startup and Restore a backup both refuse when most of the logged days would go. An own workout keeps its exercises when the equipment they need is gone (`ownAs`).
+   - **When the phone won't save** (storage full or blocked): `SAVEBAD` is set by `persist()`, Home shows `saveFailCard()` with a backup button, and the Data page stops saying "Saved". The next save that works clears it.
+   - **Sizes that are typed** go through `SIZE`, `sizeOk` and `sizeAsk` (core.js): weight 60 to 700 lb, height 4'0" to 7'11". One that can't be right is asked for again; it used to be dropped without a word. An age under 13 is set to 13, which turns Teen Mode on (`ageOf`).
+   - **Food.** `noCut()` (stage.js) is the one place that says who never gets less food: Teen Mode, pregnant, breastfeeding, or already light for their height (a BMI under 18.5). Eating less never goes under 1,200 calories, or 1,500 for men (`atLow`). In Teen Mode no calorie number exists anywhere: not on screen, not read out, not saved.
+   - **The engine.** A set takes its time with the rest timer off too (`restEst`). Short workouts stay short whatever stretching is asked for (`coolMost`). A stretching day with few stretches to pick from does each one again, up to three times (`rx.again`). A day that has to be shorter than asked says so. `genDay0(d,{alt})` builds another kind of day when nothing fits the first, and a day with nothing to lift becomes a stretching day, never an empty one.
+   - **Nothing runs on a still page.** `anim()` stops when no figure on top is moving, and `render()`, `renderSes()` and the play button start it again (`animRun()`). If you add something that moves, call `animRun()`; never start a loop of your own. Listeners go on `document` once, at load.
+   - **Colors.** `--soft-1`, `--soft-2` and `--soft-3` are the see-through words, `--ink-2` the words on a picked card, `--on-bright` the words on a bright fill, `--scrim` what goes behind a sheet. `--deep` darkens a chip's own color in a light theme. Every word is at least 4.5 to 1 against what's behind it (3 to 1 when it's large): `audit_checks.py screens` measures it from the pixels in Daylight, Synth Pulse and Kinetic Carbon.
+   - **A card's background starts at its border** (`background-origin:border-box` for everything), or a gradient starts over under the bottom edge and shows as a colored line.
+   - **Gone:** the Claude account sync, the old focus for one week (`S.focus`, `focusPlan`), about 185 style rules no screen used, and the three.js and font downloads. `ui.celeF` looks unused, but the tests jump ahead with it.
 13. Later, maybe: a "describe what you want" box that reads plain text with a built-in word list (no paid AI) and turns it into the same settings the buttons change. Buttons stay the main way to use the app.

@@ -4,4 +4,5 @@ with sync_playwright() as p:
     b=p.chromium.launch(); pg=b.new_page(); errs=[]
     pg.on('pageerror',lambda e: errs.append(str(e)+' '+(e.stack or '')[:600]))
     pg.goto(_U); pg.wait_for_timeout(1200)
-    print('\n'.join(errs[:3])); b.close()
+    print('\n'.join(errs[:3]) or 'ok'); b.close()
+raise SystemExit(bool(errs))

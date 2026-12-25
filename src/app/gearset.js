@@ -43,7 +43,8 @@ function gearPut(g,k,on){ if(on===hasEq(g,k)&&k!=='db') return; if(k==='db'){ if
 function openGear(k,su){ const g=su? ui.setup.gear: S.gear.sets[ui.loSel]; if(!g||!GEAR[k]) return; g.gv=2;
   // (a place that only says "weight machines": name them, so one can be set up)
   if(MACH_KEYS.includes(k)&&hasEq(g,k)&&!g.has[k]) for(const m of MACH_KEYS) g.has[m]=1;
-  ui.gs={k,su:su?1:0,id:g.id,was:clone(g),before:!su&&gearOf(ui.date).id===g.id? itemsFor(ui.date): null,pend:!su&&S.pendingNewGear[g.id]? clone(S.pendingNewGear[g.id]): null}; if(!hasEq(g,k)) gearPut(g,k,true); gearTidy(); drawGear(); }
+  const up=ui.gs&&!$('#sheet').hidden;   // (another piece picked with a setup sheet already up takes its place, never a second one on top)
+  ui.gs={k,su:su?1:0,id:g.id,was:clone(g),before:!su&&gearOf(ui.date).id===g.id? itemsFor(ui.date): null,pend:!su&&S.pendingNewGear[g.id]? clone(S.pendingNewGear[g.id]): null}; if(!hasEq(g,k)) gearPut(g,k,true); gearTidy(); if(up) reSheet(drawGear); else drawGear(); }
 // checked and saved the way it will be read back
 function gearTidy(){ const G=ui.gs, g=gsGear(), c=cleanGearSet(g.id,g); if(G.su){ for(const x in g) delete g[x]; Object.assign(g,c); } else { S.gear.sets[c.id]=c; noteNewGear(c.id,G.was,G.pend); persist(); } }
 function gearEdit(fn){ const g=gsGear(); if(!g) return; const all=g.gearConfig||(g.gearConfig={}), k=ui.gs.k; fn(g,all[k]||(GCFG[k]? all[k]={}: {}),all); gearTidy(); reSheet(drawGear); }

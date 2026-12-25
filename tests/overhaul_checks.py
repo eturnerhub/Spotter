@@ -6,7 +6,6 @@ import os as _os, sys, json, datetime; _T=_os.path.dirname(_os.path.abspath(__fi
 from gl import page
 from playwright.sync_api import sync_playwright
 _U='file://'+_os.path.join(_os.path.dirname(_T),'dist','index.html')
-THREE=open(_os.path.join(_os.path.dirname(_T),'vendor','three.min.js')).read()
 setup=open(_os.path.join(_T,'setup_line.txt')).read(); setup=setup[setup.index('"')+1:setup.rindex('"')]
 parts=sys.argv[1:] or ['bugs','modes','burn','plan','gear','looks']
 bad=[]
@@ -18,7 +17,6 @@ def J(pg,c): return json.loads(E(pg,f"JSON.stringify({c})"))
 WED=datetime.datetime(2026,12,16,10,0,0)
 def new(b,when=WED,w=390,h=844):
     ctx=b.new_context(viewport={'width':w,'height':h},has_touch=True,is_mobile=w<900)
-    ctx.route('https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js', lambda r: r.fulfill(status=200,content_type='application/javascript',body=THREE))
     pg=ctx.new_page(); errs=[]; pg.on('pageerror',lambda e: errs.append(str(e)+' '+(e.stack or '')[:300])); pg.on('console',lambda m: errs.append(m.text) if m.type=='error' else None)
     if when: pg.clock.install(time=when)
     pg.goto(_U); pg.wait_for_timeout(500); E(pg,setup); pg.wait_for_timeout(200); return ctx,pg,errs

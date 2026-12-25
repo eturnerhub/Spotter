@@ -467,23 +467,3 @@ for(const k in EX) EX[k].anim.wt=EX[k].def.wt;
 
 /* ---------- default plan ---------- */
 const DAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
-function upperDay(){ return {label:'Upper', items:[
-  {ex:'arm_circles',sets:1,sec:30,wt:'bw'},
-  {ex:'db_bench_press',sets:3,reps:12,wt:'25'},
-  {ex:'one_arm_row',sets:3,reps:12,wt:'25'},
-  {ex:'seated_ohp',sets:3,reps:10,wt:'25'},
-  {ex:'db_curl',sets:3,reps:12,wt:'25'},
-  {ex:'oh_tricep_ext',sets:3,reps:12,wt:'25'},
-  {ex:'lateral_raise',sets:3,reps:15,wt:'8'}]}; }
-function lowerDay(){ return {label:'Lower', items:[
-  {ex:'leg_swings',sets:1,sec:40,wt:'bw'},
-  {ex:'bodyweight_squat',sets:1,reps:15,wt:'bw'},
-  {ex:'bulgarian_split_squat',sets:4,reps:12,wt:'25'},
-  {ex:'goblet_squat',sets:3,reps:15,wt:'25'},
-  {ex:'db_rdl',sets:4,reps:12,wt:'25'},
-  {ex:'step_up',sets:3,reps:10,wt:'25'},
-  {ex:'single_leg_calf_raise',sets:3,reps:15,wt:'25'}]}; }
-function restDay(){ return {label:'Rest', items:[]}; }
-function defaultPlan(){
-  return {days:[upperDay(),lowerDay(),restDay(),upperDay(),lowerDay(),restDay(),restDay()]};
-}

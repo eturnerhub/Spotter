@@ -189,8 +189,8 @@ function weekActCardio(ws){ let tot=0; for(let i=0;i<7;i++){ const dt=addD(ws,i)
 function actWorkedNote(ws){ const names=[], ms=new Set();
   for(let i=0;i<7;i++) for(const a of actsFor(addD(ws,i))){ names.push(`${a.name} (${a.label})`); for(const m of (a.muscles||[])) if(MUSCLES[m]) ms.add(m); }
   if(!names.length) return '';
-  const mlist=[...ms].slice(0,4).map(m=>mLow(m));
-  return `Worked outside the gym: ${names.slice(0,3).join(', ')}${names.length>3? ` +${names.length-3} more`: ''}${mlist.length? ` (${mlist.join(', ')})`: ''}. Counts toward cardio & recovery — lifting bars stay true to your gym sets.`; }
+  const ml=[...ms].slice(0,4).map(m=>mLow(m));
+  return `Also this week: ${names.slice(0,3).join(', ')}${names.length>3? ` and ${names.length-3} more`: ''}.${ml.length? ` It worked your ${listJoin(ml)}.`: ''} It counts toward cardio and recovery. The bars above are lifting only.`; }
 
 // build a concrete activity entry from a catalog preset or custom fallback, scaled by Session-RPE effort and body weight
 function buildActEntry(spec){ const eff=EFFORT_M[spec.effort]? spec.effort: 'normal', E=EFFORT_M[eff];
@@ -198,7 +198,8 @@ function buildActEntry(spec){ const eff=EFFORT_M[spec.effort]? spec.effort: 'nor
   const mins=Math.max(10,Math.min(600,Math.round(+spec.mins||60)));
   const met=Math.max(2,Math.min(14,+spec.met||4.5));
   // 2024 Adult Compendium net active kcal above resting: (MET - 1) * 3.5 * kg / 200 * mins
-  const kcal=Math.round((met-1)*3.5*kg/200*mins*E.cal/10)*10;
+  // (never worked out in Teen Mode)
+  const kcal= teenOn()? 0: Math.round((met-1)*3.5*kg/200*mins*E.cal/10)*10;
   const cardioMin=Math.round((+spec.cardio||0)*E.cal);
   // fueling & hydration nudges from active work
   const carbG=Math.max(0,Math.round(kcal*.11/5)*5);
@@ -244,7 +245,7 @@ function actFuel(d){ const list=actsFor(d||todayISO()); if(!list.length) return 
 // banner on Home showing today's logged activities with Remove/Undo
 function actDayBanner(d){ const list=actsFor(d); if(!list.length) return '';
   return `<section class="card actban"><div class="actbh"><b>${ico('out')}Logged today</b><button class="btn xs ghost" data-act="actopen" data-d2="${d}">+ Add</button></div>
-    <ul class="actbl">${list.map(a=>`<li><div><b>${esc(a.name)} · ${esc(a.label)}</b><small>${a.cardioMin?`${a.cardioMin} min cardio · `:''}+${a.kcal} kcal · +${a.carbG}g carbs · +${a.waterOz} oz water${a.applied===0?' · original plan kept':''}</small></div>
+    <ul class="actbl">${list.map(a=>`<li><div><b>${esc(a.name)} · ${esc(a.label)}</b><small>${a.cardioMin?`${a.cardioMin} min of cardio · `:''}${calOn()&&a.kcal>=5? `${kcalTxt(a.kcal)} kcal · `: ''}${a.waterOz} oz more water${a.applied===0?' · original plan kept':''}</small></div>
       <button class="btn xs ghost" data-act="actdel" data-d2="${d}" data-aid="${a.id}" aria-label="Remove ${esc(a.name)}">Remove</button></li>`).join('')}</ul></section>`; }
 
 /* ---------- 2-Tap UI + Offline Search + Unlisted Fallback + Preview Card ---------- */
@@ -275,7 +276,7 @@ function openActivityLogger(d){ d=d||ui.date||todayISO();
     const A=actFind(U.k); if(!A){ U.step='pick'; return openActivityLogger(d); }
     body=`<div class="shh"><h2>${esc(A.n)}</h2><button class="btn ghost sm" data-act="actback">Back</button></div>
       <p class="note">Pick the closest match. Spotter knows which muscles it works.</p>
-      <div class="bigopts">${A.pre.map(p=>`<button class="bopt" data-act="actpre" data-p="${p.k}"><b>${esc(p.l)}</b><small>~${p.mins} min · ${p.cardio} min cardio credit · ~${p.met} METs</small></button>`).join('')}</div>`; }
+      <div class="bigopts">${A.pre.map(p=>`<button class="bopt" data-act="actpre" data-p="${p.k}"><b>${esc(p.l)}</b><small>About ${p.mins} min${p.cardio? ` · ${p.cardio} count as cardio`: ''}</small></button>`).join('')}</div>`; }
   else if(U.step==='custom'){
     const areas=Object.entries(ACT_AREAS).map(([k,v])=>`<button class="chip" data-act="actarea" data-v="${k}" aria-pressed="${U.area===k}">${esc(v.n)}</button>`).join('');
     const durs=[[30,'30 min'],[60,'1 hr'],[120,'2+ hrs']].map(([m,l])=>`<button class="chip" data-act="actdur" data-v="${m}" aria-pressed="${U.dur===m}">${l}</button>`).join('');
@@ -288,9 +289,9 @@ function openActivityLogger(d){ d=d||ui.date||todayISO();
     const entry=actDraftEntry(U); if(!entry){ U.step='pick'; return openActivityLogger(d); }
     const P=preview(d,()=>{ S.acts=S.acts||{}; S.acts[d]=(S.acts[d]||[]).concat(entry); delete S.gen[d]; });
     const effSeg=`<div class="seg sm" role="group" aria-label="Effort">${Object.entries(EFFORT_M).map(([k,v])=>`<button data-act="acteff" data-v="${k}" aria-pressed="${U.effort===k}">${esc(v.n)}</button>`).join('')}</div>`;
-    const meta=`<div class="actmeta"><span><b>${entry.cardioMin} min</b><small>cardio credit</small></span><span><b>+${entry.kcal}</b><small>kcal burn</small></span><span><b>+${entry.carbG}g</b><small>carbs</small></span><span><b>+${entry.waterOz} oz</b><small>water</small></span></div>`;
+    const meta=`<div class="actmeta n${calOn()? 4: 2}"><span><b>${entry.cardioMin} min</b><small>as cardio</small></span>${calOn()? `<span><b>${kcalTxt(entry.kcal)}</b><small>kcal burned</small></span><span><b>+${entry.carbG} g</b><small>carbs to eat</small></span>`: ''}<span><b>+${entry.waterOz} oz</b><small>water</small></span></div>`;
     body=`<div class="shh"><h2>${esc(entry.name)}</h2><button class="btn ghost sm" data-act="actback">Back</button></div>
-      <p class="note">${esc(entry.label)} · ~${entry.mins} min (~${entry.met} METs). Worked outside the gym stays separate from your lifting volume bars.</p>
+      <p class="note">${esc(entry.label)}, about ${entry.mins} min. It doesn't count toward your lifting sets.</p>
       <p class="lbl">How hard did it feel?</p>${effSeg}
       ${meta}
       ${tcard({ic:'out', h:`Adapt today for ${entry.name.toLowerCase()}`, why:entry.why||`Goes easy on the muscles it worked, counts ${entry.cardioMin} min of cardio, and adds a little food and water.`, P,

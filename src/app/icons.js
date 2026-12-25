@@ -75,8 +75,6 @@ const sect=(h,body,sub,cls)=>`<section class="sct${cls?' '+cls:''}">${sch(h,sub)
 const PM=d=> ico(d==='x'?'x':d<0?'minus':'plus','pm');
 const ico=(k,cls)=>`<svg viewBox="0 0 24 24" class="ic${cls?' '+cls:''}" aria-hidden="true"><path d="${IC[k]||IC.custom}"/></svg>`;
 const LO_KINDS={home:'Home',apt:'Apartment gym',hotel:'Hotel',gym:'Gym',park:'Park',bw:'Bodyweight',custom:'Custom'};
-// the coach's mark: the Spotter dumbbell in a soft mint circle
-const COACH='<span class="cav" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="12" width="3.4" height="8" rx="1.4"/><rect x="23.6" y="12" width="3.4" height="8" rx="1.4"/><rect x="9" y="9.5" width="3.4" height="13" rx="1.4"/><rect x="19.6" y="9.5" width="3.4" height="13" rx="1.4"/><rect x="12" y="14.8" width="8" height="2.4" rx="1"/></svg></span>';
 // the signature behind every hero: weight-plate rings with a volt centre, and two lane lines along the bottom
 function scene(kind){
   const mid= kind==='night'? '<mask id="scm"><rect width="220" height="220" fill="#fff"/><circle cx="157" cy="64" r="13" fill="#000"/></mask><circle cx="150" cy="70" r="15" class="sc-moon" mask="url(#scm)"/><circle cx="96" cy="30" r="1.6" class="sc-dot"/><circle cx="120" cy="88" r="1.3" class="sc-dot"/>'

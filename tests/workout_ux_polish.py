@@ -3,7 +3,7 @@ workout still (GEMINI.md item 15). Uses real touch events for the pull.
 Usage: python3 tests/workout_ux_polish.py [W H]   (PASS or FAIL lines, screenshots in tests/out/ux_*.png, then BAD [...])"""
 import os as _os, sys, json, re; _T=_os.path.dirname(_os.path.abspath(__file__)); sys.path.insert(0,_T)
 import pathlib as _pl; _R=_os.path.dirname(_T); _U=_pl.Path(_R,'dist','index.html').as_uri()
-from gl import page, THREE
+from gl import page
 from playwright.sync_api import sync_playwright
 setup=open(_os.path.join(_T,'setup_line.txt')).read().strip(); setup=setup[setup.index('"')+1:setup.rindex('"')]
 W,H=(int(sys.argv[1]),int(sys.argv[2])) if len(sys.argv)>2 else (390,844)
@@ -30,7 +30,6 @@ def tap(pg,sel,ms=250): pg.click(sel); pg.wait_for_timeout(ms)
 def shot(pg,n): pg.screenshot(path=_os.path.join(_T,'out',f'ux_{n}_{W}.png'))
 def new(b,w=W,h=H,touch=True):
     ctx=b.new_context(viewport={'width':w,'height':h},has_touch=touch,is_mobile=touch and w<900,color_scheme='light')
-    ctx.route('https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js', lambda r: r.fulfill(status=200, content_type='application/javascript', body=THREE))
     pg=ctx.new_page(); errs=[]; pg.on('pageerror',lambda e: errs.append(str(e)+' '+(e.stack or '')[:300])); pg.on('console',lambda m: errs.append(m.text) if m.type=='error' else None)
     pg.goto(_U); pg.wait_for_timeout(700); E(pg,setup); pg.wait_for_timeout(200); return ctx,pg,errs
 def day(pg,items,cardio=None,warm=True,gear=None):
@@ -131,7 +130,7 @@ with sync_playwright() as p:
         pg.wait_for_timeout(700); L.append(J(pg,LOOK))
     ok(all(x['state']=='work' and x['phase']=='lifting' and x['heat']=='' for x in L) and all(x==L[0] for x in L),f"working: set 1 to the last set of the lifting look exactly the same ({len(L)} sets, {[k for k in L[0] if any(x[k]!=L[0][k] for x in L)]})")
     TOK=J(pg,"(()=>{ const o={}; for(const k of ['warmup','lifting','cardio','cooldown']){ const e=document.createElement('i'); e.dataset.phase=k; document.body.append(e); const c=getComputedStyle(e); o[k]=['--phase-accent','--phase-glow','--phase-ink','--phase-ink-light'].map(v=>c.getPropertyValue(v).trim().toUpperCase()); e.remove(); } return o; })()")
-    ok(TOK=={'warmup':['#F2C94C','#E5A924','#F7D978','#8F6800'],'lifting':['#E65363','#D6384E','#F48A96','#A82034'],'cardio':['#F28430','#E06214','#FAA868','#B04A04'],'cooldown':['#4EC3F7','#1E9CE0','#8AD9FC','#0B6696']} and L[0]['go'].startswith('rgb(230, 83, 99)') and 'rgb(214, 56, 78)' in L[0]['wash'],f"the chill neon colours, on the button and in the room's light {TOK['lifting']}")
+    ok(TOK=={'warmup':['#F2C94C','#E5A924','#F7D978','#7D5B00'],'lifting':['#E65363','#D6384E','#F48A96','#A82034'],'cardio':['#F28430','#E06214','#FAA868','#9C4103'],'cooldown':['#4EC3F7','#1E9CE0','#8AD9FC','#0B6696']} and L[0]['go'].startswith('rgb(230, 83, 99)') and 'rgb(214, 56, 78)' in L[0]['wash'],f"the chill neon colours, on the button and in the room's light {TOK['lifting']}")
     # every frame of a fade: where it starts, somewhere in between, where it ends, and how long that took
     FADE="""()=>{ window.__f=[]; const t0=performance.now(), q=()=>{ const s=document.querySelector('#ses'), a=getComputedStyle(s,'::before'); window.__f.push([performance.now()-t0,+a.opacity,a.color,s.dataset.phase+' '+s.dataset.state]); if(performance.now()-t0<1900) requestAnimationFrame(q); }; q(); }"""
     def fade(do,k):

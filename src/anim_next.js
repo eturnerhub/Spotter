@@ -3,8 +3,8 @@
    rx:-90, the head to the right and the near side on top) and ry turns it on the spot, while hands and feet given as targets stay
    where they are. Jumps that travel use reset:1, which fades back to the start instead of playing the jump backward. */
 const ANIM_NEXT=(()=>{
-  const {GY,BT,FT,T,D2R,r1,chopKeys,CHOP}=AH, C={}, deg=a=>a/D2R;
-  const HOLD=T(1.6,1.6,0,0,'Hold','Hold'), POSE=(a,b)=>T(2,1.5,.5,3,a||'Ease in',b||'Ease out','Hold');
+  const {FT,T,D2R,r1}=AH, C={}, deg=a=>a/D2R;
+  const POSE=(a,b)=>T(2,1.5,.5,3,a||'Ease in',b||'Ease out','Hold');
   const F=(x,z,toe,f,y)=>({to:[x,y||176,z==null?10:z],k:1,f:f==null?90:f,toe:toe==null?8:toe});     // a foot with its own turn-out
   const FLAT=(x,z,p)=>({to:[x,178,z],pole:p||[-1,.1,.4],flat:1}), SIDE=o=>Object.assign({db:'none', noLift:1, toes:'free', props:[]},o);
   // leg angles that put the ankle at a point below the hip (knee forward), for bodies that turn as they jump

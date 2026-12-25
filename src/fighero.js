@@ -64,7 +64,7 @@ function heroMake(){
     else if(Math.abs(H.v)>1.5&&!still){ H.yaw+=H.v*dt; H.v*=Math.exp(-dt*3.4); move=true; } else H.v=0;
     const L=sel? LOOK[sel]: null, ty= L? mix(HOME.y,L[1],.82): HOME.y, tz= L? L[2]: HOME.z, k= still? 1: 1-Math.exp(-dt*5.2); if(Math.abs(ty-H.y)>.05||Math.abs(tz-H.z)>.002){ H.y=mix(H.y,ty,k); H.z=mix(H.z,tz,k); move=true; }
     // muscles ease from one colour to the next; the one you picked glows once and stays outlined, the rest step back
-    if(!H.D) H.D=data(); const D=H.D, base=FB.look.base, U=H.fig.U; let hot=false; FB.MUS.forEach((m,g)=>{ let [c,a]=colorOf(m,D), q=FB.lin(c); if(sel&&sel!==m){ a*=.42; } else if(sel===m&&a<.75){ q=FB.lin(HEAT.pick); a=.95; } const t=[q.x,q.y,q.z,a], o=H.cur[g]; if(!o||still) H.cur[g]=t; else { const f=1-Math.exp(-dt*7); for(let i=0;i<4;i++){ if(Math.abs(t[i]-o[i])>.004) hot=true; o[i]=mix(o[i],t[i],f); } } U.uHeat.value[g].set(...H.cur[g]); });
+    if(!H.D) H.D=data(); const D=H.D, U=H.fig.U; let hot=false; FB.MUS.forEach((m,g)=>{ let [c,a]=colorOf(m,D), q=FB.lin(c); if(sel&&sel!==m){ a*=.42; } else if(sel===m&&a<.75){ q=FB.lin(HEAT.pick); a=.95; } const t=[q.x,q.y,q.z,a], o=H.cur[g]; if(!o||still) H.cur[g]=t; else { const f=1-Math.exp(-dt*7); for(let i=0;i<4;i++){ if(Math.abs(t[i]-o[i])>.004) hot=true; o[i]=mix(o[i],t[i],f); } } U.uHeat.value[g].set(...H.cur[g]); });
     if(H.flash>0){ H.flash=still? 0: Math.max(0,H.flash-dt/1.1); hot=true; } const pt=sel? 1: 0; if(Math.abs(pt-H.pk)>.01){ H.pk=still? pt: mix(H.pk,pt,1-Math.exp(-dt*8)); hot=true; } else H.pk=pt;
     if(sel) H.pi=FB.MUS.indexOf(sel); U.uPick.value.set(H.pi==null?-1:H.pi,H.pk,Math.sin(Math.PI*Math.min(1,H.flash))*.5,0);
     if(hot) move=true;

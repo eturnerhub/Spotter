@@ -86,7 +86,6 @@ function needsDeload(ws){ let bad=0, all=0;
   const prev=addD(ws,-7), st=S.light.start||wkStart(S.since), n=Math.floor(daysBetween(st,prev)/7);
   return !(S.light.every4&&n%4===3); }
 const WAVEN=['Easier start','More sets','Most sets','Lighter week'];
-const waveName=W=> W.deload? 'Lighter week': W.wib===3? 'Same sets': WAVEN[W.wib];
 
 /* ----- caches: everything here is worked out again whenever your data changes ----- */
 var GENV=GENV||0;   // bumped on every save (see persist), so two saves in the same millisecond still refresh
@@ -443,12 +442,14 @@ function sequenceLifts(items){
 
 /* ----- one day ----- */
 function genDay(d){ genFresh(); if(d in GENC) return GENC[d]; GENC[d]=null; let A=null; try{ A=genDay0(d); }catch(e){ console.error(e); } return GENC[d]=A; }
-function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=dows.includes(dw);
+/* o is for a second look at the same day: alt, another kind of workout when nothing of the planned kind works with your equipment and
+   limits; blk, the minutes the warm-up, cardio and cool-down really take, once the first try shows the guess was off */
+function genDay0(d,o){ o=o||{}; const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=dows.includes(dw);
   // stretching only, or the first weeks after birth: those days are stretching and recovery instead
   if(S.prof.kind==='stretch'||stageGentle(d)) return null;
   if(X.type==='rest'||(!on&&!ATYPES[X.type])) return null;
   const ws=wkStart(d), today=todayISO(), seq=autoSeq(dows.length), R=RX(), g=gearOf(d), lim=new Set([...limSet(d),...wkNo(ws)]), T=autoTargets(ws), W=waveOf(ws);
-  const done=doneBefore(ws,d), ready=Object.assign({},readyMap(d)), sore=soreMs(d), why=[], planned= on? seq[dows.indexOf(dw)]: null;
+  const done=doneBefore(ws,d), ready=Object.assign({},readyMap(d)), sore=soreMs(d), why=[], notes=[], planned= on? seq[dows.indexOf(dw)]: null;
   // in season: the day you play, and the day before, go easy on what the sport works hardest (the rest of the week makes it up)
   const ready0=Object.assign({},ready), SG=sportGuard(d), AG= typeof actGuard==='function'? actGuard(d): null;
   if(SG) for(const m of SG.ms) ready[m]=Math.min(ready[m]==null?1:ready[m],SG.lvl);
@@ -472,6 +473,7 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
         : `${ATYPES[best].n} work fell behind this week, so today catches it up instead of ${ATYPES[type].n.toLowerCase()}.`);
       type=best; } }
   else if(ATYPES[X.type]&&X.type!==planned&&!X.mv) why.push(`${ATYPES[type].n}, as you asked.`);
+  if(o.alt) type=o.alt;
   if(seatedOn()&&(type==='lower'||type==='legs'||type==='full')) type='upper';
   const STg=lifeStage(d), seated=seatedOn(), sen=seniorOn(), senCap=seniorCapable(), teen=teenOn(), ad=adaptOf();
   // core's turn: on its own days, on the day one of them moved to, or when the last one this week was missed. A kind of day you
@@ -487,7 +489,7 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
   const slotsIn=m=>Math.max(1,dows.filter(x=>has(x,m)).length), asked=!!ATYPES[X.type];
   // and never less than a couple of sets for each muscle the day trains: short weeks still cover every main move, and time decides the rest
   for(const m of ms){ const share=(T[m]||0)/(asked? 2: slotsIn(m)), floor=(done[m]||0)>=wk(m)? 0: ['abs','calves'].includes(m)? 1.5: 2; dose[m]=Math.min(cap,Math.max(urg(m),share*.8,floor))*ready[m]*en*(LOWER.includes(m)?legE:1); }
-  const mins=X.mins||(S.prof.mins||30)+(T._addMin||0), lowE=X.energy==='lo', lift=Math.max(8,(mins-blockMins(mins,false,R))*(lowE?.8:1)*(X.hard===2?.75:X.hard===1?.85:1)*(STg&&STg.s==='post'? STg.ramp: 1)), phase=W.blk%2;   // building back after birth: applied once, here (sets follow time)
+  const mins=X.mins||(S.prof.mins||30)+(T._addMin||0), lowE=X.energy==='lo', lift=Math.max(mins<=12? 6: 8,(mins-(o.blk!=null? o.blk: blockMins(mins,false,R)))*(lowE?.8:1)*(X.hard===2?.75:X.hard===1?.85:1)*(STg&&STg.s==='post'? STg.ramp: 1)), phase=W.blk%2;   // building back after birth: applied once, here (sets follow time)
   // standing all day (or heavy calf activity) already worked your calves: skip direct calves today
   if(X.hard||(AG&&AG.legCut>=.3)) dose.calves=0;
   const rem=Object.assign({},dose), used=new Set(), items=[];
@@ -532,7 +534,7 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
     // bodyweight auto-scaling step-down: if a non-loaded tree move struggled last session, step cleanly to its prereq tier
     if(EX[k]&&EX[k].tree&&avail(k,g)==='bw'&&treeStruggled(k,d)){
       const pv=treePrevValid(k,g,lim);
-      if(pv&&!used.has(pv)){ why.push(`Stepped down from ${EX[k].name} to ${EX[pv].name} after a tough last session, so you can hit every rep with good form.`); k=pv; }
+      if(pv&&!used.has(pv)){ notes.push([pv,`Stepped down from ${EX[k].name} to ${EX[pv].name} after a tough last session, so you can hit every rep with good form.`]); k=pv; }
     }
     // Autopilot: outgrown the heaviest weight here for this one, so a harder version of it takes over from this week
     { const old=pinned? null: Object.keys(S.autoKeep.ex).find(x=>(STEP_UP[x]||[]).includes(k)&&active.includes(x)); if(old) k=old; }
@@ -546,17 +548,19 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
     if(minsOf(items.concat(it))>lift+2&&items.length) return false;
     items.push(it); used.add(k); for(const [mm,ww] of Object.entries(EX[k].m)) rem[mm]=(rem[mm]||0)-ww*it.sets; return true; };
   // how far each muscle is toward this week's target, counting today so far
-  const frac=m=>((done[m]||0)+(dose[m]||0)-(rem[m]||0))/Math.max(1,T[m]||1), mOf=slot=>Object.keys(MSLOT).find(m=>MSLOT[m]===slot);
+  // (had: and against what it would get in a week with all the time it needs. Short workouts shrink the targets so far that a
+  //  couple of days can meet them all, and the last day of the week still has its own minutes to fill)
+  const frac=m=>((done[m]||0)+(dose[m]||0)-(rem[m]||0))/Math.max(1,T[m]||1), had=m=>frac(m)*Math.min(1,T._fit||1), mOf=slot=>Object.keys(MSLOT).find(m=>MSLOT[m]===slot);
   // the day's moves in order of importance, leaving room for the main lifts' third sets; smaller moves only for muscles still short this week
   const cored=()=>items.some(x=>abMove(x.ex));
   for(const slot of daySlots){ if(items.length>=8||(items.length>=3&&minsOf(items)>=lift*.65)) break; const m0=mOf(slot); if(m0&&!ANCH_SLOTS.has(slot)&&frac(m0)>=1) continue; add(slot); }
   // core on its day: a move of its own before anything else gets more sets. When there's no room, the biggest move gives up a set,
   // and in a short workout core takes the place of the last move
   // (not after a round of golf or anything else that worked your middle today: the next core day picks it up)
-  if(turn&&!midWorn(AG)&&!cored()){ const keep=rem.abs, give=(x,n)=>{ for(const [mm,ww] of Object.entries(EX[x.ex].m)) rem[mm]=(rem[mm]||0)+ww*n; }; rem.abs=Math.max(rem.abs||0,2); let ok=add('core',1);
-    for(let t=0;t<3&&!ok;t++){ const big=[...items].sort((a,b)=>b.sets-a.sets)[0]; if(!big||big.sets<=2) break; big.sets--; give(big,1); ok=add('core',1); }
+  if(turn&&!midWorn(AG)&&!cored()){ const keep=rem.abs, give=(x,n)=>{ for(const [mm,ww] of Object.entries(EX[x.ex].m)) rem[mm]=(rem[mm]||0)+ww*n; }; rem.abs=Math.max(rem.abs||0,2); let ok=add('core',1); const took=[];
+    for(let t=0;t<3&&!ok;t++){ const big=[...items].sort((a,b)=>b.sets-a.sets)[0]; if(!big||big.sets<=2) break; big.sets--; took.push(big); give(big,1); ok=add('core',1); }
     if(!ok&&items.length>2){ const out=items.pop(); used.delete(out.ex); give(out,out.sets); ok=add('core',1); if(!ok){ items.push(out); used.add(out.ex); give(out,-out.sets); } }
-    if(!ok) rem.abs=keep; }
+    if(!ok){ rem.abs=keep; for(const x of took){ x.sets++; give(x,-1); } } }
   // a muscle in focus gets a move of its own on every day that trains it, even when the big lifts already cover its sets
   if(!W.deload) for(const m of focusMs(ws)) if(ms.includes(m)&&MSLOT[m]&&(ready[m]==null||ready[m]>=.6)&&!items.some(x=>topM(x.ex)===m&&!ANCH_SLOTS.has(MSLOT[m]))){ const keep=rem[m]; rem[m]=Math.max(rem[m]||0,3); if(!add(MSLOT[m],1)) rem[m]=keep; }
   // (a muscle you're maintaining keeps its two sets a move: the time goes to the rest)
@@ -572,7 +576,7 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
     const order=[...new Set(daySlots)].map(slot=>({slot,m:mOf(slot)})).sort((a,b)=>(a.m?frac(a.m):1)-(b.m?frac(b.m):1));
     for(const {slot,m:m0} of order){ if(items.length>=7||minsOf(items)>=lift-4) break;
       if(items.filter(x=>(SLOT[slot]||[]).includes(x.ex)).length>=daySlots.filter(x=>x===slot).length) continue;
-      if(m0&&((ready[m0]==null?1:ready[m0])<.6||frac(m0)>=1)) continue;
+      if(m0&&((ready[m0]==null?1:ready[m0])<.6||had(m0)>=1)) continue;
       // a hard day or heavy leg activity leaves the legs at what they got: no extra leg moves to fill the time
       if(m0&&(X.hard||(AG&&AG.legCut>=.3))&&LOWER.includes(m0)) continue;
       const keep=rem[m0]; if(m0) rem[m0]=Math.max(rem[m0]||0,2.5); if(!add(slot)&&m0) rem[m0]=keep; } }
@@ -584,13 +588,14 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
   // a focus always shows: its moves get one more set, taken from a smaller move when the time is full
   if(!W.deload) for(const m of foc){ const x=items.filter(q=>topM(q.ex)===m&&(ready[m]==null||ready[m]>=.6)&&q.sets<(q.role==='iso'?4:R.maxSets)).sort((a,b)=>a.sets-b.sets)[0]; if(!x) continue; x.sets++;
     if(minsOf(items)>lift+1){ const c=items.filter(q=>q!==x&&!foc.has(topM(q.ex))&&q.sets>2).sort((a,b)=>(a.role==='iso'?0:1)-(b.role==='iso'?0:1)||b.sets-a.sets)[0]; if(c) c.sets--; else x.sets--; } }
+  // one more move, if there's room for it: a set off the moves with the most makes some, and goes back when it still doesn't fit
+  const squeeze=it=>{ const took=[]; while(minsOf(items.concat(it))>lift+1&&took.length<4){ const big=[...items].sort((a,b)=>b.sets-a.sets)[0]; if(!big||big.sets<=2) break; big.sets--; took.push(big); }
+    if(minsOf(items.concat(it))<=lift+1){ items.push(it); used.add(it.ex); return true; } for(const x of took) x.sets++; return false; };
   // a position you can't hold yet: one move that builds the strength for it, on days that train those muscles
   if(!W.deload) for(const pk in POS){ const P=POS[pk]; if(!['weak','hard'].includes(mobOf(null,pk))||!P.days.includes(type)) continue;
     const k=P.build.find(x=>EX[x]&&!used.has(x)&&!lim.has(x)&&avail(x,g)&&!(FAM[x]&&fams().has(FAM[x]))); if(!k) continue;
     const Pz=presc(k,'iso',d,g,{phase,deload:false,energy:X.energy}), it={id:gid(items.length,k),ex:k,sets:2,wt:Pz.wt,role:'iso',pg:Pz.pg}; if(Pz.sec) it.sec=Pz.sec; else { it.reps=Pz.reps; it.pr=Pz.reps; } keepLoad(Pz,it);
-    // room is made by taking a set off the move with the most
-    let tries=0; while(minsOf(items.concat(it))>lift+1&&tries++<4){ const big=[...items].sort((a,b)=>b.sets-a.sets)[0]; if(!big||big.sets<=2) break; big.sets--; }
-    if(minsOf(items.concat(it))<=lift+1){ items.push(it); used.add(k); why.push(`${EX[k].name} builds the strength to hold ${P.n.toLowerCase()}.`); } }
+    if(squeeze(it)) notes.push([k,`${EX[k].name} builds the strength to hold ${P.n.toLowerCase()}.`]); }
   // your sports (and bodyweight skills sprinkled in) add one move of their own, a different one each workout
   if(!W.deload){ const TL=traitList(d).filter(t=>TRAIT[t]&&TRAIT[t].lift&&TRAIT[t].ty.includes(type)), n0=daysBetween('2024-01-01',d);
     // done: a move added, or the trait already in today's moves, or no room. false: nothing of this trait fits today
@@ -600,9 +605,8 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
       // (not a second move for a muscle that already has one today, like two calf raises)
       const k=L.find(x=>EX[x]&&!EX[x].warm&&fit(x)&&!used.has(x)&&!lim.has(x)&&avail(x,g)&&!loadsTired(x)&&!(FAM[x]&&fams().has(FAM[x]))&&(T0.d||EX[x].nc||['abs','obliques'].includes(topM(x))||!items.some(y=>topM(y.ex)===topM(x)))); if(!k) return false;
       const Pz=presc(k,'iso',d,g,{phase,deload:false,energy:X.energy}), it={id:gid(items.length,k),ex:k,sets:2,wt:Pz.wt,role:'iso',pg:Pz.pg}; if(Pz.sec) it.sec=Pz.sec; else { it.reps=Pz.reps; it.pr=Pz.reps; } keepLoad(Pz,it);
-      let tries=0; while(minsOf(items.concat(it))>lift+1&&tries++<4){ const big=[...items].sort((a,b)=>b.sets-a.sets)[0]; if(!big||big.sets<=2) break; big.sets--; }
-      if(minsOf(items.concat(it))<=lift+1){ items.push(it); used.add(k); const who=traitWho(t);
-        why.push(T0.d? `${EX[k].name}: ${T0.msg}`: t==='calis'? `${EX[k].name}: a bodyweight skill, sprinkled in.`: who? `${EX[k].name} builds ${T0.n.toLowerCase()} for ${who}.`: `${EX[k].name} builds ${T0.n.toLowerCase()}: it helps keep you steady and upright.`); }
+      if(squeeze(it)){ const who=traitWho(t);
+        notes.push([k,T0.d? `${EX[k].name}: ${T0.msg}`: t==='calis'? `${EX[k].name}: a bodyweight skill, sprinkled in.`: who? `${EX[k].name} builds ${T0.n.toLowerCase()} for ${who}.`: `${EX[k].name} builds ${T0.n.toLowerCase()}: it helps keep you steady and upright.`]); }
       return true; };
     // a main-focus discipline gets a slot of its own; everything else takes turns in one shared slot, a different one each workout
     const mains=TL.filter(t=>TRAIT[t].d&&dLv(t)==='main'), rest=TL.filter(t=>!mains.includes(t));
@@ -612,9 +616,10 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
     if(need<1.5) continue; const k=Mn.moves.find(x=>EX[x]&&!used.has(x)&&!lim.has(x)&&avail(x,g)&&!loadsTired(x)&&!(FAM[x]&&fams().has(FAM[x]))); if(!k) continue;
     const hosts=1+later.filter(t=>Mn.days.includes(t)).length, Pz=presc(k,'iso',d,g,{phase,deload:W.deload,energy:X.energy});
     const it={id:gid(items.length,k),ex:k,sets:Math.max(2,Math.min(3,Math.round(need/hosts/(EX[k].m[m]||1)))),wt:Pz.wt,role:'iso',pg:Pz.pg}; if(Pz.sec) it.sec=Pz.sec; else { it.reps=Pz.reps; it.pr=Pz.reps; } keepLoad(Pz,it);
-    let tries=0; while(minsOf(items.concat(it))>lift+1&&tries++<4){ const big=[...items].sort((a,b)=>b.sets-a.sets)[0]; if(!big||big.sets<=2) break; big.sets--; }
-    if(minsOf(items.concat(it))<=lift+1){ items.push(it); used.add(k); why.push(`${EX[k].name} works your ${mLow(m)} directly, as you asked.`); } }
+    if(squeeze(it)) notes.push([k,`${EX[k].name} works your ${mLow(m)} directly, as you asked.`]); }
   guard=0; while(minsOf(items)>lift+1&&items.length>1&&guard++<40){ const c=[...items].reverse().find(x=>x.sets>2); if(c){ c.sets--; continue; } let i=items.length-1; if(turn&&items.length>2&&abMove(items[i].ex)) i--; items.splice(i,1); }
+  // (said only about exercises that made it in)
+  why.push(...notes.filter(([k])=>items.some(x=>x.ex===k)).map(x=>x[1]));
   // Senior Mode: weave in 1 brief balance / gait stability primer (nc:1, never inflates hypertrophy set bars)
   if(sen&&!seated&&!W.deload&&items.length>=1&&!items.some(x=>x.primer)){
     const n0=daysBetween('2024-01-01',d), BAL=['bal_center_balance','yog_tree_pose','bal_foot_doming','bal_tendu_degage'];
@@ -640,13 +645,22 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
   for(const it of items) stampLevel(it,g,d);
   const ordered=sequenceWorkout(items);
   items.length=0; items.push(...ordered);
-  if(!items.length) return {type,name:ATYPES[type].n,items:[],why:[`Nothing for ${ATYPES[type].n.toLowerCase()} works with ${g.name} today.`],W,planned};
+  // nothing of this kind works with the equipment and limits you have: another kind of workout if one does, else the day is for
+  // stretching and easy movement (planOf)
+  if(!items.length){ const no=`Nothing for ${ATYPES[type].n.toLowerCase()} fits your equipment and limits today, so`;
+    if(!o.alt) for(const t of new Set(later.concat(seq,Object.keys(ATYPES)))){ const A= t===type? null: genDay0(d,{alt:t}); if(A&&A.items.length){ A.why.unshift(`${no} it's ${ATYPES[A.type].n.toLowerCase()} instead.`); return A; } }
+    return {type,name:ATYPES[type].n,items:[],why:[`${no} it's for stretching and easy movement.`],W,planned}; }
+  // the time around the lifting was a guess. When it's a minute and a half off (bursts are short, a day with extra stretches is long),
+  // the lifting is built once more for the minutes that are really left, so the workout takes as long as you asked for
+  if(o.blk==null){ const B=dayBlocks(d,items,g,{mins}), blk=B.warm.concat(B.cardio,B.cool,items.filter(x=>x.primer)).reduce((a,x)=>a+itemMin(x),0); if(Math.abs(blk-blockMins(mins,false,R))>=1.5) return genDay0(d,Object.assign({},o,{blk})); }
   // why it looks like this
   const missed=dows.filter(x=>x<dw).map(x=>addD(ws,x)).filter(x=>x<today&&x>=S.since&&!hasWork(x)&&!(S.dayx[x]&&S.dayx[x].type==='rest'))
     // a day whose workout moved whole to a rest day isn't spread around: it's on that day (or already made up)
     .filter(x=>!(S.missed[x]&&(S.missed[x]>=today||hasWork(S.missed[x]))));
   if(missed.length&&d>=today) why.push(`You missed ${listJoin(missed.map(x=>nice(x,{weekday:'long'})))}, so ${missed.length>1?'their':'its'} work is spread over the days left this week.`);
   if(sore.length) why.push(`Nothing today loads your sore ${mList(sore.slice(0,4))}.`);
+  // (next to nothing fits: say so, so a short day doesn't look like a mistake)
+  if(!W.deload&&!X.energy&&!X.hard&&!X.per&&lift-items.reduce((a,x)=>a+itemMin(x),0)>Math.max(5,mins*.3)) why.push(`Shorter than your ${X.mins||S.prof.mins||30} minutes: this is what your equipment, limits and weekly sets leave for today.`);
   const dnIt=items.find(x=>x.pg&&x.pg[0]==='down');
   if(dnIt&&!W.deload) why.push(`${EX[dnIt.ex].name} ${/reps$/.test(dnIt.pg[1])? 'has fewer reps today': /help$/.test(dnIt.pg[1])? 'uses a stronger band today': /band$/.test(dnIt.pg[1])? 'uses a lighter band today': 'is a step lighter today'}: last time you fell short of the target. Good reps at a weight you control build you faster than struggling through bad ones${/slow/.test(dnIt.pg[1])?', and going slow keeps the lighter weight challenging':''}.`);
   for(const u of upd) if(items.some(x=>x.ex===u.to)) why.push(`${EX[u.to].name} takes over from ${EX[u.from].name}: you ${u.said}, and this one builds more strength using the same weight.`);
@@ -750,11 +764,7 @@ function refreshTodayGear(d){ const p=S.progress[d], started=!!(p&&logCount(p));
   GENV++; }
 
 /* ----- a moved-up line for the plan list and the workout screen ----- */
-const PGN={up:'Up',more:'More',hold:'Same',down:'Lighter',new:'New'};
 const pgTag=it=> it.pg&&it.pg[0]!=='hold'? `<em class="pg pg-${it.pg[0]}">${esc(it.pg[0]==='new'?'New':it.pg[1].replace(', heaviest you have',''))}</em>`: '';
-function pgLine(it,d){ if(!it.pg) return ''; const h=lastExp(it.ex,d); if(!h) return 'First time: start light and find your weight.';
-  const ex=exOf(it), x=h.sets[0], last= ex.type==='time'? `${Math.max(...h.sets.map(y=>y.s||0))} sec`: (x.w||0)>0? `${wDisp(Math.max(...h.sets.map(y=>y.w||0)))} × ${Math.max(...h.sets.map(y=>y.r||0))}`: `${Math.max(...h.sets.map(xReps))} reps`;
-  return `Last time ${last}${it.pg[0]==='up'?', so up you go':it.pg[0]==='down'?', so a step lighter':''}.`; }
 
 /* ----- sore muscles, the exact ones, by family ----- */
 const SOREG=[['push','Push',['chest','front_delts','side_delts','triceps']],['pull','Pull',['lats','upper_back','rear_delts','traps','biceps','forearms']],
