@@ -1,7 +1,7 @@
 """The brand mark and the two section colors (GEMINI.md item 26): one drawing in src/brand.svg, the same shapes everywhere it's shown and in
 every app icon, in the theme's workout and food colors or the ones picked in Appearance & Unlocks, which also reach Home and the browser
 tab's icon and are still there after a reload. Usage: python3 tests/brand_checks.py   (PASS or FAIL lines, then BAD [...])"""
-import os as _os, sys, re, json, subprocess, tempfile; _T=_os.path.dirname(_os.path.abspath(__file__)); sys.path.insert(0,_T); _R=_os.path.dirname(_T)
+import os as _os, sys, re, io, json, subprocess, threading, functools, http.server; _T=_os.path.dirname(_os.path.abspath(__file__)); sys.path.insert(0,_T); _R=_os.path.dirname(_T)
 from walk import U,E,person,layout,contrast
 from playwright.sync_api import sync_playwright
 from PIL import Image
@@ -52,8 +52,19 @@ with sync_playwright() as p:
     ok(not worst,f'every word reads on every pair and every pick, and nothing overlaps {worst[:3]}'); ok(not er,f'no errors {er[:2]}'); ctx.close()
     ctx=b.new_context(viewport={'width':320,'height':640},reduced_motion='reduce'); pg=ctx.new_page(); pg.goto(U); pg.wait_for_function("typeof window.__t==='function'"); person(pg); E(pg,"(openPage('looks'),1)"); pg.wait_for_timeout(300); pg.evaluate("()=>{ document.querySelector('.acx').closest('section').scrollIntoView({block:'start'}); scrollBy(0,-20); }"); r=pg.evaluate("[...document.querySelectorAll('.acw>span')].filter(e=>e.scrollWidth>e.clientWidth+1).length"); ok(not layout(pg) and not r,f'the picker fits a 320 px phone {layout(pg)[:2]}'); ctx.close()
     b.close()
-print('--- the app icons'); out=tempfile.mkdtemp(); subprocess.run([sys.executable,_os.path.join(_R,'appkit','render_icons.py'),out],check=True,capture_output=True)
-for n,s,solid,safe in [('icon-192.png',192,0,0),('icon-512.png',512,0,0),('maskable-512.png',512,1,1),('apple-touch-icon.png',180,1,0),('favicon-48.png',48,0,0)]:
-    im=Image.open(_os.path.join(out,n)).convert('RGBA'); px=im.load(); near=lambda c,t: c[3]>250 and max(abs(c[i]-t[i]) for i in range(3))<40; W=[(x,y) for x in range(s) for y in range(s) if near(px[x,y],(192,132,252))]; C=[(x,y) for x in range(s) for y in range(s) if near(px[x,y],(34,211,238))]
-    far=max((((x-s/2+.5)**2+(y-s/2+.5)**2)**.5 for x,y in W+C),default=0)/s; ok(im.size==(s,s) and len(W)>s*s*.015 and len(C)>s*s*.015 and (px[0,0][3]==255)==bool(solid) and (not safe or far<=.4),f'{n}: both halves there{", no see-through corners" if solid else ""}{", inside the circle Android may cut it to" if safe else ""} ({far:.2f})')
+print('--- the icons and the manifest (build.py checks them too, with nothing but Python)'); I=_os.path.join(_R,'appkit','icons')
+for n,s,solid,safe in [('icon-192.png',192,0,0),('icon-512.png',512,0,0),('icon-maskable-512.png',512,1,1),('apple-touch-icon.png',180,1,0),('favicon-48.png',48,0,0)]:
+    im=Image.open(_os.path.join(I,n)).convert('RGBA'); px=im.load(); near=lambda c,t: c[3]>250 and max(abs(c[i]-t[i]) for i in range(3))<40; W=[(x,y) for x in range(s) for y in range(s) if near(px[x,y],(192,132,252))]; C=[(x,y) for x in range(s) for y in range(s) if near(px[x,y],(34,211,238))]
+    far=max((((x-s/2+.5)**2+(y-s/2+.5)**2)**.5 for x,y in W+C),default=0)/s; ok(im.size==(s,s) and len(W)>s*s*.015 and len(C)>s*s*.015 and (im.getchannel('A').getextrema()[0]==255 if solid else px[0,0][3]==0) and (not safe or far<=.4),f'{n}: both halves there{", nothing see-through" if solid else ""}{", inside the circle Android may cut it to" if safe else ""} ({far:.2f})')
+# the app as it's published: the browser finds nothing wrong with it as something to install, and every icon it names is there
+r=subprocess.run([sys.executable,'build_app.py'],cwd=_R,capture_output=True,text=True); A=_os.path.join(_R,'app'); ok(r.returncode==0 and sorted(_os.listdir(_os.path.join(A,'icons')))==sorted(['icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png','favicon-48.png','favicon.svg']),f'the app builds without a browser, with its six icons {r.stderr[-200:]}')
+class H(http.server.SimpleHTTPRequestHandler):
+    def log_message(s,*a): pass
+srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(H,directory=A)); threading.Thread(target=srv.serve_forever,daemon=True).start(); W=f'http://localhost:{srv.server_address[1]}/'
+with sync_playwright() as p:
+    b=p.chromium.launch(args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']); ctx=b.new_context(viewport={'width':390,'height':844}); pg=ctx.new_page(); pg.goto(W); pg.wait_for_timeout(1500); c=ctx.new_cdp_session(pg); m=c.send('Page.getAppManifest'); e=c.send('Page.getInstallabilityErrors')['installabilityErrors']
+    e=[x['errorId'] for x in e if x['errorId']!='in-incognito']; ok(m['url'].endswith('manifest.webmanifest') and not m['errors'] and not e,f"the browser reads the manifest and would install it {m['errors']} {e}")
+    L=pg.evaluate("""async()=>{ const m=await (await fetch(document.querySelector('link[rel=manifest]').href)).json(), out=[]; for(const i of [...m.icons.map(i=>[i.src,i.sizes,i.type]),...[...document.querySelectorAll('link[rel=icon][sizes],link[rel=apple-touch-icon]')].map(l=>[l.getAttribute('href'),l.getAttribute('sizes')||'180x180','image/png'])]){ const r=await fetch(i[0]), im=new Image(); im.src=i[0]; await im.decode(); out.push([i[0],r.ok,r.headers.get('content-type')===i[2],im.naturalWidth+'x'+im.naturalHeight===i[1]]); } return out; }"""); ok(len(L)==5 and all(all(x[1:]) for x in L),f'every icon is there, of the type and size it says {[x for x in L if not all(x[1:])]}')
+    ok(open(_os.path.join(A,'icons','favicon.svg')).read().strip()==re.sub(r'var\(--[\w-]+, ?((?:[^()]|\([^()]*\))*)\)',r'\1',E2) if (E2:=re.search(r'TABICON=`([^`]+)`',PAGE)[1]) else False,"favicon.svg is the tab icon the app draws, in the brand's own colors"); pg.goto(W+'icons/favicon.svg'); im=pg.screenshot(clip={'x':0,'y':0,'width':390,'height':390}); b.close()
+srv.shutdown(); im=Image.open(io.BytesIO(im)).convert('RGB').getcolors(1<<20); n=lambda t: sum(k for k,c in im if max(abs(c[i]-t[i]) for i in range(3))<30); ok(n((192,132,252))>900 and n((34,211,238))>900,f'and it shows both halves {n((192,132,252)),n((34,211,238))}')
 print('BAD',bad); sys.exit(bool(bad))

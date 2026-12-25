@@ -48,7 +48,8 @@ GitHub (`eturnerhub/Spotter`) is the only home: `main` is the source, `gh-pages`
 ```
 build.py            joins src/ into dist/index.html
 build_app.py        turns dist/index.html into the standalone app in app/
-appkit/             draws the app icons from src/brand.svg (uses Playwright)
+appkit/             the app's icons (icons/) and its manifest. build.py checks both every time, with nothing but Python (check_icons.py)
+                    and stops if they're wrong. After the mark changes: python3 appkit/render_icons.py draws them again (Playwright)
 vendor/             three.min.js and the Archivo font: build.py puts them in the page, build_app.py makes them files again
 dist/index.html     the current build (matches src/)
 src/index.tpl.html  page shell: markup, the oldest styles, and placeholders /*FONT*/ /*THEME*/ /*THREE*/ /*DATA*/ /*FIG*/ /*APP*/ <!--app-->
@@ -406,5 +407,6 @@ Before you hand any change back:
    - The app has two sides, workouts and food, and each has a color: `--accent-workout` and `--accent-diet`. Every theme names a pair (`--pair-w`, `--pair-d`); a color picked in Appearance & Unlocks (Section & Logo Colors, `accentCard` in locker.js) takes its place. The mark, Home's Workout | Diet switch, the icons and bars on each side and its big button (`--go-*`, `--fuel-*`) all follow. The theme's own `--accent` is for controls: tabs, sliders, switches.
    - A pick is saved as a name from `ACCENTS` (lists.js) in `S.appearance.workoutAccent` and `dietAccent`; `''` is Match theme. It's a name, not a hex, because each color has two shades in looks.css (`--c-violet` and so on): a bright one for dark themes and a deep one for Daylight, so a pick is easy to read whatever the theme. To add one, add it to `ACCENTS` and to both `--c-` lists, with its `data-work` and `data-diet` rules. No green: green means done.
    - `applyLook()` puts them on the page as `data-work` and `data-diet` and redraws the browser tab's icon in the colors on the page (`tabLook`, looks.js). The icon's drawing without colors is `TABICON`, made by build.py. The home screen icons are pictures, so they keep the brand's own purple and cyan.
+   - The app's icons are in `appkit/icons/`, drawn from the mark by `render_icons.py` and kept in the repo, so a build needs no browser. `build.py` stops if one is missing, the wrong size, older than the mark, see-through where the phone cuts its own shape, or if the maskable one reaches past the circle Android keeps (40% from the middle). It writes `favicon.svg` itself.
    - An app already on a home screen may keep its old icon until it's added again. That's the phone's choice, not a bug.
 13. Later, maybe: a "describe what you want" box that reads plain text with a built-in word list (no paid AI) and turns it into the same settings the buttons change. Buttons stay the main way to use the app.

@@ -1,5 +1,5 @@
 # Joins src/, the font and the 3D library into dist/index.html: one file with everything in it, so it loads nothing from the web.
-import base64
+import base64, os
 t=open('src/index.tpl.html').read()
 # disc and stage come before core: core reads your saved data while loading, and checks it against their lists (DISC, SPORT, LSTAGE)
 APP=['icons','disc','stage','lists','core','plan','coach','auto','modes','loads','burn','appview','autopilot','impact','gearfx','looks','locker','edit','menu','planner','builder','build','today','queue','recov','loadouts','gearset','views','body','missed','change','health','activity','food','events']
@@ -37,5 +37,9 @@ t=t.replace('<!--FAVICON-->','<link rel="icon" type="image/svg+xml" id="favicon"
 for k,v in parts.items():
     assert t.count('/*%s*/'%k)==1, k
     t=t.replace('/*%s*/'%k, v)
+# the app's icons (kept in appkit/icons/, so a build never needs a browser) and its manifest: all there, drawn from this mark, right for the app
+import sys; sys.path.insert(0,'appkit'); import check_icons
+if not os.path.exists('appkit/icons/favicon.svg') or open('appkit/icons/favicon.svg').read()!=FAVICON+'\n': open('appkit/icons/favicon.svg','w').write(FAVICON+'\n')
+check_icons.check('appkit/icons',FAVICON,re.search(r'\[data-theme=synth-pulse\]\{--canvas:(#\w{6})',open('src/looks.css').read())[1])
 open('dist/index.html','w').write(t)
 print(len(t), 'bytes')

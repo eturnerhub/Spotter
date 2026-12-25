@@ -1,7 +1,7 @@
 # Builds Spotter as its own installable app: one folder you can put on any web host.
 # Everything it needs is inside (the 3D library, the fonts, the icons), it works offline after the first visit,
 # and nothing loads from anywhere else. Run build.py first; this starts from dist/index.html.
-import hashlib, json, os, shutil, subprocess, sys
+import hashlib, json, os, re, shutil
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 VENDOR = os.path.join(ROOT, 'vendor')   # three.min.js and the Archivo font, kept here so the build needs no downloads
@@ -9,7 +9,6 @@ OUT = os.path.join(ROOT, 'app')
 
 shutil.rmtree(OUT, ignore_errors=True)
 os.makedirs(os.path.join(OUT, 'fonts'))
-os.makedirs(os.path.join(OUT, 'icons'))
 
 # the 3D library, served from the app's own folder
 shutil.copy(os.path.join(VENDOR, 'three.min.js'), os.path.join(OUT, 'three.min.js'))
@@ -22,8 +21,9 @@ shutil.copy(os.path.join(src, name), os.path.join(OUT, 'fonts', name))
 faces.append(f"@font-face{{font-family:'Archivo';font-style:normal;font-weight:100 900;font-stretch:62% 125%;font-display:swap;src:url({name}) format('woff2-variations'),url({name}) format('woff2')}}")
 open(os.path.join(OUT, 'fonts', 'fonts.css'), 'w').write('\n'.join(faces) + '\n')
 
-# icons
-subprocess.run([sys.executable, os.path.join(ROOT, 'appkit', 'render_icons.py'), os.path.join(OUT, 'icons')], check=True)
+# the icons and the manifest, both checked by build.py
+shutil.copytree(os.path.join(ROOT, 'appkit', 'icons'), os.path.join(OUT, 'icons'), ignore=shutil.ignore_patterns('made-from.txt'))
+shutil.copy(os.path.join(ROOT, 'appkit', 'manifest.webmanifest'), os.path.join(OUT, 'manifest.webmanifest'))
 
 # the page: local library and fonts, the manifest, and the offline worker
 t = open(os.path.join(ROOT, 'dist', 'index.html')).read()
@@ -33,11 +33,13 @@ def swap(a, b):
     t = t.replace(a, b)
 three = open(os.path.join(VENDOR, 'three.min.js')).read()
 swap('<script>' + three + '</script>', '<script src="three.min.js"></script>')
+icon = re.search(r'<link rel="icon"[^>]*id="favicon"[^>]*>\n', t)[0]   # the tab's icon is a file of its own here (the app redraws it in your colors)
+swap(icon, '')
 font = t[t.index("<style>@font-face{font-family:'Archivo'"):]
 swap(font[:font.index('</style>') + 9], '')
 swap('<!--app-->\n',
      '<link rel="stylesheet" href="fonts/fonts.css">\n<link rel="manifest" href="manifest.webmanifest">\n'
-     '<link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png">\n<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">\n'
+     '<link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png">\n<link rel="icon" type="image/svg+xml" id="favicon" href="icons/favicon.svg">\n'
      '<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">\n<meta name="apple-mobile-web-app-capable" content="yes">\n'
      '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">\n<meta name="apple-mobile-web-app-title" content="Spotter">\n'
      '<meta name="mobile-web-app-capable" content="yes">\n<meta name="description" content="Workouts built fresh each day from your logs, your recovery, and the time and equipment you have.">\n')
@@ -49,21 +51,9 @@ try{ navigator.storage&&navigator.storage.persist&&navigator.storage.persist(); 
 </script>
 </body>''')
 # nothing may load from anywhere but this folder
-import re
 away = re.findall(r'''(?:src|href)=["']https?:[^"']*|url\(["']?https?:[^)]*|@import[^;]*|(?:fetch|importScripts)\(["']https?:[^"']*''', t)
 assert not away, away[:3]
 open(os.path.join(OUT, 'index.html'), 'w').write(t)
-
-manifest = {
-    'id': './', 'name': 'Spotter', 'short_name': 'Spotter',
-    'description': 'Workouts built fresh each day from your logs, your recovery, and the time and equipment you have.',
-    'start_url': './', 'scope': './', 'display': 'standalone', 'orientation': 'any',
-    'background_color': '#080915', 'theme_color': '#080915', 'categories': ['health', 'fitness', 'lifestyle'],
-    'icons': [
-        {'src': 'icons/icon-192.png', 'sizes': '192x192', 'type': 'image/png', 'purpose': 'any'},
-        {'src': 'icons/icon-512.png', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'any'},
-        {'src': 'icons/maskable-512.png', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'maskable'}]}
-open(os.path.join(OUT, 'manifest.webmanifest'), 'w').write(json.dumps(manifest, indent=2) + '\n')
 
 # the offline worker: every file listed up front; the page itself fresh from the web when online, from the cache when not
 files = []
