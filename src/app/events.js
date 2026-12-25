@@ -587,7 +587,7 @@ document.addEventListener('click',e=>{
     case 'eqclr': ui.eqq=''; { const i=$('#eqq'); if(i){ i.value=''; i.focus({preventScroll:true}); } } eqDraw(); break;
     case 'gson': case 'gsmany': case 'gswt': case 'gsadd': case 'gspre': case 'gscust': case 'gsband': case 'gsbandx': case 'gsoff': gearAct(a,t); break;
     // the gear idea: you have it now (it goes on the list as new gear), or not for the next 60 days
-    case 'gearadd': { const k=t.dataset.v, w=/^db:/.test(k)? +k.slice(3): 0; loEdit(g=>{ if(w){ if(!g.db.some(x=>Math.abs(x-w)<.01)) g.db.push(w); g.db.sort((x,y)=>x-y); if(t.dataset.one==='1') g.one=(g.one||[]).concat(w); } else if(!hasEq(g,k)) gearPut(g,k,true); }); } break;
+    case 'gearadd': gearHave(t.dataset.v,t.dataset.one==='1'); break;
     case 'gearnot': { const u=snapshot(); snoozeGear(t.dataset.v); persist(); render(); toast('Put away for 60 days.',u); } break;
     case 'loequip': setGearDay(ui.loSel); break;
     case 'lodef': { const u=snapshot(); S.gear.def=ui.loSel; refreshTodayGear(ui.date); persist(); render(); toast(`${S.gear.sets[ui.loSel].name} is now your usual equipment.`,u); } break;

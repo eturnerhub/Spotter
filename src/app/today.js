@@ -1,5 +1,5 @@
 /* ---------- Today ---------- */
-function gearSum(g){ const eq=[...new Set(EQUIP.filter(([k])=>g.has[k]&&k!=='db'&&k!=='machines').map(([,n])=>n.toLowerCase()))];
+function gearSum(g){ const eq=Object.keys(GEAR).filter(k=>k!=='db'&&hasEq(g,k)).map(pieceName);
   const db=g.has.db&&g.db.length? `dumbbells ${g.db.length>6? `${fmt(toU(g.db[0]))}–${fmt(toU(g.db[g.db.length-1]))} ${unit()}`: dbSummary(g)}`: '';
   const shown=eq.slice(0,5), extra=eq.length-shown.length;
   const all=[db,...shown,extra>0?`+${extra} more`:''].filter(Boolean); return all.length? cap1(all.join(' · ')): 'No equipment'; }
