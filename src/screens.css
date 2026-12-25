@@ -94,7 +94,7 @@
 @media(max-width:350px){.yw7{gap:4px}.ywd b{font-size:12px}.ywd small{font-size:11.5px;font-stretch:78%}.yw.alike .ywd.on small{font-stretch:64%}.ywf{gap:4px 4px;font-size:12.5px}.ywf span{gap:4px}:root .yw .seg button{padding-inline:1px;font-size:12.5px;font-stretch:88%}}
 @media(prefers-reduced-motion:reduce){.ywd,.ywg i{transition:none!important}}
 #main:has(>.impact){display:flex;flex-direction:column;min-height:calc(100vh - 18px - var(--tabh) - env(safe-area-inset-bottom,0px));min-height:calc(100dvh - 18px - var(--tabh) - env(safe-area-inset-bottom,0px))}
-#main:has(>.impact)>.pgb{flex:1 0 auto;width:100%}
+#main:has(>.impact)>.pgb{flex:1 0 auto;width:100%;align-content:start}
 #main:has(>.impact)>.pgbar{flex:none}
 #main>.impact{--pad:var(--gut);bottom:calc(var(--tabh) + env(safe-area-inset-bottom,0px));z-index:20;margin-top:24px;padding-bottom:12px;background:color-mix(in srgb,var(--bg) 95%,transparent)}
 main:has(#main>.impact){padding-bottom:calc(var(--tabh) + env(safe-area-inset-bottom,0px))}
@@ -265,7 +265,7 @@ main:has(#main>.impact){padding-bottom:calc(var(--tabh) + env(safe-area-inset-bo
 .libf::-webkit-scrollbar{display:none}
 .libf .chip{flex:none;display:inline-flex;align-items:center;gap:6px}
 .libf .chip .ic{width:15px;height:15px}
-.libf .chip small{color:inherit;opacity:.75}
+.libf .chip small{color:inherit;opacity:.9}
 .lown{display:grid;gap:0}
 .ownr{display:flex;align-items:center;gap:8px;box-shadow:inset 0 1px 0 var(--hair)}
 .ownr:first-child{box-shadow:none}
@@ -521,7 +521,7 @@ main:has(#main>.impact){padding-bottom:calc(var(--tabh) + env(safe-area-inset-bo
 .eqs{position:relative;display:block}
 .eqs>.ic{position:absolute;left:15px;top:50%;width:19px;height:19px;margin-top:-9.5px;color:var(--mut);pointer-events:none}
 :root .eqs input{width:100%;min-height:48px;margin:0;padding:11px 48px 11px 44px;border:1px solid var(--hair);border-radius:16px;background:var(--well);color:var(--ink);font:inherit;font-size:16px;-webkit-appearance:none;appearance:none}
-.eqs input::placeholder{color:var(--mut);opacity:1}
+
 .eqs input::-webkit-search-cancel-button{display:none}
 :root .eqs .iconb{position:absolute;right:4px;top:4px;width:40px;height:40px;min-height:0;border:0;background:none;box-shadow:none;color:var(--mut)}
 .eqs .iconb .ic{width:17px;height:17px}
@@ -626,7 +626,7 @@ main:has(#main>.impact){padding-bottom:calc(var(--tabh) + env(safe-area-inset-bo
 /* the load tile: which band, or what's added to your own weight. A band's range sits under its name */
 #ses .sxt.bnd>b{flex-direction:column;align-items:center;gap:3px;font-size:clamp(15px,17cqw,21px);line-height:1.02;overflow-wrap:anywhere}
 #ses .sxt.bnd>b span{font-size:12.5px;line-height:1;white-space:nowrap}
-#ses .xkc{position:absolute;left:8px;top:-26px;height:20px;line-height:20px;font-size:13px;font-weight:650;color:color-mix(in srgb,var(--ov) 62%,transparent);font-variant-numeric:tabular-nums;pointer-events:none;white-space:nowrap}
+#ses .xkc{position:absolute;left:8px;top:-26px;height:20px;line-height:20px;font-size:13px;font-weight:650;color:var(--soft-3);font-variant-numeric:tabular-nums;pointer-events:none;white-space:nowrap}
 @media(orientation:landscape) and (max-height:520px){#ses .xkc{top:-23px}}
 /* the receipt */
 .finh{margin:2px 2px 12px;font-size:16px;line-height:1.4;color:var(--ink-2)}

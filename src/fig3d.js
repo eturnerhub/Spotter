@@ -285,7 +285,6 @@ function profAt(p,t){ t=Math.max(0,Math.min(1,t)); if(t<=p[0][0]) return p[0].sl
   for(let i=1;i<p.length;i++) if(t<=p[i][0]){ const a=p[i-1], b=p[i], k=(t-a[0])/(b[0]-a[0]); return [1,2,3].map(j=>a[j]+(b[j]-a[j])*k); }
   return p[p.length-1].slice(1); }
 let C0=null;
-const RG=p=>`<radialGradient id="${p}rg" cx=".36" cy=".3" r=".78"><stop offset="0" class="gl"/><stop offset=".45" class="gm"/><stop offset=".7" class="gm2"/><stop offset="1" class="gd"/></radialGradient>`;
 function mkCtx(p){ return {p,n:0,defs:'',clip(d){ const id=this.p+'c'+(this.n++); this.defs+=`<clipPath id="${id}">${d}</clipPath>`; return id; }}; }
 function limb3(A,B,key,fHint,latS,m,cam,o){
   o=o||{}; const prof=o.prof||PROF3[key], sc=o.sc||1;
@@ -384,7 +383,7 @@ function limbR(S,t,kind){ const b=1+.18*((S.bld&&S.bld.mus)? S.bld.fat: .3); ret
 function offBody(S,p,r,own){ let q=p;
   if(typeof GL!=='undefined'&&GL.torsoDims&&S.bld&&S.bld.mus){ const D=GL.torsoDims(S.bld), [t,x,z,fr]=onSpine(S,q); if(t>-.05&&t<1.02){ const i=Math.max(0,Math.min(19,Math.floor(t*20))), k=Math.max(0,Math.min(1,t*20-i)), A=D[i], B=D[i+1], sd=A[1]+(B[1]-A[1])*k+r, f=A[2]+(B[2]-A[2])*k+r, b=A[3]+(B[3]-A[3])*k-r, zc=(f+b)/2, hz=(f-b)/2, n=2.3;
       const e=Math.pow(Math.pow(Math.abs(x)/sd,n)+Math.pow(Math.abs(z-zc)/hz,n),1/n); if(e<1){ if(e<.02) q=add3(fr.c,mul3(fr.f,f)); else q=add3(add3(add3(fr.c,mul3(fr.u,0)),mul3(fr.l,x/e)),mul3(fr.f,zc+(z-zc)/e)); } } }
-  { const up=nrm3(sub3(S.headC,S.neckB)), c=add3(S.headC,S.headAnt), d=sub3(q,c), R=8.8+r, m=len3(d); if(m<R&&m>.01) q=add3(c,mul3(d,R/m)); }
+  { const c=add3(S.headC,S.headAnt), d=sub3(q,c), R=8.8+r, m=len3(d); if(m<R&&m>.01) q=add3(c,mul3(d,R/m)); }
   for(const s of [-1,1]){ const lg=S.legs[s]; if(!lg) continue; for(const [k,a,b] of [['th',lg.hipJ,lg.K],['sh',lg.K,lg.A]]){ const ab=sub3(b,a), t=Math.max(0,Math.min(1,dot3(sub3(q,a),ab)/dot3(ab,ab))), c=add3(a,mul3(ab,t)), d=sub3(q,c), R=limbR(S,t,k)+r, m=len3(d); if(m<R&&m>.01) q=add3(c,mul3(d,R/m)); } }
   for(const s of [-1,1]){ const ar=S.arms[s]; if(!ar) continue; const ab=sub3(ar.E,ar.sh), t=Math.max(0,Math.min(1,dot3(sub3(q,ar.sh),ab)/dot3(ab,ab))), c=add3(ar.sh,mul3(ab,t)), d=sub3(q,c), R=(t<.35? 7.4-6*t: 5.7-1.2*t)+r, m=len3(d); if(m<R&&m>.01) q=add3(c,mul3(d,R/m)); }
   return q; }

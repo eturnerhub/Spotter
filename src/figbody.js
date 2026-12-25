@@ -43,7 +43,7 @@ const FB={};
     const N=n+ne+faces.length, off=new Uint32Array(N+1), I=[], Wt=[], Wx=[]; let cur=null;
     const add=(v,w,m)=>{ const c=cur.get(v)||[0,0]; c[0]+=w; c[1]+= m? -w: w; cur.set(v,c); }, face=(f,w,m)=>{ const a=faces[f]; for(const v of a) add(v,w/a.length,m); };
     const flush=o=>{ off[o]=I.length; for(const [v,c] of cur){ I.push(v); Wt.push(c[0]); Wx.push(c[1]); } };
-    for(let v=0;v<n;v++){ cur=new Map(); const on=R.mid[v], fs=VF[v], es=VE[v]; let k=fs.length, r=es.length; const sides=on? [0,1]: [0], eAll=[]; for(const s of sides) for(const e of es){ const q=EV[e][0]===v? EV[e][1]: EV[e][0]; if(s&&R.mid[q]) continue; eAll.push([q,s]); }
+    for(let v=0;v<n;v++){ cur=new Map(); const on=R.mid[v], fs=VF[v], es=VE[v]; const sides=on? [0,1]: [0], eAll=[]; for(const s of sides) for(const e of es){ const q=EV[e][0]===v? EV[e][1]: EV[e][0]; if(s&&R.mid[q]) continue; eAll.push([q,s]); }
       const nf=fs.length*sides.length, val=eAll.length; if(nf!==val){ add(v,1); } else { for(const s of sides) for(const f of fs) face(f,1/(nf*nf),s); for(const [q,s] of eAll){ add(v,1/(val*val)); add(q,1/(val*val),s); } add(v,(val-3)/val); } flush(v); }
     EV.forEach(([p,q,fs],e)=>{ cur=new Map(); const mm=R.mid[p]&&R.mid[q]; if(mm){ add(p,.25); add(q,.25); face(fs[0],.25,0); face(fs[0],.25,1); } else if(fs.length>1){ add(p,.25); add(q,.25); face(fs[0],.25); face(fs[1],.25); } else { add(p,.5); add(q,.5); } flush(n+e); });
     faces.forEach((a,f)=>{ cur=new Map(); face(f,1); flush(n+ne+f); }); off[N]=I.length;
@@ -156,7 +156,7 @@ const FB={};
     const un=(k,q)=>{ const [ix,sc,b]=J[k], I=u16(ix), d=new Int8Array(bytes(b).buffer), o=new Float32Array(n*3), m=I.length*3*q; for(let i=0;i<I.length;i++) for(let c=0;c<3;c++) o[I[i]*3+c]=d[m+i*3+c]*sc[q]; return o; };
     // the direction the skin faces: this half, plus what the other half (A2, seen in the mirror) adds along the middle line
     const face=(A,A2)=>{ const N=new Float32Array(n*3), half=(P,only)=>{ for(let i=0;i<TQ.length;i+=3){ const t=[TQ[i],TQ[i+1],TQ[i+2]]; if(only&&!R.mid[t[0]]&&!R.mid[t[1]]&&!R.mid[t[2]]) continue; const a=t[0]*3, b=t[1]*3, c=t[2]*3, ux=P[b]-P[a], uy=P[b+1]-P[a+1], uz=P[b+2]-P[a+2], vx=P[c]-P[a], vy=P[c+1]-P[a+1], vz=P[c+2]-P[a+2], X=uy*vz-uz*vy, Y=uz*vx-ux*vz, Z=ux*vy-uy*vx; for(const v of t) if(!only||R.mid[v]){ N[v*3]+= only? -X: X; N[v*3+1]+=Y; N[v*3+2]+=Z; } } }; half(A,false); half(A2,true); for(let i=0;i<n*3;i+=3){ const l=Math.hypot(N[i],N[i+1],N[i+2])||1; N[i]/=l; N[i+1]/=l; N[i+2]/=l; } return N; };
-    const n0=face(p,p), sw=FIGMESH.SW, hw=FIGMESH.HW, zero=[0,0,0], sets={S:[],H:[],O:[],E:[],K:[]};
+    const n0=face(p,p), sw=FIGMESH.SW, hw=FIGMESH.HW, sets={S:[],H:[],O:[],E:[],K:[]};
     const posed=(d,q,kind,wi,c,sh)=>{ const o=new Float32Array(n*3); for(let i=0;i<n*3;i++) o[i]=p[i]+d[i]; if(q) for(let v=0;v<n;v++) if(K[v]===kind){ const w=W[v*4+wi]; if(w>0){ turnTo(o,o,v*3,q,q[3]*w,c[0],c[1],c[2]); if(sh) for(let k=0;k<3;k++) o[v*3+k]+=sh[k]*w; } } return o; };
     const back=(N,q,kind,wi)=>{ const o=new Float32Array(n*3); for(let v=0;v<n;v++){ const i=v*3, w= q&&K[v]===kind? W[v*4+wi]: 0; if(w>0) turnTo(o,N,i,q,-q[3]*w,0,0,0); else { o[i]=N[i]; o[i+1]=N[i+1]; o[i+2]=N[i+2]; } o[i]-=n0[i]; o[i+1]-=n0[i+1]; o[i+2]-=n0[i+2]; } return o; };
     for(let k=0;k<NS.S;k++){ const d=un('S',k), b=FIGMESH.jd.S[k+1], q=swing(AD,b), P=posed(d,q,1,0,[sw,47.4,0],shGive(b[1],b[2])); sets.S.push([d,back(face(P,P),q,1,0)]); }
@@ -283,7 +283,7 @@ const FB={};
   function axa(q){ let {x,y,z,w}=q; if(w<0){ x=-x; y=-y; z=-z; w=-w; } const s=Math.hypot(x,y,z); return s<1e-6? [0,0,1,0]: [x/s,y/s,z/s,2*Math.atan2(s,w)]; }
   const setQ=(v,q)=>v.set(q.x,q.y,q.z,q.w);
   const mixIn=(V,b,w)=>{ for(let k=0;k<w.length;k++) V[b+(k>>2)].setComponent(k&3,w[k]); };
-  function poseU(U,S,P,o){ const hx=[S.cv,S.tw,S.rl]; U.uHip.value.set(...S.hip); U.uTd.value.set(...S.tdir); U.uAn.value.set(...S.ant); U.uLa.value.set(...S.lat); U.uTu.value.set(...S.tU); U.uNeck.value.set(...S.neckB);
+  function poseU(U,S,P,o){ U.uHip.value.set(...S.hip); U.uTd.value.set(...S.tdir); U.uAn.value.set(...S.ant); U.uLa.value.set(...S.lat); U.uTu.value.set(...S.tU); U.uNeck.value.set(...S.neckB);
     U.uSp.value.set(rad(S.cv),rad(S.tw),S.rl? rad(S.rl)*Math.max(0,S.up0==null? -S.tdir[1]: S.up0): 0,0);
     const qc=Q(S.latU,S.tU,S.antU), qcI=qc.clone().invert(), pf= S.pc? S.pant: S.ant, pd= S.pc? S.pdir: S.tdir, qp=Q(cross3(pd,pf),pd,pf), qpI=qp.clone().invert(); setQ(U.uQc.value,qc); setQ(U.uQp.value,qp);
     { const hu=nrm3(sub3(S.headC,S.neckB)), hf=nrm3(orth3(S.headAnt,hu)), qh=qcI.clone().multiply(Q(cross3(hu,hf),hu,hf)); U.uHd.value.set(...axa(qh)); }
