@@ -4,7 +4,8 @@ let lastFocus=null, sheetStack=[];
 let RESHEET=false, SHFN=null;
 const reTop=()=>{ if(!$('#sheet').hidden&&SHFN) reSheet(SHFN); };
 // (on one of the Menu's pages there are no sheets: what would be one becomes a page of its own, menu.js)
-function openSheet(html,fn){ if(CAP){ CAP.html=html; return; } if(onPage()){ if(RESHEET) render(); else subPage(html,fn); return; }
+// here: open it as a sheet all the same (Equipment's setup sheets, so you keep your place in the list)
+function openSheet(html,fn,here){ if(CAP){ CAP.html=html; return; } if(onPage()&&!here){ if(RESHEET) render(); else subPage(html,fn); return; }
   const sh0=$('#sheet'), sn=$('.shin',sh0);
   // redrawing the sheet that's already up: change only what changed, so it doesn't flash or replay its slide-in
   if(RESHEET&&!sh0.hidden&&sn){ if(fn) SHFN=fn; morphHTML(sn,html); animRun(); return; }
@@ -15,8 +16,13 @@ function openSheet(html,fn){ if(CAP){ CAP.html=html; return; } if(onPage()){ if(
 function closeSheet(){ const sh=$('#sheet'); if(sh.hidden){ if(ui.view==='sub') pageBack(); return; }
   const lv=sheetStack.length-1, done=EDIT&&!EDIT.pg&&lv<EDIT.level;
   if(sheetStack.length){ const b=sheetStack.pop(), sn=$('.shin',sh); SHFN=b.fn; if(done) editEnd(); sn.innerHTML=b.html; if(b.fn) reSheet(b.fn); sn.scrollTop=b.top||0; animRun(); return; }
-  SHFN=null; sh.hidden=true; sh.innerHTML=''; sh.classList.remove('over'); $('#ses').classList.remove('under'); if(!WQ) holdSes(false); document.body.style.overflow=''; ui.gdraft=null; ui.msheet=null; ui.covOpen=null; if(lastFocus&&lastFocus.isConnected) lastFocus.focus({preventScroll:true}); if(done) editEnd(); }
+  SHFN=null; sh.hidden=true; sh.innerHTML=''; sh.classList.remove('over'); $('#ses').classList.remove('under'); if(!WQ) holdSes(false); document.body.style.overflow=''; ui.gdraft=null; ui.msheet=null; ui.covOpen=null; if(lastFocus&&lastFocus.isConnected) lastFocus.focus({preventScroll:true}); if(done) editEnd(); if(ui.gs) gearDone(); }
 function closeAll(){ sheetStack=[]; if($('#sheet').hidden&&ui.view==='sub'){ let n=1; while(n<ui.nav.length&&ui.nav[ui.nav.length-n].v==='sub') n++; pageBack(n); return; } closeSheet(); }
+// the page behind a sheet never moves under your finger: a sheet long enough to scroll keeps the scroll to itself (.shin), and on a
+// short one, or the dimmed part around it, a drag up or down does nothing
+{ const sh=$('#sheet'); let tx=0, ty=0; sh.addEventListener('touchstart',e=>{ tx=e.touches[0].clientX; ty=e.touches[0].clientY; },{passive:true});
+  sh.addEventListener('touchmove',e=>{ const t=e.touches[0]; if(e.touches.length>1||!e.cancelable||Math.abs(t.clientY-ty)<=Math.abs(t.clientX-tx)) return;
+    for(let q=e.target;q&&q!==sh;q=q.parentElement) if(q.scrollHeight>q.clientHeight+1&&/auto|scroll/.test(getComputedStyle(q).overflowY)) return; e.preventDefault(); },{passive:false}); }
 // redraw the open sheet in place, keeping its scroll position
 function reSheet(fn){ if(onPage()){ render(); return; } const sh=$('#sheet'), st=sh.hidden?0:$('.shin',sh).scrollTop; RESHEET=true; try{ fn(); } finally{ RESHEET=false; } const n=$('#sheet .shin'); if(n) n.scrollTop=st; }
 
@@ -55,6 +61,8 @@ function fitWin(){}
 // light up an exercise in the row of names right away, and slide the row to it (before the card has finished moving)
 function syncTabs(id,dur){ const el=$('#ses .xcar'); if(!el) return; for(const b of $$('.xt',el)){ const on=b.dataset.id===id; b.classList.toggle('on',on); b.setAttribute('aria-selected',String(on)); } carGo(!RM.matches,dur); }
 addEventListener('resize',()=>fitWin());
+// Equipment's category chips get a solid back once they're stuck under the title bar
+addEventListener('scroll',()=>{ const j=$('.eqjump'); document.body.toggleAttribute('data-eqs',!!j&&j.getBoundingClientRect().top<=(parseFloat(getComputedStyle(j).top)||0)+1); },{passive:true});
 addEventListener('scroll',()=>{ if(!$('#toast').hidden&&performance.now()-(toast.at||0)>600) hideToast(); },{passive:true});
 
 /* ---------- animation loop ---------- */
@@ -558,15 +566,21 @@ document.addEventListener('click',e=>{
     case 'ball': ui['ball'+t.dataset.k]=!ui['ball'+t.dataset.k]; render(); break;
     case 'focus-t': { const f=t.dataset.f, arr=S.body.focus||(S.body.focus=[]), i=arr.indexOf(f); if(i>-1) arr.splice(i,1); else arr.push(f); persist(); render(); if(ui.pq==='focus'&&!$('#sheet').hidden) reSheet(()=>openPQ('focus')); } break;
     case 'golo': openPage('loadouts'); if(t.dataset.g){ ui.loSel=t.dataset.g; render(); } break;
-    case 'losel': ui.loSel=t.dataset.g; ui.loDb=false; ui.confirm=null; render(); break;
+    case 'losel': ui.loSel=t.dataset.g; eqReset(); ui.confirm=null; render(); break;
     case 'lonew': openNewLoadout(); break;
     case 'lotpl': { if(Object.keys(S.gear.sets).length>=8) break; const v=t.dataset.v, P=GEAR_PRESETS[v]||{name:'New set',icon:'custom',has:{},db:[]}, id=newId(), u=snapshot();
       let nm=P.name, k=2; while(Object.values(S.gear.sets).some(x=>x.name===nm)) nm=P.name+' '+(k++);
-      S.gear.sets[id]=cleanGearSet(id,Object.assign(clone(P),{name:nm})); ui.loSel=id; ui.loDb=false; persist(); closeAll(); render(); toast(`${nm} added. Change anything that isn't right.`,u); } break;
-    case 'lotog': case 'lowt': case 'lowadd': case 'lowclr': loEdit(g=>slotEdit(g,a.slice(2),t)); break;
-    case 'lodb': ui.loDb=!ui.loDb; render(); break;
+      S.gear.sets[id]=cleanGearSet(id,Object.assign(clone(P),{name:nm})); ui.loSel=id; eqReset(); persist(); closeAll(); render(); toast(`${nm} added. Change anything that isn't right.`,u); } break;
+    // the equipment list (loadouts.js): a piece with nothing to set is one tap; the rest open their setup sheet (gearset.js)
+    case 'lotog': eqKeep(t.dataset.v); loEdit(g=>gearPut(g,t.dataset.v,!hasEq(g,t.dataset.v))); break;
+    case 'gear': eqKeep(t.dataset.v); openGear(t.dataset.v,0); break;
+    case 'sugear': { const nm=$('#sugname'); if(nm) ui.setup.gear.name=nm.value; eqKeep(t.dataset.v); openGear(t.dataset.v,1); } break;
+    case 'eqcat': { const o=eqState(), c=t.dataset.v; o[c]=t.getAttribute('aria-expanded')!=='true'; ui.eqNew=o[c]? c: ''; render(); ui.eqNew=''; } break;
+    case 'eqjump': eqJump(t.dataset.v); break;
+    case 'eqclr': ui.eqq=''; { const i=$('#eqq'); if(i){ i.value=''; i.focus({preventScroll:true}); } } eqDraw(); break;
+    case 'gson': case 'gsmany': case 'gswt': case 'gsadd': case 'gspre': case 'gscust': case 'gsband': case 'gsbandx': case 'gsoff': gearAct(a,t); break;
     // the gear idea: you have it now (it goes on the list as new gear), or not for the next 60 days
-    case 'gearadd': { const k=t.dataset.v, w=/^db:/.test(k)? +k.slice(3): 0; loEdit(g=>{ if(w){ if(!g.db.some(x=>Math.abs(x-w)<.01)) g.db.push(w); g.db.sort((x,y)=>x-y); if(t.dataset.one==='1') g.one=(g.one||[]).concat(w); } else if(!hasEq(g,k)) slotEdit(g,'tog',{dataset:{v:k}}); }); if(k==='db'){ ui.loDb=true; render(); } } break;
+    case 'gearadd': { const k=t.dataset.v, w=/^db:/.test(k)? +k.slice(3): 0; loEdit(g=>{ if(w){ if(!g.db.some(x=>Math.abs(x-w)<.01)) g.db.push(w); g.db.sort((x,y)=>x-y); if(t.dataset.one==='1') g.one=(g.one||[]).concat(w); } else if(!hasEq(g,k)) gearPut(g,k,true); }); } break;
     case 'gearnot': { const u=snapshot(); snoozeGear(t.dataset.v); persist(); render(); toast('Put away for 60 days.',u); } break;
     case 'loequip': setGearDay(ui.loSel); break;
     case 'lodef': { const u=snapshot(); S.gear.def=ui.loSel; refreshTodayGear(ui.date); persist(); render(); toast(`${S.gear.sets[ui.loSel].name} is now your usual equipment.`,u); } break;
@@ -678,9 +692,8 @@ document.addEventListener('click',e=>{
     case 'sucday': { const D=ui.setup.d, c=D.custom, d=+t.dataset.d; if(c[d]&&c[d].length) delete c[d]; else c[d]=['chest','back']; fixBld(D); render(); } break;
     case 'sucgrp': { const D=ui.setup.d, c=D.custom, d=+t.dataset.d, a2=c[d]||(c[d]=[]), i=a2.indexOf(t.dataset.g); if(i>-1){ if(a2.length>1) a2.splice(i,1); else { toast('Each training day needs at least one muscle group. Tap the day to make it a rest day.'); break; } } else a2.push(t.dataset.g); render(); } break;
     case 'sulim': case 'sufoc': { const arr= a==='sulim'? ui.setup.d.limits: ui.setup.d.focus, i=arr.indexOf(t.dataset.v); if(i>-1) arr.splice(i,1); else arr.push(t.dataset.v); render(); } break;
-    case 'supre': { const P=GEAR_PRESETS[t.dataset.v], g=ui.setup.gear; g.has=clone(P.has); g.db=P.db.slice(); g.one=[]; g.name=P.name; g.icon=P.icon; ui.setup.tpl=t.dataset.v; render(); } break;
-    case 'sutog': case 'suwt': case 'suwadd': case 'suwclr': { const nm=$('#sugname'); if(nm) ui.setup.gear.name=nm.value; slotEdit(ui.setup.gear,a.slice(2),t); render(); } break;
-    case 'sudb': ui.setup.dbOpen=!ui.setup.dbOpen; render(); break;
+    case 'supre': { const P=GEAR_PRESETS[t.dataset.v], U=ui.setup; U.gear=cleanGearSet(U.gear.id,clone(P)); U.tpl=t.dataset.v; eqReset(); render(); } break;
+    case 'sutog': { const nm=$('#sugname'), g=ui.setup.gear; if(nm) g.name=nm.value; eqKeep(t.dataset.v); gearPut(g,t.dataset.v,!hasEq(g,t.dataset.v)); render(); } break;
     case 'sukeep': ui.setup.keep=t.dataset.v==='1'; render(); break;
     case 'subf': ui.setup.bfMode='pic'; ui.setup.bf= ui.setup.bf===+t.dataset.v? 0: +t.dataset.v; render(); break;
     case 'suexpbf': setupRead(); ui.setup.bfOpen=!ui.setup.bfOpen; render(); break;
@@ -793,6 +806,7 @@ document.addEventListener('change',e=>{
   if(a==='wt'){ const [L,i]=findItem(t.dataset.lo,t.dataset.id); if(L&&i>-1){ L.items[i].wt=t.value; persist(); render(); } }
   else if(a==='sound'){ S.sound=t.checked; persist(); if(S.sound){ unlockAudio(); sfx('go'); } }
   else if(a==='geartips'){ S.prof.showGearTips=t.checked?1:0; persist(); render(); }
+  else if(a==='gsflag') gearAct(a,t);
   else if(a==='gearown'){ const g=S.gear.sets[ui.loSel]; if(g){ g.own=t.checked?1:0; persist(); render(); } }
   else if(a==='calest'){ S.prof.showCalorieEstimates=t.checked?1:0; persist(); render(); }
   else if(a==='burncred'){ S.prof.burnCredit=t.checked?1:0; persist(); render(); }
@@ -825,6 +839,7 @@ document.addEventListener('input',e=>{ const t=e.target;
   if(t.id==='actcn'&&ui.act){ ui.act.custName=t.value; return; }
   if(t.id==='foodq'&&ui.food){ ui.food.q=t.value; const el=$('#foodlist'); if(el) el.innerHTML=foodListHTML(ui.food.q,ui.food.mult||1); return; }
   if(t.id==='pq'){ ui.libQ=t.value; $('#plist').innerHTML=pickList(); }
+  else if(t.id==='eqq'){ ui.eqq=t.value; eqDraw(); }
   else if(t.id==='lq'){ ui.libQ=t.value; $('#lres').innerHTML=libResults(); } });
 document.addEventListener('submit',e=>{ if(e.target.id==='rnf'){ e.preventDefault(); const L=S.loadouts[e.target.dataset.lo], v=$('#rnv').value.trim().slice(0,24); if(L&&v){ L.name=v; persist(); } closeAll(); render(); } });
 $('#sheet').addEventListener('click',e=>{ if(e.target.id==='sheet') closeAll(); });

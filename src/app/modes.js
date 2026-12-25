@@ -10,12 +10,12 @@
                     longer or further, and the dial stays where you like it
    band, bw         nothing to set */
 const ERG=new Set(['rowing','rower_z2','rower_500m_int','skierg_z2','skierg_int']);
-const HASDIAL=k=>!!(EX[k]&&EX[k].warm)&&partOf(EX[k])==='cardio'&&((NEED[k]||{}).need||[]).flat().some(x=>['rower','skierg','bike','elliptical','stair_climber'].includes(x));
+const HASDIAL=k=>!!(EX[k]&&EX[k].warm)&&partOf(EX[k])==='cardio'&&((NEED[k]||{}).need||[]).flat().some(x=>['rower','skierg','bike','elliptical','stair_climber'].includes(baseEq(x)));
 function modesFor(k){ const ex=EX[k], ld=(NEED[k]||{}).load; if(!ex) return ['bw'];
   if(ex.warm) return ERG.has(k)? ['dial_time','bw']: HASDIAL(k)? ['bw','dial_time']: ['bw'];
   if(ex.eq==='band') return ['band'];
   if(ld==='mach') return ['weight','level','plates_per_side']; if(ld==='stack') return ['weight','level'];
-  if(BAR_MIN[ld]) return ['weight','plates_per_side']; return ld? ['weight']: ['bw']; }
+  if(BAR_TOP[ld]) return ['weight','plates_per_side']; return ld? ['weight']: ['bw']; }
 function modeOf(k,g){ const M=modesFor(k), v=g&&g.id&&((S.loadoutInputModes||{})[g.id]||{})[k]; return M.includes(v)? v: M[0]; }
 const levelOn=(k,g)=>modeOf(k,g)==='level';
 function setInputMode(gid,k,m){ const A=S.loadoutInputModes=S.loadoutInputModes||{}, M=modesFor(k); if(!S.gear.sets[gid]||!M.includes(m)) return false;
@@ -40,8 +40,8 @@ function lastDial(k,d){ for(const x of Object.keys(S.progress).filter(y=>y<d).so
 function lastDist(k,d,sec){ for(const x of Object.keys(S.progress).filter(y=>y<d).sort().reverse()){ const l=S.progress[x].l; for(const id in l||{}) for(const z of l[id]) if(z.e===k&&z.dm&&(!sec||Math.abs((z.s||0)-sec)<=sec*.2)) return {dm:z.dm,s:z.s,d:x}; } return null; }
 function stampDial(x,g,d){ if(exOf(x).warm&&modeOf(x.ex,g)==='dial_time') x.dl=x.dl||lastDial(x.ex,d); else delete x.dl; return x; }
 // in words
-const barOf=k=>BAR_MIN[(NEED[k]||{}).load]||0;
-const plateSide=(k,w)=>Math.max(0,(w-barOf(k))/2);
+const barOf=(k,d)=>{ const ld=(NEED[k]||{}).load; return BAR_TOP[ld]? barMin(ld,gearOf(d||ui.date||todayISO())): 0; };
+const plateSide=(k,w,d)=>Math.max(0,(w-barOf(k,d))/2);
 const platesOn=(k,d)=>modeOf(k,gearOf(d||ui.date||todayISO()))==='plates_per_side';
 function plateTxt(k,w){ const s=plateSide(k,w); return s>0? `${wDisp(s)} a side`: barOf(k)? 'just the bar': 'no plates'; }
 // a weight as this place shows it: "90 lb", or "45 lb a side"

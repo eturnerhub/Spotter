@@ -48,8 +48,8 @@ function recCard(id,cls){ const ex=EX[id], k=ex.rec, pc='var(--phase-ink,#7FB5DA
 const noPose=id=>!!(EX[id]&&(EX[id].rec||(EX[id].anim||{}).np));
 const NX_IC={yoga:'breath',dance:'spark',athletic:'up',landing:'up',trot:'body',rotpow:'body',rotcore:'body'};
 function moveCard(id,cls){ const ex=EX[id], pc='var(--phase-ink,#7FB5DA)', mm=ex.hm||ex.m||{}, gs=nxGroups(id)||[];
-  const ld=(NEED[id]||{}).load, nd=((NEED[id]||{}).need||[]).flat();
-  const gymIc= ld==='bb'||ld==='ez'||nd.includes('barbell')||nd.includes('ez_bar')||nd.includes('landmine')? 'bb'
+  const ld=(NEED[id]||{}).load, nd=((NEED[id]||{}).need||[]).flat().map(baseEq);
+  const gymIc= BAR_TOP[ld]&&ld!=='smith'||nd.includes('barbell')||nd.includes('ez_bar')||nd.includes('landmine')? 'bb'
     : ld==='stack'||nd.includes('cable')||nd.includes('lat_pull')? 'cable'
     : ld==='mach'||ld==='smith'||nd.some(x=>MACH_KEYS.includes(x)||x==='smith')? 'machines'
     : ld==='db'? 'db' : ld==='kb'? 'kb' : nd.includes('pullup')||nd.includes('dip_bar')? 'pullup' : 'body';

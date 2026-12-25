@@ -21,8 +21,7 @@ function planCopy(st){ const o=Object.assign({},st); for(const k of PLAN_KEYS) i
 function patchPlan(st,patch){ const o=planCopy(st), P=Object.assign({},patch), p=o.prof;
   for(const k of PROF_PATCH) if(P[k]!==undefined) p[k]=clone(P[k]); if(P.prof) Object.assign(p,clone(P.prof));
   if(Array.isArray(P.dow)) p.dow=P.dow.slice(); else if(P.days) p.dow=DAYMAP[Math.max(1,Math.min(7,Math.round(P.days)))].slice();
-  if(P.gear){ const id=P.gear.id||o.gear.def, g=o.gear.sets[id]; if(g){ const T=v=>({dataset:{v}});
-    for(const k of P.gear.add||[]) if(!hasEq(g,k)) slotEdit(g,'tog',T(k)); for(const k of P.gear.remove||[]) if(hasEq(g,k)) slotEdit(g,'tog',T(k));
+  if(P.gear){ const id=P.gear.id||o.gear.def, g=o.gear.sets[id]; if(g){ for(const k of P.gear.add||[]) gearPut(g,k,true); for(const k of P.gear.remove||[]) gearPut(g,k,false);
     if(P.gear.db){ g.db=P.gear.db.slice().sort((a,b)=>a-b); g.has.db=1; } if(P.gear.one) g.one=P.gear.one.slice(); o.gear.sets[id]=cleanGearSet(id,g); } }
   // (your data is cleaned as a whole when it's saved; here only the parts that changed, with no history to read through)
   const c=sanitize({loadouts:{},prof:p,body:o.body,gear:o.gear,light:o.light,since:o.since}); o.prof=c.prof; o.gear=c.gear;
@@ -36,8 +35,8 @@ function planAhead(o){ return withState(o,()=>{ const t=todayISO(), days=[], vol
   for(let i=hasWork(t)?1:0, n=0;n<7;i++,n++){ const d=addD(t,i), L=planOf(d).L; if(!L||L.rec) continue; const items=itemsFor(d), lift=items.filter(x=>partOf(exOf(x))==='main'&&!exOf(x).nc&&!x.primer); if(!items.length) continue;
     const m=minsOf(items); mins+=m; days.push({d,name:L.name,mins:m,lift:lift.map(x=>x.ex),sets:lift.reduce((a,x)=>a+x.sets,0)}); for(const x of lift) addVol(vol,x,1); }
   const ws=wkStart(t), T=AUTO()? autoTargets(ws): {}, g=gearOf(t); return {days,vol,mins:days.length? Math.round(mins/days.length): 0,cap:(o.prof.mins||30)+(T._addMin||0),lim:limSet(t),g,unl:unlocks(g),cardio:RX().cardio.wk,auto:AUTO()}; }); }
-const gearPieces=(a,b)=>EQUIP.map(x=>x[0]).filter(k=>k!=='machines'&&hasEq(b,k)&&!hasEq(a,k));
-const usesPiece=(ex,k)=>{ const n=NEED[ex]||{}, al=EQ_ALIAS.find(a=>a.includes(k))||[k]; return (n.need||[]).flat().concat(n.load||[]).some(q=>al.includes(q)||{bb:'barbell',ez:'ez_bar',kb:'kettlebell',stack:'cable'}[q]===k); };
+const gearPieces=(a,b)=>Object.keys(GEAR).filter(k=>hasEq(b,k)&&!hasEq(a,k));
+const usesPiece=(ex,k)=>{ const n=NEED[ex]||{}, b=baseEq(k); return (n.need||[]).flat().some(q=>baseEq(q)===b)||{bb:'barbell',ez:'ez_bar',trap:'trap_bar',kb:'kettlebell',stack:'cable',db:'db',smith:'smith'}[n.load]===b; };
 // why one move replaced another, in a few words
 function swapWhy(from,to,A,B,x){ const P=x.patch, low=pieceName;
   if(!avail(from,B.g)){ const k=x.lost.find(q=>usesPiece(from,q)); return k? `Needs the ${low(k)}`: x.dbCh? 'Needs a weight you don\'t have here': 'Needs gear you don\'t have here'; }

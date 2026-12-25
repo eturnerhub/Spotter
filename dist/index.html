@@ -3837,22 +3837,92 @@ main:has(#main>.impact){padding-bottom:calc(var(--tabh) + env(safe-area-inset-bo
 .wgl b{margin-left:auto}
 :root .btn.dgo{color:var(--fuel-ink);background:linear-gradient(100deg,var(--fuel-1),var(--fuel-2))}
 
-/* ---------- Equipment: two to a row, checked or not ---------- */
-:root .slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px;margin-top:4px}
-:root .slot,:root .slot.on{min-height:54px;padding:8px 0;gap:10px;border-top:1px solid var(--hair)}
-:root .slots>.slot:nth-child(2):not(.wide),:root .slots>.slot:first-child{border-top:0}
-:root .slots>.slot.wide{grid-column:1/-1}
-:root .slots>.dbpick{grid-column:1/-1;margin:2px 0 12px;padding:4px 13px 12px;border-radius:14px}
-:root .slots>.dbpick .lbl small{margin-left:0}
-:root .slots>.dbpick+.slot,:root .slots>.dbpick+.slot+.slot{border-top:1px solid var(--hair)}
-:root .slots>.slot.wide+.slot+.slot,:root .slots>.slot.wide+.slot{border-top:1px solid var(--hair)}
+/* ---------- Equipment: search, jump to a category, and categories that fold ---------- */
+.eqs{position:relative;display:block}
+.eqs>.ic{position:absolute;left:15px;top:50%;width:19px;height:19px;margin-top:-9.5px;color:var(--mut);pointer-events:none}
+:root .eqs input{width:100%;min-height:48px;margin:0;padding:11px 48px 11px 44px;border:1px solid var(--hair);border-radius:16px;background:var(--well);color:var(--ink);font:inherit;font-size:16px;-webkit-appearance:none;appearance:none}
+.eqs input::placeholder{color:var(--mut);opacity:1}
+.eqs input::-webkit-search-cancel-button{display:none}
+:root .eqs .iconb{position:absolute;right:4px;top:4px;width:40px;height:40px;min-height:0;border:0;background:none;box-shadow:none;color:var(--mut)}
+.eqs .iconb .ic{width:17px;height:17px}
+.eqs input:placeholder-shown+.iconb{display:none}
+.eqjump{position:sticky;top:calc(54px + env(safe-area-inset-top,0px));z-index:12;display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1*var(--gut)) 10px;padding:10px var(--gut) 9px}
+[data-eqs] .eqjump{background:var(--bg);box-shadow:0 1px 0 var(--hair)}
+.eqjump::-webkit-scrollbar{display:none}
+:root .eqjump .chip{flex:none;min-height:36px;padding:6px 14px;border:1px solid var(--hair);font-size:14px;white-space:nowrap}
+:root .setup .eqjump{position:static;background:none;box-shadow:none}
+@media(min-width:900px){:root .eqjump{position:static;margin-inline:0;padding-inline:0;background:none;box-shadow:none;flex-wrap:wrap}}
+@media(max-height:480px){:root .eqjump{position:static;background:none;box-shadow:none}}
+.eqc+.eqc{border-top:1px solid var(--hair)}
+.eqc.open+.eqc,.eqc+.eqc.open{border-top-color:transparent}
+:root .eqh{margin:0;font:inherit;letter-spacing:0}
+:root .eqh button{display:flex;align-items:center;gap:8px;width:100%;min-height:50px;padding:8px 5px;border:0;background:none;color:var(--eye);font:650 12px/1.4 var(--body);letter-spacing:.08em;text-transform:uppercase;text-align:left;cursor:pointer}
+/* the name, a dot, and how many you have. When a narrow screen puts the count on a line of its own, its dot is past the edge and not seen */
+.eqh button>span{flex:1;min-width:0;overflow:hidden}
+.eqh span b{padding-right:13px;font-weight:inherit}
+.eqh em{position:relative;display:inline-block;margin-left:-13px;padding-left:13px;font-style:normal;color:var(--eye-2);white-space:nowrap}
+.eqh em i{position:absolute;left:2px;font-style:normal}
+.eqh .chev{flex:none;font-size:20px;line-height:1;letter-spacing:0;transition:transform .2s ease}
+.eqc.open .eqh .chev{transform:rotate(90deg)}
+:root .eqc>.eqb{margin:0 0 16px;padding:2px 14px}
+.eqb.in{animation:pgin .2s cubic-bezier(.22,1,.36,1)}
+@media(prefers-reduced-motion:reduce){.eqb.in{animation:none}.eqh .chev{transition:none}}
+/* a piece with something to set: one to a row, with how it's set up under its name */
+:root .eqr{display:flex;align-items:center;gap:13px;width:100%;min-height:62px;padding:10px 0;border:0;border-top:1px solid var(--hair);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+:root .eqr:first-child{border-top:0}
+.eqr>.ic{flex:none;width:25px;height:25px;color:var(--mut)}
+.eqr.on>.ic{color:var(--good)}
+.eqr>span{flex:1;min-width:0}
+.eqr b{display:block;font-size:15.5px;line-height:1.25;font-weight:650;color:var(--ink-2);overflow-wrap:anywhere}
+.eqr.on b{color:var(--ink)}
+.eqr small{display:block;margin-top:2px;font-size:13.5px;line-height:1.35;color:var(--mut)}
+.eqr small.tg,.eqb .slot small{font-size:12.5px;color:var(--eye-2)}
+:root .eqr em{flex:none;display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:0 11px 0 14px;border:1px solid var(--hair);border-radius:999px;background:color-mix(in srgb,var(--ov) 6%,transparent);font-style:normal;font-size:13.5px;font-weight:650;color:var(--ink)}
+:root .eqr em .chev{width:auto;height:auto;margin:0 -2px 0 0;background:none;font-size:17px;line-height:1;color:var(--mut)}
+.eqr .tick{flex:none;width:22px;height:22px;border-radius:50%;background:color-mix(in srgb,var(--ov) 6%,transparent)}
+.eqno{padding:22px 4px}
+:root .slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px;margin-top:0}
+:root .slot,:root .slot.on{min-height:54px;padding:8px 0;gap:8px;border-top:1px solid var(--hair)}
+:root .eqb>.slots:first-child>.slot:nth-child(-n+2),:root .bnl>.slot:nth-child(-n+2){border-top:0}
+:root .eqb>.slots:not(:first-child)>.slot:first-child{border-top:1px solid var(--hair)}
 :root .slot b{font-size:14.5px;line-height:1.22;overflow-wrap:anywhere}
 :root .slot>.ic{width:23px;height:23px;flex:none}
 :root .slot .tick{width:22px;height:22px}
-@media(max-width:350px){:root .slots{grid-template-columns:1fr}:root .slots>.slot:nth-child(2):not(.wide){border-top:1px solid var(--hair)}}
+:root .eqb .slots>.slot:only-child{grid-column:1/-1;gap:13px}
+:root .eqb .slots>.slot:only-child>.ic{width:25px;height:25px}
+:root .eqb .slots>.slot:only-child b{font-size:15.5px}
+@media(max-width:379px){:root .eqb .slot{gap:7px}:root .eqb .slot b{font-size:13.5px}:root .eqb .slot>.ic{width:20px;height:20px}:root .eqb .slot .tick{width:20px;height:20px}}
+@media(max-width:350px){:root .slots{grid-template-columns:1fr}:root .eqb>.slots:first-child>.slot:nth-child(2),:root .bnl>.slot:nth-child(2){border-top:1px solid var(--hair)}}
+@media(min-width:900px){:root .slots{grid-template-columns:repeat(3,minmax(0,1fr))}:root .eqb>.slots:first-child>.slot:nth-child(3),:root .bnl>.slot:nth-child(3){border-top:0}}
+/* setup sheets */
+.gsb{padding-bottom:6px}
+:root .gsb>.lbl{margin:20px 0 9px}
+:root .gsb>.lbl:first-child{margin-top:6px}
+.gsb>.lbl small{display:block;margin:2px 0 0;font-weight:500;font-size:13px;color:var(--mut)}
+.gsg{display:flex;align-items:center;gap:8px;margin:4px 0 12px;font-size:14px;line-height:1.35;color:var(--ink-2)}
+.gsg .ic{flex:none;width:17px;height:17px;color:var(--accent)}
+:root .gsp .chip{border:1px dashed color-mix(in srgb,var(--accent) 55%,transparent);background:color-mix(in srgb,var(--accent) 9%,transparent)}
+:root .gsp .chip[aria-pressed=true]{border-style:solid;border-color:color-mix(in srgb,var(--accent) 60%,transparent);background:color-mix(in srgb,var(--accent) 26%,transparent);color:var(--ink)}
+:root .gso{margin:10px 0 0;flex-wrap:nowrap}
+:root .gso input{flex:0 1 150px;min-width:0;min-height:44px;border:1px solid var(--hair);border-radius:12px;background:var(--well);color:var(--ink);font:inherit;font-size:16px}
+:root .gso .btn{min-height:44px}
+:root .gsx .opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left}
+.gsx .opt>span{flex:1;min-width:0}
+:root .gsx .tick,:root .bnl .tick{display:grid;place-items:center;flex:none;width:22px;height:22px;border-radius:50%;background:color-mix(in srgb,var(--ov) 6%,transparent)}
+:root .gsx .on .tick{background:var(--good);color:var(--on-good)}
+.gsx .tick .ic{width:15px;height:15px;stroke-width:2.4}
+.bsw{flex:none;width:22px;height:22px;border-radius:50%;background:var(--sw);box-shadow:0 0 0 1.5px color-mix(in srgb,var(--ov) 42%,transparent)}
+.bnl+.btn{margin-top:10px}
+.gsc{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr);gap:10px;margin:12px 0 0;align-items:end}
+.gsc label{display:grid;gap:5px;font-size:13px;font-weight:600;color:var(--mut)}
+:root .gsc input{width:100%;min-width:0;min-height:44px;padding:8px 11px;border:1px solid var(--hair);border-radius:12px;background:var(--well);color:var(--ink);font:inherit;font-size:16px}
+:root .gsc .btn{grid-column:1/-1}
+:root .gsd{margin:14px 0 0;padding:12px 0;border:0;background:none;box-shadow:inset 0 1px 0 var(--hair),inset 0 -1px 0 var(--hair)}
+:root .gsoff{color:var(--mut)}
 :root .pfields .pf:first-child{border-top:0;box-shadow:none}:root .pfields .pf>b,:root .pfields .setl>span:first-child{font-size:15.5px;font-weight:650}
 @media(min-width:900px){:root .slots{grid-template-columns:repeat(3,minmax(0,1fr))}}
 :root .lohero{border:1px solid var(--edge)}
+:root .lohero .loname{margin-left:-2px}
 .bpanel>.seg.wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 :root .btabs [aria-selected=true] .ic{color:var(--accent)}
 
@@ -8832,6 +8902,233 @@ if(typeof REC_AREA!=='undefined'){
   if(!REC_AREA.chest) REC_AREA.chest=['ball_pec_release'];
 }
 
+/* ---------- the equipment registry: every piece Spotter knows, in one place ----------
+   GEAR   key: {n: its name, s: a shorter one for the middle of a sentence, a: the same (with "a" or "an" where it needs one), c: its category, ic: its drawing,
+          cfg: 1 when it opens a setup sheet, enh: what it adds when it doesn't open exercises of its own, kw: other words people search for}
+   GCFG   what each setup sheet asks. Saved per place in loadout.gearConfig[key] (cleanGearCfg in core.js checks every value).
+          t 'one' picks one, 'many' any number, 'flag' is on or off. Weights are pounds; kg lists the choices for people who use kilos.
+          own: a number of your own is fine too, between these. r: the same limits when there's nowhere to type one. d: where it starts.
+          Dumbbells and kettlebells keep their weights where they've always been (g.db, g.one, g.kb, g.kbOne), so old backups still open.
+   A piece with no gearConfig (saved before this existed, or a gym you don't want to describe) counts as any kind of it, as before.
+   NEED_GEAR  what an exercise needs, now that a need can name a kind: 'bench:inc' is a bench that inclines, 'bands:hi' a band you can
+          pull down from above. GEAR_IS says what each of those means.
+
+   What a piece does for you is worked out, never typed in (gearRole, loadouts.js): it opens exercises (some exercise's NEED names
+   it), it adds to ones you have (enh), or it's saved for exercises still to come. */
+const EQ_CATS=[['free','Free weights & bars','Free weights'],['bands','Bands & suspension','Bands'],['wear','Wearables & accessories','Wearables'],['racks','Racks, benches & bars','Racks'],
+  ['machines','Cables & machines','Machines'],['cardio','Cardio, turf & combat','Cardio'],['mobility','Yoga, Pilates & mobility','Mobility'],['recovery','Recovery tools','Recovery'],['spa','Spa & pool','Spa & pool']];
+const GEAR={
+  // free weights and bars
+  db:{n:'Dumbbells',a:'dumbbells',c:'free',ic:'db',cfg:1,kw:'dumbells free weights powerblock adjustable'},
+  kettlebell:{n:'Kettlebells',a:'a kettlebell',c:'free',ic:'kb',cfg:1,kw:'kb bell'},
+  barbell:{n:'Barbell',a:'a barbell',c:'free',ic:'bb',cfg:1,kw:'olympic bar'},
+  ez_bar:{n:'EZ-bar',s:'EZ-bar',a:'an EZ-bar',c:'free',ic:'ezbar',cfg:1,kw:'curl bar ez curl'},
+  trap_bar:{n:'Trap / Hex bar',s:'trap bar',a:'a trap bar',c:'free',ic:'trapbar',cfg:1,kw:'hexagonal deadlift bar'},
+  plates:{n:'Weight plates',a:'weight plates',c:'free',ic:'plate',cfg:1,enh:'Enhances crunches & glute bridges',kw:'bumper plate disc'},
+  ssb:{n:'Safety squat bar',a:'a safety squat bar',c:'free',ic:'bb',kw:'ssb yoke specialty'},
+  club:{n:'Steel club / Macebell',s:'steel club',a:'a steel club',c:'free',ic:'club',cfg:1,kw:'mace indian clubs specialty'},
+  // bands and suspension
+  bands:{n:'Resistance bands',a:'a resistance band',c:'bands',ic:'bands',cfg:1,kw:'loop tube mini glute pull-up assist door anchor handles hip circle'},
+  rings:{n:'Suspension trainer / Gymnastic rings',s:'suspension trainer',a:'gymnastic rings or a suspension trainer',c:'bands',ic:'rings',kw:'trx straps'},
+  // worn, held and carried
+  vest:{n:'Weighted vest',a:'a weighted vest',c:'wear',ic:'vest',cfg:1,enh:'Enhances bodyweight & cardio moves',kw:'weight vest ruck'},
+  ankle_wt:{n:'Ankle / Wrist weights',s:'ankle weights',a:'ankle weights',c:'wear',ic:'cuff',cfg:1,enh:'Enhances leg raises & hip exercises',kw:'ankle weight wrist weight'},
+  dip_belt:{n:'Dip / Weighted pull-up belt',s:'dip belt',a:'a dip belt',c:'wear',ic:'belt',cfg:1,enh:'Enhances pull-ups & dips',kw:'chain belt'},
+  med_ball:{n:'Medicine ball / Wall ball',s:'medicine ball',a:'a medicine ball',c:'wear',ic:'ball',cfg:1,kw:'med ball'},
+  slam_ball:{n:'Slam ball',a:'a slam ball',c:'wear',ic:'ball',cfg:1,kw:'dead ball'},
+  sandbag:{n:'Sandbag / Bulgarian bag',s:'sandbag',a:'a sandbag',c:'wear',ic:'bag',cfg:1,kw:'sand bag'},
+  ab_wheel:{n:'Ab wheel / Roller',s:'ab wheel',a:'an ab wheel',c:'wear',ic:'wheel',kw:'abs roller'},
+  fat_grips:{n:'Fat grips',a:'fat grips',c:'wear',ic:'grip',enh:'Enhances curls & rows',kw:'thick bar grip'},
+  straps:{n:'Lifting straps',a:'lifting straps',c:'wear',ic:'cuff',enh:'Enhances heavy rows & deadlifts',kw:'wrist straps'},
+  lift_belt:{n:'Weightlifting belt',a:'a weightlifting belt',c:'wear',ic:'belt',enh:'Enhances heavy squats & deadlifts',kw:'lifting belt'},
+  gripper:{n:'Grip strengthener',a:'a grip strengthener',c:'wear',ic:'grip',kw:'hand gripper'},
+  // racks, benches and calisthenics
+  bench:{n:'Bench',a:'a bench',c:'racks',ic:'bench',cfg:1,kw:'incline decline flat adjustable'},
+  pullup:{n:'Pull-up bar',a:'a pull-up bar',c:'racks',ic:'pullup',cfg:1,kw:'chin-up doorway'},
+  step:{n:'Plyo box / Step',s:'step or box',a:'a step or box',c:'racks',ic:'step',cfg:1,kw:'jump box aerobic step'},
+  rack:{n:'Squat rack / Power cage',s:'squat rack',a:'a squat rack',c:'racks',ic:'rack',kw:'half rack'},
+  smith:{n:'Smith machine',s:'Smith machine',a:'a Smith machine',c:'racks',ic:'machines'},
+  dip_bar:{n:'Dip station / Power tower',s:'dip station',a:'a dip station',c:'racks',ic:'dip',kw:'dip bars captains chair'},
+  landmine:{n:'Landmine',a:'a landmine attachment',c:'racks',ic:'bb'},
+  parallettes:{n:'Parallettes / Push-up handles',s:'parallettes',a:'parallettes or push-up handles',c:'racks',ic:'dip',kw:'push up bars'},
+  sliders:{n:'Sliders',a:'sliders or a towel on a smooth floor',c:'racks',ic:'plate',kw:'gliding discs towel'},
+  chair:{n:'Sturdy chair',a:'a sturdy chair',c:'racks',ic:'chair'},
+  table:{n:'Sturdy table or desk',s:'sturdy table',a:'a sturdy table or desk',c:'racks',ic:'table'},
+  barre:{n:'Ballet barre or rail',s:'ballet barre',a:'a ballet barre or rail',c:'racks',ic:'bench'},
+  stall_bars:{n:'Stall bars',a:'stall bars',c:'racks',ic:'ladder',kw:'swedish ladder wall bars'},
+  hangboard:{n:'Hangboard / Fingerboard',s:'hangboard',a:'a hangboard',c:'racks',ic:'pullup',kw:'climbing grip'},
+  // cables and machines
+  cable:{n:'Cable machine',a:'a cable machine',c:'machines',ic:'cable',cfg:1,kw:'functional trainer pulley crossover'},
+  leg_ext_curl:{n:'Leg extension & curl',s:'leg extension and curl machine',a:'a leg extension or curl machine',c:'machines',ic:'machines',cfg:1,kw:'hamstring quad'},
+  lat_pull:{n:'Lat pulldown',a:'a lat pulldown machine',c:'machines',ic:'cable'},
+  row_mach:{n:'Seated Row Machine',s:'seated row machine',a:'a seated row machine',c:'machines',ic:'machines'},
+  chest_mach:{n:'Chest press / Pec deck',s:'chest press machine',a:'a chest press or pec deck machine',c:'machines',ic:'machines',kw:'fly'},
+  shoulder_mach:{n:'Shoulder press machine',s:'shoulder press machine',a:'a shoulder press machine',c:'machines',ic:'machines'},
+  assist_mach:{n:'Assisted pull-up / dip machine',s:'assisted pull-up machine',a:'an assisted pull-up and dip machine',c:'machines',ic:'machines',kw:'gravitron'},
+  leg_press:{n:'Leg press / Hack squat',s:'leg press',a:'a leg press or hack squat',c:'machines',ic:'machines'},
+  belt_squat:{n:'Belt squat',a:'a belt squat machine',c:'machines',ic:'machines'},
+  calf_mach:{n:'Calf machine',a:'a calf raise machine',c:'machines',ic:'machines'},
+  hip_abd:{n:'Hip abductor / adductor',s:'hip abductor machine',a:'a hip abductor and adductor machine',c:'machines',ic:'machines',kw:'inner outer thigh'},
+  hip_thrust_mach:{n:'Hip thrust machine',a:'a hip thrust machine',c:'machines',ic:'machines',kw:'glute drive'},
+  back_ext:{n:'Back extension bench / GHD',s:'back extension bench',a:'a back extension bench',c:'machines',ic:'bench',kw:'roman chair glute ham'},
+  preacher:{n:'Preacher curl bench',a:'a preacher curl bench',c:'machines',ic:'bench',kw:'biceps'},
+  rev_hyper:{n:'Reverse hyper',a:'a reverse hyper',c:'machines',ic:'bench',kw:'hyperextension'},
+  // cardio, turf and combat
+  rope:{n:'Jump rope',a:'a jump rope',c:'cardio',ic:'rope',cfg:1,kw:'skipping rope speed weighted cordless ropeless'},
+  treadmill:{n:'Treadmill',a:'a treadmill',c:'cardio',ic:'tread',cfg:1,kw:'walking pad incline'},
+  bike:{n:'Exercise bike',a:'an exercise bike',c:'cardio',ic:'bike',cfg:1,kw:'spin recumbent air assault echo stationary'},
+  out:{n:'Room to walk or run',a:'somewhere to walk or run',c:'cardio',ic:'out',kw:'outside track'},
+  stair_climber:{n:'Stair climber',a:'a stair climber',c:'cardio',ic:'stairs',kw:'stairmaster'},
+  elliptical:{n:'Elliptical',a:'an elliptical',c:'cardio',ic:'ellip',kw:'cross trainer'},
+  rower:{n:'Rowing Machine (Erg)',s:'rowing machine',a:'a rowing machine (erg)',c:'cardio',ic:'rower',kw:'concept2'},
+  skierg:{n:'SkiErg',s:'SkiErg',a:'a SkiErg',c:'cardio',ic:'skierg'},
+  sled:{n:'Sled / Prowler & turf',s:'sled',a:'a turf sled',c:'cardio',ic:'sled'},
+  ropes:{n:'Battle ropes',a:'battle ropes',c:'cardio',ic:'waves'},
+  ladder:{n:'Agility ladder / Cones',s:'agility ladder',a:'an agility ladder or cones',c:'cardio',ic:'ladder',enh:'Enhances quick feet & shuffles',kw:'speed ladder'},
+  heavy_bag:{n:'Heavy punching bag',a:'a heavy punching bag',c:'cardio',ic:'bag',kw:'boxing'},
+  speed_bag:{n:'Speed / Reflex bag',s:'speed bag',a:'a speed bag',c:'cardio',ic:'ball',kw:'boxing'},
+  // yoga, Pilates and mobility
+  mat:{n:'Yoga mat',a:'a yoga mat',c:'mobility',ic:'mat',enh:'Enhances floor work & stretching',kw:'exercise mat'},
+  yoga_blocks:{n:'Yoga blocks',a:'yoga blocks',c:'mobility',ic:'block',enh:'Enhances stretches & yoga poses'},
+  yoga_strap:{n:'Yoga strap',a:'a yoga strap',c:'mobility',ic:'cuff',enh:'Enhances thigh & triceps stretches'},
+  swiss_ball:{n:'Stability / Swiss ball',s:'stability ball',a:'a stability ball',c:'mobility',ic:'ball',kw:'exercise ball'},
+  bosu:{n:'BOSU ball',s:'BOSU ball',a:'a BOSU ball',c:'mobility',ic:'bosu',kw:'half ball balance'},
+  balance_board:{n:'Balance board',a:'a balance board',c:'mobility',ic:'bosu',kw:'wobble board'},
+  slant_board:{n:'Slant board / Wedge',s:'slant board',a:'a slant board',c:'mobility',ic:'wedge',kw:'squat wedge calf'},
+  pilates_ring:{n:'Pilates ring',s:'Pilates ring',a:'a Pilates ring',c:'mobility',ic:'ring',kw:'magic circle'},
+  reformer:{n:'Pilates reformer',s:'Pilates reformer',a:'a Pilates reformer',c:'mobility',ic:'bench'},
+  // recovery: none of these add exercises to a workout, they shape the cool-down and rest days
+  foam_roller:{n:'Foam roller',a:'a foam roller',c:'recovery',ic:'foam'},
+  massageball:{n:'Massage ball / Lacrosse ball',s:'massage ball',a:'a massage ball',c:'recovery',ic:'massageball'},
+  massagegun:{n:'Massage gun',a:'a massage gun',c:'recovery',ic:'massagegun',kw:'theragun percussion'},
+  comp_boots:{n:'Compression boots',a:'compression boots',c:'recovery',ic:'boots',kw:'normatec'},
+  heat_ice:{n:'Heating pad / Ice pack',s:'heating pad',a:'a heating pad or ice pack',c:'recovery',ic:'pack',kw:'hot cold'},
+  sauna:{n:'Sauna',a:'a sauna',c:'spa',ic:'sauna'},
+  steam:{n:'Steam room',a:'a steam room',c:'spa',ic:'steam'},
+  coldplunge:{n:'Cold plunge / Ice bath',s:'cold plunge',a:'a cold plunge or ice bath',c:'spa',ic:'coldplunge'},
+  tub:{n:'Bathtub',a:'a bathtub',c:'spa',ic:'tub',kw:'bath'},
+  pool:{n:'Lap pool',a:'a pool',c:'spa',ic:'pool',kw:'swimming'}
+};
+// long loop bands: key, name, the pounds they pull from start to full stretch, and the color most brands use (with its swatch)
+const LOOPS=[['xl','X-Light',5,15,'Yellow','#F2C335'],['l','Light',15,35,'Red','#D8433B'],['m','Medium',25,65,'Black','#23232A'],['h','Heavy',35,85,'Purple','#7B4FC9'],['xh','X-Heavy',50,125,'Green','#2F9E5B'],['xxh','XX-Heavy',65,175,'Blue','#2F6FD6']];
+const LOOP5=['xl','l','m','h','xh'], MINIS=[['l','Light',12],['m','Medium',22],['h','Heavy',35]];
+
+const GCFG={
+  barbell:[{k:'bar',t:'one',l:'Bar weight',o:[45,35,20],kg:[20,15,10],r:[5,120],d:45,w:1},
+    {k:'max',t:'one',l:'Max total weight',s:'With the bar',o:[135,225,315,0],kg:[60,100,140,0],n:{0:'Full gym / no cap'},own:[45,1000],d:0,w:1},
+    {k:'step',t:'one',l:'Smallest jump',s:'Counting both sides',o:[5,10,2.5],kg:[2.5,5,1],r:[.5,25],n:{2.5:'2.5 lb micro-plates',kg1:'1 kg micro-plates'},d:5,w:1}],
+  ez_bar:[{k:'bar',t:'one',l:'Bar weight',o:[20,15,25],kg:[10,7.5,12.5],r:[5,60],d:20,w:1},{k:'max',t:'one',l:'Max load',s:'With the bar',o:['share'],n:{share:'Shares barbell plates'},own:[15,400],d:'share',w:1}],
+  trap_bar:[{k:'bar',t:'one',l:'Bar weight',o:[45,60],kg:[20,27.5],r:[5,120],d:45,w:1},{k:'max',t:'one',l:'Max load',s:'With the bar',o:['share'],n:{share:'Shares barbell plates'},own:[45,1000],d:'share',w:1}],
+  plates:[{k:'w',t:'many',l:'Plate sizes you have',o:[2.5,5,10,25,35,45],kg:[1.25,2.5,5,10,15,20,25],own:[1,100],w:1}],
+  club:[{k:'w',t:'many',l:'Weights you have',o:[5,10,15,20,25],kg:[2,4,6,8,10],own:[1,80],w:1}],
+  vest:[{k:'adj',t:'one',l:'What kind',o:[0,1],n:{0:'Fixed weight',1:'Adjustable'},d:0},
+    {k:'w',t:'one',l:c=>c.adj?'Most it holds':'How heavy',o:[10,15,20,30,40,50,60],kg:[5,7.5,10,15,20,25,30],own:[2,150],d:20,w:1},
+    {k:'step',t:'one',l:'Smallest change',o:[5,2.5,10],kg:[2.5,1,5],r:[.5,25],d:5,w:1,if:c=>!!c.adj}],
+  ankle_wt:[{k:'w',t:'many',l:'Weight on each limb',s:'A 5 lb pair is 5',o:[1,2,3,5,10],kg:[.5,1,1.5,2.5,5],own:[.5,30],w:1}],
+  dip_belt:[{k:'src',t:'one',l:'What you hang from it',o:['plates','db','max'],n:{plates:'Shares barbell plates',db:'Uses dumbbells',max:'My own max'},d:'plates'},
+    {k:'max',t:'num',l:'Most weight you can hang',own:[5,300],d:90,w:1,if:c=>c.src==='max'}],
+  med_ball:[{k:'w',t:'many',l:'Weights you have',o:[4,6,8,10,12,14,16,20,25,30],kg:[2,3,4,5,6,7,8,9,10,12],own:[1,60],w:1}],
+  slam_ball:[{k:'w',t:'many',l:'Weights you have',o:[10,15,20,25,30,40,50],kg:[4,6,8,10,12,15,20],own:[2,150],w:1}],
+  sandbag:[{k:'w',t:'many',l:'Weights you have',o:[20,35,50,75,100],kg:[10,15,20,30,45],own:[5,300],w:1}],
+  bench:[{k:'t',t:'one',l:'What kind',o:['flat','inc','dec'],n:{flat:'Flat only',inc:'Adjustable (Incline)',dec:'Incline + Decline'},d:'flat'}],
+  pullup:[{k:'t',t:'one',l:'What kind',o:['door','full'],n:{door:'Doorway bar',full:'Wall / Rack bar'},x:{door:'Low clearance, so no kipping, muscle-ups or wide pulls',full:'Full clearance'},d:'door'}],
+  step:[{k:'k',t:'many',l:'Heights you have',o:['low','med','full'],n:{low:'Low step (6–12")',med:'Medium (16–20")',full:'Full plyo box (20/24/30")'},d:['med']}],
+  cable:[{k:'t',t:'one',l:'What kind',o:['single','dual'],n:{single:'Single stack',dual:'Dual / Functional trainer'},x:{single:'One pulley, so one-arm versions instead of two-arm flyes',dual:'Two pulleys, for flyes and crossovers'},d:'single'},
+    {k:'att',t:'many',l:'Attachments',s:'Optional. Leave blank if it has them all',o:['rope','bar','v','cuff'],n:{rope:'Rope',bar:'Lat / Straight bar',v:'V-handle',cuff:'Ankle cuff'},opt:1}],
+  leg_ext_curl:[{k:'t',t:'one',l:'What it does',o:['both','ext','curl'],n:{both:'Both',ext:'Extension only',curl:'Curl only'},d:'both'}],
+  rope:[{k:'k',t:'many',l:'What kind',s:'Pick every one you have',o:['std','cordless'],n:{std:'Standard speed rope',cordless:'Cordless / ropeless'},d:['std']},
+    {k:'w',t:'many',l:'Weighted jump rope',s:'Pick its weights if you have one',o:[.25,.5,1,2],kg:[.1,.25,.5,1],own:[.1,10],w:1,opt:1}],
+  treadmill:[{k:'t',t:'one',l:'What kind',o:['std','inc'],n:{std:'Standard',inc:'Incline / Walking pad'},x:{std:'Walks, runs and hills',inc:'Walks and incline walks, no running'},d:'std'}],
+  bike:[{k:'k',t:'many',l:'What kind',s:'Pick every one you have',o:['up','rec','air'],n:{up:'Upright / Spin',rec:'Recumbent',air:'Air / Assault bike'},d:['up']}],
+  // bands: any mix of the three styles. loopC is your own bands: {i: an id, n: a name or color, a and b: its pounds from start to stretch}
+  bands:[{k:'loop',t:'many',l:'Long loop / pull-up bands (41")',o:LOOPS.map(x=>x[0])},{k:'tube',t:'many',l:'Tube bands with handles',o:[10,20,30,40,50],kg:[5,10,15,20,25],own:[2,200],w:1},{k:'door',t:'flag',l:'Door anchor'},{k:'mini',t:'many',l:'Mini / glute loops (12")',o:MINIS.map(x=>x[0])}]
+};
+// one tap for the sets people really buy: [name, what it sets, and for people who use kilos: name, what it sets (in kilos)].
+// Dumbbells and kettlebells are lists of weights (any: 1 means a full rack, any weight); the rest are gearConfig values.
+// A bands preset adds to the styles you already picked; every other preset replaces what was there
+const GPRE={
+  db:[['5–25 lb pairs',{w:[5,10,15,20,25]},'2–10 kg pairs',{w:[2,4,6,8,10]}],['5–50 lb pairs',{w:[5,10,15,20,25,30,35,40,45,50]},'2–22 kg pairs',{w:[2,4,6,8,10,12,14,16,18,20,22]}],
+    ['Full gym 5–100 lb',{w:[5,10,15,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95,100]},'Full gym 2–45 kg',{w:[2,4,6,8,10,12,14,16,18,20,22,24,26,28,30,32,34,36,40,45]}]],
+  kettlebell:[['15, 25 and 35 lb',{w:[15,25,35]},'8, 12 and 16 kg',{w:[8,12,16]}],['Full gym rack',{any:1},'Full gym rack',{any:1}]],
+  barbell:[['Home set, to 225 lb',{bar:45,max:225,step:5},'Home set, to 100 kg',{bar:20,max:100,step:2.5}],['Full gym',{bar:45,max:0,step:5},'Full gym',{bar:20,max:0,step:2.5}]],
+  bands:[['Standard 5-band set (5–125 lb)',{loop:LOOP5},'Standard 5-band set (2–57 kg)',{loop:LOOP5}],['Tube set with door anchor',{tube:[10,20,30,40,50],door:1},'Tube set with door anchor',{tube:[5,10,15,20,25],door:1}],['Mini loop set',{mini:['l','m','h']},'Mini loop set',{mini:['l','m','h']}]],
+  plates:[['Full set',{w:[2.5,5,10,25,35,45]},'Full set',{w:[1.25,2.5,5,10,15,20,25]}]],
+  vest:[['20 lb fixed',{adj:0,w:20},'10 kg fixed',{adj:0,w:10}],['Adjustable to 40 lb',{adj:1,w:40,step:5},'Adjustable to 20 kg',{adj:1,w:20,step:2.5}]],
+  ankle_wt:[['5 lb pair',{w:[5]},'2.5 kg pair',{w:[2.5]}],['2 and 5 lb pairs',{w:[2,5]},'1 and 2.5 kg pairs',{w:[1,2.5]}]],
+  slam_ball:[['20 lb',{w:[20]},'10 kg',{w:[10]}],['Gym set 10–50 lb',{w:[10,15,20,25,30,40,50]},'Gym set 4–20 kg',{w:[4,6,8,10,12,15,20]}]],
+  med_ball:[['10 lb',{w:[10]},'5 kg',{w:[5]}],['Gym set 6–20 lb',{w:[6,8,10,12,14,16,20]},'Gym set 3–9 kg',{w:[3,4,5,6,7,8,9]}]],
+  rope:[['Speed rope',{k:['std']},'Speed rope',{k:['std']}],['Speed + 1 lb weighted',{k:['std'],w:[1]},'Speed + 0.5 kg weighted',{k:['std'],w:[.5]}],['Cordless',{k:['cordless']},'Cordless',{k:['cordless']}]],
+  cable:[['Home single stack',{t:'single'},'Home single stack',{t:'single'}],['Gym functional trainer',{t:'dual'},'Gym functional trainer',{t:'dual'}]]
+};
+const KBL={lb:[10,15,20,25,26,30,35,44,53,70],kg:[4,6,8,10,12,14,16,20,24,28,32]};
+
+/* gear that adds to exercises you already have, without weight of its own: a reminder in the exercise's tip line, before its first
+   set. [the piece, what to say, on which exercises] */
+const GEAR_CUES=[
+  ['straps','Use your straps if your grip gives out before the muscle does.',['bb_deadlift','trap_bar_deadlift','bb_rdl','db_rdl','bb_row','bb_pendlay_row','bb_shrug','db_shrug','landmine_meadows_row']],
+  ['lift_belt','Wear your belt for the heaviest sets, and push your middle out against it.',['back_squat','bb_front_squat','bb_deadlift','trap_bar_deadlift','bb_rdl','bb_ohp']],
+  ['fat_grips','Try your fat grips here. Go a step lighter if your hands tire first.',['db_curl','hammer_curl','bb_curl','ez_bar_curl','incline_db_curl','concentration_curl','one_arm_row','db_bent_row']],
+  ['yoga_blocks','Rest your hands on your blocks if the floor feels far away.',['yog_low_lunge','yog_downward_dog','yog_warrior_1','hamstring_stretch','pigeon_stretch','mob_worlds_greatest','hip_flexor_stretch']],
+  ['yoga_strap','Loop your strap to reach a little further without pulling hard.',['quad_stretch','triceps_stretch','couch_stretch','hamstring_stretch']],
+  ['ladder','Set out your ladder or cones to give your feet a target.',['ath_fast_feet','ath_lateral_shuffle','high_knees','ply_lateral_skater']],
+  ['mat','Lay your mat down for this one.',['dead_bug','bird_dog','glute_bridge','plank','crunch','childs_pose','cobra_stretch','knee_to_chest','figure_four_stretch','yog_supine_twist','yog_cat_cow']]
+];
+
+/* what a kind of a piece means. c is its gearConfig, g the whole loadout. (no config: any kind, so hasEq never asks) */
+// somewhere to fix a band: from above, or at chest height. A long loop can go round a bar or a rack; handles need the door anchor or a rack
+const bandAnchor=(g,c,hi,loop)=>!!c.door||hasEq(g,'rack')||hasEq(g,'smith')||hasEq(g,'stall_bars')||(hi&&loop&&(hasEq(g,'pullup')||hasEq(g,'rings')));
+const hasLoop=c=>(c.loop||[]).length+(c.loopC||[]).length>0, hasTube=c=>(c.tube||[]).length>0, hasMini=c=>(c.mini||[]).length>0;
+const GEAR_IS={
+  bench:{inc:c=>c.t!=='flat',dec:c=>c.t==='dec'},
+  pullup:{full:c=>c.t==='full'},
+  step:{low:c=>(c.k||[]).includes('low'),sit:c=>(c.k||[]).some(x=>x!=='low'),box:c=>(c.k||[]).some(x=>x!=='low')},
+  cable:{dual:c=>c.t==='dual',...Object.fromEntries(['rope','bar','v','cuff'].map(a=>[a,c=>!(c.att||[]).length||c.att.includes(a)]))},
+  leg_ext_curl:{ext:c=>c.t!=='curl',curl:c=>c.t!=='ext'},
+  treadmill:{run:c=>c.t!=='inc'},
+  bike:{up:c=>(c.k||[]).includes('up'),rec:c=>(c.k||[]).includes('rec'),air:c=>(c.k||[]).includes('air')},
+  bands:{loop:hasLoop,hand:c=>hasLoop(c)||hasTube(c),hip:c=>hasMini(c)||hasLoop(c),
+    hi:(c,g)=>(hasLoop(c)&&bandAnchor(g,c,1,1))||(hasTube(c)&&bandAnchor(g,c,1,0)),mid:(c,g)=>(hasLoop(c)||hasTube(c))&&bandAnchor(g,c,0,0),press:(c,g)=>hasLoop(c)||(hasTube(c)&&bandAnchor(g,c,0,0))}
+};
+// a kind of a piece, in a sentence
+const GEAR_ISA={'bench:inc':'an adjustable bench','bench:dec':'a bench that declines','pullup:full':'a wall or rack pull-up bar','step:low':'a low step','step:sit':'a box or step at knee height','step:box':'a plyo box',
+  'cable:dual':'a dual cable machine','cable:rope':'a cable machine with a rope','cable:bar':'a cable machine with a bar','cable:v':'a cable machine with a V-handle','cable:cuff':'a cable machine with an ankle cuff',
+  'leg_ext_curl:ext':'a leg extension machine','leg_ext_curl:curl':'a leg curl machine','treadmill:run':'a treadmill you can run on','bike:up':'an upright or spin bike','bike:rec':'a recumbent bike','bike:air':'an air bike',
+  'bands:loop':'a long loop band','bands:hand':'a loop or tube band','bands:hip':'a mini or loop band','bands:hi':'a band and somewhere high to anchor it','bands:mid':'a band and a door anchor or rack','bands:press':'a loop band, or tubes with a door anchor'};
+// which styles of band each kind of band exercise can use, handiest first
+const BAND_FOR={hand:['loop','tube'],hip:['mini','loop'],loop:['loop'],hi:['loop','tube'],mid:['loop','tube'],press:['loop','tube']};
+
+/* what exercises need, brought up to date with the registry. Exercises not listed here keep the needs they had */
+const NEED_GEAR={
+  // bands, by the style that works and whether they need fixing to something
+  band_pull_apart:{need:[['bands:hand']]}, band_row:{need:[['bands:hand']]}, band_curl:{need:[['bands:hand']]}, band_press:{need:[['bands:hand']]}, rot_band_archer:{need:[['bands:hand']]}, band_shoulder_dislocates:{need:[['bands:hand']]},
+  band_lateral_walk:{need:[['bands:hip']]}, band_glute_bridge:{need:[['bands:hip']]}, band_standing_ham_curl:{need:[['bands:hip']]}, band_good_morning:{need:[['bands:loop']]},
+  band_lat_pulldown:{need:[['bands:hi']]}, band_triceps_pushdown:{need:[['bands:hi']]}, band_woodchopper:{need:[['bands:hi']]}, rot_band_chop:{need:[['bands:hi']]},
+  band_face_pull:{need:[['bands:mid']]}, band_external_rotation:{need:[['bands:mid']]}, band_pallof_press:{need:[['bands:mid']]}, rot_band_lift:{need:[['bands:mid']]}, rot_band_punch:{need:[['bands:mid']]}, band_chest_press:{need:[['bands:press']]},
+  assisted_nordic_curl:{need:[['bands:loop','lat_pull']]}, band_assisted_pull_up:{need:[['pullup','rings'],['bands:loop','step:sit','chair','bench']]}, foot_assisted_dip:{need:[['dip_bar','chair']]},
+  // benches that incline or decline
+  bb_incline_bench:{need:[['barbell'],['bench:inc'],['rack']],load:'bb'}, smith_incline_press:{need:[['smith'],['bench:inc']],load:'smith'}, incline_db_curl:{need:[['bench:inc']],load:'db'}, incline_ez_oh_ext:{need:[['ez_bar'],['bench:inc']],load:'ez'},
+  bb_seated_ohp:{need:[['barbell'],['bench:inc'],['rack']],load:'bb'}, smith_ohp:{need:[['smith'],['bench:inc']],load:'smith'}, db_decline_press:{need:[['bench:dec']],load:'db'},
+  // two pulleys, and the right handle
+  cable_fly_mid:{need:[['cable:dual'],['bench']],load:'stack'}, cable_fly_high_low:{need:[['cable:dual']],load:'stack'}, cable_fly_low_high:{need:[['cable:dual']],load:'stack'}, cable_rear_delt_fly:{need:[['cable:dual']],load:'stack'}, cable_y_raise:{need:[['cable:dual']],load:'stack'}, high_cable_double_curl:{need:[['cable:dual']],load:'stack'},
+  face_pull:{need:[['cable:rope']],load:'stack'}, cable_pull_through:{need:[['cable:rope']],load:'stack'}, cable_rope_hammer_curl:{need:[['cable:rope']],load:'stack'}, cable_oh_rope_ext:{need:[['cable:rope']],load:'stack'}, cable_rope_pushdown:{need:[['cable:rope']],load:'stack'}, cable_rope_crunch:{need:[['cable:rope']],load:'stack'},
+  triceps_pushdown:{need:[['cable:bar','cable:v','cable:rope']],load:'stack'}, cable_curl:{need:[['cable:bar']],load:'stack'}, cable_row:{need:[['cable:v','cable:bar']],load:'stack'}, cable_row_wide:{need:[['cable:bar']],load:'stack'}, straight_arm_pulldown:{need:[['cable:bar','cable:rope','lat_pull']],load:'stack'},
+  lat_pulldown:{need:[['lat_pull','cable:bar','machines']],load:'stack'}, lat_pulldown_neutral:{need:[['lat_pull','cable:v']],load:'stack'}, cable_glute_kickback:{need:[['cable:cuff']],load:'stack'},
+  // bars with headroom and width; hanging also works from stall bars or a hangboard
+  chest_to_bar_pull_up:{need:[['pullup:full','rings']]}, archer_pull_up:{need:[['pullup:full','rings']]}, dead_hang:{need:[['pullup','rings','stall_bars','hangboard']]}, hanging_knee_raise:{need:[['pullup','stall_bars']]}, hanging_leg_raise:{need:[['pullup','stall_bars']]},
+  // steps and boxes by height
+  ply_box_jump:{need:[['step:low']]}, lnd_step_off_stick:{need:[['step:low']]}, box_jump_step_down:{need:[['step:box']]}, box_pistol_squat:{need:[['bench','chair','step:sit']]}, heel_elev_squat:{need:[['step:low','plates','slant_board']],load:'db',bwOk:1},
+  // one machine that extends, curls, or both
+  leg_extension:{need:[['leg_ext_curl:ext','machines']],load:'mach'}, leg_curl:{need:[['leg_ext_curl:curl','machines']],load:'mach'}, seated_leg_curl:{need:[['leg_ext_curl:curl']],load:'mach'}, standing_leg_curl:{need:[['leg_ext_curl:curl']],load:'mach'},
+  // the machine that lifts part of your weight, not just any bar
+  assisted_pull_up:{need:[['assist_mach','machines']],load:'mach'}, assisted_chest_dip:{need:[['assist_mach']],load:'mach'}, assisted_tricep_dip:{need:[['assist_mach']],load:'mach'},
+  mach_hip_thrust:{need:[['hip_thrust_mach']],load:'mach'}, preacher_curl:{need:[['preacher'],['ez_bar','barbell','machines']],load:'ez'}, trap_bar_deadlift:{need:[['trap_bar']],load:'trap'},
+  ab_wheel_rollout:{need:[['ab_wheel']]},
+  // cardio by the machine's kind
+  easy_jog:{need:[['out','treadmill:run']]}, treadmill_easy_run:{need:[['treadmill:run']]}, treadmill_hill_int:{need:[['treadmill:run']]}, spin_bike_z2:{need:[['bike:up']]}, spin_bike_climb_int:{need:[['bike:up']]}, air_bike_steady:{need:[['bike:air']]}, air_bike_sprint_int:{need:[['bike:air']]}, recumbent_bike_flush:{need:[['bike:rec']]},
+  med_ball_rot_slam:{need:[['slam_ball','med_ball']]}, med_ball_oh_slam:{need:[['slam_ball','med_ball']]}, bear_hug_carry:{need:[['sandbag','plates','db','kb','barbell']]}
+};
+if(typeof NEED_MORE!=='undefined') Object.assign(NEED_MORE,NEED_GEAR);
+
 /* ---------- Pack A gym animations ----------
    The 3D figure clip for every Commercial Gym move in data_gym.js, keyed by the same exercise id. Same rig and units as the
    poses in data.js and data_more.js (fig3d.js: x forward, y down, floor GY 181, bench top BT 146; standing hip [118,94];
@@ -11419,7 +11716,21 @@ const IC={thumb:'M7.5 10.5v9h-3v-9zM7.5 10.5l3.6-6.3c1.4 0 2.4 1 2.1 2.5l-.6 3.8
   skierg:'M12 8.9v9.6M12 8.9a2.9 2.9 0 1 0 0-5.8 2.9 2.9 0 0 0 0 5.8zM9.7 7.6l-3 7M14.3 7.6l3 7M5.4 14.1l2.6 1.1M16 15.2l2.6-1.1M6.5 20.9l5.5-2.4 5.5 2.4',
   waves:'M21 8.6v6.8M21 12h-2.4M18.6 12c-1.6-5.6-3.8-5.8-5.4-2.4s-3.4 3.2-4.8.2S5 6.4 3 8.4M18.6 12c-1.6 5.6-3.8 5.8-5.4 2.6s-3.4-3-4.8 0S5 17.8 3 15.8',
   rower:'M2.5 18.6h19M18 14.4a3.4 3.4 0 1 0 0-6.8 3.4 3.4 0 0 0 0 6.8zM14.6 11H7M7 8.6v4.8M18 14.4v4.2M5.8 18.6v-2.5h5v2.5M4 18.6v2M20 18.6v2',
-  rope:'M5.2 3.5h2v5.6h-2zM16.8 3.5h2v5.6h-2zM6.2 9.1C3 15.5 6.6 20.5 12 20.5S21 15.5 17.8 9.1'
+  rope:'M5.2 3.5h2v5.6h-2zM16.8 3.5h2v5.6h-2zM6.2 9.1C3 15.5 6.6 20.5 12 20.5S21 15.5 17.8 9.1',
+  // the rest of the equipment list (data_equip.js), drawn the same way
+  ezbar:'M2 12h4.6l2-2.2 3.4 4.4 3.4-4.4 2 2.2H22M5 8.5v7M19 8.5v7', trapbar:'M2 12h3.6M18.4 12H22M5.6 12l3.4-5h6l3.4 5-3.4 5H9zM3.6 9v6M20.4 9v6',
+  plate:'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16M12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4', club:'M4.5 19.5l6-7.6M10 12.6l5.6-8a2.5 2.5 0 0 1 4 3l-6.4 7.4a2 2 0 0 1-3.2-2.4zM3.4 18.4l2.4 2',
+  rings:'M4 3.5h16M7.5 3.5v7.5M16.5 3.5v7.5M7.5 11a3.7 3.7 0 1 0 0 7.4 3.7 3.7 0 0 0 0-7.4M16.5 11a3.7 3.7 0 1 0 0 7.4 3.7 3.7 0 0 0 0-7.4',
+  vest:'M8.2 4c.5 2.2 1.9 3.4 3.8 3.4S15.3 6.2 15.8 4l3.4 1.6v5c-.9.9-1.4 2.2-1.4 3.8V20H6.2v-5.6c0-1.6-.5-2.9-1.4-3.8v-5zM12 7.4V20M8.4 14.6h1.8M13.8 14.6h1.8',
+  cuff:'M4.5 8.5h11.4a3.6 3.6 0 0 1 0 7.2H4.5zM8.6 8.5v7.2M15.8 11.2v1.8', belt:'M2.8 9.5h18.4v5H2.8zM9.4 7.8h5.2v8.4H9.4zM12 12h2.6',
+  ball:'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16M4.7 8.8c4.6 2.6 10 2.6 14.6 0M4.7 15.2c4.6-2.6 10-2.6 14.6 0', bag:'M5.4 9h13.2a2 2 0 0 1 2 2v5.6a2 2 0 0 1-2 2H5.4a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM8.4 9c0-4.4 7.2-4.4 7.2 0M7.4 9v9.6M16.6 9v9.6',
+  wheel:'M12 6.4a5.6 5.6 0 1 0 0 11.2 5.6 5.6 0 0 0 0-11.2M12 10.7a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6M1.8 12h4.6M17.6 12h4.6', grip:'M7 4l3.4 11.2M17 4l-3.4 11.2M10.4 15.2a2.3 2.3 0 1 0 3.2 0M5.6 8.4h2.7M15.7 8.4h2.7',
+  rack:'M6 3.5v17M18 3.5v17M4 20.5h4M16 20.5h4M6 5h12M2.8 11h18.4M4.6 8.8v4.4M19.4 8.8v4.4', dip:'M3.6 9h6.2M14.2 9h6.2M5.4 9v11M18.6 9v11M3.4 20h4M16.6 20h4',
+  ladder:'M7 3.5v17M17 3.5v17M7 7h10M7 11h10M7 15h10M7 19h10', sled:'M2.8 15.8c0 1.2.8 2 2 2h14.4a2 2 0 0 0 2-2M7 17.8V5.5M15.5 17.8V5.5M7 9h8.5M10 13.4h2.6',
+  mat:'M4 16.5h17M4 16.5a4.6 4.6 0 1 1 4.6-4.6 2.7 2.7 0 1 1-2.7-2.7M21 16.5v-3', block:'M3.8 10l3.2-3.4h13.2L17 10zM3.8 10v7.6H17V10M17 17.6l3.2-3.4V6.6', wedge:'M3.2 18.4h17.6V8.2z',
+  bosu:'M3.4 15a8.6 8.6 0 0 1 17.2 0zM5.4 15v2.8h13.2V15', ring:'M12 4.4a7.6 7.6 0 1 0 0 15.2 7.6 7.6 0 0 0 0-15.2M2.4 9.6v4.8M21.6 9.6v4.8', boots:'M7.6 3.6h6.2v8.8l4.8 2.9a2 2 0 0 1 1 1.7v3H7.6zM7.6 8h6.2M7.6 12.4h6.2',
+  pack:'M5.6 6h12.8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5.6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM8.8 9.6c-1.1 1.1 1.1 2 0 3.4M12 9.6c-1.1 1.1 1.1 2 0 3.4M15.2 9.6c-1.1 1.1 1.1 2 0 3.4',
+  search:'M10.8 4.5a6.3 6.3 0 1 0 0 12.6 6.3 6.3 0 0 0 0-12.6M15.5 15.5l4.5 4.5'
 };
 // plus, minus and remove drawn as icons so they sit dead centre in their buttons (text glyphs sit low in this font)
 // a section title: a tinted icon tile, the title, and an optional short line under it
@@ -11591,7 +11902,7 @@ function traitWho(tr){ if(tr==='calis') return 'bodyweight training'; const x=sp
 const traitWarm=()=>[...new Set(traitList().flatMap(t=>(TRAIT[t]&&TRAIT[t].warm)||[]))];
 const traitCool=()=>[...new Set(traitList().flatMap(t=>(TRAIT[t]&&TRAIT[t].cool)||[]))];
 // pure bodyweight moves (nothing to load them with): what calisthenics as a main focus leans toward
-const isBwMove=k=>{ const n=NEED[k]||{}; return !n.load&&!(n.need||[]).some(g=>g.some(x=>['cable','machines','bb','kb','bands'].includes(x))); };
+const isBwMove=k=>{ const n=NEED[k]||{}; return !n.load&&!(n.need||[]).some(g=>g.some(x=>['cable','machines','barbell','kettlebell','bands'].includes(baseEq(x)))); };
 
 /* ---------- the Focus & Variety editor ---------- */
 function sportFx(k,v){ const x=SPORT[k], tr=x.tr.filter(traitLive).map(t=>TRAIT[t].n.toLowerCase()), soon=x.tr.filter(t=>!traitLive(t)).map(t=>TRAIT[t].n.toLowerCase());
@@ -11951,26 +12262,17 @@ const vb=(ms,one,many)=> isPl(ms)? many: one;
 /* ---------- gear ----------
    A gear set is what you can use in one place. Every exercise lists what it needs:
    need = groups where any one item will do; load = what adds weight; bwOk = still works with no weight. */
-const EQUIP=[['db','Dumbbells'],['bench','Bench'],['chair','Sturdy chair'],['step','Step or box'],
-  ['barbell','Barbell'],['bb','Barbell'],['ez_bar','EZ-bar'],['rack','Squat rack'],['smith','Smith machine'],
-  ['kettlebell','Kettlebells'],['kb','Kettlebells'],['bands','Resistance bands'],['pullup','Pull-up bar'],['dip_bar','Dip station'],['landmine','Landmine'],
-  ['rings','Gymnastic rings / suspension'],['parallettes','Parallettes / push-up handles'],['sliders','Sliders (or towel on smooth floor)'],['table','Sturdy table or desk'],['barre','Ballet barre or rail'],
-  ['cable','Cable machine'],['lat_pull','Lat pulldown'],['chest_mach','Chest & pec deck'],['shoulder_mach','Shoulder machine'],['row_mach','Seated Row Machine'],
-  ['leg_press','Leg press / hack squat'],['leg_ext_curl','Leg extension & curl'],['calf_mach','Calf machine'],['hip_abd','Hip abductor / adductor'],['back_ext','Back extension bench'],['machines','Weight machines'],
-  ['out','Room to walk or run'],['treadmill','Treadmill'],['tread','Treadmill'],['stair_climber','Stair climber'],['elliptical','Elliptical'],['bike','Exercise bike'],['rower','Rowing Machine (Erg)'],['skierg','SkiErg'],['sled','Sled / turf'],['ropes','Battle ropes'],['rope','Jump rope'],
-  // recovery tools, and the extras some places have: none of these add moves to a workout, they shape the cool-down and rest days
-  ['foam_roller','Foam roller'],['foam','Foam roller'],['massageball','Massage ball'],['massagegun','Massage gun'],
-  ['sauna','Sauna'],['steam','Steam room'],['coldplunge','Cold plunge or ice bath'],['tub','Bathtub'],['pool','Pool']];
-// bidirectional alias pairs between canonical Commercial Gym keys and legacy short keys (keeps all old saves working)
-const EQ_ALIAS=[['barbell','bb'],['kettlebell','kb'],['treadmill','tread'],['foam_roller','foam']];
-const MACH_KEYS=['lat_pull','chest_mach','shoulder_mach','row_mach','leg_press','leg_ext_curl','calf_mach','hip_abd','back_ext'];
-// reuse existing icon glyphs for new equipment keys (no icon redesigns)
-const EQ_IC={barbell:'bb',ez_bar:'bb',rack:'pullup',smith:'machines',kettlebell:'kb',dip_bar:'pullup',landmine:'bb',
-  rings:'pullup',parallettes:'bench',sliders:'step',barre:'bench',
-  lat_pull:'cable',chest_mach:'machines',shoulder_mach:'machines',row_mach:'machines',leg_press:'machines',leg_ext_curl:'machines',calf_mach:'machines',hip_abd:'machines',back_ext:'bench',
-  treadmill:'tread',stair_climber:'stairs',elliptical:'ellip',skierg:'skierg',sled:'out',ropes:'waves',foam_roller:'foam'};
-// which of those are recovery tools and extras (the cool-down and rest days use them; they don't make a place a gym)
-const REC_GEAR=['foam','foam_roller','massageball','massagegun','sauna','steam','coldplunge','tub','pool'];
+// the pieces themselves are in data_equip.js. Old saves use some shorter names, which still work both ways
+const EQ_ALIAS=[['barbell','bb'],['kettlebell','kb'],['treadmill','tread'],['foam_roller','foam']], ALIAS=Object.fromEntries(EQ_ALIAS.map(([a,b])=>[b,a]));
+const MACH_KEYS=['lat_pull','chest_mach','shoulder_mach','row_mach','leg_press','leg_ext_curl','calf_mach','hip_abd','back_ext','assist_mach','belt_squat','hip_thrust_mach','preacher','rev_hyper'];
+const EQUIP=[...Object.keys(GEAR).map(k=>[k,GEAR[k].n]),...EQ_ALIAS.map(([a,b])=>[b,GEAR[a].n]),['machines','Weight machines']];
+const EQ_IC=Object.fromEntries([...Object.keys(GEAR).map(k=>[k,GEAR[k].ic]),...EQ_ALIAS.map(([a,b])=>[b,GEAR[a].ic]),['machines','machines']]);
+// recovery tools and extras (the cool-down and rest days use them; they don't make a place a gym)
+const REC_GEAR=[...Object.keys(GEAR).filter(k=>GEAR[k].c==='recovery'||GEAR[k].c==='spa'),'foam'];
+// a need names a piece, or a kind of one: 'bench', 'bench:inc'
+const baseEq=k=>{ const i=k.indexOf(':'), b=i>0? k.slice(0,i): k; return ALIAS[b]||b; };
+// how a piece is set up at a place (loadout.gearConfig), or null when it was never said: then it counts as any kind of it
+const cfgOf=(g,k)=>(g&&g.gearConfig&&g.gearConfig[k])||null;
 const EQN=Object.fromEntries(EQUIP);
 const NEED={
   db_bench_press:{need:[['bench']],load:'db'}, push_up:{}, decline_push_up:{need:[['bench','chair','step']]},
@@ -11984,12 +12286,14 @@ const NEED={
 };
 Object.assign(NEED,NEED_MORE);
 const DB_LB=[5,8,10,12,15,20,25,30,35,40,45,50,55,60,70,80,90,100,110,120], DB_KG=[2,3,4,5,6,8,10,12,14,16,18,20,22,24,26,28,30,35,40,45,50];
-// weights for gear we don't list piece by piece: barbells (45 lb min, 5 lb steps), EZ-bar & Smith (25 lb min, 5 lb steps), kettlebells, cables & machines
+// weights for gear nobody has described piece by piece: bars from empty up in 5 lb steps, kettlebells, cables and machines
 const rng=(a,b,st)=>{ const o=[]; for(let v=a;v<=b+1e-9;v+=st) o.push(Math.round(v*10)/10); return o; };
-const BAR_MIN={bb:45, ez:25, smith:25};
+const BAR_MIN={bb:45, ez:20, trap:45, smith:25}, BAR_KG={bb:20, ez:10, trap:20, smith:10}, BAR_TOP={bb:405, ez:205, trap:405, smith:365}, BAR_KEY={bb:'barbell', ez:'ez_bar', trap:'trap_bar'};
 const LADDER={
   bb:{lb:rng(45,405,5), kg:rng(20,180,2.5)},
-  ez:{lb:rng(25,205,5), kg:rng(10,90,2.5)},
+  ez:{lb:rng(20,205,5), kg:rng(10,90,2.5)},
+  trap:{lb:rng(45,405,5), kg:rng(20,180,2.5)},
+  belt:{lb:rng(5,90,5), kg:rng(2.5,40,2.5)},
   smith:{lb:rng(25,365,5), kg:rng(10,165,2.5)},
   kb:{lb:[10,15,20,25,35,45,53,62,70,80,88], kg:[4,8,12,16,20,24,28,32,36,40]},
   stack:{lb:rng(5,100,5).concat(rng(110,300,10)), kg:rng(2.5,50,2.5).concat(rng(55,140,5))},
@@ -11999,40 +12303,62 @@ const ladder=ld=>{ const L=LADDER[ld]; if(!L) return []; return S.unit==='kg'? L
 const pairOnly=exId=>EX[exId]&&EX[exId].eq==='pair';
 const dbPairs=g=>(g&&g.db||[]).filter(w=>!(g.one||[]).some(o=>Math.abs(o-w)<.01));
 const kbPairs=g=>(g&&g.kb||[]).filter(w=>!(g.kbOne||[]).some(o=>Math.abs(o-w)<.01));
+// the same list in pounds, worked out in the units you use so the steps are round ones there
+const inU=(lo,hi,st)=> S.unit==='kg'? rng(lo,hi,st).map(v=>Math.round(v/KG*100)/100): rng(lo,hi,st);
+const rU=(lb,q)=>Math.round(toU(lb)/q)*q;
+// what the empty bar weighs here, and every weight it goes to: up in the smallest jump your plates allow, to the most they reach
+/* a number from a setup sheet as it's sold in the units you use: a 45 lb bar is a 20 kg bar, and 5 lb jumps are 2.5 kg ones. Bars go by
+   that whenever they're read (barNum), so changing units never leaves you with a 20.4 kg bar. Anything else you own keeps its real weight */
+const twinW=(k,f,v,kg)=>{ const F=(GCFG[k]||[]).find(x=>x.k===f); if(!F||!F.kg||!(v>0)) return v; const lb=x=>Math.round(x/KG*100)/100, i= kg? F.o.indexOf(v): F.kg.findIndex(x=>x>0&&Math.abs(lb(x)-v)<.02); return i<0||!((kg? F.kg: F.o)[i]>0)? v: kg? lb(F.kg[i]): F.o[i]; };
+const barNum=(k,f,v)=> k==='barbell'||k==='ez_bar'||k==='trap_bar'? twinW(k,f,v,S.unit==='kg'): v;
+const barMin=(ld,g)=>{ const c=cfgOf(g,BAR_KEY[ld]); return c&&c.bar? barNum(BAR_KEY[ld],'bar',c.bar): S.unit==='kg'&&BAR_KG[ld]? Math.round(BAR_KG[ld]/KG*100)/100: BAR_MIN[ld]||0; };
+function barLoads(ld,g){ const B=cfgOf(g,'barbell'), c=cfgOf(g,BAR_KEY[ld])||{}, kg=S.unit==='kg', q=kg?.5:1, bar=rU(barMin(ld,g),q), st=ld!=='smith'&&B&&B.step? Math.max(kg?.25:.5,rU(barNum('barbell','step',B.step),kg?.25:.5)): kg? 2.5: 5, N=(k,f,v)=>+v>0? barNum(k,f,+v): 0;
+  // the EZ-bar and trap bar take the barbell's plates unless you gave them a limit of their own
+  const top=B? N('barbell','max',B.max): 0, plates= top? top-barMin('bb',g): 0, max= ld==='bb'? top: +c.max>0? N(BAR_KEY[ld],'max',c.max): ld!=='smith'&&plates>0? barMin(ld,g)+plates: 0;
+  return inU(bar,Math.max(bar,max? Math.floor(toU(max)+.01): Math.round(toU(BAR_TOP[ld]))),st); }
+// weight that adds to your own: what a vest, a dip belt, ankle weights or a plate can be set to at this place, lightest first
+function addLoads(k,g){ const c=cfgOf(g,k)||{}, kg=S.unit==='kg', up=a=>[...new Set(a.map(v=>Math.round(v*100)/100))].sort((x,y)=>x-y);
+  if(!hasEq(g,k)) return [];
+  if(k==='vest') return c.adj? inU(Math.max(kg?.5:1,rU(c.step||5,kg?.5:.5)),Math.max(1,toU(c.w||20)),Math.max(kg?.5:1,rU(c.step||5,kg?.5:.5))): c.w? [c.w]: inU(kg?5:10,kg?10:20,kg?2.5:5);
+  if(k==='ankle_wt') return (c.w||[]).length? up(c.w): inU(kg?1:2,kg?2.5:5,kg?1.5:3);
+  if(k==='plates') return (c.w||[]).length? up(c.w): inU(kg?5:10,kg?20:45,kg?5:10);
+  if(k==='dip_belt'){ if(c.src==='db'&&(g.db||[]).length) return up(g.db); if(c.src==='max'&&c.max) return inU(kg?2.5:5,Math.max(kg?2.5:5,toU(c.max)),kg?2.5:5);
+    // one plate or a few on the chain: every weight your sizes make, up to two of each
+    const P=(cfgOf(g,'plates')||{}).w||[]; if(P.length){ let L=[0]; for(const w of P) L=L.flatMap(x=>[x,x+w,x+2*w]); return up(L.filter(x=>x>0&&x<=180)).slice(0,40); }
+    const B=cfgOf(g,'barbell')||{}, st=kg? Math.max(1.25,rU((B.step||5.5)/2,.25)): Math.max(2.5,(B.step||10)/2); return inU(st,Math.min(kg?60:135,B.max? Math.max(st,toU(B.max-(B.bar||45))): kg?40:90),st); }
+  return []; }
+// the two exercises made for a dip belt take their weight from it when you have one
+const BELTED=new Set(['weighted_pull_up','weighted_chest_dip']), onBelt=(id,g)=>BELTED.has(id)&&hasEq(g,'dip_belt');
 function ownW(exId,g){ const ld=(NEED[exId]||{}).load;
+  if(onBelt(exId,g)) return addLoads('dip_belt',g);
   if(ld==='db') return (pairOnly(exId)? dbPairs(g): (g&&g.db||[])).slice().sort((a,b)=>a-b);
   if(ld==='kb'&&Array.isArray(g&&g.kb)&&g.kb.length){ const a=pairOnly(exId)? kbPairs(g): g.kb; return (a.length? a: g.kb).slice().sort((a,b)=>a-b); }
   // plates go on in pairs, so a plate loaded machine steps by 5 a side
   if(ld==='mach'&&g&&g.id&&modeOf(exId,g)==='plates_per_side') return S.unit==='kg'? rng(5,250,5).map(v=>Math.round(v/KG*100)/100): rng(10,600,10);
+  if(BAR_TOP[ld]) return barLoads(ld,g);
   return ladder(ld); }
+// the templates a new place starts from. gv: 2 says its pieces are named one by one (older saves are brought up to date in cleanGearSet)
+const FULL_BAR={bar:45,max:0,step:5}, GYM_CFG={barbell:FULL_BAR,ez_bar:{bar:20,max:'share'},trap_bar:{bar:45,max:'share'},bench:{t:'dec'},pullup:{t:'full'},step:{k:['low','med','full']},cable:{t:'dual'},leg_ext_curl:{t:'both'},treadmill:{t:'std'},bike:{k:['up','rec','air']}};
 const GEAR_PRESETS={
-  home:{name:'Home',icon:'home',has:{db:1,bench:1,out:1},db:[10,15,20,25],note:'A few pairs of dumbbells and a bench'},
-  apt:{name:'Apartment gym',icon:'apt',has:{db:1,bench:1,step:1,cable:1,treadmill:1,tread:1,bike:1},db:[5,10,15,20,25,30,35,40,45,50],note:'Dumbbells to 50, a bench and a cable machine'},
-  hotel:{name:'Hotel gym',icon:'hotel',has:{db:1,bench:1,treadmill:1,tread:1,bike:1},db:[5,10,15,20,25,30,35,40,45,50],note:'Dumbbells to 50 and a bench'},
-  gym:{name:'Commercial Gym',icon:'gym',
-    has:{db:1,bench:1,step:1,barbell:1,bb:1,ez_bar:1,rack:1,smith:1,kettlebell:1,kb:1,pullup:1,dip_bar:1,landmine:1,bands:1,
-      cable:1,lat_pull:1,chest_mach:1,shoulder_mach:1,row_mach:1,leg_press:1,leg_ext_curl:1,calf_mach:1,hip_abd:1,back_ext:1,machines:1,
-      treadmill:1,tread:1,stair_climber:1,elliptical:1,bike:1,rower:1,skierg:1,sled:1,ropes:1,foam_roller:1,foam:1},
-    db:[5,10,15,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95,100,110,120],
+  home:{gv:2,name:'Home',icon:'home',has:{db:1,bench:1,out:1},db:[10,15,20,25],gearConfig:{bench:{t:'inc'}},note:'A few pairs of dumbbells and an adjustable bench'},
+  apt:{gv:2,name:'Apartment gym',icon:'apt',has:{db:1,bench:1,step:1,cable:1,treadmill:1,tread:1,bike:1},db:[5,10,15,20,25,30,35,40,45,50],gearConfig:{bench:{t:'inc'},step:{k:['med']},cable:{t:'single'},treadmill:{t:'std'},bike:{k:['up']}},note:'Dumbbells to 50, a bench and a cable machine'},
+  hotel:{gv:2,name:'Hotel gym',icon:'hotel',has:{db:1,bench:1,treadmill:1,tread:1,bike:1},db:[5,10,15,20,25,30,35,40,45,50],gearConfig:{bench:{t:'inc'},treadmill:{t:'std'},bike:{k:['up']}},note:'Dumbbells to 50 and a bench'},
+  gym:{gv:2,name:'Commercial Gym',icon:'gym',
+    has:{db:1,bench:1,step:1,barbell:1,bb:1,ez_bar:1,trap_bar:1,plates:1,rack:1,smith:1,kettlebell:1,kb:1,pullup:1,dip_bar:1,landmine:1,bands:1,ab_wheel:1,med_ball:1,slam_ball:1,
+      cable:1,lat_pull:1,chest_mach:1,shoulder_mach:1,row_mach:1,assist_mach:1,leg_press:1,leg_ext_curl:1,calf_mach:1,hip_abd:1,hip_thrust_mach:1,back_ext:1,preacher:1,machines:1,
+      treadmill:1,tread:1,stair_climber:1,elliptical:1,bike:1,rower:1,skierg:1,sled:1,ropes:1,mat:1,foam_roller:1,foam:1},
+    db:[5,10,15,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95,100,110,120], gearConfig:GYM_CFG,
     note:'Full dumbbells 5–120 lb, barbells/rack, EZ-bar, Smith, cables, machines, pull-up/dip & cardio'},
-  travel:{name:'Travel / Bands Only',icon:'hotel',has:{bands:1,out:1},db:[],note:'Resistance bands, bodyweight and room to walk or run'},
-  park:{name:'Park',icon:'park',has:{pullup:1,bench:1,step:1,out:1},db:[],note:'A pull-up bar, a bench, steps and room to run'},
-  bw:{name:'Bodyweight',icon:'bw',has:{chair:1,table:1,out:1},db:[],note:'Just you, a sturdy chair and a table'}
+  travel:{gv:2,name:'Travel / Bands Only',icon:'hotel',has:{bands:1,out:1},db:[],gearConfig:{bands:{loop:LOOP5,door:1}},note:'A set of loop bands, bodyweight and room to walk or run'},
+  park:{gv:2,name:'Park',icon:'park',has:{pullup:1,bench:1,step:1,out:1},db:[],gearConfig:{pullup:{t:'full'},bench:{t:'flat'},step:{k:['med']}},note:'A pull-up bar, a bench, steps and room to run'},
+  bw:{gv:2,name:'Bodyweight',icon:'bw',has:{chair:1,table:1,out:1},db:[],note:'Just you, a sturdy chair and a table'}
 };
 // equipment in plain words: what a move needs, and whether dumbbells are an optional extra
-const EQA={db:'dumbbells',bench:'a bench',chair:'a sturdy chair',table:'a sturdy table or desk',step:'a step or box',
-  barbell:'a barbell',bb:'a barbell',ez_bar:'an EZ-bar',rack:'a squat rack',smith:'a Smith machine',kettlebell:'a kettlebell',kb:'a kettlebell',
-  bands:'a resistance band',pullup:'a pull-up bar',dip_bar:'a dip station',landmine:'a landmine attachment',
-  rings:'gymnastic rings or a suspension trainer',parallettes:'parallettes or push-up handles',sliders:'sliders or a towel on a smooth floor',
-  cable:'a cable machine',lat_pull:'a lat pulldown machine',chest_mach:'a chest press or pec deck machine',shoulder_mach:'a shoulder press machine',
-  row_mach:'a seated row machine',leg_press:'a leg press or hack squat',leg_ext_curl:'a leg extension or curl machine',
-  calf_mach:'a calf raise machine',hip_abd:'a hip abductor/adductor machine',back_ext:'a 45° back extension bench',machines:'a weight machine',
-  out:'somewhere to walk or run',treadmill:'a treadmill',tread:'a treadmill',stair_climber:'a stair climber',elliptical:'an elliptical',
-  bike:'an exercise bike',rower:'a rowing machine (erg)',skierg:'a SkiErg',sled:'a turf sled',ropes:'battle ropes',rope:'a jump rope',
-  foam_roller:'a foam roller',foam:'a foam roller',massageball:'a massage ball',massagegun:'a massage gun',
-  sauna:'a sauna',steam:'a steam room',coldplunge:'a cold plunge or ice bath',tub:'a bathtub',pool:'a pool'};
+const EQA=Object.fromEntries([...Object.keys(GEAR).map(k=>[k,GEAR[k].a]),...EQ_ALIAS.map(([a,b])=>[b,GEAR[a].a]),['machines','a weight machine'],...Object.entries(GEAR_ISA)]);
 const orList=a=> a.length<2? a[0]: a.slice(0,-1).join(', ')+' or '+a[a.length-1];
-function gearNeed(id){ const n=NEED[id]||{}, parts=(n.need||[]).map(g=>orList([...new Set(g.map(k=>EQA[k]||k))])); if(n.load==='db'&&!n.bwOk) parts.unshift('dumbbells'); return parts; }
+// one group of a need in words. Several kinds of the same piece ("a cable machine with a bar, or with a rope") are just the piece
+const needTxt=g=>{ const by={}; for(const k of g) (by[baseEq(k)]=by[baseEq(k)]||[]).push(k); return orList([...new Set(Object.values(by).map(L=>L.length>1||!EQA[L[0]]? EQA[baseEq(L[0])]: EQA[L[0]]))]); };
+function gearNeed(id){ const n=NEED[id]||{}, parts=(n.need||[]).map(needTxt); if(n.load==='db'&&!n.bwOk) parts.unshift('dumbbells'); return parts; }
 const gearOpt=id=>{ const n=NEED[id]||{}; return n.load==='db'&&!!n.bwOk; };
 function gearText(id){ const p=gearNeed(id); return p.length? cap1(listJoin(p)): 'No equipment'; }
 // figures leave the dumbbells out when the day's equipment has none and the move works without them
@@ -12041,31 +12367,37 @@ function figMap(id){ const ex=EX[id], n=NEED[id]; if(!ex||!n||!gearOpt(id)||!ex.
 // check whether gear set g satisfies equipment key k (handles legacy aliases & umbrella `machines`)
 // ("machines" on its own is an old save's answer, any weight machine. Once a place lists its machines one by one, only those
 // count: a seated row machine doesn't mean there's a leg extension)
-function hasEq(g,k){ if(!g||!g.has) return false; if(k==='machines') return !!g.has.machines&&!MACH_KEYS.some(m=>g.has[m]); if(g.has[k]) return true;
+// 'bench:inc' asks for a kind of a piece (GEAR_IS). A piece whose kind was never said counts as any of them
+function hasEq(g,k){ if(!g||!g.has) return false; const i=k.indexOf(':');
+  if(i>0){ const b=ALIAS[k.slice(0,i)]||k.slice(0,i), c=cfgOf(g,b), is=(GEAR_IS[b]||{})[k.slice(i+1)]; return hasEq(g,b)&&(!c||!is||!!is(c,g)); }
+  if(k==='machines') return !!g.has.machines&&!MACH_KEYS.some(m=>g.has[m]); if(g.has[k]) return true;
   for(const [a,b] of EQ_ALIAS) if((k===a&&g.has[b])||(k===b&&g.has[a])) return true;
   // legacy gym profiles saved with `machines:1` before granular machine keys existed still unlock machine moves
   if(MACH_KEYS.includes(k)&&g.has.machines&&!MACH_KEYS.some(m=>g.has[m])) return true;
   return false; }
-// what this gear set can do with an exercise: 'db', 'bb', 'ez', 'smith', 'kb', 'stack', 'mach', 'bw' or false
+// what this gear set can do with an exercise: 'db', 'bb', 'ez', 'trap', 'smith', 'kb', 'stack', 'mach', 'belt', 'bw' or false
 function avail(id,g){ const n=NEED[id]||{}; if(!g) return 'bw';
   for(const grp of (n.need||[])) if(!grp.some(k=>hasEq(g,k))) return false;
+  if(n.soft&&!softOk(id,g)) return false;
+  if(onBelt(id,g)&&addLoads('dip_belt',g).length) return 'belt';
+  // two kettlebells at once needs a pair (a gym's rack, with no weights listed, has them)
+  if(n.load==='kb'&&(g.kb||[]).length&&pairOnly(id)&&!kbPairs(g).length) return false;
   if(n.load==='db'){ if(g.has.db&&(pairOnly(id)? dbPairs(g): (g.db||[])).length) return 'db'; return n.bwOk? 'bw': false; }
   if(LADDER[n.load]) return n.load;
   return 'bw'; }
 /* ---------- upgraded / newly available gym gear detection ----------
    Compares today's effective loadout against the user's saved default loadout. When visiting a gym (or equipping
    a richer temporary loadout), deltaGear holds the newly available barbells, cables, machines, and stations. */
-const UPGRADE_GEAR=['barbell','bb','ez_bar','rack','smith','kettlebell','kb','dip_bar','landmine','pullup','rings','sliders',
-  'cable','lat_pull','leg_press','leg_ext_curl','chest_mach','shoulder_mach','row_mach','back_ext','calf_mach','hip_abd','machines'];
+const UPGRADE_GEAR=['barbell','bb','ez_bar','trap_bar','rack','smith','kettlebell','kb','dip_bar','dip_belt','landmine','pullup','rings','sliders','ab_wheel','cable',...MACH_KEYS,'machines'];
 function deltaGearBetween(g,base){ const out=new Set();
   if(!g||!base||g.id===base.id) return out;
   for(const k of UPGRADE_GEAR) if(hasEq(g,k)&&!hasEq(base,k)) out.add(k);
   return out; }
 function deltaGearOf(d){ const g=gearOf(d), base=S.gear&&S.gear.sets[S.gear.def]; return deltaGearBetween(g,base); }
 function deltaSummary(delta){ const cats=[];
-  if(['barbell','bb','ez_bar','rack','smith','landmine'].some(k=>delta.has(k))) cats.push('barbells');
+  if(['barbell','bb','ez_bar','trap_bar','rack','smith','landmine'].some(k=>delta.has(k))) cats.push('barbells');
   if(['cable','lat_pull'].some(k=>delta.has(k))) cats.push('cables');
-  if(['leg_press','leg_ext_curl','chest_mach','shoulder_mach','row_mach','calf_mach','hip_abd','back_ext','machines'].some(k=>delta.has(k))) cats.push('machines');
+  if([...MACH_KEYS.filter(k=>k!=='lat_pull'),'machines'].some(k=>delta.has(k))) cats.push('machines');
   if(!cats.length&&['dip_bar','pullup','rings','kettlebell','kb'].some(k=>delta.has(k))) cats.push('gym stations');
   return cats.length? listJoin(cats): 'gym equipment'; }
 function exUsesDelta(exId,delta,g,base){ if(!delta||!delta.size||!EX[exId]||EX[exId].warm) return false;
@@ -12073,12 +12405,12 @@ function exUsesDelta(exId,delta,g,base){ if(!delta||!delta.size||!EX[exId]||EX[e
   const n=NEED[exId]||{};
   // genuine upgrade: at least one required equipment group uses newly available gear not already in the user's base loadout
   for(const grp of (n.need||[])){
-    const hasDelta=grp.some(k=>delta.has(k));
+    const hasDelta=grp.some(k=>delta.has(k)||delta.has(baseEq(k)));
     const hadBase=base&&grp.some(k=>hasEq(base,k));
     if(hasDelta&&!hadBase) return true;
   }
   const ld=n.load||'';
-  if((ld==='bb'||ld==='ez'||ld==='smith')&&(delta.has('barbell')||delta.has('bb')||delta.has('ez_bar')||delta.has('smith'))) return !base||!avail(exId,base);
+  if(BAR_TOP[ld]&&['barbell','bb','ez_bar','trap_bar','smith'].some(k=>delta.has(k))) return !base||!avail(exId,base);
   if((ld==='stack'||ld==='mach')&&(delta.has('cable')||delta.has('machines')||MACH_KEYS.some(k=>delta.has(k)))) return !base||!avail(exId,base);
   return false; }
 // default ON whenever newly available upgraded gear is active today; user can toggle OFF in Edit Today's Workout
@@ -12116,7 +12448,7 @@ const EX_KINDS=['steady','int','cond','mob','rec'];
     if(/^(ply_|ath_|lnd_|rot_)/.test(k)||ex.pw) return 'sports';
     if(/^(mob_)/.test(k)||ex.ph==='warm') return 'mobility';
     const n=NEED[k]||{};
-    if(!n.load&&!(n.need||[]).some(g=>g.some(x=>['barbell','bb','ez_bar','smith','cable','machines','kettlebell','kb',...MACH_KEYS].includes(x)))) return 'bodyweight';
+    if(!n.load&&!(n.need||[]).some(g=>g.some(x=>['barbell','ez_bar','trap_bar','smith','cable','machines','kettlebell',...MACH_KEYS].includes(baseEq(x))))) return 'bodyweight';
     return 'strength';
   };
   for(const [k,ex] of Object.entries(EX)){
@@ -12417,6 +12749,22 @@ function migrateV1(d){
 }
 const S_BW=s=>Object.values(s.gear.sets).some(g=>!g.has.db&&!g.has.bench);
 const guessIcon=n=>{ n=String(n||'').toLowerCase(); return /hotel/.test(n)?'hotel': /apart|condo/.test(n)?'apt': /park|outdoor/.test(n)?'park': /gym/.test(n)?'gym': /body|travel|no equip/.test(n)?'bw': /home|house|garage|office/.test(n)?'home':'custom'; };
+/* one piece's setup, checked field by field against GCFG (data_equip.js). Anything unknown is dropped, a single choice that isn't
+   one goes back to where it starts, and a piece with nothing said about it stays unsaid (null) rather than being guessed at */
+function cleanGearCfg(k,c){ const F=GCFG[k]; if(!F||!c||typeof c!=='object'||Array.isArray(c)) return null; const o={};
+  const num=(v,f)=>{ const n=Math.round(+v*100)/100, [a,b]=f.own||f.r||[.05,400]; return v!==''&&v!=null&&typeof v!=='boolean'&&n>=Math.min(a,...f.o? f.o.filter(x=>+x>0): [a])&&n<=Math.max(b,...f.o? f.o.filter(x=>+x>0): [b])? n: null; };
+  for(const f of F){ const v=c[f.k];
+    if(f.t==='flag'){ if(v) o[f.k]=1; }
+    else if(f.t==='many'){ const L=[...new Set((Array.isArray(v)? v: []).map(x=> f.w? num(x,f): f.o.includes(x)? x: null).filter(x=>x!=null))]; if(L.length) o[f.k]= f.w? L.sort((a,b)=>a-b).slice(0,20): f.o.filter(x=>L.includes(x)); }
+    else if(f.t==='num'){ const n=num(v,f); if(n!=null) o[f.k]=n; else if(f.d!=null&&(!f.if||f.if(o))) o[f.k]=f.d; }
+    else { const n= f.o.includes(v)? v: f.w&&v!==''&&v!=null&&+v===0&&f.o.includes(0)? 0: f.w&&typeof v!=='string'? num(v,f): f.w&&+v>0? num(v,f): null; o[f.k]= n!=null? n: f.d; } }
+  if(k==='bands'){ const L=(Array.isArray(c.loopC)? c.loopC: []).filter(x=>x&&typeof x==='object'&&+x.b>0).slice(0,8).map((x,i)=>{ const a=Math.max(0,Math.min(300,Math.round(+x.a||0))), b=Math.max(1,Math.min(400,Math.round(+x.b))); return {i:/^c\d{1,2}$/.test(x.i||'')? x.i: 'c'+(i+1), n:String(x.n||'').trim().slice(0,16)||'My', a:Math.min(a,b), b:Math.max(a,b)}; });
+    const ids=new Set(); for(const x of L){ while(ids.has(x.i)) x.i='c'+(+x.i.slice(1)+1); ids.add(x.i); } if(L.length) o.loopC=L; }
+  // a rope or a bike with none of its kinds picked has said nothing
+  return Object.keys(o).length? o: null; }
+// how a piece starts when you add it, in the sizes sold where you are (kg: you use kilos)
+const kgCfg=(k,c)=>Object.fromEntries(Object.entries(c).map(([f,v])=>[f,Array.isArray(v)? v.map(x=>twinW(k,f,x,1)): twinW(k,f,v,1)]));
+const cfgStart=(k,kg)=>{ const o={}; for(const f of GCFG[k]||[]) if(f.d!=null&&!(f.if&&!f.if(o))) o[f.k]=clone(f.d); return Object.keys(o).length? cleanGearCfg(k,kg? kgCfg(k,o): o): null; };
 function cleanGearSet(id,g){ const has={}; for(const [k] of EQUIP) if(g&&g.has&&g.has[k]) has[k]=1;
   for(const [a,b] of EQ_ALIAS) if(has[a]||has[b]){ has[a]=1; has[b]=1; }
   const db=[...new Set((Array.isArray(g&&g.db)? g.db: []).map(Number).filter(v=>v>0&&v<=300).map(v=>Math.round(v*100)/100))].sort((a,b)=>a-b).slice(0,40);
@@ -12427,8 +12775,18 @@ function cleanGearSet(id,g){ const has={}; for(const [k] of EQUIP) if(g&&g.has&&
   const kb=[...new Set((Array.isArray(g&&g.kb)? g.kb: []).map(Number).filter(v=>v>0&&v<=200).map(v=>Math.round(v*100)/100))].sort((a,b)=>a-b).slice(0,24);
   if(kb.length){ has.kb=1; has.kettlebell=1; }
   const kbOne=(Array.isArray(g&&g.kbOne)? g.kbOne: []).map(Number).filter(v=>kb.some(w=>Math.abs(w-v)<.01)).map(v=>Math.round(v*100)/100);
-  const name=String((g&&g.name)||'Equipment').slice(0,24)||'Equipment';
-  const o={id, name, icon: g&&LO_KINDS[g.icon]? g.icon: guessIcon(name), has, db};
+  const name=String((g&&g.name)||'Equipment').slice(0,24)||'Equipment', icon= g&&LO_KINDS[g.icon]? g.icon: guessIcon(name);
+  // how each piece is set up
+  const cfg={}; for(const k in (g&&g.gearConfig&&typeof g.gearConfig==='object'? g.gearConfig: {})) if(GCFG[k]&&has[k]){ const c=cleanGearCfg(k,g.gearConfig[k]); if(c) cfg[k]=c; }
+  /* a place saved before pieces had kinds (no gv), once. Nothing it could do goes away: a full gym gets the pieces its exercises
+     now ask for by name, and its bench, cables and bars as a gym has them. Bars and leg machines get their usual setup, which is
+     how they already worked. Anywhere else a bench or a band stays unsaid, so it counts as any kind until you say */
+  if(!(g&&+g.gv>=2)){ const gym=icon==='gym'||(has.rack&&has.cable&&(has.machines||has.smith)), one1=MACH_KEYS.some(k=>has[k]);
+    if(gym){ if(has.barbell) has.trap_bar=has.plates=1; has.ab_wheel=has.med_ball=has.slam_ball=1; if(one1||!has.machines){ if(has.pullup||has.dip_bar||has.machines) has.assist_mach=1; if(has.leg_press||has.hip_abd) has.hip_thrust_mach=1; if(has.ez_bar||has.machines) has.preacher=1; if(has.assist_mach||has.hip_thrust_mach||has.preacher) has.machines=1; }
+      for(const k in GYM_CFG) if(has[k]&&!cfg[k]) cfg[k]=clone(GYM_CFG[k]); }
+    for(const k of ['barbell','ez_bar','trap_bar','leg_ext_curl']) if(has[k]&&!cfg[k]) cfg[k]=cfgStart(k); }
+  const o={id, name, icon, has, db, gv:2};
+  if(Object.keys(cfg).length) o.gearConfig=cfg;
   if(one.length) o.one=[...new Set(one)];
   // you choose the gear here (gearfx.js), and when a bigger piece arrived
   if(g&&(g.own===1||g.own===0)) o.own=g.own;
@@ -12714,7 +13072,7 @@ const bodyKey=B=> B? [B.bw,B.fat,B.shF,B.hpF,B.belly,B.f,...Object.values(B.mus|
 function bodyChanged(prevOnly){ BUILD=calcBuild(S.body,false); persist(); if((ui.view==='profile'||ui.view==='progress')&&document.querySelector('.bbuild')) refreshBuild(prevOnly); else render(); }
 function calcBuild(b,useGoal){ const B=bodyModel(b,S&&S.prof,useGoal? {lb:b.goal}: null); B.key=bodyKey(B); return B; }
 BUILD=calcBuild(S.body,false);
-const ui={live:null, nav:[], sub:0, loSel:null, loDb:false, covOpen:null, covPrev:null, wkT:null, dayT:null, view:'today', homeTab:'workout', trainTab:'plan', date:todayISO(), active:null, pane:'watch', step:0, spin:false, yaw:40, month:todayISO(), wk:wkStart(todayISO()), planTab:'week', statMode:'plan',
+const ui={live:null, nav:[], sub:0, loSel:null, covOpen:null, covPrev:null, wkT:null, dayT:null, view:'today', homeTab:'workout', trainTab:'plan', date:todayISO(), active:null, pane:'watch', step:0, spin:false, yaw:40, month:todayISO(), wk:wkStart(todayISO()), planTab:'week', statMode:'plan',
   adjT:null, focusPick:null, libQ:'', libG:'', libAll:false, pickLo:null, confirm:null, openLo:null, edit:null, setup:null, treeDismiss:{}};
 
 /* ---------- persistence ---------- */
@@ -12923,7 +13281,7 @@ function targetsFor(P,focus){ const v=weekVol(P), F=(focus||[]).flatMap(f=>FOCUS
   for(const m of MAIN) o[m]=Math.max(2,Math.min(F.includes(m)?20:16,Math.round(mid*(F.includes(m)?1.3:1)*2)/2));
   o._top=Math.max(...MAIN.map(m=>o[m])); return o; }
 function targets(){ if(TGTO) return TGTO; if(AUTO()) return autoTargets(wkStart(todayISO())); const p=S.prof, g=S.gear.sets[S.gear.def]||{}, f=S.body.focus||[];
-  const k=[p.days,p.mins,p.split,p.exp,(p.limits||[]).join(','),f.join(','),S.gear.def,JSON.stringify(g.db||[]),JSON.stringify(g.one||[]),JSON.stringify(g.has||{}),p.sleep,p.eat,p.move,p.cardio,p.stretch,p.age,p.sex,S.body.lb,S.body.hIn,S.body.bf,S.body.bfm,JSON.stringify(S.body.tune||{})].join('|');
+  const k=[p.days,p.mins,p.split,p.exp,(p.limits||[]).join(','),f.join(','),S.gear.def,JSON.stringify(g.db||[]),JSON.stringify(g.one||[]),JSON.stringify(g.has||{}),JSON.stringify(g.gearConfig||{}),p.sleep,p.eat,p.move,p.cardio,p.stretch,p.age,p.sex,S.body.lb,S.body.hIn,S.body.bf,S.body.bfm,JSON.stringify(S.body.tune||{})].join('|');
   if(k!==TGTK){ TGTK=k; try{ TGT=targetsFor(buildPlan(p,g,f,{style:p.split==='custom'?'auto':(p.split||'auto')}),f); }catch(e){ console.error(e); TGT=null; } }
   if(!TGT){ const o={_mid:8,_top:8}; for(const m of MAIN) o[m]=8; return o; } return TGT; }
 const tgt=m=>targets()[m]||8;
@@ -14120,7 +14478,7 @@ function presc(k,role,d,g,ctx){ const ex=EX[k], H=lastWt(k,d), a=avail(k,g), [lo
 // a move you've never done: scaled from a related move you have done, else a careful guess for your experience
 /* Everything is worked out as the total weight moved (two dumbbells or two kettlebells count twice), so a goblet squat
    with one 25 and a double-rack squat holding two bells compare fairly.
-   - Barbells, EZ-bars and Smith bars enforce realistic minimums (45 lb barbell, 25 lb EZ-bar/Smith) and snap to 5 lb steps.
+   - Bars start at what the empty bar weighs at this place and go up in the smallest jump its plates allow (barLoads, core.js).
      Converting from dumbbell logs to a first-time barbell/EZ/Smith compound scales conservatively (~1.15–1.22× total DB load)
      bounded safely for first exposure, starting at the low end of the rep range.
    - Kettlebells snap cleanly to 4 kg / ~8–10 lb bell steps (or user's owned bells), handle single ('one') vs pair ('pair')
@@ -14130,14 +14488,14 @@ function presc(k,role,d,g,ctx){ const ex=EX[k], H=lastWt(k,d), a=avail(k,g), [lo
 const TOTW=(k,w)=>(EX[k].eq==='pair'? 2: 1)*w;
 const LOWC=k=>EX[k]&&EX[k].type==='reps'&&!EX[k].warm&&['quads','glutes','hamstrings'].includes(topM(k))&&!!(NEED[k]||{}).load;
 const uniLower=k=>LOWC(k)&&!!EX[k].uni;
-const snapBar=(w,ld)=>{ const mn=BAR_MIN[ld]||45; return Math.max(mn, Math.round(w/5)*5); };
+const snapBar=(w,ld,g)=>Math.max(barMin(ld,g)||45, Math.round(w/5)*5);
 const KB_BALLISTIC=new Set(['kb_swing','kb_single_arm_swing','kb_clean','kb_snatch','kb_turkish_get_up','kb_windmill','kb_halo']);
 function guessW(k,d,g,own){ const ex=EX[k], nd=NEED[k]||{}, ld=nd.load||'', def=+ex.def.wt||0, per=ex.eq==='pair'? 2: 1;
-  const isBar=ld==='bb'||ld==='ez'||ld==='smith', isStackMach=ld==='stack'||ld==='mach', isKB=ld==='kb';
+  const isBar=!!BAR_TOP[ld], BM=isBar? barMin(ld,g): 0, isStackMach=ld==='stack'||ld==='mach', isKB=ld==='kb';
   const isKBBal=isKB&&(!!ex.pw||!!ex.kbSkill||KB_BALLISTIC.has(k));
   const p=S.prof, expF=(p.exp==='new'?.75:p.exp==='back'?.85:1)*(sexOf(p)==='f'?.65:sexOf(p)==='x'?.8:1)*((p.age||0)>=55?.85:1);
   const fit=T=>{
-    if(isBar){ const b=snapBar(T,ld); return own.length? Math.max(BAR_MIN[ld], snapW(b,own)): b; }
+    if(isBar){ const b=snapBar(T,ld,g); return own.length? Math.max(BM, snapW(b,own)): b; }
     const w=T/per; if(!own.length) return Math.max(isStackMach||isKB? 10: 1, Math.round(w/5)*5||Math.round(w));
     if(own[0]>w*1.15&&nd.bwOk) return 'bw'; return snapW(w,own); };
   const ref=j=>{ const h=lastWt(j,d); if(!h) return 0; const wj=Math.max(0,...h.sets.map(x=>x.w||0)), short=h.sets.some(x=>x.pr&&(x.r||0)<=x.pr-2); return wj>0? TOTW(j,wj)*(h.miss>0||h.f==='h'||short? .85: 1): 0; };
@@ -14166,7 +14524,7 @@ function guessW(k,d,g,own){ const ex=EX[k], nd=NEED[k]||{}, ld=nd.load||'', def=
     // conservative DB -> Barbell / EZ-bar / Smith first-exposure scaling (~1.15–1.20x total DB weight, safely capped)
     if(isBar&&jld==='db'){
       const mult= ld==='ez'||ex.slot==='vpush'||ex.slot==='hpull'||ex.slot==='biceps'||ex.slot==='triceps'? 1.15: 1.2;
-      const cap=Math.max(BAR_MIN[ld], Math.round((def||BAR_MIN[ld])*1.35/5)*5);
+      const cap=Math.max(BM, Math.round((def||BM)*1.35/5)*5);
       return fit(Math.min(cap, T*mult)); }
     if(isKB){ const cap=Math.max(10*per, TOTW(k,def||25)*1.35); return fit(Math.min(cap, T*TOTW(k,def)/TOTW(j,dj))); }
     return fit(T*TOTW(k,def)/TOTW(j,dj)); }
@@ -14174,10 +14532,10 @@ function guessW(k,d,g,own){ const ex=EX[k], nd=NEED[k]||{}, ld=nd.load||'', def=
   if(LOWC(k)) for(const j of [...new Set([...SLOT.squat,...SLOT.hinge,...SLOT.single])]){ if(j===k||!LOWC(j)||!!EX[j].uni===!!ex.uni) continue;
     const T=ref(j); if(T<=0) continue;
     const est= ex.uni? T*.6: T/.6;
-    if(isBar&&(NEED[j]||{}).load==='db'){ const cap=Math.max(BAR_MIN[ld], Math.round((def||BAR_MIN[ld])*1.35/5)*5); return fit(Math.min(cap, est)); }
+    if(isBar&&(NEED[j]||{}).load==='db'){ const cap=Math.max(BM, Math.round((def||BM)*1.35/5)*5); return fit(Math.min(cap, est)); }
     if(isKB){ const cap=Math.max(10*per, TOTW(k,def||25)*1.35); return fit(Math.min(cap, est)); }
     return fit(est); }
-  if(isBar) return fit(Math.max(BAR_MIN[ld], (def||BAR_MIN[ld])*expF));
+  if(isBar) return fit(Math.max(BM, (def||BM)*expF));
   if(isKB) return fit(Math.max(10*per, (def||20)*per*expF));
   return own.length? snapW(Math.max(own[0],def*expF),own): Math.max(1,Math.round(def*expF)); }
 
@@ -14687,12 +15045,12 @@ function setMode(m){ const u=snapshot(), today=todayISO();
                     longer or further, and the dial stays where you like it
    band, bw         nothing to set */
 const ERG=new Set(['rowing','rower_z2','rower_500m_int','skierg_z2','skierg_int']);
-const HASDIAL=k=>!!(EX[k]&&EX[k].warm)&&partOf(EX[k])==='cardio'&&((NEED[k]||{}).need||[]).flat().some(x=>['rower','skierg','bike','elliptical','stair_climber'].includes(x));
+const HASDIAL=k=>!!(EX[k]&&EX[k].warm)&&partOf(EX[k])==='cardio'&&((NEED[k]||{}).need||[]).flat().some(x=>['rower','skierg','bike','elliptical','stair_climber'].includes(baseEq(x)));
 function modesFor(k){ const ex=EX[k], ld=(NEED[k]||{}).load; if(!ex) return ['bw'];
   if(ex.warm) return ERG.has(k)? ['dial_time','bw']: HASDIAL(k)? ['bw','dial_time']: ['bw'];
   if(ex.eq==='band') return ['band'];
   if(ld==='mach') return ['weight','level','plates_per_side']; if(ld==='stack') return ['weight','level'];
-  if(BAR_MIN[ld]) return ['weight','plates_per_side']; return ld? ['weight']: ['bw']; }
+  if(BAR_TOP[ld]) return ['weight','plates_per_side']; return ld? ['weight']: ['bw']; }
 function modeOf(k,g){ const M=modesFor(k), v=g&&g.id&&((S.loadoutInputModes||{})[g.id]||{})[k]; return M.includes(v)? v: M[0]; }
 const levelOn=(k,g)=>modeOf(k,g)==='level';
 function setInputMode(gid,k,m){ const A=S.loadoutInputModes=S.loadoutInputModes||{}, M=modesFor(k); if(!S.gear.sets[gid]||!M.includes(m)) return false;
@@ -14717,8 +15075,8 @@ function lastDial(k,d){ for(const x of Object.keys(S.progress).filter(y=>y<d).so
 function lastDist(k,d,sec){ for(const x of Object.keys(S.progress).filter(y=>y<d).sort().reverse()){ const l=S.progress[x].l; for(const id in l||{}) for(const z of l[id]) if(z.e===k&&z.dm&&(!sec||Math.abs((z.s||0)-sec)<=sec*.2)) return {dm:z.dm,s:z.s,d:x}; } return null; }
 function stampDial(x,g,d){ if(exOf(x).warm&&modeOf(x.ex,g)==='dial_time') x.dl=x.dl||lastDial(x.ex,d); else delete x.dl; return x; }
 // in words
-const barOf=k=>BAR_MIN[(NEED[k]||{}).load]||0;
-const plateSide=(k,w)=>Math.max(0,(w-barOf(k))/2);
+const barOf=(k,d)=>{ const ld=(NEED[k]||{}).load; return BAR_TOP[ld]? barMin(ld,gearOf(d||ui.date||todayISO())): 0; };
+const plateSide=(k,w,d)=>Math.max(0,(w-barOf(k,d))/2);
 const platesOn=(k,d)=>modeOf(k,gearOf(d||ui.date||todayISO()))==='plates_per_side';
 function plateTxt(k,w){ const s=plateSide(k,w); return s>0? `${wDisp(s)} a side`: barOf(k)? 'just the bar': 'no plates'; }
 // a weight as this place shows it: "90 lb", or "45 lb a side"
@@ -14742,6 +15100,45 @@ function openMode(id){ const d=ui.date, it=itemsFor(d).find(x=>x.id===id); if(!i
 function modeStep(id,dd){ const d=ui.date, it=itemsFor(d).find(x=>x.id===id); if(!it) return; const g=gearOf(d), m=modeOf(it.ex,g), M=S.mods[d]=S.mods[d]||{}, set=o=>{ M[id]=Object.assign({},M[id],o); };
   if(m==='level') set({lv:Math.max(1,Math.min(LV_MAX,(it.lv||1)+dd))}); else if(m==='dial_time') set({dl:Math.max(1,Math.min(DIAL_MAX,(it.dl||5)+dd))});
   else { const ws=wSteps(it,d).filter(w=>w>0), w=+it.wt||0; const n= dd>0? ws.find(v=>v>w+.01): ws.filter(v=>v<w-.01).pop(); if(n) set({wt:String(n)}); } }
+
+/* ---------- bands, by style and size ----------
+   What a place's bands are (loadout.gearConfig.bands, data_equip.js), lightest first, and what each one is called. Saved ids look
+   like 'loop:m' (a long loop), 'tube:20' or 'tube:30+20' (handles, one or two clipped on) and 'mini:m' (a glute loop). */
+// a small weight as it is: "0.25 lb", "2.5 lb", "20 lb"
+const wS=lb=>{ const v=S.unit==='kg'? lb*KG: +lb; return `${+v.toFixed(v<3? 2: 1)} ${unit()}`; };
+const rangeTxt=(a,b)=> S.unit==='kg'? `${Math.round(a*KG)}–${Math.round(b*KG)} kg`: `${a}–${b} lb`;
+
+/* ----- bands ----- */
+const BAND_LB={band_pull_apart:12,band_shoulder_dislocates:9,band_external_rotation:9,rot_band_archer:18,band_face_pull:22,band_curl:25,band_press:25,band_triceps_pushdown:28,band_pallof_press:22,band_woodchopper:22,rot_band_chop:18,rot_band_lift:18,rot_band_punch:22,
+  band_row:45,band_lat_pulldown:50,band_chest_press:45,band_good_morning:60,band_glute_bridge:45,band_lateral_walk:22,band_standing_ham_curl:14,band_assisted_pull_up:75,assisted_nordic_curl:60};
+// the band takes weight off you here, so getting stronger means a lighter one
+const BAND_HELP=new Set(['band_assisted_pull_up','assisted_nordic_curl']);
+// small shoulder muscles: only with a light band (one that starts at 15 lb or less)
+const BAND_SOFT=new Set(['band_external_rotation','band_shoulder_dislocates','band_pull_apart']);
+const LOOP_FIRST=new Set(['band_pull_apart','rot_band_archer','band_shoulder_dislocates']);
+const bandKind=k=>{ const q=((NEED[k]||{}).need||[]).flat().find(x=>x.startsWith('bands:')); return q? q.slice(6): ''; };
+function bandList(g,sty){ const c=cfgOf(g,'bands'); if(!c) return []; let L=[];
+  if(sty==='loop') L=[...LOOPS.filter(x=>(c.loop||[]).includes(x[0])).map(x=>({id:'loop:'+x[0],lo:x[2],hi:x[3]})),...(c.loopC||[]).map(x=>({id:'loop:'+x.i,lo:x.a,hi:x.b}))].map(b=>Object.assign(b,{mid:(b.lo+b.hi)/2}));
+  // handles clip together, so past the heaviest single band come two at once
+  if(sty==='tube'){ const T=(c.tube||[]).slice().sort((a,b)=>a-b), t=T[T.length-1]; L=T.map(w=>({id:'tube:'+w,lo:w,hi:w,mid:w})).concat(T.slice(0,-1).map(w=>({id:`tube:${t}+${w}`,lo:t+w,hi:t+w,mid:t+w}))); }
+  if(sty==='mini') L=MINIS.filter(x=>(c.mini||[]).includes(x[0])).map(x=>({id:'mini:'+x[0],lo:0,hi:0,mid:x[2]}));
+  return L.sort((a,b)=>a.mid-b.mid); }
+// every band this exercise can use here, lightest first: one style (the one you used last, when it's known), then anything heavier in the other
+const bandSty=id=>String(id||'').split(':')[0];
+function bandsFor(k,g,sty){ const kd=bandKind(k), c=cfgOf(g,'bands'); if(!kd||!c||!hasEq(g,'bands')) return []; let st=BAND_FOR[kd]||[]; if(st[0]==='loop'&&st.length>1&&!LOOP_FIRST.has(k)) st=['tube','loop']; if(sty&&st.includes(sty)) st=[sty].concat(st.filter(s=>s!==sty));
+  const fixed=kd==='hi'||kd==='mid', ok=s=> s==='tube'? !(fixed||kd==='press')||bandAnchor(g,c,kd==='hi',0): s==='loop'? !fixed||bandAnchor(g,c,kd==='hi',1): true;
+  const L=st.filter(ok).map(s=>bandList(g,s)).filter(a=>a.length); if(!L.length) return []; if(sty==='all') return L.flat().sort((a,b)=>a.mid-b.mid); const a=L[0].slice(); for(const b of L[1]||[]) if(b.mid>a[a.length-1].mid*1.1) a.push(b); return a; }
+for(const k of BAND_SOFT) if(NEED[k]) NEED[k].soft=1;   // avail (core.js) asks softOk about these
+const softOk=(k,g)=>{ const L=bandsFor(k,g); return !L.length||L[0].lo<=15; };
+function bandOf(id){ const [s,v]=String(id||'').split(':'); if(!v) return null;
+  if(s==='loop'){ const x=LOOPS.find(q=>q[0]===v); if(x) return {s,n:x[4],full:`${x[4]} loop band`,r:rangeTxt(x[2],x[3]),mid:(x[2]+x[3])/2}; for(const g of Object.values(S.gear.sets)) for(const c of (cfgOf(g,'bands')||{}).loopC||[]) if(c.i===v) return {s,n:c.n,full:`${c.n} loop band`,r:rangeTxt(c.a,c.b),mid:(c.a+c.b)/2}; return {s,n:'Loop',full:'Loop band',r:'',mid:0}; }
+  if(s==='tube'){ const w=v.split('+').map(Number); return {s,n:w.map(x=>+(S.unit==='kg'? x*KG: x).toFixed(1)).join(' + '),full:`${w.map(x=>+(S.unit==='kg'? x*KG: x).toFixed(1)).join(' + ')} ${unit()} tube ${w.length>1?'bands':'band'}`,r:unit(),mid:w.reduce((a,b)=>a+b,0)}; }
+  const m=MINIS.find(q=>q[0]===v); return m? {s,n:m[1],full:`${m[1]} mini loop`,r:'',mid:m[2]}: null; }
+// "Black loop band · 25–65 lb", "20 lb tube band", "Medium mini loop"
+const bandTxt=id=>{ const b=bandOf(id); return b? b.full+(b.s==='loop'&&b.r? ` · ${b.r}`: ''): 'Band'; };
+// the same as HTML, for a line that can wrap: a range stays in one piece ("25–65 lb", never "25–" and then "65 lb")
+const rangeHtml=t=>esc(t).replace(/(\d[\d.]*–\d[\d.]* (?:lb|kg))/g,'<span class="nw">$1</span>');
+const bandShort=id=>{ const b=bandOf(id); return b? b.full.toLowerCase().replace(/^(\w)/,z=>z.toUpperCase()): 'band'; };
 
 /* ---------- calorie estimates, worked out on this device ----------
    kcal = MET x 3.5 x body weight in kg / 200 x active minutes. A MET is how hard a move is next to sitting still (2024 Adult
@@ -14888,8 +15285,7 @@ function planCopy(st){ const o=Object.assign({},st); for(const k of PLAN_KEYS) i
 function patchPlan(st,patch){ const o=planCopy(st), P=Object.assign({},patch), p=o.prof;
   for(const k of PROF_PATCH) if(P[k]!==undefined) p[k]=clone(P[k]); if(P.prof) Object.assign(p,clone(P.prof));
   if(Array.isArray(P.dow)) p.dow=P.dow.slice(); else if(P.days) p.dow=DAYMAP[Math.max(1,Math.min(7,Math.round(P.days)))].slice();
-  if(P.gear){ const id=P.gear.id||o.gear.def, g=o.gear.sets[id]; if(g){ const T=v=>({dataset:{v}});
-    for(const k of P.gear.add||[]) if(!hasEq(g,k)) slotEdit(g,'tog',T(k)); for(const k of P.gear.remove||[]) if(hasEq(g,k)) slotEdit(g,'tog',T(k));
+  if(P.gear){ const id=P.gear.id||o.gear.def, g=o.gear.sets[id]; if(g){ for(const k of P.gear.add||[]) gearPut(g,k,true); for(const k of P.gear.remove||[]) gearPut(g,k,false);
     if(P.gear.db){ g.db=P.gear.db.slice().sort((a,b)=>a-b); g.has.db=1; } if(P.gear.one) g.one=P.gear.one.slice(); o.gear.sets[id]=cleanGearSet(id,g); } }
   // (your data is cleaned as a whole when it's saved; here only the parts that changed, with no history to read through)
   const c=sanitize({loadouts:{},prof:p,body:o.body,gear:o.gear,light:o.light,since:o.since}); o.prof=c.prof; o.gear=c.gear;
@@ -14903,8 +15299,8 @@ function planAhead(o){ return withState(o,()=>{ const t=todayISO(), days=[], vol
   for(let i=hasWork(t)?1:0, n=0;n<7;i++,n++){ const d=addD(t,i), L=planOf(d).L; if(!L||L.rec) continue; const items=itemsFor(d), lift=items.filter(x=>partOf(exOf(x))==='main'&&!exOf(x).nc&&!x.primer); if(!items.length) continue;
     const m=minsOf(items); mins+=m; days.push({d,name:L.name,mins:m,lift:lift.map(x=>x.ex),sets:lift.reduce((a,x)=>a+x.sets,0)}); for(const x of lift) addVol(vol,x,1); }
   const ws=wkStart(t), T=AUTO()? autoTargets(ws): {}, g=gearOf(t); return {days,vol,mins:days.length? Math.round(mins/days.length): 0,cap:(o.prof.mins||30)+(T._addMin||0),lim:limSet(t),g,unl:unlocks(g),cardio:RX().cardio.wk,auto:AUTO()}; }); }
-const gearPieces=(a,b)=>EQUIP.map(x=>x[0]).filter(k=>k!=='machines'&&hasEq(b,k)&&!hasEq(a,k));
-const usesPiece=(ex,k)=>{ const n=NEED[ex]||{}, al=EQ_ALIAS.find(a=>a.includes(k))||[k]; return (n.need||[]).flat().concat(n.load||[]).some(q=>al.includes(q)||{bb:'barbell',ez:'ez_bar',kb:'kettlebell',stack:'cable'}[q]===k); };
+const gearPieces=(a,b)=>Object.keys(GEAR).filter(k=>hasEq(b,k)&&!hasEq(a,k));
+const usesPiece=(ex,k)=>{ const n=NEED[ex]||{}, b=baseEq(k); return (n.need||[]).flat().some(q=>baseEq(q)===b)||{bb:'barbell',ez:'ez_bar',trap:'trap_bar',kb:'kettlebell',stack:'cable',db:'db',smith:'smith'}[n.load]===b; };
 // why one move replaced another, in a few words
 function swapWhy(from,to,A,B,x){ const P=x.patch, low=pieceName;
   if(!avail(from,B.g)){ const k=x.lost.find(q=>usesPiece(from,q)); return k? `Needs the ${low(k)}`: x.dbCh? 'Needs a weight you don\'t have here': 'Needs gear you don\'t have here'; }
@@ -14988,7 +15384,7 @@ function moveWorth(k,o){ const ex=EX[k], ph=partOf(ex), pf=o.pf; if(o.lim.has(k)
   else if(pf==='stamina') v= ph==='cardio'? 3: ath? 1: ph==='main'&&!soft? .3: 0;
   else v= ph==='main'&&!soft? (ath? 1.2: .8): ph==='cardio'? .6: ath? 1: 0;
   return v+(o.sport.has(k)? 1.5: 0); }
-const withPiece=(g,k)=>{ const o=clone(g); if(!hasEq(o,k)) slotEdit(o,'tog',{dataset:{v:k}}); if(k==='db'){ o.db=[10,15,20,25]; o.has.db=1; } return cleanGearSet(g.id,o); };
+const withPiece=(g,k)=>{ const o=clone(g); if(!hasEq(o,k)) gearPut(o,k,true); if(k==='db'){ o.db=[10,15,20,25]; o.has.db=1; } return cleanGearSet(g.id,o); };
 function getGearSuggestion(profile,history,loadout){ const st=Object.assign({},S,{prof:profile||S.prof,progress:history||S.progress});
   return withState(st,()=>{ const g=loadout||gearOf(todayISO()), p=S.prof; if(!g||p.showGearTips===0||!gearMine(g)) return null; const t=todayISO(), hold=stageHold(t)||stageGentle(t);
     const mk=(kind,item,o)=>{ const [price]=TIERS[o.tier]; return Object.assign({kind,item,loadoutId:g.id,price,costly:COSTLY(o.tier),footprint:'',moves:[],unlocks:0},o); };
@@ -15195,7 +15591,7 @@ function impactHTML(D,undo){ const B=[];
 
    ui.nav holds the pages under the one you're on, with how far down each was scrolled. Every page also adds one step to the
    browser's history, so the phone's own back swipe does what the back button does. */
-const PAGE_N={loadouts:'Equipment & Loadouts',sched:'Weekly Schedule & Mode',focus:'Focus & Variety',profile:'Fitness Profile',safety:'Limits, Age & Adaptive Modes',looks:'Appearance & Unlocks',prefs:'Display & Coaching Preferences',data:'Data, Backups & Restore',about:'About & Wellness Disclaimer'};
+const PAGE_N={loadouts:'Equipment',sched:'Weekly Schedule & Mode',focus:'Focus & Variety',profile:'Fitness Profile',safety:'Limits, Age & Adaptive Modes',looks:'Appearance & Unlocks',prefs:'Display & Coaching Preferences',data:'Data, Backups & Restore',about:'About & Wellness Disclaimer'};
 const MENU_PAGES=[...Object.keys(PAGE_N),'sub'];
 // what a back button calls the page it goes to
 const BACK_N={today:'Home',plan:'Train',exercises:'Exercises',progress:'Health',builder:'Train',menu:'Menu',loadouts:'Equipment',sched:'Schedule',focus:'Focus',profile:'Profile',safety:'Limits',looks:'Looks',prefs:'Preferences',data:'Backups',about:'About',sub:'Back'};
@@ -15215,7 +15611,7 @@ function navSync(){ if(NAV.busy) return; const n=ui.nav.length;
   catch(e){ NAV.p=n; } }
 function openPage(v,sub){ if(v!=='sub'&&!PAGE_N[v]) return; if(!$('#sheet').hidden) closeAll(); if(HERO&&HERO.sel()) HERO.choose(null);
   if(v===ui.view&&v!=='sub'){ render(); return; }
-  if(v==='loadouts'){ ui.loSel=gearOf(ui.date).id; ui.loDb=false; }
+  if(v==='loadouts'){ ui.loSel=gearOf(ui.date).id; eqReset(); }
   ui.nav.push({v:ui.view,sub:ui.sub||0,top:scrollY}); ui.view=v; ui.sub=v==='sub'? sub: 0; ui.live=null; navSync(); ui.pgIn=1; render(); scrollTo(0,0);
   const b=$('#main .backb'); b&&b.focus({preventScroll:true}); }
 // back n pages (one, unless said), to where you were on that page
@@ -17259,8 +17655,8 @@ function recCard(id,cls){ const ex=EX[id], k=ex.rec, pc='var(--phase-ink,#7FB5DA
 const noPose=id=>!!(EX[id]&&(EX[id].rec||(EX[id].anim||{}).np));
 const NX_IC={yoga:'breath',dance:'spark',athletic:'up',landing:'up',trot:'body',rotpow:'body',rotcore:'body'};
 function moveCard(id,cls){ const ex=EX[id], pc='var(--phase-ink,#7FB5DA)', mm=ex.hm||ex.m||{}, gs=nxGroups(id)||[];
-  const ld=(NEED[id]||{}).load, nd=((NEED[id]||{}).need||[]).flat();
-  const gymIc= ld==='bb'||ld==='ez'||nd.includes('barbell')||nd.includes('ez_bar')||nd.includes('landmine')? 'bb'
+  const ld=(NEED[id]||{}).load, nd=((NEED[id]||{}).need||[]).flat().map(baseEq);
+  const gymIc= BAR_TOP[ld]&&ld!=='smith'||nd.includes('barbell')||nd.includes('ez_bar')||nd.includes('landmine')? 'bb'
     : ld==='stack'||nd.includes('cable')||nd.includes('lat_pull')? 'cable'
     : ld==='mach'||ld==='smith'||nd.some(x=>MACH_KEYS.includes(x)||x==='smith')? 'machines'
     : ld==='db'? 'db' : ld==='kb'? 'kb' : nd.includes('pullup')||nd.includes('dip_bar')? 'pullup' : 'body';
@@ -17279,15 +17675,6 @@ function moveCard(id,cls){ const ex=EX[id], pc='var(--phase-ink,#7FB5DA)', mm=ex
 // every move in the app, the same number the Exercises page shows: lifts, cardio, warm-ups, stretches and recovery
 const CATALOG=()=>Object.keys(EX);
 const unlocks=g=>CATALOG().filter(k=>avail(k,g)).length;
-const SLOT_GROUPS=[
-  ['Free weights & bars',['db','barbell','ez_bar','kettlebell','bands']],
-  ['Racks, benches & calisthenics',['bench','rack','smith','pullup','dip_bar','landmine','rings','parallettes','sliders','chair','table','step','barre']],
-  ['Cables & machines',['cable','lat_pull','chest_mach','shoulder_mach','row_mach','leg_press','leg_ext_curl','calf_mach','hip_abd','back_ext']],
-  ['Cardio & turf',['out','treadmill','stair_climber','elliptical','bike','rower','skierg','sled','ropes','rope']],
-  ['Recovery tools',['foam_roller','massageball','massagegun']],
-  ['Spa and pool',['sauna','steam','coldplunge','tub','pool']]];
-// pieces no move uses yet, read from the catalog so it can't go stale
-const USED_GEAR=new Set(Object.keys(EX).flatMap(k=>[...((NEED[k]||{}).need||[]).flat(),(NEED[k]||{}).load||''])), SOON=new Set(EQUIP.map(x=>x[0]).filter(k=>!USED_GEAR.has(k)&&!REC_GEAR.includes(k)&&k!=='db'&&!EQ_ALIAS.some(a=>a.includes(k)&&a.some(z=>USED_GEAR.has(z)))));
 const isOne=(g,w)=>(g.one||[]).some(o=>Math.abs(o-w)<.01);
 function dbSummary(g){ if(!(g.has.db&&g.db.length)) return 'None'; const pr=g.db.filter(w=>!isOne(g,w)), on=g.db.filter(w=>isOne(g,w));
   return [pr.length? `${pr.map(w=>fmt(toU(w))).join(', ')} ${unit()} pairs`: '', on.length? `just one ${on.map(w=>fmt(toU(w))).join(', ')} ${unit()}`: ''].filter(Boolean).join(', '); }
@@ -17306,69 +17693,175 @@ function loPreview(g,d){ const r=planOf(d); if(!r.L) return null; const keep=S.g
     let a=after.find(x=>x.id===b.id)||after.find((x,j)=>!matched.has(j)&&topM(x.ex)===topM(b.ex))||(after[i]&&!matched.has(i)? after[i]: null);
     if(a) matched.add(after.indexOf(a));
     if(!a) ch.push(['out',`${EX[b.ex].name} is skipped`,'Nothing here works the same muscles.']);
-    else if(a.ex!==b.ex) ch.push(['swap',`${EX[b.ex].name} → ${EX[a.ex].name}`,`Upgraded or matched for ${g.name}.`]);
-    else if(a.wt!==b.wt) ch.push(['wt',`${EX[a.ex].name}: ${b.wt==='bw'?'no weight':wDisp(+b.wt)} → ${a.wt==='bw'?'no weight':wDisp(+a.wt)}`, exOf(a).type==='reps'&&a.reps!==b.reps? `Reps adjusted to ${a.reps} so the effort stays about the same.`: 'Snapped to a weight you have.']); }
+    else if(a.ex!==b.ex) ch.push(['swap',`${EX[b.ex].name} → ${EX[a.ex].name}`,`Uses what ${g.name} has.`]);
+    else if(a.wt!==b.wt){ const W=x=> x.wt==='bw'?'no weight':wDisp(+x.wt); ch.push(['wt',`${EX[a.ex].name}: ${W(b)} → ${W(a)}`, exOf(a).type==='reps'&&a.reps!==b.reps? `${a.reps} reps instead of ${b.reps}, so the effort stays about the same.`: `Uses what ${g.name} has.`]); } }
   return {name:r.L.name,ch}; }
-// the pieces of a loadout as tiles; P is the action prefix ('lo' for a saved loadout, 'su' during setup)
-function slotsHTML(g,P,dbOpen,cards){
-  const slot=k=>{ const on=hasEq(g,k), isDb=k==='db';
-    return `<button class="slot${isDb?' wide':''}${on?' on':''}${isDb&&dbOpen?' open':''}" data-act="${P}${isDb?'db':'tog'}" data-v="${k}" aria-pressed="${on}"${isDb?` aria-expanded="${!!dbOpen}"`:''}>${ico(EQ_IC[k]||k)}<span><b>${esc(EQN[k].replace(/ \(.*\)$/,''))}</b>${isDb? `<small>${esc(dbSummary(g))}</small>`: ''}</span>${isDb?'<i class="chev" aria-hidden="true">›</i>':`<i class="tick" aria-hidden="true">${on?ico('check'):''}</i>`}</button>`; };
-  const list=S.unit==='kg'? DB_KG: DB_LB, own=g.db.map(w=>toU(w)), oneU=(g.one||[]).map(w=>toU(w));
-  // each weight: tap once for a pair, again if you have just one, again to take it off
-  const st=w=> !own.some(o=>Math.abs(o-w)<.01)? 0: oneU.some(o=>Math.abs(o-w)<.01)? 1: 2;
-  const dbEdit= dbOpen? `<div class="dbpick"><p class="lbl">Tap each dumbbell weight you have (${unit()})<small>Once for a pair, twice if you have just one</small></p>
-    <div class="chips wts">${[...new Set(list.concat(own.filter(w=>!list.includes(w))))].sort((a,b)=>a-b).map(w=>{ const k=st(w); return `<button class="chip dbw${k===1?' one':''}" data-act="${P}wt" data-v="${w}" aria-pressed="${k>0}" aria-label="${fmt(w)} ${unit()}: ${k===2?'a pair':k===1?'just one':'not owned'}">${fmt(w)}${k?`<small>${k===2?'pair':'one'}</small>`:''}</button>`; }).join('')}</div>
-    ${g.one&&g.one.length?`<p class="note">Moves that need a dumbbell in each hand use only your pairs. Moves with one dumbbell, like goblet squats and one-arm rows, can use every weight.</p>`:''}
-    <div class="inl"><input id="${P}wnum" type="number" inputmode="decimal" placeholder="Other weight" aria-label="Add another weight"><button class="btn sm ghost" data-act="${P}wadd">Add</button>${g.db.length?`<button class="btn sm ghost" data-act="${P}wclr">None here</button>`:''}</div></div>`: '';
-  // the weights open right under their own row, ahead of the next piece
-  const grid=ks=>`<div class="slots">${ks.map(k=>slot(k)+(k==='db'? dbEdit: '')).join('')}</div>`;
-  return SLOT_GROUPS.map(([h,ks])=> cards? sect(esc(h),`<div class="card rows">${grid(ks)}</div>`): `<p class="lbl">${h}</p>${grid(ks)}`).join(''); }
-// toggling a piece or a weight on a loadout object
-function slotEdit(g,a,t){ const v=t.dataset.v;
-  if(a==='tog'){
-    const on=!hasEq(g,v);
-    if(on) g.has[v]=1; else delete g.has[v];
-    for(const [k1,k2] of EQ_ALIAS) if(v===k1||v===k2){ if(on){ g.has[k1]=1; g.has[k2]=1; } else { delete g.has[k1]; delete g.has[k2]; } }
-    if(MACH_KEYS.includes(v)){
-      if(on) g.has.machines=1;
-      else { if(g.has.machines&&!MACH_KEYS.some(m=>g.has[m])){ for(const m of MACH_KEYS) if(m!==v) g.has[m]=1; } if(!MACH_KEYS.some(m=>g.has[m])) delete g.has.machines; }
-    }
-  }
-  else if(a==='wt'){ const lb=Math.round(fromU(+v)*100)/100, i=g.db.findIndex(w=>Math.abs(toU(w)-(+v))<.01); g.one=g.one||[]; const j=g.one.findIndex(w=>Math.abs(toU(w)-(+v))<.01);
-    // not owned → a pair → just one → not owned
-    if(i<0){ g.db.push(lb); g.db.sort((x,y)=>x-y); } else if(j<0) g.one.push(g.db[i]); else { g.db.splice(i,1); g.one.splice(j,1); } }
-  else if(a==='wadd'){ const inp=t.parentNode.querySelector('input'), n=parseFloat(inp&&inp.value); if(n>0&&n<=(S.unit==='kg'?140:300)){ const lb=Math.round(fromU(n)*100)/100; if(!g.db.some(w=>Math.abs(w-lb)<.01)) g.db.push(lb); g.db.sort((x,y)=>x-y); } }
-  else if(a==='wclr'){ g.db=[]; g.one=[]; }
-  if(g.db.length) g.has.db=1; else delete g.has.db; }
+/* ----- the list of equipment -----
+   Every category is a header you can tap (how many of it you have, then a chevron) with its pieces under it: rows for the ones with
+   something to set, which open their setup sheet (gearset.js), then plain ones two to a row, on or off with one tap. Categories
+   with something picked start open, and on an empty place (nothing but room to walk or furniture) so do free weights and bands. Searching opens whatever matches (a
+   category's own name finds all of it, unless some of its pieces match by themselves).
+   ui.eqq: what's typed. ui.eqOpen: which categories are open at which place (never saved). */
+function eqReset(){ ui.eqq=''; ui.eqOpen=null; }
+const eqGear=()=> ui.setup? ui.setup.gear: S.gear.sets[ui.loSel];
+const inCat=c=>Object.keys(GEAR).filter(k=>GEAR[k].c===c), catOn=(g,c)=>inCat(c).filter(k=>hasEq(g,k)).length;
+// which are open, worked out once for a place, so nothing closes under your thumb when you take its last piece off
+function eqState(){ const g=eqGear(), id=ui.setup? 'su'+ui.setup.tpl: g.id; if(!ui.eqOpen||ui.eqOpen.id!==id){ const bare=!Object.keys(GEAR).some(k=>hasEq(g,k)&&!['out','chair','table'].includes(k)), o={id}; for(const [c] of EQ_CATS) o[c]=catOn(g,c)>0||(bare&&(c==='free'||c==='bands')); ui.eqOpen=o; } return ui.eqOpen; }
+const eqKeep=k=>{ if(GEAR[k]&&!ui.eqq) eqState()[GEAR[k].c]=true; };
+// everything a piece can be found by: its name, other names, and the kinds it comes in
+const EQKIND=new Set(['bands','bench','pullup','step','cable','leg_ext_curl','rope','treadmill','bike','vest']), EQHAY={}, eqHay=k=> EQHAY[k]||(EQHAY[k]=[GEAR[k].n,GEAR[k].kw||'',...(EQKIND.has(k)? (GCFG[k]||[]).flatMap(f=>[k==='bands'||k==='rope'? f.l: '',...Object.values(f.n||{})]): []),...(k==='bands'? LOOPS.map(x=>x[4]+' '+x[1]): [])].join(' ').toLowerCase());
+function eqRow(g,k,P){ const on=hasEq(g,k)&&(k!=='db'||hasDb(g)), tag=on? gearTag(k,g): GEAR[k].enh||'', line=on? gearLine(g,k): '';
+  return `<button class="eqr${on?' on':''}" data-act="${P==='su'?'sugear':'gear'}" data-v="${k}" aria-label="${esc(GEAR[k].n)}${on? `: ${esc(line)}. Edit`: '. Add it'}">${ico(GEAR[k].ic)}<span><b>${esc(GEAR[k].n)}</b>${line?`<small>${esc(line)}</small>`:''}${tag?`<small class="tg">${esc(tag)}</small>`:''}</span>${on? `<em>Edit<i class="chev" aria-hidden="true">›</i></em>`: '<i class="tick" aria-hidden="true"></i>'}</button>`; }
+function eqSlot(g,k,P){ const on=hasEq(g,k), tag=on? gearTag(k,g): ''; return `<button class="slot${on?' on':''}" data-act="${P}tog" data-v="${k}" aria-pressed="${on}">${ico(GEAR[k].ic)}<span><b>${esc(GEAR[k].n)}</b>${tag?`<small>${esc(tag)}</small>`:''}</span><i class="tick" aria-hidden="true">${on?ico('check'):''}</i></button>`; }
+// what's typed, matched to the start of words ("air" is the air bike, not a chair). Only when nothing starts that way, to any part of one ("bell")
+function eqFind(T){ if(!T.length) return null; const R=T.map(t=>new RegExp('(^|[^a-z0-9.])'+t.replace(/[^a-z0-9]/g,'\\$&'))), a=Object.keys(GEAR).filter(k=>R.every(r=>r.test(eqHay(k)))); return new Set(a.length? a: Object.keys(GEAR).filter(k=>T.every(t=>eqHay(k).includes(t)))); }
+function eqList(g,P){ const T=(ui.eqq||'').trim().toLowerCase().split(/\s+/).filter(Boolean), O=eqState(), F=eqFind(T);
+  const out=EQ_CATS.map(([c,n])=>{ const all=inCat(c), hit=F? all.filter(k=>F.has(k)): all, L=hit.length||!T.every(t=>n.toLowerCase().includes(t))? hit: all; if(!L.length) return ''; const open=T.length>0||!!O[c], rows=L.filter(k=>GEAR[k].cfg), tog=L.filter(k=>!GEAR[k].cfg);
+    return `<section class="eqc${open?' open':''}" id="eqc-${c}"><h2 class="eqh"><button data-act="eqcat" data-v="${c}" aria-expanded="${open}"><span><b>${esc(n)}</b> <em><i>· </i>${catOn(g,c)} selected</em></span><i class="chev" aria-hidden="true">›</i></button></h2>${open? `<div class="card rows eqb${ui.eqNew===c?' in':''}">${rows.map(k=>eqRow(g,k,P)).join('')}${tog.length? `<div class="slots">${tog.map(k=>eqSlot(g,k,P)).join('')}</div>`: ''}</div>`: ''}</section>`; }).join('');
+  return out||`<p class="note eqno">Nothing here is called “${esc((ui.eqq||'').trim())}”. Try another name.</p>`; }
+const eqDraw=()=>{ const el=$('#eqlist'); if(el) morphHTML(el,eqList(eqGear(),ui.setup?'su':'lo')); };
+// search, the category chips, and the list. P: 'lo' for a saved place, 'su' during first-time setup
+const eqBrowser=(g,P)=>`<div class="eqfind"><label class="eqs">${ico('search')}<input id="eqq" type="search" placeholder="Search equipment..." aria-label="Search equipment" autocomplete="off" value="${esc(ui.eqq||'')}"><button class="iconb" data-act="eqclr" aria-label="Clear search">${ico('x')}</button></label></div>
+  <div class="eqjump" role="group" aria-label="Jump to a category" data-keepx="eqj">${EQ_CATS.filter(x=>x[0]!=='spa').map(([c,,s])=>`<button class="chip" data-act="eqjump" data-v="${c}">${esc(s)}</button>`).join('')}</div>
+  <div id="eqlist">${eqList(g,P)}</div>`;
+function eqJump(c){ ui.eqq=''; const i=$('#eqq'); if(i) i.value=''; eqState()[c]=true; render(); const h=$('#eqc-'+c); if(!h) return; const top=[$('#main .pgbar'),$('.eqjump')].reduce((a,e)=>a+(e? e.offsetHeight: 0),0); scrollTo({top:Math.max(0,h.getBoundingClientRect().top+scrollY-top-8),behavior:RM.matches?'auto':'smooth'}); }
 function viewLoadouts(){
   const d=ui.date, eq=gearOf(d), sets=Object.values(S.gear.sets);
   if(!S.gear.sets[ui.loSel]) ui.loSel=eq.id; const g=S.gear.sets[ui.loSel], total=CATALOG().length, n=unlocks(g);
-  const cards=sets.map(x=>`<button class="locls${x.id===g.id?' on':''}" data-act="losel" data-g="${x.id}" aria-pressed="${x.id===g.id}">${loIcon(x)}<b>${esc(x.name)}</b><small>${x.id===eq.id?'In use today':x.id===S.gear.def?'Usual':`${unlocks(x)} moves`}</small></button>`).join('')
-    +(sets.length<8?`<button class="locls add" data-act="lonew"><span class="loi">${ico('plus')}</span><b>New set</b><small>From a template</small></button>`:'');
+  const cards=sets.map(x=>`<button class="locls${x.id===g.id?' on':''}" data-act="losel" data-g="${x.id}" aria-pressed="${x.id===g.id}">${loIcon(x)}<b>${esc(x.name)}</b><small>${x.id===eq.id?'In use today':x.id===S.gear.def?'Usual':`${unlocks(x)} exercises`}</small></button>`).join('')
+    +(sets.length<8?`<button class="locls add" data-act="lonew"><span class="loi">${ico('plus')}</span><b>New place</b><small>From a template</small></button>`:'');
   const pv= g.id!==eq.id? loPreview(g,d): null;
-  const pvHTML= pv? `<section class="card lopv"><h3>${d===todayISO()?'Today':esc(nice(d,{weekday:'long'}))} with ${esc(g.name)}</h3>${pv.ch.length? `<ul class="chg">${pv.ch.map(([k,a,b])=>`<li class="${k==='out'?'out':k==='swap'?'up':''}"><span class="cs" aria-hidden="true">${k==='out'?PM('x'):k==='swap'?'⇄':'≈'}</span><div><b>${esc(a)}</b><small>${esc(b)}</small></div></li>`).join('')}</ul>`: `<p class="note">${esc(pv.name)} works as planned with this loadout.</p>`}</section>`: '';
+  const pvHTML= pv? `<section class="card lopv"><h3>${d===todayISO()?'Today':esc(nice(d,{weekday:'long'}))} with ${esc(g.name)}</h3>${pv.ch.length? `<ul class="chg">${pv.ch.map(([k,a,b])=>`<li class="${k==='out'?'out':k==='swap'?'up':''}"><span class="cs" aria-hidden="true">${k==='out'?PM('x'):k==='swap'?'⇄':'≈'}</span><div><b>${esc(a)}</b><small>${esc(b)}</small></div></li>`).join('')}</ul>`: `<p class="note">${esc(pv.name)} works as planned with this equipment.</p>`}</section>`: '';
   return `${pgHead(PAGE_N.loadouts)}
   <div class="lolay"><div class="loclasses" role="list">${cards}</div>
     <div class="lodet">
-      <section class="card lohero">${loIcon(g,'big')}<div class="lot"><input class="loname" id="loname" value="${esc(g.name)}" maxlength="24" aria-label="Equipment set name"><p class="meta">${g.id===eq.id?`<span class="pill">In use ${d===todayISO()?'today':esc(nice(d,{weekday:'short'}))}</span>`:''}${g.id===S.gear.def?'<span class="pill quiet">Usual</span>':''}</p></div>
-        <div class="unl"><b>${n}<small>/${total}</small></b><span>moves unlocked<em>lifts, cardio, warm-ups and stretches</em></span><i class="meter"><i style="width:${n/total*100}%"></i></i></div>
-        <div class="lrow">${g.id===eq.id? '': `<button class="btn mint" data-act="loequip">Use ${d===todayISO()?'today':'on '+esc(nice(d,{weekday:'long'}))}</button>`}${g.id===S.gear.def?'':'<button class="btn ghost" data-act="lodef">Make it my usual</button>'}</div></section>
+      <section class="card lohero">${loIcon(g,'big')}<div class="lot"><input class="loname" id="loname" value="${esc(g.name)}" maxlength="24" aria-label="Name of this place"><p class="meta">${g.id===eq.id?`<span class="pill">In use ${d===todayISO()?'today':esc(nice(d,{weekday:'short'}))}</span>`:''}${g.id===S.gear.def?'<span class="pill quiet">Usual</span>':''}</p></div>
+        <div class="unl"><b>${n}<small>/${total}</small></b><span>exercises unlocked<em>lifts, cardio, warm-ups and stretches</em></span><i class="meter"><i style="width:${n/total*100}%"></i></i></div>
+        ${g.id===eq.id&&g.id===S.gear.def? '': `<div class="lrow">${g.id===eq.id? '': `<button class="btn mint" data-act="loequip">Use ${d===todayISO()?'today':'on '+esc(nice(d,{weekday:'long'}))}</button>`}${g.id===S.gear.def?'':'<button class="btn ghost" data-act="lodef">Make it my usual</button>'}</div>`}</section>
       ${gearTipCard(g)}
       ${pvHTML}
-      ${slotsHTML(g,'lo',ui.loDb,true)}
-      <p class="note">${[...SOON].some(k=>g.has[k])?'':'Changes save as you go.'}</p>
-      ${['home','custom','bw'].includes(g.icon)? '': `<label class="tgl"><input type="checkbox" data-act="gearown"${gearMine(g)?' checked':''}><span><b>I choose the gear here</b><small>Shows one idea at a time for this place</small></span></label>`}
-      ${sets.length>1?`<button class="btn ghost danger" data-act="lodel">${ui.confirm==='lodel'?'Tap again to delete '+esc(g.name):'Delete this set'}</button>`:''}
+      ${eqBrowser(g,'lo')}
+      <p class="note">Changes save as you go.</p>
+      ${['home','custom','bw'].includes(g.icon)? '': `<label class="tgl"><input type="checkbox" data-act="gearown"${gearMine(g)?' checked':''}><span><b>I choose the equipment here</b><small>Shows one idea at a time for this place</small></span></label>`}
+      ${sets.length>1?`<button class="btn ghost danger" data-act="lodel">${ui.confirm==='lodel'?'Tap again to delete '+esc(g.name):'Delete this place'}</button>`:''}
     </div></div>`; }
 function openNewLoadout(){
-  openSheet(`<div class="shh"><h2>New equipment set</h2><button class="btn ghost sm" data-act="close">Close</button></div>
+  openSheet(`<div class="shh"><h2>New place</h2><button class="btn ghost sm" data-act="close">Close</button></div>
     <p class="note">Start from a template, then change anything.</p>
     <div class="tpls">${Object.entries(GEAR_PRESETS).map(([k,x])=>`<button class="tpl" data-act="lotpl" data-v="${k}">${loIcon(x)}<span><b>${esc(x.name)}</b><small>${esc(x.note)}</small></span></button>`).join('')}
       <button class="tpl" data-act="lotpl" data-v="blank">${loIcon({icon:'custom'})}<span><b>Start empty</b><small>Add each piece yourself</small></span></button></div>`); }
-function loEdit(fn){ const g=S.gear.sets[ui.loSel]; if(!g) return; const was=clone(g), before=gearOf(ui.date).id===g.id? itemsFor(ui.date): null;
-  fn(g); if(g.db.length) g.has.db=1; else delete g.has.db; S.gear.sets[g.id]=cleanGearSet(g.id,g); const R=noteNewGear(g.id,was); persist(); render();
-  if(R&&!before) showReceipt(R);
-  if(before){ const after=itemsFor(ui.date), ch=before.filter(b=>{ const a=after.find(x=>x.id===b.id); return !a||a.ex!==b.ex||a.wt!==b.wt; }).length; if(R) showReceipt(R,ch? `Today's workout changed ${plural(ch,'exercise')} to match.`: ''); else if(ch) toast(`Today's workout changed ${plural(ch,'exercise')} to match.`); } }
+function loEdit(fn){ const g=S.gear.sets[ui.loSel]; if(!g) return; const was=clone(g), before=gearOf(ui.date).id===g.id? itemsFor(ui.date): null; fn(g); S.gear.sets[g.id]=cleanGearSet(g.id,g); gearSaved(g.id,was,before,''); }
+
+/* ---------- setup sheets: what each piece at a place is like ----------
+   openGear(k) opens the sheet for one piece. What it asks comes from GCFG and its one-tap sets from GPRE (data_equip.js); dumbbells,
+   kettlebells and bands have parts of their own. Every tap is saved as you go (gearEdit), and what it changed is said once, when the
+   sheet closes (gearDone). This is a sheet even though Equipment is one of the Menu's pages, so you never lose your place in the list.
+   ui.gs   k the piece, su during first-time setup, id the place, was the place as it was, before today's exercises as they were
+   gearLine(g,k) is the same setup in a few words, for the row on the Equipment page. gearTag(k) is what the piece does for you. */
+const gsGear=()=> !ui.gs? null: ui.gs.su? ui.setup&&ui.setup.gear: S.gear.sets[ui.gs.id];
+const nearW=(a,b)=>Math.abs(a-b)<.06, inLb=v=> S.unit==='kg'? Math.round(v/KG*100)/100: v;   // the lists are in the units you use, what's saved is pounds
+const numW=lb=>wS(lb).split(' ')[0];
+// "5, 10, 15 lb", or "5–50 lb" once a list is long or evenly spaced
+function listW(a){ const L=a.map(w=>+numW(w)), n=L.length, st=n>1? L[1]-L[0]: 0; return `${n>6||(n>3&&L.every((v,i)=>!i||Math.abs(v-L[i-1]-st)<.01))? `${L[0]}–${L[n-1]}`: L.join(', ')} ${unit()}`; }
+const hasDb=g=>!!(g.has&&g.has.db&&(g.db||[]).length);
+function gearLine(g,k){ const c=cfgOf(g,k), N=(f)=>barNum(k,f,c[f]), F=(f,v)=>{ const x=GCFG[k].find(y=>y.k===f); return x&&x.n&&x.n[v]!=null? x.n[v]: String(v); }, J=a=>a.filter(Boolean).join(' · ');
+  if(k==='db'){ const one=g.db.filter(w=>isOne(g,w)), pr=g.db.filter(w=>!isOne(g,w)); return J([pr.length? `${listW(pr)} pairs`: '',one.length? `${pr.length?'one ':'single '}${listW(one)}`: '']); }
+  if(k==='kettlebell'){ const a=g.kb||[], pr=kbPairs(g), one=a.filter(w=>!pr.includes(w)); return a.length? J([one.length? listW(one): '',pr.length? `${listW(pr)} ${pr.length>1?'pairs':'pair'}`: '']): 'Any weight'; }
+  if(!GCFG[k]) return ''; if(!c) return ['plates','club','ankle_wt','med_ball','slam_ball','sandbag'].includes(k)? 'Any weight': 'Any kind';
+  if(k==='barbell') return J([`${wS(N('bar'))} bar`,c.max? `up to ${wS(N('max'))}`: 'no cap',c.step&&!nearW(N('step'),inLb(S.unit==='kg'?2.5:5))? `${wS(N('step'))} jumps`: '']);
+  if(k==='ez_bar'||k==='trap_bar') return J([`${wS(N('bar'))} bar`,+c.max>0? `up to ${wS(N('max'))}`: hasEq(g,'barbell')? 'shares barbell plates': '']);
+  if(k==='ankle_wt') return `${listW(c.w)} ${c.w.length>1?'pairs':'pair'}`;
+  if(k==='vest') return c.adj? `Adjustable to ${wS(c.w)}`: `${wS(c.w)} vest`;
+  if(k==='dip_belt') return c.src==='max'? `Up to ${wS(c.max||90)}`: F('src',c.src);
+  if(k==='step') return c.k.map(x=>({low:'Low step',med:'Medium box',full:'Full plyo box'})[x]).join(', ');
+  if(k==='bike') return c.k.map(x=>F('k',x)).join(', ');
+  if(k==='rope') return J([...(c.k||[]).map(x=>({std:'Speed rope',cordless:'Cordless'})[x]),(c.w||[]).length? `${listW(c.w)} weighted`: '']);
+  if(k==='cable') return J([F('t',c.t),(c.att||[]).map(x=>F('att',x)).join(', ')]);
+  if(k==='bands'){ const L=bandList(g,'loop'), T=c.tube||[], M=c.mini||[], lo=Math.min(...L.map(x=>x.lo)), hi=Math.max(...L.map(x=>x.hi));
+    return J([L.length===1? `${bandOf(L[0].id).full} (${rangeTxt(lo,hi)})`: L.length? `${L.length} loop bands (${rangeTxt(lo,hi)})`: '',T.length? (T.length>1? `${T.length} tubes (${listW(T)})`: `${listW(T)} tube`): '',c.door? 'door anchor': '',M.length? (M.length>1? `${M.length} mini loops`: `${MINIS.find(x=>x[0]===M[0])[1]} mini loop`): '']); }
+  if(c.t) return F('t',c.t); if((c.w||[]).length) return listW(c.w); return ''; }
+/* what a piece does for you, worked out from the exercises themselves: it unlocks some (an exercise needs it), enhances ones you
+   have (enh: weight on top, or a reminder on the exercise), or it's in the catalog ready for exercises still to come */
+{ const n={}; for(const k in EX) for(const q of new Set(((NEED[k]||{}).need||[]).flat().map(baseEq).concat({db:'db',bb:'barbell',ez:'ez_bar',trap:'trap_bar',smith:'smith',kb:'kettlebell'}[(NEED[k]||{}).load]||[]))) n[q]=(n[q]||0)+1;
+  for(const k in GEAR) Object.assign(GEAR[k],{unlocksMoves:n[k]||0,enhancesMoves:!!GEAR[k].enh,catalogReady:!n[k]&&!GEAR[k].enh}); }
+const gearTag=(k,g)=> GEAR[k].catalogReady? 'Saved to loadout · More moves coming': GEAR[k].enh? GEAR[k].enh: k==='rope'&&((cfgOf(g,'rope')||{}).w||[]).length? 'Enhances bodyweight & cardio moves': '';
+
+/* ----- the sheet ----- */
+const drawGear=()=>openSheet(gearSheet(),drawGear,1);
+// put a piece at a place, or take it off (the older names and the "any weight machine" switch follow along)
+function gearPut(g,k,on){ if(on===hasEq(g,k)&&k!=='db') return; if(k==='db'){ if(!on){ g.db=[]; g.one=[]; delete g.has.db; } return; }
+  if(on) g.has[k]=1; else { delete g.has[k]; if(k==='kettlebell'){ g.kb=[]; g.kbOne=[]; } if(g.gearConfig) delete g.gearConfig[k]; }
+  for(const [a,b] of EQ_ALIAS) if(a===k||b===k){ if(on) g.has[a]=g.has[b]=1; else { delete g.has[a]; delete g.has[b]; } }
+  if(MACH_KEYS.includes(k)){ if(on) g.has.machines=1; else { if(g.has.machines&&!MACH_KEYS.some(m=>g.has[m])) for(const m of MACH_KEYS) if(m!==k) g.has[m]=1; if(!MACH_KEYS.some(m=>g.has[m])) delete g.has.machines; } }
+  if(on&&GCFG[k]&&!cfgOf(g,k)){ const c=cfgStart(k,S.unit==='kg'); if(c){ if(k==='dip_belt'&&!hasEq(g,'plates')&&!hasEq(g,'barbell')&&hasDb(g)) c.src='db'; (g.gearConfig=g.gearConfig||{})[k]=c; } } }
+function openGear(k,su){ const g=su? ui.setup.gear: S.gear.sets[ui.loSel]; if(!g||!GEAR[k]) return; g.gv=2;
+  // (a place that only says "weight machines": name them, so one can be set up)
+  if(MACH_KEYS.includes(k)&&hasEq(g,k)&&!g.has[k]) for(const m of MACH_KEYS) g.has[m]=1;
+  ui.gs={k,su:su?1:0,id:g.id,was:clone(g),before:!su&&gearOf(ui.date).id===g.id? itemsFor(ui.date): null,pend:!su&&S.pendingNewGear[g.id]? clone(S.pendingNewGear[g.id]): null}; if(!hasEq(g,k)) gearPut(g,k,true); gearTidy(); drawGear(); }
+// checked and saved the way it will be read back
+function gearTidy(){ const G=ui.gs, g=gsGear(), c=cleanGearSet(g.id,g); if(G.su){ for(const x in g) delete g[x]; Object.assign(g,c); } else { S.gear.sets[c.id]=c; noteNewGear(c.id,G.was,G.pend); persist(); } }
+function gearEdit(fn){ const g=gsGear(); if(!g) return; const all=g.gearConfig||(g.gearConfig={}), k=ui.gs.k; fn(g,all[k]||(GCFG[k]? all[k]={}: {}),all); gearTidy(); reSheet(drawGear); }
+const gearSame=(a,b)=>['has','db','one','kb','kbOne','gearConfig'].every(x=>JSON.stringify(a[x]||null)===JSON.stringify(b[x]||null));
+// closing the sheet, however it's closed: the page behind catches up, and one line says what changed
+function gearDone(){ const G=ui.gs; ui.gs=null; if(!G) return; const g=S.gear.sets[G.id]; if(G.su||!g||gearSame(G.was,g)){ render(); return; } gearSaved(G.id,G.was,G.before,GEAR[G.k].n); }
+/* after a place changed: a receipt for anything new there, or the exercises it opened, and whether today's workout moved to match.
+   With an undo, name is the whole line to show (a piece was taken off) */
+function gearSaved(id,was,before,name,undo){ const R=noteNewGear(id,was), g=S.gear.sets[id]; persist(); render(); const after=before? itemsFor(ui.date): [], ch=before? before.filter(b=>{ const a=after.find(x=>x.id===b.id); return !a||a.ex!==b.ex||a.wt!==b.wt||a.bd!==b.bd||(a.aw||0)!==(b.aw||0); }).length: 0, td= ch? `Today's workout changed ${plural(ch,'exercise')} to match.`: '';
+  if(undo){ toast(name,undo,td||undefined); return; } if(R){ showReceipt(R,td); return; } if(!name){ if(td) toast(td); return; } const n=Object.keys(EX).filter(k=>avail(k,g)&&!avail(k,was)).length; toast(`${name} saved.`,null,[n? `${plural(n,'more exercise')} you can do here.`: '',td].filter(Boolean).join(' ')||undefined); }
+
+// a weight or another number of your own, under the choices
+const gsOwn=(f,lab)=>`<div class="inl gso"><input type="number" inputmode="decimal" step="any" min="0" placeholder="Other (${unit()})" aria-label="${esc(lab)}, your own number in ${unit()}"><button class="btn sm ghost" data-act="gsadd" data-f="${f}">Add</button></div>`;
+const gsPre=k=>{ const L=GPRE[k]||[], kg=S.unit==='kg'; return L.length? `<div class="chips gsp" role="group" aria-label="Common setups">${L.map((p,i)=>`<button class="chip" data-act="gspre" data-v="${i}" aria-pressed="${gsPreOn(k,kg? p[3]: p[1])}">${esc(kg? p[2]: p[0])}</button>`).join('')}</div>`: ''; };
+const WF=new Set(['w','tube','bar','max','step']);
+const preLb=o=>Object.fromEntries(Object.entries(o).map(([f,v])=>[f,WF.has(f)? (Array.isArray(v)? v.map(inLb): v? inLb(v): v): v]));
+function gsPreOn(k,o){ const g=gsGear(), q=preLb(o), same=(a,b)=>(a||[]).length===b.length&&b.every(x=>(a||[]).some(y=> typeof x==='number'? nearW(x,y): x===y)); if(k==='db') return hasDb(g)&&same(g.db,q.w)&&!(g.one||[]).length;
+  if(k==='kettlebell') return q.any? hasEq(g,k)&&!(g.kb||[]).length: same(g.kb,q.w); const c=cfgOf(g,k); if(!c) return false; const shown=f=>{ const F=(GCFG[k]||[]).find(x=>x.k===f); return !F||!F.if||F.if(q); }, each=k==='bands'? Object.keys(q): [...new Set([...Object.keys(q),...Object.keys(c)])].filter(shown);
+  return each.every(f=> Array.isArray(q[f])||Array.isArray(c[f])? same(c[f],q[f]||[]): typeof q[f]==='number'&&typeof c[f]==='number'? nearW(q[f],barNum(k,f,c[f])): (q[f]||0)===(c[f]||0)); }
+// one question of a sheet: chips to pick one or many, a number of your own where that helps
+function gsField(k,f,c){ if(f.if&&!f.if(c)) return ''; const kg=S.unit==='kg', O=f.w&&f.kg&&kg? f.o&&f.o.some(x=>typeof x==='string')? f.o: f.kg: f.o||[], lb=v=> typeof v==='number'&&f.w? inLb(v): v, cur= typeof c[f.k]==='number'? barNum(k,f.k,c[f.k]): c[f.k], lab=typeof f.l==='function'? f.l(c): f.l;
+  const txt=v=>{ const n=f.n||{}; return kg&&n['kg'+v]? n['kg'+v]: n[v]!=null&&!(kg&&f.w&&typeof v==='number'&&v>0)? n[v]: f.w? wS(lb(v)): String(v); }, on=v=>{ const x=lb(v); return f.t==='many'? (cur||[]).some(y=> typeof x==='number'? nearW(x,y): x===y): typeof x==='number'&&typeof cur==='number'? (x===0||cur===0? x===cur: nearW(x,cur)): x===cur; };
+  // your own numbers join the choices they were added to
+  const mine=(f.t==='many'? cur||[]: [cur]).filter(x=>typeof x==='number'&&x>0&&f.w&&!O.some(v=>typeof v==='number'&&nearW(lb(v),x))), act=f.t==='many'? 'gsmany': 'gson', V=O.map(v=>({v:lb(v),t:txt(v),x:(f.x||{})[v],on:on(v)})).concat(mine.map(v=>({v,t:wS(v),on:true})));
+  if(f.w&&f.t==='many') V.sort((a,b)=>a.v-b.v);
+  return `<p class="lbl">${esc(lab)}${f.s?`<small>${esc(f.s)}</small>`:''}</p>${f.t==='num'? '': f.x? `<div class="optl gsx" role="group" aria-label="${esc(lab)}">${V.map(q=>`<button class="opt${q.on?' on':''}" data-act="${act}" data-f="${f.k}" data-v="${q.v}" aria-pressed="${q.on}"><span><b>${esc(q.t)}</b>${q.x?`<small>${esc(q.x)}</small>`:''}</span><i class="tick" aria-hidden="true">${q.on?ico('check'):''}</i></button>`).join('')}</div>`
+    : `<div class="chips${f.w&&f.t==='many'?' wts':''}" role="group" aria-label="${esc(lab)}">${V.map(q=>`<button class="chip" data-act="${act}" data-f="${f.k}" data-v="${q.v}" aria-pressed="${q.on}">${esc(q.t)}</button>`).join('')}</div>`}${f.t==='num'&&cur? `<div class="chips"><span class="chip" aria-hidden="true">${esc(wS(cur))}</span></div>`: ''}${f.own? gsOwn(f.k,lab): ''}`; }
+// dumbbells and kettlebells: a grid of weights. Dumbbells start as a pair (tap again for a single), kettlebells as a single (again for a pair)
+function gsWeights(g,k){ const kb=k==='kettlebell', kg=S.unit==='kg', own=(kb? g.kb: g.db)||[], one=(kb? g.kbOne: g.one)||[], L=(kb? KBL[kg?'kg':'lb']: kg? DB_KG: DB_LB).map(inLb), all=L.concat(own.filter(w=>!L.some(v=>nearW(v,w)))).sort((a,b)=>a-b);
+  return `<p class="lbl">${kb? 'Kettlebells': 'Dumbbells'} you have (${unit()})<small>${kb? 'Tap once for one, twice for a pair': 'Tap once for a pair, twice if you have just one'}</small></p>
+    <div class="chips wts" role="group" aria-label="Weights you have">${all.map(w=>{ const have=own.some(v=>nearW(v,w)), s=one.some(v=>nearW(v,w)), t=!have? 'not owned': s? (kb?'one':'just one'): 'a pair'; return `<button class="chip dbw${have&&s?' one':''}" data-act="gswt" data-v="${w}" aria-pressed="${have}" aria-label="${wS(w)}: ${t}">${numW(w)}${have?`<small>${s?'one':'pair'}</small>`:''}</button>`; }).join('')}</div>
+    ${gsOwn('wt',kb? 'Kettlebell': 'Dumbbell')}${kb&&!own.length&&hasEq(g,k)? '<p class="note">No weights picked, so Spotter uses any weight, as on a gym rack.</p>': ''}
+    ${one.length&&own.length? `<p class="note">Exercises that take one in each hand use only your pairs.</p>`: ''}`; }
+function gsBands(g){ const c=cfgOf(g,'bands')||{}, F=f=>GCFG.bands.find(x=>x.k===f), own=c.loopC||[];
+  const row=(act,v,sw,n,s,on)=>`<button class="slot bnr${on?' on':''}" data-act="${act}" data-f="loop" data-v="${v}" aria-pressed="${on}"><i class="bsw" style="--sw:${sw}" aria-hidden="true"></i><span><b>${esc(n)}</b><small>${esc(s)}</small></span><i class="tick" aria-hidden="true">${on?ico('check'):''}</i></button>`;
+  return `<p class="lbl">${esc(F('loop').l)}</p><div class="slots bnl">${LOOPS.map(x=>row('gsmany',x[0],x[5],x[1],`${rangeTxt(x[2],x[3])} · ${x[4]}`,(c.loop||[]).includes(x[0]))).join('')}${own.map(x=>row('gsbandx',x.i,'transparent',x.n,rangeTxt(x.a,x.b),true)).join('')}</div>
+    ${ui.gs.cust? `<div class="gsc"><label>Name or color<input id="gscn" maxlength="16" placeholder="Orange"></label><label>From (${unit()})<input id="gsca" type="number" inputmode="decimal" min="0" placeholder="${S.unit==='kg'?'10':'20'}"></label><label>To (${unit()})<input id="gscb" type="number" inputmode="decimal" min="0" placeholder="${S.unit==='kg'?'25':'55'}"></label><button class="btn sm mint" data-act="gsband">Add band</button></div>`: `<button class="btn sm ghost" data-act="gscust">+ Custom band</button>`}
+    ${gsField('bands',F('tube'),c)}${(c.tube||[]).length>1? '<p class="note">These clip together, so Spotter can ask for two at once.</p>': ''}
+    <label class="tgl gsd"><input type="checkbox" data-act="gsflag" data-f="door"${c.door?' checked':''}><span><b>Door anchor</b><small>For pulldowns, face pulls and chest presses</small></span></label>
+    <p class="lbl">${esc(F('mini').l)}<small>For side walks, bridges and hip work</small></p><div class="chips" role="group" aria-label="Mini loops">${MINIS.map(([k,n])=>`<button class="chip" data-act="gsmany" data-f="mini" data-v="${k}" aria-pressed="${(c.mini||[]).includes(k)}">${n}</button>`).join('')}</div>`; }
+function gearSheet(){ const G=ui.gs, k=G.k, g=gsGear(), X=GEAR[k], c=cfgOf(g,k)||{}, on=k==='db'? hasDb(g): hasEq(g,k), tag=gearTag(k,g);
+  const body= k==='db'||k==='kettlebell'? gsWeights(g,k): k==='bands'? gsBands(g): (GCFG[k]||[]).map(f=>gsField(k,f,c)).join('');
+  return `<div class="shh"><h2>${esc(X.n)}</h2>${on? `<button class="btn ghost sm gsoff" data-act="gsoff">Remove</button>`: ''}</div>
+    <div class="gsb">${tag? `<p class="gsg">${ico(X.catalogReady?'check':'up')}<span>${esc(tag)}</span></p>`: ''}${gsPre(k)}${body}${X.note? `<p class="note">${esc(X.note)}</p>`: ''}</div>
+    <div class="impact"><button class="btn mint" data-act="close">Done</button></div>`; }
+
+/* ----- what a tap in the sheet does (events.js hands these over) ----- */
+function gearAct(a,t){ const G=ui.gs; if(!G) return; const k=G.k, f=t.dataset.f, F=(GCFG[k]||[]).find(x=>x.k===f), v0=t.dataset.v, v= F&&F.w&&v0!==''&&!isNaN(+v0)? +v0: F&&F.o&&typeof F.o[0]==='number'? +v0: v0;
+  const flip=(L,x)=>{ const i=L.findIndex(y=> typeof x==='number'? nearW(x,y): x===y); if(i>-1) L.splice(i,1); else L.push(x); return L; };
+  // a number typed under the choices, in the units you use
+  const typed=()=>{ const i=t.parentNode.querySelector('input'), n=parseFloat(i&&i.value); if(!(n>0)){ i&&i.focus(); return 0; } i.value=''; i.blur(); return Math.round(fromU(n)*100)/100; };
+  if(a==='gson') gearEdit((g,c)=>{ c[f]=v; });
+  else if(a==='gsmany') gearEdit((g,c)=>{ c[f]=flip((c[f]||[]).slice(),v); });
+  else if(a==='gsflag') gearEdit((g,c)=>{ if(t.checked) c[f]=1; else delete c[f]; });
+  else if(a==='gswt'){ const w=+v0, kb=k==='kettlebell'; gearEdit(g=>{ const A=kb?'kb':'db', B=kb?'kbOne':'one', L=g[A]=(g[A]||[]).slice(), O=g[B]=(g[B]||[]).slice(), i=L.findIndex(x=>nearW(x,w)), j=O.findIndex(x=>nearW(x,w));
+    // dumbbells: a pair, then just one, then none. Kettlebells: one, then a pair, then none
+    if(i<0){ L.push(w); if(kb) O.push(w); } else if(kb? j>-1: j<0){ if(kb) O.splice(j,1); else O.push(L[i]); } else { L.splice(i,1); if(j>-1) O.splice(j,1); } if(!kb&&L.length) g.has.db=1; }); }
+  else if(a==='gsadd'){ const w=typed(); if(!w) return; if(f==='wt') gearEdit(g=>{ const kb=k==='kettlebell', A=kb?'kb':'db'; if((g[A]||[]).some(x=>nearW(x,w))) return; g[A]=(g[A]||[]).concat(w); if(kb) g.kbOne=(g.kbOne||[]).concat(w); else g.has.db=1; });
+    else gearEdit((g,c)=>{ if(F.t==='many'){ if(!(c[f]||[]).some(x=>nearW(x,w))) c[f]=(c[f]||[]).concat(w); } else c[f]=w; }); }
+  else if(a==='gspre'){ const p=(GPRE[k]||[])[+v0]; if(!p) return; const q=preLb(S.unit==='kg'? p[3]: p[1]); gearEdit((g,c,all)=>{ if(k==='db'){ g.db=q.w.slice(); g.one=[]; g.has.db=1; } else if(k==='kettlebell'){ g.kb=q.any? []: q.w.slice(); g.kbOne=q.any? []: q.w.slice(); } else all[k]=k==='bands'? Object.assign({},c,q): clone(q); }); }
+  else if(a==='gscust'){ G.cust=1; reSheet(drawGear); const i=$('#gscn'); i&&i.focus({preventScroll:false}); }
+  else if(a==='gsband'){ const a0=fromU(parseFloat(($('#gsca')||{}).value)||0), b0=fromU(parseFloat(($('#gscb')||{}).value)||0), n=(($('#gscn')||{}).value||'').trim(); if(!(b0>0)){ const i=$('#gscb'); i&&i.focus(); return; } G.cust=0; gearEdit((g,c)=>{ c.loopC=(c.loopC||[]).concat({n:n||'My',a:Math.min(a0,b0),b:Math.max(a0,b0)}); }); }
+  else if(a==='gsbandx') gearEdit((g,c)=>{ c.loopC=(c.loopC||[]).filter(x=>x.i!==v0); });
+  else if(a==='gsoff'){ const u=snapshot(), n=GEAR[k].n, su=G.su, id=G.id; gearPut(gsGear(),k,false); gearTidy(); const was=G.was, before=G.before; ui.gs=null; closeSheet(); if(su){ render(); return; } gearSaved(id,was,before,`${n} removed from ${S.gear.sets[id].name}.`,u); } }
 
 /* ---------- Exercises: the catalogue ---------- */
 const GROUPS=[['chest','Chest',['chest']],['back','Back',['lats','upper_back','traps','lower_back']],['shoulders','Shoulders',['front_delts','side_delts','rear_delts']],
@@ -17727,7 +18220,7 @@ function viewSetup(){ const U=ui.setup, step=SETUP[U.i]||'start', d=U.d, n=SETUP
     <p class="lbl">How physical are your days?</p>${lifeSlider('su',d.life,d.lifeT)}`;
   else if(step==='gear'){ const g=U.gear; body=`<h2>Where will you train most?</h2><p class="note">This becomes your usual equipment. Add other places (like a hotel or park) any time from the menu.</p>
     <div class="tpls">${Object.entries(GEAR_PRESETS).map(([k,x])=>`<button class="tpl${U.tpl===k?' on':''}" data-act="supre" data-v="${k}">${loIcon(x)}<span><b>${esc(x.name)}</b><small>${esc(x.note)}</small></span></button>`).join('')}</div>
-    ${U.tpl?`<h3 class="h3">What's in it</h3><p class="note">Tap anything that isn't right.</p><label class="field">Name<input id="sugname" maxlength="24" value="${esc(g.name)}"></label>${slotsHTML(g,'su',U.dbOpen,false)}`:''}`; }
+    ${U.tpl?`<h3 class="h3">What's in it</h3><p class="note">Tap anything that isn't right.</p><label class="field">Name<input id="sugname" maxlength="24" value="${esc(g.name)}"></label>${eqBrowser(g,'su')}`:''}`; }
   else if(step==='body'){ const bb=Object.assign({},S.body,{hIn:U.body.hIn,lb:U.body.lb,bfm:'est',bf:0}), pp=Object.assign({},S.prof,{sex:d.sex,age:d.age,exp:d.exp}), ps=picChoices(bb,pp), wU=S.unit==='kg'?'cm':'in';
     const wVal= U.waistIn? (S.unit==='kg'? Math.round(U.waistIn*2.54): U.waistIn): '';
     body=`<h2>About you &amp; your build</h2><p class="note">Helps size fueling targets, figures, and joint protection. Everything stays on this device.</p>
@@ -18804,7 +19297,8 @@ let lastFocus=null, sheetStack=[];
 let RESHEET=false, SHFN=null;
 const reTop=()=>{ if(!$('#sheet').hidden&&SHFN) reSheet(SHFN); };
 // (on one of the Menu's pages there are no sheets: what would be one becomes a page of its own, menu.js)
-function openSheet(html,fn){ if(CAP){ CAP.html=html; return; } if(onPage()){ if(RESHEET) render(); else subPage(html,fn); return; }
+// here: open it as a sheet all the same (Equipment's setup sheets, so you keep your place in the list)
+function openSheet(html,fn,here){ if(CAP){ CAP.html=html; return; } if(onPage()&&!here){ if(RESHEET) render(); else subPage(html,fn); return; }
   const sh0=$('#sheet'), sn=$('.shin',sh0);
   // redrawing the sheet that's already up: change only what changed, so it doesn't flash or replay its slide-in
   if(RESHEET&&!sh0.hidden&&sn){ if(fn) SHFN=fn; morphHTML(sn,html); animRun(); return; }
@@ -18815,8 +19309,13 @@ function openSheet(html,fn){ if(CAP){ CAP.html=html; return; } if(onPage()){ if(
 function closeSheet(){ const sh=$('#sheet'); if(sh.hidden){ if(ui.view==='sub') pageBack(); return; }
   const lv=sheetStack.length-1, done=EDIT&&!EDIT.pg&&lv<EDIT.level;
   if(sheetStack.length){ const b=sheetStack.pop(), sn=$('.shin',sh); SHFN=b.fn; if(done) editEnd(); sn.innerHTML=b.html; if(b.fn) reSheet(b.fn); sn.scrollTop=b.top||0; animRun(); return; }
-  SHFN=null; sh.hidden=true; sh.innerHTML=''; sh.classList.remove('over'); $('#ses').classList.remove('under'); if(!WQ) holdSes(false); document.body.style.overflow=''; ui.gdraft=null; ui.msheet=null; ui.covOpen=null; if(lastFocus&&lastFocus.isConnected) lastFocus.focus({preventScroll:true}); if(done) editEnd(); }
+  SHFN=null; sh.hidden=true; sh.innerHTML=''; sh.classList.remove('over'); $('#ses').classList.remove('under'); if(!WQ) holdSes(false); document.body.style.overflow=''; ui.gdraft=null; ui.msheet=null; ui.covOpen=null; if(lastFocus&&lastFocus.isConnected) lastFocus.focus({preventScroll:true}); if(done) editEnd(); if(ui.gs) gearDone(); }
 function closeAll(){ sheetStack=[]; if($('#sheet').hidden&&ui.view==='sub'){ let n=1; while(n<ui.nav.length&&ui.nav[ui.nav.length-n].v==='sub') n++; pageBack(n); return; } closeSheet(); }
+// the page behind a sheet never moves under your finger: a sheet long enough to scroll keeps the scroll to itself (.shin), and on a
+// short one, or the dimmed part around it, a drag up or down does nothing
+{ const sh=$('#sheet'); let tx=0, ty=0; sh.addEventListener('touchstart',e=>{ tx=e.touches[0].clientX; ty=e.touches[0].clientY; },{passive:true});
+  sh.addEventListener('touchmove',e=>{ const t=e.touches[0]; if(e.touches.length>1||!e.cancelable||Math.abs(t.clientY-ty)<=Math.abs(t.clientX-tx)) return;
+    for(let q=e.target;q&&q!==sh;q=q.parentElement) if(q.scrollHeight>q.clientHeight+1&&/auto|scroll/.test(getComputedStyle(q).overflowY)) return; e.preventDefault(); },{passive:false}); }
 // redraw the open sheet in place, keeping its scroll position
 function reSheet(fn){ if(onPage()){ render(); return; } const sh=$('#sheet'), st=sh.hidden?0:$('.shin',sh).scrollTop; RESHEET=true; try{ fn(); } finally{ RESHEET=false; } const n=$('#sheet .shin'); if(n) n.scrollTop=st; }
 
@@ -18855,6 +19354,8 @@ function fitWin(){}
 // light up an exercise in the row of names right away, and slide the row to it (before the card has finished moving)
 function syncTabs(id,dur){ const el=$('#ses .xcar'); if(!el) return; for(const b of $$('.xt',el)){ const on=b.dataset.id===id; b.classList.toggle('on',on); b.setAttribute('aria-selected',String(on)); } carGo(!RM.matches,dur); }
 addEventListener('resize',()=>fitWin());
+// Equipment's category chips get a solid back once they're stuck under the title bar
+addEventListener('scroll',()=>{ const j=$('.eqjump'); document.body.toggleAttribute('data-eqs',!!j&&j.getBoundingClientRect().top<=(parseFloat(getComputedStyle(j).top)||0)+1); },{passive:true});
 addEventListener('scroll',()=>{ if(!$('#toast').hidden&&performance.now()-(toast.at||0)>600) hideToast(); },{passive:true});
 
 /* ---------- animation loop ---------- */
@@ -19358,15 +19859,21 @@ document.addEventListener('click',e=>{
     case 'ball': ui['ball'+t.dataset.k]=!ui['ball'+t.dataset.k]; render(); break;
     case 'focus-t': { const f=t.dataset.f, arr=S.body.focus||(S.body.focus=[]), i=arr.indexOf(f); if(i>-1) arr.splice(i,1); else arr.push(f); persist(); render(); if(ui.pq==='focus'&&!$('#sheet').hidden) reSheet(()=>openPQ('focus')); } break;
     case 'golo': openPage('loadouts'); if(t.dataset.g){ ui.loSel=t.dataset.g; render(); } break;
-    case 'losel': ui.loSel=t.dataset.g; ui.loDb=false; ui.confirm=null; render(); break;
+    case 'losel': ui.loSel=t.dataset.g; eqReset(); ui.confirm=null; render(); break;
     case 'lonew': openNewLoadout(); break;
     case 'lotpl': { if(Object.keys(S.gear.sets).length>=8) break; const v=t.dataset.v, P=GEAR_PRESETS[v]||{name:'New set',icon:'custom',has:{},db:[]}, id=newId(), u=snapshot();
       let nm=P.name, k=2; while(Object.values(S.gear.sets).some(x=>x.name===nm)) nm=P.name+' '+(k++);
-      S.gear.sets[id]=cleanGearSet(id,Object.assign(clone(P),{name:nm})); ui.loSel=id; ui.loDb=false; persist(); closeAll(); render(); toast(`${nm} added. Change anything that isn't right.`,u); } break;
-    case 'lotog': case 'lowt': case 'lowadd': case 'lowclr': loEdit(g=>slotEdit(g,a.slice(2),t)); break;
-    case 'lodb': ui.loDb=!ui.loDb; render(); break;
+      S.gear.sets[id]=cleanGearSet(id,Object.assign(clone(P),{name:nm})); ui.loSel=id; eqReset(); persist(); closeAll(); render(); toast(`${nm} added. Change anything that isn't right.`,u); } break;
+    // the equipment list (loadouts.js): a piece with nothing to set is one tap; the rest open their setup sheet (gearset.js)
+    case 'lotog': eqKeep(t.dataset.v); loEdit(g=>gearPut(g,t.dataset.v,!hasEq(g,t.dataset.v))); break;
+    case 'gear': eqKeep(t.dataset.v); openGear(t.dataset.v,0); break;
+    case 'sugear': { const nm=$('#sugname'); if(nm) ui.setup.gear.name=nm.value; eqKeep(t.dataset.v); openGear(t.dataset.v,1); } break;
+    case 'eqcat': { const o=eqState(), c=t.dataset.v; o[c]=t.getAttribute('aria-expanded')!=='true'; ui.eqNew=o[c]? c: ''; render(); ui.eqNew=''; } break;
+    case 'eqjump': eqJump(t.dataset.v); break;
+    case 'eqclr': ui.eqq=''; { const i=$('#eqq'); if(i){ i.value=''; i.focus({preventScroll:true}); } } eqDraw(); break;
+    case 'gson': case 'gsmany': case 'gswt': case 'gsadd': case 'gspre': case 'gscust': case 'gsband': case 'gsbandx': case 'gsoff': gearAct(a,t); break;
     // the gear idea: you have it now (it goes on the list as new gear), or not for the next 60 days
-    case 'gearadd': { const k=t.dataset.v, w=/^db:/.test(k)? +k.slice(3): 0; loEdit(g=>{ if(w){ if(!g.db.some(x=>Math.abs(x-w)<.01)) g.db.push(w); g.db.sort((x,y)=>x-y); if(t.dataset.one==='1') g.one=(g.one||[]).concat(w); } else if(!hasEq(g,k)) slotEdit(g,'tog',{dataset:{v:k}}); }); if(k==='db'){ ui.loDb=true; render(); } } break;
+    case 'gearadd': { const k=t.dataset.v, w=/^db:/.test(k)? +k.slice(3): 0; loEdit(g=>{ if(w){ if(!g.db.some(x=>Math.abs(x-w)<.01)) g.db.push(w); g.db.sort((x,y)=>x-y); if(t.dataset.one==='1') g.one=(g.one||[]).concat(w); } else if(!hasEq(g,k)) gearPut(g,k,true); }); } break;
     case 'gearnot': { const u=snapshot(); snoozeGear(t.dataset.v); persist(); render(); toast('Put away for 60 days.',u); } break;
     case 'loequip': setGearDay(ui.loSel); break;
     case 'lodef': { const u=snapshot(); S.gear.def=ui.loSel; refreshTodayGear(ui.date); persist(); render(); toast(`${S.gear.sets[ui.loSel].name} is now your usual equipment.`,u); } break;
@@ -19478,9 +19985,8 @@ document.addEventListener('click',e=>{
     case 'sucday': { const D=ui.setup.d, c=D.custom, d=+t.dataset.d; if(c[d]&&c[d].length) delete c[d]; else c[d]=['chest','back']; fixBld(D); render(); } break;
     case 'sucgrp': { const D=ui.setup.d, c=D.custom, d=+t.dataset.d, a2=c[d]||(c[d]=[]), i=a2.indexOf(t.dataset.g); if(i>-1){ if(a2.length>1) a2.splice(i,1); else { toast('Each training day needs at least one muscle group. Tap the day to make it a rest day.'); break; } } else a2.push(t.dataset.g); render(); } break;
     case 'sulim': case 'sufoc': { const arr= a==='sulim'? ui.setup.d.limits: ui.setup.d.focus, i=arr.indexOf(t.dataset.v); if(i>-1) arr.splice(i,1); else arr.push(t.dataset.v); render(); } break;
-    case 'supre': { const P=GEAR_PRESETS[t.dataset.v], g=ui.setup.gear; g.has=clone(P.has); g.db=P.db.slice(); g.one=[]; g.name=P.name; g.icon=P.icon; ui.setup.tpl=t.dataset.v; render(); } break;
-    case 'sutog': case 'suwt': case 'suwadd': case 'suwclr': { const nm=$('#sugname'); if(nm) ui.setup.gear.name=nm.value; slotEdit(ui.setup.gear,a.slice(2),t); render(); } break;
-    case 'sudb': ui.setup.dbOpen=!ui.setup.dbOpen; render(); break;
+    case 'supre': { const P=GEAR_PRESETS[t.dataset.v], U=ui.setup; U.gear=cleanGearSet(U.gear.id,clone(P)); U.tpl=t.dataset.v; eqReset(); render(); } break;
+    case 'sutog': { const nm=$('#sugname'), g=ui.setup.gear; if(nm) g.name=nm.value; eqKeep(t.dataset.v); gearPut(g,t.dataset.v,!hasEq(g,t.dataset.v)); render(); } break;
     case 'sukeep': ui.setup.keep=t.dataset.v==='1'; render(); break;
     case 'subf': ui.setup.bfMode='pic'; ui.setup.bf= ui.setup.bf===+t.dataset.v? 0: +t.dataset.v; render(); break;
     case 'suexpbf': setupRead(); ui.setup.bfOpen=!ui.setup.bfOpen; render(); break;
@@ -19593,6 +20099,7 @@ document.addEventListener('change',e=>{
   if(a==='wt'){ const [L,i]=findItem(t.dataset.lo,t.dataset.id); if(L&&i>-1){ L.items[i].wt=t.value; persist(); render(); } }
   else if(a==='sound'){ S.sound=t.checked; persist(); if(S.sound){ unlockAudio(); sfx('go'); } }
   else if(a==='geartips'){ S.prof.showGearTips=t.checked?1:0; persist(); render(); }
+  else if(a==='gsflag') gearAct(a,t);
   else if(a==='gearown'){ const g=S.gear.sets[ui.loSel]; if(g){ g.own=t.checked?1:0; persist(); render(); } }
   else if(a==='calest'){ S.prof.showCalorieEstimates=t.checked?1:0; persist(); render(); }
   else if(a==='burncred'){ S.prof.burnCredit=t.checked?1:0; persist(); render(); }
@@ -19625,6 +20132,7 @@ document.addEventListener('input',e=>{ const t=e.target;
   if(t.id==='actcn'&&ui.act){ ui.act.custName=t.value; return; }
   if(t.id==='foodq'&&ui.food){ ui.food.q=t.value; const el=$('#foodlist'); if(el) el.innerHTML=foodListHTML(ui.food.q,ui.food.mult||1); return; }
   if(t.id==='pq'){ ui.libQ=t.value; $('#plist').innerHTML=pickList(); }
+  else if(t.id==='eqq'){ ui.eqq=t.value; eqDraw(); }
   else if(t.id==='lq'){ ui.libQ=t.value; $('#lres').innerHTML=libResults(); } });
 document.addEventListener('submit',e=>{ if(e.target.id==='rnf'){ e.preventDefault(); const L=S.loadouts[e.target.dataset.lo], v=$('#rnv').value.trim().slice(0,24); if(L&&v){ L.name=v; persist(); } closeAll(); render(); } });
 $('#sheet').addEventListener('click',e=>{ if(e.target.id==='sheet') closeAll(); });

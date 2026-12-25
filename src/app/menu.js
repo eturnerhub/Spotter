@@ -6,7 +6,7 @@
 
    ui.nav holds the pages under the one you're on, with how far down each was scrolled. Every page also adds one step to the
    browser's history, so the phone's own back swipe does what the back button does. */
-const PAGE_N={loadouts:'Equipment & Loadouts',sched:'Weekly Schedule & Mode',focus:'Focus & Variety',profile:'Fitness Profile',safety:'Limits, Age & Adaptive Modes',looks:'Appearance & Unlocks',prefs:'Display & Coaching Preferences',data:'Data, Backups & Restore',about:'About & Wellness Disclaimer'};
+const PAGE_N={loadouts:'Equipment',sched:'Weekly Schedule & Mode',focus:'Focus & Variety',profile:'Fitness Profile',safety:'Limits, Age & Adaptive Modes',looks:'Appearance & Unlocks',prefs:'Display & Coaching Preferences',data:'Data, Backups & Restore',about:'About & Wellness Disclaimer'};
 const MENU_PAGES=[...Object.keys(PAGE_N),'sub'];
 // what a back button calls the page it goes to
 const BACK_N={today:'Home',plan:'Train',exercises:'Exercises',progress:'Health',builder:'Train',menu:'Menu',loadouts:'Equipment',sched:'Schedule',focus:'Focus',profile:'Profile',safety:'Limits',looks:'Looks',prefs:'Preferences',data:'Backups',about:'About',sub:'Back'};
@@ -26,7 +26,7 @@ function navSync(){ if(NAV.busy) return; const n=ui.nav.length;
   catch(e){ NAV.p=n; } }
 function openPage(v,sub){ if(v!=='sub'&&!PAGE_N[v]) return; if(!$('#sheet').hidden) closeAll(); if(HERO&&HERO.sel()) HERO.choose(null);
   if(v===ui.view&&v!=='sub'){ render(); return; }
-  if(v==='loadouts'){ ui.loSel=gearOf(ui.date).id; ui.loDb=false; }
+  if(v==='loadouts'){ ui.loSel=gearOf(ui.date).id; eqReset(); }
   ui.nav.push({v:ui.view,sub:ui.sub||0,top:scrollY}); ui.view=v; ui.sub=v==='sub'? sub: 0; ui.live=null; navSync(); ui.pgIn=1; render(); scrollTo(0,0);
   const b=$('#main .backb'); b&&b.focus({preventScroll:true}); }
 // back n pages (one, unless said), to where you were on that page

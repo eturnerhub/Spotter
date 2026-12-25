@@ -355,7 +355,7 @@ function viewSetup(){ const U=ui.setup, step=SETUP[U.i]||'start', d=U.d, n=SETUP
     <p class="lbl">How physical are your days?</p>${lifeSlider('su',d.life,d.lifeT)}`;
   else if(step==='gear'){ const g=U.gear; body=`<h2>Where will you train most?</h2><p class="note">This becomes your usual equipment. Add other places (like a hotel or park) any time from the menu.</p>
     <div class="tpls">${Object.entries(GEAR_PRESETS).map(([k,x])=>`<button class="tpl${U.tpl===k?' on':''}" data-act="supre" data-v="${k}">${loIcon(x)}<span><b>${esc(x.name)}</b><small>${esc(x.note)}</small></span></button>`).join('')}</div>
-    ${U.tpl?`<h3 class="h3">What's in it</h3><p class="note">Tap anything that isn't right.</p><label class="field">Name<input id="sugname" maxlength="24" value="${esc(g.name)}"></label>${slotsHTML(g,'su',U.dbOpen,false)}`:''}`; }
+    ${U.tpl?`<h3 class="h3">What's in it</h3><p class="note">Tap anything that isn't right.</p><label class="field">Name<input id="sugname" maxlength="24" value="${esc(g.name)}"></label>${eqBrowser(g,'su')}`:''}`; }
   else if(step==='body'){ const bb=Object.assign({},S.body,{hIn:U.body.hIn,lb:U.body.lb,bfm:'est',bf:0}), pp=Object.assign({},S.prof,{sex:d.sex,age:d.age,exp:d.exp}), ps=picChoices(bb,pp), wU=S.unit==='kg'?'cm':'in';
     const wVal= U.waistIn? (S.unit==='kg'? Math.round(U.waistIn*2.54): U.waistIn): '';
     body=`<h2>About you &amp; your build</h2><p class="note">Helps size fueling targets, figures, and joint protection. Everything stays on this device.</p>

@@ -31,7 +31,7 @@ function moveWorth(k,o){ const ex=EX[k], ph=partOf(ex), pf=o.pf; if(o.lim.has(k)
   else if(pf==='stamina') v= ph==='cardio'? 3: ath? 1: ph==='main'&&!soft? .3: 0;
   else v= ph==='main'&&!soft? (ath? 1.2: .8): ph==='cardio'? .6: ath? 1: 0;
   return v+(o.sport.has(k)? 1.5: 0); }
-const withPiece=(g,k)=>{ const o=clone(g); if(!hasEq(o,k)) slotEdit(o,'tog',{dataset:{v:k}}); if(k==='db'){ o.db=[10,15,20,25]; o.has.db=1; } return cleanGearSet(g.id,o); };
+const withPiece=(g,k)=>{ const o=clone(g); if(!hasEq(o,k)) gearPut(o,k,true); if(k==='db'){ o.db=[10,15,20,25]; o.has.db=1; } return cleanGearSet(g.id,o); };
 function getGearSuggestion(profile,history,loadout){ const st=Object.assign({},S,{prof:profile||S.prof,progress:history||S.progress});
   return withState(st,()=>{ const g=loadout||gearOf(todayISO()), p=S.prof; if(!g||p.showGearTips===0||!gearMine(g)) return null; const t=todayISO(), hold=stageHold(t)||stageGentle(t);
     const mk=(kind,item,o)=>{ const [price]=TIERS[o.tier]; return Object.assign({kind,item,loadoutId:g.id,price,costly:COSTLY(o.tier),footprint:'',moves:[],unlocks:0},o); };
