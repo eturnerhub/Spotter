@@ -11,7 +11,7 @@ function wqHTML(){ const d=ui.date, items=itemsFor(d), p=S.progress[d]||{d:{}}, 
   const row=x=>{ const it=x.it, ex=exOf(it), st=x.st, n=doneOf(p,it), ph=phaseOf(it), head= last&&ph!==last? `<li class="wqs">${phPill(ph)}</li>`: ''; last=ph;
     const sub= st!=='done'&&n>0? `${n} of ${it.sets} ${cardioIt(it)?'rounds':'sets'} done`: rxChip(it);
     const lab=`${ex.name}. ${{cur:'Current',next:'Up next',todo:'Still to do',done:'Done'}[st]}. ${zoneOf(ex)}. ${sub}`;
-    return head+`<li data-id="${it.id}"><button class="wqr st-${st}" ${phA(ph)} data-act="wqgo" data-id="${it.id}" data-st="${st}" aria-label="${esc(lab)}"${st==='cur'?' aria-current="true"':''}><span class="wqi" aria-hidden="true">${x.ic}</span><span class="wqn"><b>${esc(ex.name)}</b><small>${esc(sub)}</small></span><span class="wqz">${esc(zoneOf(ex))}</span></button></li>`; };
+    return head+`<li data-id="${it.id}"><button class="wqr st-${st}" ${phA(ph)} data-act="wqgo" data-id="${it.id}" data-st="${st}" aria-label="${esc(lab)}"${st==='cur'?' aria-current="true"':''}><span class="wqi" aria-hidden="true">${x.ic}</span><span class="wqn"><b>${esc(ex.name)}</b><small>${rangeHtml(sub)}</small></span><span class="wqz">${esc(zoneOf(ex))}</span></button></li>`; };
   let now=null;
   for(const it of items){ const ph=phaseOf(it), full=doneOf(p,it)>=it.sets, num= ph==='main'? ++wn: 0, ic= full? '✓': num? String(num): ico({warm:'flame',cardio:'heart',cool:'leaf'}[ph]||'flame');
     if(cur&&it.id===cur.id&&!full) now={it,ic,st:'cur'}; else if(full) done.push({it,ic,st:'done'}); else left.push({it,ic,st:'todo'}); }

@@ -21,7 +21,7 @@ function loPreview(g,d){ const r=planOf(d); if(!r.L) return null; const keep=S.g
     if(a) matched.add(after.indexOf(a));
     if(!a) ch.push(['out',`${EX[b.ex].name} is skipped`,'Nothing here works the same muscles.']);
     else if(a.ex!==b.ex) ch.push(['swap',`${EX[b.ex].name} → ${EX[a.ex].name}`,`Uses what ${g.name} has.`]);
-    else if(a.wt!==b.wt){ const W=x=> x.wt==='bw'?'no weight':wDisp(+x.wt); ch.push(['wt',`${EX[a.ex].name}: ${W(b)} → ${W(a)}`, exOf(a).type==='reps'&&a.reps!==b.reps? `${a.reps} reps instead of ${b.reps}, so the effort stays about the same.`: `Uses what ${g.name} has.`]); } }
+    else if(a.wt!==b.wt||withTxt(a)!==withTxt(b)){ const W=x=>withTxt(x)||(x.wt==='bw'?'no weight':wDisp(+x.wt)); ch.push(['wt',`${EX[a.ex].name}: ${W(b)} → ${W(a)}`, exOf(a).type==='reps'&&a.reps!==b.reps? `${a.reps} reps instead of ${b.reps}, so the effort stays about the same.`: `Uses what ${g.name} has.`]); } }
   return {name:r.L.name,ch}; }
 /* ----- the list of equipment -----
    Every category is a header you can tap (how many of it you have, then a chevron) with its pieces under it: rows for the ones with

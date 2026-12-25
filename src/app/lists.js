@@ -2,7 +2,12 @@
    Every list sanitize() (core.js) checks saved choices against, for the newer systems. They live here, loaded before core.js,
    because core reads your saved data the moment it loads. Names only: what each one does is in the file it says. */
 // how a machine counts (modes.js)
-const IMODES={weight:'Weight', plates_per_side:'Plates/side', level:'Pin / Level', dial_time:'Dial + Time', band:'Band', bw:'BW'};
+const IMODES={weight:'Weight', plates_per_side:'Plates/side', level:'Pin / Level', dial_time:'Dial + Time', band:'Band', bw:'BW',
+  // weight added to your own, for exercises that take it (loads.js): what you picked for an exercise at a place, over Spotter's choice
+  vest:'Vest', belt:'Dip belt', ankle:'Ankle weights', plate:'Plate', rope:'Weighted rope'};
+// what a set was done with besides its weight: a band (bd), or something added and how heavy (ad, aw). loads.js says what they mean
+const ADDK=['vest','belt','ankle','plate','rope','slam','med','sand'], BDRE=/^(loop:(xl|l|m|h|xh|xxh|c\d{1,2})|tube:\d{1,3}(\.\d{1,2})?(\+\d{1,3}(\.\d{1,2})?)?|mini:[lmh])$/;
+const keepLoad=(x,o)=>{ if(BDRE.test(x.bd||'')) o.bd=x.bd; const w=Math.round(+x.aw*100)/100; if(ADDK.includes(x.ad)&&w>0&&w<=400){ o.ad=x.ad; o.aw=w; } return o; };
 const LV_MAX=20, DIAL_MAX=10;   // numbered stacks go to about 20; dials and dampers go to 10
 
 /* what someone opened Spotter for (S.appFocus): both sides, only training, only food, or lifting with a light food target.

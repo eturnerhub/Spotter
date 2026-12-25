@@ -3896,6 +3896,7 @@ main:has(#main>.impact){padding-bottom:calc(var(--tabh) + env(safe-area-inset-bo
 @media(min-width:900px){:root .slots{grid-template-columns:repeat(3,minmax(0,1fr))}:root .eqb>.slots:first-child>.slot:nth-child(3),:root .bnl>.slot:nth-child(3){border-top:0}}
 /* setup sheets */
 .gsb{padding-bottom:6px}
+.nw{white-space:nowrap}
 :root .gsb>.lbl{margin:20px 0 9px}
 :root .gsb>.lbl:first-child{margin-top:6px}
 .gsb>.lbl small{display:block;margin:2px 0 0;font-weight:500;font-size:13px;color:var(--mut)}
@@ -3919,6 +3920,11 @@ main:has(#main>.impact){padding-bottom:calc(var(--tabh) + env(safe-area-inset-bo
 :root .gsc .btn{grid-column:1/-1}
 :root .gsd{margin:14px 0 0;padding:12px 0;border:0;background:none;box-shadow:inset 0 1px 0 var(--hair),inset 0 -1px 0 var(--hair)}
 :root .gsoff{color:var(--mut)}
+/* which band or added weight, in a workout */
+.ldl{display:grid;margin:2px 0 6px}
+:root .ldl .ldo{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:50px;text-align:left}
+:root .shin .ldo small{display:block;margin:0;flex:none;color:var(--mut)}
+:root .ldw{margin-top:12px}
 :root .pfields .pf:first-child{border-top:0;box-shadow:none}:root .pfields .pf>b,:root .pfields .setl>span:first-child{font-size:15.5px;font-weight:650}
 @media(min-width:900px){:root .slots{grid-template-columns:repeat(3,minmax(0,1fr))}}
 :root .lohero{border:1px solid var(--edge)}
@@ -3937,6 +3943,9 @@ main:has(#main>.impact){padding-bottom:calc(var(--tabh) + env(safe-area-inset-bo
 #ses .mdv b{display:flex;align-items:baseline;gap:4px;font-family:var(--disp);font-stretch:var(--dstr);font-weight:800;font-size:25px;line-height:1;font-variant-numeric:tabular-nums;color:var(--ink)}
 #ses .mdv b span{font-family:var(--body);font-size:13px;font-weight:700;color:var(--mut)}
 @media(max-height:700px){#ses .mdv b{font-size:22px}#ses .mdsw{min-height:24px}}
+/* the load tile: which band, or what's added to your own weight. A band's range sits under its name */
+#ses .sxt.bnd>b{flex-direction:column;align-items:center;gap:3px;font-size:clamp(15px,17cqw,21px);line-height:1.02;overflow-wrap:anywhere}
+#ses .sxt.bnd>b span{font-size:12.5px;line-height:1;white-space:nowrap}
 #ses .xkc{position:absolute;left:8px;top:-26px;height:20px;line-height:20px;font-size:13px;font-weight:650;color:color-mix(in srgb,var(--ov) 62%,transparent);font-variant-numeric:tabular-nums;pointer-events:none;white-space:nowrap}
 @media(orientation:landscape) and (max-height:520px){#ses .xkc{top:-23px}}
 /* the receipt */
@@ -12152,7 +12161,12 @@ function lifeLine(p){ p=p||S.prof; const T=lifeStage(todayISO(),p), a=[];
    Every list sanitize() (core.js) checks saved choices against, for the newer systems. They live here, loaded before core.js,
    because core reads your saved data the moment it loads. Names only: what each one does is in the file it says. */
 // how a machine counts (modes.js)
-const IMODES={weight:'Weight', plates_per_side:'Plates/side', level:'Pin / Level', dial_time:'Dial + Time', band:'Band', bw:'BW'};
+const IMODES={weight:'Weight', plates_per_side:'Plates/side', level:'Pin / Level', dial_time:'Dial + Time', band:'Band', bw:'BW',
+  // weight added to your own, for exercises that take it (loads.js): what you picked for an exercise at a place, over Spotter's choice
+  vest:'Vest', belt:'Dip belt', ankle:'Ankle weights', plate:'Plate', rope:'Weighted rope'};
+// what a set was done with besides its weight: a band (bd), or something added and how heavy (ad, aw). loads.js says what they mean
+const ADDK=['vest','belt','ankle','plate','rope','slam','med','sand'], BDRE=/^(loop:(xl|l|m|h|xh|xxh|c\d{1,2})|tube:\d{1,3}(\.\d{1,2})?(\+\d{1,3}(\.\d{1,2})?)?|mini:[lmh])$/;
+const keepLoad=(x,o)=>{ if(BDRE.test(x.bd||'')) o.bd=x.bd; const w=Math.round(+x.aw*100)/100; if(ADDK.includes(x.ad)&&w>0&&w<=400){ o.ad=x.ad; o.aw=w; } return o; };
 const LV_MAX=20, DIAL_MAX=10;   // numbered stacks go to about 20; dials and dampers go to 10
 
 /* what someone opened Spotter for (S.appFocus): both sides, only training, only food, or lifting with a light food target.
@@ -12522,13 +12536,13 @@ function treePrevValid(id,g,lim){ const m=treeMeta(id); if(!m) return null;
 function treeMastered(id,d){ const ex=EX[id], u=ex&&ex.unlock; if(!u||typeof exHist!=='function') return false;
   const hist=(exHist()[id]||[]).filter(h=>h.d<d); if(!hist.length) return false;
   const needSets=u.sets||3;
-  const clean=h=>!!(h&&h.f!=='h'&&!h.miss&&(u.sec? h.sets.filter(x=>(x.s||0)>=u.sec).length>=needSets: h.sets.filter(x=>xReps(x)>=(u.reps||10)).length>=needSets));
+  const clean=h=>!!(h&&h.f!=='h'&&!h.miss&&(u.sec? h.sets.filter(x=>(x.s||0)>=u.sec).length>=needSets: h.sets.filter(x=>eqReps(x)>=(u.reps||10)).length>=needSets));
   if(!clean(hist[0])) return false;
   return hist[0].f==='e' || (hist.length>=2 && clean(hist[1])); }
 // did the user struggle on this non-loaded bodyweight skill (Hard, missed sets, or 2+ reps / 10+ sec short)?
 function treeStruggled(id,d){ const ex=EX[id]; if(!ex||!ex.tree||typeof lastExp!=='function') return false;
   const H=lastExp(id,d); if(!H) return false;
-  if(H.sets.some(x=>(x.w||0)>0)) return false; // loaded sets scale by weight, not bodyweight tier
+  if(H.sets.some(x=>(x.w||0)>0||x.aw>0)) return false; // loaded sets scale by weight, not bodyweight tier
   if(H.f==='h'||H.miss>0) return true;
   if(ex.type==='time') return H.sets.some(x=>x.ps&&(x.s||0)<=x.ps-10);
   return H.sets.some(x=>x.pr&&xReps(x)<=x.pr-2); }
@@ -12723,7 +12737,7 @@ function mkItem(it){
     sets:Math.min(10,Math.max(1,Math.round(+it.sets)||ex.def.sets)), wt: noLoad? 'bw': (w==='bw'||(+w>0&&+w<=600)? w: ex.def.wt)};
   if(+it.lv>=1&&(NEED[it.ex]||{}).load){ o.lv=Math.min(LV_MAX,Math.round(+it.lv)); o.wt='bw'; }
   if(ex.type==='time') o.sec=Math.min(TMAX,Math.max(5,Math.round(+it.sec)||ex.def.sec)); else o.reps=Math.min(50,Math.max(1,Math.round(+it.reps)||ex.def.reps));
-  return o;
+  return keepLoad(it,o);
 }
 const normItems=a=>(Array.isArray(a)?a:[]).filter(it=>it&&EX[it.ex]).slice(0,20).map(mkItem);
 function ethanPlan(){
@@ -12816,7 +12830,7 @@ function sanitize(d){
   if(d.subs&&typeof d.subs==='object') for(const k in d.subs){ if(!DATERE.test(k)||daysBetween(k,today)>60) continue; const o={}; for(const id in d.subs[k]) if(okId(id)&&EX[d.subs[k][id]]) o[id]=d.subs[k][id]; if(Object.keys(o).length) s.subs[k]=o; }
   if(d.mods&&typeof d.mods==='object') for(const k in d.mods){ if(!DATERE.test(k)||daysBetween(k,today)>60) continue; const o={};
     for(const id in d.mods[k]){ const v=d.mods[k][id]; if(!okId(id)||!v||typeof v!=='object') continue;
-      if(v.skip) o[id]={skip:1}; else { const r={}; if(+v.sets) r.sets=Math.min(10,Math.max(1,Math.round(+v.sets))); if(+v.reps) r.reps=Math.min(50,Math.max(1,Math.round(+v.reps))); if(+v.sec) r.sec=Math.min(TMAX,Math.max(5,Math.round(+v.sec))); if(+v.wt>0&&+v.wt<=600) r.wt=String(+v.wt); else if(v.wt==='bw') r.wt='bw'; if(+v.lv>=1) r.lv=Math.min(LV_MAX,Math.round(+v.lv)); if(+v.dl>=1) r.dl=Math.min(DIAL_MAX,Math.round(+v.dl)); if(Object.keys(r).length){ if(MUSCLES[v.damp]) r.damp=v.damp; o[id]=r; } } }
+      if(v.skip) o[id]={skip:1}; else { const r={}; if(+v.sets) r.sets=Math.min(10,Math.max(1,Math.round(+v.sets))); if(+v.reps) r.reps=Math.min(50,Math.max(1,Math.round(+v.reps))); if(+v.sec) r.sec=Math.min(TMAX,Math.max(5,Math.round(+v.sec))); if(+v.wt>0&&+v.wt<=600) r.wt=String(+v.wt); else if(v.wt==='bw') r.wt='bw'; if(+v.lv>=1) r.lv=Math.min(LV_MAX,Math.round(+v.lv)); if(+v.dl>=1) r.dl=Math.min(DIAL_MAX,Math.round(+v.dl)); keepLoad(v,r); if(v.ad==='bw') r.ad='bw'; if(Object.keys(r).length){ if(MUSCLES[v.damp]) r.damp=v.damp; o[id]=r; } } }
     if(Object.keys(o).length) s.mods[k]=o; }
   // the day's exercises in the order you put them (the pulled-down list, or "Station taken — do next")
   if(d.order&&typeof d.order==='object') for(const k in d.order){ if(!DATERE.test(k)||daysBetween(k,today)>60||!Array.isArray(d.order[k])) continue;
@@ -12887,7 +12901,7 @@ function sanitize(d){
     const o={d:{}}; for(const id in (v.d||{})) if(okId(id)) o.d[id]=Math.max(0,Math.min(10,Math.round(+v.d[id])||0));
     if(v.l&&typeof v.l==='object'){ o.l={}; for(const id in v.l){ if(!okId(id)||!Array.isArray(v.l[id])) continue;
       o.l[id]=v.l[id].slice(0,10).filter(x=>x&&EX[x.e]).map(x=>{ const r={e:x.e}; if(x.s!=null){ r.s=Math.max(0,Math.min(TMAX,Math.round(+x.s)||0)); if(+x.ps) r.ps=Math.min(TMAX,Math.round(+x.ps)); if(+x.of) r.of=Math.min(20,Math.round(+x.of)); if(+x.dl>=1) r.dl=Math.min(DIAL_MAX,Math.round(+x.dl)); if(+x.dm>0) r.dm=Math.min(100000,Math.round(+x.dm)); } else { r.r=Math.max(0,Math.min(100,Math.round(+x.r)||0)); r.w=Math.max(0,Math.min(600,+x.w||0)); if(+x.pr) r.pr=Math.min(100,Math.round(+x.pr)); if(+x.ns) r.ns=Math.min(10,Math.round(+x.ns)); if(+x.lv>=1&&!r.w) r.lv=Math.min(LV_MAX,Math.round(+x.lv)); if(x.fx) r.fx=1;
-        if(Array.isArray(x.dp)&&x.dp.length) r.dp=x.dp.slice(0,3).filter(y=>y&&typeof y==='object').map(y=>Object.assign({r:Math.max(0,Math.min(100,Math.round(+y.r)||0)),w:Math.max(0,Math.min(600,+y.w||0))}, +y.pr? {pr:Math.min(100,Math.round(+y.pr))}: {})); } return r; });
+        if(Array.isArray(x.dp)&&x.dp.length) r.dp=x.dp.slice(0,3).filter(y=>y&&typeof y==='object').map(y=>Object.assign({r:Math.max(0,Math.min(100,Math.round(+y.r)||0)),w:Math.max(0,Math.min(600,+y.w||0))}, +y.pr? {pr:Math.min(100,Math.round(+y.pr))}: {})); } return keepLoad(x,r); });
       o.d[id]=Math.max(o.d[id]||0,o.l[id].length); } }
     if(v.v&&typeof v.v==='object'){ o.v={}; for(const m in v.v) if(MUSCLES[m]) o.v[m]=Math.max(0,Math.min(60,+v.v[m]||0)); }
     if(v.jp) o.jp=1; if(+v.s) o.s=+v.s; if(+v.e) o.e=+v.e; if(+v.fin) o.fin=+v.fin; if(+v.la) o.la=+v.la; if(DATERE.test(v.g||'')||IDRE.test(v.g||'')) o.g=v.g;
@@ -13122,8 +13136,8 @@ const minsOf=items=>Math.max(1,Math.round(items.reduce((a,it)=>a+itemMin(it),0))
 const setsOf=items=>items.reduce((a,it)=>a+it.sets,0);
 // the lifting in a day: what counts as the workout's sets (warm-up, cardio and stretches are extras around it)
 const work=items=>{ const w=items.filter(x=>!exOf(x).warm); return w.length? w: items; };
-function wtTxt(it){ const ex=exOf(it); if(it.lv) return `level ${it.lv}`; if(+it.wt>0&&platesOn(it.ex)) return plateTxt(it.ex,+it.wt); if(it.wt==='bw') return ex.eq==='band'? 'band': ex.eq==='bw'||!NEED[it.ex].load? 'bodyweight': 'no weight'; return ex.eq==='pair'&&!isSingleSideAdapt(it.ex)? wDisp(+it.wt)+' each': ex.eq==='one'||isSingleSideAdapt(it.ex)? 'one '+wDisp(+it.wt): wDisp(+it.wt); }
-function rxTxt(it){ const ex=exOf(it), two=isTwoSided(it), tm= it.sec>=120? `${Math.round(it.sec/60*10)/10} min`: `${it.sec} sec${two?' each side':''}`; return (ex.type==='time'? (it.sets>1? `${it.sets} × ${tm}`: tm): `${it.sets} × ${it.reps}${two?' each side':''}`)+(ex.warm? (it.sets>1&&cardioIt(it)? ` · ${roundRest(it)} sec rest between`: it.rs? ` · ${it.rs} sec easy between`: '')+(it.dl? ` · dial ${it.dl}`: ''): ' · '+wtTxt(it)); }
+function wtTxt(it){ const ex=exOf(it); if(it.lv) return `level ${it.lv}`; if(it.bd) return bandTxt(it.bd); if(it.ad&&it.aw>0) return adTxt(it.ad,it.aw,it.ex); if(+it.wt>0&&platesOn(it.ex)) return plateTxt(it.ex,+it.wt); if(it.wt==='bw') return ex.eq==='band'? 'band': ex.eq==='bw'||!NEED[it.ex].load? 'bodyweight': 'no weight'; return ex.eq==='pair'&&!isSingleSideAdapt(it.ex)? wDisp(+it.wt)+' each': ex.eq==='one'||isSingleSideAdapt(it.ex)? 'one '+wDisp(+it.wt): wDisp(+it.wt); }
+function rxTxt(it){ const ex=exOf(it), two=isTwoSided(it), tm= it.sec>=120? `${Math.round(it.sec/60*10)/10} min`: `${it.sec} sec${two?' each side':''}`; return (ex.type==='time'? (it.sets>1? `${it.sets} × ${tm}`: tm): `${it.sets} × ${it.reps}${two?' each side':''}`)+(ex.warm? (it.sets>1&&cardioIt(it)? ` · ${roundRest(it)} sec rest between`: it.rs? ` · ${it.rs} sec easy between`: '')+(it.dl? ` · dial ${it.dl}`: '')+(withTxt(it)? ` · ${withTxt(it)}`: ''): ' · '+wtTxt(it)); }
 const daysUsing=(pl,lo)=>pl.week.map((x,i)=>x===lo?DOW[i]:null).filter(Boolean);
 function autoLight(date){
   if(S.light.every4&&S.light.start){ const w=Math.floor(daysBetween(S.light.start,wkStart(date))/7); if(w>=0&&w%4===3) return true; }
@@ -13205,7 +13219,7 @@ function itemsFor(date,full){ const r=planOf(date); if(!r.L) return []; const su
   for(let x of list){ const md=mod[x.id];
     if(md){ for(const f of ['sets','reps','sec']) if(md[f]&&f in x) x[f]=md[f]; if(md.wt&&x.wt!=='bw'){ x.wtWas=x.wt; x.wt=md.wt; } if(md.lv&&levelOn(x.ex,g)) x.lv=md.lv; }
     if(r.light&&!full&&x.sets>2) x.sets=2;
-    x=fitGear(x,g,lim,used,date); if(!x) continue; repCap(x); used.add(x.ex); out.push(x); }
+    x=fitGear(x,g,lim,used,date); if(!x) continue; stampLoad(x,g,date,md); repCap(x); used.add(x.ex); out.push(x); }
   // the order you put today in, if you changed it: the moves it names trade places among the spots they hold; a move it
   // doesn't name (added since) stays where the plan put it. They trade inside their own part (warm-up, lifting, cardio,
   // cool-down), so the order can't outlive the workout it was made for and put a stretch first. Only a move you picked from
@@ -13231,13 +13245,20 @@ function similarIn(items,it){ const m=exOf(it).m; return items.filter(x=>x.id!==
 function prog(date){ if(!S.progress[date]) S.progress[date]={d:{}}; return S.progress[date]; }
 const doneOf=(p,it)=>Math.min(it.sets,(p&&p.d[it.id])||0);
 // what was logged for set k (sets from before logging existed count as done as planned)
-function logOf(p,it,k){ const L=p&&p.l&&p.l[it.id]; const x=L&&L[k]; if(x) return x; if(k<doneOf(p,it)) return exOf(it).type==='time'? {e:it.ex,s:it.sec}: Object.assign({e:it.ex,r:it.reps,w:it.wt==='bw'?0:+it.wt},it.lv?{lv:it.lv}:{}); return null; }
+function logOf(p,it,k){ const L=p&&p.l&&p.l[it.id]; const x=L&&L[k]; if(x) return x; if(k<doneOf(p,it)) return exOf(it).type==='time'? {e:it.ex,s:it.sec}: Object.assign({e:it.ex,r:it.reps,w:it.wt==='bw'?0:+it.wt},it.lv?{lv:it.lv}:{},loadOf(it)); return null; }
+// the band, or the weight added to your own, that goes in the log with a set (a dip belt exercise already logs it as its weight)
+const loadOf=it=> it.bd||(it.ad&&it.aw>0&&!(+it.wt>0))? keepLoad(it,{}): {};
 // a set counts once it was actually done (reps or seconds logged); it counts for the muscles of the exercise that was logged
 const didSet=x=>x&&((x.r||0)>0||(x.s||0)>0);
 // a set can finish at a lighter weight: x.r and x.w are the first part, x.dp the parts after it
 const xReps=x=>(x.r||0)+(x.dp||[]).reduce((a,y)=>a+(y.r||0),0);
-const xLoad=x=>(x.r||0)*(x.w||0)+(x.dp||[]).reduce((a,y)=>a+(y.r||0)*(y.w||0),0);
-const setTxt=x=> x.lv? `Level ${x.lv} × ${x.r}`: [x].concat(x.dp||[]).map(y=>y.w>0? `${wDisp(y.w)} × ${y.r}`: `${y.r} reps`).join(' then ');
+// (a vest, belt, plate or ankle weights count as pounds lifted; your own weight never has)
+const WORN=['vest','belt','plate','ankle'], xLoad=x=>(x.r||0)*((x.w||0)+(x.aw>0&&WORN.includes(x.ad)? addT(x.e,x.ad,x.aw): 0))+(x.dp||[]).reduce((a,y)=>a+(y.r||0)*(y.w||0),0);
+const setTxt=x=> x.lv? `Level ${x.lv} × ${x.r}`: [x].concat(x.dp||[]).map(y=>y.w>0? `${wDisp(y.w)} × ${y.r}`: `${y.r} reps`).join(' then ')+(withTxt(x)? ` · ${withTxt(x)}`: '');
+// what it was done with: "Black loop band", "+20 lb vest"
+const withTxt=x=> x.bd? bandShort(x.bd): x.ad&&x.aw>0? adTxt(x.ad,x.aw,x.e||x.ex): '';
+// bests only ever compare like with like: a level isn't a weight, and a set with a known band isn't one without
+const bestKey=x=>x.e+(x.lv? '|lv': x.bd? '|bd': '');
 function snapVol(date){ const p=S.progress[date]; if(!p) return; const o={};
   if(p.l&&Object.keys(p.l).length){ for(const id in p.l) for(const x of p.l[id]){ const ex=EX[x.e]; if(!ex||ex.warm||ex.nc||!didSet(x)) continue; for(const k in ex.m) o[k]=(o[k]||0)+ex.m[k]; } }
   else for(const it of itemsFor(date)){ const n=doneOf(p,it); if(n) addVol(o,Object.assign({},it,{sets:n}),1); }
@@ -14369,8 +14390,8 @@ function exHist(){ const k=(S.updatedAt||0)+'|'+GENV; if(HIST&&HISTK===k) return
 const lastExp=(k,d)=>(exHist()[k]||[]).find(h=>h.d<d)||null;
 // the last time in pounds: sessions logged by level on a numbered stack say nothing about a weight
 const lastWt=(k,d)=>(exHist()[k]||[]).find(h=>h.d<d&&!h.sets.some(x=>x.lv))||null;
-// estimated best single rep (Epley); for bodyweight moves, simply the reps
-const e1=x=> x.lv? x.lv*(1+(x.r||0)/30): (x.w||0)>0? x.w*(1+(x.r||0)/30): xReps(x);
+// estimated best single rep (Epley); for bodyweight exercises, simply the reps (with weight added: the reps it equals without)
+const e1=x=> x.lv? x.lv*(1+(x.r||0)/30): (x.w||0)>0? effW(x.e,x.w)*(1+(x.r||0)/30): x.bd? bandE(x): eqReps(x);
 const bestE1=h=>Math.max(...h.sets.map(e1));
 // stalled: four or more sessions in six weeks, and the last three no better than the ones before them
 function stalled(k,d){ const H=(exHist()[k]||[]).filter(h=>h.d<d&&daysBetween(h.d,d)<=42); if(H.length<4) return false;
@@ -14429,11 +14450,13 @@ function presc(k,role,d,g,ctx){ const ex=EX[k], H=lastWt(k,d), a=avail(k,g), [lo
     return Object.assign({sec:s,wt:tw,pg}, te.state==='up'? {treeUp:te.target}: te.state==='down'? {treeDown:te.target}: {}); }
   const ld=(NEED[k]||{}).load, weighted= ex.eq!=='band'&&ld&&(a==='db'||LADDER[a]);
   if(!weighted){ // bodyweight & bands: more reps each time, plus skill-tree step-up / step-down scaling
+    // a band you've said you own, and weight on top of your own once the reps run out (loads.js)
+    const LX=bandRx(k,role,d,g,ctx)||addRx(k,role,d,g,ctx); if(LX) return Object.assign({wt:'bw'},LX);
     let r, pg;
     if(H){ const rs=H.sets.map(xReps), av=Math.round(avgOf(rs)), mn=Math.min(...rs), pr=Math.max(...H.sets.map(x=>x.pr||0))||av;
       if(mn<=pr-2||H.miss){ r=Math.max(3,Math.min(pr,Math.round(avgOf(rs)))); pg= r<pr? ['down',`${r} reps`]: ['hold','same reps']; }
       else if(H.f==='h'||lowE){ r=Math.max(3,av); pg=['hold','same reps']; }
-      else { const up=(H.f==='e'&&!teen&&!senGentle)? 2: 1; r=Math.min(teen? 15: 30,av+up); pg=['more',`+${r-av} ${r-av===1?'rep':'reps'}`]; } }
+      else { const up=(H.f==='e'&&!teen&&!senGentle)? 2: 1; r=Math.min(teen? 15: 30,av+up); pg= r>av? ['more',`+${r-av} ${r-av===1?'rep':'reps'}`]: ['hold','same reps']; } }
     else { r= ex.tree&&(ex.tier||1)>1? Math.min(ex.def.reps||lo, lo): ex.def.reps; if(teen) r=Math.max(lo,Math.min(hi,r)); const rc=REPCAP[k], c=rc&&rc.c[S.prof[rc.p]]; if(c) r=Math.min(r,c); pg=['new','new']; }
     if(ctx.deload){ r=Math.max(3,Math.round(r*.7)); pg=['down','lighter week']; }
     const te= ex.tree? treeEval(k,d,g,limSet(d)): {state:'stay',target:null};
@@ -14451,7 +14474,7 @@ function presc(k,role,d,g,ctx){ const ex=EX[k], H=lastWt(k,d), a=avail(k,g), [lo
     const teenReady=!teen||(mn>=hi&&histAll.length>=2&&!histAll[1].miss&&histAll[1].f!=='h'&&Math.min(...histAll[1].sets.map(x=>x.r||0))>=hi);
     const canBump=!fell&&!lowE&&(senGentle? mn>=hi: (H.f==='e'||mn>=hi))&&teenReady;
     if(canBump){ const w1=up(have);
-      if(w1){ const r1=30*(have*(1+ra/30)/w1-1);
+      if(w1){ const r1=30*(effW(k,have)*(1+ra/30)/effW(k,w1)-1);
         // the next weight you own may be a big jump: then reps climb past the range first, and the jump comes once
         // you're strong enough to do at least five good reps with it (8+ in Teen Mode). Never a weight you can't do properly.
         const minOk=teen? lo: 5;
@@ -14459,13 +14482,13 @@ function presc(k,role,d,g,ctx){ const ex=EX[k], H=lastWt(k,d), a=avail(k,g), [lo
         else if(ra<maxR){ w=have; r=Math.min(maxR,ra+(H.f==='e'&&!teen&&!senGentle?2:1)); pg=['more',`+${r-ra} ${r-ra===1?'rep':'reps'}`]; }
         else { w=have; r=maxR; pg=['more',ex.pw?'crisp reps':'go slow']; } }
       else { w=have; r=Math.min(maxR,ra+1); pg=['more',ex.pw?'crisp reps':'+1 rep, heaviest you have']; } }
-    else if(fell&&(av>hi||(dn(have)&&dn(have)/have<.7))&&mn>=lo){
+    else if(fell&&(av>hi||(dn(have)&&effW(k,dn(have))/effW(k,have)<.7))&&mn>=lo){
       // fell short of the target but still did a full range of clean reps: keep the weight and aim a little lower, rather
       // than dropping to a much lighter dumbbell (a step down from 25 to 12 throws away half the load)
       w=have; r=Math.max(lo,mn); pg= r<pr0? ['down',`${r} reps`]: ['hold','same weight']; }
     else if(fell){ const w1=dn(have);
       // a step lighter, at reps worked out from your best set; a big drop gets slow reps so it still counts
-      if(w1){ const br=Math.max(...top.map(x=>x.r||0)), big=w1/have<.75; w=w1; r=Math.max(lo,Math.min(hi,repsAt(Math.max(1,br),have,w1))); pg=['down',`−${wDisp(have-w1)}${big?', go slow':''}`]; }
+      if(w1){ const br=Math.max(...top.map(x=>x.r||0)), big=effW(k,w1)/effW(k,have)<.75; w=w1; r=Math.max(lo,Math.min(hi,repsAt(Math.max(1,br),effW(k,have),effW(k,w1)))); pg=['down',`−${wDisp(have-w1)}${big?', go slow':''}`]; }
       else { w=have; r=Math.max(Math.max(teen?lo:3,lo-3),Math.min(pr0,mn)); pg= r<pr0? ['down',`${r} reps`]: ['hold','same weight']; } }
     else { w=have; r= H.f==='h'||lowE? ra: Math.min(hi,ra+1); pg= r>ra? ['more','+1 rep']: ['hold','same as last time']; } }
   else { w=guessW(k,d,g,own); r=lo; pg=['new','new'];
@@ -14543,10 +14566,12 @@ function guessW(k,d,g,own){ const ex=EX[k], nd=NEED[k]||{}, ld=nd.load||'', def=
    The big lifts stay the same for a whole 4-week block so they can progress, unless one stalls; the next block
    brings a fresh variation. Smaller moves rotate between the best two or three for your equipment each session. */
 function blockStart(W){ return addD(S.light.start||wkStart(S.since),W.blk*28); }
-function pickAnchor(c,slot,type,d,W){ const H=exHist(), vr=varietyOf(), bs= vr==='explorer'? addD(d,-14): blockStart(W), easy=k=>{ const h=lastExp(k,d); return h&&!h.sets.some(x=>x.w>0)&&avgOf(h.sets.map(xReps))>=20; };
-  const ok=c.filter(k=>!stalled(k,d)&&!easy(k)), pool=ok.length? ok: c;
-  if(vr==='focused'){ const keep=c.filter(k=>(H[k]||[]).length&&!stalled(k,d)&&!easy(k)); return keep.length? keep[0]: pool[0]; }
-  const keep=c.filter(k=>(H[k]||[]).some(h=>h.d<d&&h.d>=bs)&&!stalled(k,d)&&!easy(k));
+// (outgrown, or stuck, but a vest, a belt or ankle weights could still go on: it stays, and gets them)
+const addNext=(k,d,g)=>{ const h=lastExp(k,d); return !!h&&!h.sets.some(x=>x.w>0||x.aw>0)&&canAdd(k,g,d); }, stuck=(k,d,g)=>stalled(k,d)&&!addNext(k,d,g);
+function pickAnchor(c,slot,type,d,W,g){ const H=exHist(), vr=varietyOf(), bs= vr==='explorer'? addD(d,-14): blockStart(W), easy=k=>{ const h=lastExp(k,d); return h&&!h.sets.some(x=>x.w>0||x.aw>0)&&avgOf(h.sets.map(xReps))>=20&&!addNext(k,d,g); };
+  const ok=c.filter(k=>!stuck(k,d,g)&&!easy(k)), pool=ok.length? ok: c;
+  if(vr==='focused'){ const keep=c.filter(k=>(H[k]||[]).length&&!stuck(k,d,g)&&!easy(k)); return keep.length? keep[0]: pool[0]; }
+  const keep=c.filter(k=>(H[k]||[]).some(h=>h.d<d&&h.d>=bs)&&!stuck(k,d,g)&&!easy(k));
   if(keep.length) return keep.sort((a,b)=>{ const x=lastExp(a,d).d, y=lastExp(b,d).d; return x<y? 1: x>y? -1: c.indexOf(a)-c.indexOf(b); })[0];
   const L=pool.slice(0,vr==='explorer'? 3: 2);
   if(vr==='explorer'){ const sr=L.map(k=>[k,lastSeen(k,d)]).sort((a,b)=>a[1]<b[1]?-1:a[1]>b[1]?1:0); return sr[0][0]; }
@@ -14557,8 +14582,8 @@ function pickAnchor(c,slot,type,d,W){ const H=exHist(), vr=varietyOf(), bs= vr==
 function lastSeen(k,d){ let t=(lastExp(k,d)||{}).d||''; const today=todayISO();
   for(let x=addD(d,-1); x>=today&&x>t&&x>=addD(d,-7); x=addD(x,-1)) if(!logCount(S.progress[x]||{})&&itemsFor(x).some(i=>i.ex===k)){ t=x; break; }
   return t; }
-function pickRot(c,d,short){ const vr=varietyOf(), two=c.filter(k=>!EX[k].uni); if(short&&two.length) c=two;
-  if(vr==='focused'){ const ok=c.find(k=>!stalled(k,d)); return ok||c[0]; }
+function pickRot(c,d,short,g){ const vr=varietyOf(), two=c.filter(k=>!EX[k].uni); if(short&&two.length) c=two;
+  if(vr==='focused'){ const ok=c.find(k=>!stuck(k,d,g)); return ok||c[0]; }
   const span= vr==='explorer'? 5: 3, top=c.slice(0,span).map(k=>[k,lastSeen(k,d)]);
   top.sort((a,b)=>a[1]<b[1]?-1:a[1]>b[1]?1:0); return top[0][0]; }
 
@@ -14742,6 +14767,10 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
     if(c.some(k=>!spareK(k))) c=c.filter(k=>!spareK(k));
     // Senior Mode (explicit opt-in or non-experienced): prefer senior_ok:1 moves ahead of more complex lifts
     if(sen&&(!senCap||S.prof.seniorMode)){ const sn=c.filter(k=>EX[k].inc&&EX[k].inc.senior_ok===1); if(sn.length) c=sn; }
+    // never back down a ladder you've climbed: with 15 good push-ups you don't go back to the wall, or to your knees
+    { const past=k=>{ const ex=EX[k]; if(!ex.tree||tPref.has(k)||avail(k,g)!=='bw'||canAdd(k,g,d)) return false;
+        return (TREE_STEPS[ex.tree]||[]).some(j=>{ const up=EX[j].tier-ex.tier, h= up>0&&EX[j].type==='reps'&&lastExp(j,d); return !!h&&daysBetween(h.d,d)<=60&&avgOf(h.sets.map(eqReps))>=(up>1? 8: 15)&&!treeStruggled(j,d); }); };
+      if(c.some(k=>!past(k))) c=c.filter(k=>!past(k)); }
     // bodyweight as your main focus: push-ups, pull-ups and dips before the weighted versions
     if(dLv('calis')==='main'){ const bw=c.filter(isBwMove); if(bw.length) c=bw.concat(c.filter(k=>!isBwMove(k))); }
     // newly available gym gear: prioritize deltaGear moves (barbells, cables, machines) ahead of home DB/BW defaults and history lock-in
@@ -14755,7 +14784,7 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
     const active= dc.length? rankPool(dc): bc.length? rankPool(bc): gymIso.length? rankPool(gymIso.concat(c.filter(k=>!gymIso.includes(k)))): rankPool(c);
     const role= ANCH_SLOTS.has(slot)? (items.filter(x=>x.role==='anchor').length<2? 'anchor': 'comp'): slot==='single'? 'comp': 'iso';
     const pinned=active.find(allowTreePin);
-    let k= pinned||(role==='anchor'? pickAnchor(active,slot,type,d,W): pickRot(active,d,lift<35));
+    let k= pinned||(role==='anchor'? pickAnchor(active,slot,type,d,W,g): pickRot(active,d,lift<35,g));
     // bodyweight auto-scaling step-down: if a non-loaded tree move struggled last session, step cleanly to its prereq tier
     if(EX[k]&&EX[k].tree&&avail(k,g)==='bw'&&treeStruggled(k,d)){
       const pv=treePrevValid(k,g,lim);
@@ -14767,7 +14796,7 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
     const m=Object.entries(EX[k].m).filter(([x])=>dose[x]!=null).sort((a,b)=>b[1]-a[1]).map(x=>x[0])[0]||topM(k), w=EX[k].m[m]||1, mx= role==='iso'? Math.min(4,R.maxSets): R.maxSets;
     const P=presc(k,role,d,g,{phase,deload:W.deload,energy:X.energy});
     const it={id:gid(items.length,k),ex:k,sets:Math.max(2,Math.min(mx,perMove,Math.round((rem[m]||0)/w))),wt:P.wt,role,pg:P.pg};
-    if(P.treeUp) it.treeUp=P.treeUp; if(P.treeDown) it.treeDown=P.treeDown;
+    if(P.treeUp) it.treeUp=P.treeUp; if(P.treeDown) it.treeDown=P.treeDown; keepLoad(P,it);
     if(P.sec) it.sec=P.sec; else { it.reps=P.reps; it.pr=P.reps; }
     while(it.sets>2&&minsOf(items.concat(it))>lift) it.sets--;
     if(minsOf(items.concat(it))>lift+2&&items.length) return false;
@@ -14814,7 +14843,7 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
   // a position you can't hold yet: one move that builds the strength for it, on days that train those muscles
   if(!W.deload) for(const pk in POS){ const P=POS[pk]; if(!['weak','hard'].includes(mobOf(null,pk))||!P.days.includes(type)) continue;
     const k=P.build.find(x=>EX[x]&&!used.has(x)&&!lim.has(x)&&avail(x,g)&&!(FAM[x]&&fams().has(FAM[x]))); if(!k) continue;
-    const Pz=presc(k,'iso',d,g,{phase,deload:false,energy:X.energy}), it={id:gid(items.length,k),ex:k,sets:2,wt:Pz.wt,role:'iso',pg:Pz.pg}; if(Pz.sec) it.sec=Pz.sec; else { it.reps=Pz.reps; it.pr=Pz.reps; }
+    const Pz=presc(k,'iso',d,g,{phase,deload:false,energy:X.energy}), it={id:gid(items.length,k),ex:k,sets:2,wt:Pz.wt,role:'iso',pg:Pz.pg}; if(Pz.sec) it.sec=Pz.sec; else { it.reps=Pz.reps; it.pr=Pz.reps; } keepLoad(Pz,it);
     // room is made by taking a set off the move with the most
     let tries=0; while(minsOf(items.concat(it))>lift+1&&tries++<4){ const big=[...items].sort((a,b)=>b.sets-a.sets)[0]; if(!big||big.sets<=2) break; big.sets--; }
     if(minsOf(items.concat(it))<=lift+1){ items.push(it); used.add(k); why.push(`${EX[k].name} builds the strength to hold ${P.n.toLowerCase()}.`); } }
@@ -14826,7 +14855,7 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
       const fit=x=>{ const tm=topM(x); return ['abs','obliques','lower_back'].includes(tm)||ms.includes(tm); }, L=T0.lift.slice(n0%T0.lift.length).concat(T0.lift.slice(0,n0%T0.lift.length));
       // (not a second move for a muscle that already has one today, like two calf raises)
       const k=L.find(x=>EX[x]&&!EX[x].warm&&fit(x)&&!used.has(x)&&!lim.has(x)&&avail(x,g)&&!loadsTired(x)&&!(FAM[x]&&fams().has(FAM[x]))&&(T0.d||EX[x].nc||['abs','obliques'].includes(topM(x))||!items.some(y=>topM(y.ex)===topM(x)))); if(!k) return false;
-      const Pz=presc(k,'iso',d,g,{phase,deload:false,energy:X.energy}), it={id:gid(items.length,k),ex:k,sets:2,wt:Pz.wt,role:'iso',pg:Pz.pg}; if(Pz.sec) it.sec=Pz.sec; else { it.reps=Pz.reps; it.pr=Pz.reps; }
+      const Pz=presc(k,'iso',d,g,{phase,deload:false,energy:X.energy}), it={id:gid(items.length,k),ex:k,sets:2,wt:Pz.wt,role:'iso',pg:Pz.pg}; if(Pz.sec) it.sec=Pz.sec; else { it.reps=Pz.reps; it.pr=Pz.reps; } keepLoad(Pz,it);
       let tries=0; while(minsOf(items.concat(it))>lift+1&&tries++<4){ const big=[...items].sort((a,b)=>b.sets-a.sets)[0]; if(!big||big.sets<=2) break; big.sets--; }
       if(minsOf(items.concat(it))<=lift+1){ items.push(it); used.add(k); const who=traitWho(t);
         why.push(T0.d? `${EX[k].name}: ${T0.msg}`: t==='calis'? `${EX[k].name}: a bodyweight skill, sprinkled in.`: who? `${EX[k].name} builds ${T0.n.toLowerCase()} for ${who}.`: `${EX[k].name} builds ${T0.n.toLowerCase()}: it helps keep you steady and upright.`); }
@@ -14838,7 +14867,7 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
   for(const m in MINOR){ const Mn=MINOR[m]; if(!(T[m]>0)||!Mn.days.includes(type)) continue; const have=loVol(items)[m]||0, need=T[m]-(done[m]||0)-have;
     if(need<1.5) continue; const k=Mn.moves.find(x=>EX[x]&&!used.has(x)&&!lim.has(x)&&avail(x,g)&&!loadsTired(x)&&!(FAM[x]&&fams().has(FAM[x]))); if(!k) continue;
     const hosts=1+later.filter(t=>Mn.days.includes(t)).length, Pz=presc(k,'iso',d,g,{phase,deload:W.deload,energy:X.energy});
-    const it={id:gid(items.length,k),ex:k,sets:Math.max(2,Math.min(3,Math.round(need/hosts/(EX[k].m[m]||1)))),wt:Pz.wt,role:'iso',pg:Pz.pg}; if(Pz.sec) it.sec=Pz.sec; else { it.reps=Pz.reps; it.pr=Pz.reps; }
+    const it={id:gid(items.length,k),ex:k,sets:Math.max(2,Math.min(3,Math.round(need/hosts/(EX[k].m[m]||1)))),wt:Pz.wt,role:'iso',pg:Pz.pg}; if(Pz.sec) it.sec=Pz.sec; else { it.reps=Pz.reps; it.pr=Pz.reps; } keepLoad(Pz,it);
     let tries=0; while(minsOf(items.concat(it))>lift+1&&tries++<4){ const big=[...items].sort((a,b)=>b.sets-a.sets)[0]; if(!big||big.sets<=2) break; big.sets--; }
     if(minsOf(items.concat(it))<=lift+1){ items.push(it); used.add(k); why.push(`${EX[k].name} works your ${mLow(m)} directly, as you asked.`); } }
   guard=0; while(minsOf(items)>lift+1&&items.length>1&&guard++<40){ const c=[...items].reverse().find(x=>x.sets>2); if(c){ c.sets--; continue; } let i=items.length-1; if(turn&&items.length>2&&abMove(items[i].ex)) i--; items.splice(i,1); }
@@ -14878,7 +14907,7 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
   if(dnIt&&!W.deload) why.push(`${EX[dnIt.ex].name} ${/reps$/.test(dnIt.pg[1])? 'asks for fewer reps': 'goes a step lighter'}: last time fell short of the target. Clean reps at a weight you control build you faster than grinding out bad ones${/slow/.test(dnIt.pg[1])?', and going slow keeps the lighter weight challenging':''}.`);
   for(const u of upd) if(items.some(x=>x.ex===u.to)) why.push(`${EX[u.to].name} takes over from ${EX[u.from].name}: ${u.did} was clean, and this one asks more of the same weight.`);
   const upIt=items.find(x=>x.pg&&x.pg[0]==='up');
-  if(upIt&&!W.deload) why.push(`${EX[upIt.ex].name} goes up ${upIt.pg[1].replace('+','')}: you beat last time's target.`);
+  if(upIt&&!W.deload) why.push(upWhy(upIt));
   if(W.deload) why.push(W.auto? 'A lighter week: your sets fell short often lately, a sign fatigue is building. Fewer sets at slightly lighter weights let you recover and come back stronger.'
     : 'A lighter week: fewer sets and slightly lighter weights after three building weeks. Your body catches up and the next block starts stronger.');
   else if(W.wib===0&&W.blk>0&&d<=addD(ws,3)){ const [a,b]=repRange('anchor','',phase); why.push(`New block: some big lifts change for fresh variations, and the reps move to ${a} to ${b} ${phase?'for strength':'for size'}.`); }
@@ -15101,9 +15130,18 @@ function modeStep(id,dd){ const d=ui.date, it=itemsFor(d).find(x=>x.id===id); if
   if(m==='level') set({lv:Math.max(1,Math.min(LV_MAX,(it.lv||1)+dd))}); else if(m==='dial_time') set({dl:Math.max(1,Math.min(DIAL_MAX,(it.dl||5)+dd))});
   else { const ws=wSteps(it,d).filter(w=>w>0), w=+it.wt||0; const n= dd>0? ws.find(v=>v>w+.01): ws.filter(v=>v<w-.01).pop(); if(n) set({wt:String(n)}); } }
 
-/* ---------- bands, by style and size ----------
-   What a place's bands are (loadout.gearConfig.bands, data_equip.js), lightest first, and what each one is called. Saved ids look
-   like 'loop:m' (a long loop), 'tube:20' or 'tube:30+20' (handles, one or two clipped on) and 'mini:m' (a glute loop). */
+/* ---------- bands, and weight added to your own ----------
+   Everything here follows what a place really has (loadout.gearConfig, data_equip.js), and is saved on an item and on each logged set:
+     bd      which band: 'loop:m' (a long loop), 'tube:20' or 'tube:30+20' (handles, one or two clipped on), 'mini:m' (a glute loop)
+     ad, aw  what's added and how heavy: a vest, a dip belt, ankle weights or a plate on a bodyweight exercise, a weighted rope,
+             the slam ball, medicine ball or sandbag a conditioning move uses, or a vest on a walk
+   BANDS  Each exercise knows how much pull it wants (BAND_LB) and starts on the owned band closest to it. Every set at the top of
+     the range moves it to the next band you own; falling short moves it back one. A band that helps you up works the other way round.
+   ADDED LOAD  A bodyweight exercise climbs in reps first. Once every set reaches its ceiling and you own something that fits it, weight
+     goes on instead of more reps: the lightest that brings the reps back into range, then up a step at a time. Never for teens,
+     gentle senior plans, pregnancy, the weeks after a birth, or a joint it would load (addOk). Your own pick for an exercise at a
+     place (S.loadoutInputModes: just your body, or a vest) comes before all of that.
+   A place with nothing said about its bands or weights works the way it always did: "Band", with more reps. */
 // a small weight as it is: "0.25 lb", "2.5 lb", "20 lb"
 const wS=lb=>{ const v=S.unit==='kg'? lb*KG: +lb; return `${+v.toFixed(v<3? 2: 1)} ${unit()}`; };
 const rangeTxt=(a,b)=> S.unit==='kg'? `${Math.round(a*KG)}–${Math.round(b*KG)} kg`: `${a}–${b} lb`;
@@ -15139,11 +15177,154 @@ const bandTxt=id=>{ const b=bandOf(id); return b? b.full+(b.s==='loop'&&b.r? ` �
 // the same as HTML, for a line that can wrap: a range stays in one piece ("25–65 lb", never "25–" and then "65 lb")
 const rangeHtml=t=>esc(t).replace(/(\d[\d.]*–\d[\d.]* (?:lb|kg))/g,'<span class="nw">$1</span>');
 const bandShort=id=>{ const b=bandOf(id); return b? b.full.toLowerCase().replace(/^(\w)/,z=>z.toUpperCase()): 'band'; };
+// a band set as one number, the band and the reps together, so the next band up counts as progress. A band that helps you: the less it helps, the more you did
+const bandE=x=>{ const b=bandOf(x.bd), m=b&&b.mid||10; return (BAND_HELP.has(x.e)? Math.max(20,(S.body.lb||170)-m): m)*(1+xReps(x)/30); };
+const strF=()=>{ const p=S.prof; return (p.exp==='new'?.75:p.exp==='back'?.85:1)*(sexOf(p)==='f'?.65:sexOf(p)==='x'?.8:1)*((p.age||0)>=55?.85:1); };
+function bandRx(k,role,d,g,ctx){ const H=lastExp(k,d), was=H? H.sets.map(x=>x.bd).filter(Boolean).pop(): ''; let L=bandsFor(k,g,bandSty(was)); if(!L.length) return null; const help=BAND_HELP.has(k); if(help) L=L.slice().reverse();
+  const [lo,hi0]=repRange(role,k,ctx.phase), hi=help? 10: Math.max(15,hi0), low=help? 5: lo, teen=teenOn(), ex=EX[k], lowE=ctx.energy==='lo'||stageHold(d);
+  const near=t=>{ let b=0, q=99; L.forEach((x,i)=>{ const v=Math.abs(Math.log(x.mid/t)); if(v<q-.001){ q=v; b=i; } }); return b; }, T=(BAND_LB[k]||25)*(help? 1: strF());
+  const out=(i,r,pg)=>({bd:L[i].id,reps:Math.max(3,Math.round(r)),pg}), rest=(i,r)=> ctx.deload? out(Math.max(0,i-(help?0:1)),low,['down','lighter week']): null;
+  if(!H) return rest(near(T),low)||out(near(T),Math.min(hi,Math.max(low,ex.def.reps||low)),['new','new']);
+  const rs=H.sets.map(xReps), av=avgOf(rs), mn=Math.min(...rs), pr=Math.max(...H.sets.map(x=>x.pr||0))||Math.round(av), M=was&&bandOf(was), i0= was? L.findIndex(x=>x.id===was): -1;
+  // logged before its band was known: start again from the band that fits. One you no longer have: the closest you do
+  if(i0<0){ const i= M&&M.mid? near(M.mid): near(T); return rest(i,low)||out(i,M? Math.min(hi,Math.max(low,Math.round(av))): Math.min(hi,Math.max(low,Math.min(Math.round(av),ex.def.reps||hi))),['new','new']); }
+  const D=rest(i0); if(D) return D; const fell=mn<=pr-2||H.miss>0;
+  if(fell) return mn<low&&i0>0? out(i0-1,low,['down',help? 'more help': `lighter band`]): out(i0,Math.max(low,Math.min(pr,mn)),['hold','same band']);
+  const H2=(exHist()[k]||[]).filter(h=>h.d<d)[1], twice=!teen||(H2&&!H2.miss&&Math.min(...H2.sets.map(xReps))>=hi);
+  if(mn>=hi&&!lowE&&H.f!=='h'&&twice&&i0<L.length-1) return out(i0+1,help? low+1: Math.max(low,Math.min(hi,30*(L[i0].mid*(1+av/30)/L[i0+1].mid-1))),['up',help? 'less help': 'next band up']);
+  const r= H.f==='h'||lowE? Math.round(av): Math.min(help? 12: teen? 15: 30,Math.round(av)+(H.f==='e'&&!teen? 2: 1)); return out(i0,r,r>Math.round(av)? ['more',`+${r-Math.round(av)} ${r-Math.round(av)===1?'rep':'reps'}`]: ['hold','same as last time']); }
+
+/* ----- weight added to a bodyweight exercise ----- */
+// what each one can take, the best fit first
+const ADDS={}; for(const [a,ks] of [['belt',['pull_up','chin_up','chest_to_bar_pull_up','parallel_bar_dip','ring_dip']],
+  ['vest',['push_up','diamond_push_up','deficit_push_up','decline_push_up','archer_push_up','pull_up','chin_up','chest_to_bar_pull_up','parallel_bar_dip','ring_dip','mid_inverted_row','inverted_row','feet_elevated_inverted_row','split_squat','bulgarian_split_squat','reverse_lunge','lateral_lunge','single_leg_rdl','step_up','cossack_squat','shrimp_squat','box_pistol_squat','pistol_squat','heel_elev_squat','standing_calf_raise','single_leg_calf_raise']],
+  ['ankle',['hanging_leg_raise','hanging_knee_raise','captains_chair_raise','lying_leg_raise','pil_side_lying_leg','bal_arabesque_lift','bird_dog','dead_bug']],
+  ['plate',['crunch','glute_bridge']]]) for(const k of ks) (ADDS[k]=ADDS[k]||[]).push(a);
+const ADD_KEY={vest:'vest',belt:'dip_belt',ankle:'ankle_wt',plate:'plates',rope:'rope',slam:'slam_ball',med:'med_ball',sand:'sandbag'};
+// a walk or quick feet can be done in a vest; only a steady, low one is ever given it without you asking
+const VEST_CARDIO=['brisk_walk','incline_treadmill_walk','high_knees','ath_lateral_shuffle'], VEST_AUTO=new Set(['brisk_walk','incline_treadmill_walk']);
+const addKinds=k=>ADDS[k]||(VEST_CARDIO.includes(k)? ['vest']: k==='jump_rope'? ['rope']: []);
+// how much of you each one lifts, so a rep with 20 lb on can be compared with one without. For ankle weights: what the leg itself pulls
+const BWF={weighted_pull_up:1,weighted_chest_dip:.95,push_up:.64,diamond_push_up:.64,deficit_push_up:.66,decline_push_up:.7,archer_push_up:.75,pull_up:1,chin_up:1,chest_to_bar_pull_up:1,parallel_bar_dip:.95,ring_dip:.95,mid_inverted_row:.45,inverted_row:.55,feet_elevated_inverted_row:.65,split_squat:.8,bulgarian_split_squat:.85,reverse_lunge:.8,lateral_lunge:.8,single_leg_rdl:.7,step_up:.85,
+  cossack_squat:.85,shrimp_squat:.9,box_pistol_squat:.9,pistol_squat:.9,heel_elev_squat:.85,standing_calf_raise:1,single_leg_calf_raise:1,crunch:.3,glute_bridge:.5,hanging_leg_raise:.145,hanging_knee_raise:.1,captains_chair_raise:.12,lying_leg_raise:.145,pil_side_lying_leg:.07,bal_arabesque_lift:.07,bird_dog:.07,dead_bug:.07};
+const addB=k=>Math.max(5,(S.body.lb||170)*(BWF[k]||.8)), addT=(k,ad,w)=> ad==='ankle'&&!EX[k].uni? 2*w: +w||0;
+// what a set really lifts: the weight, plus you when it hangs from your belt
+const effW=(k,w)=> BELTED.has(k)? addB(k)+w: w;
+// a loaded set as the reps it would have been with just you (Epley), so progress and bests stay on one scale
+const eqReps=x=>{ const r=xReps(x); if(!x.ad||!(x.aw>0)||!BWF[x.e]) return r; const B=addB(x.e); return Math.round(30*((B+addT(x.e,x.ad,x.aw))*(1+r/30)/B-1)*10)/10; };
+function addOk(ad,d){ const p=S.prof, L=p.limits||[], T=lifeStage(d); if(teenOn()||(seniorOn()&&!seniorCapable())||(T&&(T.s==='preg'||(T.s==='post'&&!T.rti)))) return false;
+  return !((ad==='vest'||ad==='belt'||ad==='plate')&&L.includes('back'))&&!(ad==='ankle'&&L.includes('knee')); }
+// what you could add here, with every weight it comes in
+function addOpts(k,g,d){ return addKinds(k).filter(a=>a!=='rope'&&hasEq(g,ADD_KEY[a])&&addOk(a,d||todayISO())).map(a=>({ad:a,w:a==='belt'? fives(addLoads(ADD_KEY[a],g)): addLoads(ADD_KEY[a],g)})).filter(x=>x.w.length); }
+// a belt goes up by 5 lb (2.5 kg) or more at a time, whatever small plates there are to hang from it
+const fives=L=>{ const st=S.unit==='kg'? 5.4: 4.9; let p=0; const o=L.filter(w=>{ if(w-p<st) return false; p=w; return true; }); return o.length? o: L; };
+const addMode=(k,g)=>{ const v=g&&g.id&&((S.loadoutInputModes||{})[g.id]||{})[k]; return v&&(v==='bw'||addKinds(k).includes(v))? v: 'auto'; };
+// "+20 lb vest", "Dip belt +10 lb", "+5 lb ankle weights", "1 lb rope" (a plate you carry isn't on top of anything)
+const adTxt=(ad,w,k)=>({vest:`+${wS(w)} vest`,belt:`Dip belt +${wS(w)}`,ankle:`+${wS(w)} ankle weights`,plate:`${(EX[k]||{}).warm?'':'+'}${wS(w)} plate`,rope:`${wS(w)} rope`,slam:`${wS(w)} slam ball`,med:`${wS(w)} medicine ball`,sand:`${wS(w)} sandbag`})[ad]||'';
+const AD_N={vest:'Vest',belt:'Dip belt',ankle:'Ankle weights',plate:'Plate',rope:'Rope',slam:'Slam ball',med:'Ball',sand:'Sandbag'}, AD_T={ankle:'Ankles',med:'Ball'};
+const BW_TOP={hanging_leg_raise:15,captains_chair_raise:15,hanging_knee_raise:20,lying_leg_raise:20,pull_up:10,chin_up:10,chest_to_bar_pull_up:8,ring_dip:10};
+// it can take weight here, and you haven't said you'd rather not: when the reps run out, weight is what comes next, not another exercise
+const canAdd=(k,g,d)=> addMode(k,g)!=='bw'&&addOpts(k,g,d).length>0;
+const bwTop=(k,hi)=> BW_TOP[k]||Math.max(12,hi,((EX[k]||{}).unlock||{}).reps||0);
+/* the next session of a bodyweight exercise that can take weight: null means it carries on with just you (presc, auto.js) */
+function addRx(k,role,d,g,ctx){ const O=addOpts(k,g,d), m=addMode(k,g), H=lastExp(k,d); if(!O.length||m==='bw'||!H||EX[k].type!=='reps') return null; const o= m==='auto'? O[0]: O.find(x=>x.ad===m); if(!o) return null;
+  const [lo0,hi0]=repRange(role,k,ctx.phase), hi=Math.min(Math.max(hi0,lo0+2),bwTop(k,hi0)), lo=Math.min(lo0,hi-3), wOf=x=> x.ad&&x.aw>0? x.aw: 0, w0=Math.max(0,...H.sets.map(wOf)), top=H.sets.filter(x=>Math.abs(wOf(x)-w0)<.01), rs=top.map(xReps), av=avgOf(rs), ra=Math.round(av), mn=Math.min(...rs), pr=Math.max(...top.map(x=>x.pr||0))||ra;
+  const B=addB(k), T=w=>B+addT(k,o.ad,w), at=(a,b)=>30*(T(a)*(1+av/30)/T(b)-1), lowE=ctx.energy==='lo', fit=r=>Math.max(5,lo-2,Math.min(hi,Math.round(r))), out=(w,r,pg)=>({ad:w>0? o.ad: '',aw:w,reps:Math.max(3,Math.round(r)),pg});
+  if(ctx.deload) return w0? out(0,Math.min(bwTop(k,hi),lo),['down','lighter week']): null;
+  if(!w0){ if(H.miss||H.f==='h'||lowE||(m==='auto'&&mn<bwTop(k,hi))) return null;
+    // the lightest that brings the reps back into range. If even that would leave under five good reps, reps keep climbing first
+    const w1=o.w.find(w=>at(0,w)<=hi+.5)||o.w[o.w.length-1]; return at(0,w1)>=5||m!=='auto'? out(w1,fit(at(0,w1)),['up',adTxt(o.ad,w1)]): null; }
+  const have=o.w.some(w=>Math.abs(w-w0)<.01)? w0: snapW(w0,o.w), nx=o.w.find(w=>w>have+.01), dn=o.w.filter(w=>w<have-.01).pop()||0, same=Math.abs(have-w0)<.01;
+  if(mn<=pr-2||H.miss>0) return mn<lo? out(dn,dn? fit(at(have,dn)): Math.min(bwTop(k,hi),at(have,0)),['down',dn? `−${wS(have-dn)}`: 'just your body']): out(have,Math.max(lo,Math.min(pr,mn)),['hold','same weight']);
+  if(same&&!lowE&&H.f!=='h'&&(mn>=hi||(H.f==='e'&&mn>=lo+1))){ const r1=nx? at(have,nx): 0; if(nx&&(r1>=lo-1||(av>=hi+5&&r1>=5))) return out(nx,fit(r1),['up',`+${wS(nx-have)}`]); return out(have,Math.min(25,ra+1),['more',nx? '+1 rep': '+1 rep, heaviest you have']); }
+  const r= H.f==='h'||lowE? ra: Math.min(hi,ra+1); return out(have,r,r>ra? ['more','+1 rep']: ['hold','same as last time']); }
+
+/* ----- conditioning: which rope, ball or bag, and a vest for a walk ----- */
+// (every session of a warm-up or cardio exercise that can take weight, newest first, worked out once until something is logged)
+let CDH=null, CDHK='';
+const cardH=()=>{ const key=(S.updatedAt||0)+'|'+GENV; if(CDH&&CDHK===key) return CDH; CDH={}; CDHK=key;
+  for(const x of Object.keys(S.progress).sort().reverse()){ const p=S.progress[x]; for(const id in p.l||{}) for(const z of p.l[id]) if(z&&didSet(z)&&(EX[z.e]||{}).warm&&addKinds(z.e).length){ const L=CDH[z.e]=CDH[z.e]||[]; if(!L.length||L[L.length-1].d!==x) L.push({d:x,ad:z.ad||'',aw:+z.aw||0,f:(p.f||{})[z.e]||''}); } } return CDH; };
+const lastAd=(k,d,ad)=>(cardH()[k]||[]).filter(h=>h.d<d).slice(0,8).map(h=>({d:h.d,w:h.ad===ad? h.aw: 0,f:h.f}));
+// the next weight after three sessions with this one, none of them marked hard
+const climb=(h,ws)=>{ const w=h.length&&h[0].w>0? h[0].w: 0; if(!w) return ws[0]; const i=ws.findIndex(x=>Math.abs(x-w)<.01), n=h.findIndex(x=>x.w!==w||x.f==='h'), run=n<0? h.length: n; return i<0? snapW(w,ws): run>=3&&ws[i+1]? ws[i+1]: ws[i]; };
+function implFor(k,g,d){ const m=addMode(k,g), W=q=>(cfgOf(g,q)||{}).w||[];
+  if(k==='jump_rope'){ const ws=W('rope'), c=cfgOf(g,'rope')||{}, h=lastAd(k,d,'rope'); if(!hasEq(g,'rope')||!ws.length||m==='bw') return null; if(m==='auto'&&S.prof.exp==='new'&&(c.k||[]).length&&h.length<3) return null; return {ad:'rope',aw:climb(h.filter((x,i)=>x.w>0||!i),ws)}; }
+  if(k==='med_ball_rot_slam'||k==='med_ball_oh_slam'||k==='bear_hug_carry'){ const L= k==='bear_hug_carry'? [['sand','sandbag',(S.body.lb||170)*.32],['plate','plates',(S.body.lb||170)*.26]]: [['slam','slam_ball',22],['med','med_ball',16]];
+    for(const [ad,q,t] of L) if(hasEq(g,q)&&W(q).length){ const ws=W(q), T=t*strF(), ok=ws.filter(w=>w<=T*1.2); return {ad,aw:ok.length? ok[ok.length-1]: ws[0]}; } return null; }
+  if(VEST_CARDIO.includes(k)){ const O=addOpts(k,g,d).find(x=>x.ad==='vest'); if(!O||m==='bw') return null; const BW=S.body.lb||170, h=lastAd(k,d,'vest');
+    if(m==='vest') return {ad:'vest',aw:h.length&&h[0].w>0? snapW(h[0].w,O.w): O.w.filter(w=>w<=BW*.08).pop()||O.w[0]};
+    // on its own only after three walks without it, never over a tenth of your weight, and not when cardio should stay easy
+    if(!VEST_AUTO.has(k)||RX().cardio.low||S.prof.exp==='new'||(S.prof.limits||[]).some(l=>l==='knee'||l==='back')||h.length<3) return null; const ws=O.w.filter(w=>w<=BW*.1); return ws.length? {ad:'vest',aw:h.some(x=>x.w>0)? climb(h,ws): ws[0]}: null; }
+  return null; }
+
+/* ----- putting it on a day's exercises (itemsFor, core.js) ----- */
+const loadCtx=d=>{ const W=waveOf(wkStart(d)); return {phase:W.blk%2,deload:W.deload,energy:(S.dayx[d]||{}).energy||''}; };
+/* the band or added weight on one of a day's exercises. The plan's own (x.pg) come with theirs from presc. Ones you swapped in or added
+   to a plan are worked out here the same way. In workouts you build yourself, your sets and reps stand: they carry on with whatever
+   you used last, and the coach's note says when to go up. What you changed today (md) comes first */
+function stampLoad(x,g,d,md){ const ex=exOf(x), k=x.ex; md=md||{}; const mine=!AUTO()&&!x.pg, set=q=>{ if(q&&q.ad&&q.aw>0){ x.ad=q.ad; x.aw=q.aw; } else { delete x.ad; delete x.aw; } };
+  if(bandKind(k)){ const L=bandsFor(k,g,'all'); if(!L.length) delete x.bd; else if(md.bd&&L.some(b=>b.id===md.bd)) x.bd=md.bd;
+    else if(!L.some(b=>b.id===x.bd)){ const q=bandRx(k,x.role||'comp',d,g,loadCtx(d)), H=mine&&lastExp(k,d), was=H&&H.sets.map(z=>z.bd).filter(Boolean).pop(); x.bd= was&&L.some(b=>b.id===was)? was: q.bd; if(!mine&&!md.reps&&!x.pg&&ex.type==='reps'&&!ex.warm) x.reps=q.reps; } } else delete x.bd;
+  if(ex.warm){ set(md.ad==='bw'? null: md.ad&&addKinds(k).includes(md.ad)&&md.aw>0? {ad:md.ad,aw:md.aw}: implFor(k,g,d)); return x; }
+  if(onBelt(k,g)&&+x.wt>0){ x.ad='belt'; x.aw=+x.wt; return x; }
+  const O= x.wt==='bw'? addOpts(k,g,d): [], pick=(ad,w)=>{ const o=O.find(q=>q.ad===ad); return o? {ad,aw:o.w.some(v=>Math.abs(v-w)<.01)? w: snapW(w,o.w)}: null; }, a0= x.ad&&x.aw>0? addT(k,x.ad,x.aw): 0;
+  let q=null, done=false; if(md.ad) q= md.ad==='bw'? null: pick(md.ad,md.aw||(O.find(o=>o.ad===md.ad)||{w:[0]}).w[0]);
+  else if(x.ad) q=pick(x.ad,x.aw);
+  else if(O.length&&!x.pg&&ex.type==='reps'){
+    if(mine){ const m=addMode(k,g), H=lastExp(k,d), z=H&&H.sets.find(y=>y.ad&&y.aw>0); if(m!=='bw'&&(z||m!=='auto')) q=pick(m!=='auto'? m: z.ad,z? z.aw: O.find(o=>o.ad===m).w[0]); done=true; }
+    else { const r=addRx(k,x.role||'comp',d,g,loadCtx(d)); if(r&&r.ad){ q=r; if(!md.reps) x.reps=r.reps; done=true; } } }
+  set(q);
+  // a different weight than planned (yours for today, or the planned one isn't here): the reps that make it as hard
+  const a1= x.ad? addT(k,x.ad,x.aw): 0; if(!done&&!md.reps&&ex.type==='reps'&&Math.abs(a1-a0)>.01){ const B=addB(k); x.reps=Math.max(3,Math.min(30,Math.round(30*((B+a0)*(1+x.reps/30)/(B+a1)-1)))); }
+  return x; }
+
+/* ----- calories -----
+   A vest is extra body weight: in tests a 10 lb vest raised walking energy by about 5%, and heavier ones by a little more than their
+   share, so counting it as weight carried is close and never too high. The same goes for weight on a belt, at the ankles or a plate.
+   A weighted rope is different: the one direct comparison found little between it and a plain rope, so it adds 3% a pound, 6% at most. */
+const loadLb=x=> !x? 0: x.w>0&&BELTED.has(x.e)? x.w: !(x.aw>0)? 0: ['vest','belt','plate'].includes(x.ad)? x.aw: x.ad==='ankle'? 2*x.aw: 0;
+const loadMet=x=> x&&x.ad==='rope'&&x.aw>0? 1+Math.min(.06,.03*x.aw): 1;
+
+/* ----- the Load tile in a workout: what you have on, and what else you could use ----- */
+// the tile's label and value, drawn by whoever asks (box). none: say "BW" when nothing's on but something could be
+function loadTile(it,box,none){ const u=(w,p)=>{ const [a,b]=wS(w).split(' '); return `${p||''}${a}<span>${b}</span>`; };
+  if(it.bd){ const b=bandOf(it.bd); if(!b) return ''; return b.s==='loop'? box('Band',`${esc(b.n)}${b.r? `<span>${b.r}</span>`: ''}`,'bnd'): b.s==='tube'? box('Band',`${b.n} ${unit()}<span>tube</span>`,'bnd'): box('Band',`${esc(b.n)}<span>mini loop</span>`,'bnd'); }
+  if(it.ad&&it.aw>0) return box(AD_T[it.ad]||AD_N[it.ad],u(it.aw,['vest','belt','ankle'].includes(it.ad)||(it.ad==='plate'&&!EX[it.ex].warm)? '+': ''));
+  return none? box('Load','BW','w'): ''; }
+// the choices a logged set can be changed between, lightest first: bands, or nothing added and each weight up
+function loadSteps(it,lg,d){ const g=gearOf(d); if(lg.s!=null) return []; if(lg.bd) return bandsFor(it.ex,g,bandSty(lg.bd)).map(b=>({bd:b.id})); if(lg.lv||lg.w>0||exOf(it).warm) return [];
+  const O=addOpts(it.ex,g,d), o=O.find(x=>x.ad===(lg.ad||it.ad))||O[0]; return o? [{}].concat(o.w.map(w=>({ad:o.ad,aw:w}))): []; }
+function stepLoad(it,lg,d,dd){ const L=loadSteps(it,lg,d); if(L.length<2) return; let i=L.findIndex(x=>lg.bd? x.bd===lg.bd: (x.aw||0)===(lg.aw||0)); if(i<0) i=dd>0? -1: L.length; const n=L[Math.max(0,Math.min(L.length-1,i+dd))]; delete lg.bd; delete lg.ad; delete lg.aw; Object.assign(lg,n); }
+// the next step up from what you're using, in words, for the coach's note
+function nextLoad(it,g,d){ if(it.bd){ const L=bandsFor(it.ex,g,bandSty(it.bd)), i=L.findIndex(b=>b.id===it.bd), n= BAND_HELP.has(it.ex)? L[i-1]: L[i+1]; return n? `Try the ${bandShort(n.id)} today, or add a rep or two.`: ''; }
+  if(it.wt!=='bw') return ''; const o=addOpts(it.ex,g,d).find(x=>!it.ad||x.ad===it.ad), n=o&&o.w.find(w=>w>(it.ad? it.aw: 0)+.01); return n&&(it.ad||it.reps>=12)? `Try it with ${it.ad? '': 'your '}${AD_N[o.ad].toLowerCase()} at ${wS(n)} today, or add a rep or two.`: ''; }
+const loadable=(it,g,d)=> it.bd? bandsFor(it.ex,g,'all').length>1: exOf(it).warm? (it.ex==='jump_rope'? ((cfgOf(g,'rope')||{}).w||[]).length>0: addOpts(it.ex,g,d).length>0): !(+it.wt>0)&&addOpts(it.ex,g,d).length>0;
+function openLoad(id){ const d=ui.date, it=itemsFor(d).find(x=>x.id===id); if(!it) return; const g=gearOf(d), ex=exOf(it), L=bandsFor(it.ex,g,'all'); ui.loadId=id;
+  const head=`<div class="shh"><h2>${esc(ex.name)}</h2><button class="btn ghost sm" data-act="close">Done</button></div>`;
+  if(it.bd) return openSheet(`${head}<p class="lbl">Which band today</p>${['loop','tube','mini'].map(s=>L.filter(b=>bandSty(b.id)===s)).filter(a=>a.length).map(a=>`<div class="ldl" role="group" aria-label="${({loop:'Loop bands',tube:'Tube bands with handles',mini:'Mini loops'})[bandSty(a[0].id)]}">${a.map(b=>{ const q=bandOf(b.id); return `<button class="opt ldo${b.id===it.bd?' on':''}" data-act="ldband" data-v="${b.id}" aria-pressed="${b.id===it.bd}"><b>${esc(q.full)}</b>${bandSty(b.id)==='loop'&&q.r? `<small>${esc(q.r)}</small>`: ''}</button>`; }).join('')}</div>`).join('')}
+    <p class="note">${BAND_HELP.has(it.ex)? 'This band helps you up. Spotter moves you to a lighter one as you get stronger.': 'Spotter moves you up a band when every set reaches the top of its reps.'}</p>`,()=>openLoad(id));
+  const O= it.ex==='jump_rope'? [{ad:'rope',w:(cfgOf(g,'rope')||{}).w||[]}]: addOpts(it.ex,g,d), cur=O.find(o=>o.ad===it.ad), one=it.ex==='jump_rope';
+  openSheet(`${head}<p class="lbl">${one? 'Which rope today': 'Added weight today'}</p><div class="chips" role="group" aria-label="${one? 'Which rope today': 'Added weight today'}"><button class="chip" data-act="ldadd" data-v="bw" aria-pressed="${!it.ad}">${one? 'Plain rope': 'Just you'}</button>${O.map(o=>`<button class="chip" data-act="ldadd" data-v="${o.ad}" aria-pressed="${it.ad===o.ad}">${one? 'Weighted rope': AD_N[o.ad]}</button>`).join('')}</div>
+    ${cur? `<div class="chips wts ldw" role="group" aria-label="How heavy">${cur.w.slice(0,40).map(w=>`<button class="chip" data-act="ldw" data-v="${w}" aria-pressed="${Math.abs(w-it.aw)<.01}">${esc(wS(w))}</button>`).join('')}</div>`: ''}
+    <p class="note">${one||ex.warm? 'What you pick is used here from now on.': `Spotter adds weight by itself once every set reaches ${bwTop(it.ex,15)} reps. Pick Just you to keep it to reps at ${esc(g.name)}.`}</p>`,()=>openLoad(id)); }
+// why something went up, for the day's reasons
+function upWhy(it){ const n=EX[it.ex].name, t=it.pg[1].replace('+',''); if(it.bd) return BAND_HELP.has(it.ex)? `${n} uses a lighter band today, so you do more of the work: you hit every rep last time.`: `${n} moves up to your ${bandShort(it.bd)}: you hit every rep last time.`;
+  if(it.ad&&it.aw>0&&!(+it.wt>0)) return /vest|belt|weights|plate/i.test(t)? `${n} adds weight today (${adTxt(it.ad,it.aw,it.ex)}): you hit every rep without it.`: `${n} goes up ${t} on the ${AD_N[it.ad].toLowerCase()}: you hit every rep last time.`;
+  return `${n} goes up ${t}: you hit every rep last time.`; }
+// the tip before the first set: a band or added weight that's new today, or a reminder of gear that helps here (GEAR_CUES)
+function gearCue(it,p,d){ if(doneOf(p,it)>0) return ''; const g=gearOf(d), up=it.pg&&it.pg[0]==='up';
+  if(up&&it.bd) return BAND_HELP.has(it.ex)? 'A lighter band today, so you do more of the work. Same form as before.': `A step up today: your ${bandShort(it.bd)}. Same form, fewer reps.`;
+  if(up&&it.ad&&it.aw>0&&!(+it.wt>0)) return `${wS(it.aw)} on today. Same form as before, just fewer reps.`;
+  const q=GEAR_CUES.find(([k,,L])=>L.includes(it.ex)&&hasEq(g,k)); return q? q[1]: ''; }
+// your pick is for today, and how this exercise is loaded at this place from now on
+function setLoad(id,ad,w){ const d=ui.date, it=itemsFor(d).find(x=>x.id===id), g=gearOf(d); if(!it) return; const M=S.mods[d]=S.mods[d]||{}, o= it.ex==='jump_rope'? {w:(cfgOf(g,'rope')||{}).w||[]}: addOpts(it.ex,g,d).find(x=>x.ad===ad);
+  M[id]=Object.assign({},M[id],ad==='bw'? {ad:'bw',aw:0}: {ad,aw:w||(o&&o.w[0])||0}); const A=S.loadoutInputModes=S.loadoutInputModes||{}, m=A[g.id]=A[g.id]||{}; m[it.ex]=ad; persist(); }
 
 /* ---------- calorie estimates, worked out on this device ----------
    kcal = MET x 3.5 x body weight in kg / 200 x active minutes. A MET is how hard a move is next to sitting still (2024 Adult
    Compendium); most cardio moves carry their own in the catalog (EX.met), lifts get one by type below. Only the time you're
    actually working counts, never the rests, so these run lower than a gym machine's screen and closer to the truth.
+   Weight you're wearing counts as body weight, and a weighted rope a little on top (loadLb and loadMet, loads.js).
    Off in Preferences (prof.showCalorieEstimates), and never shown in Teen Mode. */
 const calOn=p=>{ p=p||S.prof; return p.showCalorieEstimates!==0&&!teenOn(p); };
 const LIFT_MET={1:6,2:5,3:3.5};   // heavy barbell lifts; other big lifts; smaller muscles and core
@@ -15159,11 +15340,11 @@ const kcalOf=(met,sec,lb)=> met*3.5*((lb||S.body.lb||170)*KG)/200*(sec/60);
 // what a day's workout burned: in all, by part of the session, and by move. net leaves out what you'd have burned sitting still
 function burnDay(d){ const p=S.progress[d], o={kcal:0,net:0,min:0,parts:{warm:0,main:0,cardio:0,cool:0},moves:{}}; if(!p||!p.l) return o; let sec=0;
   const ph={}; for(const it of (planOf(d).L? itemsFor(d): [])) ph[it.id]=phaseOf(it);
-  for(const id in p.l) for(const x of p.l[id]){ if(!x||!didSet(x)||!EX[x.e]) continue; const s=workSec(x), m=metOf(x.e), k=kcalOf(m,s);
-    sec+=s; o.kcal+=k; o.net+=kcalOf(Math.max(0,m-1),s); const part=ph[id]||(BIDRE.test(id)? {w:'warm',c:'cardio',k:'cool'}[id[0]]: partOf(EX[x.e])); o.parts[part]+=k; o.moves[id]=(o.moves[id]||0)+k; }
+  for(const id in p.l) for(const x of p.l[id]){ if(!x||!didSet(x)||!EX[x.e]) continue; const s=workSec(x), m=metOf(x.e)*loadMet(x), lb=(S.body.lb||170)+loadLb(x), k=kcalOf(m,s,lb);
+    sec+=s; o.kcal+=k; o.net+=kcalOf(Math.max(0,m-1),s,lb); const part=ph[id]||(BIDRE.test(id)? {w:'warm',c:'cardio',k:'cool'}[id[0]]: partOf(EX[x.e])); o.parts[part]+=k; o.moves[id]=(o.moves[id]||0)+k; }
   o.min=sec/60; return o; }
 // the same for a workout that hasn't happened yet
-const burnPlan=items=>items.reduce((a,it)=>a+kcalOf(metOf(it.ex),it.sets*workSec({e:it.ex,...(exOf(it).type==='time'? {s:it.sec}: {r:it.reps})})),0);
+const burnPlan=items=>items.reduce((a,it)=>a+kcalOf(metOf(it.ex)*loadMet(it),it.sets*workSec({e:it.ex,...(exOf(it).type==='time'? {s:it.sec}: {r:it.reps})}),(S.body.lb||170)+loadLb(it)),0);
 const burnWeek=ws=>wkDates(ws).reduce((a,d)=>a+burnDay(d).kcal,0);
 // an estimate is never exact, so it's never shown as if it were
 const kcalTxt=k=> k<1? '0': `~${(k<100? Math.max(5,Math.round(k/5)*5): Math.round(k/10)*10).toLocaleString()}`;
@@ -15477,7 +15658,7 @@ function trainStats(history){ const st={workouts:0,sets:0,reps:0,lbs:0,prs:0,car
     for(const id in (p.l||{})) for(const x of p.l[id]){ const ex=x&&EX[x.e]; if(!ex||!didSet(x)) continue; n++; const ph=partOf(ex);
       if(ph==='cardio') sec+=x.s||0; else if(ph==='cool') cool++;
       if(ph!=='main'||ex.warm) continue; st.sets++; if(x.s==null){ st.reps+=xReps(x); st.lbs+=xLoad(x)*(ex.eq==='pair'?2:1); }
-      const k=x.e+(x.lv?'|lv':''), v=strengthOf(x); if(best[k]!=null&&v>best[k]+.01) beat.add(k); if(best[k]==null||v>best[k]) best[k]=v; }
+      const k=bestKey(x), v=strengthOf(x); if(best[k]!=null&&v>best[k]+.01) beat.add(k); if(best[k]==null||v>best[k]) best[k]=v; }
     st.prs+=beat.size; if(cool) st.cools++; if(p.fin||n>=3){ st.workouts++; const w=wkStart(d); wk[w]=(wk[w]||0)+1; } }
   const W=Object.keys(wk).sort(); st.weeks=W.length; let run=0; W.forEach((w,i)=>{ run= i&&daysBetween(W[i-1],w)===7? run+1: 1; st.run=Math.max(st.run,run); });
   st.cardio=Math.floor(sec/60); st.lbs=Math.round(st.lbs); return st; }
@@ -16469,6 +16650,7 @@ function coachNotes(d){
   // ready to progress: every planned rep done last time at today's weight
   if(!r.L.auto) for(const it of items){ if(exOf(it).warm||exOf(it).type!=='reps') continue; const ls=lastSession(it.ex,d); if(!ls) continue;
     const w= it.wt==='bw'? 0: +it.wt; if(ls.sets.length>=it.sets&&ls.sets.every(x=>x.r>=it.reps&&Math.abs((x.w||0)-w)<.01)){
+      const up=nextLoad(it,g,d); if(up){ notes.push(`You got every rep on ${exOf(it).name} last time. ${up}`); break; }
       const nw= w>0? nextWeight(w,g,it.ex): null;
       notes.push(nw? `You got every rep on ${exOf(it).name} last time. Try ${wDisp(nw)} today, or stay at ${wDisp(w)} and add a rep or two.`: `You got every rep on ${exOf(it).name} last time. Aim for one or two more reps per set today.`); break; } }
   const ws=wkStart(d), cf=curFocus(ws); if(cf&&cf!=='balanced') notes.push(`${FOCUS_OPTS[cf].n} focus this week, so a few of today's sets are extra.`);
@@ -16594,18 +16776,18 @@ function recoveryCard(d){ const P=recoveryPlan(d), B=dayBlocks(d,[],gearOf(d),{p
     <ul class="rwhy">${P.why.map(w=>`<li>${esc(w)}</li>`).join('')}<li>${esc(basics)}</li></ul>
     ${past?'':`<button class="btn go" data-act="recstart">${ico('check')}Start recovery</button>`}</section>`; }
 /* the plan for a day, in its parts: visual exercise cards with interactive phase tabs instead of a long dull list */
-function rxLine(it){ const ex=exOf(it), n=x=>`<b>${x}</b>`, side=isTwoSided(it)?' each side':isSingleSideAdapt(it.ex)?(S.prof.adaptSide==='l'?' (left side)':' (right side)'):'', wd=it.lv? `level ${it.lv}`: +it.wt>0&&!ex.warm? esc(loadTxt(it.ex,+it.wt)): '', w= !wd? (it.dl? `, dial ${it.dl}`: ''): ex.eq==='pair'&&!isSingleSideAdapt(it.ex)? ` at ${wd} each`: ex.eq==='one'? ` with one ${wd}`: ` at ${wd}`;
+function rxLine(it){ const ex=exOf(it), n=x=>`<b>${x}</b>`, side=isTwoSided(it)?' each side':isSingleSideAdapt(it.ex)?(S.prof.adaptSide==='l'?' (left side)':' (right side)'):'', wx=withTxt(it), wd=it.lv? `level ${it.lv}`: +it.wt>0&&!ex.warm&&!wx? esc(loadTxt(it.ex,+it.wt)): '', w= wx? ` · ${rangeHtml(it.bd? bandTxt(it.bd): wx)}`: !wd? (it.dl? `, dial ${it.dl}`: ''): ex.eq==='pair'&&!isSingleSideAdapt(it.ex)? ` at ${wd} each`: ex.eq==='one'? ` with one ${wd}`: ` at ${wd}`;
   const unitN= cardioIt(it)&&it.sets>1? ['round','rounds']: ['set','sets'];
   const amt= ex.type==='time'? (it.sec>=120? `${n(Math.round(it.sec/60*10)/10)} min`: `${n(it.sec)} sec`): `${n(it.reps)} ${it.reps===1?'rep':'reps'}`;
   return it.sets>1? `${n(it.sets)} ${unitN[1]} <i>×</i> ${amt}${side}${w}`: `${amt}${side}${w}`; }
 // compact card prescription badge: "3 × 6 · 15 lb" or "45 sec"
-function rxChip(it){ const ex=exOf(it), wd=it.lv? `Level ${it.lv}`: it.dl? `Dial ${it.dl}`: +it.wt>0&&!ex.warm? loadTxt(it.ex,+it.wt): '';
+function rxChip(it){ const ex=exOf(it), wx=withTxt(it), wd=wx? (it.bd? bandTxt(it.bd): wx): it.lv? `Level ${it.lv}`: it.dl? `Dial ${it.dl}`: +it.wt>0&&!ex.warm? loadTxt(it.ex,+it.wt): '';
   const amt= ex.type==='time'? (it.sec>=120? `${Math.round(it.sec/60*10)/10} min`: `${it.sec}s`): `${it.reps}`;
   const base= it.sets>1? `${it.sets} × ${amt}`: amt;
   return base + (wd? ` · ${wd}`: !ex.warm&&ex.eq==='bw'? ' · BW': ''); }
 // calm, non-pushy skill level-up banner when a bodyweight ladder tier's mastery target was cleanly met
 function skillReadyCards(d,items){ const g=gearOf(d), lim=limSet(d), p=S.progress[d]||{d:{}}, out=[];
-  for(const it of items){ const ex=exOf(it); if(!ex||!ex.tree||it.wt!=='bw'||doneOf(p,it)>0) continue;
+  for(const it of items){ const ex=exOf(it); if(!ex||!ex.tree||it.wt!=='bw'||it.ad||doneOf(p,it)>0) continue;
     if(ui.treeDismiss&&ui.treeDismiss[it.ex]===d) continue;
     const ev= it.treeUp? {state:'up',target:it.treeUp}: treeEval(it.ex,d,g,lim);
     if(ev.state==='up'&&ev.target&&EX[ev.target]&&!items.some(x=>x.ex===ev.target)){
@@ -16622,7 +16804,7 @@ function planList(d,items){ const NG=breakIn(d,items), parts=[]; for(const it of
   const rows=(ph,its)=>its.map((it,i)=>{ const ex=exOf(it), g=exGroup(it.ex), up=ph==='main'&&p0(d)? pgTag(it): '', side=isTwoSided(it)?'each side':isSingleSideAdapt(it.ex)?(S.prof.adaptSide==='l'?'left side':'right side'):+it.wt>0&&ex.eq==='pair'&&!ex.warm?'each hand':'';
     const ff=foldFrom(d,it.id), why=it.auto? 'swapped for your equipment': ff? `${S.fold[d].add.find(a=>a.id===it.id).bump?'extra set from':'from'} ${dayName(ff)}`: '';
     const tag= NG&&NG.first===it.id? '<em class="pg ngb">New gear</em>': up||(ph==='main'? `<span class="wgrp g-${g}">${({push:'Push',pull:'Pull',legs:'Legs',core:'Core'})[g]||''}</span>`: '');
-    return `<li><button class="mvr" data-guide="${it.ex}"><span class="wnum">${i+1}</span><span class="wcx"><b class="wname">${esc(ex.name)}</b><small class="wrx">${esc(rxChip(it))}${side?`, ${side}`:''}${why?`, ${esc(why)}`:''}</small></span>${tag}<i class="chev" aria-hidden="true">›</i></button></li>`; }).join('');
+    return `<li><button class="mvr" data-guide="${it.ex}"><span class="wnum">${i+1}</span><span class="wcx"><b class="wname">${esc(ex.name)}</b><small class="wrx">${rangeHtml(rxChip(it))}${side?`, ${side}`:''}${why?`, ${esc(why)}`:''}</small></span>${tag}<i class="chev" aria-hidden="true">›</i></button></li>`; }).join('');
   // every part side by side in one track, so they all share the height of the tallest: moving between them moves nothing below.
   // A part with more than five moves shows five and scrolls inside
   const many=parts.some(x=>x.its.length>5);
@@ -16869,14 +17051,14 @@ const finOn=(it,d)=> ui.fins&&ui.fins.id===it.id&&ui.fins.d===d? ui.fins: null;
 // what to finish with: a lighter weight you own, and the reps that cover what was left of the set
 function finOf(it,lg,d){ const t=lg.pr||it.reps, left=t-(lg.r||0); if(left<=0||!(lg.w>0)) return null;
   const own=ownW(it.ex,gearOf(d)).filter(v=>v<lg.w-.01); if(!own.length) return null; const w=liteW(it,lg,d)||own[own.length-1];
-  return {w, r:Math.max(left,Math.min(left*2,Math.round(left*lg.w/w)))}; }
+  return {w, r:Math.max(left,Math.min(left*2,Math.round(left*effW(it.ex,lg.w)/effW(it.ex,w))))}; }
 // the sets still to come at a lighter weight: reps worked out from the set just done, so they ask for the same effort
 // (about two reps left in the tank), between the plan's reps and six more than that, never over 20
-function litePlan(it,lg,w2){ const t=lg.pr||it.reps, est=lg.w*(1+((lg.r||0)+1)/30), r=Math.round(30*(est/w2-1)-2);
+function litePlan(it,lg,w2){ const t=lg.pr||it.reps, est=effW(it.ex,lg.w)*(1+((lg.r||0)+1)/30), r=Math.round(30*(est/effW(it.ex,w2)-1)-2);
   return Math.max(t,Math.min(t+6,20,r)); }
 // a lighter weight you own that should get you back to the target reps (the heaviest one that does, else the lightest)
 function liteW(it,lg,d){ if(!(lg.w>0)) return 0; const own=ownW(it.ex,gearOf(d)).filter(v=>v<lg.w-.01); if(!own.length) return 0;
-  const fit=own.filter(v=>repsAt(Math.max(1,lg.r||0),lg.w,v)>=it.reps); return fit.length? fit[fit.length-1]: own[own.length-1]; }
+  const fit=own.filter(v=>repsAt(Math.max(1,lg.r||0),effW(it.ex,lg.w),effW(it.ex,v))>=it.reps); return fit.length? fit[fit.length-1]: own[own.length-1]; }
 const tLab=()=> T.phase==='lead'? 'Get ready': T.paused? 'Paused': T.sw===1? 'Switch sides': T.sw? 'Other side': T.half? 'First side': '';
 const effChips=(it,fv)=>`<div class="seff"><span>Reps you had left</span><div class="chips sm" role="group" aria-label="Reps you had left at the end of ${esc(exOf(it).name)}">${[['e','4 or more'],['r','1 to 3'],['h','None']].map(([k,n])=>`<button class="chip" data-act="effort" data-ex="${it.ex}" data-v="${k}" aria-pressed="${fv===k}">${n}</button>`).join('')}</div></div>`;
 /* ---------- the timer: the number at the top middle of the card, and the card's border filling clockwise ----------
@@ -16911,7 +17093,9 @@ function statRow(it,p,d){ const F=finOn(it,d), twoS=isTwoSided(it); if(F) return
   const pl=+it.wt>0&&!X.warm&&platesOn(it.ex,d), w= +it.wt>0&&!X.warm? (pl? wDisp(plateSide(it.ex,+it.wt)): wDisp(+it.wt)).split(' '): null, many=!end&&!cele&&modesFor(it.ex).length>1;
   // two buttons in one tile: the label switches how this machine counts, the number opens it to change
   const nxm=many? modeNext(it.ex,gearOf(d)): '', mtile=(lab,val)=> many? `<div class="sxt sxt-m"><button class="mdsw" data-act="modecyc" data-id="${it.id}" aria-label="Counting by ${lab}. Tap to use ${nxm==='bw'?'time only':IMODES[nxm]}">${lab}${ico('swap')}</button><button class="mdv" data-act="modeopen" data-id="${it.id}" aria-label="${lab} ${String(val).replace(/<[^>]+>/g,' ')}. Tap to change it"><b>${val}</b></button></div>`: tile(lab,val);
-  const wt= it.lv? mtile('Pin / Level',String(it.lv)): it.dl? mtile('Dial + Time',String(it.dl)): w&&many? mtile(pl?'Plates/side':'Weight',`${w[0]}<span>${w[1]}</span>`): w? tile(X.eq==='pair'&&!isSingleSideAdapt(it.ex)? 'Each hand': 'Weight', `${w[0]}<span>${w[1]}</span>`): !X.warm&&X.eq==='band'? tile('Load','Band','w'): !X.warm&&X.eq!=='bw'&&!time? tile('Load','BW','w'): X.warm&&many? mtile('Time only','–'): '';
+  // a band, or what's added to your own weight: tap it to use another
+  const ldc=!end&&!cele&&loadable(it,gearOf(d),d), ldb=(lab,val,cls)=> ldc? `<button class="sxt sxt-l${cls?' '+cls:''}" data-act="loadopen" data-id="${it.id}" aria-label="${lab}: ${esc(withTxt(it)||'just you')}. Tap to change it"><small>${lab}<em>Change</em></small><b>${val}</b></button>`: tile(lab,val,cls), ldt=loadTile(it,ldb,ldc&&!X.warm);
+  const wt= ldt&&+it.wt>0? ldt: it.lv? mtile('Pin / Level',String(it.lv)): it.dl? mtile('Dial + Time',String(it.dl)): w&&many? mtile(pl?'Plates/side':'Weight',`${w[0]}<span>${w[1]}</span>`): w? tile(X.eq==='pair'&&!isSingleSideAdapt(it.ex)? 'Each hand': 'Weight', `${w[0]}<span>${w[1]}</span>`): ldt? ldt: !X.warm&&X.eq==='band'? tile('Load','Band','w'): !X.warm&&X.eq!=='bw'&&!time? tile('Load','BW','w'): X.warm&&many? mtile('Time only','–'): '';
   return `<div class="sxs" style="--n:${wt?3:2}">${setT}${amt}${wt}</div>`; }
 // the set you just did, to check while you rest: reps one tap away, the weight, and (after the last set) how it felt
 function setDone(it,p,E,d){ const lg=logOf(p,it,E.k); if(!lg) return ''; const X=exOf(it), reps=lg.s==null&&!X.warm, ask=doneOf(p,it)>=it.sets&&!X.warm, fv=((S.progress[d]||{}).f||{})[it.ex]||'';
@@ -16920,7 +17104,8 @@ function setDone(it,p,E,d){ const lg=logOf(p,it,E.k); if(!lg) return ''; const X
     +`<div class="sdh"><p><b>${it.sets>1? `${cardioIt(it)?'Round':'Set'} ${E.k+1} done`: 'Done'}</b>${reps? `<span>${P? `How many at ${esc(wDisp(P.w))}?`: `How many ${isTwoSided(it)?'reps each side':'reps'}?`}</span>`: ''}</p><button class="btn sm mint sdok" data-act="sdok">Confirm</button></div>`
     +(P? `<p class="sparts">${lg.r} at ${esc(wDisp(lg.w))}${lg.dp.map(y=>`, then ${y.r} at ${esc(wDisp(y.w))}`).join('')}</p>`: '');
   const wt= lg.lv? `Level ${lg.lv}`: lg.w>0? esc(loadTxt(it.ex,lg.w,d))+(lg.dp&&lg.dp.length? lg.dp.map(y=>`, then ${y.r} at ${esc(wDisp(y.w))}`).join(''): ''): '';
-  const body= reps? repPick(it,p,E,d,true)+(wt&&!P? `<p class="sdw"><span>${lg.lv?'Machine':'Weight'}</span><b>${wt}</b><button class="btn xs" data-act="qopen">Change</button></p>`: P? `<p class="sdw"><span>Weights</span><b>${[lg.w].concat(lg.dp.map(y=>y.w)).map(w=>esc(wDisp(w))).join(', ')}</b><button class="btn xs" data-act="qopen">Change</button></p>`: '')
+  const ld=lg.bd||lg.ad? loadTile(Object.assign({ex:it.ex},lg),(lab,val)=>`<span>${lab}</span><b>${val.replace('<span>',' ').replace('</span>','')}</b>`): '';
+  const body= reps? repPick(it,p,E,d,true)+(ld? `<p class="sdw">${ld}<button class="btn xs" data-act="qopen">Change</button></p>`: '')+(wt&&!P? `<p class="sdw"><span>${lg.lv?'Machine':'Weight'}</span><b>${wt}</b><button class="btn xs" data-act="qopen">Change</button></p>`: P? `<p class="sdw"><span>Weights</span><b>${[lg.w].concat(lg.dp.map(y=>y.w)).map(w=>esc(wDisp(w))).join(', ')}</b><button class="btn xs" data-act="qopen">Change</button></p>`: '')
     : `<p class="sdw"><span>Time</span><b>${lg.s!=null? lg.s+' sec': esc(setTxt(lg))}</b><button class="btn xs" data-act="qopen">Change</button></p>`;
   return `<div class="sdone">${head}${body}${ask? effChips(it,fv): ''}</div>`; }
 // between rounds of cardio: the same calm panel as a rest between sets, with what's next (the round is logged as timed;
@@ -16930,7 +17115,7 @@ function roundCard(it,p){ const n=doneOf(p,it), X=exOf(it), amt= X.type==='time'
 // every set done so far, to fix one that was missed
 function logList(it,p,d){ const n=doneOf(p,it), X=exOf(it), fv=((S.progress[d]||{}).f||{})[it.ex]||'';
   const rows=Array.from({length:n},(_,q)=>{ const lg=logOf(p,it,q)||{}, short= lg.s==null&&lg.pr&&xReps(lg)<lg.pr;
-    const what= lg.s!=null? `<b>${lg.s}</b><i>sec</i>${lg.dl?`<i class="at">dial ${lg.dl}</i>`:''}${lg.dm?`<i class="at">${distTxt(lg.dm)}</i>`:''}`: `<b>${lg.r||0}</b><i>${(lg.r||0)===1?'rep':'reps'}</i>${lg.lv?`<i class="at">level ${lg.lv}</i>`:lg.w>0?`<i class="at">${esc(loadTxt(it.ex,lg.w,d))}</i>`:''}${(lg.dp||[]).map(y=>`<i class="then">then ${y.r} at ${esc(wDisp(y.w))}</i>`).join('')}`;
+    const what= lg.s!=null? `<b>${lg.s}</b><i>sec</i>${lg.dl?`<i class="at">dial ${lg.dl}</i>`:''}${lg.dm?`<i class="at">${distTxt(lg.dm)}</i>`:''}`: `<b>${lg.r||0}</b><i>${(lg.r||0)===1?'rep':'reps'}</i>${lg.lv?`<i class="at">level ${lg.lv}</i>`:lg.w>0?`<i class="at">${esc(loadTxt(it.ex,lg.w,d))}</i>`:withTxt(lg)?`<i class="at">${esc(withTxt(lg))}</i>`:''}${(lg.dp||[]).map(y=>`<i class="then">then ${y.r} at ${esc(wDisp(y.w))}</i>`).join('')}`;
     return `<button class="slg${short?' short':''}" data-act="sedit" data-id="${it.id}" data-k="${q}" aria-label="${cardioIt(it)?'Round':'Set'} ${q+1}: ${esc(lg.s!=null? lg.s+' seconds': setTxt(lg))}. Tap to change"><span>${cardioIt(it)?'Round':'Set'} ${q+1}</span><span class="slv">${what}</span><em>Change</em></button>`; }).join('');
   return `<div class="sdone"><p class="sdh"><b>Your sets</b><span class="sdb"><button class="btn xs ghost" data-act="sclear" data-id="${it.id}">Clear all</button><button class="btn xs" data-act="logv" data-id="${it.id}">Done</button></span></p><div class="slgs">${rows}</div>${n>=it.sets&&!X.warm? effChips(it,fv): ''}</div>`; }
 // the main action at the bottom: the set button, Next when the sets are done, or what a running timer needs
@@ -17017,7 +17202,7 @@ function setLabel(it,done){ if(exOf(it).type==='time') return `Start set ${done+
 const CAL_CUE='Machine and cable weights vary by gym — pick a weight that leaves ~2 reps in reserve; Spotter locks onto your number after Set 1.';
 function calNote(it,p,d){ const ld=(NEED[it.ex]||{}).load; if((ld!=='stack'&&ld!=='mach')||it.lv) return '';
   if(doneOf(p,it)>0) return ''; return lastExp(it.ex,d)? '': CAL_CUE; }
-function skillCue(it,p,d){ const ex=exOf(it); if(!ex||!ex.tree||it.wt!=='bw'||doneOf(p,it)>0) return '';
+function skillCue(it,p,d){ const ex=exOf(it); if(!ex||!ex.tree||it.wt!=='bw'||it.ad||doneOf(p,it)>0) return '';
   const ev= it.treeUp? {state:'up',target:it.treeUp}: treeEval(it.ex,d,gearOf(d),limSet(d));
   if(ev.state==='up'&&ev.target&&EX[ev.target]) return `Ready for next step: ${EX[ev.target].name}. Open Swap anytime to try it.`;
   if(ev.state==='down'&&ev.target&&EX[ev.target]) return `Last session felt tough — ${EX[ev.target].name} is an easier step in Swap if you want cleaner reps.`;
@@ -17025,7 +17210,7 @@ function skillCue(it,p,d){ const ex=exOf(it); if(!ex||!ex.tree||it.wt!=='bw'||do
 function paneFor(it,items,p,d){
   const ex=exOf(it), timing=T&&T.id===it.id&&T.date===d, pane=ui.pane==='swap'? 'watch': ui.pane||'watch';
   const slow= it.pg&&/slow/.test(it.pg[1]||'')? (it.pg[0]==='down'? 'Much lighter today, so lower it slowly, about 3 seconds down. Slow reps keep it challenging.': 'Lower it slowly, about 3 seconds down. That keeps it hard until the next weight up is in reach.'): '';
-  const st=ex.steps||[], cue= posNote(it.ex)||riskNote(it.ex,d)||dampNote(d,it)||calNote(it,p,d)||skillCue(it,p,d)||slow||(it.gr==='legs'? `Easy on your legs after today's leg work, so ${ex.name.toLowerCase()} instead of running or jumping.`: '')||(st.length>1? st[1]: st[0]||'');
+  const st=ex.steps||[], cue= posNote(it.ex)||riskNote(it.ex,d)||dampNote(d,it)||calNote(it,p,d)||skillCue(it,p,d)||slow||gearCue(it,p,d)||(it.gr==='legs'? `Easy on your legs after today's leg work, so ${ex.name.toLowerCase()} instead of running or jumping.`: '')||(st.length>1? st[1]: st[0]||'');
   const E=ui.edit&&ui.edit.id===it.id? ui.edit: null, edOpen=!!E&&!E.auto, rest=!!R&&R.date===d&&!R.go&&!(T&&T.date===d)&&!R.up&&(R.paused||R.end-Date.now())>5000;
   // what takes the figure's place: the set editor, the set just done (while resting), or the list of sets done
   const fins=finOn(it,d), cele=celeOn(it,d), panel= cele||fins? '': edOpen? qEditor(it,p,E): rest&&E&&E.auto? setDone(it,p,E,d): rest&&R.same&&R.nid===it.id&&cardioIt(it)&&ui.logv!==it.id? roundCard(it,p): ui.logv===it.id&&doneOf(p,it)? logList(it,p,d): '';
@@ -17106,10 +17291,10 @@ function repNote(it,lg,E){ if(E.auto) return 'Logged as planned'; const g=gearOf
   if(lg.r>0&&lg.r<=it.reps-3) return `That's fine. Stay here until you hit ${it.reps}.`;
   if(lg.r===0) return 'No reps counted';
   return 'Logged'; }
-function qEditor(it,p,E){ const lg=logOf(p,it,E.k)||{}, timed=lg.s!=null, ws=wSteps(it,ui.date), hasW=!lg.lv&&(ws.length>1||ws[0]>0), dp=lg.dp||[], rl=isTwoSided(it)?'Reps each side':'Reps';
+function qEditor(it,p,E){ const lg=logOf(p,it,E.k)||{}, timed=lg.s!=null, ws=wSteps(it,ui.date), hasW=!lg.lv&&(ws.length>1||ws[0]>0), dp=lg.dp||[], rl=isTwoSided(it)?'Reps each side':'Reps', ldRow=!hasW&&loadSteps(it,lg,ui.date).length>1;
   const row=(lab,f,d,val,more,less,pi)=>{ const pa= pi!=null? ` data-p="${pi}"`: ''; return `<div class="qrow"><span>${lab}</span><span class="stepper"><button data-act="qadj" data-f="${f}" data-d="${-d}"${pa} aria-label="${less}">${PM(-1)}</button><output>${val}</output><button data-act="qadj" data-f="${f}" data-d="${d}"${pa} aria-label="${more}">${PM(1)}</button></span></div>`; };
   const wv=x=> x>0? loadTxt(it.ex,x,ui.date): 'None', rw=(o,pi)=> row(rl,'r',1,o.r,'One rep more','One rep less',pi)+(hasW? row('Weight','w',1,wv(o.w),'Heavier','Lighter',pi): '');
-  const main= timed? row('Time','s',5,tLen(lg.s),'More time','Less time')+(lg.dl? row('Dial','dl',1,lg.dl,'Higher','Lower')+row('Distance','dm',100,lg.dm? distTxt(lg.dm): 'Add','Further','Less far'): ''): rw(lg)+(lg.lv? row('Level','lv',1,lg.lv,'A level higher','A level lower'): '');
+  const main= timed? row('Time','s',5,tLen(lg.s),'More time','Less time')+(lg.dl? row('Dial','dl',1,lg.dl,'Higher','Lower')+row('Distance','dm',100,lg.dm? distTxt(lg.dm): 'Add','Further','Less far'): ''): rw(lg)+(lg.lv? row('Level','lv',1,lg.lv,'A level higher','A level lower'): '')+(ldRow? row(lg.bd? 'Band': 'Added','ld',1,lg.bd? esc((bandOf(lg.bd)||{}).n||'Band'): lg.ad&&lg.aw>0? esc(`${AD_N[lg.ad]} ${wS(lg.aw)}`): 'Just you',lg.bd? 'Next band up': 'More weight',lg.bd? 'Next band down': 'Less weight'): '');
   const parts= timed||!hasW? '': dp.map((x,q)=>`<div class="qpt dp"><p class="qpl"><b>Then, lighter${dp.length>1?` (${q+2})`:''}</b><button class="btn xs ghost" data-act="qpdel" data-p="${q}">Remove</button></p>${rw(x,q)}</div>`).join('')
     + (dp.length<3? `<button class="qadd" data-act="qpadd">${PM(1)}<span>${dp.length?'Switched weights again? Add another part':'Switched weights mid-set? Add the rest of the set'}</span></button>`: '');
   return `<div class="qedit" role="group" aria-label="${cardioIt(it)?'Round':'Set'} ${E.k+1}"><div class="qh"><p><b>${cardioIt(it)?'Round':'Set'} ${E.k+1}</b><small>${esc(repNote(it,lg,E))}</small></p><button class="btn xs ghost qnd" data-act="qdel">Not done</button></div>
@@ -17227,9 +17412,10 @@ function coldGuard(it,k,d){ const g=gearOf(d), lim=limSet(d), heat=['rec_sauna',
 
 /* ---------- finishing a workout: summary and personal bests ---------- */
 // (a level isn't a weight: bests on a numbered stack are only ever compared with each other)
-const logKind=x=> x.s!=null? 's': x.lv? 'l': x.w>0? 'w': 'r';
-const strengthOf=x=> x.s!=null? x.s: x.lv? x.lv*(1+x.r/30): x.w>0? x.w*(1+x.r/30): x.r;
-function bestBefore(exId,date,kd){ let b=0; for(const k in S.progress){ if(k>=date) continue; const l=S.progress[k].l; if(!l) continue; for(const id in l) for(const x of l[id]) if(x.e===exId&&(!kd||(logKind(x)==='l')===(kd==='l'))) b=Math.max(b,strengthOf(x)); } return b; }
+const logKind=x=> x.s!=null? 's': x.lv? 'l': x.w>0? 'w': x.bd? 'b': 'r';
+// (weight added to your own counts as the reps the set equals without it, so a vest is progress and never a step back)
+const strengthOf=x=> x.s!=null? x.s: x.lv||x.w>0||x.bd||x.ad? e1(x): x.r;
+function bestBefore(exId,date,kd){ let b=0; for(const k in S.progress){ if(k>=date) continue; const l=S.progress[k].l; if(!l) continue; for(const id in l) for(const x of l[id]) if(x.e===exId&&(!kd||(logKind(x)==='l')===(kd==='l')&&(logKind(x)==='b')===(kd==='b'))) b=Math.max(b,strengthOf(x)); } return b; }
 function daySummary(d){ const items=itemsFor(d), p=S.progress[d]||{d:{}}; let sets=0, reps=0, lbs=0; const rows=[], bests=[];
   for(const it of items){ const n=doneOf(p,it); if(!n) continue; const logs=[]; for(let k=0;k<n;k++) logs.push(logOf(p,it,k));
     if(!exOf(it).warm||!work(items).some(x=>!exOf(x).warm)) sets+=n; for(const x of logs){ reps+=xReps(x); lbs+=xLoad(x)*(exOf(it).eq==='pair'?2:1); }
@@ -17237,11 +17423,11 @@ function daySummary(d){ const items=itemsFor(d), p=S.progress[d]||{d:{}}; let se
       if(prev>0&&strengthOf(top)>prev+.01) bests.push({it,top,up:Math.round((strengthOf(top)/prev-1)*100)}); }
     rows.push({it,logs}); }
   return {items,p,sets,reps,lbs,rows,bests,total:setsOf(work(items))}; }
-const logTxt=(it,logs)=> logs[0].s!=null? logs.map(x=>x.s+' sec').join(', '): logs.some(x=>(x.dp&&x.dp.length)||x.lv)? logs.map(setTxt).join(', '): (()=>{ const ws=[...new Set(logs.map(x=>x.w))]; return ws.length===1? `${logs.map(x=>x.r).join(', ')} reps${ws[0]>0?' at '+wDisp(ws[0]):''}`: logs.map(x=>x.w>0? `${wDisp(x.w)} × ${x.r}`: `${x.r} reps`).join(', '); })();
+const logTxt=(it,logs)=> logs[0].s!=null? logs.map(x=>x.s+' sec').join(', ')+(withTxt(logs[0])? ` · ${withTxt(logs[0])}`: ''): logs.some(x=>(x.dp&&x.dp.length)||x.lv)||new Set(logs.map(withTxt)).size>1? logs.map(setTxt).join(', '): withTxt(logs[0])? `${logs.map(x=>x.r).join(', ')} reps · ${withTxt(logs[0])}`: (()=>{ const ws=[...new Set(logs.map(x=>x.w))]; return ws.length===1? `${logs.map(x=>x.r).join(', ')} reps${ws[0]>0?' at '+wDisp(ws[0]):''}`: logs.map(x=>x.w>0? `${wDisp(x.w)} × ${x.r}`: `${x.r} reps`).join(', '); })();
 /* the end of a workout, as a receipt: what you lifted, the numbers, each part of the session and what it burned, the bests
    you set, and the muscles it worked. Then the button, and everything you did below it to fix or rate. */
 function receipt(items,p,d){ const B=calOn()? burnDay(d): null, s=daySummary(d), mins=p.s? Math.max(1,workMins(p)): 0, v=p.v||loVol(items.filter(x=>doneOf(p,x))), top=Object.entries(v).filter(([m,x])=>MUSCLES[m]&&x>=.75).sort((a,b)=>b[1]-a[1]).slice(0,3);
-  const line=(l,r,c)=>`<li${c?` class="${c}"`:''}><span>${l}</span><i aria-hidden="true"></i><b>${r}</b></li>`, amt=x=>x.s!=null? `${x.s} sec`: x.lv? setTxt(x): `${x.w>0? `${wDisp(x.w)} × `:''}${x.r}${x.w>0?'':' reps'}`;
+  const line=(l,r,c)=>`<li${c?` class="${c}"`:''}><span>${l}</span><i aria-hidden="true"></i><b>${r}</b></li>`, amt=x=>x.s!=null? `${x.s} sec`: x.lv||withTxt(x)? setTxt(x): `${x.w>0? `${wDisp(x.w)} × `:''}${x.r}${x.w>0?'':' reps'}`;
   const parts=['warm','main','cardio','cool'].map(ph=>{ const L=items.filter(x=>phaseOf(x)===ph); if(!L.length) return ''; const m=ph==='main', n=m? setsOf(L): L.length, k=m? L.reduce((a,x)=>a+Math.min(x.sets,doneOf(p,x)),0): L.filter(x=>doneOf(p,x)>=x.sets).length, kc=B? B.parts[ph]: 0;
     return `<li ${phA(ph)}><span><u aria-hidden="true"></u>${m?'Lifting':PHN[ph]}</span><i aria-hidden="true"></i><b>${k>=n? (m? plural(n,'set'): 'Done'): `${k} of ${n}${m?' sets':''}`}${kc>=5? `, ${kcalTxt(kc)} kcal`: ''}</b></li>`; }).join('');
   return `<section class="rcp"><header><div><h2>${esc(dayTitle(d))}</h2><p>${esc(nice(d,{weekday:'short',month:'short',day:'numeric'}))}${mins? `, ${hmTxt(mins)}`: ''}</p></div>${top.length? `<span class="rcb" aria-hidden="true">${bodySVG(v,5)}</span>`: ''}</header>
@@ -17329,7 +17515,7 @@ function completeSet(id,secs,quiet){ ui.logv=null; ui.rested=null;
   if(!ex.warm&&!it.blk&&k===0) for(const x of items) if(x.id!==id&&!exOf(x).warm&&!x.blk){ const n=doneOf(p,x); if(n>0&&n<x.sets) damp(d,x); }
   // what was planned goes in too (reps, sets, rounds), so the next session can tell a short set or a stopped move from a full one
   const of= cardioIt(it)? {of:it.sets}: {};
-  setLog(d,it,k, ex.type==='time'? Object.assign({s:Math.round(secs!=null?secs:it.sec), ps:it.sec},it.dl?{dl:it.dl}:{},of): Object.assign({r:it.reps, w:it.wt==='bw'?0:+it.wt, pr:it.reps, ns:it.sets},it.lv?{lv:it.lv}:{},of));
+  setLog(d,it,k, ex.type==='time'? Object.assign({s:Math.round(secs!=null?secs:it.sec), ps:it.sec},it.dl?{dl:it.dl}:{},loadOf(it),of): Object.assign({r:it.reps, w:it.wt==='bw'?0:+it.wt, pr:it.reps, ns:it.sets},it.lv?{lv:it.lv}:{},loadOf(it),of));
   p.d[id]=k+1;
   if(!p.xt||p.xt.c!==id) xStart(d,id);
   const itemDone=p.d[id]>=it.sets, allDone=work(items).every(x=>doneOf(p,x)>=x.sets);
@@ -17545,7 +17731,7 @@ function wqHTML(){ const d=ui.date, items=itemsFor(d), p=S.progress[d]||{d:{}}, 
   const row=x=>{ const it=x.it, ex=exOf(it), st=x.st, n=doneOf(p,it), ph=phaseOf(it), head= last&&ph!==last? `<li class="wqs">${phPill(ph)}</li>`: ''; last=ph;
     const sub= st!=='done'&&n>0? `${n} of ${it.sets} ${cardioIt(it)?'rounds':'sets'} done`: rxChip(it);
     const lab=`${ex.name}. ${{cur:'Current',next:'Up next',todo:'Still to do',done:'Done'}[st]}. ${zoneOf(ex)}. ${sub}`;
-    return head+`<li data-id="${it.id}"><button class="wqr st-${st}" ${phA(ph)} data-act="wqgo" data-id="${it.id}" data-st="${st}" aria-label="${esc(lab)}"${st==='cur'?' aria-current="true"':''}><span class="wqi" aria-hidden="true">${x.ic}</span><span class="wqn"><b>${esc(ex.name)}</b><small>${esc(sub)}</small></span><span class="wqz">${esc(zoneOf(ex))}</span></button></li>`; };
+    return head+`<li data-id="${it.id}"><button class="wqr st-${st}" ${phA(ph)} data-act="wqgo" data-id="${it.id}" data-st="${st}" aria-label="${esc(lab)}"${st==='cur'?' aria-current="true"':''}><span class="wqi" aria-hidden="true">${x.ic}</span><span class="wqn"><b>${esc(ex.name)}</b><small>${rangeHtml(sub)}</small></span><span class="wqz">${esc(zoneOf(ex))}</span></button></li>`; };
   let now=null;
   for(const it of items){ const ph=phaseOf(it), full=doneOf(p,it)>=it.sets, num= ph==='main'? ++wn: 0, ic= full? '✓': num? String(num): ico({warm:'flame',cardio:'heart',cool:'leaf'}[ph]||'flame');
     if(cur&&it.id===cur.id&&!full) now={it,ic,st:'cur'}; else if(full) done.push({it,ic,st:'done'}); else left.push({it,ic,st:'todo'}); }
@@ -17694,7 +17880,7 @@ function loPreview(g,d){ const r=planOf(d); if(!r.L) return null; const keep=S.g
     if(a) matched.add(after.indexOf(a));
     if(!a) ch.push(['out',`${EX[b.ex].name} is skipped`,'Nothing here works the same muscles.']);
     else if(a.ex!==b.ex) ch.push(['swap',`${EX[b.ex].name} → ${EX[a.ex].name}`,`Uses what ${g.name} has.`]);
-    else if(a.wt!==b.wt){ const W=x=> x.wt==='bw'?'no weight':wDisp(+x.wt); ch.push(['wt',`${EX[a.ex].name}: ${W(b)} → ${W(a)}`, exOf(a).type==='reps'&&a.reps!==b.reps? `${a.reps} reps instead of ${b.reps}, so the effort stays about the same.`: `Uses what ${g.name} has.`]); } }
+    else if(a.wt!==b.wt||withTxt(a)!==withTxt(b)){ const W=x=>withTxt(x)||(x.wt==='bw'?'no weight':wDisp(+x.wt)); ch.push(['wt',`${EX[a.ex].name}: ${W(b)} → ${W(a)}`, exOf(a).type==='reps'&&a.reps!==b.reps? `${a.reps} reps instead of ${b.reps}, so the effort stays about the same.`: `Uses what ${g.name} has.`]); } }
   return {name:r.L.name,ch}; }
 /* ----- the list of equipment -----
    Every category is a header you can tap (how many of it you have, then a chevron) with its pieces under it: rows for the ones with
@@ -17999,10 +18185,10 @@ const badgeSVG=b=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[b
 // your best set on each exercise, by estimated strength (Epley) or most reps or seconds
 function bestLifts(){ const B={};
   for(const d of Object.keys(S.progress).sort()){ const l=S.progress[d].l; if(!l) continue;
-    for(const id in l) for(const x of l[id]){ if(!EX[x.e]||EX[x.e].warm) continue; const s=strengthOf(x), bk=x.e+(x.lv?'|lv':''), b=B[bk];
+    for(const id in l) for(const x of l[id]){ if(!EX[x.e]||EX[x.e].warm) continue; const s=strengthOf(x), bk=bestKey(x), b=B[bk];
       if(!b){ B[bk]={e:x.e,x,d,s,first:s,ups:0}; } else if(s>b.s+.01){ b.x=x; b.d=d; b.s=s; b.ups++; } } }
   return Object.values(B).sort((a,b)=>b.d.localeCompare(a.d)); }
-const bestTxt=x=> x.lv? `Level ${x.lv} × ${x.r}`: x.s!=null? `${x.s} sec`: x.w>0? `${wDisp(x.w)} × ${x.r}`: `${x.r} reps`;
+const bestTxt=x=> x.lv? `Level ${x.lv} × ${x.r}`: x.s!=null? `${x.s} sec`: x.w>0? `${wDisp(x.w)} × ${x.r}`: `${x.r} reps${withTxt(x)? ` · ${withTxt(x)}`: ''}`;
 /* ---------- Progress: how consistent you've been, and whether you're getting stronger ---------- */
 // each week of the month: one square per planned workout (done, missed, today or still to come), plus any extra workouts
 function monthWeeks(a,b,L){ const today=todayISO(), out=[];
@@ -18013,14 +18199,16 @@ function monthWeeks(a,b,L){ const today=todayISO(), out=[];
 // new personal bests set during a month (one per exercise per day)
 function monthBests(a,b){ const best={}, hits=new Set();
   for(const d of Object.keys(S.progress).sort()){ if(d>b) break; const l=S.progress[d].l; if(!l) continue;
-    for(const id in l) for(const x of l[id]){ if(!EX[x.e]||EX[x.e].warm||!didSet(x)) continue; const v=strengthOf(x);
-      if(best[x.e]!=null&&v>best[x.e]+.01&&d>=a) hits.add(x.e+d); if(best[x.e]==null||v>best[x.e]) best[x.e]=v; } }
+    for(const id in l) for(const x of l[id]){ if(!EX[x.e]||EX[x.e].warm||!didSet(x)) continue; const v=strengthOf(x), k=bestKey(x);
+      if(best[k]!=null&&v>best[k]+.01&&d>=a) hits.add(x.e+d); if(best[k]==null||v>best[k]) best[k]=v; } }
   return hits.size; }
 // your best set each session, per exercise, for the lifts you've done at least twice
 function liftTrends(){ const T={};
   for(const d of Object.keys(S.progress).sort()){ const l=S.progress[d].l; if(!l) continue; const day={};
     for(const id in l) for(const x of l[id]){ if(!EX[x.e]||EX[x.e].warm||!didSet(x)) continue; const v=strengthOf(x); if(!day[x.e]||v>day[x.e].s) day[x.e]={s:v,x}; }
     for(const e in day) (T[e]=T[e]||{e,pts:[]}).pts.push({d,s:day[e].s,x:day[e].x}); }
+  // (only the sessions counted the way the last one was: a level isn't a weight, and a band isn't just reps)
+  for(const t of Object.values(T)){ const k=bestKey(t.pts[t.pts.length-1].x); t.pts=t.pts.filter(q=>bestKey(q.x)===k); }
   return Object.values(T).filter(t=>t.pts.length>=2).map(t=>{ const f=t.pts[0], bst=t.pts.reduce((p,q)=>q.s>p.s?q:p); return Object.assign(t,{first:f,best:bst,up:bst.s/f.s-1}); })
     .sort((p,q)=>(q.up>.005)-(p.up>.005)||q.pts.length-p.pts.length||q.up-p.up); }
 const spark=pts=>{ const vs=pts.slice(-10).map(p=>p.s), lo=Math.min(...vs), hi=Math.max(...vs), r=hi-lo||1, n=vs.length;
@@ -18432,11 +18620,11 @@ function foodTargets(d){ const b=S.body, p=S.prof, kg=b.lb*KG, cm=b.hIn*2.54, ag
 /* ----- the page ----- */
 /* your lifts: the best set on each lift at the start and lately, so progress reads as real weights and reps.
    Weighted lifts show the change in estimated strength (weight and reps folded into one number); bodyweight moves show reps. */
-function liftRows(){ const H=exHist(), best=hh=>hh.flatMap(x=>x.sets).filter(didSet).reduce((p,q)=>!p||(q.w>0? e1(q)>e1(p): xReps(q)>xReps(p))? q: p, null);
-  return Object.keys(H).filter(k=>EX[k]&&EX[k].type==='reps'&&!EX[k].warm&&H[k].length>=2).map(k=>{ const h=H[k], a=best([h[h.length-1]]), b=best(h.slice(0,3)); if(!a||!b) return null;
-    const wt=a.w>0&&b.w>0, rel= wt? e1(b)/e1(a)-1: xReps(b)/Math.max(1,xReps(a))-1; return {k,a,b,wt,rel,n:h.length}; }).filter(Boolean)
+function liftRows(){ const H=exHist(), best=hh=>hh.flatMap(x=>x.sets).filter(didSet).reduce((p,q)=>!p||(q.w>0||q.ad||q.bd? e1(q)>e1(p): xReps(q)>xReps(p))? q: p, null);
+  return Object.keys(H).filter(k=>EX[k]&&EX[k].type==='reps'&&!EX[k].warm&&H[k].length>=2).map(k=>{ const h=H[k], a=best([h[h.length-1]]), b=best(h.slice(0,3)); if(!a||!b||!a.bd!==!b.bd) return null;
+    const wt=(a.w>0&&b.w>0)||!!a.bd||!!(a.ad||b.ad), rel= wt? e1(b)/e1(a)-1: xReps(b)/Math.max(1,xReps(a))-1; return {k,a,b,wt,rel,n:h.length}; }).filter(Boolean)
     .sort((x,y)=>y.rel-x.rel||y.n-x.n).slice(0,6); }
-const setTxtS=x=> x.w>0? `${wDisp(x.w)} × ${xReps(x)}`: plural(xReps(x),'rep');
+const setTxtS=x=> x.w>0? `${wDisp(x.w)} × ${xReps(x)}`: plural(xReps(x),'rep')+(withTxt(x)? ` · ${withTxt(x)}`: '');
 
 /* ---------- missed days ----------
    A planned workout that didn't happen is never just dropped. Its most important moves are folded into the next
@@ -19611,6 +19799,7 @@ document.addEventListener('click',e=>{
       const pi=t.dataset.p, o= pi!=null&&lg.dp&&lg.dp[+pi]? (lg.dp=lg.dp.map(y=>Object.assign({},y)))[+pi]: lg;
       if(f==='r') o.r=Math.max(0,Math.min(100,o.r+dd)); else if(f==='s') o.s=tStep(o.s,dd,0,TMAX);
       else if(f==='lv') o.lv=Math.max(1,Math.min(LV_MAX,(o.lv||1)+dd)); else if(f==='dl') o.dl=Math.max(1,Math.min(DIAL_MAX,(o.dl||5)+dd));
+      else if(f==='ld') stepLoad(it,o,ui.date,dd);
       else if(f==='dm'){ const last=lastDist(it.ex,ui.date,o.s); o.dm=Math.max(0,Math.min(100000,(o.dm||(dd>0&&last? last.dm-dd: 0))+dd)); if(!o.dm) delete o.dm; }
       else { const ws=wSteps(it,ui.date), w0=o.w; let i=ws.findIndex(w=>Math.abs(w-o.w)<.01); if(i<0) i=ws.filter(w=>w<o.w).length-(dd>0?1:0); o.w=ws[Math.max(0,Math.min(ws.length-1,i+dd))];
         // a lighter (or heavier) weight for the part done after switching: its reps follow, so the work it covers stays the same
@@ -19618,6 +19807,7 @@ document.addEventListener('click',e=>{
       lg.fx=1; setLog(ui.date,it,E.k,lg); E.auto=0;
       // the same for a level or a dial: the sets still to come follow the one just done
       if((f==='lv'||f==='dl')&&E.k===doneOf(p,it)-1&&doneOf(p,it)<it.sets){ const m=S.mods[ui.date]=S.mods[ui.date]||{}; m[it.id]=Object.assign({},m[it.id],{[f]:o[f]}); }
+      if(f==='ld'&&E.k===doneOf(p,it)-1&&doneOf(p,it)<it.sets){ const m=S.mods[ui.date]=S.mods[ui.date]||{}, q=Object.assign({},m[it.id]); delete q.bd; delete q.ad; delete q.aw; m[it.id]=Object.assign(q,o.bd? {bd:o.bd}: o.ad? {ad:o.ad,aw:o.aw}: {ad:'bw'}); }
       // the weight of the set just done changed with sets still to go: they move to it, with reps that keep them as hard
       if(f==='w'&&pi==null&&E.k===doneOf(p,it)-1&&doneOf(p,it)<it.sets&&lg.w>0){ const m=S.mods[ui.date]=S.mods[ui.date]||{}, nl=logOf(p,it,E.k);
         m[it.id]=Object.assign({},m[it.id],{wt:String(lg.w)}, lg.w<(+it.wt||0)? {reps:litePlan(it,nl,lg.w)}: {}); }
@@ -19627,6 +19817,11 @@ document.addEventListener('click',e=>{
     // the label on the target tile: one tap and the machine counts the next way it can. The number under it opens the sheet
     case 'modecyc': modeCycle(id); break;
     case 'modeopen': openMode(id); break;
+    // the band, or what's added to your own weight (loads.js)
+    case 'loadopen': openLoad(id); break;
+    case 'ldband': { const d=ui.date, M=S.mods[d]=S.mods[d]||{}; M[ui.loadId]=Object.assign({},M[ui.loadId],{bd:t.dataset.v}); persist(); render(); reSheet(()=>openLoad(ui.loadId)); } break;
+    case 'ldadd': setLoad(ui.loadId,t.dataset.v); render(); reSheet(()=>openLoad(ui.loadId)); break;
+    case 'ldw': { const it=itemsFor(ui.date).find(x=>x.id===ui.loadId); if(it&&it.ad){ setLoad(ui.loadId,it.ad,+t.dataset.v); render(); reSheet(()=>openLoad(ui.loadId)); } } break;
     case 'modeset': if(modeSet(ui.modeId,t.dataset.v)) reSheet(()=>openMode(ui.modeId)); break;
     case 'modeadj': modeStep(ui.modeId,+t.dataset.d); persist(); render(); reSheet(()=>openMode(ui.modeId)); break;
     // the reps you got, from the chips under a set just done; two or more short with sets to go: offer a lighter weight

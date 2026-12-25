@@ -574,6 +574,7 @@ main:has(#main>.impact){padding-bottom:calc(var(--tabh) + env(safe-area-inset-bo
 @media(min-width:900px){:root .slots{grid-template-columns:repeat(3,minmax(0,1fr))}:root .eqb>.slots:first-child>.slot:nth-child(3),:root .bnl>.slot:nth-child(3){border-top:0}}
 /* setup sheets */
 .gsb{padding-bottom:6px}
+.nw{white-space:nowrap}
 :root .gsb>.lbl{margin:20px 0 9px}
 :root .gsb>.lbl:first-child{margin-top:6px}
 .gsb>.lbl small{display:block;margin:2px 0 0;font-weight:500;font-size:13px;color:var(--mut)}
@@ -597,6 +598,11 @@ main:has(#main>.impact){padding-bottom:calc(var(--tabh) + env(safe-area-inset-bo
 :root .gsc .btn{grid-column:1/-1}
 :root .gsd{margin:14px 0 0;padding:12px 0;border:0;background:none;box-shadow:inset 0 1px 0 var(--hair),inset 0 -1px 0 var(--hair)}
 :root .gsoff{color:var(--mut)}
+/* which band or added weight, in a workout */
+.ldl{display:grid;margin:2px 0 6px}
+:root .ldl .ldo{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:50px;text-align:left}
+:root .shin .ldo small{display:block;margin:0;flex:none;color:var(--mut)}
+:root .ldw{margin-top:12px}
 :root .pfields .pf:first-child{border-top:0;box-shadow:none}:root .pfields .pf>b,:root .pfields .setl>span:first-child{font-size:15.5px;font-weight:650}
 @media(min-width:900px){:root .slots{grid-template-columns:repeat(3,minmax(0,1fr))}}
 :root .lohero{border:1px solid var(--edge)}
@@ -615,6 +621,9 @@ main:has(#main>.impact){padding-bottom:calc(var(--tabh) + env(safe-area-inset-bo
 #ses .mdv b{display:flex;align-items:baseline;gap:4px;font-family:var(--disp);font-stretch:var(--dstr);font-weight:800;font-size:25px;line-height:1;font-variant-numeric:tabular-nums;color:var(--ink)}
 #ses .mdv b span{font-family:var(--body);font-size:13px;font-weight:700;color:var(--mut)}
 @media(max-height:700px){#ses .mdv b{font-size:22px}#ses .mdsw{min-height:24px}}
+/* the load tile: which band, or what's added to your own weight. A band's range sits under its name */
+#ses .sxt.bnd>b{flex-direction:column;align-items:center;gap:3px;font-size:clamp(15px,17cqw,21px);line-height:1.02;overflow-wrap:anywhere}
+#ses .sxt.bnd>b span{font-size:12.5px;line-height:1;white-space:nowrap}
 #ses .xkc{position:absolute;left:8px;top:-26px;height:20px;line-height:20px;font-size:13px;font-weight:650;color:color-mix(in srgb,var(--ov) 62%,transparent);font-variant-numeric:tabular-nums;pointer-events:none;white-space:nowrap}
 @media(orientation:landscape) and (max-height:520px){#ses .xkc{top:-23px}}
 /* the receipt */

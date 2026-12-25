@@ -26,7 +26,7 @@ function trainStats(history){ const st={workouts:0,sets:0,reps:0,lbs:0,prs:0,car
     for(const id in (p.l||{})) for(const x of p.l[id]){ const ex=x&&EX[x.e]; if(!ex||!didSet(x)) continue; n++; const ph=partOf(ex);
       if(ph==='cardio') sec+=x.s||0; else if(ph==='cool') cool++;
       if(ph!=='main'||ex.warm) continue; st.sets++; if(x.s==null){ st.reps+=xReps(x); st.lbs+=xLoad(x)*(ex.eq==='pair'?2:1); }
-      const k=x.e+(x.lv?'|lv':''), v=strengthOf(x); if(best[k]!=null&&v>best[k]+.01) beat.add(k); if(best[k]==null||v>best[k]) best[k]=v; }
+      const k=bestKey(x), v=strengthOf(x); if(best[k]!=null&&v>best[k]+.01) beat.add(k); if(best[k]==null||v>best[k]) best[k]=v; }
     st.prs+=beat.size; if(cool) st.cools++; if(p.fin||n>=3){ st.workouts++; const w=wkStart(d); wk[w]=(wk[w]||0)+1; } }
   const W=Object.keys(wk).sort(); st.weeks=W.length; let run=0; W.forEach((w,i)=>{ run= i&&daysBetween(W[i-1],w)===7? run+1: 1; st.run=Math.max(st.run,run); });
   st.cardio=Math.floor(sec/60); st.lbs=Math.round(st.lbs); return st; }

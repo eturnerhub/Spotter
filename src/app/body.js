@@ -138,8 +138,8 @@ function foodTargets(d){ const b=S.body, p=S.prof, kg=b.lb*KG, cm=b.hIn*2.54, ag
 /* ----- the page ----- */
 /* your lifts: the best set on each lift at the start and lately, so progress reads as real weights and reps.
    Weighted lifts show the change in estimated strength (weight and reps folded into one number); bodyweight moves show reps. */
-function liftRows(){ const H=exHist(), best=hh=>hh.flatMap(x=>x.sets).filter(didSet).reduce((p,q)=>!p||(q.w>0? e1(q)>e1(p): xReps(q)>xReps(p))? q: p, null);
-  return Object.keys(H).filter(k=>EX[k]&&EX[k].type==='reps'&&!EX[k].warm&&H[k].length>=2).map(k=>{ const h=H[k], a=best([h[h.length-1]]), b=best(h.slice(0,3)); if(!a||!b) return null;
-    const wt=a.w>0&&b.w>0, rel= wt? e1(b)/e1(a)-1: xReps(b)/Math.max(1,xReps(a))-1; return {k,a,b,wt,rel,n:h.length}; }).filter(Boolean)
+function liftRows(){ const H=exHist(), best=hh=>hh.flatMap(x=>x.sets).filter(didSet).reduce((p,q)=>!p||(q.w>0||q.ad||q.bd? e1(q)>e1(p): xReps(q)>xReps(p))? q: p, null);
+  return Object.keys(H).filter(k=>EX[k]&&EX[k].type==='reps'&&!EX[k].warm&&H[k].length>=2).map(k=>{ const h=H[k], a=best([h[h.length-1]]), b=best(h.slice(0,3)); if(!a||!b||!a.bd!==!b.bd) return null;
+    const wt=(a.w>0&&b.w>0)||!!a.bd||!!(a.ad||b.ad), rel= wt? e1(b)/e1(a)-1: xReps(b)/Math.max(1,xReps(a))-1; return {k,a,b,wt,rel,n:h.length}; }).filter(Boolean)
     .sort((x,y)=>y.rel-x.rel||y.n-x.n).slice(0,6); }
-const setTxtS=x=> x.w>0? `${wDisp(x.w)} × ${xReps(x)}`: plural(xReps(x),'rep');
+const setTxtS=x=> x.w>0? `${wDisp(x.w)} × ${xReps(x)}`: plural(xReps(x),'rep')+(withTxt(x)? ` · ${withTxt(x)}`: '');

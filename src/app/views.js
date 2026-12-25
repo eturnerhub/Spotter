@@ -134,10 +134,10 @@ const badgeSVG=b=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[b
 // your best set on each exercise, by estimated strength (Epley) or most reps or seconds
 function bestLifts(){ const B={};
   for(const d of Object.keys(S.progress).sort()){ const l=S.progress[d].l; if(!l) continue;
-    for(const id in l) for(const x of l[id]){ if(!EX[x.e]||EX[x.e].warm) continue; const s=strengthOf(x), bk=x.e+(x.lv?'|lv':''), b=B[bk];
+    for(const id in l) for(const x of l[id]){ if(!EX[x.e]||EX[x.e].warm) continue; const s=strengthOf(x), bk=bestKey(x), b=B[bk];
       if(!b){ B[bk]={e:x.e,x,d,s,first:s,ups:0}; } else if(s>b.s+.01){ b.x=x; b.d=d; b.s=s; b.ups++; } } }
   return Object.values(B).sort((a,b)=>b.d.localeCompare(a.d)); }
-const bestTxt=x=> x.lv? `Level ${x.lv} × ${x.r}`: x.s!=null? `${x.s} sec`: x.w>0? `${wDisp(x.w)} × ${x.r}`: `${x.r} reps`;
+const bestTxt=x=> x.lv? `Level ${x.lv} × ${x.r}`: x.s!=null? `${x.s} sec`: x.w>0? `${wDisp(x.w)} × ${x.r}`: `${x.r} reps${withTxt(x)? ` · ${withTxt(x)}`: ''}`;
 /* ---------- Progress: how consistent you've been, and whether you're getting stronger ---------- */
 // each week of the month: one square per planned workout (done, missed, today or still to come), plus any extra workouts
 function monthWeeks(a,b,L){ const today=todayISO(), out=[];
@@ -148,14 +148,16 @@ function monthWeeks(a,b,L){ const today=todayISO(), out=[];
 // new personal bests set during a month (one per exercise per day)
 function monthBests(a,b){ const best={}, hits=new Set();
   for(const d of Object.keys(S.progress).sort()){ if(d>b) break; const l=S.progress[d].l; if(!l) continue;
-    for(const id in l) for(const x of l[id]){ if(!EX[x.e]||EX[x.e].warm||!didSet(x)) continue; const v=strengthOf(x);
-      if(best[x.e]!=null&&v>best[x.e]+.01&&d>=a) hits.add(x.e+d); if(best[x.e]==null||v>best[x.e]) best[x.e]=v; } }
+    for(const id in l) for(const x of l[id]){ if(!EX[x.e]||EX[x.e].warm||!didSet(x)) continue; const v=strengthOf(x), k=bestKey(x);
+      if(best[k]!=null&&v>best[k]+.01&&d>=a) hits.add(x.e+d); if(best[k]==null||v>best[k]) best[k]=v; } }
   return hits.size; }
 // your best set each session, per exercise, for the lifts you've done at least twice
 function liftTrends(){ const T={};
   for(const d of Object.keys(S.progress).sort()){ const l=S.progress[d].l; if(!l) continue; const day={};
     for(const id in l) for(const x of l[id]){ if(!EX[x.e]||EX[x.e].warm||!didSet(x)) continue; const v=strengthOf(x); if(!day[x.e]||v>day[x.e].s) day[x.e]={s:v,x}; }
     for(const e in day) (T[e]=T[e]||{e,pts:[]}).pts.push({d,s:day[e].s,x:day[e].x}); }
+  // (only the sessions counted the way the last one was: a level isn't a weight, and a band isn't just reps)
+  for(const t of Object.values(T)){ const k=bestKey(t.pts[t.pts.length-1].x); t.pts=t.pts.filter(q=>bestKey(q.x)===k); }
   return Object.values(T).filter(t=>t.pts.length>=2).map(t=>{ const f=t.pts[0], bst=t.pts.reduce((p,q)=>q.s>p.s?q:p); return Object.assign(t,{first:f,best:bst,up:bst.s/f.s-1}); })
     .sort((p,q)=>(q.up>.005)-(p.up>.005)||q.pts.length-p.pts.length||q.up-p.up); }
 const spark=pts=>{ const vs=pts.slice(-10).map(p=>p.s), lo=Math.min(...vs), hi=Math.max(...vs), r=hi-lo||1, n=vs.length;

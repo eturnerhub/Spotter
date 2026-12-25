@@ -346,13 +346,13 @@ function treePrevValid(id,g,lim){ const m=treeMeta(id); if(!m) return null;
 function treeMastered(id,d){ const ex=EX[id], u=ex&&ex.unlock; if(!u||typeof exHist!=='function') return false;
   const hist=(exHist()[id]||[]).filter(h=>h.d<d); if(!hist.length) return false;
   const needSets=u.sets||3;
-  const clean=h=>!!(h&&h.f!=='h'&&!h.miss&&(u.sec? h.sets.filter(x=>(x.s||0)>=u.sec).length>=needSets: h.sets.filter(x=>xReps(x)>=(u.reps||10)).length>=needSets));
+  const clean=h=>!!(h&&h.f!=='h'&&!h.miss&&(u.sec? h.sets.filter(x=>(x.s||0)>=u.sec).length>=needSets: h.sets.filter(x=>eqReps(x)>=(u.reps||10)).length>=needSets));
   if(!clean(hist[0])) return false;
   return hist[0].f==='e' || (hist.length>=2 && clean(hist[1])); }
 // did the user struggle on this non-loaded bodyweight skill (Hard, missed sets, or 2+ reps / 10+ sec short)?
 function treeStruggled(id,d){ const ex=EX[id]; if(!ex||!ex.tree||typeof lastExp!=='function') return false;
   const H=lastExp(id,d); if(!H) return false;
-  if(H.sets.some(x=>(x.w||0)>0)) return false; // loaded sets scale by weight, not bodyweight tier
+  if(H.sets.some(x=>(x.w||0)>0||x.aw>0)) return false; // loaded sets scale by weight, not bodyweight tier
   if(H.f==='h'||H.miss>0) return true;
   if(ex.type==='time') return H.sets.some(x=>x.ps&&(x.s||0)<=x.ps-10);
   return H.sets.some(x=>x.pr&&xReps(x)<=x.pr-2); }
@@ -547,7 +547,7 @@ function mkItem(it){
     sets:Math.min(10,Math.max(1,Math.round(+it.sets)||ex.def.sets)), wt: noLoad? 'bw': (w==='bw'||(+w>0&&+w<=600)? w: ex.def.wt)};
   if(+it.lv>=1&&(NEED[it.ex]||{}).load){ o.lv=Math.min(LV_MAX,Math.round(+it.lv)); o.wt='bw'; }
   if(ex.type==='time') o.sec=Math.min(TMAX,Math.max(5,Math.round(+it.sec)||ex.def.sec)); else o.reps=Math.min(50,Math.max(1,Math.round(+it.reps)||ex.def.reps));
-  return o;
+  return keepLoad(it,o);
 }
 const normItems=a=>(Array.isArray(a)?a:[]).filter(it=>it&&EX[it.ex]).slice(0,20).map(mkItem);
 function ethanPlan(){
@@ -640,7 +640,7 @@ function sanitize(d){
   if(d.subs&&typeof d.subs==='object') for(const k in d.subs){ if(!DATERE.test(k)||daysBetween(k,today)>60) continue; const o={}; for(const id in d.subs[k]) if(okId(id)&&EX[d.subs[k][id]]) o[id]=d.subs[k][id]; if(Object.keys(o).length) s.subs[k]=o; }
   if(d.mods&&typeof d.mods==='object') for(const k in d.mods){ if(!DATERE.test(k)||daysBetween(k,today)>60) continue; const o={};
     for(const id in d.mods[k]){ const v=d.mods[k][id]; if(!okId(id)||!v||typeof v!=='object') continue;
-      if(v.skip) o[id]={skip:1}; else { const r={}; if(+v.sets) r.sets=Math.min(10,Math.max(1,Math.round(+v.sets))); if(+v.reps) r.reps=Math.min(50,Math.max(1,Math.round(+v.reps))); if(+v.sec) r.sec=Math.min(TMAX,Math.max(5,Math.round(+v.sec))); if(+v.wt>0&&+v.wt<=600) r.wt=String(+v.wt); else if(v.wt==='bw') r.wt='bw'; if(+v.lv>=1) r.lv=Math.min(LV_MAX,Math.round(+v.lv)); if(+v.dl>=1) r.dl=Math.min(DIAL_MAX,Math.round(+v.dl)); if(Object.keys(r).length){ if(MUSCLES[v.damp]) r.damp=v.damp; o[id]=r; } } }
+      if(v.skip) o[id]={skip:1}; else { const r={}; if(+v.sets) r.sets=Math.min(10,Math.max(1,Math.round(+v.sets))); if(+v.reps) r.reps=Math.min(50,Math.max(1,Math.round(+v.reps))); if(+v.sec) r.sec=Math.min(TMAX,Math.max(5,Math.round(+v.sec))); if(+v.wt>0&&+v.wt<=600) r.wt=String(+v.wt); else if(v.wt==='bw') r.wt='bw'; if(+v.lv>=1) r.lv=Math.min(LV_MAX,Math.round(+v.lv)); if(+v.dl>=1) r.dl=Math.min(DIAL_MAX,Math.round(+v.dl)); keepLoad(v,r); if(v.ad==='bw') r.ad='bw'; if(Object.keys(r).length){ if(MUSCLES[v.damp]) r.damp=v.damp; o[id]=r; } } }
     if(Object.keys(o).length) s.mods[k]=o; }
   // the day's exercises in the order you put them (the pulled-down list, or "Station taken — do next")
   if(d.order&&typeof d.order==='object') for(const k in d.order){ if(!DATERE.test(k)||daysBetween(k,today)>60||!Array.isArray(d.order[k])) continue;
@@ -711,7 +711,7 @@ function sanitize(d){
     const o={d:{}}; for(const id in (v.d||{})) if(okId(id)) o.d[id]=Math.max(0,Math.min(10,Math.round(+v.d[id])||0));
     if(v.l&&typeof v.l==='object'){ o.l={}; for(const id in v.l){ if(!okId(id)||!Array.isArray(v.l[id])) continue;
       o.l[id]=v.l[id].slice(0,10).filter(x=>x&&EX[x.e]).map(x=>{ const r={e:x.e}; if(x.s!=null){ r.s=Math.max(0,Math.min(TMAX,Math.round(+x.s)||0)); if(+x.ps) r.ps=Math.min(TMAX,Math.round(+x.ps)); if(+x.of) r.of=Math.min(20,Math.round(+x.of)); if(+x.dl>=1) r.dl=Math.min(DIAL_MAX,Math.round(+x.dl)); if(+x.dm>0) r.dm=Math.min(100000,Math.round(+x.dm)); } else { r.r=Math.max(0,Math.min(100,Math.round(+x.r)||0)); r.w=Math.max(0,Math.min(600,+x.w||0)); if(+x.pr) r.pr=Math.min(100,Math.round(+x.pr)); if(+x.ns) r.ns=Math.min(10,Math.round(+x.ns)); if(+x.lv>=1&&!r.w) r.lv=Math.min(LV_MAX,Math.round(+x.lv)); if(x.fx) r.fx=1;
-        if(Array.isArray(x.dp)&&x.dp.length) r.dp=x.dp.slice(0,3).filter(y=>y&&typeof y==='object').map(y=>Object.assign({r:Math.max(0,Math.min(100,Math.round(+y.r)||0)),w:Math.max(0,Math.min(600,+y.w||0))}, +y.pr? {pr:Math.min(100,Math.round(+y.pr))}: {})); } return r; });
+        if(Array.isArray(x.dp)&&x.dp.length) r.dp=x.dp.slice(0,3).filter(y=>y&&typeof y==='object').map(y=>Object.assign({r:Math.max(0,Math.min(100,Math.round(+y.r)||0)),w:Math.max(0,Math.min(600,+y.w||0))}, +y.pr? {pr:Math.min(100,Math.round(+y.pr))}: {})); } return keepLoad(x,r); });
       o.d[id]=Math.max(o.d[id]||0,o.l[id].length); } }
     if(v.v&&typeof v.v==='object'){ o.v={}; for(const m in v.v) if(MUSCLES[m]) o.v[m]=Math.max(0,Math.min(60,+v.v[m]||0)); }
     if(v.jp) o.jp=1; if(+v.s) o.s=+v.s; if(+v.e) o.e=+v.e; if(+v.fin) o.fin=+v.fin; if(+v.la) o.la=+v.la; if(DATERE.test(v.g||'')||IDRE.test(v.g||'')) o.g=v.g;
@@ -946,8 +946,8 @@ const minsOf=items=>Math.max(1,Math.round(items.reduce((a,it)=>a+itemMin(it),0))
 const setsOf=items=>items.reduce((a,it)=>a+it.sets,0);
 // the lifting in a day: what counts as the workout's sets (warm-up, cardio and stretches are extras around it)
 const work=items=>{ const w=items.filter(x=>!exOf(x).warm); return w.length? w: items; };
-function wtTxt(it){ const ex=exOf(it); if(it.lv) return `level ${it.lv}`; if(+it.wt>0&&platesOn(it.ex)) return plateTxt(it.ex,+it.wt); if(it.wt==='bw') return ex.eq==='band'? 'band': ex.eq==='bw'||!NEED[it.ex].load? 'bodyweight': 'no weight'; return ex.eq==='pair'&&!isSingleSideAdapt(it.ex)? wDisp(+it.wt)+' each': ex.eq==='one'||isSingleSideAdapt(it.ex)? 'one '+wDisp(+it.wt): wDisp(+it.wt); }
-function rxTxt(it){ const ex=exOf(it), two=isTwoSided(it), tm= it.sec>=120? `${Math.round(it.sec/60*10)/10} min`: `${it.sec} sec${two?' each side':''}`; return (ex.type==='time'? (it.sets>1? `${it.sets} × ${tm}`: tm): `${it.sets} × ${it.reps}${two?' each side':''}`)+(ex.warm? (it.sets>1&&cardioIt(it)? ` · ${roundRest(it)} sec rest between`: it.rs? ` · ${it.rs} sec easy between`: '')+(it.dl? ` · dial ${it.dl}`: ''): ' · '+wtTxt(it)); }
+function wtTxt(it){ const ex=exOf(it); if(it.lv) return `level ${it.lv}`; if(it.bd) return bandTxt(it.bd); if(it.ad&&it.aw>0) return adTxt(it.ad,it.aw,it.ex); if(+it.wt>0&&platesOn(it.ex)) return plateTxt(it.ex,+it.wt); if(it.wt==='bw') return ex.eq==='band'? 'band': ex.eq==='bw'||!NEED[it.ex].load? 'bodyweight': 'no weight'; return ex.eq==='pair'&&!isSingleSideAdapt(it.ex)? wDisp(+it.wt)+' each': ex.eq==='one'||isSingleSideAdapt(it.ex)? 'one '+wDisp(+it.wt): wDisp(+it.wt); }
+function rxTxt(it){ const ex=exOf(it), two=isTwoSided(it), tm= it.sec>=120? `${Math.round(it.sec/60*10)/10} min`: `${it.sec} sec${two?' each side':''}`; return (ex.type==='time'? (it.sets>1? `${it.sets} × ${tm}`: tm): `${it.sets} × ${it.reps}${two?' each side':''}`)+(ex.warm? (it.sets>1&&cardioIt(it)? ` · ${roundRest(it)} sec rest between`: it.rs? ` · ${it.rs} sec easy between`: '')+(it.dl? ` · dial ${it.dl}`: '')+(withTxt(it)? ` · ${withTxt(it)}`: ''): ' · '+wtTxt(it)); }
 const daysUsing=(pl,lo)=>pl.week.map((x,i)=>x===lo?DOW[i]:null).filter(Boolean);
 function autoLight(date){
   if(S.light.every4&&S.light.start){ const w=Math.floor(daysBetween(S.light.start,wkStart(date))/7); if(w>=0&&w%4===3) return true; }
@@ -1029,7 +1029,7 @@ function itemsFor(date,full){ const r=planOf(date); if(!r.L) return []; const su
   for(let x of list){ const md=mod[x.id];
     if(md){ for(const f of ['sets','reps','sec']) if(md[f]&&f in x) x[f]=md[f]; if(md.wt&&x.wt!=='bw'){ x.wtWas=x.wt; x.wt=md.wt; } if(md.lv&&levelOn(x.ex,g)) x.lv=md.lv; }
     if(r.light&&!full&&x.sets>2) x.sets=2;
-    x=fitGear(x,g,lim,used,date); if(!x) continue; repCap(x); used.add(x.ex); out.push(x); }
+    x=fitGear(x,g,lim,used,date); if(!x) continue; stampLoad(x,g,date,md); repCap(x); used.add(x.ex); out.push(x); }
   // the order you put today in, if you changed it: the moves it names trade places among the spots they hold; a move it
   // doesn't name (added since) stays where the plan put it. They trade inside their own part (warm-up, lifting, cardio,
   // cool-down), so the order can't outlive the workout it was made for and put a stretch first. Only a move you picked from
@@ -1055,13 +1055,20 @@ function similarIn(items,it){ const m=exOf(it).m; return items.filter(x=>x.id!==
 function prog(date){ if(!S.progress[date]) S.progress[date]={d:{}}; return S.progress[date]; }
 const doneOf=(p,it)=>Math.min(it.sets,(p&&p.d[it.id])||0);
 // what was logged for set k (sets from before logging existed count as done as planned)
-function logOf(p,it,k){ const L=p&&p.l&&p.l[it.id]; const x=L&&L[k]; if(x) return x; if(k<doneOf(p,it)) return exOf(it).type==='time'? {e:it.ex,s:it.sec}: Object.assign({e:it.ex,r:it.reps,w:it.wt==='bw'?0:+it.wt},it.lv?{lv:it.lv}:{}); return null; }
+function logOf(p,it,k){ const L=p&&p.l&&p.l[it.id]; const x=L&&L[k]; if(x) return x; if(k<doneOf(p,it)) return exOf(it).type==='time'? {e:it.ex,s:it.sec}: Object.assign({e:it.ex,r:it.reps,w:it.wt==='bw'?0:+it.wt},it.lv?{lv:it.lv}:{},loadOf(it)); return null; }
+// the band, or the weight added to your own, that goes in the log with a set (a dip belt exercise already logs it as its weight)
+const loadOf=it=> it.bd||(it.ad&&it.aw>0&&!(+it.wt>0))? keepLoad(it,{}): {};
 // a set counts once it was actually done (reps or seconds logged); it counts for the muscles of the exercise that was logged
 const didSet=x=>x&&((x.r||0)>0||(x.s||0)>0);
 // a set can finish at a lighter weight: x.r and x.w are the first part, x.dp the parts after it
 const xReps=x=>(x.r||0)+(x.dp||[]).reduce((a,y)=>a+(y.r||0),0);
-const xLoad=x=>(x.r||0)*(x.w||0)+(x.dp||[]).reduce((a,y)=>a+(y.r||0)*(y.w||0),0);
-const setTxt=x=> x.lv? `Level ${x.lv} × ${x.r}`: [x].concat(x.dp||[]).map(y=>y.w>0? `${wDisp(y.w)} × ${y.r}`: `${y.r} reps`).join(' then ');
+// (a vest, belt, plate or ankle weights count as pounds lifted; your own weight never has)
+const WORN=['vest','belt','plate','ankle'], xLoad=x=>(x.r||0)*((x.w||0)+(x.aw>0&&WORN.includes(x.ad)? addT(x.e,x.ad,x.aw): 0))+(x.dp||[]).reduce((a,y)=>a+(y.r||0)*(y.w||0),0);
+const setTxt=x=> x.lv? `Level ${x.lv} × ${x.r}`: [x].concat(x.dp||[]).map(y=>y.w>0? `${wDisp(y.w)} × ${y.r}`: `${y.r} reps`).join(' then ')+(withTxt(x)? ` · ${withTxt(x)}`: '');
+// what it was done with: "Black loop band", "+20 lb vest"
+const withTxt=x=> x.bd? bandShort(x.bd): x.ad&&x.aw>0? adTxt(x.ad,x.aw,x.e||x.ex): '';
+// bests only ever compare like with like: a level isn't a weight, and a set with a known band isn't one without
+const bestKey=x=>x.e+(x.lv? '|lv': x.bd? '|bd': '');
 function snapVol(date){ const p=S.progress[date]; if(!p) return; const o={};
   if(p.l&&Object.keys(p.l).length){ for(const id in p.l) for(const x of p.l[id]){ const ex=EX[x.e]; if(!ex||ex.warm||ex.nc||!didSet(x)) continue; for(const k in ex.m) o[k]=(o[k]||0)+ex.m[k]; } }
   else for(const it of itemsFor(date)){ const n=doneOf(p,it); if(n) addVol(o,Object.assign({},it,{sets:n}),1); }

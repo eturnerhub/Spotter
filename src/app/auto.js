@@ -134,8 +134,8 @@ function exHist(){ const k=(S.updatedAt||0)+'|'+GENV; if(HIST&&HISTK===k) return
 const lastExp=(k,d)=>(exHist()[k]||[]).find(h=>h.d<d)||null;
 // the last time in pounds: sessions logged by level on a numbered stack say nothing about a weight
 const lastWt=(k,d)=>(exHist()[k]||[]).find(h=>h.d<d&&!h.sets.some(x=>x.lv))||null;
-// estimated best single rep (Epley); for bodyweight moves, simply the reps
-const e1=x=> x.lv? x.lv*(1+(x.r||0)/30): (x.w||0)>0? x.w*(1+(x.r||0)/30): xReps(x);
+// estimated best single rep (Epley); for bodyweight exercises, simply the reps (with weight added: the reps it equals without)
+const e1=x=> x.lv? x.lv*(1+(x.r||0)/30): (x.w||0)>0? effW(x.e,x.w)*(1+(x.r||0)/30): x.bd? bandE(x): eqReps(x);
 const bestE1=h=>Math.max(...h.sets.map(e1));
 // stalled: four or more sessions in six weeks, and the last three no better than the ones before them
 function stalled(k,d){ const H=(exHist()[k]||[]).filter(h=>h.d<d&&daysBetween(h.d,d)<=42); if(H.length<4) return false;
@@ -194,11 +194,13 @@ function presc(k,role,d,g,ctx){ const ex=EX[k], H=lastWt(k,d), a=avail(k,g), [lo
     return Object.assign({sec:s,wt:tw,pg}, te.state==='up'? {treeUp:te.target}: te.state==='down'? {treeDown:te.target}: {}); }
   const ld=(NEED[k]||{}).load, weighted= ex.eq!=='band'&&ld&&(a==='db'||LADDER[a]);
   if(!weighted){ // bodyweight & bands: more reps each time, plus skill-tree step-up / step-down scaling
+    // a band you've said you own, and weight on top of your own once the reps run out (loads.js)
+    const LX=bandRx(k,role,d,g,ctx)||addRx(k,role,d,g,ctx); if(LX) return Object.assign({wt:'bw'},LX);
     let r, pg;
     if(H){ const rs=H.sets.map(xReps), av=Math.round(avgOf(rs)), mn=Math.min(...rs), pr=Math.max(...H.sets.map(x=>x.pr||0))||av;
       if(mn<=pr-2||H.miss){ r=Math.max(3,Math.min(pr,Math.round(avgOf(rs)))); pg= r<pr? ['down',`${r} reps`]: ['hold','same reps']; }
       else if(H.f==='h'||lowE){ r=Math.max(3,av); pg=['hold','same reps']; }
-      else { const up=(H.f==='e'&&!teen&&!senGentle)? 2: 1; r=Math.min(teen? 15: 30,av+up); pg=['more',`+${r-av} ${r-av===1?'rep':'reps'}`]; } }
+      else { const up=(H.f==='e'&&!teen&&!senGentle)? 2: 1; r=Math.min(teen? 15: 30,av+up); pg= r>av? ['more',`+${r-av} ${r-av===1?'rep':'reps'}`]: ['hold','same reps']; } }
     else { r= ex.tree&&(ex.tier||1)>1? Math.min(ex.def.reps||lo, lo): ex.def.reps; if(teen) r=Math.max(lo,Math.min(hi,r)); const rc=REPCAP[k], c=rc&&rc.c[S.prof[rc.p]]; if(c) r=Math.min(r,c); pg=['new','new']; }
     if(ctx.deload){ r=Math.max(3,Math.round(r*.7)); pg=['down','lighter week']; }
     const te= ex.tree? treeEval(k,d,g,limSet(d)): {state:'stay',target:null};
@@ -216,7 +218,7 @@ function presc(k,role,d,g,ctx){ const ex=EX[k], H=lastWt(k,d), a=avail(k,g), [lo
     const teenReady=!teen||(mn>=hi&&histAll.length>=2&&!histAll[1].miss&&histAll[1].f!=='h'&&Math.min(...histAll[1].sets.map(x=>x.r||0))>=hi);
     const canBump=!fell&&!lowE&&(senGentle? mn>=hi: (H.f==='e'||mn>=hi))&&teenReady;
     if(canBump){ const w1=up(have);
-      if(w1){ const r1=30*(have*(1+ra/30)/w1-1);
+      if(w1){ const r1=30*(effW(k,have)*(1+ra/30)/effW(k,w1)-1);
         // the next weight you own may be a big jump: then reps climb past the range first, and the jump comes once
         // you're strong enough to do at least five good reps with it (8+ in Teen Mode). Never a weight you can't do properly.
         const minOk=teen? lo: 5;
@@ -224,13 +226,13 @@ function presc(k,role,d,g,ctx){ const ex=EX[k], H=lastWt(k,d), a=avail(k,g), [lo
         else if(ra<maxR){ w=have; r=Math.min(maxR,ra+(H.f==='e'&&!teen&&!senGentle?2:1)); pg=['more',`+${r-ra} ${r-ra===1?'rep':'reps'}`]; }
         else { w=have; r=maxR; pg=['more',ex.pw?'crisp reps':'go slow']; } }
       else { w=have; r=Math.min(maxR,ra+1); pg=['more',ex.pw?'crisp reps':'+1 rep, heaviest you have']; } }
-    else if(fell&&(av>hi||(dn(have)&&dn(have)/have<.7))&&mn>=lo){
+    else if(fell&&(av>hi||(dn(have)&&effW(k,dn(have))/effW(k,have)<.7))&&mn>=lo){
       // fell short of the target but still did a full range of clean reps: keep the weight and aim a little lower, rather
       // than dropping to a much lighter dumbbell (a step down from 25 to 12 throws away half the load)
       w=have; r=Math.max(lo,mn); pg= r<pr0? ['down',`${r} reps`]: ['hold','same weight']; }
     else if(fell){ const w1=dn(have);
       // a step lighter, at reps worked out from your best set; a big drop gets slow reps so it still counts
-      if(w1){ const br=Math.max(...top.map(x=>x.r||0)), big=w1/have<.75; w=w1; r=Math.max(lo,Math.min(hi,repsAt(Math.max(1,br),have,w1))); pg=['down',`−${wDisp(have-w1)}${big?', go slow':''}`]; }
+      if(w1){ const br=Math.max(...top.map(x=>x.r||0)), big=effW(k,w1)/effW(k,have)<.75; w=w1; r=Math.max(lo,Math.min(hi,repsAt(Math.max(1,br),effW(k,have),effW(k,w1)))); pg=['down',`−${wDisp(have-w1)}${big?', go slow':''}`]; }
       else { w=have; r=Math.max(Math.max(teen?lo:3,lo-3),Math.min(pr0,mn)); pg= r<pr0? ['down',`${r} reps`]: ['hold','same weight']; } }
     else { w=have; r= H.f==='h'||lowE? ra: Math.min(hi,ra+1); pg= r>ra? ['more','+1 rep']: ['hold','same as last time']; } }
   else { w=guessW(k,d,g,own); r=lo; pg=['new','new'];
@@ -308,10 +310,12 @@ function guessW(k,d,g,own){ const ex=EX[k], nd=NEED[k]||{}, ld=nd.load||'', def=
    The big lifts stay the same for a whole 4-week block so they can progress, unless one stalls; the next block
    brings a fresh variation. Smaller moves rotate between the best two or three for your equipment each session. */
 function blockStart(W){ return addD(S.light.start||wkStart(S.since),W.blk*28); }
-function pickAnchor(c,slot,type,d,W){ const H=exHist(), vr=varietyOf(), bs= vr==='explorer'? addD(d,-14): blockStart(W), easy=k=>{ const h=lastExp(k,d); return h&&!h.sets.some(x=>x.w>0)&&avgOf(h.sets.map(xReps))>=20; };
-  const ok=c.filter(k=>!stalled(k,d)&&!easy(k)), pool=ok.length? ok: c;
-  if(vr==='focused'){ const keep=c.filter(k=>(H[k]||[]).length&&!stalled(k,d)&&!easy(k)); return keep.length? keep[0]: pool[0]; }
-  const keep=c.filter(k=>(H[k]||[]).some(h=>h.d<d&&h.d>=bs)&&!stalled(k,d)&&!easy(k));
+// (outgrown, or stuck, but a vest, a belt or ankle weights could still go on: it stays, and gets them)
+const addNext=(k,d,g)=>{ const h=lastExp(k,d); return !!h&&!h.sets.some(x=>x.w>0||x.aw>0)&&canAdd(k,g,d); }, stuck=(k,d,g)=>stalled(k,d)&&!addNext(k,d,g);
+function pickAnchor(c,slot,type,d,W,g){ const H=exHist(), vr=varietyOf(), bs= vr==='explorer'? addD(d,-14): blockStart(W), easy=k=>{ const h=lastExp(k,d); return h&&!h.sets.some(x=>x.w>0||x.aw>0)&&avgOf(h.sets.map(xReps))>=20&&!addNext(k,d,g); };
+  const ok=c.filter(k=>!stuck(k,d,g)&&!easy(k)), pool=ok.length? ok: c;
+  if(vr==='focused'){ const keep=c.filter(k=>(H[k]||[]).length&&!stuck(k,d,g)&&!easy(k)); return keep.length? keep[0]: pool[0]; }
+  const keep=c.filter(k=>(H[k]||[]).some(h=>h.d<d&&h.d>=bs)&&!stuck(k,d,g)&&!easy(k));
   if(keep.length) return keep.sort((a,b)=>{ const x=lastExp(a,d).d, y=lastExp(b,d).d; return x<y? 1: x>y? -1: c.indexOf(a)-c.indexOf(b); })[0];
   const L=pool.slice(0,vr==='explorer'? 3: 2);
   if(vr==='explorer'){ const sr=L.map(k=>[k,lastSeen(k,d)]).sort((a,b)=>a[1]<b[1]?-1:a[1]>b[1]?1:0); return sr[0][0]; }
@@ -322,8 +326,8 @@ function pickAnchor(c,slot,type,d,W){ const H=exHist(), vr=varietyOf(), bs= vr==
 function lastSeen(k,d){ let t=(lastExp(k,d)||{}).d||''; const today=todayISO();
   for(let x=addD(d,-1); x>=today&&x>t&&x>=addD(d,-7); x=addD(x,-1)) if(!logCount(S.progress[x]||{})&&itemsFor(x).some(i=>i.ex===k)){ t=x; break; }
   return t; }
-function pickRot(c,d,short){ const vr=varietyOf(), two=c.filter(k=>!EX[k].uni); if(short&&two.length) c=two;
-  if(vr==='focused'){ const ok=c.find(k=>!stalled(k,d)); return ok||c[0]; }
+function pickRot(c,d,short,g){ const vr=varietyOf(), two=c.filter(k=>!EX[k].uni); if(short&&two.length) c=two;
+  if(vr==='focused'){ const ok=c.find(k=>!stuck(k,d,g)); return ok||c[0]; }
   const span= vr==='explorer'? 5: 3, top=c.slice(0,span).map(k=>[k,lastSeen(k,d)]);
   top.sort((a,b)=>a[1]<b[1]?-1:a[1]>b[1]?1:0); return top[0][0]; }
 
@@ -507,6 +511,10 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
     if(c.some(k=>!spareK(k))) c=c.filter(k=>!spareK(k));
     // Senior Mode (explicit opt-in or non-experienced): prefer senior_ok:1 moves ahead of more complex lifts
     if(sen&&(!senCap||S.prof.seniorMode)){ const sn=c.filter(k=>EX[k].inc&&EX[k].inc.senior_ok===1); if(sn.length) c=sn; }
+    // never back down a ladder you've climbed: with 15 good push-ups you don't go back to the wall, or to your knees
+    { const past=k=>{ const ex=EX[k]; if(!ex.tree||tPref.has(k)||avail(k,g)!=='bw'||canAdd(k,g,d)) return false;
+        return (TREE_STEPS[ex.tree]||[]).some(j=>{ const up=EX[j].tier-ex.tier, h= up>0&&EX[j].type==='reps'&&lastExp(j,d); return !!h&&daysBetween(h.d,d)<=60&&avgOf(h.sets.map(eqReps))>=(up>1? 8: 15)&&!treeStruggled(j,d); }); };
+      if(c.some(k=>!past(k))) c=c.filter(k=>!past(k)); }
     // bodyweight as your main focus: push-ups, pull-ups and dips before the weighted versions
     if(dLv('calis')==='main'){ const bw=c.filter(isBwMove); if(bw.length) c=bw.concat(c.filter(k=>!isBwMove(k))); }
     // newly available gym gear: prioritize deltaGear moves (barbells, cables, machines) ahead of home DB/BW defaults and history lock-in
@@ -520,7 +528,7 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
     const active= dc.length? rankPool(dc): bc.length? rankPool(bc): gymIso.length? rankPool(gymIso.concat(c.filter(k=>!gymIso.includes(k)))): rankPool(c);
     const role= ANCH_SLOTS.has(slot)? (items.filter(x=>x.role==='anchor').length<2? 'anchor': 'comp'): slot==='single'? 'comp': 'iso';
     const pinned=active.find(allowTreePin);
-    let k= pinned||(role==='anchor'? pickAnchor(active,slot,type,d,W): pickRot(active,d,lift<35));
+    let k= pinned||(role==='anchor'? pickAnchor(active,slot,type,d,W,g): pickRot(active,d,lift<35,g));
     // bodyweight auto-scaling step-down: if a non-loaded tree move struggled last session, step cleanly to its prereq tier
     if(EX[k]&&EX[k].tree&&avail(k,g)==='bw'&&treeStruggled(k,d)){
       const pv=treePrevValid(k,g,lim);
@@ -532,7 +540,7 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
     const m=Object.entries(EX[k].m).filter(([x])=>dose[x]!=null).sort((a,b)=>b[1]-a[1]).map(x=>x[0])[0]||topM(k), w=EX[k].m[m]||1, mx= role==='iso'? Math.min(4,R.maxSets): R.maxSets;
     const P=presc(k,role,d,g,{phase,deload:W.deload,energy:X.energy});
     const it={id:gid(items.length,k),ex:k,sets:Math.max(2,Math.min(mx,perMove,Math.round((rem[m]||0)/w))),wt:P.wt,role,pg:P.pg};
-    if(P.treeUp) it.treeUp=P.treeUp; if(P.treeDown) it.treeDown=P.treeDown;
+    if(P.treeUp) it.treeUp=P.treeUp; if(P.treeDown) it.treeDown=P.treeDown; keepLoad(P,it);
     if(P.sec) it.sec=P.sec; else { it.reps=P.reps; it.pr=P.reps; }
     while(it.sets>2&&minsOf(items.concat(it))>lift) it.sets--;
     if(minsOf(items.concat(it))>lift+2&&items.length) return false;
@@ -579,7 +587,7 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
   // a position you can't hold yet: one move that builds the strength for it, on days that train those muscles
   if(!W.deload) for(const pk in POS){ const P=POS[pk]; if(!['weak','hard'].includes(mobOf(null,pk))||!P.days.includes(type)) continue;
     const k=P.build.find(x=>EX[x]&&!used.has(x)&&!lim.has(x)&&avail(x,g)&&!(FAM[x]&&fams().has(FAM[x]))); if(!k) continue;
-    const Pz=presc(k,'iso',d,g,{phase,deload:false,energy:X.energy}), it={id:gid(items.length,k),ex:k,sets:2,wt:Pz.wt,role:'iso',pg:Pz.pg}; if(Pz.sec) it.sec=Pz.sec; else { it.reps=Pz.reps; it.pr=Pz.reps; }
+    const Pz=presc(k,'iso',d,g,{phase,deload:false,energy:X.energy}), it={id:gid(items.length,k),ex:k,sets:2,wt:Pz.wt,role:'iso',pg:Pz.pg}; if(Pz.sec) it.sec=Pz.sec; else { it.reps=Pz.reps; it.pr=Pz.reps; } keepLoad(Pz,it);
     // room is made by taking a set off the move with the most
     let tries=0; while(minsOf(items.concat(it))>lift+1&&tries++<4){ const big=[...items].sort((a,b)=>b.sets-a.sets)[0]; if(!big||big.sets<=2) break; big.sets--; }
     if(minsOf(items.concat(it))<=lift+1){ items.push(it); used.add(k); why.push(`${EX[k].name} builds the strength to hold ${P.n.toLowerCase()}.`); } }
@@ -591,7 +599,7 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
       const fit=x=>{ const tm=topM(x); return ['abs','obliques','lower_back'].includes(tm)||ms.includes(tm); }, L=T0.lift.slice(n0%T0.lift.length).concat(T0.lift.slice(0,n0%T0.lift.length));
       // (not a second move for a muscle that already has one today, like two calf raises)
       const k=L.find(x=>EX[x]&&!EX[x].warm&&fit(x)&&!used.has(x)&&!lim.has(x)&&avail(x,g)&&!loadsTired(x)&&!(FAM[x]&&fams().has(FAM[x]))&&(T0.d||EX[x].nc||['abs','obliques'].includes(topM(x))||!items.some(y=>topM(y.ex)===topM(x)))); if(!k) return false;
-      const Pz=presc(k,'iso',d,g,{phase,deload:false,energy:X.energy}), it={id:gid(items.length,k),ex:k,sets:2,wt:Pz.wt,role:'iso',pg:Pz.pg}; if(Pz.sec) it.sec=Pz.sec; else { it.reps=Pz.reps; it.pr=Pz.reps; }
+      const Pz=presc(k,'iso',d,g,{phase,deload:false,energy:X.energy}), it={id:gid(items.length,k),ex:k,sets:2,wt:Pz.wt,role:'iso',pg:Pz.pg}; if(Pz.sec) it.sec=Pz.sec; else { it.reps=Pz.reps; it.pr=Pz.reps; } keepLoad(Pz,it);
       let tries=0; while(minsOf(items.concat(it))>lift+1&&tries++<4){ const big=[...items].sort((a,b)=>b.sets-a.sets)[0]; if(!big||big.sets<=2) break; big.sets--; }
       if(minsOf(items.concat(it))<=lift+1){ items.push(it); used.add(k); const who=traitWho(t);
         why.push(T0.d? `${EX[k].name}: ${T0.msg}`: t==='calis'? `${EX[k].name}: a bodyweight skill, sprinkled in.`: who? `${EX[k].name} builds ${T0.n.toLowerCase()} for ${who}.`: `${EX[k].name} builds ${T0.n.toLowerCase()}: it helps keep you steady and upright.`); }
@@ -603,7 +611,7 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
   for(const m in MINOR){ const Mn=MINOR[m]; if(!(T[m]>0)||!Mn.days.includes(type)) continue; const have=loVol(items)[m]||0, need=T[m]-(done[m]||0)-have;
     if(need<1.5) continue; const k=Mn.moves.find(x=>EX[x]&&!used.has(x)&&!lim.has(x)&&avail(x,g)&&!loadsTired(x)&&!(FAM[x]&&fams().has(FAM[x]))); if(!k) continue;
     const hosts=1+later.filter(t=>Mn.days.includes(t)).length, Pz=presc(k,'iso',d,g,{phase,deload:W.deload,energy:X.energy});
-    const it={id:gid(items.length,k),ex:k,sets:Math.max(2,Math.min(3,Math.round(need/hosts/(EX[k].m[m]||1)))),wt:Pz.wt,role:'iso',pg:Pz.pg}; if(Pz.sec) it.sec=Pz.sec; else { it.reps=Pz.reps; it.pr=Pz.reps; }
+    const it={id:gid(items.length,k),ex:k,sets:Math.max(2,Math.min(3,Math.round(need/hosts/(EX[k].m[m]||1)))),wt:Pz.wt,role:'iso',pg:Pz.pg}; if(Pz.sec) it.sec=Pz.sec; else { it.reps=Pz.reps; it.pr=Pz.reps; } keepLoad(Pz,it);
     let tries=0; while(minsOf(items.concat(it))>lift+1&&tries++<4){ const big=[...items].sort((a,b)=>b.sets-a.sets)[0]; if(!big||big.sets<=2) break; big.sets--; }
     if(minsOf(items.concat(it))<=lift+1){ items.push(it); used.add(k); why.push(`${EX[k].name} works your ${mLow(m)} directly, as you asked.`); } }
   guard=0; while(minsOf(items)>lift+1&&items.length>1&&guard++<40){ const c=[...items].reverse().find(x=>x.sets>2); if(c){ c.sets--; continue; } let i=items.length-1; if(turn&&items.length>2&&abMove(items[i].ex)) i--; items.splice(i,1); }
@@ -643,7 +651,7 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
   if(dnIt&&!W.deload) why.push(`${EX[dnIt.ex].name} ${/reps$/.test(dnIt.pg[1])? 'asks for fewer reps': 'goes a step lighter'}: last time fell short of the target. Clean reps at a weight you control build you faster than grinding out bad ones${/slow/.test(dnIt.pg[1])?', and going slow keeps the lighter weight challenging':''}.`);
   for(const u of upd) if(items.some(x=>x.ex===u.to)) why.push(`${EX[u.to].name} takes over from ${EX[u.from].name}: ${u.did} was clean, and this one asks more of the same weight.`);
   const upIt=items.find(x=>x.pg&&x.pg[0]==='up');
-  if(upIt&&!W.deload) why.push(`${EX[upIt.ex].name} goes up ${upIt.pg[1].replace('+','')}: you beat last time's target.`);
+  if(upIt&&!W.deload) why.push(upWhy(upIt));
   if(W.deload) why.push(W.auto? 'A lighter week: your sets fell short often lately, a sign fatigue is building. Fewer sets at slightly lighter weights let you recover and come back stronger.'
     : 'A lighter week: fewer sets and slightly lighter weights after three building weeks. Your body catches up and the next block starts stronger.');
   else if(W.wib===0&&W.blk>0&&d<=addD(ws,3)){ const [a,b]=repRange('anchor','',phase); why.push(`New block: some big lifts change for fresh variations, and the reps move to ${a} to ${b} ${phase?'for strength':'for size'}.`); }
