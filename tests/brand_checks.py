@@ -15,7 +15,7 @@ SEE="""s=>{ const e=document.querySelector(s); if(!e) return null; const r=e.get
 IDS="()=>{ const n={}; for(const e of document.querySelectorAll('[id]')) n[e.id]=(n[e.id]||0)+1; return {twice:Object.keys(n).filter(k=>n[k]>1),filters:[...document.querySelectorAll('filter')].map(f=>f.id),marks:document.querySelectorAll('.spotter-mark').length}; }"
 with sync_playwright() as p:
     b=p.chromium.launch(args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
-    ok(len(D)==4 and 'x="11" y="14.6"' not in PAGE and PAGE.count(D[2])==3,"the old dumbbell is gone, and the page has the mark three times: the header, the one the app draws, and the tab's icon")
+    ok(len(D)==4 and 'x="11" y="14.6"' not in PAGE and PAGE.count(D[2])==4,"the old dumbbell is gone, and the page has the mark four times: the opening screen, the header, the one the app draws, and the tab's icon")
     for w,h in [(320,640),(390,844),(844,390),(1280,800)]:
         ctx=b.new_context(viewport={'width':w,'height':h},reduced_motion='reduce'); pg=ctx.new_page(); er=[]; pg.on('pageerror',lambda e:er.append(str(e)[:150])); pg.goto(U); pg.wait_for_function("typeof window.__t==='function'"); pg.wait_for_timeout(300); r=pg.evaluate(SEE,'.hart .spotter-mark')
         ok(r and r['d']==D and r['w']==r['h']>=140 and r['l']>=0 and r['r']<=w and r['glow']=='url("#spotter-glow")' and not layout(pg) and not er,f"welcome at {w}x{h}: the mark, {r and r['w']} px, whole, with nothing on top of anything {layout(pg)[:2] or er[:1] or ''}")

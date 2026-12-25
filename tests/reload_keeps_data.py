@@ -120,7 +120,7 @@ with sync_playwright() as p:
 
     # 7. an error while bringing old saves up to date leaves the stored copy exactly as it was
     b,pg,errs=fresh(p); raw0=pg.evaluate(f"localStorage.getItem({K})")
-    E(pg,"(()=>{ LOADRAW=localStorage.getItem(KEY); LOADERR=null; freezePast=()=>{ throw new Error('test: migration failed'); }; bootData(); return 0; })()")
+    E(pg,"(()=>{ LOADRAW=localStorage.getItem(KEY); LOADERR=null; freezePast=()=>{ throw new Error('test: migration failed'); }; for(const _ of bootData()); return 0; })()")
     chk(E(pg,"!!LOADERR") and pg.evaluate(f"localStorage.getItem({K})")==raw0 and pg.evaluate(f"localStorage.getItem({K}+':rescue')")==raw0, 'migration error: lock on, stored copy untouched, copy kept safe')
     E(pg,"(()=>{ S.prof.name='x'; persist(); return 0; })()"); chk(pg.evaluate(f"localStorage.getItem({K})")==raw0, 'no save gets through while locked')
     b.close()
