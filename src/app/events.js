@@ -573,6 +573,7 @@ document.addEventListener('click',e=>{
     case 'figset': if((BUILD.f?'f':'m')!==t.dataset.v){ S.body.fig=t.dataset.v; bodyChanged(); render(); toast(`${t.dataset.v==='f'?'Female':'Male'} figure, here and in every exercise.`); } break;
     case 'lookset': { endTry(1); if(chooseLook(t.dataset.k,t.dataset.v)){ persist(); render(); } } break;
     case 'looktry': tryLook(t.dataset.k,t.dataset.v); render(); break;
+    case 'accent': endTry(1); if(chooseAccent(t.dataset.k,t.dataset.v)){ persist(); render(); } break;
     case 'cardset': { const v=t.dataset.v; if(!['off','less','auto','more'].includes(v)) break; S.prof.cardio=v; persist(); render(); reTop(); } break;
     case 'strset': { const v=t.dataset.v; S.prof.stretch= v==='off'? 0: 1; S.pref.str= v==='less'? -1: v==='more'? 1: 0; persist(); render(); reTop(); } break;
     case 'unit': { if(ui.setup) setupRead(); S.unit=t.dataset.v; persist(); render(); reTop(); } break;

@@ -28,6 +28,12 @@ assert glow.count('slope="0.52"')==1 and glow.count('id="spotter-glow"')==1 and 
 t=t.replace('<!--GLOW-->','<svg class="glows" width="0" height="0" aria-hidden="true"><defs>'+glow+glow.replace('id="spotter-glow"','id="spotter-glow-soft"').replace('slope="0.52"','slope="0.24"')+'</defs></svg>')
 t=re.sub(r'<!--MARK (\d+)-->',lambda m:f'<svg aria-hidden="true" viewBox="0 0 100 100" width="{m[1]}" height="{m[1]}" fill="none" class="spotter-mark">{inner}</svg>',t)
 parts['MARK']=inner
+# the browser tab's icon: the mark, without its glow, on a rounded tile. The app redraws it in the colors on the page (tabLook, looks.js);
+# until then, and in the app's icons/favicon.svg, it has the default ones
+tab='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none"><rect width="100" height="100" rx="23" fill="var(--canvas, #080915)"/><g transform="translate(50 50) scale(1.06) translate(-50 -50)">'+inner.replace(' filter="url(#spotter-glow)"','')+'</g></svg>'
+parts['TAB']=tab; FAVICON=re.sub(r'var\(--[\w-]+, ?((?:[^()]|\([^()]*\))*)\)',r'\1',tab); assert 'var(' not in FAVICON and 'filter' not in FAVICON
+import urllib.parse
+t=t.replace('<!--FAVICON-->','<link rel="icon" type="image/svg+xml" id="favicon" href="data:image/svg+xml,'+urllib.parse.quote(FAVICON,safe="~()*!.'")+'">')
 for k,v in parts.items():
     assert t.count('/*%s*/'%k)==1, k
     t=t.replace('/*%s*/'%k, v)

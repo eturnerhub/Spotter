@@ -825,7 +825,7 @@ function sanitize(d){
     const it=P.items.filter(x=>x&&(x.k==='db'? (g.db||[]).some(w=>Math.abs(w-x.w)<.01): EQN[x.k]&&g.has[x.k])).slice(0,12).map(x=> x.k==='db'? Object.assign({k:'db',w:+x.w},x.one?{one:1}:{}): {k:x.k}); if(it.length) s.pendingNewGear[id]=Object.assign({at:P.at,items:it},P.seen?{seen:1}:{}); }
   // how it looks, and the milestones earned so far (a look that isn't open yet stays saved and shows once it is: looks.js)
   { const A=d.appearance&&typeof d.appearance==='object'? d.appearance: {}, E=A.earned&&typeof A.earned==='object'? A.earned: {}, ids=Object.values(LOOK_NEEDS);
-    for(const k in LOOKS) if(typeof A[k]==='string'&&Object.prototype.hasOwnProperty.call(LOOKS[k],A[k])) s.appearance[k]=A[k]; for(const k in E) if(ids.includes(k)&&DATERE.test(E[k]||'')) s.appearance.earned[k]=E[k]; }
+    for(const k in LOOKS) if(typeof A[k]==='string'&&Object.prototype.hasOwnProperty.call(LOOKS[k],A[k])) s.appearance[k]=A[k]; for(const k of ['workoutAccent','dietAccent']) if(typeof A[k]==='string'&&Object.prototype.hasOwnProperty.call(ACCENTS,A[k])) s.appearance[k]=A[k]; for(const k in E) if(ids.includes(k)&&DATERE.test(E[k]||'')) s.appearance.earned[k]=E[k]; }
   return s;
 }
 // minutes before S exists (used while migrating)
