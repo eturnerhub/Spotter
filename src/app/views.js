@@ -305,7 +305,7 @@ function startSetup(){ const p=S.prof, g=S.gear.sets[S.gear.def];
 function viewSetup(){ const U=ui.setup, step=SETUP[U.i]||'start', d=U.d, n=SETUP.length;
   const ch=(f,map)=>`<div class="chips big" role="group">${Object.entries(map).map(([k,v])=>`<button class="chip" data-act="su" data-f="${f}" data-v="${k}" aria-pressed="${d[f]===k}">${esc(v)}</button>`).join('')}</div>`;
   let body='';
-  if(step==='welcome') body=loadFailCard()+`<div class="hello"><div class="hart">${brandMark('hi')}</div><h1>Welcome to Spotter</h1>
+  if(step==='welcome') body=loadFailCard()+`<div class="hello"><div class="hart">${brandMark(148)}</div><h1>Welcome to Spotter</h1>
     <p>Tell Spotter your focus, where you train, and how much time you've got. It builds each session fresh and coaches you through every rep.</p>
     ${U.legacy?'<p class="note">Your plan and every workout you\'ve logged are safe. A few quick questions help Spotter fit them to where you train.</p>':'<p class="note">About a minute, completely offline on this device. Change any answer later.</p><div class="lrow"><button class="btn ghost sm" data-act="suquick">Quick start with defaults</button><button class="btn ghost sm" data-act="bkopen">Restore a backup</button></div>'}</div>`;
   else if(step==='train'){

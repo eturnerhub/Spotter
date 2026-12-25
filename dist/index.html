@@ -38,7 +38,7 @@ p{margin:0}
 .top{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--line)}
 .top .wrap{display:flex;align-items:center;gap:20px;height:60px}
 .brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:19px;letter-spacing:-.02em;margin-right:auto}
-.brand svg{width:40px;height:40px;margin-left:-3px;overflow:visible}
+.brand svg{margin-left:-3px}
 .tabbar{display:flex;gap:4px}
 .tab{display:flex;align-items:center;gap:7px;border:0;background:transparent;color:var(--mut);font-weight:600;font-size:15px;padding:8px 13px;border-radius:999px;min-height:40px}
 .tab svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -1540,13 +1540,16 @@ body.ses-on .tabbar{visibility:hidden}
 :root :is(.ins,.crow) .chip:not([aria-pressed=true]){background:var(--card2)}
 
 /* the brand mark (src/brand.svg). Its two halves are the two sides of the app, workouts and food, in their own colors */
-.spotter-mark{display:block;flex:none}
+.glows{position:absolute}
+.spotter-mark{display:block;flex:none;overflow:visible}
 .spotter-mark circle{stroke:var(--spotter-ring-track)}
 .spotter-mark :is(.boot-ring-w,.boot-s-w){stroke:var(--accent-workout)}
 .spotter-mark :is(.boot-ring-d,.boot-s-d){stroke:var(--accent-diet)}
 /* first run: the mark, lit by its own colors. The light ends inside the box, so the box never shows */
 .hart{display:grid;place-items:center;height:184px;margin:0 -16px 10px;background:radial-gradient(closest-side at 40% 50%,color-mix(in srgb,var(--accent-workout) 26%,transparent),transparent),radial-gradient(closest-side at 60% 50%,color-mix(in srgb,var(--accent-diet) 20%,transparent),transparent)}
-.hart svg{width:148px;height:148px;overflow:visible}
+/* one glow for every copy on the page (<!--GLOW-->), softer on a light surface, and none on a copy under 24 px */
+[data-theme=daylight] .spotter-mark g{filter:url(#spotter-glow-soft)}
+.spotter-mark.tiny g{filter:none}
 :root body[data-view=setup] h1{font-size:clamp(44px,12vw,56px);line-height:.95}
 :root body[data-view=setup] h2{font-family:var(--disp);font-stretch:var(--dstr);font-weight:700;font-size:27px;line-height:1}
 /* the suggested workout: each part under its own colour */
@@ -3008,7 +3011,7 @@ html:has(body.ses-on),body.ses-on{overscroll-behavior-y:contain}
    dark that goes behind a sheet */
 /* the brand mark's two colors, workouts and food, and the ring behind them. Deeper on the light theme, where the bright pair can't be seen */
 :root{--accent-workout:#C084FC;--accent-diet:#22D3EE;--spotter-ring-track:rgb(255 255 255 / .09)}
-[data-theme=daylight]{--accent-workout:#8B3FE0;--accent-diet:#0891B2;--spotter-ring-track:rgb(38 43 87 / .12)}
+[data-theme=daylight]{--accent-workout:#8B3FE0;--accent-diet:#0891B2;--spotter-ring-track:rgb(15 23 42 / .12)}
 :root{--on-bright:#0B0E22;--sun:#E2B65A;--sun-far:#8F9DE0;--sun-pale:#F4EBD0;--scrim:rgb(5 6 20 / .6);--scrim-2:rgb(6 8 24 / .78)}
 :root,[data-theme]{--map-in:#1B1D23;--map-bg:radial-gradient(80% 66% at 50% 44%,var(--map-in),color-mix(in srgb,var(--accent) 7%,#0C0D10));--map-rest:#4B515E;--map-sil:#2B2E36;--map-line:#101116;--map-pick:#C6CCD8;--map-floor:#24272E}
 [data-theme=daylight]{--map-in:#F8F9FB;--map-bg:radial-gradient(80% 66% at 50% 44%,var(--map-in),color-mix(in srgb,var(--accent) 6%,#E8EAEF));--map-rest:#A9AFBC;--map-sil:#D3D7DF;--map-line:#F8F9FB;--map-pick:#5C6476;--map-floor:#FFFFFF}
@@ -3757,8 +3760,9 @@ main:has(#main>.impact){padding-bottom:calc(var(--tabh) + env(safe-area-inset-bo
 </style>
 </head>
 <body data-view="today" data-theme="synth-pulse" data-heat="classic-ember" data-ambient="lush" data-pattern="smooth" data-finish="satin">
+<svg class="glows" width="0" height="0" aria-hidden="true"><defs><filter id="spotter-glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur in="SourceGraphic" stdDeviation="2.8" result="b"/><feComponentTransfer in="b" result="sb"><feFuncA type="linear" slope="0.52"/></feComponentTransfer><feMerge><feMergeNode in="sb"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="spotter-glow-soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur in="SourceGraphic" stdDeviation="2.8" result="b"/><feComponentTransfer in="b" result="sb"><feFuncA type="linear" slope="0.24"/></feComponentTransfer><feMerge><feMergeNode in="sb"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs></svg>
 <header class="top"><div class="wrap">
-  <div class="brand"><svg aria-hidden="true" viewBox="0 0 100 100" fill="none" class="spotter-mark"><defs><filter id="spotter-glow-top" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur in="SourceGraphic" stdDeviation="2.8" result="b"/><feComponentTransfer in="b" result="sb"><feFuncA type="linear" slope="0.52"/></feComponentTransfer><feMerge><feMergeNode in="sb"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><circle cx="50" cy="50" r="41" stroke="var(--spotter-ring-track, rgba(255,255,255,0.09))" stroke-width="3.8"/><g filter="url(#spotter-glow-top)"><path class="boot-path boot-ring-w" d="M 18.14 75.8 A 41 41 0 0 1 75.8 18.14" stroke="var(--accent-workout, #c084fc)" stroke-width="3.8" stroke-linecap="round"/><path class="boot-path boot-ring-d" d="M 81.86 24.2 A 41 41 0 0 1 24.2 81.86" stroke="var(--accent-diet, #22d3ee)" stroke-width="3.8" stroke-linecap="round"/><path class="boot-path boot-s-w" d="M 66 26 L 66 34.5 L 45 34.5 A 5.625 5.625 0 0 0 45 45.75 L 51.2 45.75 L 46.2 54.25 L 45 54.25 A 14.125 14.125 0 0 1 45 26 Z" fill="none" stroke="var(--accent-workout, #c084fc)" stroke-width="2.00" stroke-linejoin="round" stroke-linecap="round"/><path class="boot-path boot-s-d" d="M 34 74 L 34 65.5 L 55 65.5 A 5.625 5.625 0 0 0 55 54.25 L 48.8 54.25 L 53.8 45.75 L 55 45.75 A 14.125 14.125 0 0 1 55 74 Z" fill="none" stroke="var(--accent-diet, #22d3ee)" stroke-width="2.00" stroke-linejoin="round" stroke-linecap="round"/></g></svg>Spotter</div>
+  <div class="brand"><svg aria-hidden="true" viewBox="0 0 100 100" width="40" height="40" fill="none" class="spotter-mark"><circle cx="50" cy="50" r="41" stroke="var(--spotter-ring-track, rgba(255,255,255,0.09))" stroke-width="3.8"/><g filter="url(#spotter-glow)"><path class="boot-path boot-ring-w" d="M 18.14 75.8 A 41 41 0 0 1 75.8 18.14" stroke="var(--accent-workout, #c084fc)" stroke-width="3.8" stroke-linecap="round"/><path class="boot-path boot-ring-d" d="M 81.86 24.2 A 41 41 0 0 1 24.2 81.86" stroke="var(--accent-diet, #22d3ee)" stroke-width="3.8" stroke-linecap="round"/><path class="boot-path boot-s-w" d="M 66 26 L 66 34.5 L 45 34.5 A 5.625 5.625 0 0 0 45 45.75 L 51.2 45.75 L 46.2 54.25 L 45 54.25 A 14.125 14.125 0 0 1 45 26 Z" fill="none" stroke="var(--accent-workout, #c084fc)" stroke-width="2.00" stroke-linejoin="round" stroke-linecap="round"/><path class="boot-path boot-s-d" d="M 34 74 L 34 65.5 L 55 65.5 A 5.625 5.625 0 0 0 55 54.25 L 48.8 54.25 L 53.8 45.75 L 55 45.75 A 14.125 14.125 0 0 1 55 74 Z" fill="none" stroke="var(--accent-diet, #22d3ee)" stroke-width="2.00" stroke-linejoin="round" stroke-linecap="round"/></g></svg>Spotter</div>
   <nav class="tabbar" aria-label="Sections">
     <button class="tab" data-go="today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7M6 9.6V20h12V9.6M10 20v-5.5h4V20"/></svg>Home</button>
     <button class="tab" data-go="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg>Train</button>
@@ -11424,8 +11428,8 @@ const sect=(h,body,sub,cls)=>`<section class="sct${cls?' '+cls:''}">${sch(h,sub)
 // page header: icon tile, eyebrow and the big title
 const PM=d=> ico(d==='x'?'x':d<0?'minus':'plus','pm');
 const ico=(k,cls)=>`<svg viewBox="0 0 24 24" class="ic${cls?' '+cls:''}" aria-hidden="true"><path d="${IC[k]||IC.custom}"/></svg>`;
-// the brand mark. id: a name for this copy's glow, different for each one on screen
-const brandMark=id=>`<svg aria-hidden="true" viewBox="0 0 100 100" fill="none" class="spotter-mark"><defs><filter id="spotter-glow-${id}" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur in="SourceGraphic" stdDeviation="2.8" result="b"/><feComponentTransfer in="b" result="sb"><feFuncA type="linear" slope="0.52"/></feComponentTransfer><feMerge><feMergeNode in="sb"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><circle cx="50" cy="50" r="41" stroke="var(--spotter-ring-track, rgba(255,255,255,0.09))" stroke-width="3.8"/><g filter="url(#spotter-glow-${id})"><path class="boot-path boot-ring-w" d="M 18.14 75.8 A 41 41 0 0 1 75.8 18.14" stroke="var(--accent-workout, #c084fc)" stroke-width="3.8" stroke-linecap="round"/><path class="boot-path boot-ring-d" d="M 81.86 24.2 A 41 41 0 0 1 24.2 81.86" stroke="var(--accent-diet, #22d3ee)" stroke-width="3.8" stroke-linecap="round"/><path class="boot-path boot-s-w" d="M 66 26 L 66 34.5 L 45 34.5 A 5.625 5.625 0 0 0 45 45.75 L 51.2 45.75 L 46.2 54.25 L 45 54.25 A 14.125 14.125 0 0 1 45 26 Z" fill="none" stroke="var(--accent-workout, #c084fc)" stroke-width="2.00" stroke-linejoin="round" stroke-linecap="round"/><path class="boot-path boot-s-d" d="M 34 74 L 34 65.5 L 55 65.5 A 5.625 5.625 0 0 0 55 54.25 L 48.8 54.25 L 53.8 45.75 L 55 45.75 A 14.125 14.125 0 0 1 55 74 Z" fill="none" stroke="var(--accent-diet, #22d3ee)" stroke-width="2.00" stroke-linejoin="round" stroke-linecap="round"/></g></svg>`;
+// the brand mark, px wide. Under 24 px it goes without its glow, which only blurs lines that thin
+const BRAND=`<circle cx="50" cy="50" r="41" stroke="var(--spotter-ring-track, rgba(255,255,255,0.09))" stroke-width="3.8"/><g filter="url(#spotter-glow)"><path class="boot-path boot-ring-w" d="M 18.14 75.8 A 41 41 0 0 1 75.8 18.14" stroke="var(--accent-workout, #c084fc)" stroke-width="3.8" stroke-linecap="round"/><path class="boot-path boot-ring-d" d="M 81.86 24.2 A 41 41 0 0 1 24.2 81.86" stroke="var(--accent-diet, #22d3ee)" stroke-width="3.8" stroke-linecap="round"/><path class="boot-path boot-s-w" d="M 66 26 L 66 34.5 L 45 34.5 A 5.625 5.625 0 0 0 45 45.75 L 51.2 45.75 L 46.2 54.25 L 45 54.25 A 14.125 14.125 0 0 1 45 26 Z" fill="none" stroke="var(--accent-workout, #c084fc)" stroke-width="2.00" stroke-linejoin="round" stroke-linecap="round"/><path class="boot-path boot-s-d" d="M 34 74 L 34 65.5 L 55 65.5 A 5.625 5.625 0 0 0 55 54.25 L 48.8 54.25 L 53.8 45.75 L 55 45.75 A 14.125 14.125 0 0 1 55 74 Z" fill="none" stroke="var(--accent-diet, #22d3ee)" stroke-width="2.00" stroke-linejoin="round" stroke-linecap="round"/></g>`, brandMark=px=>`<svg aria-hidden="true" viewBox="0 0 100 100" width="${px}" height="${px}" fill="none" class="spotter-mark${px<24?' tiny':''}">${BRAND}</svg>`;
 const LO_KINDS={home:'Home',apt:'Apartment gym',hotel:'Hotel',gym:'Gym',park:'Park',bw:'Bodyweight',custom:'Custom'};
 // the signature behind every hero: weight-plate rings with a volt centre, and two lane lines along the bottom
 function scene(kind){
@@ -17992,7 +17996,7 @@ function startSetup(){ const p=S.prof, g=S.gear.sets[S.gear.def];
 function viewSetup(){ const U=ui.setup, step=SETUP[U.i]||'start', d=U.d, n=SETUP.length;
   const ch=(f,map)=>`<div class="chips big" role="group">${Object.entries(map).map(([k,v])=>`<button class="chip" data-act="su" data-f="${f}" data-v="${k}" aria-pressed="${d[f]===k}">${esc(v)}</button>`).join('')}</div>`;
   let body='';
-  if(step==='welcome') body=loadFailCard()+`<div class="hello"><div class="hart">${brandMark('hi')}</div><h1>Welcome to Spotter</h1>
+  if(step==='welcome') body=loadFailCard()+`<div class="hello"><div class="hart">${brandMark(148)}</div><h1>Welcome to Spotter</h1>
     <p>Tell Spotter your focus, where you train, and how much time you've got. It builds each session fresh and coaches you through every rep.</p>
     ${U.legacy?'<p class="note">Your plan and every workout you\'ve logged are safe. A few quick questions help Spotter fit them to where you train.</p>':'<p class="note">About a minute, completely offline on this device. Change any answer later.</p><div class="lrow"><button class="btn ghost sm" data-act="suquick">Quick start with defaults</button><button class="btn ghost sm" data-act="bkopen">Restore a backup</button></div>'}</div>`;
   else if(step==='train'){

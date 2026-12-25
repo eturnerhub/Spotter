@@ -18,12 +18,16 @@ for f in ('anim_gym.js','anim_skills_kb.js','anim_next.js','anim_cardio.js','ani
 FONT='vendor/fonts/archivo-latin-standard-normal.woff2'; parts['THREE']=open('vendor/three.min.js').read()
 assert '</script' not in parts['THREE'].lower()
 parts['FONT']="@font-face{font-family:'Archivo';font-style:normal;font-weight:100 900;font-stretch:62% 125%;font-display:swap;src:url(data:font/woff2;base64,"+base64.b64encode(open(FONT,'rb').read()).decode()+") format('woff2')}"
-# the brand mark, drawn once in src/brand.svg (the app icons use it too): in the page's header, and as brandMark() wherever the app
-# draws it. Each copy gets its own name for the glow, since a glow inside something hidden can't light another copy
+# the brand mark, drawn once in src/brand.svg (the app icons use it too). In the page its glow is defined once, at the top (<!--GLOW-->),
+# with a softer one for light surfaces, so no two copies share an id; <!--MARK 40--> is a copy 40 px wide, and brandMark(px) draws one
+# from the app
 import re
-MARK=re.sub(r'\s*\n\s*','',open('src/brand.svg').read()).replace(' xmlns="http://www.w3.org/2000/svg"','').replace(' width="100" height="100"','').replace('<svg ','<svg aria-hidden="true" ')
-assert MARK.count('spotter-glow')==2 and '`' not in MARK
-parts['MARK']=MARK.replace('spotter-glow','spotter-glow-${id}'); t=t.replace('<!--MARK-->',MARK.replace('spotter-glow','spotter-glow-top'))
+BRAND=open('src/brand.svg').read(); flat=lambda x: re.sub(r'\s*\n\s*','',x)
+glow=flat(re.search(r'<filter.*?</filter>',BRAND,re.S).group(0)); inner=flat(BRAND[BRAND.index('</defs>')+7:BRAND.index('</svg>')])
+assert glow.count('slope="0.52"')==1 and glow.count('id="spotter-glow"')==1 and inner.count('spotter-glow')==1 and '`' not in inner
+t=t.replace('<!--GLOW-->','<svg class="glows" width="0" height="0" aria-hidden="true"><defs>'+glow+glow.replace('id="spotter-glow"','id="spotter-glow-soft"').replace('slope="0.52"','slope="0.24"')+'</defs></svg>')
+t=re.sub(r'<!--MARK (\d+)-->',lambda m:f'<svg aria-hidden="true" viewBox="0 0 100 100" width="{m[1]}" height="{m[1]}" fill="none" class="spotter-mark">{inner}</svg>',t)
+parts['MARK']=inner
 for k,v in parts.items():
     assert t.count('/*%s*/'%k)==1, k
     t=t.replace('/*%s*/'%k, v)

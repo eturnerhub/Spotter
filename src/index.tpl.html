@@ -38,7 +38,7 @@ p{margin:0}
 .top{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--line)}
 .top .wrap{display:flex;align-items:center;gap:20px;height:60px}
 .brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:19px;letter-spacing:-.02em;margin-right:auto}
-.brand svg{width:40px;height:40px;margin-left:-3px;overflow:visible}
+.brand svg{margin-left:-3px}
 .tabbar{display:flex;gap:4px}
 .tab{display:flex;align-items:center;gap:7px;border:0;background:transparent;color:var(--mut);font-weight:600;font-size:15px;padding:8px 13px;border-radius:999px;min-height:40px}
 .tab svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -1356,8 +1356,9 @@ body.ses-on .tabbar{visibility:hidden}
 </style>
 </head>
 <body data-view="today" data-theme="synth-pulse" data-heat="classic-ember" data-ambient="lush" data-pattern="smooth" data-finish="satin">
+<!--GLOW-->
 <header class="top"><div class="wrap">
-  <div class="brand"><!--MARK-->Spotter</div>
+  <div class="brand"><!--MARK 40-->Spotter</div>
   <nav class="tabbar" aria-label="Sections">
     <button class="tab" data-go="today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7M6 9.6V20h12V9.6M10 20v-5.5h4V20"/></svg>Home</button>
     <button class="tab" data-go="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg>Train</button>

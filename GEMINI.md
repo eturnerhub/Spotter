@@ -401,7 +401,8 @@ Before you hand any change back:
    - **A card's background starts at its border** (`background-origin:border-box` for everything), or a gradient starts over under the bottom edge and shows as a colored line.
    - **Gone:** the Claude account sync, the old focus for one week (`S.focus`, `focusPlan`), about 185 style rules no screen used, and the three.js and font downloads. `ui.celeF` looks unused, but the tests jump ahead with it.
 26. The brand mark (Dec 25). Test: `tests/brand_checks.py`.
-   - `src/brand.svg` is the one drawing: a ring and a hollow S, each in two halves, workouts and food. `build.py` puts it in the page's header and in `brandMark(id)` (icons.js); `appkit/` draws the app icons from it. Give every copy on screen its own `id`: a glow inside something hidden can't light another copy.
+   - `src/brand.svg` is the one drawing: a ring and a hollow S, each in two halves, workouts and food. `build.py` puts it in the page's header (`<!--MARK 40-->`, 40 px wide) and in `brandMark(px)` (icons.js); `appkit/` draws the app icons from it.
+   - Its glow is defined once, at the top of the page (`<!--GLOW-->`: `#spotter-glow`, and `#spotter-glow-soft` for light surfaces), so no id is ever on the page twice. Never put a filter inside a copy, and never hide `.glows`: every copy would lose its glow. A copy under 24 px goes without one.
    - Its colors are `--accent-workout` and `--accent-diet` (looks.css), with a deeper pair for Daylight, and `--spotter-ring-track` for the ring behind. Change a token and that half of the mark follows. The app icons are pictures, so they keep the brand's own purple and cyan.
    - An app already on a home screen may keep its old icon until it's added again. That's the phone's choice, not a bug.
 13. Later, maybe: a "describe what you want" box that reads plain text with a built-in word list (no paid AI) and turns it into the same settings the buttons change. Buttons stay the main way to use the app.
