@@ -3654,7 +3654,7 @@ body[data-calm] #main *::after{animation-play-state:paused!important}
 .fuelst b{font-size:15.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .fuelst small{font-size:13px;color:var(--mut)}
 .fuelst .chev{margin-left:auto}
-@media(max-width:350px){.fuelst{gap:4px 12px}.fuelst>span:nth-of-type(n+3){display:none}}
+@media(max-width:350px){.fuelst{gap:4px 12px}}
 /* one-line notes */
 :root .cwhisp{display:block;padding:12px 14px;font-size:14.5px}
 :root .cwhisp:not(details),.cwhisp summary{display:flex;align-items:flex-start;gap:10px;list-style:none;cursor:pointer}
@@ -3675,12 +3675,26 @@ body[data-calm] #main *::after{animation-play-state:paused!important}
 :root .wdeck-h{display:flex;align-items:baseline;justify-content:space-between;margin:0 0 11px}
 :root .wdeck-h h3{font-family:var(--disp);font-stretch:var(--dstr);font-size:19px;color:var(--ink)}
 :root .wdeck-n{background:none;border:0;padding:0;color:var(--mut);font-size:14px;font-weight:500}
-:root .wflow{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0;padding:3px;border-radius:14px;background:color-mix(in srgb,var(--well) 75%,transparent);border:1px solid var(--hair);margin:0 0 4px}
-:root .wtab{display:grid;justify-items:center;gap:1px;min-height:46px;padding:6px 2px;border:0;border-radius:11px;background:none;box-shadow:none;color:var(--ink-2);min-width:0}
+:root .wflow{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(max-content,1fr);gap:0;padding:3px;border-radius:14px;background:color-mix(in srgb,var(--well) 75%,transparent);border:1px solid var(--hair);margin:0 0 4px}
+:root .wtab{display:grid;justify-items:center;gap:1px;min-height:46px;padding:6px 5px;border:0;border-radius:11px;background:none;box-shadow:none;color:var(--ink-2);min-width:0}
 :root .wtab b{font-size:14px;color:var(--phase-ink);white-space:nowrap}
 :root .wtab small{font-size:12.5px;color:var(--mut);white-space:nowrap}
 :root .wtab.on{background:color-mix(in srgb,var(--phase-accent) 20%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--phase-accent) 48%,transparent)}
 :root .wtab.on small{color:var(--ink-2)}
+@media(max-width:350px){:root .wtab b{font-size:13px;letter-spacing:-.01em}}
+/* every part of the workout side by side in one track, as tall as the tallest, so nothing below ever moves */
+:root .wdeck{--lrow:62px;--lpad:16px}
+.lvp{margin:0 calc(-1*var(--lpad));overflow:hidden;user-select:none;-webkit-user-select:none}
+.lvp,.lpane{touch-action:pan-y}
+.ltrack{display:grid;grid-auto-flow:column;grid-auto-columns:100%;align-items:stretch;transition:transform .22s cubic-bezier(.22,1,.36,1);will-change:transform}
+.ltrack.drag{transition:none}
+.ltrack.many{min-height:calc(5*var(--lrow))}
+.lpane{min-width:0;padding:0 var(--lpad)}
+.lpane.more{contain:size;overflow-y:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(#000 calc(100% - 30px),#0003);mask-image:linear-gradient(#000 calc(100% - 30px),#0003)}
+.lpane.more::-webkit-scrollbar{display:none}
+.lpane.more[data-end]{-webkit-mask-image:none;mask-image:none}
+.ltrack.many .mvr{min-height:var(--lrow)!important}
+@media(prefers-reduced-motion:reduce){.ltrack{transition:none}}
 .lineup{list-style:none;margin:0;padding:0}
 .lineup li+li{box-shadow:inset 0 1px 0 var(--hair)}
 :root .lineup .mvr{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:9px 0;border:0;border-radius:0;background:none;box-shadow:none;color:var(--ink);text-align:left;font:inherit}
@@ -11860,7 +11874,7 @@ const listJoin=a=>a.length<2? a.join(''): a.slice(0,-1).join(', ')+' and '+a[a.l
 /* update live markup to match new markup, touching only what changed. Moving figures keep running, painted pictures
    stay painted, scroll positions, focus and CSS transitions carry on, instead of everything being rebuilt each tap */
 // set by the page while it runs (or by a tap, like an opened tile), so a redraw leaves them alone
-const RUNTIME_ATTR=/^(data-(t0|fid|lt|done|q|paused|yaw)|open)$/;
+const RUNTIME_ATTR=/^(data-(t0|fid|lt|done|q|paused|yaw|end)|open)$/;
 function nodeKey(n){ if(n.nodeType!==1) return '#'+n.nodeType; if(n.id) return '#'+n.id;
   return n.nodeName+'.'+(n.getAttribute('class')||'').split(' ')[0]+(n.dataset.anim!=null?'|'+n.dataset.anim:'')+(n.dataset.id!=null&&n.nodeName==='LI'?'|'+n.dataset.id:''); }
 const sameAttrs=(a,b,ks)=>ks.every(k=>a.getAttribute(k)===b.getAttribute(k));
@@ -12346,7 +12360,7 @@ const TIGHT={hips:{n:'Hips',str:['hip_flexor_stretch','figure_four_stretch'],mob
 // what feels sore today, and the muscles behind each answer
 const SORE={chest:{n:'Chest',m:['chest','front_delts']},back:{n:'Back',m:['lats','upper_back','traps','lower_back']},shoulders:{n:'Shoulders',m:['side_delts','rear_delts','front_delts']},
   arms:{n:'Arms',m:['biceps','triceps','forearms']},legs:{n:'Legs',m:['quads','hamstrings','adductors','calves']},glutes:{n:'Glutes',m:['glutes']},core:{n:'Core',m:['abs','obliques']}};
-const DEF_PROF={done:0, disc:{}, sports:{}, discO:'', sportO:'', pfocus:'strength', variety:'balanced', dietMode:'off', dietHome:1, showCalorieEstimates:1, burnCredit:0, showGearTips:1, cyc:0, cycCtx:'', stage:'', due:'', born:'', clear:0, lact:0, bone:0, rti:{leak:0,heavy:0,pain:0}, impactOv:0, teenMode:0, seniorMode:0, seniorOff:0, adapt:'none', adaptSide:'r', kind:'full', life:0, lifeT:[], exp:'back', days:3, mins:30, limits:[], sex:'', age:0, name:'', split:'auto', sleep:'ok', move:'mix', eat:'same', pro:'some', cardio:'auto', stretch:1, push:'', pull:'', jog:'', stress:'mid', sport:'none', tight:[], dow:[], mob:{}, mobAt:''};
+const DEF_PROF={done:0, disc:{}, sports:{}, discO:'', sportO:'', pfocus:'strength', variety:'balanced', dietMode:'off', showCalorieEstimates:1, burnCredit:0, showGearTips:1, cyc:0, cycCtx:'', stage:'', due:'', born:'', clear:0, lact:0, bone:0, rti:{leak:0,heavy:0,pain:0}, impactOv:0, teenMode:0, seniorMode:0, seniorOff:0, adapt:'none', adaptSide:'r', kind:'full', life:0, lifeT:[], exp:'back', days:3, mins:30, limits:[], sex:'', age:0, name:'', split:'auto', sleep:'ok', move:'mix', eat:'same', pro:'some', cardio:'auto', stretch:1, push:'', pull:'', jog:'', stress:'mid', sport:'none', tight:[], dow:[], mob:{}, mobAt:''};
 const ADAPT_N={none:'Standard', seated:'Seated / Wheelchair', one_arm:'One-Arm', one_leg:'One-Leg'};
 function teenOn(p){ p=p||(typeof S!=='undefined'&&S?S.prof:{}); const a=+p.age||0; return (a>=13&&a<=17)||!!p.teenMode; }
 function seniorOn(p){ p=p||(typeof S!=='undefined'&&S?S.prof:{}); const a=+p.age||0; return !!p.seniorMode||(a>=60&&!p.seniorOff); }
@@ -12555,7 +12569,6 @@ function sanitize(d){
       pfocus:['strength','health','stamina','sports'].includes(p.pfocus)? p.pfocus: (p.kind==='care'||p.kind==='stretch'? 'health': (p.disc&&(p.disc.cardio==='main'||p.disc.endurance==='main'))? 'stamina': (p.disc&&p.disc.athletic==='main')? 'sports': 'strength'),
       variety:['focused','balanced','explorer'].includes(p.variety)? p.variety: 'balanced',
       dietMode:['off','simple','full'].includes(p.dietMode)? p.dietMode: 'off',
-      dietHome:p.dietHome===0? 0: 1,
       // calorie estimates (on unless you turn them off), and matching food to what you burn (off unless you turn it on)
       showCalorieEstimates:p.showCalorieEstimates===0||p.showCalorieEstimates===false? 0: 1, burnCredit:p.burnCredit?1:0, showGearTips:p.showGearTips===0||p.showGearTips===false? 0: 1,
       // cycle, life stage, lactation, bone-caution, return-to-impact checklist, impact override & Batch 3 inclusive modes
@@ -16000,11 +16013,9 @@ function hAdjust(d){ const f=feelOf(d), so=(S.sore[d]||[]).length, X=S.dayx[d]||
   return hAct(`data-act="wday" data-d2="${d}"`,'edit',d===todayISO()?'Adjust today':'Adjust day',sub,!!(f||so||X.mins||X.type)); }
 const hGear=d=>{ const g=gearOf(d); return `<button class="hbtn" data-act="gearpick" aria-label="Equipment: ${esc(g.name)}. Tap to change">${ico(g.icon||'custom')}<b>Equipment</b><small>${esc(g.name)}</small></button>`; };
 const hRow=(...b)=>`<div class="hacts n${b.filter(Boolean).length}">${b.join('')}</div>`;
-// food in one line: with Lifting + light fuel, and whenever "Show on Home" is on in Health > Fuel
-function fuelStrip(d){ const V=appView().home, dm=S.prof.dietMode||'off'; if(!V.fuel&&(dm==='off'||S.prof.dietHome===0||!V.hero.includes('diet')||!V.hero.includes('workout'))) return '';
-  const ft=foodTargets(d), tot=foodTotals(d), eat=!V.fuel&&tot.n>0, col=(v,l)=>`<span><b>${v}</b><small>${l}</small></span>`;
-  const more= V.fuel? '': dm==='full'? col(`${ft.carb} g`,'carbs')+col(`${ft.fat} g`,'fat'): col(S.unit==='kg'?`${ft.water} L`:`${Math.round(ft.water*33.8)} oz`,'water');
-  return `<button class="fuelst${V.fuel?' lite':''}" data-act="gofuel" aria-label="Food today">${ico('leaf')}${col(eat? `${tot.cal.toLocaleString()} / ${ft.cal.toLocaleString()}`: ft.cal.toLocaleString(),'kcal')}${col(eat? `${tot.p} / ${ft.pro[0]} g`: `${ft.pro[0]} to ${ft.pro[1]} g`,'protein')}${more}<i class="chev" aria-hidden="true">›</i></button>`; }
+// food in one line, only with Lifting + light fuel. With both on, Diet is one swipe away on the card above, so it isn't said twice
+function fuelStrip(d){ if(!appView().home.fuel) return ''; const ft=foodTargets(d), col=(v,l)=>`<span><b>${v}</b><small>${l}</small></span>`;
+  return `<button class="fuelst" data-act="gofuel" aria-label="Food today">${ico('leaf')}${col(ft.cal.toLocaleString(),'kcal')}${col(`${ft.pro[0]} to ${ft.pro[1]} g`,'protein')}<i class="chev" aria-hidden="true">›</i></button>`; }
 // this week on Home: the seven days, how far each part of the body is, and cardio
 function homeWeekSummary(d){ const wkK=calOn()? burnWeek(wkStart(d)): 0, ws=wkStart(d), today=todayISO(), T= AUTO()? autoTargets(ws): targets(), doneV=wkDoneVol(ws);
   const dots=wkDates(ws).map((x,i)=>{ const st=dayStatus(x), cls= st==='done'? 'ok': st==='part'? 'part': x===today? 'now': planOf(x).L? 'pl': 'rs'; return `<span class="hwd ${cls}" title="${DOW[i]}"><b>${DOW[i][0]}</b><i></i></span>`; }).join('');
@@ -16106,19 +16117,24 @@ function skillReadyCards(d,items){ const g=gearOf(d), lim=limSet(d), p=S.progres
 // Today's Workout visual showcase: phase flow tabs (defaulting to Lifting so key moves lead) + 2-column muscle-tinted exercise cards
 function planList(d,items){ const NG=breakIn(d,items), parts=[]; for(const it of items){ const ph=phaseOf(it); if(!parts.length||parts[parts.length-1].ph!==ph) parts.push({ph,its:[]}); parts[parts.length-1].its.push(it); }
   if(!parts.length) return '';
-  const defPh= parts.some(x=>x.ph==='main')? 'main': parts[0].ph;
-  const curPh= parts.some(x=>x.ph===ui.wph)? ui.wph: defPh;
-  const cur= parts.find(x=>x.ph===curPh)||parts[0];
+  const defPh= parts.some(x=>x.ph==='main')? 'main': parts[0].ph, curPh= parts.some(x=>x.ph===ui.wph)? ui.wph: defPh, at=parts.findIndex(x=>x.ph===curPh);
   const lab=ph=> ph==='main'? 'Lifting': PHN[ph], met=(ph,its)=> ph==='main'? `${its.reduce((a,x)=>a+(+x.sets||0),0)} sets`: `${Math.max(1,Math.round(minsOf(its)))} min`;
-  const tabs=parts.map(({ph,its})=>`<button class="wtab${ph===curPh?' on':''}" ${phA(ph)} data-act="wph" data-v="${ph}" aria-pressed="${ph===curPh}"><b>${lab(ph)}</b><small>${met(ph,its)}</small></button>`).join('');
+  const tabs=parts.map(({ph,its})=>`<button class="wtab${ph===curPh?' on':''}" ${phA(ph)} data-act="wph" data-v="${ph}" role="tab" aria-selected="${ph===curPh}"><b>${lab(ph)}</b><small>${met(ph,its)}</small></button>`).join('');
   // one line for each move: its place, its name, what to do, and the family it trains
-  const rows=cur.its.map((it,i)=>{ const ex=exOf(it), g=exGroup(it.ex), up=curPh==='main'&&p0(d)? pgTag(it): '', side=isTwoSided(it)?'each side':isSingleSideAdapt(it.ex)?(S.prof.adaptSide==='l'?'left side':'right side'):+it.wt>0&&ex.eq==='pair'&&!ex.warm?'each hand':'';
+  const rows=(ph,its)=>its.map((it,i)=>{ const ex=exOf(it), g=exGroup(it.ex), up=ph==='main'&&p0(d)? pgTag(it): '', side=isTwoSided(it)?'each side':isSingleSideAdapt(it.ex)?(S.prof.adaptSide==='l'?'left side':'right side'):+it.wt>0&&ex.eq==='pair'&&!ex.warm?'each hand':'';
     const ff=foldFrom(d,it.id), why=it.auto? 'swapped for your equipment': ff? `${S.fold[d].add.find(a=>a.id===it.id).bump?'extra set from':'from'} ${dayName(ff)}`: '';
-    const tag= NG&&NG.first===it.id? '<em class="pg ngb">New gear</em>': up||(curPh==='main'? `<span class="wgrp g-${g}">${({push:'Push',pull:'Pull',legs:'Legs',core:'Core'})[g]||''}</span>`: '');
+    const tag= NG&&NG.first===it.id? '<em class="pg ngb">New gear</em>': up||(ph==='main'? `<span class="wgrp g-${g}">${({push:'Push',pull:'Pull',legs:'Legs',core:'Core'})[g]||''}</span>`: '');
     return `<li><button class="mvr" data-guide="${it.ex}"><span class="wnum">${i+1}</span><span class="wcx"><b class="wname">${esc(ex.name)}</b><small class="wrx">${esc(rxChip(it))}${side?`, ${side}`:''}${why?`, ${esc(why)}`:''}</small></span>${tag}<i class="chev" aria-hidden="true">›</i></button></li>`; }).join('');
+  // every part side by side in one track, so they all share the height of the tallest: moving between them moves nothing below.
+  // A part with more than five moves shows five and scrolls inside
+  const many=parts.some(x=>x.its.length>5);
   return skillReadyCards(d,items)+`<section class="wdeck" aria-label="Today's workout moves"><div class="wdeck-h"><h3>${d===todayISO()?"Today's":esc(nice(d,{weekday:'long'}))+"'s"} lineup</h3><span class="wdeck-n">${plural(items.length,'move')}</span></div>
     <div class="wflow" role="tablist" aria-label="Workout phases">${tabs}</div>
-    <ol class="lineup" ${phA(curPh)}>${rows}</ol></section>`; }
+    <div class="lvp"><div class="ltrack${many?' many':''}" data-n="${parts.length}" data-at="${at}" style="transform:translate3d(${-100*at}%,0,0)">${parts.map(({ph,its},i)=>`<div class="lpane${its.length>5?' more':''}" data-ph="${ph}"${i===at?'':' inert'}><ol class="lineup" ${phA(ph)}>${rows(ph,its)}</ol></div>`).join('')}</div></div></section>`; }
+// to another part of the lineup: its pill lights up at once and the rows slide over (.ltrack, screens.css)
+function lineTo(ph){ const w=$('#main .wdeck'), tr=w&&$('.ltrack',w), ps=tr? $$('.lpane',tr): [], i=ps.findIndex(x=>x.dataset.ph===ph); if(i<0) return; ui.wph=ph;
+  for(const b of $$('.wtab',w)){ const on=b.dataset.v===ph; b.classList.toggle('on',on); b.setAttribute('aria-selected',String(on)); }
+  ps.forEach((x,k)=>x.toggleAttribute('inert',k!==i)); tr.dataset.at=i; tr.classList.remove('drag'); tr.style.transform=`translate3d(${-100*i}%,0,0)`; }
 const p0=d=>{ const p=S.progress[d]; return !(p&&p.fin); };
 /* ---------- the workout session: its own full-screen layer ----------
    Header (leave, workout, sets done, equipment), a thin progress bar, the exercises in order, then the exercise:
@@ -18204,8 +18220,7 @@ function fuelTab(){ const light=appView().progress.diet==='light', dm= light? 's
   const fold=(h,t)=>`<details class="more"><summary>${h}</summary><p class="note">${t}</p></details>`;
   return `<div class="cols"><div><section class="sct">${sch('Daily targets')}<div class="card fuelc">${light? '': `<div class="seg sm wrap"role="group" aria-label="How much to track">${[['off','Off'],['simple','Simple'],['full','Full']].map(([k,n])=>`<button data-act="dietmode" data-v="${k}" aria-pressed="${dm===k}">${n}</button>`).join('')}</div>`}
       ${dm==='off'? '<p class="note">Off. Simple shows calories and protein. Full adds carbs and fat.</p>': tgt}
-      ${dm==='off'||light||!appView().tabs.plan? '': `<label class="tgl"><input type="checkbox" data-act="diethome"${S.prof.dietHome!==0?' checked':''}><span><b>Show on Home</b><small>One line under your workout</small></span></label>
-      ${calOn()&&!ft.preg&&!ft.lact? `<label class="tgl"><input type="checkbox" data-act="burncred"${S.prof.burnCredit?' checked':''}><span><b>Match food to your workouts</b><small>${S.prof.burnCredit? 'Less on rest days, more after a workout': 'Off: training is averaged into every day'}</small></span></label>`: ''}`}
+      ${dm==='off'||light||!appView().tabs.plan? '': calOn()&&!ft.preg&&!ft.lact? `<label class="tgl"><input type="checkbox" data-act="burncred"${S.prof.burnCredit?' checked':''}><span><b>Match food to your workouts</b><small>${S.prof.burnCredit? 'Less on rest days, more after a workout': 'Off: training is averaged into every day'}</small></span></label>`: ''}
       ${dm==='off'? '': fold('Why this much protein?','It\'s set from your lean weight: enough to repair and build after lifting. Three or four meals of 25 to 40 g works well: eggs, chicken, Greek yogurt, fish or tofu.')+(dm==='full'? fold('Why carbs?','They refill the energy your muscles train on. Rice, potatoes, oats, fruit and bread all count.'): '')+fold('Why water and fiber?',`About ${ft.fiber} g of fiber and ${kg?ft.water+' L':Math.round(ft.water*33.8)+' oz'} of water a day keeps you full and training well.`)}
       <p class="note sm">${ft.rough?'Add your age and sex in Fitness Profile for a closer estimate. ':''}Estimates, not medical advice.</p>
       ${dm==='off'? '': srcList(['Calories: Mifflin et al. 1990, American Journal of Clinical Nutrition.','Protein, 1.6 to 2.2 g per kg: Morton et al. 2018, British Journal of Sports Medicine.','Water, fiber and breastfeeding: National Academies Dietary Reference Intakes, 2005.'])}</div></section></div><div>${weighCard(ft)}</div></div>`; }
@@ -19357,7 +19372,7 @@ document.addEventListener('click',e=>{
     case 'drawer': openDrawer(); break;
     case 'drawer-close': closeDrawer(); break;
     case 'drgo': openDrawerRoute(t.dataset.r); break;
-    case 'wph': ui.wph=t.dataset.v||null; render(); break;
+    case 'wph': lineTo(t.dataset.v); break;
     case 'traintab': ui.trainTab=t.dataset.v||'plan'; if(ui.view!=='plan'){ go('plan'); break; } render(); window.scrollTo(0,0); break;
     case 'trainstart': { const d=todayISO(); goDate(d); ui.view='today'; closeAll(); lockDay(d); sesFrom(t); ui.live=d; ui.ovr=null; unlockAudio(); sfx('start'); wake(); render(); } break;
     case 'tryopen': openTryPreview(t.dataset.sid); break;
@@ -19418,6 +19433,22 @@ document.addEventListener('click',e=>{
       render(); };
     setTimeout(done,220); };
   document.addEventListener('pointerup',hdEnd); document.addEventListener('pointercancel',hdEnd); }
+/* a sideways swipe on Today's lineup moves between the parts of the workout. It's its own track, apart from the Workout and Diet
+   card above it, so a swipe here never turns that one. Which part you land on is decided the moment you let go: its pill lights up
+   then, and the rows finish sliding (lineTo, today.js) */
+{ let L=null, block=0;
+  // five moves show at once; the fade under them goes once you've scrolled to the last
+  document.addEventListener('scroll',e=>{ const p=e.target; if(p.classList&&p.classList.contains('lpane')) p.toggleAttribute('data-end',p.scrollTop+p.clientHeight>=p.scrollHeight-4); },{capture:true,passive:true});
+  document.addEventListener('pointerdown',e=>{ const vp=e.target.closest&&e.target.closest('.lvp'); if(!vp||e.button>0) return; const tr=$('.ltrack',vp); if(!tr||+tr.dataset.n<2) return;
+    L={id:e.pointerId,vp,tr,n:+tr.dataset.n,at:+tr.dataset.at,x:e.clientX,y:e.clientY,t:performance.now(),w:vp.clientWidth||340,on:false,dx:0}; });
+  document.addEventListener('pointermove',e=>{ if(!L||e.pointerId!==L.id) return; const dx=e.clientX-L.x, dy=e.clientY-L.y;
+    if(!L.on){ if(Math.abs(dx)<9&&Math.abs(dy)<9) return; if(Math.abs(dx)<=Math.abs(dy)*1.15){ L=null; return; } L.on=true; L.tr.classList.add('drag'); }
+    L.dx=dx; const end=(L.at===0&&dx>0)||(L.at===L.n-1&&dx<0); L.tr.style.transform=`translate3d(${-100*L.at+(end? dx*.28: dx)/L.w*100}%,0,0)`; });
+  const up=e=>{ if(!L||e.pointerId!==L.id) return; const c=L; L=null; if(!c.on) return; block=performance.now()+300;
+    const v=c.dx/Math.max(1,performance.now()-c.t), step= e.type==='pointercancel'? 0: c.dx<-c.w*.2||v<-.35? 1: c.dx>c.w*.2||v>.35? -1: 0, to=Math.max(0,Math.min(c.n-1,c.at+step));
+    if(c.tr.isConnected) lineTo($$('.lpane',c.tr)[to].dataset.ph); };
+  document.addEventListener('pointerup',up); document.addEventListener('pointercancel',up);
+  document.addEventListener('click',e=>{ if(performance.now()<block&&e.target.closest&&e.target.closest('.lvp')){ e.preventDefault(); e.stopPropagation(); } },true); }
 // minutes sliders: the number and hint follow your finger; the plan updates when you let go
 // a due date or birth date in the life stage editor; and in setup, picking sex shows or hides that editor
 document.addEventListener('change',e=>{ const r=e.target; if(r.id==='susex'&&ui.setup){ setupRead(); render(); return; }
@@ -19453,7 +19484,6 @@ document.addEventListener('change',e=>{
   else if(a==='gearown'){ const g=S.gear.sets[ui.loSel]; if(g){ g.own=t.checked?1:0; persist(); render(); } }
   else if(a==='calest'){ S.prof.showCalorieEstimates=t.checked?1:0; persist(); render(); }
   else if(a==='burncred'){ S.prof.burnCredit=t.checked?1:0; persist(); render(); }
-  else if(a==='diethome'){ S.prof.dietHome=t.checked?1:0; persist(); render(); }
   else if(a==='impactov'){ S.prof.impactOv=t.checked?1:0; unlockUpcoming(); persist(); render(); reTop(); }
   else if(a==='teenmode'){ const u=snapshot(); S.prof.teenMode=t.checked?1:0; unlockUpcoming(); persist(); render(); reSheet(openSafetySheet); toast(t.checked?'Teen Mode on: 8 to 15 reps, and food for growing.':'Teen Mode off.',u); }
   else if(a==='seniormode'){ const u=snapshot(); const age=+S.prof.age||0; if(t.checked){ S.prof.seniorMode=1; S.prof.seniorOff=0; } else { S.prof.seniorMode=0; S.prof.seniorOff=age>=60?1:0; } unlockUpcoming(); persist(); render(); reSheet(openSafetySheet); toast(t.checked?'Senior Mode on.':'Senior Mode off.',u); }

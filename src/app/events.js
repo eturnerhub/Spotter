@@ -677,7 +677,7 @@ document.addEventListener('click',e=>{
     case 'drawer': openDrawer(); break;
     case 'drawer-close': closeDrawer(); break;
     case 'drgo': openDrawerRoute(t.dataset.r); break;
-    case 'wph': ui.wph=t.dataset.v||null; render(); break;
+    case 'wph': lineTo(t.dataset.v); break;
     case 'traintab': ui.trainTab=t.dataset.v||'plan'; if(ui.view!=='plan'){ go('plan'); break; } render(); window.scrollTo(0,0); break;
     case 'trainstart': { const d=todayISO(); goDate(d); ui.view='today'; closeAll(); lockDay(d); sesFrom(t); ui.live=d; ui.ovr=null; unlockAudio(); sfx('start'); wake(); render(); } break;
     case 'tryopen': openTryPreview(t.dataset.sid); break;
@@ -738,6 +738,22 @@ document.addEventListener('click',e=>{
       render(); };
     setTimeout(done,220); };
   document.addEventListener('pointerup',hdEnd); document.addEventListener('pointercancel',hdEnd); }
+/* a sideways swipe on Today's lineup moves between the parts of the workout. It's its own track, apart from the Workout and Diet
+   card above it, so a swipe here never turns that one. Which part you land on is decided the moment you let go: its pill lights up
+   then, and the rows finish sliding (lineTo, today.js) */
+{ let L=null, block=0;
+  // five moves show at once; the fade under them goes once you've scrolled to the last
+  document.addEventListener('scroll',e=>{ const p=e.target; if(p.classList&&p.classList.contains('lpane')) p.toggleAttribute('data-end',p.scrollTop+p.clientHeight>=p.scrollHeight-4); },{capture:true,passive:true});
+  document.addEventListener('pointerdown',e=>{ const vp=e.target.closest&&e.target.closest('.lvp'); if(!vp||e.button>0) return; const tr=$('.ltrack',vp); if(!tr||+tr.dataset.n<2) return;
+    L={id:e.pointerId,vp,tr,n:+tr.dataset.n,at:+tr.dataset.at,x:e.clientX,y:e.clientY,t:performance.now(),w:vp.clientWidth||340,on:false,dx:0}; });
+  document.addEventListener('pointermove',e=>{ if(!L||e.pointerId!==L.id) return; const dx=e.clientX-L.x, dy=e.clientY-L.y;
+    if(!L.on){ if(Math.abs(dx)<9&&Math.abs(dy)<9) return; if(Math.abs(dx)<=Math.abs(dy)*1.15){ L=null; return; } L.on=true; L.tr.classList.add('drag'); }
+    L.dx=dx; const end=(L.at===0&&dx>0)||(L.at===L.n-1&&dx<0); L.tr.style.transform=`translate3d(${-100*L.at+(end? dx*.28: dx)/L.w*100}%,0,0)`; });
+  const up=e=>{ if(!L||e.pointerId!==L.id) return; const c=L; L=null; if(!c.on) return; block=performance.now()+300;
+    const v=c.dx/Math.max(1,performance.now()-c.t), step= e.type==='pointercancel'? 0: c.dx<-c.w*.2||v<-.35? 1: c.dx>c.w*.2||v>.35? -1: 0, to=Math.max(0,Math.min(c.n-1,c.at+step));
+    if(c.tr.isConnected) lineTo($$('.lpane',c.tr)[to].dataset.ph); };
+  document.addEventListener('pointerup',up); document.addEventListener('pointercancel',up);
+  document.addEventListener('click',e=>{ if(performance.now()<block&&e.target.closest&&e.target.closest('.lvp')){ e.preventDefault(); e.stopPropagation(); } },true); }
 // minutes sliders: the number and hint follow your finger; the plan updates when you let go
 // a due date or birth date in the life stage editor; and in setup, picking sex shows or hides that editor
 document.addEventListener('change',e=>{ const r=e.target; if(r.id==='susex'&&ui.setup){ setupRead(); render(); return; }
@@ -773,7 +789,6 @@ document.addEventListener('change',e=>{
   else if(a==='gearown'){ const g=S.gear.sets[ui.loSel]; if(g){ g.own=t.checked?1:0; persist(); render(); } }
   else if(a==='calest'){ S.prof.showCalorieEstimates=t.checked?1:0; persist(); render(); }
   else if(a==='burncred'){ S.prof.burnCredit=t.checked?1:0; persist(); render(); }
-  else if(a==='diethome'){ S.prof.dietHome=t.checked?1:0; persist(); render(); }
   else if(a==='impactov'){ S.prof.impactOv=t.checked?1:0; unlockUpcoming(); persist(); render(); reTop(); }
   else if(a==='teenmode'){ const u=snapshot(); S.prof.teenMode=t.checked?1:0; unlockUpcoming(); persist(); render(); reSheet(openSafetySheet); toast(t.checked?'Teen Mode on: 8 to 15 reps, and food for growing.':'Teen Mode off.',u); }
   else if(a==='seniormode'){ const u=snapshot(); const age=+S.prof.age||0; if(t.checked){ S.prof.seniorMode=1; S.prof.seniorOff=0; } else { S.prof.seniorMode=0; S.prof.seniorOff=age>=60?1:0; } unlockUpcoming(); persist(); render(); reSheet(openSafetySheet); toast(t.checked?'Senior Mode on.':'Senior Mode off.',u); }

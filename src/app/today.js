@@ -69,11 +69,9 @@ function hAdjust(d){ const f=feelOf(d), so=(S.sore[d]||[]).length, X=S.dayx[d]||
   return hAct(`data-act="wday" data-d2="${d}"`,'edit',d===todayISO()?'Adjust today':'Adjust day',sub,!!(f||so||X.mins||X.type)); }
 const hGear=d=>{ const g=gearOf(d); return `<button class="hbtn" data-act="gearpick" aria-label="Equipment: ${esc(g.name)}. Tap to change">${ico(g.icon||'custom')}<b>Equipment</b><small>${esc(g.name)}</small></button>`; };
 const hRow=(...b)=>`<div class="hacts n${b.filter(Boolean).length}">${b.join('')}</div>`;
-// food in one line: with Lifting + light fuel, and whenever "Show on Home" is on in Health > Fuel
-function fuelStrip(d){ const V=appView().home, dm=S.prof.dietMode||'off'; if(!V.fuel&&(dm==='off'||S.prof.dietHome===0||!V.hero.includes('diet')||!V.hero.includes('workout'))) return '';
-  const ft=foodTargets(d), tot=foodTotals(d), eat=!V.fuel&&tot.n>0, col=(v,l)=>`<span><b>${v}</b><small>${l}</small></span>`;
-  const more= V.fuel? '': dm==='full'? col(`${ft.carb} g`,'carbs')+col(`${ft.fat} g`,'fat'): col(S.unit==='kg'?`${ft.water} L`:`${Math.round(ft.water*33.8)} oz`,'water');
-  return `<button class="fuelst${V.fuel?' lite':''}" data-act="gofuel" aria-label="Food today">${ico('leaf')}${col(eat? `${tot.cal.toLocaleString()} / ${ft.cal.toLocaleString()}`: ft.cal.toLocaleString(),'kcal')}${col(eat? `${tot.p} / ${ft.pro[0]} g`: `${ft.pro[0]} to ${ft.pro[1]} g`,'protein')}${more}<i class="chev" aria-hidden="true">›</i></button>`; }
+// food in one line, only with Lifting + light fuel. With both on, Diet is one swipe away on the card above, so it isn't said twice
+function fuelStrip(d){ if(!appView().home.fuel) return ''; const ft=foodTargets(d), col=(v,l)=>`<span><b>${v}</b><small>${l}</small></span>`;
+  return `<button class="fuelst" data-act="gofuel" aria-label="Food today">${ico('leaf')}${col(ft.cal.toLocaleString(),'kcal')}${col(`${ft.pro[0]} to ${ft.pro[1]} g`,'protein')}<i class="chev" aria-hidden="true">›</i></button>`; }
 // this week on Home: the seven days, how far each part of the body is, and cardio
 function homeWeekSummary(d){ const wkK=calOn()? burnWeek(wkStart(d)): 0, ws=wkStart(d), today=todayISO(), T= AUTO()? autoTargets(ws): targets(), doneV=wkDoneVol(ws);
   const dots=wkDates(ws).map((x,i)=>{ const st=dayStatus(x), cls= st==='done'? 'ok': st==='part'? 'part': x===today? 'now': planOf(x).L? 'pl': 'rs'; return `<span class="hwd ${cls}" title="${DOW[i]}"><b>${DOW[i][0]}</b><i></i></span>`; }).join('');
@@ -175,19 +173,24 @@ function skillReadyCards(d,items){ const g=gearOf(d), lim=limSet(d), p=S.progres
 // Today's Workout visual showcase: phase flow tabs (defaulting to Lifting so key moves lead) + 2-column muscle-tinted exercise cards
 function planList(d,items){ const NG=breakIn(d,items), parts=[]; for(const it of items){ const ph=phaseOf(it); if(!parts.length||parts[parts.length-1].ph!==ph) parts.push({ph,its:[]}); parts[parts.length-1].its.push(it); }
   if(!parts.length) return '';
-  const defPh= parts.some(x=>x.ph==='main')? 'main': parts[0].ph;
-  const curPh= parts.some(x=>x.ph===ui.wph)? ui.wph: defPh;
-  const cur= parts.find(x=>x.ph===curPh)||parts[0];
+  const defPh= parts.some(x=>x.ph==='main')? 'main': parts[0].ph, curPh= parts.some(x=>x.ph===ui.wph)? ui.wph: defPh, at=parts.findIndex(x=>x.ph===curPh);
   const lab=ph=> ph==='main'? 'Lifting': PHN[ph], met=(ph,its)=> ph==='main'? `${its.reduce((a,x)=>a+(+x.sets||0),0)} sets`: `${Math.max(1,Math.round(minsOf(its)))} min`;
-  const tabs=parts.map(({ph,its})=>`<button class="wtab${ph===curPh?' on':''}" ${phA(ph)} data-act="wph" data-v="${ph}" aria-pressed="${ph===curPh}"><b>${lab(ph)}</b><small>${met(ph,its)}</small></button>`).join('');
+  const tabs=parts.map(({ph,its})=>`<button class="wtab${ph===curPh?' on':''}" ${phA(ph)} data-act="wph" data-v="${ph}" role="tab" aria-selected="${ph===curPh}"><b>${lab(ph)}</b><small>${met(ph,its)}</small></button>`).join('');
   // one line for each move: its place, its name, what to do, and the family it trains
-  const rows=cur.its.map((it,i)=>{ const ex=exOf(it), g=exGroup(it.ex), up=curPh==='main'&&p0(d)? pgTag(it): '', side=isTwoSided(it)?'each side':isSingleSideAdapt(it.ex)?(S.prof.adaptSide==='l'?'left side':'right side'):+it.wt>0&&ex.eq==='pair'&&!ex.warm?'each hand':'';
+  const rows=(ph,its)=>its.map((it,i)=>{ const ex=exOf(it), g=exGroup(it.ex), up=ph==='main'&&p0(d)? pgTag(it): '', side=isTwoSided(it)?'each side':isSingleSideAdapt(it.ex)?(S.prof.adaptSide==='l'?'left side':'right side'):+it.wt>0&&ex.eq==='pair'&&!ex.warm?'each hand':'';
     const ff=foldFrom(d,it.id), why=it.auto? 'swapped for your equipment': ff? `${S.fold[d].add.find(a=>a.id===it.id).bump?'extra set from':'from'} ${dayName(ff)}`: '';
-    const tag= NG&&NG.first===it.id? '<em class="pg ngb">New gear</em>': up||(curPh==='main'? `<span class="wgrp g-${g}">${({push:'Push',pull:'Pull',legs:'Legs',core:'Core'})[g]||''}</span>`: '');
+    const tag= NG&&NG.first===it.id? '<em class="pg ngb">New gear</em>': up||(ph==='main'? `<span class="wgrp g-${g}">${({push:'Push',pull:'Pull',legs:'Legs',core:'Core'})[g]||''}</span>`: '');
     return `<li><button class="mvr" data-guide="${it.ex}"><span class="wnum">${i+1}</span><span class="wcx"><b class="wname">${esc(ex.name)}</b><small class="wrx">${esc(rxChip(it))}${side?`, ${side}`:''}${why?`, ${esc(why)}`:''}</small></span>${tag}<i class="chev" aria-hidden="true">›</i></button></li>`; }).join('');
+  // every part side by side in one track, so they all share the height of the tallest: moving between them moves nothing below.
+  // A part with more than five moves shows five and scrolls inside
+  const many=parts.some(x=>x.its.length>5);
   return skillReadyCards(d,items)+`<section class="wdeck" aria-label="Today's workout moves"><div class="wdeck-h"><h3>${d===todayISO()?"Today's":esc(nice(d,{weekday:'long'}))+"'s"} lineup</h3><span class="wdeck-n">${plural(items.length,'move')}</span></div>
     <div class="wflow" role="tablist" aria-label="Workout phases">${tabs}</div>
-    <ol class="lineup" ${phA(curPh)}>${rows}</ol></section>`; }
+    <div class="lvp"><div class="ltrack${many?' many':''}" data-n="${parts.length}" data-at="${at}" style="transform:translate3d(${-100*at}%,0,0)">${parts.map(({ph,its},i)=>`<div class="lpane${its.length>5?' more':''}" data-ph="${ph}"${i===at?'':' inert'}><ol class="lineup" ${phA(ph)}>${rows(ph,its)}</ol></div>`).join('')}</div></div></section>`; }
+// to another part of the lineup: its pill lights up at once and the rows slide over (.ltrack, screens.css)
+function lineTo(ph){ const w=$('#main .wdeck'), tr=w&&$('.ltrack',w), ps=tr? $$('.lpane',tr): [], i=ps.findIndex(x=>x.dataset.ph===ph); if(i<0) return; ui.wph=ph;
+  for(const b of $$('.wtab',w)){ const on=b.dataset.v===ph; b.classList.toggle('on',on); b.setAttribute('aria-selected',String(on)); }
+  ps.forEach((x,k)=>x.toggleAttribute('inert',k!==i)); tr.dataset.at=i; tr.classList.remove('drag'); tr.style.transform=`translate3d(${-100*i}%,0,0)`; }
 const p0=d=>{ const p=S.progress[d]; return !(p&&p.fin); };
 /* ---------- the workout session: its own full-screen layer ----------
    Header (leave, workout, sets done, equipment), a thin progress bar, the exercises in order, then the exercise:
