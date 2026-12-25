@@ -92,7 +92,7 @@ with sync_playwright() as p:
         for(const [m,w] of Object.entries(ex.m||{})) if(!MUSCLES[m]||typeof w!=='number'||w<=0||w>1) badM.push(k+':'+m);
         for(const [m,w] of Object.entries(ex.hm||{})) if(!MUSCLES[m]||typeof w!=='number'||w<=0||w>1) badM.push(k+':hm:'+m);
         const nd=NEED[k]||{};
-        for(const grp of (nd.need||[])) for(const ek of grp) if(!eqSet.has(ek)) badEq.push(k+':'+ek);
+        for(const grp of (nd.need||[])) for(const ek of grp){ const i=ek.indexOf(':'), b=i>0? ek.slice(0,i): ek; if(!(eqSet.has(ek)||eqSet.has(b)&&(GEAR_IS[b]||{})[ek.slice(i+1)]&&EQA[ek])) badEq.push(k+':'+ek); }
         if(nd.load&&!ldSet.has(nd.load)) badEq.push(k+':load:'+nd.load);
         if(!pilSet.has(ex.pillar)) badPil.push(k+':'+ex.pillar);
         if(!zoneSet.has(ex.zone)) badZone.push(k+':'+(ex.zone||'missing'));
