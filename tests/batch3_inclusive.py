@@ -298,8 +298,8 @@ with sync_playwright() as p:
 
     # ---------- 5. Body & Safety Sheet UI + Clipping Check at 390x844 ----------
     t6 = J(pg, """(()=>{
-      openSafetySheet();
-      const sh = $('#sheet');
+      go('menu'); openPage('safety');
+      const sh = $('#main');
       const txt = sh ? sh.textContent : '';
       const clips = [];
       for(const el of sh.querySelectorAll('button, p, b, small, h2, span')){
@@ -347,7 +347,7 @@ with sync_playwright() as p:
       // One home for the modes: the Menu row (which says what's on), and nothing about them on Health
       go('progress');
       const healthClean = !$('#main [data-act="safetyopen"]') && !/life stage/i.test($('#main').textContent);
-      const menu = drawerHTML(), menuRow = menu.includes('data-r="safety"') && menu.includes('Safety &amp; Modes') && /Senior/.test(menu);
+      const menu = viewMenu(), menuRow = menu.includes('data-v="safety"') && menu.includes('Limits, Age &amp; Adaptive Modes') && /Senior/.test(menu);
       return { cacheCleared, pistolBlocked, backSquatKept, explicitStrict, healthClean, menuRow };
     })()""")
     ok(t7['cacheCleared'] and t7['pistolBlocked'] and t7['backSquatKept'], f"Age -> 68 via saveBody() immediately refreshes cached workout, blocks pistol squats/extreme skills, keeps back_squat for experienced 68yo ({t7})")

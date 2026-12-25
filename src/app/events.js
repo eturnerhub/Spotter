@@ -3,39 +3,43 @@ let lastFocus=null, sheetStack=[];
 // SHFN: what draws the sheet on top, so any change can redraw it (reTop) and closing one shows the one under it up to date
 let RESHEET=false, SHFN=null;
 const reTop=()=>{ if(!$('#sheet').hidden&&SHFN) reSheet(SHFN); };
-function openSheet(html,fn){ const sh0=$('#sheet'), sn=$('.shin',sh0);
+// (on one of the Menu's pages there are no sheets: what would be one becomes a page of its own, menu.js)
+function openSheet(html,fn){ if(CAP){ CAP.html=html; return; } if(onPage()){ if(RESHEET) render(); else subPage(html,fn); return; }
+  const sh0=$('#sheet'), sn=$('.shin',sh0);
   // redrawing the sheet that's already up: change only what changed, so it doesn't flash or replay its slide-in
   if(RESHEET&&!sh0.hidden&&sn){ if(fn) SHFN=fn; morphHTML(sn,html); animRun(); return; }
   if(sh0.hidden) lastFocus=document.activeElement; else sheetStack.push({html:sn.innerHTML,fn:SHFN,top:sn.scrollTop}); SHFN=fn||null;
   const sh=$('#sheet'); sh.innerHTML=`<div class="shin" role="dialog" aria-modal="true">${html}</div>`; sh.hidden=false; document.body.style.overflow='hidden';
   // over the workout, a sheet is its own solid layer: the workout under it is taken off the screen and holds still (holdSes)
   if(SES&&!$('#ses').hidden){ sh.classList.add('over'); $('#ses').classList.add('under'); holdSes(true); } animRun(); const c=$('[data-act=close]',sh); c&&c.focus({preventScroll:true}); }
-function closeSheet(){ const sh=$('#sheet'); if(sh.hidden) return;
-  const lv=sheetStack.length-1, done=EDIT&&lv<EDIT.level;
+function closeSheet(){ const sh=$('#sheet'); if(sh.hidden){ if(ui.view==='sub') pageBack(); return; }
+  const lv=sheetStack.length-1, done=EDIT&&!EDIT.pg&&lv<EDIT.level;
   if(sheetStack.length){ const b=sheetStack.pop(), sn=$('.shin',sh); SHFN=b.fn; if(done) editEnd(); sn.innerHTML=b.html; if(b.fn) reSheet(b.fn); sn.scrollTop=b.top||0; animRun(); return; }
   SHFN=null; sh.hidden=true; sh.innerHTML=''; sh.classList.remove('over'); $('#ses').classList.remove('under'); if(!WQ) holdSes(false); document.body.style.overflow=''; ui.gdraft=null; ui.msheet=null; ui.covOpen=null; if(lastFocus&&lastFocus.isConnected) lastFocus.focus({preventScroll:true}); if(done) editEnd(); }
-function closeAll(){ sheetStack=[]; closeSheet(); }
+function closeAll(){ sheetStack=[]; if($('#sheet').hidden&&ui.view==='sub'){ let n=1; while(n<ui.nav.length&&ui.nav[ui.nav.length-n].v==='sub') n++; pageBack(n); return; } closeSheet(); }
 // redraw the open sheet in place, keeping its scroll position
-function reSheet(fn){ const sh=$('#sheet'), st=sh.hidden?0:$('.shin',sh).scrollTop; RESHEET=true; try{ fn(); } finally{ RESHEET=false; } const n=$('#sheet .shin'); if(n) n.scrollTop=st; }
+function reSheet(fn){ if(onPage()){ render(); return; } const sh=$('#sheet'), st=sh.hidden?0:$('.shin',sh).scrollTop; RESHEET=true; try{ fn(); } finally{ RESHEET=false; } const n=$('#sheet .shin'); if(n) n.scrollTop=st; }
 
 /* ---------- render ---------- */
 const LOGO='<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="11" width="4" height="10" rx="1.6"/><rect x="25" y="11" width="4" height="10" rx="1.6"/><rect x="7.5" y="8" width="4" height="16" rx="1.6"/><rect x="20.5" y="8" width="4" height="16" rx="1.6"/><rect x="11" y="14.6" width="10" height="2.8" rx="1.2"/></svg>';
 let ANCHOR=null;
-const VIEWS={today:viewToday, plan:viewTrain, exercises:()=>{ ui.trainTab='lib'; ui.bview='home'; return viewTrain(); }, progress:viewHealth, profile:viewProfile, loadouts:viewLoadouts, looks:viewLooks, builder:viewBuilder};
+const VIEWS={today:viewToday, plan:viewTrain, exercises:()=>{ ui.trainTab='lib'; ui.bview='home'; return viewTrain(); }, progress:viewHealth, builder:viewBuilder,
+  menu:viewMenu, loadouts:viewLoadouts, sched:viewSched, focus:viewFocus, profile:viewProfile, safety:viewSafety, looks:viewLooks, prefs:viewPrefs, data:viewData, about:viewAbout, sub:viewSub};
 let LASTV='';
 function render(){
   const setup=!!ui.setup; if(!setup){ autoMove(); autoFold(); } document.body.dataset.view= setup? 'setup': ui.view;
-  // pages that belong to the Menu light up Menu, not one of the tabs
-  const tv= MENU_PAGES.includes(ui.view)? 'menu': (ui.view==='builder'||ui.view==='exercises')? 'plan': ui.view; if(LPREV&&ui.view!=='looks') endTry(1);
-  { const mb=$('.menub'); if(mb) mb.setAttribute('aria-current',!setup&&tv==='menu'?'page':'false'); }
+  // a page opened over a tab leaves that tab lit: it's where the back button goes
+  const root=ui.nav.length? ui.nav[0].v: ui.view, tv= MENU_PAGES.includes(root)? 'menu': (root==='builder'||root==='exercises')? 'plan': root; if(LPREV&&ui.view!=='looks') endTry(1);
   const AV=appView(); $('.tabbar').style.setProperty('--tabs',String(1+Object.values(AV.tabs).filter(Boolean).length));
   $$('.tab').forEach(b=>{ b.hidden=AV.tabs[b.dataset.go]===false; b.setAttribute('aria-current', !setup&&b.dataset.go===tv?'page':'false'); });
   const kx={}; for(const el of $$('[data-keepx]')) kx[el.dataset.keepx]=el.scrollLeft;
   const sesUp=!setup&&ui.view==='today'&&SES&&SES===ui.date&&!$('#ses').hidden&&!$('#ses').classList.contains('leave')&&sesLive(SES);
   // the same page again: change only what changed, so nothing blinks, pictures keep moving and the scroll stays put.
   // A different page is drawn fresh.
-  if(!sesUp){ const m=$('#main'), key= setup? 'setup:'+(ui.setup.i||0): ui.view+(ui.view==='plan'?':'+(ui.trainTab||'plan'): ui.view==='progress'? ':'+healthTab(): ''), html= setup? viewSetup(): VIEWS[ui.view]();
-    if(key===LASTV&&m.firstChild) morphHTML(m,html); else { m.innerHTML=html; LASTV=key; } }
+  if(!sesUp){ const m=$('#main'), key= setup? 'setup:'+(ui.setup.i||0): ui.view+(ui.view==='plan'?':'+(ui.trainTab||'plan'): ui.view==='progress'? ':'+healthTab(): ui.view==='sub'? ':'+ui.sub: ''), html= setup? viewSetup(): VIEWS[ui.view]();
+    if(key===LASTV&&m.firstChild) morphHTML(m,html); else { m.innerHTML=html; LASTV=key; }
+    // a page opened over another comes in from the right, once
+    if(ui.pgIn){ ui.pgIn=0; const b=$('.pgb',m); if(b){ b.classList.add('in'); b.addEventListener('animationend',()=>b.classList.remove('in'),{once:true}); } } }
   renderSes();
   // a workout is open: the moving patterns and shimmers behind it stop (looks.css)
   document.body.toggleAttribute('data-calm',!setup&&!!SES&&!$('#ses').hidden);
@@ -204,16 +208,21 @@ function setDay(dt,val){ const def=tplFor(wkStart(dt)).days[dowOf(dt)], cur=S.ov
   const lo= val==='rest'? null: val; const o={lo}; if(cur&&'light' in cur&&lo) o.light=cur.light;
   if(lo===def&&!('light' in o)) delete S.overrides[dt]; else S.overrides[dt]=o; }
 const VIEW_ALIAS={home:'today',train:'plan',health:'progress'};
-const go=v=>{ v=VIEW_ALIAS[v]||v; ui.view=VIEWS[v]? v: 'today'; if(HERO&&HERO.sel()) HERO.choose(null); closeDrawer(); closeAll(); if(location.hash.slice(1)!==ui.view) history.replaceState(null,'','#'+ui.view); render(); window.scrollTo(0,0); };
+// to a tab: whatever pages were open over the last one are left behind. Leaving Home, or anything opened over it, also puts the
+// workout away: it's picked up again with Continue, never by itself
+const go=v=>{ v=VIEW_ALIAS[v]||v; if(PAGE_N[v]){ openPage(v); return; } if(!$('#sheet').hidden) closeAll(); ui.nav=[]; ui.sub=0; ui.view=VIEWS[v]&&v!=='sub'? v: 'today'; if(ui.view!=='today') ui.live=null;
+  if(HERO&&HERO.sel()) HERO.choose(null); navSync(); render(); window.scrollTo(0,0); editLeft(); };
 // where the session grows from: the button that opened it
 const sesFrom=t=>{ const r=t.getBoundingClientRect(); ui.sesFrom=[r.left+r.width/2,r.top+r.height/2]; ui.sesIn=1; };
-const goDate=d=>{ ui.date=d; ui.active=null; ui.pane='watch'; ui.step=0; ui.edit=null; ui.ovr=null; ui.wph=null; };
+// the X on the workout: what's logged is kept, and Home has Continue
+function closeWork(){ if(!T&&!R) xStop(ui.date); persist(); leaveSes(()=>{ ui.live=null; ui.edit=null; if(!hasWork(ui.date)) fromTop(ui.date); render(); }); }
+const goDate=d=>{ ui.date=d; ui.active=null; ui.pane='watch'; ui.step=0; ui.edit=null; ui.live=null; ui.wph=null; };
 // the set being edited in the quick editor
 function editTarget(){ const E=ui.edit; if(!E) return null; const it=itemsFor(ui.date).find(x=>x.id===E.id); return it? [E,it]: null; }
 
 /* ---------- events ---------- */
 document.addEventListener('pointerdown',unlockAudio);
-document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&$('#drawer')&&!$('#drawer').hidden) closeDrawer(); else if(e.key==='Escape'&&!$('#sheet').hidden) closeSheet(); else if(e.key==='Escape'&&WQ) wqClose(); else if(e.key==='Escape'&&SES&&!$('#ses').hidden) leaveSes(()=>{ ui.ovr=ui.date; ui.live=null; ui.edit=null; render(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!$('#sheet').hidden) closeSheet(); else if(e.key==='Escape'&&WQ) wqClose(); else if(e.key==='Escape'&&SES&&!$('#ses').hidden) closeWork();
   const t=e.target; if((e.key==='ArrowRight'||e.key==='ArrowLeft')&&t.classList&&t.classList.contains('xt')){ const n=e.key==='ArrowRight'? t.nextElementSibling: t.previousElementSibling; if(n){ e.preventDefault(); n.click(); requestAnimationFrame(()=>{ const o=$('.xt.on'); o&&o.focus(); }); } } });
 document.addEventListener('click',e=>{
   // a tap anywhere else puts the note away (but not the tap that made it)
@@ -226,10 +235,10 @@ document.addEventListener('click',e=>{
   const a=t.dataset.act; if(!a) return; const id=t.dataset.id, inSheet=!$('#sheet').hidden;
   // remember where the tapped row sits on screen, so a re-render keeps it right under your finger
   const an= t.closest(inSheet? '#sheet [data-anchor]': '#main [data-anchor]'); ANCHOR= an? {id:an.dataset.anchor, top:an.getBoundingClientRect().top, sheet:inSheet}: null;
-  // Focus, variety and sports: the same editor in setup (su) and on the Drawer / Profile sheet (pd)
+  // Focus, variety and sports: the same taps in setup (su) and on Focus & Variety (pd)
   { const m=/^(su|pd)(pfc|var|dsc|dlv|spt|sse|sdy)$/.exec(a); if(m){ if(m[1]==='su'){ const d=ui.setup.d; d.disc=d.disc||clone(discOf({kind:d.kind==='custom'?'full':d.kind})); if(trainTap(d,m[2],t,d.kind!=='stretch')) render(); }
-      else { const T=trainOf(S.prof); if(trainTap(T,m[2],t,kindOf()!=='stretch')){ trainSave(T); render(); reSheet(openTrain); } } return; } }
-  // cycle and life stage: buttons in setup (su) and on Health / Drawer sheet (pd); checkboxes handled in change listener
+      else { const T=trainOf(S.prof); if(trainTap(T,m[2],t,kindOf()!=='stretch')){ trainSave(T); render(); } } return; } }
+  // cycle and life stage: buttons in setup (su) and on its page (pd); checkboxes handled in change listener
   { const m=/^(su|pd)(cyc|cctx|clr|stg)$/.exec(a); if(m){ if(m[1]==='su'){ const d=ui.setup.d; setupRead(); if(lifeTap(d.life2||(d.life2=lifeDraft(S.prof)),m[2],t)) render(); }
       else { const L=lifeDraft(S.prof); if(lifeTap(L,m[2],t)){ lifeSave(L); render(); reSheet(openLifeStage); } } return; } }
   switch(a){
@@ -348,7 +357,7 @@ document.addEventListener('click',e=>{
     // start the day's workout over: everything logged today and the clock (swaps and changes stay)
     case 'sreset': ui.resetAsk=ui.date; render(); break;
     case 'sresetno': ui.resetAsk=null; render(); break;
-    case 'sresetok': { const d=ui.date, u=snapshot(); ui.resetAsk=null; T=null; stopRest(true); delete S.progress[d]; ui.edit=null; ui.fx=null; ui.fxSwap=null; ui.live=d; ui.ovr=null;
+    case 'sresetok': { const d=ui.date, u=snapshot(); ui.resetAsk=null; T=null; stopRest(true); delete S.progress[d]; ui.edit=null; ui.fx=null; ui.fxSwap=null; ui.live=d;
       const first=itemsFor(d)[0]; ui.active= first? first.id: null; ui.pane='watch'; ui.step=0; persist(); render(); toast('Fresh start. Today\'s workout is back to the beginning.',u); } break;
     // the rest of a set at another weight: starts with the reps still to go, one weight lighter
     case 'qpadd': { const x=editTarget(); if(!x) break; const [E,it]=x, p=prog(ui.date), lg=Object.assign({},logOf(p,it,E.k)), dp=(lg.dp||[]).slice(), last=dp.length? dp[dp.length-1]: lg;
@@ -362,11 +371,11 @@ document.addEventListener('click',e=>{
     case 'qdel': { const x=editTarget(); if(!x) break; const [E,it]=x, p=prog(ui.date), n=doneOf(p,it);
       if(p.l&&p.l[it.id]){ p.l[it.id]=p.l[it.id].slice(0,n); p.l[it.id].splice(E.k,1); }
       p.d[it.id]=Math.max(0,n-1); delete p.e; delete p.fin; if(E.auto) stopRest(true); ui.edit=null; if(ui.active!=='fin') ui.active=it.id; snapVol(ui.date); persist(); render(); } break;
-    case 'finish': { const d=ui.date, p=prog(d); if(!p.s) p.s=Date.now(); p.fin=Date.now(); delete p.xt; stopRest(true); ui.edit=null; ui.live=null; ui.ovr=null; snapVol(d); freezeDay(d); brokenIn(d); claimUnlocks(); persist(); sfx('finish'); buzz([80,60,80,60,200]);
+    case 'finish': { const d=ui.date, p=prog(d); if(!p.s) p.s=Date.now(); p.fin=Date.now(); delete p.xt; stopRest(true); ui.edit=null; ui.live=null; snapVol(d); freezeDay(d); brokenIn(d); claimUnlocks(); persist(); sfx('finish'); buzz([80,60,80,60,200]);
       leaveSes(()=>{ render(); window.scrollTo(0,0); }); } break;
-    case 'reopen': { const p=S.progress[ui.date]; if(p){ delete p.fin; delete p.n; delete p.t; persist(); } if(!SES) sesFrom(t); ui.live=ui.date; ui.ovr=null; render(); } break;
-    case 'start': case 'golive': if(t.dataset.act==='start'){ fromTop(ui.date); const B=!hasWork(ui.date)&&breakIn(ui.date); if(B) setTimeout(()=>toast(B.text+'.'),900); } lockDay(ui.date); sesFrom(t); ui.live=ui.date; ui.ovr=null; unlockAudio(); sfx('start'); wake(); render(); break;
-    case 'overview': if(!T&&!R) xStop(ui.date); leaveSes(()=>{ ui.ovr=ui.date; ui.live=null; ui.edit=null; if(!hasWork(ui.date)) fromTop(ui.date); render(); }); break;
+    case 'reopen': { const p=S.progress[ui.date]; if(p){ delete p.fin; delete p.n; delete p.t; persist(); } if(!SES) sesFrom(t); ui.live=ui.date; render(); } break;
+    case 'start': case 'golive': if(t.dataset.act==='start'){ fromTop(ui.date); const B=!hasWork(ui.date)&&breakIn(ui.date); if(B) setTimeout(()=>toast(B.text+'.'),900); } lockDay(ui.date); sesFrom(t); ui.live=ui.date; unlockAudio(); sfx('start'); wake(); render(); break;
+    case 'overview': closeWork(); break;
     case 'gearday': setGearDay(t.dataset.g,t.dataset.d2); break;
     case 'goplan': openDay(ui.date); break;
     // train anyway: a workout built for a day off, to look over before starting
@@ -407,7 +416,7 @@ document.addEventListener('click',e=>{
     // the set just done is right: back to the move, or on to the next one if this move is finished
     case 'sdok': { const E=ui.edit; if(!E) break; if(E.adv&&E.adv!=='fin') nextUp(); else closeEdit(false); } break;
     case 'rgo': restDone(); break;
-    case 'close': closeSheet(); break;
+    case 'close': if(onPage()) pageBack(); else closeSheet(); break;
     case 'pp': { const fb=t.closest('.fbox'); if(fb.dataset.paused){ delete fb.dataset.paused; t.textContent='Pause'; } else { fb.dataset.paused='1'; t.textContent='Play'; } } break;
     case 'undo-toast': if(toast.undo){ const f=toast.undo; hideToast(); f(); } break;
     case 'toast-x': hideToast(); break;
@@ -537,15 +546,18 @@ document.addEventListener('click',e=>{
     case 'dxreset': { const d=t.dataset.d2||ui.adjD||ui.date, u=snapshot(); if(S.dayx[d]&&(S.dayx[d].mv||S.dayx[d].mvno)){ unmove(d); moveKey=''; } delete S.dayx[d]; delete S.sore[d]; delete S.gearDay[d]; refreshTodayGear(d); persist(); render(); reSheet(()=>openTodayAdj(d)); toast("Back to Spotter's plan for this day.",u); } break;
     case 'effort': { const p=prog(ui.date), e=t.dataset.ex, v=t.dataset.v; p.f=p.f||{}; if(p.f[e]===v) delete p.f[e]; else p.f[e]=v; if(p.f[e]==='h') damp(ui.date,itemsFor(ui.date).find(x=>x.ex===e)); persist(); render(); } break;
     case 'mode': setMode(t.dataset.v==='custom'?'custom':'auto'); reTop(); break;
-    case 'adow': { const i=+t.dataset.v, a2=trainDows(), k=a2.indexOf(i); if(k>-1){ if(a2.length>1) a2.splice(k,1); } else a2.push(i); a2.sort((x,y)=>x-y);
-      const u=snapshot(); S.prof.dow=a2; S.prof.days=a2.length; persist(); render(); reTop(); toast(`Training ${plural(a2.length,'day')} a week.`,u); } break;
-    case 'asplit': { const u=snapshot(); S.prof.split=t.dataset.v; persist(); render(); reTop(); toast('Your week is reshaped.',u); } break;
+    case 'adow': { const i=+t.dataset.v, a2=trainDows(), k=a2.indexOf(i);
+      // the last one stays: it shakes its head, and the line below says why (until the next thing you do)
+      if(k>-1&&a2.length===1){ ui.wkMin=true; render(); ui.wkMin=false; if(!RM.matches) t.animate([0,-4,4,-3,3,0].map(x=>({transform:`translateX(${x}px)`})),{duration:300}); break; }
+      if(k>-1) a2.splice(k,1); else a2.push(i); a2.sort((x,y)=>x-y);
+      const u=snapshot(); S.prof.dow=a2; S.prof.days=a2.length; persist(); weekRedraw(); toast(`Training ${plural(a2.length,'day')} a week.`,u); } break;
+    case 'asplit': { const u=snapshot(); S.prof.split=t.dataset.v; persist(); weekRedraw(); toast('Your week is reshaped.',u); } break;
     case 'recstart': startRecovery(ui.date,t); break;
     case 'ptight': { const a2=S.prof.tight||(S.prof.tight=[]), i=a2.indexOf(t.dataset.v); if(i>-1) a2.splice(i,1); else a2.push(t.dataset.v); persist(); render(); if(['tight','care'].includes(ui.pq)&&!$('#sheet').hidden) reSheet(ui.pq==='care'? openCare: ()=>openPQ('tight')); } break;
     case 'sutight': { const a2=ui.setup.d.tight||(ui.setup.d.tight=[]), i=a2.indexOf(t.dataset.v); if(i>-1) a2.splice(i,1); else a2.push(t.dataset.v); render(); } break;
     case 'ball': ui['ball'+t.dataset.k]=!ui['ball'+t.dataset.k]; render(); break;
     case 'focus-t': { const f=t.dataset.f, arr=S.body.focus||(S.body.focus=[]), i=arr.indexOf(f); if(i>-1) arr.splice(i,1); else arr.push(f); persist(); render(); if(ui.pq==='focus'&&!$('#sheet').hidden) reSheet(()=>openPQ('focus')); } break;
-    case 'golo': openPage('loadouts',0); if(t.dataset.g){ ui.loSel=t.dataset.g; render(); } break;
+    case 'golo': openPage('loadouts'); if(t.dataset.g){ ui.loSel=t.dataset.g; render(); } break;
     case 'losel': ui.loSel=t.dataset.g; ui.loDb=false; ui.confirm=null; render(); break;
     case 'lonew': openNewLoadout(); break;
     case 'lotpl': { if(Object.keys(S.gear.sets).length>=8) break; const v=t.dataset.v, P=GEAR_PRESETS[v]||{name:'New set',icon:'custom',has:{},db:[]}, id=newId(), u=snapshot();
@@ -562,8 +574,8 @@ document.addEventListener('click',e=>{
       // and nothing else points at it: weeks, week templates, or equipment you were using for a while
       for(const k in S.weekGear) if(S.weekGear[k]===id) delete S.weekGear[k]; for(const w in S.weeks) if(S.weeks[w].gear===id) S.weeks[w].gear=null; if(S.gearTmp&&S.gearTmp.g===id) S.gearTmp=null; GENV++; ui.loSel=gearOf(ui.date).id; persist(); render(); toast(`Deleted ${g.name}.`,u); }); break;
     case 'loback': go(t.dataset.v); break;
-    case 'menuback': menuBack(); break;
-    case 'editplan': openSchedSheet(); break;
+    case 'pgback': pageBack(); break;
+    case 'editplan': openPage('sched'); break;
     case 'editundo': editUndo(); break;
     case 'figset': if((BUILD.f?'f':'m')!==t.dataset.v){ S.body.fig=t.dataset.v; bodyChanged(); render(); toast(`${t.dataset.v==='f'?'Female':'Male'} figure, here and in every exercise.`); } break;
     case 'lookset': { endTry(1); if(chooseLook(t.dataset.k,t.dataset.v)){ persist(); render(); } } break;
@@ -572,7 +584,7 @@ document.addEventListener('click',e=>{
     case 'strset': { const v=t.dataset.v; S.prof.stretch= v==='off'? 0: 1; S.pref.str= v==='less'? -1: v==='more'? 1: 0; persist(); render(); reTop(); } break;
     case 'unit': { if(ui.setup) setupRead(); S.unit=t.dataset.v; persist(); render(); reTop(); } break;
     case 'rest': S.rest=Math.max(0,Math.min(180,S.rest+(+t.dataset.d))); persist(); render(); reTop(); break;
-    case 'resetup': closeAll(); closeDrawer(); startSetup(); window.scrollTo(0,0); break;
+    case 'resetup': go('today'); startSetup(); window.scrollTo(0,0); break;
 
     /* first run */
     case 'sumob': { const m=ui.setup.d.mob=ui.setup.d.mob||{}, k=t.dataset.k; if(m[k]===t.dataset.v) delete m[k]; else m[k]=t.dataset.v; render(); } break;
@@ -651,12 +663,10 @@ document.addEventListener('click',e=>{
       toast(v? `${ROUGH[v].h}. The week picks up what it can.`: 'Back to the normal plan.',u); } break;
     // how hands-on Spotter is, and how physical your days are
     case 'kindopen': openKind(); break;
-    case 'trainopen': openTrain(); break;
     case 'rescuedl': downloadBackup(LOADRAW||readRaw(KEY+':rescue')); break;
     case 'stageopen': openLifeStage(); break;
-    case 'safetyopen': openSafetySheet(); break;
-    case 'adaptset': { const v=t.dataset.v; if(!ADAPT_N[v]||adaptOf()===v) break; const u=snapshot(); S.prof.adapt=v; unlockUpcoming(); persist(); render(); reSheet(openSafetySheet); toast(v==='none'?'Switched back to Standard training.':`${ADAPT_N[v]} mode active.`,u); } break;
-    case 'adaptside': { const v=t.dataset.v==='l'?'l':'r'; if(S.prof.adaptSide===v) break; const u=snapshot(); S.prof.adaptSide=v; persist(); render(); reSheet(openSafetySheet); toast(`Training side set to ${v==='l'?'Left':'Right'}.`,u); } break;
+    case 'adaptset': { const v=t.dataset.v; if(!ADAPT_N[v]||adaptOf()===v) break; const u=snapshot(); S.prof.adapt=v; unlockUpcoming(); persist(); render(); toast(v==='none'?'Switched back to Standard training.':`${ADAPT_N[v]} mode active.`,u); } break;
+    case 'adaptside': { const v=t.dataset.v==='l'?'l':'r'; if(S.prof.adaptSide===v) break; const u=snapshot(); S.prof.adaptSide=v; persist(); render(); toast(`Training side set to ${v==='l'?'Left':'Right'}.`,u); } break;
     case 'kindset': setKind(t.dataset.v); break;
     case 'lifeopen': openLife(); break;
     case 'pllt': { const k=t.dataset.v, a2=S.prof.lifeT||[]; S.prof.lifeT= a2.includes(k)? a2.filter(x=>x!==k): a2.concat(k); persist(); render(); reSheet(openLife); } break;
@@ -674,12 +684,9 @@ document.addEventListener('click',e=>{
     case 'sukeep': ui.setup.keep=t.dataset.v==='1'; render(); break;
     case 'subf': ui.setup.bfMode='pic'; ui.setup.bf= ui.setup.bf===+t.dataset.v? 0: +t.dataset.v; render(); break;
     case 'suexpbf': setupRead(); ui.setup.bfOpen=!ui.setup.bfOpen; render(); break;
-    case 'drawer': openDrawer(); break;
-    case 'drawer-close': closeDrawer(); break;
-    case 'drgo': openDrawerRoute(t.dataset.r); break;
-    case 'wph': ui.wph=t.dataset.v||null; render(); break;
+    case 'page': openPage(t.dataset.v); break;
+    case 'wph': lineTo(t.dataset.v); break;
     case 'traintab': ui.trainTab=t.dataset.v||'plan'; if(ui.view!=='plan'){ go('plan'); break; } render(); window.scrollTo(0,0); break;
-    case 'trainstart': { const d=todayISO(); goDate(d); ui.view='today'; closeAll(); lockDay(d); sesFrom(t); ui.live=d; ui.ovr=null; unlockAudio(); sfx('start'); wake(); render(); } break;
     case 'tryopen': openTryPreview(t.dataset.sid); break;
     case 'tryapply': applyTrySession(t.dataset.sid); break;
     case 'actopen': ui.act=null; openActivityLogger(t.dataset.d2||ui.date); break;
@@ -738,6 +745,22 @@ document.addEventListener('click',e=>{
       render(); };
     setTimeout(done,220); };
   document.addEventListener('pointerup',hdEnd); document.addEventListener('pointercancel',hdEnd); }
+/* a sideways swipe on Today's lineup moves between the parts of the workout. It's its own track, apart from the Workout and Diet
+   card above it, so a swipe here never turns that one. Which part you land on is decided the moment you let go: its pill lights up
+   then, and the rows finish sliding (lineTo, today.js) */
+{ let L=null, block=0;
+  // five moves show at once; the fade under them goes once you've scrolled to the last
+  document.addEventListener('scroll',e=>{ const p=e.target; if(p.classList&&p.classList.contains('lpane')) p.toggleAttribute('data-end',p.scrollTop+p.clientHeight>=p.scrollHeight-4); },{capture:true,passive:true});
+  document.addEventListener('pointerdown',e=>{ const vp=e.target.closest&&e.target.closest('.lvp'); if(!vp||e.button>0) return; const tr=$('.ltrack',vp); if(!tr||+tr.dataset.n<2) return;
+    L={id:e.pointerId,vp,tr,n:+tr.dataset.n,at:+tr.dataset.at,x:e.clientX,y:e.clientY,t:performance.now(),w:vp.clientWidth||340,on:false,dx:0}; });
+  document.addEventListener('pointermove',e=>{ if(!L||e.pointerId!==L.id) return; const dx=e.clientX-L.x, dy=e.clientY-L.y;
+    if(!L.on){ if(Math.abs(dx)<9&&Math.abs(dy)<9) return; if(Math.abs(dx)<=Math.abs(dy)*1.15){ L=null; return; } L.on=true; L.tr.classList.add('drag'); }
+    L.dx=dx; const end=(L.at===0&&dx>0)||(L.at===L.n-1&&dx<0); L.tr.style.transform=`translate3d(${-100*L.at+(end? dx*.28: dx)/L.w*100}%,0,0)`; });
+  const up=e=>{ if(!L||e.pointerId!==L.id) return; const c=L; L=null; if(!c.on) return; block=performance.now()+300;
+    const v=c.dx/Math.max(1,performance.now()-c.t), step= e.type==='pointercancel'? 0: c.dx<-c.w*.2||v<-.35? 1: c.dx>c.w*.2||v>.35? -1: 0, to=Math.max(0,Math.min(c.n-1,c.at+step));
+    if(c.tr.isConnected) lineTo($$('.lpane',c.tr)[to].dataset.ph); };
+  document.addEventListener('pointerup',up); document.addEventListener('pointercancel',up);
+  document.addEventListener('click',e=>{ if(performance.now()<block&&e.target.closest&&e.target.closest('.lvp')){ e.preventDefault(); e.stopPropagation(); } },true); }
 // minutes sliders: the number and hint follow your finger; the plan updates when you let go
 // a due date or birth date in the life stage editor; and in setup, picking sex shows or hides that editor
 document.addEventListener('change',e=>{ const r=e.target; if(r.id==='susex'&&ui.setup){ setupRead(); render(); return; }
@@ -773,10 +796,9 @@ document.addEventListener('change',e=>{
   else if(a==='gearown'){ const g=S.gear.sets[ui.loSel]; if(g){ g.own=t.checked?1:0; persist(); render(); } }
   else if(a==='calest'){ S.prof.showCalorieEstimates=t.checked?1:0; persist(); render(); }
   else if(a==='burncred'){ S.prof.burnCredit=t.checked?1:0; persist(); render(); }
-  else if(a==='diethome'){ S.prof.dietHome=t.checked?1:0; persist(); render(); }
   else if(a==='impactov'){ S.prof.impactOv=t.checked?1:0; unlockUpcoming(); persist(); render(); reTop(); }
-  else if(a==='teenmode'){ const u=snapshot(); S.prof.teenMode=t.checked?1:0; unlockUpcoming(); persist(); render(); reSheet(openSafetySheet); toast(t.checked?'Teen Mode on: 8 to 15 reps, and food for growing.':'Teen Mode off.',u); }
-  else if(a==='seniormode'){ const u=snapshot(); const age=+S.prof.age||0; if(t.checked){ S.prof.seniorMode=1; S.prof.seniorOff=0; } else { S.prof.seniorMode=0; S.prof.seniorOff=age>=60?1:0; } unlockUpcoming(); persist(); render(); reSheet(openSafetySheet); toast(t.checked?'Senior Mode on.':'Senior Mode off.',u); }
+  else if(a==='teenmode'){ const u=snapshot(); S.prof.teenMode=t.checked?1:0; unlockUpcoming(); persist(); render(); toast(t.checked?'Teen Mode on: 8 to 15 reps, and food for growing.':'Teen Mode off.',u); }
+  else if(a==='seniormode'){ const u=snapshot(); const age=+S.prof.age||0; if(t.checked){ S.prof.seniorMode=1; S.prof.seniorOff=0; } else { S.prof.seniorMode=0; S.prof.seniorOff=age>=60?1:0; } unlockUpcoming(); persist(); render(); toast(t.checked?'Senior Mode on.':'Senior Mode off.',u); }
   else if(a==='dxnewgear'){ const d=t.dataset.d2||ui.adjD||ui.date, on=t.checked?1:0, u=snapshot(); setDx(d,'newGear',on?null:0); render(); reSheet(()=>openTodayAdj(d)); toast(on?'Prioritizing newly available gym gear for unstarted lifts.':'Keeping your usual baseline lifts today.',u); }
   else if(a==='eqnewgear'){ if(ui.eq){ ui.eq.newGear=t.checked?1:0; reSheet(()=>openEquip(ui.eq.d)); } }
   else if(a==='lgoal'){ S.light.goal=t.checked; persist(); render(); }
@@ -806,9 +828,9 @@ document.addEventListener('input',e=>{ const t=e.target;
   else if(t.id==='lq'){ ui.libQ=t.value; $('#lres').innerHTML=libResults(); } });
 document.addEventListener('submit',e=>{ if(e.target.id==='rnf'){ e.preventDefault(); const L=S.loadouts[e.target.dataset.lo], v=$('#rnv').value.trim().slice(0,24); if(L&&v){ L.name=v; persist(); } closeAll(); render(); } });
 $('#sheet').addEventListener('click',e=>{ if(e.target.id==='sheet') closeAll(); });
-if($('#drawer')) $('#drawer').addEventListener('click',e=>{ if(e.target.id==='drawer') closeDrawer(); });
-function route(){ let h=location.hash.slice(1); h={home:'today',train:'plan',health:'progress',workout:'today',week:'plan',stats:'plan',month:'progress',settings:'profile'}[h]||h; ui.view= VIEWS[h]? h: 'today'; if(HERO&&HERO.sel()) HERO.choose(null); closeDrawer(); closeAll(); render(); window.scrollTo(0,0); }
-window.addEventListener('hashchange',route);
+// an address typed by hand: a tab, or a page from the Menu with the Menu under it
+function route(){ let h=location.hash.slice(1); h={home:'today',train:'plan',health:'progress',workout:'today',week:'plan',stats:'plan',month:'progress',settings:'prefs'}[h]||h; ui.nav= PAGE_N[h]? [{v:'menu'}]: []; ui.sub=0; ui.view= VIEWS[h]&&h!=='sub'? h: 'today'; ui.live=null; NAV.p=0;
+  if(HERO&&HERO.sel()) HERO.choose(null); navSync(); closeAll(); render(); window.scrollTo(0,0); editLeft(); }
 // a save from before Spotter's plan: keep every day already trained exactly as it was, take your training days from your
 // main week, then switch to Spotter's plan (your own workouts stay, one tap away on the Plan page)
 // saves from before the Spotter plan: keep every logged day exactly as it was, then switch to the dynamic plan
@@ -830,7 +852,11 @@ function bootData(){
   HOLDSAVE=false; BUILD=calcBuild(S.body,false); GENV++;
   if(saveLocal()) dropRescue(); }
 bootData(); applyLook();
-if(!S.prof.done){ ui.view='today'; startSetup(); } else route();
+// opening or reloading always lands on Home, whatever was on screen before. A workout under way waits there behind Continue, with
+// its stopwatch stopped where it was when the app was last open
+ui.view='today'; navSync();
+for(const d of [addD(todayISO(),-1),todayISO()]){ const X=(S.progress[d]||{}).xt; if(X&&X.c){ X.t[X.c]=Math.max(0,Math.floor((Math.min(Date.now(),Math.max(X.sn||0,S.updatedAt||0,X.at))-X.at)/1000)); X.c=''; X.at=0; delete X.sn; } }
+if(!S.prof.done) startSetup(); else { render(); window.scrollTo(0,0); }
 initDb();
 // local testing only: lets the test scripts read app state when the page is opened from a file
 if(location.protocol==='file:') window.__t=c=>eval(c);

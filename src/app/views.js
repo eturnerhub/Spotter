@@ -215,7 +215,7 @@ function openPQ(k){ const draft=['limits','focus'].includes(k); if(draft) editSt
 function openMob(){ ui.pq='mob'; const m=S.prof.mob||{};
   openSheet(`<div class="shh"><h2>How you move</h2><button class="btn ghost sm" data-act="close">Done</button></div>
     <p class="note">Try each one for a second. Spotter picks moves you can get into today, and adds the stretches or strength work that make the rest easier.</p>
-    ${Object.entries(POS).map(([k,P])=>`<p class="lbl lq">${esc(P.n)}<small>${esc(P.q)}</small></p><div class="chips stack" role="group">${Object.entries(P.opt).map(([v,n])=>`<button class="chip" data-act="pmob" data-k="${k}" data-v="${v}" aria-pressed="${m[k]===v}">${esc(n)}</button>`).join('')}</div>`).join('')}`); }
+    ${Object.entries(POS).map(([k,P])=>`<p class="lbl lq">${esc(P.n)}<small>${esc(P.q)}</small></p><div class="chips stack" role="group">${Object.entries(P.opt).map(([v,n])=>`<button class="chip" data-act="pmob" data-k="${k}" data-v="${v}" aria-pressed="${m[k]===v}">${esc(n)}</button>`).join('')}</div>`).join('')}`,openMob); }
 /* backups: everything Spotter knows, as one file you keep. Moving to a new device or a new copy of the app is a
    download here and a restore there. */
 function backupText(){ return JSON.stringify(Object.assign(clone(S),{app:'spotter',savedAt:new Date().toISOString()})); }
@@ -243,13 +243,13 @@ function openBackup(){ openSheet(`<div class="shh"><h2>Restore a backup</h2><but
    it's still there after a reload. Undo puts back exactly what was stored before: the saved text, the copy kept safe, the lock. */
 function restoreBackup(txt){ let d=null; try{ d=JSON.parse(String(txt||'').trim()); }catch(e){}
   const err=$('#bkerr'), bad=m=>{ if(err){ err.hidden=false; err.textContent=m; } };
-  if(!d||typeof d!=='object'||!d.prof||!d.progress) return bad("That isn't a Spotter backup. Download one from Profile, Settings in the copy that has your data.");
+  if(!d||typeof d!=='object'||!d.prof||!d.progress) return bad("That isn't a Spotter backup. Download one from the Menu, in Data, Backups & Restore, in the copy that has your data.");
   const was={S, err:LOADERR, raw:readRaw(KEY), rescue:readRaw(KEY+':rescue'), build:BUILD};
   HOLDSAVE=true;
   try{ S=sanitize(d); if(S.mode==='new') migrateMode(); S.prof.done=S.prof.done||1; }
   catch(e){ HOLDSAVE=false; S=was.S; return bad("That backup couldn't be read. Download a fresh one from the copy that has your data and try again."); }
   HOLDSAVE=false; LOADERR=null; dropRescue();
-  BUILD=calcBuild(S.body,false); ui.setup=null; claimUnlocks(); applyLook(); persist(); closeSheet(); ui.view='today'; ui.date=todayISO(); render();
+  BUILD=calcBuild(S.body,false); ui.setup=null; claimUnlocks(); applyLook(); persist(); ui.date=todayISO(); go('today');
   toast(`Restored. ${plural(Object.keys(S.progress).filter(x=>logCount(S.progress[x])).length,'workout')} and your profile are back.`, ()=>{
     S=was.S; LOADERR=was.err; BUILD=was.build; GENV++;
     try{ if(was.raw!=null) localStorage.setItem(KEY,was.raw); else localStorage.removeItem(KEY); if(was.rescue!=null) localStorage.setItem(KEY+':rescue',was.rescue); }catch(e){}
@@ -314,10 +314,10 @@ function lifeSlider(P,v,tags){ v=+v||4; const b=lifeBand(v);
     ${v>=5?`<p class="lbl">Any of these?<small>Pick any that fit</small></p><div class="chips">${Object.entries(LIFE_T).map(([k,n])=>`<button class="chip" data-act="${P}lt" data-v="${k}" aria-pressed="${(tags||[]).includes(k)}">${esc(n)}</button>`).join('')}</div>`:''}</div>`; }
 function openKind(){ ui.pq='kind';
   openSheet(`<div class="shh"><h2>How hands-on Spotter is</h2><button class="btn ghost sm" data-act="close">Close</button></div>
-    <p class="note">Each one sets the parts around your workouts. You can still change any of them in Edit plan.</p>${kindOpts(kindOf(),'kindset',cardioWhy().fatJob)}`); }
+    <p class="note">Each one sets the parts around your workouts. You can still change any of them in Weekly Schedule &amp; Mode.</p>${kindOpts(kindOf(),'kindset',cardioWhy().fatJob)}`,openKind); }
 function openLife(){ ui.pq='life';
   openSheet(`<div class="shh"><h2>Your daily life</h2><button class="btn ghost sm" data-act="close">Done</button></div>
-    <p class="note">How hard your body works before you train. One rough day? Use the check-in on Home instead.</p>${lifeSlider('pl',lifeOf(),S.prof.lifeT)}`); }
+    <p class="note">How hard your body works before you train. One rough day? Use the check-in on Home instead.</p>${lifeSlider('pl',lifeOf(),S.prof.lifeT)}`,openLife); }
 function startSetup(){ const p=S.prof, g=S.gear.sets[S.gear.def];
   ui.setup={i:0, legacy:!!p.legacy&&Object.keys(S.loadouts).length>0, keep:!!p.legacy&&Object.keys(S.loadouts).length>0,
     d:{kind:kindOf(),pfocus:pfocusOf(p),variety:varietyOf(p),life:lifeOf(p),lifeT:(p.lifeT||[]).slice(),sleep:p.sleep||'ok',move:p.move||'mix',eat:p.eat||'same',push:p.push||'',pull:p.pull||'',jog:p.jog||'',stress:p.stress||'mid',sport:p.sport||'none',tight:(p.tight||[]).slice(),mob:Object.assign({},p.mob),exp:p.exp,days:p.days,mins:p.mins,style:p.split&&p.split!=='custom'?p.split:'auto',custom:null,dayset:null,limits:p.limits.slice(),sex:p.sex,age:p.age,name:p.name||'',focus:(S.body.focus||[]).slice(),
@@ -334,7 +334,7 @@ function viewSetup(){ const U=ui.setup, step=SETUP[U.i]||'start', d=U.d, n=SETUP
     body=`<h2>What's your main focus?</h2><p class="note">All safe moves for your equipment stay open. Your focus simply puts the best matches first.</p>
       <div class="bigopts">${Object.entries(PFOCUS).map(([k,x])=>`<button class="bopt${d.pfocus===k?' on':''}" data-act="su" data-f="pfocus" data-v="${k}" aria-pressed="${d.pfocus===k}"><b>${esc(x.n)}</b><small>${esc(x.s)}</small></button>`).join('')}</div>
       <p class="lbl">Session variety</p>
-      <div class="seg sm wrap" role="group" aria-label="Variety dial">${Object.entries(VARIETY).map(([k,x])=>`<button data-act="su" data-f="variety" data-v="${k}" aria-pressed="${d.variety===k}">${esc(x.n)}</button>`).join('')}</div>
+      <div class="seg sm wrap n3" role="group" aria-label="Variety dial">${Object.entries(VARIETY).map(([k,x])=>`<button data-act="su" data-f="variety" data-v="${k}" aria-pressed="${d.variety===k}">${esc(x.n)}</button>`).join('')}</div>
       <p class="note sm">${esc(VARIETY[d.variety||'balanced'].s)}</p>
       <details class="more"><summary>Play any sports or prefer stretching-only?</summary>
         <p class="lbl">Sports &amp; hobbies<small>Optional</small></p>
@@ -423,7 +423,6 @@ function finishSetup(){ const U=ui.setup, d=U.d, u=snapshot();
   // the kind of plan first (it sets cardio and stretching), so the plan is built from it
   if(!U.keep) applyKind(d.kind||'full');
   if(!U.keep) useBuilt(buildPlan(S.prof,S.gear.sets[gid],S.body.focus,{style:d.style,custom:d.custom,dayset:d.dayset}));
-  BUILD=calcBuild(S.body,false); ui.setup=null; ui.view='today'; ui.date=todayISO(); ui.active=null; persist(); render(); window.scrollTo(0,0);
+  BUILD=calcBuild(S.body,false); ui.setup=null; ui.date=todayISO(); ui.active=null; persist(); go('today');
   toast(U.keep?'All set. Your plan now fits your equipment.':S.prof.kind==='stretch'&&S.mode==='auto'? 'Your stretching plan is ready.': S.mode==='auto'?"Spotter's plan is ready. Every workout is built fresh for you.":'Your plan is ready.',u); }
 
-/* ---------- Top-Left Side Drawer (8 rows in 3 groups) ---------- */

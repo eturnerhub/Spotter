@@ -149,7 +149,7 @@ const traitCool=()=>[...new Set(traitList().flatMap(t=>(TRAIT[t]&&TRAIT[t].cool)
 // pure bodyweight moves (nothing to load them with): what calisthenics as a main focus leans toward
 const isBwMove=k=>{ const n=NEED[k]||{}; return !n.load&&!(n.need||[]).some(g=>g.some(x=>['cable','machines','bb','kb','bands'].includes(x))); };
 
-/* ---------- Focus & Variety + Sports editor (used in Setup and Drawer) ---------- */
+/* ---------- the Focus & Variety editor ---------- */
 function sportFx(k,v){ const x=SPORT[k], tr=x.tr.filter(traitLive).map(t=>TRAIT[t].n.toLowerCase()), soon=x.tr.filter(t=>!traitLive(t)).map(t=>TRAIT[t].n.toLowerCase());
   if(k==='other') return 'Spotter keeps it in mind.';
   if(v.s==='pause') return 'Kept for later. Nothing changes until you set it back in season.';
@@ -157,9 +157,9 @@ function sportFx(k,v){ const x=SPORT[k], tr=x.tr.filter(traitLive).map(t=>TRAIT[
   if(v.s==='off') return `${adds}${later}`.trim()||'Spotter keeps it in mind.';
   if(!(v.days||[]).length) return 'Pick the days you play, so Spotter keeps you fresh for them.';
   return `${(v.days||[]).length>=3? 'The day before you play goes a little lighter on': 'The day before you play goes easy on'} ${x.gn}. ${adds}${later}`.trim(); }
-function trainEd(T,P,o){ const sp=T.sports||{}, pf=T.pfocus||'strength', vr=T.variety||'balanced';
+function trainEdParts(T,P){ const sp=T.sports||{}, pf=T.pfocus||'strength', vr=T.variety||'balanced';
   const pfCards=Object.entries(PFOCUS).map(([k,x])=>`<button class="bopt${pf===k?' on':''}" data-act="${P}pfc" data-v="${k}" aria-pressed="${pf===k}"><b>${esc(x.n)}</b><small>${esc(x.s)}</small></button>`).join('');
-  const vrSeg=`<div class="seg sm wrap" role="group" aria-label="Variety dial">${Object.entries(VARIETY).map(([k,x])=>`<button data-act="${P}var" data-v="${k}" aria-pressed="${vr===k}">${esc(x.n)}</button>`).join('')}</div>
+  const vrSeg=`<div class="seg sm wrap n3" role="group" aria-label="Variety dial">${Object.entries(VARIETY).map(([k,x])=>`<button data-act="${P}var" data-v="${k}" aria-pressed="${vr===k}">${esc(x.n)}</button>`).join('')}</div>
     <p class="note sm">${esc(VARIETY[vr].s)}</p>`;
   const sps=Object.keys(SPORT).filter(k=>sp[k]).map(k=>{ const v=sp[k], x=SPORT[k];
     return `<div class="sprow" data-anchor="sp-${k}"><b>${esc(k==='other'? (T.sportO||'Something else'): x.n)}</b>
@@ -167,10 +167,7 @@ function trainEd(T,P,o){ const sp=T.sports||{}, pf=T.pfocus||'strength', vr=T.va
       <div class="seg sm" role="group" aria-label="Season">${Object.entries(SEAS).filter(([s])=>!(x.noSeason&&s==='off')).map(([s,n])=>`<button data-act="${P}sse" data-k="${k}" data-v="${s}" aria-pressed="${v.s===s}">${x.noSeason&&s==='in'?'Playing':n}</button>`).join('')}</div>
       ${v.s==='in'?`<div class="chips sm dpk" role="group" aria-label="Days you play">${DOW.map((n,i)=>`<button class="chip" data-act="${P}sdy" data-k="${k}" data-v="${i}" aria-pressed="${(v.days||[]).includes(i)}">${n}</button>`).join('')}</div>`:''}
       <p class="tfx">${esc(sportFx(k,v))}</p></div>`; }).join('');
-  return `<p class="lbl">Primary focus</p><div class="bigopts">${pfCards}</div>
-    <p class="lbl">Variety dial</p>${vrSeg}
-    <p class="lbl">Sports and hobbies<small>Optional — Spotter protects play days</small></p>
-    <div class="chips sm spk" data-anchor="spk">${Object.entries(SPORT).map(([k,x])=>`<button class="chip" data-act="${P}spt" data-k="${k}" aria-pressed="${!!sp[k]}">${esc(x.n)}</button>`).join('')}</div>${sps}`; }
+  return {focus:`<div class="bigopts">${pfCards}</div>`, variety:vrSeg, sports:`<div class="chips sm spk" data-anchor="spk">${Object.entries(SPORT).map(([k,x])=>`<button class="chip" data-act="${P}spt" data-k="${k}" aria-pressed="${!!sp[k]}">${esc(x.n)}</button>`).join('')}</div>${sps}`}; }
 // your picks as the editor works on them
 const trainOf=p=>({pfocus:pfocusOf(p),variety:varietyOf(p),disc:clone(discOf(p)),sports:clone(p.sports||{}),discO:p.discO||'',sportO:p.sportO||''});
 // one tap in the editor
@@ -187,17 +184,9 @@ function trainTap(T,f,t,lifts){ const k=t.dataset.k, v=t.dataset.v;
   return true; }
 // the old other-sports answer, now worked out from your in-season play days
 function trainSport(T){ const on=Object.values(T.sports||{}).filter(x=>x.s==='in'), n=new Set(on.flatMap(x=>x.days||[])).size; return n>=3? 'lots': n? 'some': 'none'; }
-function openTrain(){ ui.pq='train'; editStart(); const T=trainOf(S.prof);
-  openSheet(`<div class="shh"><h2>Focus &amp; Variety</h2></div>
-    <p class="note">Every safe move for your equipment stays open. Your focus puts the best matches first, and the variety dial sets how much sessions rotate.</p>
-    ${trainEd(T,'pd',{kind:kindOf(),cardOff:S.prof.cardio==='off'? 'Cardio is off in your plan right now. Turn it back on in Edit plan and this comes in.': ''})}${impactBar()}`,openTrain); }
 // a change from Focus & Variety: saved now, and workouts already logged stay as they were
 function trainSave(T){ const today=todayISO(); for(const d in S.progress) if(d<=today&&logCount(S.progress[d])) lockDay(d,true);
   Object.assign(S.prof,{pfocus:T.pfocus||pfocusOf(),variety:T.variety||varietyOf(),disc:T.disc,sports:T.sports,discO:T.discO,sportO:T.sportO,sport:trainSport(T)}); GENV++; persist(); }
-// one line for Drawer / Profile
-function trainLine(p){ p=p||S.prof; const pf=PFOCUS[pfocusOf(p)].n, vr=VARIETY[varietyOf(p)].n;
-  const sp=sportsOn(p).map(x=>x.k==='other'&&p.sportO? p.sportO: SPORT[x.k].n);
-  return [pf, vr, sp.length? sp.join(', '): ''].filter(Boolean).join(' · '); }
 
 /* ---------- 7 Universal Pillars ("Switch It Up / Try a Session" on Train Tab) ---------- */
 const PILLARS=[

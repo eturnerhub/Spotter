@@ -107,8 +107,8 @@ with sync_playwright() as p:
     ff(pg,200000); ff(pg,1500); ff(pg,1500); s=S(pg); ok(s['state']=='work' and s['btn']=='Log set' and s['done']==1,f"rest over: straight back to working on set 2, no Start ({s['btns']})")
     tap(pg,P+'[data-act=set]',300); tap(pg,P+'[data-act=rskip]',200); ff(pg,1500); s=S(pg); ok(s['state']=='work' and s['btn']=='Log set' and s['done']==2,f"rest skipped: straight into set 3, no Start ({s['btns']})")
     # reload in the middle: still working, the clock still right
-    c0=s['clock']; pg.reload(); pg.wait_for_timeout(900); s=S(pg); mm=lambda t:int(t.split(':')[0])*60+int(t.split(':')[1])
-    ok(s['state']=='work' and s['on']=='sqat01' and s['btn']=='Log set' and 0<=mm(s['clock'])-mm(c0)<=4,f"reload: still on set 3 and working, the clock carried on {c0} to {s['clock']}")
+    c0=s['clock']; pg.reload(); pg.wait_for_timeout(900); ok(not pg.query_selector('#ses:not([hidden])') and 'Continue, 2 of' in pg.inner_text('#main [data-act=start]'),'reload: Home, with Continue on the card'); pg.click('#main [data-act=start]'); pg.wait_for_timeout(900); s=S(pg); mm=lambda t:int(t.split(':')[0])*60+int(t.split(':')[1])
+    ok(s['state']=='work' and s['on']=='sqat01' and s['btn']=='Log set' and 0<=mm(s['clock'])-mm(c0)<=4,f"Continue: still on set 3 and working, the clock carried on {c0} to {s['clock']}")
     tap(pg,P+'[data-act=set]',200); ff(pg,10); pg.wait_for_timeout(300); s=S(pg); ok(s['on']=='bnch01' and s['state']=='ready' and s['btn']=='Start' and s['clock']=='',f"the next move opens on Start with no clock {s['on']} {s['state']} {s['clock']!r}")
     pg.click(P+'[data-act=begin]'); pg.wait_for_timeout(120); s=S(pg); ok(s['clock']=='0:00',f"and its clock starts from 0:00 ({s['clock']})")
     E(pg,"(()=>{ prog(ui.date).d.bnch01=2; xStop(ui.date); persist(); ui.active='plnk01'; render(); return 1; })()"); pg.wait_for_timeout(200); s=S(pg); ok(s['btn']=='Start' and s['state']=='ready',f"a timed move: the same Start {s['btns']}")
@@ -169,7 +169,7 @@ with sync_playwright() as p:
     ok(not s['R'] or s['R']['up'],f"no countdown carried over to it {s['R']}"); shot(pg,'jumped')
     ok(J(pg,"S.order[ui.date]")==o1,'the new order is saved with the day')
     raw=json.loads(pg.evaluate("localStorage.getItem('ethan-workout-v1')")); ok(raw['order'][E(pg,'ui.date')]==o1,'and on the device')
-    pg.reload(); pg.wait_for_timeout(900); s=S(pg); ok(ids(pg)==o1 and s['on']=='rowx01' and s['state']=='ready' and J(pg,"doneOf(S.progress[ui.date],itemsFor(ui.date).find(x=>x.id==='sqat01'))")==1,f"reload: same order, still on the row, the squat's set kept {s['on']}")
+    pg.reload(); pg.wait_for_timeout(900); pg.click('#main [data-act=start]'); pg.wait_for_timeout(900); s=S(pg); ok(ids(pg)==o1 and s['on']=='rowx01' and s['state']=='ready' and J(pg,"doneOf(S.progress[ui.date],itemsFor(ui.date).find(x=>x.id==='sqat01'))")==1,f"reload: same order, still on the row, the squat's set kept {s['on']}")
     cdp=ctx.new_cdp_session(pg)
     # jump again, across sections (a cool-down stretch now), then Undo
     k=[i for i in o1 if i.startswith('k-')][-1]; tap(pg,'#ses .s-tt',450); ok(S(pg)['list'],"a tap on the section's name opens it too"); pg.click(f'#wq .wqr[data-id="{k}"]'); pg.wait_for_timeout(600); o2=ids(pg); s=S(pg)

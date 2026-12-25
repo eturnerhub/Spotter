@@ -1,6 +1,6 @@
 /* ---------- editing the plan as a draft, with what it would do shown live ----------
-   Edit plan, What you train for, Safety & Modes and the joints list change your plan while they're open, but nothing about
-   the plan is saved until they close: EDIT keeps what it was, and saving writes that instead (saveable, core.js). A strip
+   Weekly Schedule & Mode, Focus & Variety, Limits, Age & Adaptive Modes and the joints list change your plan while they're open,
+   but nothing about the plan is saved until you leave them: EDIT keeps what it was, and saving writes that instead (saveable, core.js). A strip
    pinned above Done compares the plan you have with the plan you'd get (planDiff, impact.js). Undo puts it back in one tap;
    Done, or tapping outside, keeps it. Anything else that happens meanwhile (a logged set) is saved as usual. */
 let EDIT=null;
@@ -9,7 +9,10 @@ const editPut=was=>{ for(const k of EDIT_KEYS) if(was[k]!==undefined) S[k]=clone
 // d: the draft is about that one day (Adjust today), and the strip compares just it
 function editStart(d){ if(EDIT) return; const was={}; for(const k of EDIT_KEYS) if(S[k]!==undefined) was[k]=clone(S[k]);
   // which sheet it began on: the draft ends when that one goes, not one opened from it
-  EDIT={was,d:d||null,html:'',level:$('#sheet').hidden? 0: RESHEET? sheetStack.length: sheetStack.length+1}; }
+  EDIT={was,d:d||null,html:'',level:$('#sheet').hidden? 0: RESHEET? sheetStack.length: sheetStack.length+1};
+  // or which page: that draft ends when you leave the page, not when you go one deeper from it
+  if(onPage()) EDIT.pg={at:ui.nav.length,v:ui.view,sub:ui.sub}; }
+function editLeft(){ const P=EDIT&&EDIT.pg; if(!P) return; const q= ui.nav.length===P.at? {v:ui.view,sub:ui.sub}: ui.nav[P.at]; if(!q||q.v!==P.v||(q.sub||0)!==(P.sub||0)) editEnd(); }
 const editBase=()=>Object.assign({},S,EDIT.was);
 const editChanged=()=> !!EDIT&&EDIT_KEYS.some(k=>k!=='gen'&&JSON.stringify(EDIT.was[k])!==JSON.stringify(S[k]));
 function editEnd(){ if(!EDIT) return; const E=EDIT, ch=editChanged(); EDIT=null; clearTimeout(E.t);
@@ -18,12 +21,12 @@ function editEnd(){ if(!EDIT) return; const E=EDIT, ch=editChanged(); EDIT=null;
 // leaving the app with a sheet still open keeps what's on it: the phone may not bring this page back
 function editPark(){ if(!EDIT) return; if(!EDIT.d) unlockUpcoming(); const E=EDIT; EDIT=null; try{ saveLocal(); }finally{ EDIT=E; } }
 document.addEventListener('visibilitychange',()=>{ if(document.hidden) editPark(); }); addEventListener('pagehide',editPark);
-function editUndo(){ if(!EDIT) return; editPut(EDIT.was); EDIT.html=''; render(); if(SHFN) reSheet(SHFN); impactSoon(0); }
+function editUndo(){ if(!EDIT) return; editPut(EDIT.was); EDIT.html=''; weekRedraw(); if(SHFN&&!EDIT.pg) reSheet(SHFN); impactSoon(0); }
 // what differs between two states, as previewPlanImpact's patch would say it, so the reasons read the same
 function patchBetween(a,b){ const P={}, J=JSON.stringify; for(const k of PROF_PATCH.concat('dow')) if(J(a.prof[k])!==J(b.prof[k])) P[k]=b.prof[k]; if(J(a.gear)!==J(b.gear)) P.gear={}; if(J(a.musclePriority)!==J(b.musclePriority)) P.musclePriority=b.musclePriority; return P; }
 const impIdle=()=> EDIT&&EDIT.d? `<p class="imi">${esc(dayShape(S,EDIT.d).txt)}</p>`: '<p class="imi">Change something to see what it does to your plan.</p>';
-const impactBar=()=>{ impactSoon(0); return `<div class="impact"><div class="imp" role="status" aria-live="polite">${EDIT&&EDIT.html||impIdle()}</div><button class="btn mint" data-act="close">Done</button></div>`; };
-function impactSoon(ms){ if(!EDIT) return; clearTimeout(EDIT.t); EDIT.t=setTimeout(()=>{ const el=$('#sheet .imp'); if(!EDIT||!el) return; const b=editBase(), h=!editChanged()? impIdle(): EDIT.d? dayImpact(b,EDIT.d): impactHTML(planDiff(b,S,patchBetween(b,S)),1); EDIT.html=h; morphHTML(el,h); },ms||0); }
+const impactBar=()=>{ impactSoon(0); return `<div class="impact"><div class="imp" role="status" aria-live="polite">${EDIT&&EDIT.html||impIdle()}</div><button class="btn mint" data-act="${onPage()?'pgback':'close'}">Done</button></div>`; };
+function impactSoon(ms){ if(!EDIT) return; clearTimeout(EDIT.t); EDIT.t=setTimeout(()=>{ const el=$('#sheet .imp')||$('#main .imp'); if(!EDIT||!el) return; const b=editBase(), h=!editChanged()? impIdle(): EDIT.d? dayImpact(b,EDIT.d): impactHTML(planDiff(b,S,patchBetween(b,S)),1); EDIT.html=h; morphHTML(el,h); },ms||0); }
 // one day, as it comes out in a given state
 function dayShape(st,d){ return withState(st===S? S: planCopy(st),()=>{ const L=planOf(d).L, items=L? itemsFor(d): [], lift=items.filter(x=>!exOf(x).warm); return {name:L? dayTitle(d): 'Rest', min:items.length? minsOf(items): 0, sets:setsOf(lift), ex:lift.map(x=>x.ex), txt:L? `${dayTitle(d)}: ${plural(lift.length||items.length,'move')}, about ${minsOf(items)} min.`: 'Rest day.'}; }); }
 const ipair=(a,b,u)=>`<span class="ipair"><s>${a}</s>${ico('fwd')}<b>${b}</b>${u?' '+u:''}</span>`;

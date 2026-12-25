@@ -88,7 +88,7 @@ const PREG_STOP='Stop and call your doctor or midwife if you have bleeding, flui
 // traits your stage brings into workouts (with sports' traits): balance and an upper-back move for menopause
 const stageTraits=d=>{ const T=lifeStage(d); return T&&T.s==='meno'? ['balance','thext']: []; };
 
-/* ---------- the editor: Health / Drawer sheet (pd) and setup (su) ---------- */
+/* ---------- the editor: its page (pd) and setup (su) ---------- */
 const lifeDraft=p=>({cyc:p.cyc?1:0, cycCtx:CYC_CTX[p.cycCtx]? p.cycCtx: '', stage:p.stage||'', due:p.due||'', born:p.born||'', clear:p.clear?1:0,
   lact:p.lact?1:0, bone:p.bone?1:0, rti:{leak:p.rti&&p.rti.leak?1:0, heavy:p.rti&&p.rti.heavy?1:0, pain:p.rti&&p.rti.pain?1:0}});
 function lifeEd(L,P){ const T=lifeStage(todayISO(),L), on=(k,v)=>`aria-pressed="${L[k]===v}"`;
@@ -123,7 +123,7 @@ function lifeTap(L,f,t){ const v=t.dataset.v;
   else return false; return true; }
 function openLifeStage(){ ui.pq='stage'; const L=lifeDraft(S.prof);
   openSheet(`<div class="shh"><h2>Women's health &amp; life stage</h2><button class="btn ghost sm" data-act="close">Done</button></div>
-    <p class="note">All optional, and it stays on this device. Spotter isn't medical advice.</p>${lifeEd(L,'pd')}`); }
+    <p class="note">All optional, and it stays on this device. Spotter isn't medical advice.</p>${lifeEd(L,'pd')}`,openLifeStage); }
 function lifeSave(L){ const today=todayISO(); for(const d in S.progress) if(d<=today&&logCount(S.progress[d])) lockDay(d,true);
   Object.assign(S.prof,lifeDraft(L)); GENV++; persist(); }
 function lifeLine(p){ p=p||S.prof; const T=lifeStage(todayISO(),p), a=[];

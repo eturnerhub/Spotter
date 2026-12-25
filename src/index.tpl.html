@@ -32,7 +32,7 @@
 --prop:light-dark(#8D928C,#7B817C);--prop2:light-dark(#727771,#5F6560);--prop3:light-dark(#5D625D,#4B504C);--wall:light-dark(#E6E8EC,#2A2E37);--wall2:light-dark(#DADDE3,#24282F);--wall3:light-dark(#C6CAD2,#1E2128);
 
 --k-up:light-dark(#6E7FCB,#8F9DE0);--k-push:var(--g-push);--k-pull:var(--g-pull);--k-lo:var(--g-legs);--k-full:var(--g-core);--k-rest:light-dark(#E2E5EB,#2A2F3A);
---r:16px;--tabh:64px}
+--r:16px;--tabh:68px}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%;scroll-padding-top:90px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Archivo',system-ui,-apple-system,'Segoe UI',sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
@@ -138,10 +138,6 @@ main{padding:18px 0 40px}
 @media (max-width:350px){ .days{gap:3px} .dchip b{font-size:10.5px;letter-spacing:0} .dchip span{font-size:16px} }
 .dchip span{font-size:17px;font-weight:800;color:var(--ink)}
 .dchip i{position:absolute;bottom:4px;left:50%;width:6px;height:6px;margin-left:-3px;border-radius:50%}
-.dchip .dd{background:var(--mint2)}
-.dchip .dp{border:1.6px solid var(--mint2)}
-.dchip .dw{background:var(--line)}
-.dchip .dm{background:transparent;border:1.5px solid var(--mut);opacity:.55}
 .dchip.tdy{border-color:var(--line);background:var(--card)}
 .dchip.on{background:var(--ink);border-color:var(--ink)}
 .dchip.on b,.dchip.on span{color:var(--bg)}
@@ -465,8 +461,6 @@ details.more{margin-top:8px}details.more summary{cursor:pointer;color:var(--mint
 .hart .mark svg{width:40px;height:40px;fill:var(--mintink)}
 
 /* Loadouts */
-.lohd .backb{display:inline-flex;align-items:center;gap:4px;border:0;background:transparent;color:var(--mint2);font-weight:700;font-size:15px;padding:4px 6px 4px 0;margin-bottom:6px;min-height:36px}
-.lohd .backb .ic{width:20px;height:20px}
 .lolay{display:grid;gap:14px}
 .loclasses{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none}
 .loclasses::-webkit-scrollbar{display:none}
@@ -1555,14 +1549,13 @@ body.ses-on .tabbar{visibility:hidden}
     <button class="tab" data-go="today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7M6 9.6V20h12V9.6M10 20v-5.5h4V20"/></svg>Home</button>
     <button class="tab" data-go="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg>Train</button>
     <button class="tab" data-go="progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 0 1 0-4.4zM6.5 9.5h11M12 9.5v5.5M12 15l-3 5.5M12 15l3 5.5"/></svg>Health</button>
-    <button class="menub" data-act="drawer" aria-label="Open menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
+    <button class="tab" data-go="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
   </nav>
 </div></header>
 <main><div class="wrap" id="main"></div></main>
 <div class="tm" id="tm" hidden></div>
 <div class="ses" id="ses" hidden role="dialog" aria-modal="true" aria-label="Workout"></div>
 <div class="wq" id="wq" hidden></div>
-<div class="drawer" id="drawer" hidden></div>
 <div class="sheet" id="sheet" hidden></div>
 <div class="toast" id="toast" role="status" hidden></div>
 <div class="sr" aria-live="polite" id="live"></div>

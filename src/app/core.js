@@ -16,7 +16,7 @@ const listJoin=a=>a.length<2? a.join(''): a.slice(0,-1).join(', ')+' and '+a[a.l
 /* update live markup to match new markup, touching only what changed. Moving figures keep running, painted pictures
    stay painted, scroll positions, focus and CSS transitions carry on, instead of everything being rebuilt each tap */
 // set by the page while it runs (or by a tap, like an opened tile), so a redraw leaves them alone
-const RUNTIME_ATTR=/^(data-(t0|fid|lt|done|q|paused|yaw)|open)$/;
+const RUNTIME_ATTR=/^(data-(t0|fid|lt|done|q|paused|yaw|end)|open)$/;
 function nodeKey(n){ if(n.nodeType!==1) return '#'+n.nodeType; if(n.id) return '#'+n.id;
   return n.nodeName+'.'+(n.getAttribute('class')||'').split(' ')[0]+(n.dataset.anim!=null?'|'+n.dataset.anim:'')+(n.dataset.id!=null&&n.nodeName==='LI'?'|'+n.dataset.id:''); }
 const sameAttrs=(a,b,ks)=>ks.every(k=>a.getAttribute(k)===b.getAttribute(k));
@@ -502,7 +502,7 @@ const TIGHT={hips:{n:'Hips',str:['hip_flexor_stretch','figure_four_stretch'],mob
 // what feels sore today, and the muscles behind each answer
 const SORE={chest:{n:'Chest',m:['chest','front_delts']},back:{n:'Back',m:['lats','upper_back','traps','lower_back']},shoulders:{n:'Shoulders',m:['side_delts','rear_delts','front_delts']},
   arms:{n:'Arms',m:['biceps','triceps','forearms']},legs:{n:'Legs',m:['quads','hamstrings','adductors','calves']},glutes:{n:'Glutes',m:['glutes']},core:{n:'Core',m:['abs','obliques']}};
-const DEF_PROF={done:0, disc:{}, sports:{}, discO:'', sportO:'', pfocus:'strength', variety:'balanced', dietMode:'off', dietHome:1, showCalorieEstimates:1, burnCredit:0, showGearTips:1, cyc:0, cycCtx:'', stage:'', due:'', born:'', clear:0, lact:0, bone:0, rti:{leak:0,heavy:0,pain:0}, impactOv:0, teenMode:0, seniorMode:0, seniorOff:0, adapt:'none', adaptSide:'r', kind:'full', life:0, lifeT:[], exp:'back', days:3, mins:30, limits:[], sex:'', age:0, name:'', split:'auto', sleep:'ok', move:'mix', eat:'same', pro:'some', cardio:'auto', stretch:1, push:'', pull:'', jog:'', stress:'mid', sport:'none', tight:[], dow:[], mob:{}, mobAt:''};
+const DEF_PROF={done:0, disc:{}, sports:{}, discO:'', sportO:'', pfocus:'strength', variety:'balanced', dietMode:'off', showCalorieEstimates:1, burnCredit:0, showGearTips:1, cyc:0, cycCtx:'', stage:'', due:'', born:'', clear:0, lact:0, bone:0, rti:{leak:0,heavy:0,pain:0}, impactOv:0, teenMode:0, seniorMode:0, seniorOff:0, adapt:'none', adaptSide:'r', kind:'full', life:0, lifeT:[], exp:'back', days:3, mins:30, limits:[], sex:'', age:0, name:'', split:'auto', sleep:'ok', move:'mix', eat:'same', pro:'some', cardio:'auto', stretch:1, push:'', pull:'', jog:'', stress:'mid', sport:'none', tight:[], dow:[], mob:{}, mobAt:''};
 const ADAPT_N={none:'Standard', seated:'Seated / Wheelchair', one_arm:'One-Arm', one_leg:'One-Leg'};
 function teenOn(p){ p=p||(typeof S!=='undefined'&&S?S.prof:{}); const a=+p.age||0; return (a>=13&&a<=17)||!!p.teenMode; }
 function seniorOn(p){ p=p||(typeof S!=='undefined'&&S?S.prof:{}); const a=+p.age||0; return !!p.seniorMode||(a>=60&&!p.seniorOff); }
@@ -674,7 +674,7 @@ function sanitize(d){
     // Only the last day or so matters; one left running for hours has stopped
     if(v.xt&&typeof v.xt==='object'&&!v.fin&&daysBetween(k,today)<=1){ const X=v.xt, now=Date.now(), at=+X.at, t={}; let n=0;
       for(const id in (X.t&&typeof X.t==='object'? X.t: {})) if(okId(id)&&+X.t[id]>=0&&n++<40) t[id]=Math.min(21600,Math.round(+X.t[id]));
-      const on=typeof X.c==='string'&&okId(X.c)&&at>now-6*3600000&&at<=now+5000; if(on||Object.keys(t).length) o.xt={c:on? X.c: '', at:on? at: 0, t}; }
+      const on=typeof X.c==='string'&&okId(X.c)&&at>now-6*3600000&&at<=now+5000; if(on||Object.keys(t).length) { o.xt={c:on? X.c: '', at:on? at: 0, t}; if(on&&+X.sn>=at&&+X.sn<=now+5000) o.xt.sn=+X.sn; } }
     if(Array.isArray(v.sw)){ const a=[...new Set(v.sw.filter(e=>typeof e==='string'&&EX[e]))].slice(-12); if(a.length) o.sw=a; }
     s.progress[k]=o;
   }
@@ -711,7 +711,6 @@ function sanitize(d){
       pfocus:['strength','health','stamina','sports'].includes(p.pfocus)? p.pfocus: (p.kind==='care'||p.kind==='stretch'? 'health': (p.disc&&(p.disc.cardio==='main'||p.disc.endurance==='main'))? 'stamina': (p.disc&&p.disc.athletic==='main')? 'sports': 'strength'),
       variety:['focused','balanced','explorer'].includes(p.variety)? p.variety: 'balanced',
       dietMode:['off','simple','full'].includes(p.dietMode)? p.dietMode: 'off',
-      dietHome:p.dietHome===0? 0: 1,
       // calorie estimates (on unless you turn them off), and matching food to what you burn (off unless you turn it on)
       showCalorieEstimates:p.showCalorieEstimates===0||p.showCalorieEstimates===false? 0: 1, burnCredit:p.burnCredit?1:0, showGearTips:p.showGearTips===0||p.showGearTips===false? 0: 1,
       // cycle, life stage, lactation, bone-caution, return-to-impact checklist, impact override & Batch 3 inclusive modes
@@ -850,7 +849,7 @@ const bodyKey=B=> B? [B.bw,B.fat,B.shF,B.hpF,B.belly,B.f,...Object.values(B.mus|
 function bodyChanged(prevOnly){ BUILD=calcBuild(S.body,false); persist(); if((ui.view==='profile'||ui.view==='progress')&&document.querySelector('.bbuild')) refreshBuild(prevOnly); else render(); }
 function calcBuild(b,useGoal){ const B=bodyModel(b,S&&S.prof,useGoal? {lb:b.goal}: null); B.key=bodyKey(B); return B; }
 BUILD=calcBuild(S.body,false);
-const ui={live:null, ovr:null, loSel:null, loFrom:'today', loDb:false, covOpen:null, covPrev:null, wkT:null, dayT:null, view:'today', homeTab:'workout', trainTab:'plan', drawer:false, date:todayISO(), active:null, pane:'watch', step:0, spin:false, yaw:40, month:todayISO(), wk:wkStart(todayISO()), planTab:'week', statMode:'plan',
+const ui={live:null, nav:[], sub:0, loSel:null, loDb:false, covOpen:null, covPrev:null, wkT:null, dayT:null, view:'today', homeTab:'workout', trainTab:'plan', date:todayISO(), active:null, pane:'watch', step:0, spin:false, yaw:40, month:todayISO(), wk:wkStart(todayISO()), planTab:'week', statMode:'plan',
   adjT:null, focusPick:null, libQ:'', libG:'', libAll:false, pickLo:null, confirm:null, openLo:null, edit:null, setup:null, treeDismiss:{}};
 
 /* ---------- persistence ---------- */
@@ -1041,6 +1040,12 @@ function dayStatus(date){
   if(p&&p.fin) return 'done'; if(total&&done>=total) return 'done'; if(done>0) return 'part';
   return date<todayISO()? (date<S.since? 'past': S.missed&&S.missed[date]? 'moved': 'missed'): 'plan';
 }
+/* what the small dot for a day says, the same on Home's calendar, Home's week and Weekly plan (its cards take their look from it):
+   done, now (today, started or not), moved (missed, with its work on other days), plan (still to come) or rest. A day gone by
+   with anything logged is done, whether or not every set was, the same way the week's count sees it */
+function dayDot(d){ const t=todayISO(), L=planOf(d).L, st=dayStatus(d); if(st==='done'||(d<t&&hasWork(d))) return 'done'; if(d===t) return L? 'now': hasWork(d)? 'done': 'rest'; if(!L||(d<t&&d<S.since)) return 'rest'; return d<t? 'moved': 'plan'; }
+const DOTN={done:'done',now:'today',moved:'moved to other days',plan:'planned',rest:'rest'};
+const dotI=d=>{ const k=dayDot(d); return k==='rest'? '': `<i class="sdot s-${k}" aria-hidden="true"></i>`; };
 /* verdicts */
 const isFocus=m=>(S.body.focus||[]).some(f=>FOCUS[f].includes(m));
 const lowT=m=>isFocus(m)? 15: 10;
