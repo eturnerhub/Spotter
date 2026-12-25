@@ -42,6 +42,9 @@ function autoSeq(n,sp){ const st=sp||S.prof.split||'auto';
   if(st==='ul'){ const a=[]; for(let i=0;i<n;i++) a.push(i%2?'lower':'upper'); return a; }
   if(st==='ppl'||st==='bro') return ({3:['push','pull','legs'],4:['push','pull','legs','upper'],5:['push','pull','legs','upper','lower'],6:['push','pull','legs','push','pull','legs']})[n]||['push','pull','legs','push','pull','legs','full'];
   return ({3:['full','full','full'],4:['upper','lower','upper','lower'],5:['upper','lower','push','pull','legs'],6:['push','pull','legs','push','pull','legs']})[n]||['push','pull','legs','push','pull','legs','full']; }
+// a training day that didn't go to plan: missed, kept as a rest day, changed to another kind, or left with under 60% of its sets done
+function dayOff(d,kind){ const X=S.dayx[d]||{}, t=todayISO(), p=S.progress[d]; if(d<S.since&&!hasWork(d)) return false; if(X.type&&!X.mv&&X.type!==kind) return true; if(d>=t) return false; if(!hasWork(d)) return true;
+  const L=planOf(d).L, I=work(itemsFor(d)), n=I.reduce((a,it)=>a+it.sets,0); return !!(L&&ATYPES[L.type]&&L.type!==kind)||I.reduce((a,it)=>a+doneOf(p,it),0)<n*.6; }
 function plannedType(d){ const dows=trainDows(), i=dows.indexOf(dowOf(d)); return i<0? null: autoSeq(dows.length)[i]; }
 
 /* ----- the 4-week wave ----- */
@@ -436,8 +439,8 @@ function genDay0(d){ const X=S.dayx[d]||{}, dows=trainDows(), dw=dowOf(d), on=do
     // most of today's muscles are sore and the next session trains fresh ones: trade places with it
     const sh=t=>ATYPES[t].ms.filter(m=>ready[m]<.5).length/ATYPES[t].ms.length, nx=later.find(t=>t!==type);
     if(sh(type)>=.5&&nx&&sh(nx)<.25) best=nx;
-    // (on the first training day of the week nothing has had the chance to fall behind, so only sore muscles can change it)
-    if(best&&best!==type&&(sh(type)>=.5? best===nx||val(best)>val(type)*1.1: dows[0]<dw&&val(best)>val(type)*1.35+.5)){ const sm=ATYPES[type].ms.filter(m=>ready[m]<.5);
+    // (nothing falls behind in a week that's going to plan, however short its workouts: only sore muscles change the day then)
+    if(best&&best!==type&&(sh(type)>=.5? best===nx||val(best)>val(type)*1.1: dows.some((x,i)=>x<dw&&dayOff(addD(ws,x),seq[i]))&&val(best)>val(type)*1.35+.5)){ const sm=ATYPES[type].ms.filter(m=>ready[m]<.5);
       why.push(sm.length? `${ATYPES[type].n} was planned, but your ${mList(sm.slice(0,3))} ${vb(sm.slice(0,3),'needs','need')} more rest, so today is ${ATYPES[best].n.toLowerCase()}.`
         : `${ATYPES[best].n} work fell behind this week, so today catches it up instead of ${ATYPES[type].n.toLowerCase()}.`);
       type=best; } }
