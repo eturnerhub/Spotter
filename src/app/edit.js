@@ -21,7 +21,7 @@ function editEnd(){ if(!EDIT) return; const E=EDIT, ch=editChanged(); EDIT=null;
 // leaving the app with a sheet still open keeps what's on it: the phone may not bring this page back
 function editPark(){ if(!EDIT) return; if(!EDIT.d) unlockUpcoming(); const E=EDIT; EDIT=null; try{ saveLocal(); }finally{ EDIT=E; } }
 document.addEventListener('visibilitychange',()=>{ if(document.hidden) editPark(); }); addEventListener('pagehide',editPark);
-function editUndo(){ if(!EDIT) return; editPut(EDIT.was); EDIT.html=''; render(); if(SHFN&&!EDIT.pg) reSheet(SHFN); impactSoon(0); }
+function editUndo(){ if(!EDIT) return; editPut(EDIT.was); EDIT.html=''; weekRedraw(); if(SHFN&&!EDIT.pg) reSheet(SHFN); impactSoon(0); }
 // what differs between two states, as previewPlanImpact's patch would say it, so the reasons read the same
 function patchBetween(a,b){ const P={}, J=JSON.stringify; for(const k of PROF_PATCH.concat('dow')) if(J(a.prof[k])!==J(b.prof[k])) P[k]=b.prof[k]; if(J(a.gear)!==J(b.gear)) P.gear={}; if(J(a.musclePriority)!==J(b.musclePriority)) P.musclePriority=b.musclePriority; return P; }
 const impIdle=()=> EDIT&&EDIT.d? `<p class="imi">${esc(dayShape(S,EDIT.d).txt)}</p>`: '<p class="imi">Change something to see what it does to your plan.</p>';

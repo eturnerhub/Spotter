@@ -546,9 +546,12 @@ document.addEventListener('click',e=>{
     case 'dxreset': { const d=t.dataset.d2||ui.adjD||ui.date, u=snapshot(); if(S.dayx[d]&&(S.dayx[d].mv||S.dayx[d].mvno)){ unmove(d); moveKey=''; } delete S.dayx[d]; delete S.sore[d]; delete S.gearDay[d]; refreshTodayGear(d); persist(); render(); reSheet(()=>openTodayAdj(d)); toast("Back to Spotter's plan for this day.",u); } break;
     case 'effort': { const p=prog(ui.date), e=t.dataset.ex, v=t.dataset.v; p.f=p.f||{}; if(p.f[e]===v) delete p.f[e]; else p.f[e]=v; if(p.f[e]==='h') damp(ui.date,itemsFor(ui.date).find(x=>x.ex===e)); persist(); render(); } break;
     case 'mode': setMode(t.dataset.v==='custom'?'custom':'auto'); reTop(); break;
-    case 'adow': { const i=+t.dataset.v, a2=trainDows(), k=a2.indexOf(i); if(k>-1){ if(a2.length>1) a2.splice(k,1); } else a2.push(i); a2.sort((x,y)=>x-y);
-      const u=snapshot(); S.prof.dow=a2; S.prof.days=a2.length; persist(); render(); reTop(); toast(`Training ${plural(a2.length,'day')} a week.`,u); } break;
-    case 'asplit': { const u=snapshot(); S.prof.split=t.dataset.v; persist(); render(); reTop(); toast('Your week is reshaped.',u); } break;
+    case 'adow': { const i=+t.dataset.v, a2=trainDows(), k=a2.indexOf(i);
+      // the last one stays: it shakes its head, and the line below says why (until the next thing you do)
+      if(k>-1&&a2.length===1){ ui.wkMin=true; render(); ui.wkMin=false; if(!RM.matches) t.animate([0,-4,4,-3,3,0].map(x=>({transform:`translateX(${x}px)`})),{duration:300}); break; }
+      if(k>-1) a2.splice(k,1); else a2.push(i); a2.sort((x,y)=>x-y);
+      const u=snapshot(); S.prof.dow=a2; S.prof.days=a2.length; persist(); weekRedraw(); toast(`Training ${plural(a2.length,'day')} a week.`,u); } break;
+    case 'asplit': { const u=snapshot(); S.prof.split=t.dataset.v; persist(); weekRedraw(); toast('Your week is reshaped.',u); } break;
     case 'recstart': startRecovery(ui.date,t); break;
     case 'ptight': { const a2=S.prof.tight||(S.prof.tight=[]), i=a2.indexOf(t.dataset.v); if(i>-1) a2.splice(i,1); else a2.push(t.dataset.v); persist(); render(); if(['tight','care'].includes(ui.pq)&&!$('#sheet').hidden) reSheet(ui.pq==='care'? openCare: ()=>openPQ('tight')); } break;
     case 'sutight': { const a2=ui.setup.d.tight||(ui.setup.d.tight=[]), i=a2.indexOf(t.dataset.v); if(i>-1) a2.splice(i,1); else a2.push(t.dataset.v); render(); } break;

@@ -30,7 +30,8 @@ const gid=(i,k)=>'g'+i.toString(36)+(hsh(k)%1679616).toString(36).padStart(4,'0'
 
 // the weekdays you train, and what each one trains by default
 function trainDows(){ const d=S.prof.dow; if(Array.isArray(d)&&d.length) return d.slice().sort((a,b)=>a-b); return DAYMAP[Math.max(1,Math.min(7,S.prof.days||3))].slice(); }
-function autoSeq(n){ const st=S.prof.split||'auto';
+// (sp: another split than the one that's set, to see what it would make of n days)
+function autoSeq(n,sp){ const st=sp||S.prof.split||'auto';
   if(seatedOn()){
     if(n<=1) return ['upper']; if(n===2) return ['upper','upper'];
     if(st==='ppl'||st==='bro') return Array.from({length:n},(_,i)=>i%2?'pull':'push');

@@ -685,13 +685,7 @@
 @media(max-width:420px){:root .wbody{padding-left:14px}}
 /* ---------- Shape your plan ---------- */
 
-:root .dowpick.sm{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
-:root .dowpick.sm button{min-height:38px;padding:0;font-size:13.5px;display:grid;place-items:center;line-height:1}
 
-:root .splt{display:flex;flex-wrap:wrap;gap:6px;margin:0}
-:root .splt span{display:inline-flex;gap:6px;align-items:baseline;font-size:12.5px;padding:4px 9px;border-radius:10px;background:color-mix(in srgb,var(--kc,var(--mint)) 14%,transparent);color:var(--ink)}
-:root .splt span b{font-weight:700;color:var(--kc,var(--mint))}
-:root .splt .k-up{--kc:var(--g-pull)}:root .splt .k-lo{--kc:var(--g-legs)}:root .splt .k-full{--kc:var(--mint)}:root .splt .k-push{--kc:var(--g-push)}:root .splt .k-pull{--kc:var(--g-pull)}:root .splt .k-legs{--kc:var(--g-legs)}
 
 :root .shape .fam .bodysvg{max-width:300px;margin:12px auto 0}
 :root .shape .fam .dleg{max-width:300px;margin:8px auto 0}

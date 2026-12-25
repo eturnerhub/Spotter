@@ -2226,13 +2226,7 @@ body.ses-on .tabbar{visibility:hidden}
 @media(max-width:420px){:root .wbody{padding-left:14px}}
 /* ---------- Shape your plan ---------- */
 
-:root .dowpick.sm{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
-:root .dowpick.sm button{min-height:38px;padding:0;font-size:13.5px;display:grid;place-items:center;line-height:1}
 
-:root .splt{display:flex;flex-wrap:wrap;gap:6px;margin:0}
-:root .splt span{display:inline-flex;gap:6px;align-items:baseline;font-size:12.5px;padding:4px 9px;border-radius:10px;background:color-mix(in srgb,var(--kc,var(--mint)) 14%,transparent);color:var(--ink)}
-:root .splt span b{font-weight:700;color:var(--kc,var(--mint))}
-:root .splt .k-up{--kc:var(--g-pull)}:root .splt .k-lo{--kc:var(--g-legs)}:root .splt .k-full{--kc:var(--mint)}:root .splt .k-push{--kc:var(--g-push)}:root .splt .k-pull{--kc:var(--g-pull)}:root .splt .k-legs{--kc:var(--g-legs)}
 
 :root .shape .fam .bodysvg{max-width:300px;margin:12px auto 0}
 :root .shape .fam .dleg{max-width:300px;margin:8px auto 0}
@@ -3393,6 +3387,33 @@ body[data-calm] #main *::after{animation-play-state:paused!important}
 .pgn{display:flex;align-items:baseline;gap:8px;margin:0 0 6px}.pgn b{font:700 30px/1 var(--disp);font-stretch:var(--dstr)}.pgn span{color:var(--ink-2)}
 /* the light theme: the picked part of a switch is white on its grey track (it was the same grey, and only the ink told them apart) */
 :root[data-theme=daylight] .seg button[aria-pressed=true]{background:#fff;box-shadow:0 1px 3px rgba(17,20,28,.18),0 0 0 1px rgba(17,20,28,.05)}
+/* your week: a button a day that says what it trains, and the split under it (weekPick). A rest day is a faint dashed outline, as
+   on Weekly plan */
+.yw7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+:root .ywd{display:grid;justify-items:center;align-content:space-between;min-width:0;min-height:102px;padding:9px 0 8px;border:1px dashed color-mix(in srgb,var(--ov) 18%,transparent);border-radius:14px;background:transparent;color:var(--mut);font:inherit;cursor:pointer;transition:background-color .22s,border-color .22s,color .22s,transform .12s}
+:root .ywd.on{border:1px solid color-mix(in srgb,var(--accent) 55%,transparent);background:color-mix(in srgb,var(--accent) 17%,transparent);color:var(--ink)}
+.ywd:active{transform:scale(.95)}
+.ywd b{font-size:13px;font-weight:600;line-height:1.2}
+.ywd small{font-size:12.5px;font-weight:700;font-stretch:88%;line-height:1.2;white-space:nowrap}
+.ywd:not(.on) small{font-weight:500}
+.yw.alike .ywd.on small{font-stretch:74%}
+@media(min-width:700px){:root .ywd small{font-stretch:100%}}
+.ywg{display:grid;gap:5px;justify-items:center}
+.yw .g-push{--gc:var(--g-push)}.yw .g-pull{--gc:var(--g-pull)}.yw .g-legs{--gc:var(--g-legs)}
+.ywg i{width:9px;height:9px;border-radius:50%;background:color-mix(in srgb,var(--ov) 13%,transparent);transition:background-color .22s,opacity .22s,transform .22s}
+.ywg i.on{background:var(--gc)}
+.ywd:not(.on) .ywg i{opacity:0;transform:scale(.3)}
+.ywg .ic{width:20px;height:20px;color:var(--accent)}
+.ywd:not(.on) .ywg .ic{opacity:0}
+.ywf{display:flex;flex-wrap:wrap;gap:4px 16px;margin:13px 1px 0;font-size:13.5px;color:var(--ink-2)}
+.ywf span{display:inline-flex;align-items:center;gap:6px}
+.ywf i{width:8px;height:8px;border-radius:50%;background:var(--gc)}
+.ywf b{color:var(--ink);font-variant-numeric:tabular-nums}
+.ywf em{margin-left:auto;font-style:normal;color:var(--mut)}
+:root .yw .seg{margin:14px 0 0}
+:root .yw .seg button{min-height:50px;padding:5px 4px;font-size:13.5px;line-height:1.2;white-space:normal;text-wrap:balance}
+@media(max-width:350px){.yw7{gap:4px}.ywd b{font-size:12px}.ywd small{font-size:11.5px;font-stretch:78%}.yw.alike .ywd.on small{font-stretch:64%}.ywf{gap:4px 14px;font-size:13px}.ywf em{display:none}:root .yw .seg button{padding-inline:1px;font-size:12.5px;font-stretch:88%}}
+@media(prefers-reduced-motion:reduce){.ywd,.ywg i{transition:none!important}}
 #main:has(>.impact){display:flex;flex-direction:column;min-height:calc(100vh - 18px - var(--tabh) - env(safe-area-inset-bottom,0px));min-height:calc(100dvh - 18px - var(--tabh) - env(safe-area-inset-bottom,0px))}
 #main:has(>.impact)>.pgb{flex:1 0 auto;width:100%}
 #main:has(>.impact)>.pgbar{flex:none}
@@ -13885,7 +13906,8 @@ const gid=(i,k)=>'g'+i.toString(36)+(hsh(k)%1679616).toString(36).padStart(4,'0'
 
 // the weekdays you train, and what each one trains by default
 function trainDows(){ const d=S.prof.dow; if(Array.isArray(d)&&d.length) return d.slice().sort((a,b)=>a-b); return DAYMAP[Math.max(1,Math.min(7,S.prof.days||3))].slice(); }
-function autoSeq(n){ const st=S.prof.split||'auto';
+// (sp: another split than the one that's set, to see what it would make of n days)
+function autoSeq(n,sp){ const st=sp||S.prof.split||'auto';
   if(seatedOn()){
     if(n<=1) return ['upper']; if(n===2) return ['upper','upper'];
     if(st==='ppl'||st==='bro') return Array.from({length:n},(_,i)=>i%2?'pull':'push');
@@ -15106,7 +15128,7 @@ function editEnd(){ if(!EDIT) return; const E=EDIT, ch=editChanged(); EDIT=null;
 // leaving the app with a sheet still open keeps what's on it: the phone may not bring this page back
 function editPark(){ if(!EDIT) return; if(!EDIT.d) unlockUpcoming(); const E=EDIT; EDIT=null; try{ saveLocal(); }finally{ EDIT=E; } }
 document.addEventListener('visibilitychange',()=>{ if(document.hidden) editPark(); }); addEventListener('pagehide',editPark);
-function editUndo(){ if(!EDIT) return; editPut(EDIT.was); EDIT.html=''; render(); if(SHFN&&!EDIT.pg) reSheet(SHFN); impactSoon(0); }
+function editUndo(){ if(!EDIT) return; editPut(EDIT.was); EDIT.html=''; weekRedraw(); if(SHFN&&!EDIT.pg) reSheet(SHFN); impactSoon(0); }
 // what differs between two states, as previewPlanImpact's patch would say it, so the reasons read the same
 function patchBetween(a,b){ const P={}, J=JSON.stringify; for(const k of PROF_PATCH.concat('dow')) if(J(a.prof[k])!==J(b.prof[k])) P[k]=b.prof[k]; if(J(a.gear)!==J(b.gear)) P.gear={}; if(J(a.musclePriority)!==J(b.musclePriority)) P.musclePriority=b.musclePriority; return P; }
 const impIdle=()=> EDIT&&EDIT.d? `<p class="imi">${esc(dayShape(S,EDIT.d).txt)}</p>`: '<p class="imi">Change something to see what it does to your plan.</p>';
@@ -15191,18 +15213,34 @@ function viewMenu(){ const g=gearOf(todayISO()), M=appView().menu, L=look(), lim
     <div>${sect('App settings',rowsCard(row('looks','flame',`${LOOKS.theme[L.theme]}, ${Object.keys(S.appearance.earned).length} of ${Object.keys(LOOK_NEEDS).length} open`), row('prefs','gear',`${S.unit==='kg'?'Kilograms':'Pounds'}, rest, sounds`), row('data','list','Save a backup, or bring one back'), row('about','leaf','General wellness, not medical advice')))}</div></div>`; }
 
 const APPFOCUS_S={both:'Workouts and food, side by side', workout:'No food anywhere, just weigh-ins', diet:'Calories, macros and weight', lifting_light_fuel:'Workouts, plus calories and protein on one line'};
+/* Your week: which days you train and how they're split, picked in one place. Each day is its own button and says what it trains.
+   Its dots are push, pull and legs, always in that order, so a row of them reads straight across the week, and the line below
+   only has to count them. The split sits under the days, where a thumb doesn't cover what it changes. (Core isn't one of the
+   dots: it gets a few sets here and there, so no kind of day can promise it.) */
+const DAYT={full:'Full',upper:'Upper',lower:'Lower',push:'Push',pull:'Pull',legs:'Legs'}, trains=(t,g)=>ATYPES[t].ms.some(m=>GRP(m)===g);
+function weekPick(){ const dows=trainDows(), n=dows.length, seq=autoSeq(n), sit=seatedOn(), G=sit? ['push','pull']: ['push','pull','legs'],
+    // the first weeks after birth, or stretching only: the days are all alike, and there's nothing to split (word, said aloud, hint)
+    alike=stageGentle(todayISO())? ['Gentle','gentle recovery','move']: S.prof.kind==='stretch'? ['Stretch','stretching','stretch']: null, OP=sit? {auto:SPLITN.auto,ppl:'Push and pull'}: SPLITN, sp=OP[S.prof.split]? S.prof.split: S.prof.split==='bro'? 'ppl': 'auto',
+    pick=!alike&&new Set(Object.keys(OP).map(k=>autoSeq(n,k).join())).size>1;
+  const day=(x,i)=>{ const t=seq[dows.indexOf(i)], on=!!t; return `<button class="ywd${on?' on':''}" data-act="adow" data-v="${i}" aria-pressed="${on}" aria-label="${DAYS[i]}, ${!on? 'rest': alike? alike[1]: ATYPES[t].n.toLowerCase()}"><b>${x}</b><span class="ywg" aria-hidden="true">${alike? ico('leaf'): G.map(g=>`<i class="g-${g}${on&&trains(t,g)?' on':''}"></i>`).join('')}</span><small>${!on? 'Rest': alike? alike[0]: DAYT[t]}</small></button>`; };
+  const note= n===1&&ui.wkMin? 'Keep at least one day.': n===1&&!alike&&!sit? 'One day a week is always full body.': pick&&sp==='ppl'&&n<3? `${OP.ppl} starts at 3 days a week. Until then, both days are ${ATYPES[seq[0]].n.toLowerCase()}.`: '';
+  return sect(`<span>Your week</span><i> · </i><span>${plural(n,'day')}</span>`,`<div class="card pgc yw${alike?' alike':''}"><div class="yw7" role="group" aria-label="Training days">${DOW.map(day).join('')}</div>
+      ${alike? '': `<p class="ywf">${G.map(g=>`<span class="g-${g}"><i aria-hidden="true"></i>${GRPN[g]} <b>${seq.filter(t=>trains(t,g)).length}×</b></span>`).join('')}<em>a week</em></p>`}
+      ${pick? `<div class="seg sm wrap n${Object.keys(OP).length}" role="group" aria-label="How to split the week">${Object.entries(OP).map(([k,x])=>`<button data-act="asplit" data-v="${k}" aria-pressed="${sp===k}">${x}</button>`).join('')}</div>`: ''}
+      ${note? `<p class="note sm" role="status">${note}</p>`: ''}</div>`,`Tap a day to ${alike? alike[2]: 'train'} or rest`); }
+// changing one day, or the split, can change what the others train: the ones that did slide their new word in
+function weekRedraw(){ const q=()=>$$('#main .ywd small'), was=q().map(e=>e.textContent); render(); if(RM.matches) return;
+  q().forEach((e,i)=>{ if(was[i]!=null&&was[i]!==e.textContent) e.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.22,1,.36,1)'}); }); }
 /* Weekly Schedule & Mode: who builds the plan, and the one place for days, minutes, split and the parts around the lifting.
    A draft until you leave (edit.js) */
-function viewSched(){ editStart(); const A=AUTO(), dows=trainDows(), sp=S.prof.split in SPLITN? S.prof.split: 'auto', seq=A? autoSeq(dows.length): [], cd=S.prof.cardio||'auto', st= S.prof.stretch===0? 'off': {'-1':'less','0':'auto','1':'more'}[String((S.pref||{}).str||0)];
+function viewSched(){ editStart(); const A=AUTO(), cd=S.prof.cardio||'auto', st= S.prof.stretch===0? 'off': {'-1':'less','0':'auto','1':'more'}[String((S.pref||{}).str||0)];
   const seg=(act,cur,o,lab)=>`<div class="seg sm wrap n4" role="group" aria-label="${lab}">${Object.entries(o).map(([k,n])=>`<button data-act="${act}" data-v="${k}" aria-pressed="${cur===k}">${n}</button>`).join('')}</div>`, box=h=>`<div class="card pgc">${h}</div>`;
   const who=sect('Who builds the plan',box(`<div class="seg sm wrap n2" role="group" aria-label="Who builds the plan"><button data-act="mode" data-v="auto" aria-pressed="${A}">Spotter</button><button data-act="mode" data-v="custom" aria-pressed="${!A}">I do</button></div>
       <p class="note sm">${A?'Spotter builds each workout from your recovery, your logs and the time you have.':'You make the workouts and place them on days, on Train.'}</p>`));
   if(!A) return `${pgHead(PAGE_N.sched)}<div class="pgb one">${who}</div>${impactBar()}`;
   return `${pgHead(PAGE_N.sched)}<div class="pgb cols"><div>
-    ${sect('Training days',box(`<div class="dowpick sm" role="group" aria-label="Training days">${DOW.map((n,i)=>`<button data-act="adow" data-v="${i}" aria-pressed="${dows.includes(i)}">${n.slice(0,2)}</button>`).join('')}</div>`))}
-    ${sect('Minutes per workout',box(minsSlider('amins',S.prof.mins||30)))}
-    ${sect('How to split the week',box(`<div class="chips sm" role="group" aria-label="Split">${Object.entries(SPLITN).map(([k,n])=>`<button class="chip" data-act="asplit" data-v="${k}" aria-pressed="${sp===k}">${n}</button>`).join('')}</div>
-      <p class="splt">${dows.map((x,i)=>`<span><b>${DOW[x]}</b>${esc(ATYPES[seq[i]].n)}</span>`).join('')}</p>`))}</div>
+    ${weekPick()}
+    ${sect('Minutes per workout',box(minsSlider('amins',S.prof.mins||30)))}</div>
   <div>
     ${sect('Cardio',box(seg('cardset',cd,{off:'Off',less:'Less',auto:'Normal',more:'More'},'Cardio')+((cd==='off'||cd==='less')&&cardioWhy().fatJob? `<p class="note sm mwarn">${ico('heart')}<span>With fat to lose, less cardio means slower fat loss. Lifting still counts, and easy walks on rest days help.</span></p>`: '')))}
     ${sect('Stretching',box(seg('strset',st,{off:'Off',less:'Light',auto:'Normal',more:'More'},'Stretching')))}
@@ -19269,9 +19307,12 @@ document.addEventListener('click',e=>{
     case 'dxreset': { const d=t.dataset.d2||ui.adjD||ui.date, u=snapshot(); if(S.dayx[d]&&(S.dayx[d].mv||S.dayx[d].mvno)){ unmove(d); moveKey=''; } delete S.dayx[d]; delete S.sore[d]; delete S.gearDay[d]; refreshTodayGear(d); persist(); render(); reSheet(()=>openTodayAdj(d)); toast("Back to Spotter's plan for this day.",u); } break;
     case 'effort': { const p=prog(ui.date), e=t.dataset.ex, v=t.dataset.v; p.f=p.f||{}; if(p.f[e]===v) delete p.f[e]; else p.f[e]=v; if(p.f[e]==='h') damp(ui.date,itemsFor(ui.date).find(x=>x.ex===e)); persist(); render(); } break;
     case 'mode': setMode(t.dataset.v==='custom'?'custom':'auto'); reTop(); break;
-    case 'adow': { const i=+t.dataset.v, a2=trainDows(), k=a2.indexOf(i); if(k>-1){ if(a2.length>1) a2.splice(k,1); } else a2.push(i); a2.sort((x,y)=>x-y);
-      const u=snapshot(); S.prof.dow=a2; S.prof.days=a2.length; persist(); render(); reTop(); toast(`Training ${plural(a2.length,'day')} a week.`,u); } break;
-    case 'asplit': { const u=snapshot(); S.prof.split=t.dataset.v; persist(); render(); reTop(); toast('Your week is reshaped.',u); } break;
+    case 'adow': { const i=+t.dataset.v, a2=trainDows(), k=a2.indexOf(i);
+      // the last one stays: it shakes its head, and the line below says why (until the next thing you do)
+      if(k>-1&&a2.length===1){ ui.wkMin=true; render(); ui.wkMin=false; if(!RM.matches) t.animate([0,-4,4,-3,3,0].map(x=>({transform:`translateX(${x}px)`})),{duration:300}); break; }
+      if(k>-1) a2.splice(k,1); else a2.push(i); a2.sort((x,y)=>x-y);
+      const u=snapshot(); S.prof.dow=a2; S.prof.days=a2.length; persist(); weekRedraw(); toast(`Training ${plural(a2.length,'day')} a week.`,u); } break;
+    case 'asplit': { const u=snapshot(); S.prof.split=t.dataset.v; persist(); weekRedraw(); toast('Your week is reshaped.',u); } break;
     case 'recstart': startRecovery(ui.date,t); break;
     case 'ptight': { const a2=S.prof.tight||(S.prof.tight=[]), i=a2.indexOf(t.dataset.v); if(i>-1) a2.splice(i,1); else a2.push(t.dataset.v); persist(); render(); if(['tight','care'].includes(ui.pq)&&!$('#sheet').hidden) reSheet(ui.pq==='care'? openCare: ()=>openPQ('tight')); } break;
     case 'sutight': { const a2=ui.setup.d.tight||(ui.setup.d.tight=[]), i=a2.indexOf(t.dataset.v); if(i>-1) a2.splice(i,1); else a2.push(t.dataset.v); render(); } break;

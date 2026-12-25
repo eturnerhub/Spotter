@@ -63,18 +63,34 @@ function viewMenu(){ const g=gearOf(todayISO()), M=appView().menu, L=look(), lim
     <div>${sect('App settings',rowsCard(row('looks','flame',`${LOOKS.theme[L.theme]}, ${Object.keys(S.appearance.earned).length} of ${Object.keys(LOOK_NEEDS).length} open`), row('prefs','gear',`${S.unit==='kg'?'Kilograms':'Pounds'}, rest, sounds`), row('data','list','Save a backup, or bring one back'), row('about','leaf','General wellness, not medical advice')))}</div></div>`; }
 
 const APPFOCUS_S={both:'Workouts and food, side by side', workout:'No food anywhere, just weigh-ins', diet:'Calories, macros and weight', lifting_light_fuel:'Workouts, plus calories and protein on one line'};
+/* Your week: which days you train and how they're split, picked in one place. Each day is its own button and says what it trains.
+   Its dots are push, pull and legs, always in that order, so a row of them reads straight across the week, and the line below
+   only has to count them. The split sits under the days, where a thumb doesn't cover what it changes. (Core isn't one of the
+   dots: it gets a few sets here and there, so no kind of day can promise it.) */
+const DAYT={full:'Full',upper:'Upper',lower:'Lower',push:'Push',pull:'Pull',legs:'Legs'}, trains=(t,g)=>ATYPES[t].ms.some(m=>GRP(m)===g);
+function weekPick(){ const dows=trainDows(), n=dows.length, seq=autoSeq(n), sit=seatedOn(), G=sit? ['push','pull']: ['push','pull','legs'],
+    // the first weeks after birth, or stretching only: the days are all alike, and there's nothing to split (word, said aloud, hint)
+    alike=stageGentle(todayISO())? ['Gentle','gentle recovery','move']: S.prof.kind==='stretch'? ['Stretch','stretching','stretch']: null, OP=sit? {auto:SPLITN.auto,ppl:'Push and pull'}: SPLITN, sp=OP[S.prof.split]? S.prof.split: S.prof.split==='bro'? 'ppl': 'auto',
+    pick=!alike&&new Set(Object.keys(OP).map(k=>autoSeq(n,k).join())).size>1;
+  const day=(x,i)=>{ const t=seq[dows.indexOf(i)], on=!!t; return `<button class="ywd${on?' on':''}" data-act="adow" data-v="${i}" aria-pressed="${on}" aria-label="${DAYS[i]}, ${!on? 'rest': alike? alike[1]: ATYPES[t].n.toLowerCase()}"><b>${x}</b><span class="ywg" aria-hidden="true">${alike? ico('leaf'): G.map(g=>`<i class="g-${g}${on&&trains(t,g)?' on':''}"></i>`).join('')}</span><small>${!on? 'Rest': alike? alike[0]: DAYT[t]}</small></button>`; };
+  const note= n===1&&ui.wkMin? 'Keep at least one day.': n===1&&!alike&&!sit? 'One day a week is always full body.': pick&&sp==='ppl'&&n<3? `${OP.ppl} starts at 3 days a week. Until then, both days are ${ATYPES[seq[0]].n.toLowerCase()}.`: '';
+  return sect(`<span>Your week</span><i> · </i><span>${plural(n,'day')}</span>`,`<div class="card pgc yw${alike?' alike':''}"><div class="yw7" role="group" aria-label="Training days">${DOW.map(day).join('')}</div>
+      ${alike? '': `<p class="ywf">${G.map(g=>`<span class="g-${g}"><i aria-hidden="true"></i>${GRPN[g]} <b>${seq.filter(t=>trains(t,g)).length}×</b></span>`).join('')}<em>a week</em></p>`}
+      ${pick? `<div class="seg sm wrap n${Object.keys(OP).length}" role="group" aria-label="How to split the week">${Object.entries(OP).map(([k,x])=>`<button data-act="asplit" data-v="${k}" aria-pressed="${sp===k}">${x}</button>`).join('')}</div>`: ''}
+      ${note? `<p class="note sm" role="status">${note}</p>`: ''}</div>`,`Tap a day to ${alike? alike[2]: 'train'} or rest`); }
+// changing one day, or the split, can change what the others train: the ones that did slide their new word in
+function weekRedraw(){ const q=()=>$$('#main .ywd small'), was=q().map(e=>e.textContent); render(); if(RM.matches) return;
+  q().forEach((e,i)=>{ if(was[i]!=null&&was[i]!==e.textContent) e.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.22,1,.36,1)'}); }); }
 /* Weekly Schedule & Mode: who builds the plan, and the one place for days, minutes, split and the parts around the lifting.
    A draft until you leave (edit.js) */
-function viewSched(){ editStart(); const A=AUTO(), dows=trainDows(), sp=S.prof.split in SPLITN? S.prof.split: 'auto', seq=A? autoSeq(dows.length): [], cd=S.prof.cardio||'auto', st= S.prof.stretch===0? 'off': {'-1':'less','0':'auto','1':'more'}[String((S.pref||{}).str||0)];
+function viewSched(){ editStart(); const A=AUTO(), cd=S.prof.cardio||'auto', st= S.prof.stretch===0? 'off': {'-1':'less','0':'auto','1':'more'}[String((S.pref||{}).str||0)];
   const seg=(act,cur,o,lab)=>`<div class="seg sm wrap n4" role="group" aria-label="${lab}">${Object.entries(o).map(([k,n])=>`<button data-act="${act}" data-v="${k}" aria-pressed="${cur===k}">${n}</button>`).join('')}</div>`, box=h=>`<div class="card pgc">${h}</div>`;
   const who=sect('Who builds the plan',box(`<div class="seg sm wrap n2" role="group" aria-label="Who builds the plan"><button data-act="mode" data-v="auto" aria-pressed="${A}">Spotter</button><button data-act="mode" data-v="custom" aria-pressed="${!A}">I do</button></div>
       <p class="note sm">${A?'Spotter builds each workout from your recovery, your logs and the time you have.':'You make the workouts and place them on days, on Train.'}</p>`));
   if(!A) return `${pgHead(PAGE_N.sched)}<div class="pgb one">${who}</div>${impactBar()}`;
   return `${pgHead(PAGE_N.sched)}<div class="pgb cols"><div>
-    ${sect('Training days',box(`<div class="dowpick sm" role="group" aria-label="Training days">${DOW.map((n,i)=>`<button data-act="adow" data-v="${i}" aria-pressed="${dows.includes(i)}">${n.slice(0,2)}</button>`).join('')}</div>`))}
-    ${sect('Minutes per workout',box(minsSlider('amins',S.prof.mins||30)))}
-    ${sect('How to split the week',box(`<div class="chips sm" role="group" aria-label="Split">${Object.entries(SPLITN).map(([k,n])=>`<button class="chip" data-act="asplit" data-v="${k}" aria-pressed="${sp===k}">${n}</button>`).join('')}</div>
-      <p class="splt">${dows.map((x,i)=>`<span><b>${DOW[x]}</b>${esc(ATYPES[seq[i]].n)}</span>`).join('')}</p>`))}</div>
+    ${weekPick()}
+    ${sect('Minutes per workout',box(minsSlider('amins',S.prof.mins||30)))}</div>
   <div>
     ${sect('Cardio',box(seg('cardset',cd,{off:'Off',less:'Less',auto:'Normal',more:'More'},'Cardio')+((cd==='off'||cd==='less')&&cardioWhy().fatJob? `<p class="note sm mwarn">${ico('heart')}<span>With fat to lose, less cardio means slower fat loss. Lifting still counts, and easy walks on rest days help.</span></p>`: '')))}
     ${sect('Stretching',box(seg('strset',st,{off:'Off',less:'Light',auto:'Normal',more:'More'},'Stretching')))}
