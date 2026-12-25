@@ -31,21 +31,16 @@ def swap(a, b):
     global t
     assert t.count(a) == 1, a[:80]
     t = t.replace(a, b)
-swap('<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>', '<script src="three.min.js"></script>')
-swap('<link rel="preconnect" href="https://fonts.googleapis.com">\n', '')
-swap('<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n', '')
-swap('<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">',
+three = open(os.path.join(VENDOR, 'three.min.js')).read()
+swap('<script>' + three + '</script>', '<script src="three.min.js"></script>')
+font = t[t.index("<style>@font-face{font-family:'Archivo'"):]
+swap(font[:font.index('</style>') + 9], '')
+swap('<!--app-->\n',
      '<link rel="stylesheet" href="fonts/fonts.css">\n<link rel="manifest" href="manifest.webmanifest">\n'
      '<link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png">\n<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">\n'
      '<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">\n<meta name="apple-mobile-web-app-capable" content="yes">\n'
      '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">\n<meta name="apple-mobile-web-app-title" content="Spotter">\n'
-     '<meta name="mobile-web-app-capable" content="yes">\n<meta name="description" content="Workouts built fresh each day from your logs, your recovery, and the time and equipment you have.">')
-# no account sync outside Claude: the app keeps everything on the device (backups move it between devices)
-i, j = t.index('async function flush(){'), t.index('/* ---------- plan math ---------- */')
-t = t[:i] + 'async function flush(){}\nasync function initDb(){}\n\n' + t[j:]
-swap("let dl=null; try{ dl= window.claude&&typeof window.claude.use==='function'? await window.claude.use('downloads'): null; }catch(e){ dl=null; }", 'let dl=null;')
-swap("// inside Claude a page can't download on its own: the platform's save does it. Anywhere else, a normal download.\n", '')
-swap("syncMsg='Saved on this device.'", "syncMsg='Saved on this device. A backup now and then keeps a copy safe.'")
+     '<meta name="mobile-web-app-capable" content="yes">\n<meta name="description" content="Workouts built fresh each day from your logs, your recovery, and the time and equipment you have.">\n')
 swap('</body>', '''<script>
 // works offline once installed, and asks the browser to keep this app's data
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1'))
@@ -53,6 +48,10 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
 try{ navigator.storage&&navigator.storage.persist&&navigator.storage.persist(); }catch(e){}
 </script>
 </body>''')
+# nothing may load from anywhere but this folder
+import re
+away = re.findall(r'''(?:src|href)=["']https?:[^"']*|url\(["']?https?:[^)]*|@import[^;]*|(?:fetch|importScripts)\(["']https?:[^"']*''', t)
+assert not away, away[:3]
 open(os.path.join(OUT, 'index.html'), 'w').write(t)
 
 manifest = {
