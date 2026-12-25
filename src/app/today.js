@@ -90,7 +90,9 @@ function notesCard(rows,title){
 // saved data that couldn't be opened: say so, and offer it as a backup file (it's never written over)
 const loadFailCard=()=> LOADERR? `<section class="card loadfail"><h3>Your saved data couldn't be opened</h3><p>It's kept safe on this device, and nothing will be saved over it. Save it as a backup file now, then restore it after Spotter updates.</p><div class="lrow"><button class="btn mint" data-act="rescuedl">Save it as a backup file</button><button class="btn ghost" data-act="bkopen">Restore a backup</button></div></section>`: '';
 // fixed-height swipeable Hero Window on Home: Workout | Diet (both panes share one CSS Grid row so height never shifts on swipe)
-function homeHeroDeck(d,woHTML){ const V=appView().home;
+function homeHeroDeck(d,woHTML){ const V=Object.assign({},appView().home), p=S.progress[d]||{};
+  // food only, with a workout already under way: it's still here to finish
+  if(woHTML&&!V.hero.includes('workout')&&logCount(p)&&!p.fin) V.hero=['workout',...V.hero];
   // only one side in use: that pane on its own, with no tabs to swipe between
   if(V.hero.length<2) return `<section class="hdeck solo" data-tab="${V.hero[0]}"><div class="hpane">${V.hero[0]==='diet'? dietHeroPane(d): woHTML}</div></section>`;
   const tab= ui.homeTab==='diet'? 'diet': 'workout', isD=tab==='diet';
@@ -125,7 +127,7 @@ function viewToday(){
     const wo=`<section class="hero hhero">${scene()}<p class="hgr">${greet(d)}</p><h1>${esc(r.L.name)}</h1><p class="meta">Nothing in this workout works with ${esc(g.name)}.</p>${hRow(hGear(d),hAct('data-act="goplan"','edit','Adjust day','Pick another'),hActivity(d))}</section>`;
     return strip+`<div class="tview">${homeHeroDeck(d,wo)}</div>`; }
   if(p.n&&d<today&&!p.fin&&!items.some(x=>p.l&&p.l[x.id]&&p.l[x.id].length)) return strip+`<div class="tview">${loggedCard(d)}</div>`;
-  SES= sesLive(d,done,p)? d: null;   // the workout itself opens on its own layer (sessionView) over this page
+  SES= sesLive(d)? d: null;   // the workout itself opens on its own layer (sessionView) over this page
   if(p.fin){ const s=daySummary(d), mins=p.s? Math.max(1,workMins(p)): 0, kc=calOn()? burnDay(d).kcal: 0;
     const line= s.bests.length? `New best on ${listJoin(s.bests.slice(0,2).map(b=>exLow(b.it.ex)))}. That's real progress.`: s.sets>=s.total? 'Every set done. Recovery starts now: eat well and sleep.': `${s.sets} of ${s.total} sets. Showing up is the part that counts most.`;
     const wo=`<section class="hero done hhero">${scene('done')}<p class="hgr ok">${ico('check')}Done</p><h1>${esc(dayTitle(d))}</h1>${heroStats([[s.sets,'sets'],s.lbs?[Math.round(toU(s.lbs)).toLocaleString(),unit()]:[s.reps,'reps'],mins?[mins,'min']:0,kc>=5?[kcalTxt(kc),'kcal est.']:0])}<p class="hline">${esc(line)}</p>
@@ -198,9 +200,10 @@ const p0=d=>{ const p=S.progress[d]; return !(p&&p.fin); };
    name, a big moving figure, and the target for this set in large type. The footer is pinned to the bottom of the
    screen, so the set button (or the timer and rest controls) is always in reach, on any phone. */
 let SES=null;
-// is the workout layer open for day d?
-function sesLive(d,done,p){ p=p||S.progress[d]||{d:{}}; if(done==null) done=itemsFor(d).reduce((a,it)=>a+doneOf(p,it),0);
-  return ui.ovr===d? false: (ui.live===d||(!p.fin&&(done>0||!!(p.xt&&p.xt.c)))||!!R&&R.date===d||!!T); }
+// is the workout layer open for day d? Only after Start or Continue on Home was pressed. Opening the app, coming back to Home or
+// changing something in the Menu never opens it by itself
+function sesLive(d){
+  return ui.live===d; }
 function sessionView(d){ const r=planOf(d), items=itemsFor(d), p=S.progress[d]||{d:{}}, g=gearOf(d), today=todayISO();
   const total=setsOf(work(items)), done=work(items).reduce((a,x)=>a+doneOf(p,x),0), mins=workMins(p);
   const past= p.n&&d<today&&!items.some(x=>p.l&&p.l[x.id]&&p.l[x.id].length), it= past? null: sesCur(d,items,p), fin=!it, sc= past? {ph:'fin',lab:dayTitle(d),n:''}: secOf(it,items);
@@ -277,6 +280,9 @@ function xStop(d){ const p=S.progress[d], X=p&&p.xt; if(X&&X.c){ X.t[X.c]=xSecs(
 function xDrop(d,id){ const X=(S.progress[d]||{}).xt; if(!X) return; if(X.c===id){ X.c=''; X.at=0; } delete X.t[id]; }
 let XTM=0;
 // one look a second, just after the second changes
+// putting the app away: remember when, so the stopwatch picks up from there and not from however long it was closed
+const xPark=()=>{ const X=SES&&(S.progress[SES]||{}).xt; if(X&&X.c){ X.sn=Date.now(); saveLocal(); } };
+document.addEventListener('visibilitychange',()=>{ if(document.hidden) xPark(); }); addEventListener('pagehide',xPark);
 function xRun(){ clearTimeout(XTM); XTM=0; const p=SES&&S.progress[SES], X=p&&p.xt; if(!X||!X.c||HOLD.on) return; xDraw(); XTM=setTimeout(xRun,1010-(Date.now()-X.at)%1000); }
 function xDraw(){ const p=S.progress[SES]; for(const e of document.querySelectorAll('#ses .xclk b')){ const v=xSecs(p,e.dataset.x), t=v==null? '': fmtT(v); if(t&&e.textContent!==t) e.textContent=t; } }
 /* tap Start: the move is under way. Reps: straight to working. A timed one counts you in first (five seconds to get set) */

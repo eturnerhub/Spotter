@@ -2957,9 +2957,6 @@ body.ses-on .tabbar{visibility:hidden}
 :root .hwd i{display:block;width:10px;height:10px;border-radius:50%;background:color-mix(in srgb,var(--ov) 10%,transparent)}
 
 /* Train tab quick bar and sub-navigation */
-:root .trbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;margin-bottom:12px;border-radius:20px}
-:root .trbar b{display:block;font-size:15.5px}
-:root .trbar small{display:block;font-size:13px;color:var(--mut);margin-top:2px}
 :root .trnav{margin:0 0 14px}
 :root .trnav .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
 :root .trnav .seg button{min-width:0;padding:8px 6px;font-size:14px;white-space:nowrap}
@@ -3506,9 +3503,6 @@ body[data-calm] #main *::after{animation-play-state:paused!important}
 
 /* ---------- Train ---------- */
 :root .trnav{margin:2px 0 16px}
-:root .trbar{width:100%;margin:0 0 10px;padding:9px 14px;border:1px solid var(--edge);border-radius:14px;background:color-mix(in srgb,var(--surface) 80%,transparent);color:var(--ink-2);font:inherit;font-size:14px;text-align:left}
-:root .trbar b{display:inline;font-size:14.5px;color:var(--ink);margin-right:6px}
-.trbar em{font-style:normal;font-weight:700;color:var(--accent-ink)}
 .phd h1{font-size:29px;line-height:1.05}
 :root .phd:not(.mast){padding:4px 4px 0;margin:0 0 14px;background:none;box-shadow:none;border:0}
 .planh{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 12px}
@@ -12537,7 +12531,7 @@ function sanitize(d){
     // Only the last day or so matters; one left running for hours has stopped
     if(v.xt&&typeof v.xt==='object'&&!v.fin&&daysBetween(k,today)<=1){ const X=v.xt, now=Date.now(), at=+X.at, t={}; let n=0;
       for(const id in (X.t&&typeof X.t==='object'? X.t: {})) if(okId(id)&&+X.t[id]>=0&&n++<40) t[id]=Math.min(21600,Math.round(+X.t[id]));
-      const on=typeof X.c==='string'&&okId(X.c)&&at>now-6*3600000&&at<=now+5000; if(on||Object.keys(t).length) o.xt={c:on? X.c: '', at:on? at: 0, t}; }
+      const on=typeof X.c==='string'&&okId(X.c)&&at>now-6*3600000&&at<=now+5000; if(on||Object.keys(t).length) { o.xt={c:on? X.c: '', at:on? at: 0, t}; if(on&&+X.sn>=at&&+X.sn<=now+5000) o.xt.sn=+X.sn; } }
     if(Array.isArray(v.sw)){ const a=[...new Set(v.sw.filter(e=>typeof e==='string'&&EX[e]))].slice(-12); if(a.length) o.sw=a; }
     s.progress[k]=o;
   }
@@ -13855,7 +13849,7 @@ function stretchDay(d){ genFresh(); const key='s'+d; if(key in GENC) return GENC
   return GENC[key]={id:'auto',name:stageGentle(d)? 'Gentle recovery': 'Stretch and mobility',items:[],rec:1,mins:Math.max(10,P.mins),rx:{walk:P.walk,mob:P.mob,str:P.str,hold:P.hold},why:P.why,auto:1}; }
 function startRecovery(d,t){ const P=recoveryPlan(d), u=snapshot();
   S.bonus[d]={name:'Recovery',items:[],rec:1,mins:Math.max(10,P.mins),rx:{walk:P.walk,mob:P.mob,str:P.str,hold:P.hold}}; persist();
-  ui.date=d; ui.active=null; ui.pane='watch'; ui.step=0; if(t) sesFrom(t); ui.live=d; ui.ovr=null; unlockAudio(); wake(); render(); toast('Recovery added for today.',u); }
+  ui.date=d; ui.active=null; ui.pane='watch'; ui.step=0; if(t) sesFrom(t); ui.live=d; unlockAudio(); wake(); render(); toast('Recovery added for today.',u); }
 
 /* ----- the train-anyway sheet: see the workout first, then start it ----- */
 function openSuggest(d){ const U=ui.sug&&ui.sug.d===d? ui.sug: (ui.sug={d,mins:S.prof.mins||30,seed:0});
@@ -13871,7 +13865,7 @@ function openSuggest(d){ const U=ui.sug&&ui.sug.d===d? ui.sug: (ui.sug={d,mins:S
     <div class="lrow"><button class="btn go" data-act="sugstart">${ico('check')}Start this workout</button>${res.rec?'':'<button class="btn ghost" data-act="sugshuf">Different moves</button>'}</div>`); }
 function startSuggest(t){ const U=ui.sug; if(!U||!U.res) return; const d=U.d, res=U.res, u=snapshot();
   S.bonus[d]={name:res.name,items:res.items.map(x=>Object.assign({},x)),rec:res.rec?1:0,mins:U.mins}; ui.sug=null; persist(); closeAll();
-  ui.date=d; ui.active=null; ui.pane='watch'; ui.step=0; if(t) sesFrom(t); ui.live=d; ui.ovr=null; unlockAudio(); wake(); render(); toast(`${res.name} added for today.`,u); }
+  ui.date=d; ui.active=null; ui.pane='watch'; ui.step=0; if(t) sesFrom(t); ui.live=d; unlockAudio(); wake(); render(); toast(`${res.name} added for today.`,u); }
 
 /* ===================== THE SPOTTER PLAN =====================
    One living week instead of fixed workouts. Every training day is built fresh from:
@@ -15660,12 +15654,9 @@ function viewBuilder(){ return `<header class="phd lohd"><button class="backb" d
    Home lists your weeks, your workouts and the calendar. Each week and workout has its own page.
    "Build a week" and "Build a workout" each offer three ways: a Spotter variation, a fresh one from Spotter, or blank. */
 const bBack=`<button class="backb" data-act="bhome">${ico('back')}<span>Build</span></button>`;
-// only while a workout is under way: starting one belongs to Home
-function trainTodayBar(){ const d=todayISO(), p=S.progress[d]; if(!p||p.fin||!logCount(p)) return ''; const items=work(itemsFor(d)), total=setsOf(items), done=items.reduce((a,it)=>a+doneOf(p,it),0); if(!total||done>=total) return '';
-  return `<button class="trbar" data-act="trainstart"><span><b>${esc(dayTitle(d))}</b> ${done} of ${total} sets done</span><em>Continue</em></button>`; }
 function viewTrain(){ if((ui.bview||'home')!=='home') return viewBuild();
   const tab=ui.trainTab||'plan', T=(v,n)=>`<button role="tab" data-act="traintab" data-v="${v}" aria-selected="${tab===v}" aria-pressed="${tab===v}">${n}</button>`;
-  return `${tab==='plan'&&AUTO()? '': trainTodayBar()}<div class="trnav"><div class="seg sm wrap" role="tablist" aria-label="Train sections">${T('plan','Weekly plan')}${T('try','Switch it up')}${T('lib','Exercises')}</div></div>${tab==='lib'? viewExercises(): tab==='try'? viewTrySession(): viewBuild()}`; }
+  return `<div class="trnav"><div class="seg sm wrap" role="tablist" aria-label="Train sections">${T('plan','Weekly plan')}${T('try','Switch it up')}${T('lib','Exercises')}</div></div>${tab==='lib'? viewExercises(): tab==='try'? viewTrySession(): viewBuild()}`; }
 function viewBuild(){ const v=ui.bview||'home';
   if(v==='week'&&S.weeks[ui.btpl]) return buildWeek(S.weeks[ui.btpl]);
   if(v==='workout'&&S.loadouts[ui.bwo]) return buildWorkout(S.loadouts[ui.bwo]);
@@ -16045,7 +16036,9 @@ function notesCard(rows,title){
 // saved data that couldn't be opened: say so, and offer it as a backup file (it's never written over)
 const loadFailCard=()=> LOADERR? `<section class="card loadfail"><h3>Your saved data couldn't be opened</h3><p>It's kept safe on this device, and nothing will be saved over it. Save it as a backup file now, then restore it after Spotter updates.</p><div class="lrow"><button class="btn mint" data-act="rescuedl">Save it as a backup file</button><button class="btn ghost" data-act="bkopen">Restore a backup</button></div></section>`: '';
 // fixed-height swipeable Hero Window on Home: Workout | Diet (both panes share one CSS Grid row so height never shifts on swipe)
-function homeHeroDeck(d,woHTML){ const V=appView().home;
+function homeHeroDeck(d,woHTML){ const V=Object.assign({},appView().home), p=S.progress[d]||{};
+  // food only, with a workout already under way: it's still here to finish
+  if(woHTML&&!V.hero.includes('workout')&&logCount(p)&&!p.fin) V.hero=['workout',...V.hero];
   // only one side in use: that pane on its own, with no tabs to swipe between
   if(V.hero.length<2) return `<section class="hdeck solo" data-tab="${V.hero[0]}"><div class="hpane">${V.hero[0]==='diet'? dietHeroPane(d): woHTML}</div></section>`;
   const tab= ui.homeTab==='diet'? 'diet': 'workout', isD=tab==='diet';
@@ -16080,7 +16073,7 @@ function viewToday(){
     const wo=`<section class="hero hhero">${scene()}<p class="hgr">${greet(d)}</p><h1>${esc(r.L.name)}</h1><p class="meta">Nothing in this workout works with ${esc(g.name)}.</p>${hRow(hGear(d),hAct('data-act="goplan"','edit','Adjust day','Pick another'),hActivity(d))}</section>`;
     return strip+`<div class="tview">${homeHeroDeck(d,wo)}</div>`; }
   if(p.n&&d<today&&!p.fin&&!items.some(x=>p.l&&p.l[x.id]&&p.l[x.id].length)) return strip+`<div class="tview">${loggedCard(d)}</div>`;
-  SES= sesLive(d,done,p)? d: null;   // the workout itself opens on its own layer (sessionView) over this page
+  SES= sesLive(d)? d: null;   // the workout itself opens on its own layer (sessionView) over this page
   if(p.fin){ const s=daySummary(d), mins=p.s? Math.max(1,workMins(p)): 0, kc=calOn()? burnDay(d).kcal: 0;
     const line= s.bests.length? `New best on ${listJoin(s.bests.slice(0,2).map(b=>exLow(b.it.ex)))}. That's real progress.`: s.sets>=s.total? 'Every set done. Recovery starts now: eat well and sleep.': `${s.sets} of ${s.total} sets. Showing up is the part that counts most.`;
     const wo=`<section class="hero done hhero">${scene('done')}<p class="hgr ok">${ico('check')}Done</p><h1>${esc(dayTitle(d))}</h1>${heroStats([[s.sets,'sets'],s.lbs?[Math.round(toU(s.lbs)).toLocaleString(),unit()]:[s.reps,'reps'],mins?[mins,'min']:0,kc>=5?[kcalTxt(kc),'kcal est.']:0])}<p class="hline">${esc(line)}</p>
@@ -16153,9 +16146,10 @@ const p0=d=>{ const p=S.progress[d]; return !(p&&p.fin); };
    name, a big moving figure, and the target for this set in large type. The footer is pinned to the bottom of the
    screen, so the set button (or the timer and rest controls) is always in reach, on any phone. */
 let SES=null;
-// is the workout layer open for day d?
-function sesLive(d,done,p){ p=p||S.progress[d]||{d:{}}; if(done==null) done=itemsFor(d).reduce((a,it)=>a+doneOf(p,it),0);
-  return ui.ovr===d? false: (ui.live===d||(!p.fin&&(done>0||!!(p.xt&&p.xt.c)))||!!R&&R.date===d||!!T); }
+// is the workout layer open for day d? Only after Start or Continue on Home was pressed. Opening the app, coming back to Home or
+// changing something in the Menu never opens it by itself
+function sesLive(d){
+  return ui.live===d; }
 function sessionView(d){ const r=planOf(d), items=itemsFor(d), p=S.progress[d]||{d:{}}, g=gearOf(d), today=todayISO();
   const total=setsOf(work(items)), done=work(items).reduce((a,x)=>a+doneOf(p,x),0), mins=workMins(p);
   const past= p.n&&d<today&&!items.some(x=>p.l&&p.l[x.id]&&p.l[x.id].length), it= past? null: sesCur(d,items,p), fin=!it, sc= past? {ph:'fin',lab:dayTitle(d),n:''}: secOf(it,items);
@@ -16232,6 +16226,9 @@ function xStop(d){ const p=S.progress[d], X=p&&p.xt; if(X&&X.c){ X.t[X.c]=xSecs(
 function xDrop(d,id){ const X=(S.progress[d]||{}).xt; if(!X) return; if(X.c===id){ X.c=''; X.at=0; } delete X.t[id]; }
 let XTM=0;
 // one look a second, just after the second changes
+// putting the app away: remember when, so the stopwatch picks up from there and not from however long it was closed
+const xPark=()=>{ const X=SES&&(S.progress[SES]||{}).xt; if(X&&X.c){ X.sn=Date.now(); saveLocal(); } };
+document.addEventListener('visibilitychange',()=>{ if(document.hidden) xPark(); }); addEventListener('pagehide',xPark);
 function xRun(){ clearTimeout(XTM); XTM=0; const p=SES&&S.progress[SES], X=p&&p.xt; if(!X||!X.c||HOLD.on) return; xDraw(); XTM=setTimeout(xRun,1010-(Date.now()-X.at)%1000); }
 function xDraw(){ const p=S.progress[SES]; for(const e of document.querySelectorAll('#ses .xclk b')){ const v=xSecs(p,e.dataset.x), t=v==null? '': fmtT(v); if(t&&e.textContent!==t) e.textContent=t; } }
 /* tap Start: the move is under way. Reps: straight to working. A timed one counts you in first (five seconds to get set) */
@@ -18914,7 +18911,9 @@ const VIEW_ALIAS={home:'today',train:'plan',health:'progress'};
 const go=v=>{ v=VIEW_ALIAS[v]||v; ui.view=VIEWS[v]? v: 'today'; if(HERO&&HERO.sel()) HERO.choose(null); closeDrawer(); closeAll(); if(location.hash.slice(1)!==ui.view) history.replaceState(null,'','#'+ui.view); render(); window.scrollTo(0,0); };
 // where the session grows from: the button that opened it
 const sesFrom=t=>{ const r=t.getBoundingClientRect(); ui.sesFrom=[r.left+r.width/2,r.top+r.height/2]; ui.sesIn=1; };
-const goDate=d=>{ ui.date=d; ui.active=null; ui.pane='watch'; ui.step=0; ui.edit=null; ui.ovr=null; ui.wph=null; };
+// the X on the workout: what's logged is kept, and Home has Continue
+function closeWork(){ if(!T&&!R) xStop(ui.date); persist(); leaveSes(()=>{ ui.live=null; ui.edit=null; if(!hasWork(ui.date)) fromTop(ui.date); render(); }); }
+const goDate=d=>{ ui.date=d; ui.active=null; ui.pane='watch'; ui.step=0; ui.edit=null; ui.live=null; ui.wph=null; };
 // the set being edited in the quick editor
 function editTarget(){ const E=ui.edit; if(!E) return null; const it=itemsFor(ui.date).find(x=>x.id===E.id); return it? [E,it]: null; }
 
@@ -19055,7 +19054,7 @@ document.addEventListener('click',e=>{
     // start the day's workout over: everything logged today and the clock (swaps and changes stay)
     case 'sreset': ui.resetAsk=ui.date; render(); break;
     case 'sresetno': ui.resetAsk=null; render(); break;
-    case 'sresetok': { const d=ui.date, u=snapshot(); ui.resetAsk=null; T=null; stopRest(true); delete S.progress[d]; ui.edit=null; ui.fx=null; ui.fxSwap=null; ui.live=d; ui.ovr=null;
+    case 'sresetok': { const d=ui.date, u=snapshot(); ui.resetAsk=null; T=null; stopRest(true); delete S.progress[d]; ui.edit=null; ui.fx=null; ui.fxSwap=null; ui.live=d;
       const first=itemsFor(d)[0]; ui.active= first? first.id: null; ui.pane='watch'; ui.step=0; persist(); render(); toast('Fresh start. Today\'s workout is back to the beginning.',u); } break;
     // the rest of a set at another weight: starts with the reps still to go, one weight lighter
     case 'qpadd': { const x=editTarget(); if(!x) break; const [E,it]=x, p=prog(ui.date), lg=Object.assign({},logOf(p,it,E.k)), dp=(lg.dp||[]).slice(), last=dp.length? dp[dp.length-1]: lg;
@@ -19069,11 +19068,11 @@ document.addEventListener('click',e=>{
     case 'qdel': { const x=editTarget(); if(!x) break; const [E,it]=x, p=prog(ui.date), n=doneOf(p,it);
       if(p.l&&p.l[it.id]){ p.l[it.id]=p.l[it.id].slice(0,n); p.l[it.id].splice(E.k,1); }
       p.d[it.id]=Math.max(0,n-1); delete p.e; delete p.fin; if(E.auto) stopRest(true); ui.edit=null; if(ui.active!=='fin') ui.active=it.id; snapVol(ui.date); persist(); render(); } break;
-    case 'finish': { const d=ui.date, p=prog(d); if(!p.s) p.s=Date.now(); p.fin=Date.now(); delete p.xt; stopRest(true); ui.edit=null; ui.live=null; ui.ovr=null; snapVol(d); freezeDay(d); brokenIn(d); claimUnlocks(); persist(); sfx('finish'); buzz([80,60,80,60,200]);
+    case 'finish': { const d=ui.date, p=prog(d); if(!p.s) p.s=Date.now(); p.fin=Date.now(); delete p.xt; stopRest(true); ui.edit=null; ui.live=null; snapVol(d); freezeDay(d); brokenIn(d); claimUnlocks(); persist(); sfx('finish'); buzz([80,60,80,60,200]);
       leaveSes(()=>{ render(); window.scrollTo(0,0); }); } break;
-    case 'reopen': { const p=S.progress[ui.date]; if(p){ delete p.fin; delete p.n; delete p.t; persist(); } if(!SES) sesFrom(t); ui.live=ui.date; ui.ovr=null; render(); } break;
-    case 'start': case 'golive': if(t.dataset.act==='start'){ fromTop(ui.date); const B=!hasWork(ui.date)&&breakIn(ui.date); if(B) setTimeout(()=>toast(B.text+'.'),900); } lockDay(ui.date); sesFrom(t); ui.live=ui.date; ui.ovr=null; unlockAudio(); sfx('start'); wake(); render(); break;
-    case 'overview': if(!T&&!R) xStop(ui.date); leaveSes(()=>{ ui.ovr=ui.date; ui.live=null; ui.edit=null; if(!hasWork(ui.date)) fromTop(ui.date); render(); }); break;
+    case 'reopen': { const p=S.progress[ui.date]; if(p){ delete p.fin; delete p.n; delete p.t; persist(); } if(!SES) sesFrom(t); ui.live=ui.date; render(); } break;
+    case 'start': case 'golive': if(t.dataset.act==='start'){ fromTop(ui.date); const B=!hasWork(ui.date)&&breakIn(ui.date); if(B) setTimeout(()=>toast(B.text+'.'),900); } lockDay(ui.date); sesFrom(t); ui.live=ui.date; unlockAudio(); sfx('start'); wake(); render(); break;
+    case 'overview': closeWork(); break;
     case 'gearday': setGearDay(t.dataset.g,t.dataset.d2); break;
     case 'goplan': openDay(ui.date); break;
     // train anyway: a workout built for a day off, to look over before starting
@@ -19386,7 +19385,6 @@ document.addEventListener('click',e=>{
     case 'drgo': openDrawerRoute(t.dataset.r); break;
     case 'wph': lineTo(t.dataset.v); break;
     case 'traintab': ui.trainTab=t.dataset.v||'plan'; if(ui.view!=='plan'){ go('plan'); break; } render(); window.scrollTo(0,0); break;
-    case 'trainstart': { const d=todayISO(); goDate(d); ui.view='today'; closeAll(); lockDay(d); sesFrom(t); ui.live=d; ui.ovr=null; unlockAudio(); sfx('start'); wake(); render(); } break;
     case 'tryopen': openTryPreview(t.dataset.sid); break;
     case 'tryapply': applyTrySession(t.dataset.sid); break;
     case 'actopen': ui.act=null; openActivityLogger(t.dataset.d2||ui.date); break;
@@ -19552,7 +19550,11 @@ function bootData(){
   HOLDSAVE=false; BUILD=calcBuild(S.body,false); GENV++;
   if(saveLocal()) dropRescue(); }
 bootData(); applyLook();
-if(!S.prof.done){ ui.view='today'; startSetup(); } else route();
+// opening or reloading always lands on Home, whatever was on screen before. A workout under way waits there behind Continue, with
+// its stopwatch stopped where it was when the app was last open
+ui.view='today'; if(location.hash.slice(1)!=='today') history.replaceState(null,'','#today');
+for(const d of [addD(todayISO(),-1),todayISO()]){ const X=(S.progress[d]||{}).xt; if(X&&X.c){ X.t[X.c]=Math.max(0,Math.floor((Math.min(Date.now(),Math.max(X.sn||0,S.updatedAt||0,X.at))-X.at)/1000)); X.c=''; X.at=0; delete X.sn; } }
+if(!S.prof.done) startSetup(); else { render(); window.scrollTo(0,0); }
 initDb();
 // local testing only: lets the test scripts read app state when the page is opened from a file
 if(location.protocol==='file:') window.__t=c=>eval(c);

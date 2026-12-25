@@ -431,7 +431,7 @@ function stretchDay(d){ genFresh(); const key='s'+d; if(key in GENC) return GENC
   return GENC[key]={id:'auto',name:stageGentle(d)? 'Gentle recovery': 'Stretch and mobility',items:[],rec:1,mins:Math.max(10,P.mins),rx:{walk:P.walk,mob:P.mob,str:P.str,hold:P.hold},why:P.why,auto:1}; }
 function startRecovery(d,t){ const P=recoveryPlan(d), u=snapshot();
   S.bonus[d]={name:'Recovery',items:[],rec:1,mins:Math.max(10,P.mins),rx:{walk:P.walk,mob:P.mob,str:P.str,hold:P.hold}}; persist();
-  ui.date=d; ui.active=null; ui.pane='watch'; ui.step=0; if(t) sesFrom(t); ui.live=d; ui.ovr=null; unlockAudio(); wake(); render(); toast('Recovery added for today.',u); }
+  ui.date=d; ui.active=null; ui.pane='watch'; ui.step=0; if(t) sesFrom(t); ui.live=d; unlockAudio(); wake(); render(); toast('Recovery added for today.',u); }
 
 /* ----- the train-anyway sheet: see the workout first, then start it ----- */
 function openSuggest(d){ const U=ui.sug&&ui.sug.d===d? ui.sug: (ui.sug={d,mins:S.prof.mins||30,seed:0});
@@ -447,4 +447,4 @@ function openSuggest(d){ const U=ui.sug&&ui.sug.d===d? ui.sug: (ui.sug={d,mins:S
     <div class="lrow"><button class="btn go" data-act="sugstart">${ico('check')}Start this workout</button>${res.rec?'':'<button class="btn ghost" data-act="sugshuf">Different moves</button>'}</div>`); }
 function startSuggest(t){ const U=ui.sug; if(!U||!U.res) return; const d=U.d, res=U.res, u=snapshot();
   S.bonus[d]={name:res.name,items:res.items.map(x=>Object.assign({},x)),rec:res.rec?1:0,mins:U.mins}; ui.sug=null; persist(); closeAll();
-  ui.date=d; ui.active=null; ui.pane='watch'; ui.step=0; if(t) sesFrom(t); ui.live=d; ui.ovr=null; unlockAudio(); wake(); render(); toast(`${res.name} added for today.`,u); }
+  ui.date=d; ui.active=null; ui.pane='watch'; ui.step=0; if(t) sesFrom(t); ui.live=d; unlockAudio(); wake(); render(); toast(`${res.name} added for today.`,u); }

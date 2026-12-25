@@ -1414,9 +1414,6 @@
 :root .hwd i{display:block;width:10px;height:10px;border-radius:50%;background:color-mix(in srgb,var(--ov) 10%,transparent)}
 
 /* Train tab quick bar and sub-navigation */
-:root .trbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;margin-bottom:12px;border-radius:20px}
-:root .trbar b{display:block;font-size:15.5px}
-:root .trbar small{display:block;font-size:13px;color:var(--mut);margin-top:2px}
 :root .trnav{margin:0 0 14px}
 :root .trnav .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
 :root .trnav .seg button{min-width:0;padding:8px 6px;font-size:14px;white-space:nowrap}

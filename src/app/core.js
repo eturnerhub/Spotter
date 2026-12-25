@@ -674,7 +674,7 @@ function sanitize(d){
     // Only the last day or so matters; one left running for hours has stopped
     if(v.xt&&typeof v.xt==='object'&&!v.fin&&daysBetween(k,today)<=1){ const X=v.xt, now=Date.now(), at=+X.at, t={}; let n=0;
       for(const id in (X.t&&typeof X.t==='object'? X.t: {})) if(okId(id)&&+X.t[id]>=0&&n++<40) t[id]=Math.min(21600,Math.round(+X.t[id]));
-      const on=typeof X.c==='string'&&okId(X.c)&&at>now-6*3600000&&at<=now+5000; if(on||Object.keys(t).length) o.xt={c:on? X.c: '', at:on? at: 0, t}; }
+      const on=typeof X.c==='string'&&okId(X.c)&&at>now-6*3600000&&at<=now+5000; if(on||Object.keys(t).length) { o.xt={c:on? X.c: '', at:on? at: 0, t}; if(on&&+X.sn>=at&&+X.sn<=now+5000) o.xt.sn=+X.sn; } }
     if(Array.isArray(v.sw)){ const a=[...new Set(v.sw.filter(e=>typeof e==='string'&&EX[e]))].slice(-12); if(a.length) o.sw=a; }
     s.progress[k]=o;
   }

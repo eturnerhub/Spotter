@@ -207,7 +207,9 @@ const VIEW_ALIAS={home:'today',train:'plan',health:'progress'};
 const go=v=>{ v=VIEW_ALIAS[v]||v; ui.view=VIEWS[v]? v: 'today'; if(HERO&&HERO.sel()) HERO.choose(null); closeDrawer(); closeAll(); if(location.hash.slice(1)!==ui.view) history.replaceState(null,'','#'+ui.view); render(); window.scrollTo(0,0); };
 // where the session grows from: the button that opened it
 const sesFrom=t=>{ const r=t.getBoundingClientRect(); ui.sesFrom=[r.left+r.width/2,r.top+r.height/2]; ui.sesIn=1; };
-const goDate=d=>{ ui.date=d; ui.active=null; ui.pane='watch'; ui.step=0; ui.edit=null; ui.ovr=null; ui.wph=null; };
+// the X on the workout: what's logged is kept, and Home has Continue
+function closeWork(){ if(!T&&!R) xStop(ui.date); persist(); leaveSes(()=>{ ui.live=null; ui.edit=null; if(!hasWork(ui.date)) fromTop(ui.date); render(); }); }
+const goDate=d=>{ ui.date=d; ui.active=null; ui.pane='watch'; ui.step=0; ui.edit=null; ui.live=null; ui.wph=null; };
 // the set being edited in the quick editor
 function editTarget(){ const E=ui.edit; if(!E) return null; const it=itemsFor(ui.date).find(x=>x.id===E.id); return it? [E,it]: null; }
 
@@ -348,7 +350,7 @@ document.addEventListener('click',e=>{
     // start the day's workout over: everything logged today and the clock (swaps and changes stay)
     case 'sreset': ui.resetAsk=ui.date; render(); break;
     case 'sresetno': ui.resetAsk=null; render(); break;
-    case 'sresetok': { const d=ui.date, u=snapshot(); ui.resetAsk=null; T=null; stopRest(true); delete S.progress[d]; ui.edit=null; ui.fx=null; ui.fxSwap=null; ui.live=d; ui.ovr=null;
+    case 'sresetok': { const d=ui.date, u=snapshot(); ui.resetAsk=null; T=null; stopRest(true); delete S.progress[d]; ui.edit=null; ui.fx=null; ui.fxSwap=null; ui.live=d;
       const first=itemsFor(d)[0]; ui.active= first? first.id: null; ui.pane='watch'; ui.step=0; persist(); render(); toast('Fresh start. Today\'s workout is back to the beginning.',u); } break;
     // the rest of a set at another weight: starts with the reps still to go, one weight lighter
     case 'qpadd': { const x=editTarget(); if(!x) break; const [E,it]=x, p=prog(ui.date), lg=Object.assign({},logOf(p,it,E.k)), dp=(lg.dp||[]).slice(), last=dp.length? dp[dp.length-1]: lg;
@@ -362,11 +364,11 @@ document.addEventListener('click',e=>{
     case 'qdel': { const x=editTarget(); if(!x) break; const [E,it]=x, p=prog(ui.date), n=doneOf(p,it);
       if(p.l&&p.l[it.id]){ p.l[it.id]=p.l[it.id].slice(0,n); p.l[it.id].splice(E.k,1); }
       p.d[it.id]=Math.max(0,n-1); delete p.e; delete p.fin; if(E.auto) stopRest(true); ui.edit=null; if(ui.active!=='fin') ui.active=it.id; snapVol(ui.date); persist(); render(); } break;
-    case 'finish': { const d=ui.date, p=prog(d); if(!p.s) p.s=Date.now(); p.fin=Date.now(); delete p.xt; stopRest(true); ui.edit=null; ui.live=null; ui.ovr=null; snapVol(d); freezeDay(d); brokenIn(d); claimUnlocks(); persist(); sfx('finish'); buzz([80,60,80,60,200]);
+    case 'finish': { const d=ui.date, p=prog(d); if(!p.s) p.s=Date.now(); p.fin=Date.now(); delete p.xt; stopRest(true); ui.edit=null; ui.live=null; snapVol(d); freezeDay(d); brokenIn(d); claimUnlocks(); persist(); sfx('finish'); buzz([80,60,80,60,200]);
       leaveSes(()=>{ render(); window.scrollTo(0,0); }); } break;
-    case 'reopen': { const p=S.progress[ui.date]; if(p){ delete p.fin; delete p.n; delete p.t; persist(); } if(!SES) sesFrom(t); ui.live=ui.date; ui.ovr=null; render(); } break;
-    case 'start': case 'golive': if(t.dataset.act==='start'){ fromTop(ui.date); const B=!hasWork(ui.date)&&breakIn(ui.date); if(B) setTimeout(()=>toast(B.text+'.'),900); } lockDay(ui.date); sesFrom(t); ui.live=ui.date; ui.ovr=null; unlockAudio(); sfx('start'); wake(); render(); break;
-    case 'overview': if(!T&&!R) xStop(ui.date); leaveSes(()=>{ ui.ovr=ui.date; ui.live=null; ui.edit=null; if(!hasWork(ui.date)) fromTop(ui.date); render(); }); break;
+    case 'reopen': { const p=S.progress[ui.date]; if(p){ delete p.fin; delete p.n; delete p.t; persist(); } if(!SES) sesFrom(t); ui.live=ui.date; render(); } break;
+    case 'start': case 'golive': if(t.dataset.act==='start'){ fromTop(ui.date); const B=!hasWork(ui.date)&&breakIn(ui.date); if(B) setTimeout(()=>toast(B.text+'.'),900); } lockDay(ui.date); sesFrom(t); ui.live=ui.date; unlockAudio(); sfx('start'); wake(); render(); break;
+    case 'overview': closeWork(); break;
     case 'gearday': setGearDay(t.dataset.g,t.dataset.d2); break;
     case 'goplan': openDay(ui.date); break;
     // train anyway: a workout built for a day off, to look over before starting
@@ -679,7 +681,6 @@ document.addEventListener('click',e=>{
     case 'drgo': openDrawerRoute(t.dataset.r); break;
     case 'wph': lineTo(t.dataset.v); break;
     case 'traintab': ui.trainTab=t.dataset.v||'plan'; if(ui.view!=='plan'){ go('plan'); break; } render(); window.scrollTo(0,0); break;
-    case 'trainstart': { const d=todayISO(); goDate(d); ui.view='today'; closeAll(); lockDay(d); sesFrom(t); ui.live=d; ui.ovr=null; unlockAudio(); sfx('start'); wake(); render(); } break;
     case 'tryopen': openTryPreview(t.dataset.sid); break;
     case 'tryapply': applyTrySession(t.dataset.sid); break;
     case 'actopen': ui.act=null; openActivityLogger(t.dataset.d2||ui.date); break;
@@ -845,7 +846,11 @@ function bootData(){
   HOLDSAVE=false; BUILD=calcBuild(S.body,false); GENV++;
   if(saveLocal()) dropRescue(); }
 bootData(); applyLook();
-if(!S.prof.done){ ui.view='today'; startSetup(); } else route();
+// opening or reloading always lands on Home, whatever was on screen before. A workout under way waits there behind Continue, with
+// its stopwatch stopped where it was when the app was last open
+ui.view='today'; if(location.hash.slice(1)!=='today') history.replaceState(null,'','#today');
+for(const d of [addD(todayISO(),-1),todayISO()]){ const X=(S.progress[d]||{}).xt; if(X&&X.c){ X.t[X.c]=Math.max(0,Math.floor((Math.min(Date.now(),Math.max(X.sn||0,S.updatedAt||0,X.at))-X.at)/1000)); X.c=''; X.at=0; delete X.sn; } }
+if(!S.prof.done) startSetup(); else { render(); window.scrollTo(0,0); }
 initDb();
 // local testing only: lets the test scripts read app state when the page is opened from a file
 if(location.protocol==='file:') window.__t=c=>eval(c);
