@@ -10,7 +10,7 @@ function weekStrip(d){ const ws=wkStart(d), today=todayISO();
   const chips=[0,1,2,3,4,5,6].map(i=>{ const dt=addD(ws,i), rr=planOf(dt), st=dayStatus(dt);
     return `<button class="dchip${dt===d?' on':''}${dt===today?' tdy':''}" data-date="${dt}" aria-pressed="${dt===d}" aria-label="${nice(dt,{weekday:'long',month:'long',day:'numeric'})}, ${esc(rr.L?dayTitle(dt):'Rest')}${st==='moved'?`, moved to ${dayName(S.missed[dt])}`:''}"><b>${DOW[i]}</b><span>${parseD(dt).getDate()}</span>${dotI(dt)}</button>`; }).join('');
   // the month and year always show, so it's clear where the week sits; a week across two months names both
-  const e=addD(ws,6), a=parseD(ws), b=parseD(e), mo=(x,o)=>x.toLocaleDateString(undefined,o), lab= a.getMonth()===b.getMonth()? mo(a,{month:'long',year:'numeric'}): a.getFullYear()===b.getFullYear()? `${mo(a,{month:'short'})} to ${mo(b,{month:'short'})} ${b.getFullYear()}`: `${mo(a,{month:'short',year:'numeric'})} to ${mo(b,{month:'short',year:'numeric'})}`;
+  const e=addD(ws,6), a=parseD(ws), b=parseD(e), mo=dateTxt, lab= a.getMonth()===b.getMonth()? mo(a,{month:'long',year:'numeric'}): a.getFullYear()===b.getFullYear()? `${mo(a,{month:'short'})} to ${mo(b,{month:'short'})} ${b.getFullYear()}`: `${mo(a,{month:'short',year:'numeric'})} to ${mo(b,{month:'short',year:'numeric'})}`;
   return `<p class="wkmo"><b>${esc(lab)}</b>${ws!==wkStart(today)?`<button class="btn xs ghost" data-date="${today}">Back to today</button>`:''}</p><div class="wkrow"><button class="iconb" data-act="wk" data-d="-7" aria-label="Previous week">${ico('back')}</button><div class="days" role="group" aria-label="Day">${chips}</div><button class="iconb" data-act="wk" data-d="7" aria-label="Next week">${ico('fwd')}</button></div>`; }
 
 /* ---------- the coach: short notes built from your plan, loadout and history ---------- */
@@ -69,7 +69,7 @@ const hGear=d=>{ const g=gearOf(d); return `<button class="hbtn" data-act="gearp
 const hRow=(...b)=>`<div class="hacts n${b.filter(Boolean).length}">${b.join('')}</div>`;
 // food in one line, only with Lifting + light fuel. With both on, Diet is one swipe away on the card above, so it isn't said twice
 function fuelStrip(d){ if(!appView().home.fuel) return ''; const ft=foodTargets(d), col=(v,l)=>`<span><b>${v}</b><small>${l}</small></span>`;
-  return `<button class="fuelst" data-act="gofuel" aria-label="Food today">${ico('leaf')}${calFood()? col(ft.cal.toLocaleString(),'kcal'): ''}${col(`${ft.pro[0]} to ${ft.pro[1]} g`,'protein')}${calFood()? '': col(S.unit==='kg'? `${ft.water} L`: `${Math.round(ft.water*33.8)} oz`,'water')}<i class="chev" aria-hidden="true">›</i></button>`; }
+  return `<button class="fuelst" data-act="gofuel" aria-label="Food today">${ico('leaf')}${calFood()? col(numTxt(ft.cal),'kcal'): ''}${col(`${ft.pro[0]} to ${ft.pro[1]} g`,'protein')}${calFood()? '': col(S.unit==='kg'? `${ft.water} L`: `${Math.round(ft.water*33.8)} oz`,'water')}<i class="chev" aria-hidden="true">›</i></button>`; }
 // this week on Home: the seven days, how far each part of the body is, and cardio
 function homeWeekSummary(d){ const wkK=calOn()? burnWeek(wkStart(d)): 0, ws=wkStart(d), today=todayISO(), T= AUTO()? autoTargets(ws): targets(), doneV=wkDoneVol(ws);
   const dots=wkDates(ws).map((x,i)=>`<span class="hwd${x===today?' tdy':''}" role="img" aria-label="${DAYS[i]}, ${DOTN[dayDot(x)]}"><b>${DOW[i][0]}</b>${dotI(x)}</span>`).join('');
@@ -99,7 +99,7 @@ function homeHeroDeck(d,woHTML){ const V=Object.assign({},appView().home), p=S.p
   return `<section class="hdeck" data-tab="${tab}">
     <div class="hdeck-tabs" role="tablist" aria-label="Today focus">
       <button role="tab" class="hdt${!isD?' on':''}" data-act="htab" data-v="workout" aria-selected="${!isD}">${ico('db')}<span>Workout</span></button>
-      <button role="tab" class="hdt d${isD?' on':''}" data-act="htab" data-v="diet" aria-selected="${isD}">${ico('leaf')}<span>Diet</span>${tot.n?`<em>${calFood()? tot.cal.toLocaleString(): `${tot.p} g`}</em>`:''}</button>
+      <button role="tab" class="hdt d${isD?' on':''}" data-act="htab" data-v="diet" aria-selected="${isD}">${ico('leaf')}<span>Diet</span>${tot.n?`<em>${calFood()? numTxt(tot.cal): `${tot.p} g`}</em>`:''}</button>
       <i class="hdt-ind" aria-hidden="true"></i>
     </div>
     <div class="hdeck-vp" data-hdeck="1">
@@ -130,7 +130,7 @@ function viewToday(){
   SES= sesLive(d)? d: null;   // the workout itself opens on its own layer (sessionView) over this page
   if(p.fin){ const s=daySummary(d), mins=p.s? Math.max(1,workMins(p)): 0, kc=calOn()? burnDay(d).kcal: 0;
     const line= s.bests.length? `New personal record on ${listJoin(s.bests.slice(0,2).map(b=>exLow(b.it.ex)))}. That's real progress.`: s.sets>=s.total? 'Every set done. Recovery starts now: eat well and sleep.': `${s.sets} of ${s.total} sets. Showing up is the part that counts most.`;
-    const wo=`<section class="hero done hhero">${scene('done')}<p class="hgr ok">${ico('check')}Done</p><h1>${esc(dayTitle(d))}</h1>${heroStats([[s.sets,'sets'],s.lbs?[Math.round(toU(s.lbs)).toLocaleString(),unit()]:[s.reps,'reps'],mins?[mins,'min']:0,kc>=5?[kcalTxt(kc),'kcal est.']:0])}<p class="hline">${esc(line)}</p>
+    const wo=`<section class="hero done hhero">${scene('done')}<p class="hgr ok">${ico('check')}Done</p><h1>${esc(dayTitle(d))}</h1>${heroStats([[s.sets,'sets'],s.lbs?[numTxt(Math.round(toU(s.lbs))),unit()]:[s.reps,'reps'],mins?[mins,'min']:0,kc>=5?[kcalTxt(kc),'kcal est.']:0])}<p class="hline">${esc(line)}</p>
         ${hRow(hAct('data-act="golive"','list','Open it','Every set'),hAct('data-act="reopen"','restart','Reopen','Add more'),hActivity(d))}</section>`;
     return strip+`<div class="tview">${homeHeroDeck(d,wo)}${actBanner}${fuelStrip(d)}
       ${(x=>x?`<section class="card">${x}</section>`:'')(rateCard(items,p,d))}${homeWeekSummary(d)}
@@ -806,7 +806,7 @@ function receipt(items,p,d){ const B=calOn()? burnDay(d): null, s=daySummary(d),
   const parts=['warm','main','cardio','cool'].map(ph=>{ const L=items.filter(x=>phaseOf(x)===ph); if(!L.length) return ''; const m=ph==='main', n=m? setsOf(L): L.length, k=m? L.reduce((a,x)=>a+Math.min(x.sets,doneOf(p,x)),0): L.filter(x=>doneOf(p,x)>=x.sets).length, kc=B? B.parts[ph]: 0;
     return `<li ${phA(ph)}><span><u aria-hidden="true"></u>${m?'Lifting':PHN[ph]}</span><i aria-hidden="true"></i><b>${k>=n? (m? plural(n,'set'): 'Done'): `${k} of ${n}${m?' sets':''}`}${kc>=5? `, ${kcalTxt(kc)} kcal`: ''}</b></li>`; }).join('');
   return `<section class="rcp"><header><div><h2>${esc(dayTitle(d))}</h2><p>${esc(nice(d,{weekday:'short',month:'short',day:'numeric'}))}${mins? `, ${hmTxt(mins)}`: ''}</p></div>${top.length? `<span class="rcb" aria-hidden="true">${bodySVG(v,5)}</span>`: ''}</header>
-    <p class="rct"><b>${s.lbs? Math.round(toU(s.lbs)).toLocaleString(): s.reps}</b> ${s.lbs? `${unit()} lifted`: 'reps'}</p>
+    <p class="rct"><b>${s.lbs? numTxt(Math.round(toU(s.lbs))): s.reps}</b> ${s.lbs? `${unit()} lifted`: 'reps'}</p>
     ${heroStats([[`${s.sets}<small>/${s.total}</small>`,'sets'],s.lbs?[s.reps,'reps']:0,[s.bests.length,s.bests.length===1?'personal record':'personal records'],B&&B.kcal>=5?[kcalTxt(B.kcal),'kcal est.']:0])}
     <ul class="rcl2 fph" aria-label="What you did in each part">${parts}</ul>
     ${s.bests.length? `<ul class="rcl2 bests" aria-label="Personal records">${s.bests.map(b=>line(`${ico('star')}${esc(exOf(b.it).name)}`,`${esc(amt(b.top))}${b.top.w>0? ` <em>+${b.up}%</em>`: ''}`)).join('')}</ul>`: ''}

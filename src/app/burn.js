@@ -25,7 +25,7 @@ function burnDay(d){ const p=S.progress[d], o={kcal:0,net:0,min:0,parts:{warm:0,
 const burnPlan=items=>items.reduce((a,it)=>a+kcalOf(metOf(it.ex)*loadMet(it),it.sets*workSec({e:it.ex,...(exOf(it).type==='time'? {s:it.sec}: {r:it.reps})}),(S.body.lb||170)+loadLb(it)),0);
 const burnWeek=ws=>wkDates(ws).reduce((a,d)=>a+burnDay(d).kcal,0);
 // an estimate is never exact, so it's never shown as if it were
-const kcalTxt=k=> k<1? '0': `~${(k<100? Math.max(5,Math.round(k/5)*5): Math.round(k/10)*10).toLocaleString()}`;
+const kcalTxt=k=> k<1? '0': `~${numTxt(k<100? Math.max(5,Math.round(k/5)*5): Math.round(k/10)*10)}`;
 /* Matching food to training (Diet, off unless you turn it on). Your daily target normally averages your training days in, so
    adding a workout's calories on top would count it twice. With this on, the average comes out and what you actually burn
    goes in on the day: less on rest days, more after a workout. Never in Teen Mode, pregnancy or while breastfeeding. */

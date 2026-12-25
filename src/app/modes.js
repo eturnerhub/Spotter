@@ -46,7 +46,7 @@ const platesOn=(k,d)=>modeOf(k,gearOf(d||ui.date||todayISO()))==='plates_per_sid
 function plateTxt(k,w){ const s=plateSide(k,w); return s>0? `${wDisp(s)} a side`: barOf(k)? 'just the bar': 'no plates'; }
 // a weight as this place shows it: "90 lb", or "45 lb a side"
 const loadTxt=(k,w,d)=> platesOn(k,d)? plateTxt(k,w): wDisp(w);
-const distTxt=m=> S.unit==='kg'||m<1609*3? `${Math.round(m).toLocaleString()} m`: `${(m/1609.34).toFixed(1)} mi`;
+const distTxt=m=> S.unit==='kg'||m<1609*3? `${numTxt(Math.round(m))} m`: `${(m/1609.34).toFixed(1)} mi`;
 const MODE_WHY={weight:'You pick a weight in pounds or kilos.',plates_per_side:'You load plates. Spotter shows what goes on each side.',level:'The stack has numbers instead of weights. You move up a level when the reps get easy.',
   dial_time:'Set the dial, then go by time. Add the distance after if you want to beat it.',bw:'Just time.'};
 // change how a move counts at the place you're at. The new way brings its own number, so one set by hand today is dropped

@@ -11989,11 +11989,20 @@ const MONTHS=['January','February','March','April','May','June','July','August',
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const parseD=s=>{ const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d,12); };
 const addD=(s,n)=>{ const d=parseD(s); d.setDate(d.getDate()+n); return iso(d); };
-const dowOf=s=>(parseD(s).getDay()+6)%7;
+// a day as a number, counting from 1970: two of them can be taken from each other, with no clock or time zone in the way
+const dayNo=s=>Date.UTC(+s.slice(0,4),s.slice(5,7)-1,+s.slice(8,10))/864e5;
+const dowOf=s=>((dayNo(s)+3)%7+7)%7;
 const todayISO=()=>iso(new Date());
 const wkStart=s=>addD(s,-dowOf(s));
-const daysBetween=(a,b)=>Math.round((parseD(b)-parseD(a))/864e5);
-const nice=(s,o)=>parseD(s).toLocaleDateString(undefined,o||{weekday:'short',month:'short',day:'numeric'});
+const daysBetween=(a,b)=>dayNo(b)-dayNo(a);
+/* dates and numbers in words, the way this phone writes them. Having the browser set up a wording takes longer than all the rest of Home,
+   so the American one is put together here (the same words, letter for letter), and any other is set up once and kept */
+const US=navigator.language==='en-US', DATEFMT=new Map();
+function dateTxt(x,o){ if(US&&!(o.day&&o.year)){ const w=(x.getDay()+6)%7, m=MONTHS[x.getMonth()], md=[o.month==='long'? m: o.month? m.slice(0,3): '',o.day? x.getDate(): '',o.year? x.getFullYear(): ''].filter(Boolean).join(' ');
+    return [o.weekday==='long'? DAYS[w]: o.weekday? DOW[w]: '',md].filter(Boolean).join(', '); }
+  const k=Object.entries(o).join(); let f=DATEFMT.get(k); if(!f) DATEFMT.set(k,f=new Intl.DateTimeFormat(undefined,o)); return f.format(x); }
+const numTxt=n=> US&&Number.isInteger(n)? String(n).replace(/\B(?=(\d{3})+$)/g,','): n.toLocaleString();
+const nice=(s,o)=>dateTxt(parseD(s),o||{weekday:'short',month:'short',day:'numeric'});
 const wkDates=ws=>[0,1,2,3,4,5,6].map(i=>addD(ws,i));
 
 /* ---------- science: which muscles get verdicts ---------- */
@@ -14800,7 +14809,7 @@ const platesOn=(k,d)=>modeOf(k,gearOf(d||ui.date||todayISO()))==='plates_per_sid
 function plateTxt(k,w){ const s=plateSide(k,w); return s>0? `${wDisp(s)} a side`: barOf(k)? 'just the bar': 'no plates'; }
 // a weight as this place shows it: "90 lb", or "45 lb a side"
 const loadTxt=(k,w,d)=> platesOn(k,d)? plateTxt(k,w): wDisp(w);
-const distTxt=m=> S.unit==='kg'||m<1609*3? `${Math.round(m).toLocaleString()} m`: `${(m/1609.34).toFixed(1)} mi`;
+const distTxt=m=> S.unit==='kg'||m<1609*3? `${numTxt(Math.round(m))} m`: `${(m/1609.34).toFixed(1)} mi`;
 const MODE_WHY={weight:'You pick a weight in pounds or kilos.',plates_per_side:'You load plates. Spotter shows what goes on each side.',level:'The stack has numbers instead of weights. You move up a level when the reps get easy.',
   dial_time:'Set the dial, then go by time. Add the distance after if you want to beat it.',bw:'Just time.'};
 // change how a move counts at the place you're at. The new way brings its own number, so one set by hand today is dropped
@@ -15037,7 +15046,7 @@ function burnDay(d){ const p=S.progress[d], o={kcal:0,net:0,min:0,parts:{warm:0,
 const burnPlan=items=>items.reduce((a,it)=>a+kcalOf(metOf(it.ex)*loadMet(it),it.sets*workSec({e:it.ex,...(exOf(it).type==='time'? {s:it.sec}: {r:it.reps})}),(S.body.lb||170)+loadLb(it)),0);
 const burnWeek=ws=>wkDates(ws).reduce((a,d)=>a+burnDay(d).kcal,0);
 // an estimate is never exact, so it's never shown as if it were
-const kcalTxt=k=> k<1? '0': `~${(k<100? Math.max(5,Math.round(k/5)*5): Math.round(k/10)*10).toLocaleString()}`;
+const kcalTxt=k=> k<1? '0': `~${numTxt(k<100? Math.max(5,Math.round(k/5)*5): Math.round(k/10)*10)}`;
 /* Matching food to training (Diet, off unless you turn it on). Your daily target normally averages your training days in, so
    adding a workout's calories on top would count it twice. With this on, the average comes out and what you actually burn
    goes in on the day: less on rest days, more after a workout. Never in Teen Mode, pregnancy or while breastfeeding. */
@@ -15421,7 +15430,7 @@ function applyLook(L){ L=L||look(); for(const el of [document.documentElement,do
    drawn by the same rules as the real thing (looks.css) and can never show something else. */
 const PREV_MS=5000;
 let LPREV=null;   // {kind, v, t}: the locked look being tried on right now
-const lkNum=(n,u)=> u==='lb'? Math.round(toU(n)).toLocaleString(): n.toLocaleString();
+const lkNum=(n,u)=> u==='lb'? numTxt(Math.round(toU(n))): numTxt(n);
 // how far along, in the milestone's own words: 312 / 500 sets
 const mileTxt=x=>`${lkNum(x.have,x.unit)} / ${lkNum(x.need,x.unit)} ${x.unit==='lb'? unit(): x.unit+(x.need===1?'':'s')}`;
 const mileFor=(v,C)=>(C||computeMilestoneUnlocks()).unlocks.find(x=>x.opens.value===v);
@@ -16347,7 +16356,7 @@ function weekStrip(d){ const ws=wkStart(d), today=todayISO();
   const chips=[0,1,2,3,4,5,6].map(i=>{ const dt=addD(ws,i), rr=planOf(dt), st=dayStatus(dt);
     return `<button class="dchip${dt===d?' on':''}${dt===today?' tdy':''}" data-date="${dt}" aria-pressed="${dt===d}" aria-label="${nice(dt,{weekday:'long',month:'long',day:'numeric'})}, ${esc(rr.L?dayTitle(dt):'Rest')}${st==='moved'?`, moved to ${dayName(S.missed[dt])}`:''}"><b>${DOW[i]}</b><span>${parseD(dt).getDate()}</span>${dotI(dt)}</button>`; }).join('');
   // the month and year always show, so it's clear where the week sits; a week across two months names both
-  const e=addD(ws,6), a=parseD(ws), b=parseD(e), mo=(x,o)=>x.toLocaleDateString(undefined,o), lab= a.getMonth()===b.getMonth()? mo(a,{month:'long',year:'numeric'}): a.getFullYear()===b.getFullYear()? `${mo(a,{month:'short'})} to ${mo(b,{month:'short'})} ${b.getFullYear()}`: `${mo(a,{month:'short',year:'numeric'})} to ${mo(b,{month:'short',year:'numeric'})}`;
+  const e=addD(ws,6), a=parseD(ws), b=parseD(e), mo=dateTxt, lab= a.getMonth()===b.getMonth()? mo(a,{month:'long',year:'numeric'}): a.getFullYear()===b.getFullYear()? `${mo(a,{month:'short'})} to ${mo(b,{month:'short'})} ${b.getFullYear()}`: `${mo(a,{month:'short',year:'numeric'})} to ${mo(b,{month:'short',year:'numeric'})}`;
   return `<p class="wkmo"><b>${esc(lab)}</b>${ws!==wkStart(today)?`<button class="btn xs ghost" data-date="${today}">Back to today</button>`:''}</p><div class="wkrow"><button class="iconb" data-act="wk" data-d="-7" aria-label="Previous week">${ico('back')}</button><div class="days" role="group" aria-label="Day">${chips}</div><button class="iconb" data-act="wk" data-d="7" aria-label="Next week">${ico('fwd')}</button></div>`; }
 
 /* ---------- the coach: short notes built from your plan, loadout and history ---------- */
@@ -16406,7 +16415,7 @@ const hGear=d=>{ const g=gearOf(d); return `<button class="hbtn" data-act="gearp
 const hRow=(...b)=>`<div class="hacts n${b.filter(Boolean).length}">${b.join('')}</div>`;
 // food in one line, only with Lifting + light fuel. With both on, Diet is one swipe away on the card above, so it isn't said twice
 function fuelStrip(d){ if(!appView().home.fuel) return ''; const ft=foodTargets(d), col=(v,l)=>`<span><b>${v}</b><small>${l}</small></span>`;
-  return `<button class="fuelst" data-act="gofuel" aria-label="Food today">${ico('leaf')}${calFood()? col(ft.cal.toLocaleString(),'kcal'): ''}${col(`${ft.pro[0]} to ${ft.pro[1]} g`,'protein')}${calFood()? '': col(S.unit==='kg'? `${ft.water} L`: `${Math.round(ft.water*33.8)} oz`,'water')}<i class="chev" aria-hidden="true">›</i></button>`; }
+  return `<button class="fuelst" data-act="gofuel" aria-label="Food today">${ico('leaf')}${calFood()? col(numTxt(ft.cal),'kcal'): ''}${col(`${ft.pro[0]} to ${ft.pro[1]} g`,'protein')}${calFood()? '': col(S.unit==='kg'? `${ft.water} L`: `${Math.round(ft.water*33.8)} oz`,'water')}<i class="chev" aria-hidden="true">›</i></button>`; }
 // this week on Home: the seven days, how far each part of the body is, and cardio
 function homeWeekSummary(d){ const wkK=calOn()? burnWeek(wkStart(d)): 0, ws=wkStart(d), today=todayISO(), T= AUTO()? autoTargets(ws): targets(), doneV=wkDoneVol(ws);
   const dots=wkDates(ws).map((x,i)=>`<span class="hwd${x===today?' tdy':''}" role="img" aria-label="${DAYS[i]}, ${DOTN[dayDot(x)]}"><b>${DOW[i][0]}</b>${dotI(x)}</span>`).join('');
@@ -16436,7 +16445,7 @@ function homeHeroDeck(d,woHTML){ const V=Object.assign({},appView().home), p=S.p
   return `<section class="hdeck" data-tab="${tab}">
     <div class="hdeck-tabs" role="tablist" aria-label="Today focus">
       <button role="tab" class="hdt${!isD?' on':''}" data-act="htab" data-v="workout" aria-selected="${!isD}">${ico('db')}<span>Workout</span></button>
-      <button role="tab" class="hdt d${isD?' on':''}" data-act="htab" data-v="diet" aria-selected="${isD}">${ico('leaf')}<span>Diet</span>${tot.n?`<em>${calFood()? tot.cal.toLocaleString(): `${tot.p} g`}</em>`:''}</button>
+      <button role="tab" class="hdt d${isD?' on':''}" data-act="htab" data-v="diet" aria-selected="${isD}">${ico('leaf')}<span>Diet</span>${tot.n?`<em>${calFood()? numTxt(tot.cal): `${tot.p} g`}</em>`:''}</button>
       <i class="hdt-ind" aria-hidden="true"></i>
     </div>
     <div class="hdeck-vp" data-hdeck="1">
@@ -16467,7 +16476,7 @@ function viewToday(){
   SES= sesLive(d)? d: null;   // the workout itself opens on its own layer (sessionView) over this page
   if(p.fin){ const s=daySummary(d), mins=p.s? Math.max(1,workMins(p)): 0, kc=calOn()? burnDay(d).kcal: 0;
     const line= s.bests.length? `New personal record on ${listJoin(s.bests.slice(0,2).map(b=>exLow(b.it.ex)))}. That's real progress.`: s.sets>=s.total? 'Every set done. Recovery starts now: eat well and sleep.': `${s.sets} of ${s.total} sets. Showing up is the part that counts most.`;
-    const wo=`<section class="hero done hhero">${scene('done')}<p class="hgr ok">${ico('check')}Done</p><h1>${esc(dayTitle(d))}</h1>${heroStats([[s.sets,'sets'],s.lbs?[Math.round(toU(s.lbs)).toLocaleString(),unit()]:[s.reps,'reps'],mins?[mins,'min']:0,kc>=5?[kcalTxt(kc),'kcal est.']:0])}<p class="hline">${esc(line)}</p>
+    const wo=`<section class="hero done hhero">${scene('done')}<p class="hgr ok">${ico('check')}Done</p><h1>${esc(dayTitle(d))}</h1>${heroStats([[s.sets,'sets'],s.lbs?[numTxt(Math.round(toU(s.lbs))),unit()]:[s.reps,'reps'],mins?[mins,'min']:0,kc>=5?[kcalTxt(kc),'kcal est.']:0])}<p class="hline">${esc(line)}</p>
         ${hRow(hAct('data-act="golive"','list','Open it','Every set'),hAct('data-act="reopen"','restart','Reopen','Add more'),hActivity(d))}</section>`;
     return strip+`<div class="tview">${homeHeroDeck(d,wo)}${actBanner}${fuelStrip(d)}
       ${(x=>x?`<section class="card">${x}</section>`:'')(rateCard(items,p,d))}${homeWeekSummary(d)}
@@ -17143,7 +17152,7 @@ function receipt(items,p,d){ const B=calOn()? burnDay(d): null, s=daySummary(d),
   const parts=['warm','main','cardio','cool'].map(ph=>{ const L=items.filter(x=>phaseOf(x)===ph); if(!L.length) return ''; const m=ph==='main', n=m? setsOf(L): L.length, k=m? L.reduce((a,x)=>a+Math.min(x.sets,doneOf(p,x)),0): L.filter(x=>doneOf(p,x)>=x.sets).length, kc=B? B.parts[ph]: 0;
     return `<li ${phA(ph)}><span><u aria-hidden="true"></u>${m?'Lifting':PHN[ph]}</span><i aria-hidden="true"></i><b>${k>=n? (m? plural(n,'set'): 'Done'): `${k} of ${n}${m?' sets':''}`}${kc>=5? `, ${kcalTxt(kc)} kcal`: ''}</b></li>`; }).join('');
   return `<section class="rcp"><header><div><h2>${esc(dayTitle(d))}</h2><p>${esc(nice(d,{weekday:'short',month:'short',day:'numeric'}))}${mins? `, ${hmTxt(mins)}`: ''}</p></div>${top.length? `<span class="rcb" aria-hidden="true">${bodySVG(v,5)}</span>`: ''}</header>
-    <p class="rct"><b>${s.lbs? Math.round(toU(s.lbs)).toLocaleString(): s.reps}</b> ${s.lbs? `${unit()} lifted`: 'reps'}</p>
+    <p class="rct"><b>${s.lbs? numTxt(Math.round(toU(s.lbs))): s.reps}</b> ${s.lbs? `${unit()} lifted`: 'reps'}</p>
     ${heroStats([[`${s.sets}<small>/${s.total}</small>`,'sets'],s.lbs?[s.reps,'reps']:0,[s.bests.length,s.bests.length===1?'personal record':'personal records'],B&&B.kcal>=5?[kcalTxt(B.kcal),'kcal est.']:0])}
     <ul class="rcl2 fph" aria-label="What you did in each part">${parts}</ul>
     ${s.bests.length? `<ul class="rcl2 bests" aria-label="Personal records">${s.bests.map(b=>line(`${ico('star')}${esc(exOf(b.it).name)}`,`${esc(amt(b.top))}${b.top.w>0? ` <em>+${b.up}%</em>`: ''}`)).join('')}</ul>`: ''}
@@ -18651,7 +18660,7 @@ function trendSVG(vs,open,goal){ if(vs.length<2) return ''; const w=320, h=86, h
   return `<svg class="trend8" viewBox="0 0 ${w} ${h}" aria-hidden="true"><defs><linearGradient id="tr8" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="var(--accent)"/><stop offset="1" stop-color="var(--cta-1)"/></linearGradient><linearGradient id="tr8b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".28"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>
     ${goal? `<line class="tg" x1="0" x2="${w}" y1="${Y(goal).toFixed(1)}" y2="${Y(goal).toFixed(1)}"/>`: ''}${L.length>1? `<polygon points="${pt(L)} ${e[0].toFixed(1)},${h} ${L[0][0]},${h}" fill="url(#tr8b)"/><polyline points="${pt(L)}" stroke="url(#tr8)"/>`: ''}${e? `<circle cx="${e[0].toFixed(1)}" cy="${e[1].toFixed(1)}" r="4.5" fill="var(--cta-1)"/>`: ''}${open&&P[n]? `<circle class="op" cx="${P[n][0].toFixed(1)}" cy="${P[n][1].toFixed(1)}" r="4"/>`: ''}</svg>`; }
 function momentumCard(){ const c=trainCtx(); if(!c.n) return sect('Weekly progress',`<div class="card momt"><p class="note">Your first workout starts this page. After a couple of weeks you'll see a line here.</p></div>`);
-  const {W,lbs}=weekLoads(), fin=W.filter(x=>!x.now&&x.days), last=fin[fin.length-1], prev=fin[fin.length-2], cur=W.find(x=>x.now), big=x=> lbs? `${Math.round(toU(x.lb)).toLocaleString()} ${unit()}`: plural(x.n,'set'), ch=last&&prev&&prev.v? Math.round((last.v/prev.v-1)*100): null, [a,b]=[addD(todayISO(),-27),todayISO()], nb=monthBests(a,b);
+  const {W,lbs}=weekLoads(), fin=W.filter(x=>!x.now&&x.days), last=fin[fin.length-1], prev=fin[fin.length-2], cur=W.find(x=>x.now), big=x=> lbs? `${numTxt(Math.round(toU(x.lb)))} ${unit()}`: plural(x.n,'set'), ch=last&&prev&&prev.v? Math.round((last.v/prev.v-1)*100): null, [a,b]=[addD(todayISO(),-27),todayISO()], nb=monthBests(a,b);
   const main=last||cur, sub= !last? 'so far this week': `last week${ch==null? '': ch>=3? `, ${ch}% more than the week before`: ch<=-3? ', a lighter one than the week before': ', about the same as the week before'}`;
   return sect('Weekly progress',`<div class="card momt"><p class="mbg"><b>${big(main)}</b> ${sub}</p>${trendSVG(W.map(x=>x.v),!!(cur&&W.length>1))}${W.length>1? `<p class="tax"><span>${esc(nice(W[0].w,{month:'short',day:'numeric'}))}</span><span>This week</span></p>`: ''}
     ${heroStats([[c.n,c.n===1?'workout':'workouts'],c.mins?[c.mins>=600? `${Math.round(c.mins/60)} h`: hmTxt(c.mins).replace(/ min$/,' m'),'trained']:0,c.strength!=null&&c.strength>.005?[`+${Math.round(c.strength*100)}%`,'stronger']:0,[nb,`personal record${nb===1?'':'s'} in 4 weeks`]])}</div>`); }
@@ -18681,11 +18690,11 @@ function foodDays(n){ const t=todayISO(); return Array.from({length:n},(_,i)=>ad
 function foodMomentum(){ const F=foodDays(14), t=todayISO(), ft=foodTargets(t), n=F.length, full=F.filter(x=>x.d<t), avg=k=>full.length? full.reduce((a,x)=>a+x.t[k],0)/full.length: 0, kc=calFood(), head= kc? 'Calorie trend': 'Protein trend';
   if(n<2) return sect(head,`<div class="card momt"><p class="note">Log food on two days and your trend starts here.</p><button class="btn dgo" data-act="foodopen" data-d2="${t}" data-tab="add">Log food</button></div>`);
   const on=full.filter(x=> kc? Math.abs(x.t.cal/ft.cal-1)<=.1: x.t.p>=ft.pro[0]*.9).length, tr= kc? weighTrend(): null;
-  return sect(head,`<div class="card momt food"><p class="mbg"><b>${kc? `${Math.round(avg('cal')).toLocaleString()} kcal`: `${Math.round(avg('p'))} g`}</b> a day on average, target ${kc? ft.cal.toLocaleString(): `${ft.pro[0]} g`}</p>${trendSVG(F.map(x=> kc? x.t.cal: x.t.p),F[F.length-1].d===t,kc? ft.cal: ft.pro[0])}<p class="tax"><span>${esc(nice(F[0].d,{month:'short',day:'numeric'}))}</span><span>Today</span></p>
+  return sect(head,`<div class="card momt food"><p class="mbg"><b>${kc? `${numTxt(Math.round(avg('cal')))} kcal`: `${Math.round(avg('p'))} g`}</b> a day on average, target ${kc? numTxt(ft.cal): `${ft.pro[0]} g`}</p>${trendSVG(F.map(x=> kc? x.t.cal: x.t.p),F[F.length-1].d===t,kc? ft.cal: ft.pro[0])}<p class="tax"><span>${esc(nice(F[0].d,{month:'short',day:'numeric'}))}</span><span>Today</span></p>
     ${heroStats([[n,`${n===1?'day':'days'} logged`],[on,'near target'],kc? [`${Math.round(avg('p'))} g`,'protein a day']: [Math.round(avg('meals')*10)/10,'meals a day'],tr&&tr.ready?[`${tr.perWk>0?'+':tr.perWk<0?'−':''}${fmt(Math.abs(toU(tr.perWk)))}`,`${unit()} a week`]:0])}</div>`); }
 function fuelGaps(){ const t=todayISO(), F=foodDays(14).filter(x=>x.d<t), ft=foodTargets(t); if(F.length<2) return '';
   const av=k=>F.reduce((a,x)=>a+x.t[k],0)/F.length, oz=Math.round(ft.water*33.8), G=[['Protein',av('p'),ft.pro[0],'g','A cup of Greek yogurt adds about 20 g, a chicken breast about 40.'],['Water',av('w'),oz,'oz','A glass with each meal adds about 24 oz.'],...(S.prof.dietMode==='simple'? []: [['Carbs',av('c'),ft.carb,'g','A cup of cooked rice adds about 45 g.']]),...(calFood()? [['Calories',av('cal'),ft.cal,'kcal','A handful of nuts adds about 170.']]: [])].map(([n,v,g,u,tip])=>({n,v,g,u,tip,f:v/g})), low=G.filter(x=>x.f<.9).sort((a,b)=>a.f-b.f);
-  return sect('Nutrition gaps',`<div class="card">${low.length? '': '<p class="note">None. The last two weeks cover what you need.</p>'}<ul class="hwl dbars">${G.map(x=>`<li><span>${x.n}</span><i class="lbar"><b style="width:${Math.min(100,Math.round(x.f*100))}%"></b></i><small>${Math.round(x.v).toLocaleString()} of ${x.g.toLocaleString()} ${x.u}</small></li>`).join('')}</ul>${low.slice(0,2).map(x=>`<p class="note"><b>${x.n}:</b> ${x.tip}</p>`).join('')}</div>`); }
+  return sect('Nutrition gaps',`<div class="card">${low.length? '': '<p class="note">None. The last two weeks cover what you need.</p>'}<ul class="hwl dbars">${G.map(x=>`<li><span>${x.n}</span><i class="lbar"><b style="width:${Math.min(100,Math.round(x.f*100))}%"></b></i><small>${numTxt(Math.round(x.v))} of ${numTxt(x.g)} ${x.u}</small></li>`).join('')}</ul>${low.slice(0,2).map(x=>`<p class="note"><b>${x.n}:</b> ${x.tip}</p>`).join('')}</div>`); }
 
 /* ----- Fuel ----- */
 function weighCard(ft){ const W=Array.isArray(S.weighIns)? S.weighIns: [], tr=weighTrend(), pts=W.slice(-10), last=pts[pts.length-1], n0= last&&last.d===todayISO();
@@ -18694,9 +18703,9 @@ function weighCard(ft){ const W=Array.isArray(S.weighIns)? S.weighIns: [], tr=we
     ${pts.length>1? trendSVG(pts.map(x=>x.lb),false):''}<p class="note">${esc(t)}</p>
     ${W.length? `<details class="more"><summary>Your weigh-ins</summary><ul class="wgl">${W.slice(-6).reverse().map(x=>`<li><span>${esc(nice(x.d,{month:'short',day:'numeric'}))}</span><b>${fmt(toU(x.lb))} ${unit()}</b><button class="btn xs ghost" data-act="wdel" data-d2="${x.d}" aria-label="Remove the weigh-in from ${esc(nice(x.d,{month:'short',day:'numeric'}))}">Remove</button></li>`).join('')}</ul></details>`: ''}</div>`); }
 function fuelTab(){ const light=appView().progress.diet==='light', dm= light? 'simple': S.prof.dietMode||'off', ft=foodTargets(todayISO()), kg=S.unit==='kg';
-  const why= ft.preg? (ft.add? `About ${ft.add} more for this trimester.`: 'What you burn in a day, with nothing cut back.'): ft.lact? `Includes ${ft.lactAdd} for breastfeeding.`: ft.teen? 'Enough to train, recover and grow.': ft.atLow? 'As low as Spotter goes. Ask your doctor before eating less than this.': ft.lose? `About ${Math.max(0,ft.maint-ft.cal+ft.actKcal+ft.burnKcal).toLocaleString()} less than you burn, to lose fat slowly.`: ft.gain? 'About 300 more than you burn, to build muscle.': S.prof.eat==='less'&&noCut()? noCut(): 'About what you burn in a day.';
+  const why= ft.preg? (ft.add? `About ${ft.add} more for this trimester.`: 'What you burn in a day, with nothing cut back.'): ft.lact? `Includes ${ft.lactAdd} for breastfeeding.`: ft.teen? 'Enough to train, recover and grow.': ft.atLow? 'As low as Spotter goes. Ask your doctor before eating less than this.': ft.lose? `About ${numTxt(Math.max(0,ft.maint-ft.cal+ft.actKcal+ft.burnKcal))} less than you burn, to lose fat slowly.`: ft.gain? 'About 300 more than you burn, to build muscle.': S.prof.eat==='less'&&noCut()? noCut(): 'About what you burn in a day.';
   const ex=[ft.burnKcal? `${ft.burnKcal} for today's workout`: '', ft.actKcal? `${ft.actKcal} for your activity`: ''].filter(Boolean), cell=(v,l)=>`<li><b>${v}</b><span>${l}</span></li>`;
-  const tgt=`<div class="ftg"><p><b>${ft.cal.toLocaleString()}</b> kcal a day</p><small>${esc(why)}${ex.length? ` Today adds ${esc(listJoin(ex))}.`: ''}</small><ul>${cell(`${ft.pro[0]} to ${ft.pro[1]} g`,'protein')}${dm==='full'? cell(`${ft.carb} g`,'carbs')+cell(`${ft.fat} g`,'fat'): cell(kg? `${ft.water} L`: `${Math.round(ft.water*33.8)} oz`,'water')+cell(`${ft.fiber} g`,'fiber')}</ul></div>`;
+  const tgt=`<div class="ftg"><p><b>${numTxt(ft.cal)}</b> kcal a day</p><small>${esc(why)}${ex.length? ` Today adds ${esc(listJoin(ex))}.`: ''}</small><ul>${cell(`${ft.pro[0]} to ${ft.pro[1]} g`,'protein')}${dm==='full'? cell(`${ft.carb} g`,'carbs')+cell(`${ft.fat} g`,'fat'): cell(kg? `${ft.water} L`: `${Math.round(ft.water*33.8)} oz`,'water')+cell(`${ft.fiber} g`,'fiber')}</ul></div>`;
   const fold=(h,t)=>`<details class="more"><summary>${h}</summary><p class="note">${t}</p></details>`, oz= kg? `${ft.water} L`: `${Math.round(ft.water*33.8)} oz`;
   // Teen Mode: protein, meals, water and fiber. No calories, and nothing to switch on
   if(!calFood()) return `<div class="cols"><div><section class="sct">${sch('Daily Food')}<div class="card fuelc">
@@ -19127,10 +19136,10 @@ function addWaterOz(d,delta){ d=d||ui.date||todayISO(); const u=snapshot();
 function dietHeroPane(d){ const ft=foodTargets(d), tot=foodTotals(d), full=S.prof.dietMode!=='simple', rem=ft.cal-tot.cal, kg=S.unit==='kg', oz=Math.round(ft.water*33.8);
   const why= ft.burnKcal? `${ft.burnKcal} added for your workout`: ft.actKcal? `${ft.actKcal} added for your activity`: ft.lact? 'Extra for breastfeeding': ft.preg? 'Extra for pregnancy': ft.teen? 'Enough to grow on': ft.lose? 'Set to lose fat': ft.gain? 'Set to build muscle': 'For your size and activity';
   const bar=(n,v,pct)=>`<li><span>${n}</span><i class="lbar"><b style="width:${Math.min(100,Math.round(pct*100))}%"></b></i><small>${v}</small></li>`;
-  const kc=calFood(), pl=ft.pro[0]-tot.p, big= kc? `${tot.n? Math.abs(rem).toLocaleString(): ft.cal.toLocaleString()} <small>kcal ${tot.n? (rem>=0? 'left': 'over'): 'to eat'}</small>`: `${pl>0? pl: tot.p} g <small>protein ${pl<=0? 'today': tot.n? 'to go': 'to eat'}</small>`;
+  const kc=calFood(), pl=ft.pro[0]-tot.p, big= kc? `${tot.n? numTxt(Math.abs(rem)): numTxt(ft.cal)} <small>kcal ${tot.n? (rem>=0? 'left': 'over'): 'to eat'}</small>`: `${pl>0? pl: tot.p} g <small>protein ${pl<=0? 'today': tot.n? 'to go': 'to eat'}</small>`;
   return `<section class="hero dhero hhero"><p class="hgr">Food ${d===todayISO()?'today':esc(nice(d,{weekday:'long'}))}</p>
     <h1>${big}</h1><p class="hline">${esc(why)}</p>
-    <ul class="hwl dbars">${kc? bar('Calories',`${tot.cal.toLocaleString()} of ${ft.cal.toLocaleString()}`,tot.cal/ft.cal): ''}${bar('Protein',`${tot.p} of ${ft.pro[0]} g`,tot.p/ft.pro[0])}${!kc? bar('Meals',`${tot.meals} of 3`,tot.meals/3): full? bar('Carbs',`${tot.c} of ${ft.carb} g`,tot.c/ft.carb)+bar('Fat',`${tot.f} of ${ft.fat} g`,tot.f/ft.fat): ''}${bar('Water',kg? `${(tot.w*.02957).toFixed(1)} of ${ft.water} L`: `${tot.w} of ${oz} oz`,tot.w/oz)}</ul>
+    <ul class="hwl dbars">${kc? bar('Calories',`${numTxt(tot.cal)} of ${numTxt(ft.cal)}`,tot.cal/ft.cal): ''}${bar('Protein',`${tot.p} of ${ft.pro[0]} g`,tot.p/ft.pro[0])}${!kc? bar('Meals',`${tot.meals} of 3`,tot.meals/3): full? bar('Carbs',`${tot.c} of ${ft.carb} g`,tot.c/ft.carb)+bar('Fat',`${tot.f} of ${ft.fat} g`,tot.f/ft.fat): ''}${bar('Water',kg? `${(tot.w*.02957).toFixed(1)} of ${ft.water} L`: `${tot.w} of ${oz} oz`,tot.w/oz)}</ul>
     <div class="hgo"><button class="btn go dgo" data-act="foodopen" data-d2="${d}" data-tab="add">Log food</button>
     ${hRow(hAct(`data-act="wateradd" data-d2="${d}" data-oz="8"`,'drop','Add water',kg?'240 ml':'8 oz'),hAct(`data-act="foodopen" data-d2="${d}" data-tab="log"`,'list',tot.n?'Today\'s log':'Food log',tot.n?plural(tot.n,'item'):'Empty'),hActivity(d))}</div></section>`; }
 
@@ -19152,7 +19161,7 @@ function openFoodLogger(d,tab){ d=d||ui.date||todayISO();
   if(tab) U.tab=tab;
   const ft=foodTargets(d), tot=foodTotals(d), F=foodDay(d), rem=ft.cal-tot.cal, kc=calFood();
   const tabs=`<div class="seg sm" role="tablist"><button data-act="foodtab" data-v="add" aria-pressed="${U.tab==='add'}">Add food</button><button data-act="foodtab" data-v="custom" aria-pressed="${U.tab==='custom'}">Custom</button><button data-act="foodtab" data-v="log" aria-pressed="${U.tab==='log'}">Today (${tot.n})</button></div>`;
-  const sumBar=`<div class="fsum"><span>${kc? `<b>${tot.cal.toLocaleString()}</b><small>of ${ft.cal.toLocaleString()} kcal</small>`: `<b>${tot.meals} of 3</b><small>meals</small>`}</span><span><b>${tot.p}g</b><small>protein</small></span><span><b>${tot.c}g</b><small>carbs</small></span><span><b>${tot.f}g</b><small>fat</small></span></div>`;
+  const sumBar=`<div class="fsum"><span>${kc? `<b>${numTxt(tot.cal)}</b><small>of ${numTxt(ft.cal)} kcal</small>`: `<b>${tot.meals} of 3</b><small>meals</small>`}</span><span><b>${tot.p}g</b><small>protein</small></span><span><b>${tot.c}g</b><small>carbs</small></span><span><b>${tot.f}g</b><small>fat</small></span></div>`;
   let body='';
   if(U.tab==='add'){
     const mChips=Object.entries(MEALS).map(([k,n])=>`<button class="chip" data-act="foodmeal" data-v="${k}" aria-pressed="${U.meal===k}">${n}</button>`).join('');
@@ -19182,7 +19191,7 @@ function openFoodLogger(d,tab){ d=d||ui.date||todayISO();
       <p class="lbl">Meals &amp; snacks</p>${itemsHTML}
       <div class="lrow"><button class="btn ghost sm" data-go="progress">${kc? 'Daily calories': 'Daily food'} and weigh-ins</button></div>`; }
   openSheet(`<div class="shh"><h2>Daily food log</h2><button class="btn ghost sm" data-act="close">Done</button></div>
-    <p class="note sm">${!kc? `Protein: ${tot.p} of ${ft.pro[0]} g`: rem>=0? `${rem.toLocaleString()} kcal remaining`: `${Math.abs(rem).toLocaleString()} kcal over target`} · saved only on this device.</p>
+    <p class="note sm">${!kc? `Protein: ${tot.p} of ${ft.pro[0]} g`: rem>=0? `${numTxt(rem)} kcal remaining`: `${numTxt(Math.abs(rem))} kcal over target`} · saved only on this device.</p>
     ${sumBar}${tabs}${body}`); }
 
 /* ---------- sheets ---------- */

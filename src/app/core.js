@@ -62,11 +62,20 @@ const MONTHS=['January','February','March','April','May','June','July','August',
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const parseD=s=>{ const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d,12); };
 const addD=(s,n)=>{ const d=parseD(s); d.setDate(d.getDate()+n); return iso(d); };
-const dowOf=s=>(parseD(s).getDay()+6)%7;
+// a day as a number, counting from 1970: two of them can be taken from each other, with no clock or time zone in the way
+const dayNo=s=>Date.UTC(+s.slice(0,4),s.slice(5,7)-1,+s.slice(8,10))/864e5;
+const dowOf=s=>((dayNo(s)+3)%7+7)%7;
 const todayISO=()=>iso(new Date());
 const wkStart=s=>addD(s,-dowOf(s));
-const daysBetween=(a,b)=>Math.round((parseD(b)-parseD(a))/864e5);
-const nice=(s,o)=>parseD(s).toLocaleDateString(undefined,o||{weekday:'short',month:'short',day:'numeric'});
+const daysBetween=(a,b)=>dayNo(b)-dayNo(a);
+/* dates and numbers in words, the way this phone writes them. Having the browser set up a wording takes longer than all the rest of Home,
+   so the American one is put together here (the same words, letter for letter), and any other is set up once and kept */
+const US=navigator.language==='en-US', DATEFMT=new Map();
+function dateTxt(x,o){ if(US&&!(o.day&&o.year)){ const w=(x.getDay()+6)%7, m=MONTHS[x.getMonth()], md=[o.month==='long'? m: o.month? m.slice(0,3): '',o.day? x.getDate(): '',o.year? x.getFullYear(): ''].filter(Boolean).join(' ');
+    return [o.weekday==='long'? DAYS[w]: o.weekday? DOW[w]: '',md].filter(Boolean).join(', '); }
+  const k=Object.entries(o).join(); let f=DATEFMT.get(k); if(!f) DATEFMT.set(k,f=new Intl.DateTimeFormat(undefined,o)); return f.format(x); }
+const numTxt=n=> US&&Number.isInteger(n)? String(n).replace(/\B(?=(\d{3})+$)/g,','): n.toLocaleString();
+const nice=(s,o)=>dateTxt(parseD(s),o||{weekday:'short',month:'short',day:'numeric'});
 const wkDates=ws=>[0,1,2,3,4,5,6].map(i=>addD(ws,i));
 
 /* ---------- science: which muscles get verdicts ---------- */

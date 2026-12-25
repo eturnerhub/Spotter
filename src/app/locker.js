@@ -6,7 +6,7 @@
    drawn by the same rules as the real thing (looks.css) and can never show something else. */
 const PREV_MS=5000;
 let LPREV=null;   // {kind, v, t}: the locked look being tried on right now
-const lkNum=(n,u)=> u==='lb'? Math.round(toU(n)).toLocaleString(): n.toLocaleString();
+const lkNum=(n,u)=> u==='lb'? numTxt(Math.round(toU(n))): numTxt(n);
 // how far along, in the milestone's own words: 312 / 500 sets
 const mileTxt=x=>`${lkNum(x.have,x.unit)} / ${lkNum(x.need,x.unit)} ${x.unit==='lb'? unit(): x.unit+(x.need===1?'':'s')}`;
 const mileFor=(v,C)=>(C||computeMilestoneUnlocks()).unlocks.find(x=>x.opens.value===v);
