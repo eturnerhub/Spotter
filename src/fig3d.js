@@ -553,7 +553,7 @@ function dbPlace(an,S,size){
   return out;
 }
 function drawView(an,P,m,cam,bld,props){
-  const S=skeleton(an,P,bld), bw=S.bw, tw=bld.waist, parts=[], nf=an.nf||'';
+  const S=skeleton(an,P,bld), bw=bld.bw, tw=bld.waist, parts=[], nf=an.nf||'';
   // ch = which piece of the body it belongs to; pieces of one chain are drawn as one seamless shape
   const T=(p,tags,ch,x)=>{ p.g=Object.assign(p.g||{},{tags}); p.ch=ch; p.oc=(x&&x.oc)||ch; if(x&&x.ell) p.g.ell=x.ell; return p; };
   // torso
