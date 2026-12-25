@@ -38,7 +38,7 @@ p{margin:0}
 .top{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--line)}
 .top .wrap{display:flex;align-items:center;gap:20px;height:60px}
 .brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:19px;letter-spacing:-.02em;margin-right:auto}
-.brand svg{width:30px;height:30px;fill:var(--mint2)}
+.brand svg{width:40px;height:40px;margin-left:-3px;overflow:visible}
 .tabbar{display:flex;gap:4px}
 .tab{display:flex;align-items:center;gap:7px;border:0;background:transparent;color:var(--mut);font-weight:600;font-size:15px;padding:8px 13px;border-radius:999px;min-height:40px}
 .tab svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -343,7 +343,7 @@ details.more{margin-top:8px}details.more summary{cursor:pointer;color:var(--mint
 .bopt small{display:block;color:var(--mut);font-size:14.5px;margin-top:2px}
 .bopt.on{border-color:var(--mint2);background:var(--minttint)}
 .sufoot{position:sticky;bottom:0;padding:12px 0 calc(16px + env(safe-area-inset-bottom,0px))}
-.sufoot::before{content:'';position:absolute;z-index:-1;inset:0 calc(50% - 50vw);background:linear-gradient(transparent,var(--bg) 30%)}   /* (edge to edge: a box this wide shows against the glow) */
+.sufoot::before{content:'';position:absolute;z-index:-1;inset:0 calc(50% - 50vw) -40px;background:linear-gradient(transparent,var(--bg) 26px)}   /* (edge to edge: a box this wide shows against the glow) */
 .lod{border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:8px 0;background:var(--card)}
 .lod summary{cursor:pointer;display:flex;justify-content:space-between;gap:10px}
 .lod summary small{color:var(--mut)}
@@ -377,11 +377,6 @@ details.more{margin-top:8px}details.more summary{cursor:pointer;color:var(--mint
 
 
 .hello{position:relative;padding-top:4vh}
-.hart{position:relative;height:170px;border-radius:24px;background:light-dark(#FBF6EE,#1A1F1C);overflow:hidden;margin-bottom:22px}
-.hart .scene{position:absolute;left:0;bottom:0;width:100%;height:74px}
-.hart .sky{position:absolute;top:14px;right:18px;width:110px;height:88px}
-.hart .mark{position:absolute;left:20px;top:22px;width:64px;height:64px;border-radius:20px;background:var(--mint);display:grid;place-items:center}
-.hart .mark svg{width:40px;height:40px;fill:var(--mintink)}
 
 /* Loadouts */
 .lolay{display:grid;gap:14px}
@@ -566,7 +561,6 @@ h2,h3{letter-spacing:-.015em}
 .note{font-size:14px;line-height:1.45}
 .meta{font-size:14.5px}
 .brand{font-weight:800;letter-spacing:-.03em}
-.brand svg{width:32px;height:32px;padding:5px;border-radius:10px;background:var(--volt);fill:var(--voltink)}
 .tab[aria-current=page]{color:var(--mint2);background:var(--minttint)}
 .btn{border-radius:12px;font-weight:700}
 .btn.mint,.btn.go{background:var(--mint);color:var(--mintink)}
@@ -594,9 +588,6 @@ h2,h3{letter-spacing:-.015em}
 .hero .hmus li{color:var(--ov)}.hero .hmus li small{color:color-mix(in srgb,var(--ov) 65%,transparent)}
 
 .hero.rest,.hero.done{padding-bottom:64px}
-.hart{background:linear-gradient(165deg,var(--navy),var(--navy2))!important}
-.hart .sky{top:-60px;right:-60px;width:240px;height:240px}
-.hart .mark{background:var(--volt)}.hart .mark svg{fill:var(--voltink)}
 
 /* insight tiles: a badge, a bold line, a short line; replaces chat-style coach bubbles */
 .notes,.tips{display:grid;gap:8px}
@@ -1366,7 +1357,7 @@ body.ses-on .tabbar{visibility:hidden}
 </head>
 <body data-view="today" data-theme="synth-pulse" data-heat="classic-ember" data-ambient="lush" data-pattern="smooth" data-finish="satin">
 <header class="top"><div class="wrap">
-  <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="11" width="4" height="10" rx="1.6"/><rect x="25" y="11" width="4" height="10" rx="1.6"/><rect x="7.5" y="8" width="4" height="16" rx="1.6"/><rect x="20.5" y="8" width="4" height="16" rx="1.6"/><rect x="11" y="14.6" width="10" height="2.8" rx="1.2"/></svg>Spotter</div>
+  <div class="brand"><!--MARK-->Spotter</div>
   <nav class="tabbar" aria-label="Sections">
     <button class="tab" data-go="today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7M6 9.6V20h12V9.6M10 20v-5.5h4V20"/></svg>Home</button>
     <button class="tab" data-go="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg>Train</button>

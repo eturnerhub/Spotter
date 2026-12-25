@@ -18,6 +18,12 @@ for f in ('anim_gym.js','anim_skills_kb.js','anim_next.js','anim_cardio.js','ani
 FONT='vendor/fonts/archivo-latin-standard-normal.woff2'; parts['THREE']=open('vendor/three.min.js').read()
 assert '</script' not in parts['THREE'].lower()
 parts['FONT']="@font-face{font-family:'Archivo';font-style:normal;font-weight:100 900;font-stretch:62% 125%;font-display:swap;src:url(data:font/woff2;base64,"+base64.b64encode(open(FONT,'rb').read()).decode()+") format('woff2')}"
+# the brand mark, drawn once in src/brand.svg (the app icons use it too): in the page's header, and as brandMark() wherever the app
+# draws it. Each copy gets its own name for the glow, since a glow inside something hidden can't light another copy
+import re
+MARK=re.sub(r'\s*\n\s*','',open('src/brand.svg').read()).replace(' xmlns="http://www.w3.org/2000/svg"','').replace(' width="100" height="100"','').replace('<svg ','<svg aria-hidden="true" ')
+assert MARK.count('spotter-glow')==2 and '`' not in MARK
+parts['MARK']=MARK.replace('spotter-glow','spotter-glow-${id}'); t=t.replace('<!--MARK-->',MARK.replace('spotter-glow','spotter-glow-top'))
 for k,v in parts.items():
     assert t.count('/*%s*/'%k)==1, k
     t=t.replace('/*%s*/'%k, v)

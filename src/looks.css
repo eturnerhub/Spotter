@@ -62,6 +62,9 @@
    none in the middle, and muscles that haven't worked are slate (--map-rest), so any theme goes with any heat. */
 /* the same in every theme: words on a bright colour (the day's-work scale), the small sun and moon on a finished day, and the
    dark that goes behind a sheet */
+/* the brand mark's two colors, workouts and food, and the ring behind them. Deeper on the light theme, where the bright pair can't be seen */
+:root{--accent-workout:#C084FC;--accent-diet:#22D3EE;--spotter-ring-track:rgb(255 255 255 / .09)}
+[data-theme=daylight]{--accent-workout:#8B3FE0;--accent-diet:#0891B2;--spotter-ring-track:rgb(38 43 87 / .12)}
 :root{--on-bright:#0B0E22;--sun:#E2B65A;--sun-far:#8F9DE0;--sun-pale:#F4EBD0;--scrim:rgb(5 6 20 / .6);--scrim-2:rgb(6 8 24 / .78)}
 :root,[data-theme]{--map-in:#1B1D23;--map-bg:radial-gradient(80% 66% at 50% 44%,var(--map-in),color-mix(in srgb,var(--accent) 7%,#0C0D10));--map-rest:#4B515E;--map-sil:#2B2E36;--map-line:#101116;--map-pick:#C6CCD8;--map-floor:#24272E}
 [data-theme=daylight]{--map-in:#F8F9FB;--map-bg:radial-gradient(80% 66% at 50% 44%,var(--map-in),color-mix(in srgb,var(--accent) 6%,#E8EAEF));--map-rest:#A9AFBC;--map-sil:#D3D7DF;--map-line:#F8F9FB;--map-pick:#5C6476;--map-floor:#FFFFFF}

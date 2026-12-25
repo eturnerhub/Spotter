@@ -185,11 +185,14 @@
 
 :root :is(.ins,.crow) .chip:not([aria-pressed=true]){background:var(--card2)}
 
-/* first run: the welcome is a lit stage, not a box */
-:root .hart{height:200px;background:radial-gradient(60% 80% at 30% 55%,color-mix(in srgb,var(--hi) 30%,transparent),transparent 70%),radial-gradient(60% 80% at 75% 35%,color-mix(in srgb,var(--accent) 30%,transparent),transparent 70%)!important;border-radius:0;margin:0 -16px 10px;overflow:visible}
-:root .hart .scene,:root .hart .sky{display:none}
-:root .hart .mark{left:50%;top:50%;transform:translate(-50%,-50%);width:104px;height:104px;border-radius:32px;background:linear-gradient(180deg,var(--cta-1),var(--cta-2));box-shadow:0 18px 50px color-mix(in srgb,var(--cta-1) 35%,transparent)}
-:root .hart .mark svg{width:62px;height:62px;fill:var(--cta-ink)}
+/* the brand mark (src/brand.svg). Its two halves are the two sides of the app, workouts and food, in their own colors */
+.spotter-mark{display:block;flex:none}
+.spotter-mark circle{stroke:var(--spotter-ring-track)}
+.spotter-mark :is(.boot-ring-w,.boot-s-w){stroke:var(--accent-workout)}
+.spotter-mark :is(.boot-ring-d,.boot-s-d){stroke:var(--accent-diet)}
+/* first run: the mark, lit by its own colors. The light ends inside the box, so the box never shows */
+.hart{display:grid;place-items:center;height:184px;margin:0 -16px 10px;background:radial-gradient(closest-side at 40% 50%,color-mix(in srgb,var(--accent-workout) 26%,transparent),transparent),radial-gradient(closest-side at 60% 50%,color-mix(in srgb,var(--accent-diet) 20%,transparent),transparent)}
+.hart svg{width:148px;height:148px;overflow:visible}
 :root body[data-view=setup] h1{font-size:clamp(44px,12vw,56px);line-height:.95}
 :root body[data-view=setup] h2{font-family:var(--disp);font-stretch:var(--dstr);font-weight:700;font-size:27px;line-height:1}
 /* the suggested workout: each part under its own colour */
@@ -223,9 +226,6 @@
 
 :root body[data-view=setup] h1{font-size:clamp(36px,10vw,44px)}
 :root body[data-view=setup] h2{font-size:22px}
-:root .hart{height:160px}
-:root .hart .mark{width:84px;height:84px;border-radius:26px}
-:root .hart .mark svg{width:50px;height:50px}
 
 /* one surface for every card (its light comes from the room behind it), one edge (the finish), and one accent inside */
 :root .card{--tt:var(--accent-ink);background:color-mix(in srgb,var(--surface) 80%,transparent);border:1px solid var(--edge);border-radius:22px;box-shadow:var(--edge-in,none),var(--shadow);margin-bottom:14px}
