@@ -136,7 +136,7 @@ with sync_playwright() as p:
     pg.wait_for_timeout(500)
     pg.click('#ses [data-act=finish]'); pg.wait_for_timeout(900)
     txt=pg.inner_text('body')
-    ok('Rate your moves' in txt and 'Swapped out' in txt, 'review lists the moves and the swapped-out one')
+    ok('Rate your exercises' in txt and 'Swapped out' in txt, 'review lists the exercises and the swapped-out one')
     ok("How was this workout" not in txt and 'What was off' not in txt, 'old rating gone')
     n=pg.locator('.rvl li').count(); print('rows',n)
     pg.locator('.rate').scroll_into_view_if_needed(); pg.wait_for_timeout(300); pg.screenshot(path=_os.path.join(_T,'out',f'smooth_review_{W}.png'))

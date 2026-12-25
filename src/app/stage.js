@@ -9,7 +9,7 @@
    - Lactation fueling toggle: adds ~+350 kcal energy & hydration buffer and suppresses aggressive deficits.
    - Perimenopause / menopause + Bone-Caution (Osteopenia) toggle: biases toward progressive resistance training; when
      Bone-Caution is enabled, filters loaded end-range spinal flexion/twisting and high-impact jolts. */
-const LSTAGE={preg:{n:'Pregnant',s:'Due date sets the weeks'},post:{n:'Had a baby this past year',s:'Birth date, clearance, and return-to-impact readiness'},meno:{n:'Perimenopause or menopause',s:'Progressive resistance, balance, and optional bone-caution'}};
+const LSTAGE={preg:{n:'Pregnant',s:'Due date sets the weeks'},post:{n:'Had a baby this past year',s:'Birth date, your doctor\'s okay, and when to run and jump again'},meno:{n:'Perimenopause or menopause',s:'Strength and balance, and extra care for your bones if you want it'}};
 const CYC_CTX={'':'None / normal',foll:'Follicular (steady energy)',lut:'Luteal (slightly warmer / higher effort)',per:'Period (cramps or lower energy)'};
 // moves done lying on your back, or on your stomach
 const SUPINE=['yog_supine_twist','pil_hundred','pil_heel_slides','db_bench_press','bb_bench_press','db_floor_press','db_fly','db_pullover','skull_crusher','glute_bridge','single_leg_glute_bridge','lying_leg_raise','dead_bug','crunch','hollow_hold','figure_four_stretch','knee_to_chest','rec_foam_upper_back'];
@@ -68,20 +68,20 @@ const stageHold=d=>{ const T=lifeStage(d); return !!(T&&T.s==='preg'&&T.late); }
 // the reasons, for the plan and the day
 function stageWhyLines(p){ p=p||S.prof; const T=lifeStage(todayISO(),p), out=[];
   if(T&&T.s==='preg') out.push(['body', `Pregnant${T.wk!=null?`: about ${wkTxt(T.wk)}`:''}`, 'Spotter plays it safe: cardio at a pace you can talk through, no saunas, steam rooms, hot baths or cold plunges, and pelvic floor squeezes in your cool-downs.'
-    +(T.late? ' From 20 weeks, moves on your back or stomach are swapped (lying flat for long can make you lightheaded), there is no jumping, and weights stay where they are.': ' From 20 weeks, moves on your back or stomach and jumping are swapped out.')
+    +(T.late? ' From 20 weeks, exercises on your back or stomach are swapped (lying flat for long can make you lightheaded), there is no jumping, and weights stay where they are.': ' From 20 weeks, exercises on your back or stomach and jumping are swapped out.')
     +' If you trained hard before pregnancy, your provider may clear you for more.']);
   else if(T&&T.s==='post'){
     if(T.gentle) out.push(['body','Recovering after birth','Walking, gentle stretching and pelvic floor squeezes. Workouts come back once your doctor or midwife says you\'re ready.']);
     else if(T.early) out.push(['body','Building back after birth',`Workouts build back to your usual sets by 12 weeks after birth${T.ramp<1?` (about ${Math.round(T.ramp*100)}% now)`:''}. No running or jumping before then.`]);
-    else if(!T.rti) out.push(['body','Postpartum return-to-impact check','Running and jumping stay paused until you confirm you\'re symptom-free (no leaking, heaviness, or pain) in Health → Life Stage.']);
-    else out.push(['body','After birth','Symptom-free check passed — running and jumping are back. Start small and ease off if symptoms appear.']); }
+    else if(!T.rti) out.push(['body','Ready to run and jump?','Running and jumping wait until you confirm you have no leaking, heaviness or pain. It\'s in the Menu, under Limits.']);
+    else out.push(['body','After birth','No symptoms, so running and jumping are back. Start small, and ease off if any come back.']); }
   else if(T&&T.s==='meno'){
     out.push(p.bone
-      ? ['up','Menopause with bone-caution','Progressive strength training and balance work lead your plan, while loaded spinal flexion/twisting and high-impact jolts are filtered out.']
-      : ['up','Strong bones','Progressive lifting plus safe impact helps keep bones strong, and a balance move and upper-back move rotate in to keep you steady and upright.']); }
-  else if(p.bone) out.push(['up','Bone-caution active','Loaded end-range spinal flexion, twisting, and high-impact jolts are filtered out while progressive resistance keeps bones supported.']);
-  if(p.lact) out.push(['leaf','Lactation fueling buffer','Adds ~350 kcal and extra hydration to daily fueling targets and turns off calorie-deficit cutting.']);
-  if(p.cyc&&p.cycCtx&&!(T&&T.s==='preg')) out.push(['heart',`Cycle context: ${CYC_CTX[p.cycCtx]||''}`,'Effort expectations adjust gently — nothing is locked out, so train by how you feel today.']);
+      ? ['up','Menopause, with care for your bones','Strength and balance come first. Exercises that bend or twist your back under load, and hard jumps, are left out.']
+      : ['up','Strong bones','Lifting that gets heavier over time, plus some safe impact, helps keep bones strong, and balance and upper-back exercises take turns to keep you steady and upright.']); }
+  else if(p.bone) out.push(['up','Extra care for your bones','Exercises that bend or twist your back under load, and hard jumps, are left out. Strength work stays, because it supports your bones.']);
+  if(p.lact) out.push(['leaf','Extra food while breastfeeding','Adds about 350 kcal and extra water to your daily targets, and turns off eating less to lose weight.']);
+  if(p.cyc&&p.cycCtx&&!(T&&T.s==='preg')) out.push(['heart',`Your cycle: ${CYC_CTX[p.cycCtx]||''}`,'Nothing is off limits. Train by how you feel today.']);
   return out; }
 // pregnancy warning signs (ACOG): shown with the day's reasons
 const PREG_STOP='Stop and call your doctor or midwife if you have bleeding, fluid leaking, regular painful contractions, dizziness, a headache, chest pain, calf pain or swelling, shortness of breath before you start, or weakness that affects your balance.';
@@ -92,13 +92,13 @@ const stageTraits=d=>{ const T=lifeStage(d); return T&&T.s==='meno'? ['balance',
 const lifeDraft=p=>({cyc:p.cyc?1:0, cycCtx:CYC_CTX[p.cycCtx]? p.cycCtx: '', stage:p.stage||'', due:p.due||'', born:p.born||'', clear:p.clear?1:0,
   lact:p.lact?1:0, bone:p.bone?1:0, rti:{leak:p.rti&&p.rti.leak?1:0, heavy:p.rti&&p.rti.heavy?1:0, pain:p.rti&&p.rti.pain?1:0}});
 function lifeEd(L,P){ const T=lifeStage(todayISO(),L), on=(k,v)=>`aria-pressed="${L[k]===v}"`;
-  const rtiBox= L.stage==='post'&&L.clear? `<div class="rtibox"><p class="lbl">Return-to-Impact readiness check</p>
-    <p class="note sm">Confirm all three symptom-free checks before Spotter re-enables running and jumping:</p>
+  const rtiBox= L.stage==='post'&&L.clear? `<div class="rtibox"><p class="lbl">Ready to run and jump?</p>
+    <p class="note sm">Running and jumping come back once all three are true:</p>
     ${RTI_ITEMS.map(([k,txt])=>`<label class="tgl"><input type="checkbox" data-act="${P}rti" data-k="${k}"${L.rti&&L.rti[k]?' checked':''}><span><b>${esc(txt)}</b></span></label>`).join('')}
-    <p class="tfx">${rtiReady(L)? 'Symptom-free check passed — running and jumping are open (after 12 weeks).': 'Running and jumping stay paused until all three checks are symptom-free.'}</p></div>`: '';
+    <p class="tfx">${rtiReady(L)? 'No symptoms, so running and jumping are open (after 12 weeks).': 'Running and jumping wait until all three are true.'}</p></div>`: '';
   return `<p class="lbl">Menstrual cycle check-in</p><div class="seg sm cyseg" role="group" aria-label="Period check-ins"><button data-act="${P}cyc" data-v="0" ${on('cyc',0)}>Off</button><button data-act="${P}cyc" data-v="1" ${on('cyc',1)}>On</button></div>
-    <p class="note sm">${L.cyc? 'Adds low energy and cramps to “How\'s today going?” on Home, plus optional phase context below — never rigid lockouts.': 'Optional phase and symptom context that gently adjusts session effort expectations without rigid lockouts.'}</p>
-    ${L.cyc&&L.stage!=='preg'?`<p class="lbl">Current phase / symptom context<small>Optional</small></p><div class="chips sm" role="group">${Object.entries(CYC_CTX).map(([k,n])=>`<button class="chip" data-act="${P}cctx" data-v="${k}" aria-pressed="${(L.cycCtx||'')===k}">${esc(n)}</button>`).join('')}</div>`:''}
+    <p class="note sm">${L.cyc? 'Adds low energy and cramps to “How\'s today going?” on Home, and you can say where you are in your cycle below.': 'Lets you say when your period makes a day harder, so Spotter can go easier.'}</p>
+    ${L.cyc&&L.stage!=='preg'?`<p class="lbl">Where you are in your cycle<small>Optional</small></p><div class="chips sm" role="group">${Object.entries(CYC_CTX).map(([k,n])=>`<button class="chip" data-act="${P}cctx" data-v="${k}" aria-pressed="${(L.cycCtx||'')===k}">${esc(n)}</button>`).join('')}</div>`:''}
     <p class="lbl">Life stage<small>Optional</small></p>
     <div class="bigopts lstg">${Object.entries(LSTAGE).map(([k,x])=>`<button class="bopt${L.stage===k?' on':''}" data-act="${P}stg" data-v="${k}" aria-pressed="${L.stage===k}"><b>${esc(x.n)}</b><small>${esc(x.s)}</small></button>`).join('')}</div>
     ${L.stage==='preg'?`<label class="field trin">Due date<input type="date" id="${P}due" data-lfo="${P}" data-f="due" value="${esc(L.due)}"></label>
@@ -106,12 +106,12 @@ function lifeEd(L,P){ const T=lifeStage(todayISO(),L), on=(k,v)=>`aria-pressed="
       <p class="tfx warn">${ico('heart')}${esc(PREG_STOP)}</p>`:''}
     ${L.stage==='post'?`<label class="field trin">Your baby's birth date<input type="date" id="${P}born" data-lfo="${P}" data-f="born" value="${esc(L.born)}"></label>
       <p class="lbl">Cleared for exercise by your doctor or midwife?</p><div class="seg sm cyseg" role="group" aria-label="Cleared for exercise"><button data-act="${P}clr" data-v="0" ${on('clear',0)}>Not yet</button><button data-act="${P}clr" data-v="1" ${on('clear',1)}>Yes</button></div>
-      <p class="tfx">${!T? '': T.gentle? 'Gentle days for now: walking, stretching and pelvic floor squeezes.': T.early? 'Workouts build back up, with no running or jumping before 12 weeks after birth.': T.rti? 'Back to your usual plan. Start running and jumping small.': 'Workouts are back; confirm the Return-to-Impact check below to re-enable running and jumping.'}</p>${rtiBox}`:''}
-    ${L.stage==='meno'?`<p class="tfx">Progressive resistance training and balance work lead your plan to support bone density and strength.</p>`:''}
+      <p class="tfx">${!T? '': T.gentle? 'Gentle days for now: walking, stretching and pelvic floor squeezes.': T.early? 'Workouts build back up, with no running or jumping before 12 weeks after birth.': T.rti? 'Back to your usual plan. Start running and jumping small.': 'Workouts are back; answer the three questions below to bring back running and jumping.'}</p>${rtiBox}`:''}
+    ${L.stage==='meno'?`<p class="tfx">Strength training that gets heavier over time comes first, with balance work, to keep your bones and muscles strong.</p>`:''}
     ${L.stage?`<div class="lrow"><button class="btn ghost sm" data-act="${P}stg" data-v="">None of these</button></div>`:''}
-    <p class="lbl">Fueling &amp; bone protection</p>
-    <label class="tgl"><input type="checkbox" data-act="${P}lact"${L.lact?' checked':''}><span><b>Breastfeeding / Lactation fueling buffer</b><small>Adds +350 kcal and extra hydration daily, and pauses calorie-deficit cutting</small></span></label>
-    <label class="tgl"><input type="checkbox" data-act="${P}bone"${L.bone?' checked':''}><span><b>Bone-Caution / Osteopenia mode</b><small>Filters out loaded end-range spinal flexion, twisting, and high-impact jolts</small></span></label>`; }
+    <p class="lbl">Food &amp; bone protection</p>
+    <label class="tgl"><input type="checkbox" data-act="${P}lact"${L.lact?' checked':''}><span><b>Breastfeeding</b><small>Adds about 350 kcal and extra water a day, and turns off eating less to lose weight</small></span></label>
+    <label class="tgl"><input type="checkbox" data-act="${P}bone"${L.bone?' checked':''}><span><b>Extra care for low bone density</b><small>For osteopenia or osteoporosis. Leaves out hard jumps, and bending or twisting your back under load</small></span></label>`; }
 function lifeTap(L,f,t){ const v=t.dataset.v;
   if(f==='cyc') L.cyc=+v?1:0;
   else if(f==='cctx') L.cycCtx=CYC_CTX[v]? v: '';
@@ -128,7 +128,7 @@ function lifeSave(L){ const today=todayISO(); for(const d in S.progress) if(d<=t
   Object.assign(S.prof,lifeDraft(L)); GENV++; persist(); }
 function lifeLine(p){ p=p||S.prof; const T=lifeStage(todayISO(),p), a=[];
   if(T) a.push(T.s==='preg'&&T.wk!=null? `Pregnant, about ${wkTxt(T.wk)}`: T.s==='post'&&T.wk!=null? `${wkTxt(T.wk)} after birth`: LSTAGE[T.s].n);
-  if(p.lact) a.push('Lactation buffer');
-  if(p.bone) a.push('Bone-caution');
+  if(p.lact) a.push('Breastfeeding');
+  if(p.bone) a.push('Bone care');
   if(p.cyc&&!(T&&T.s==='preg')) a.push('Cycle check-ins on');
   return a.join(' · ')||'Off'; }

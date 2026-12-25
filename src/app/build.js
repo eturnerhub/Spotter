@@ -4,7 +4,7 @@
 const bBack=`<button class="backb" data-act="bhome">${ico('back')}<span>Build</span></button>`;
 function viewTrain(){ if((ui.bview||'home')!=='home') return viewBuild();
   const tab=ui.trainTab||'plan', T=(v,n)=>`<button role="tab" data-act="traintab" data-v="${v}" aria-selected="${tab===v}" aria-pressed="${tab===v}">${n}</button>`;
-  return `<div class="trnav"><div class="seg sm wrap" role="tablist" aria-label="Train sections">${T('plan','Weekly plan')}${T('try','Switch it up')}${T('lib','Exercises')}</div></div>${tab==='lib'? viewExercises(): tab==='try'? viewTrySession(): viewBuild()}`; }
+  return `<div class="trnav"><div class="seg sm wrap" role="tablist" aria-label="Train sections">${T('plan','Weekly Plan')}${T('try','Extra Workouts')}${T('lib','Exercises')}</div></div>${tab==='lib'? viewExercises(): tab==='try'? viewTrySession(): viewBuild()}`; }
 function viewBuild(){ const v=ui.bview||'home';
   if(v==='week'&&S.weeks[ui.btpl]) return buildWeek(S.weeks[ui.btpl]);
   if(v==='workout'&&S.loadouts[ui.bwo]) return buildWorkout(S.loadouts[ui.bwo]);
@@ -38,7 +38,7 @@ function unusedRow(){ const un=Object.values(S.loadouts).filter(L=>!usedIn(L.id)
    moving up, and how the plan decides. Building your own workouts is one switch away. */
 const SPLITN={auto:'Spotter picks',full:'Full body',ul:'Upper and lower',ppl:'Push, pull, legs'};
 // what each week of a block is for, in plain words
-const WAVET=['Sets start a little lower while any new lifts settle in.','Sets go up a little from last week.','The most sets of the block.','Same sets as last week, then a new block starts.'];
+const WAVET=['Fewer sets while you get used to any new lifts.','Sets go up a little from last week.','The most sets of the four weeks.','Same sets as last week, then a new block starts.'];
 /* ---------- Plan, in Spotter's hands ----------
    This week first (what's coming, one tap to open a day right there), then the panel that shapes the plan: your
    schedule, the body, every muscle with a dial, cardio and stretching. Then the block, and how the plan is built. */
@@ -94,8 +94,8 @@ function wkBody(d,its,st){ const today=todayISO();
 function blockCard(ws,W){ const nx=(W.blk+1)%2, [na,nb]=repRange('anchor','',nx), [a,b]=repRange('anchor','',W.blk%2);
   const cap= W.deload? (W.auto? 'A lighter week to recover: your sets fell short often lately.': 'A planned lighter week before the next block.')
     : WAVET[W.wib]+(W.wib===3? ` Next week the big lifts move to ${na} to ${nb} reps.`: '');
-  const wave=[0,1,2,3].map(i=>{ const h= i===3&&(S.light.every4||(W.deload&&W.wib===3))? .6: [.9,1,1.08,1.08][i]; return `<li class="${i===W.wib?'on':''}${i===3&&h<1?' lt':''}"><i style="--h:${h}"></i><span>${(i===W.wib&&W.deload)||(i===3&&h<1)?'Lighter week':i===3?'Holding strong':WAVEN[i]}</span></li>`; }).join('');
-  return sect('This block',`<div class="card"><ol class="wave" aria-label="This 4-week block">${wave}</ol><p class="note">${esc(cap)}</p></div>`,`Week ${W.wib+1} of 4. Big lifts at ${a} to ${b} reps ${W.blk%2?'for strength':'for size'}`); }
+  const wave=[0,1,2,3].map(i=>{ const h= i===3&&(S.light.every4||(W.deload&&W.wib===3))? .6: [.9,1,1.08,1.08][i]; return `<li class="${i===W.wib?'on':''}${i===3&&h<1?' lt':''}"><i style="--h:${h}"></i><span>${(i===W.wib&&W.deload)||(i===3&&h<1)?'Lighter week':i===3?'Same sets':WAVEN[i]}</span></li>`; }).join('');
+  return sect('This 4-week block',`<div class="card"><ol class="wave" aria-label="This 4-week block">${wave}</ol><p class="note">${esc(cap)}</p></div>`,`Week ${W.wib+1} of 4. Big lifts at ${a} to ${b} reps ${W.blk%2?'to build strength':'to build muscle'}`); }
 
 /* how the plan is built, behind the ? on Weekly plan: one tile per decision, a big number on each, and what decided it. Tap
    a tile for the longer story. Then the four rules every lift follows. */
@@ -105,15 +105,15 @@ function openHow(){ const ws=wkStart(todayISO()), T=autoTargets(ws), W=waveOf(ws
   const tiles=[
     ['cal',dows.length,dows.length===1?'day':'days',`${ATYPES[seq[0]]?[...new Set(seq.map(t=>ATYPES[t].n))].join(' and '):''}`,ch([`${p.mins||30} min each`,SPLITN[p.split]||'Spotter picks']),'Your days and minutes set the shape: fewer days means each workout covers more of the body. More days lets each one focus. Core has set days of its own.'],
     ['chart',T._ideal,'sets','per muscle, every week',ch([EXPS[p.exp],p.sleep==='lo'&&'Short sleep',p.stress==='hi'&&'High stress',(p.age||0)>=40&&`Age ${p.age}`,R.F.length&&'Focus areas']),'Muscle grows best on about 10 to 20 hard sets a week. Your experience, sleep, stress and age set where you start; recovery that runs short trims it.'],
-    ['up',`${a}–${b}`,'reps',W.blk%2?'on the big lifts, for strength':'on the big lifts, for size',ch([`Week ${W.wib+1} of 4`,'Changes every block']),'Blocks alternate: four weeks of moderate reps to build size, then four of heavier, lower reps to build strength. Switching keeps you improving.'],
+    ['up',`${a}–${b}`,'reps',W.blk%2?'on the big lifts, to build strength':'on the big lifts, to build muscle',ch([`Week ${W.wib+1} of 4`,'Changes every 4 weeks']),'It switches every four weeks: moderate reps to build muscle, then heavier weights and fewer reps to build strength. Switching keeps you improving.'],
     ['heart',C.wk,'min',`cardio a week`,ch([C.fatJob?'Fat to lose':'Heart health',p.move==='sit'&&'Desk days',p.cardio&&p.cardio!=='auto'&&`Set to ${CARDS[p.cardio].toLowerCase()}`]),C.fatJob?'With fat to lose, cardio burns energy your lifting doesn\'t. Short bursts or steady work at the end of a workout, and easy walks on rest days.':'You\'re lean, so cardio stays short: enough for your heart without eating into the energy that builds muscle.'],
     ['moon',`${Math.round(R.rec*100)}%`,'','recovery',ch([SLEEPS[p.sleep],STRESS[p.stress]&&`${STRESS[p.stress]} stress`]),'Muscle is built while you recover. Sleep and stress set how much training your body can bounce back from, and the sets follow.'],
-    ['body',pos?swapped:'All',pos?'moves':'',pos?'swapped for positions you can reach':'positions open',ch(Object.keys(POS).filter(k=>mobOf(null,k)&&mobOf(null,k)!=='ok').map(k=>`${POS[k].n}: ${mobOf(null,k)}`)),pos?'Moves that need a position you can\'t get into yet wait, and stretches or strength work build toward it. Spotter asks you to check again every three weeks.':'You can get into every position, so every move is open. Check How you move in Profile if that changes.'],
-    ['swap',adj,adj===1?'change':'changes','you made',ch([prioMs(ws).length&&'Muscle focus',prefNo().length&&'Moves set aside',Object.keys((S.pref||{}).like||{}).length&&'Favorites']),'Your focus, favorites and set-aside moves go into every workout Spotter builds.']];
+    ['body',pos?swapped:'All',pos?'exercises':'',pos?'swapped for positions you can reach':'positions you can reach',ch(Object.keys(POS).filter(k=>mobOf(null,k)&&mobOf(null,k)!=='ok').map(k=>`${POS[k].n}: ${mobOf(null,k)}`)),pos?'Exercises that need a position you can\'t get into yet wait, and stretches or strength work build toward it. Spotter asks you to check again every three weeks.':'You can get into every position, so every exercise is open. Update your Mobility Check in Profile if that changes.'],
+    ['swap',adj,adj===1?'change':'changes','you made',ch([prioMs(ws).length&&'Muscle focus',prefNo().length&&'Exercises left out',Object.keys((S.pref||{}).like||{}).length&&'Favorites']),'Your focus, your favorites and the exercises you left out shape every workout Spotter builds.']];
   const tile=([ic,big,unit,lab,chips,more])=>`<details class="ht"><summary><span class="hti">${ico(ic)}</span><span class="htv"><b>${esc(String(big))}</b>${unit?`<span>${esc(unit)}</span>`:''}</span><span class="htl">${esc(lab)}</span>${chips?`<span class="htc">${chips}</span>`:''}</summary><p>${esc(more)}</p></details>`;
-  const rules=[['up','Top of the range','Heavier next time'],['check','Inside the range','One more rep'],['down','Fell short','A step lighter'],['restart','Stuck three times','A fresh variation']];
+  const rules=[['up','Top of the range','Heavier next time'],['check','Inside the range','One more rep'],['down','Fell short','A step lighter'],['restart','Stuck three times','A different exercise']];
   openSheet(`<div class="shh"><h2>How your plan works</h2><button class="btn ghost sm" data-act="close">Close</button></div>
-    <p class="note">Spotter builds each workout fresh from your logged sets, your recovery, your time and your equipment. Tap a tile for the story behind it.</p>
+    <p class="note">Spotter builds each workout fresh from your logged sets, your recovery, your time and your equipment. Tap a tile to see why.</p>
     <div class="howc"><div class="htg">${tiles.map(tile).join('')}</div><h4 class="hrh">Every lift, every session</h4><ul class="hrules">${rules.map(([ic,a2,b2])=>`<li><span class="hti">${ico(ic)}</span><b>${a2}</b><span>${b2}</span></li>`).join('')}</ul></div>`); }
 
 /* one muscle's week, drawn: how far along it is, which days it works, which moves do it, and a dial for more or less.
@@ -193,7 +193,7 @@ function buildWorkout(L){ ui.bwo=L.id; const u=usedIn(L.id), v=loVol(L.items.fil
   return `<header class="phd bhd">${bBack}<div class="wname k-${k}"><span class="kb">${esc(initials(L.name))}</span><input class="tname" data-act="woname" data-lo="${L.id}" value="${esc(L.name)}" maxlength="24" aria-label="Workout name"></div>
       <div class="lom"><span class="xc">${plural(L.items.filter(x=>!exOf(x).warm).length,'exercise')}</span><span class="xc">about ${fullMins(L.items)} min</span>${u.map(x=>`<span class="xc">${esc(x.T.name)}: ${x.d.join(', ')}</span>`).join('')||'<span class="xc set">not in a week yet</span>'}</div></header>
     <div class="cols"><div>
-      <section class="card">${ttl('list','Exercises','plain','Tap one to change sets, reps, weight or the move')}
+      <section class="card">${ttl('list','Exercises','plain','Tap one to change its sets, reps or weight, or swap it')}
         ${L.items.length?`<ol class="xlist">${L.items.map(it=>`<li><button class="xrow" data-act="editex" data-lo="${L.id}" data-id="${it.id}">${exLine(it)}</button></li>`).join('')}</ol>`:'<p class="note">Empty so far.</p>'}
         <p class="note blkn">${ico('heart')}<span>Each day also gets a warm-up before these, and cardio and a cool-down after, picked for the muscles it works and for you.</span></p>
         <div class="lrow"><button class="btn go" data-act="pick" data-lo="${L.id}">${ico('plus')}Add exercise</button></div></section>
@@ -229,7 +229,7 @@ function swapList(L,rows){ const R=rows.filter(r=>!r.warm), sw=R.filter(r=>r.pic
     ${kept.filter(r=>r.key===op).map(r=>`<div class="vopen"><small>Swap ${nm(r.it.ex)} for</small>${chips(r)}</div>`).join('')}</div>`:''}</div>`; }
 // two weeks (or workouts) side by side, muscle by muscle
 function compareCard(a,b,la,lb){ const ms=MAIN, sc=Math.max(4,...ms.map(m=>Math.max(a[m]||0,b[m]||0)))*1.05, close=ms.filter(m=>Math.abs((a[m]||0)-(b[m]||0))<=Math.max(1.5,(a[m]||0)*.25)).length;
-  return `<div class="cmp"><div class="ins ${close>=11?'good':''}">${ico(close>=11?'check':'spark')}<div><b>${close} of 12 muscles get about the same work</b><span>${close>=11?'Different exercises, same coverage.':'Swap a move back, or pick a different one, to bring the rest closer.'}</span></div></div>
+  return `<div class="cmp"><div class="ins ${close>=11?'good':''}">${ico(close>=11?'check':'spark')}<div><b>${close} of 12 muscles get about the same work</b><span>${close>=11?'Different exercises, same coverage.':'Swap an exercise back, or pick a different one, to bring the rest closer.'}</span></div></div>
     <div class="cleg"><span class="ca">${esc(la)}</span><span class="cb">${esc(lb)}</span></div>
     <ul class="cbars">${ms.map(m=>`<li class="g-${GRP(m)}"><span class="mn"><span class="gd g-${GRP(m)}"></span>${esc(mName(m))}</span><span class="cbx"><i class="a" style="width:${Math.min(100,(a[m]||0)/sc*100)}%"></i><i class="b" style="width:${Math.min(100,(b[m]||0)/sc*100)}%"></i></span><b>${fmt(a[m]||0)}<small>${fmt(b[m]||0)}</small></b></li>`).join('')}</ul></div>`; }
 

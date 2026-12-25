@@ -6,7 +6,7 @@
 
    ui.nav holds the pages under the one you're on, with how far down each was scrolled. Every page also adds one step to the
    browser's history, so the phone's own back swipe does what the back button does. */
-const PAGE_N={loadouts:'Equipment & Loadouts',sched:'Weekly Schedule & Mode',focus:'Focus & Variety',profile:'Fitness Profile',safety:'Limits, Age & Adaptive Modes',looks:'Appearance & Unlocks',prefs:'Display & Coaching Preferences',data:'Data, Backups & Restore',about:'About & Wellness Disclaimer'};
+const PAGE_N={loadouts:'Equipment',sched:'Weekly Schedule & Mode',focus:'Focus & Variety',profile:'Fitness Profile',safety:'Limits, Age & Adaptive Modes',looks:'Appearance & Unlocks',prefs:'Display & Coaching Preferences',data:'Data, Backups & Restore',about:'About & Wellness Disclaimer'};
 const MENU_PAGES=[...Object.keys(PAGE_N),'sub'];
 // what a back button calls the page it goes to
 const BACK_N={today:'Home',plan:'Train',exercises:'Exercises',progress:'Health',builder:'Train',menu:'Menu',loadouts:'Equipment',sched:'Schedule',focus:'Focus',profile:'Profile',safety:'Limits',looks:'Looks',prefs:'Preferences',data:'Backups',about:'About',sub:'Back'};
@@ -26,7 +26,7 @@ function navSync(){ if(NAV.busy) return; const n=ui.nav.length;
   catch(e){ NAV.p=n; } }
 function openPage(v,sub){ if(v!=='sub'&&!PAGE_N[v]) return; if(!$('#sheet').hidden) closeAll(); if(HERO&&HERO.sel()) HERO.choose(null);
   if(v===ui.view&&v!=='sub'){ render(); return; }
-  if(v==='loadouts'){ ui.loSel=gearOf(ui.date).id; ui.loDb=false; }
+  if(v==='loadouts'){ ui.loSel=gearOf(ui.date).id; eqReset(); }
   ui.nav.push({v:ui.view,sub:ui.sub||0,top:scrollY}); ui.view=v; ui.sub=v==='sub'? sub: 0; ui.live=null; navSync(); ui.pgIn=1; render(); scrollTo(0,0);
   const b=$('#main .backb'); b&&b.focus({preventScroll:true}); }
 // back n pages (one, unless said), to where you were on that page
@@ -55,14 +55,14 @@ function viewSub(){ const q=SUBS.get(ui.sub); if(!q) return ''; let h=q.html; if
 
 function viewMenu(){ const g=gearOf(todayISO()), M=appView().menu, L=look(), lim=(S.prof.limits||[]).length;
   const row=(v,ic,sub)=>`<button class="zrow prow" data-act="page" data-v="${v}"><span class="pic">${ico(ic)}</span><span class="zi"><b>${esc(PAGE_N[v])}</b><small>${esc(sub)}</small></span><i class="chev" aria-hidden="true">›</i></button>`;
-  const safe=[lim? plural(lim,'joint')+' to look after': '',inclusiveLine()!=='Standard'? inclusiveLine(): '',lifeLine()!=='Off'? lifeLine(): ''].filter(Boolean).join(', ')||'Nothing to look after';
+  const safe=[lim? 'Easy on '+plural(lim,'joint'): '',inclusiveLine()!=='Standard'? inclusiveLine(): '',lifeLine()!=='Off'? lifeLine(): ''].filter(Boolean).join(', ')||'No limits set';
   return `<header class="phd"><h1>Menu</h1></header>
     <div class="cols mnu"><div>
       ${sect('Plan &amp; focus',rowsCard(M.training? row('loadouts','db',`${g.name}, ${plural(Object.keys(S.gear.sets).length,'place')}`): '', M.training? row('sched','cal',AUTO()? `${plural(trainDows().length,'day')} a week, ${S.prof.mins||30} min`: 'Your own workouts'): '', row('focus','spark',M.training? `${PFOCUS[pfocusOf(S.prof)].n}, ${VARIETY[varietyOf(S.prof)].n.toLowerCase()} variety`: APPFOCI[appView().focus])))}
       ${sect('Profile &amp; safety',rowsCard(row('profile','user',`${hTxt(S.body.hIn)}, ${fmt(toU(S.body.lb))} ${unit()}`), row('safety','heart',safe)))}</div>
-    <div>${sect('App settings',rowsCard(row('looks','flame',`${LOOKS.theme[L.theme]}, ${Object.keys(S.appearance.earned).length} of ${Object.keys(LOOK_NEEDS).length} open`), row('prefs','gear',`${S.unit==='kg'?'Kilograms':'Pounds'}, rest, sounds`), row('data','list','Save a backup, or bring one back'), row('about','leaf','General wellness, not medical advice')))}</div></div>`; }
+    <div>${sect('App settings',rowsCard(row('looks','flame',`${LOOKS.theme[L.theme]}, ${Object.keys(S.appearance.earned).length} of ${Object.keys(LOOK_NEEDS).length} unlocked`), row('prefs','gear',`${S.unit==='kg'?'Kilograms':'Pounds'}, rest, sounds`), row('data','list','Save a backup, or bring one back'), row('about','leaf','General wellness, not medical advice')))}</div></div>`; }
 
-const APPFOCUS_S={both:'Workouts and food, side by side', workout:'No food anywhere, just weigh-ins', diet:'Calories, macros and weight', lifting_light_fuel:'Workouts, plus calories and protein on one line'};
+const APPFOCUS_S={both:'Workouts and food, side by side', workout:'No food screens, just weigh-ins', diet:'Food, calories and weight', lifting_light_fuel:'Workouts, plus calories and protein on one line'};
 /* Your week: which days you train and how they're split, picked in one place. Each day is its own button and says what it trains.
    Its dots are push, pull, legs and core, always in that order, so a row of them reads straight across the week, and the line
    below only has to count them. The first three follow the kind of day; core has days of its own (coreDow, auto.js). The split
@@ -102,31 +102,31 @@ function viewFocus(){ editStart(); ui.pq='train'; const M=appView().menu, T=trai
   if(!M.training) return `${pgHead(PAGE_N.focus)}<div class="pgb one">${use}</div>${impactBar()}`;
   const E=trainEdParts(T,'pd');
   return `${pgHead(PAGE_N.focus)}<div class="pgb cols"><div>
-    ${sect('Primary focus',`<div class="card pgc">${E.focus}</div>`,'Puts the best matches first. Every safe move stays open')}
+    ${sect('Primary focus',`<div class="card pgc">${E.focus}</div>`,'Puts the best matches first. Every safe exercise stays open')}
     ${sect('Variety',`<div class="card pgc">${E.variety}</div>`)}
     ${sect('Sports and hobbies',`<div class="card pgc">${E.sports}</div>`,'Optional. Spotter protects the days you play')}</div>
   <div>
-    ${sect('What else shapes it',rowsCard(chevRow('data-act="pq" data-q="focus"','Areas to bring up',pqVal('focus')), chevRow('data-act="kindopen"','Coaching style',KINDS[kindOf()].n), chevRow('data-act="lifeopen"','Your daily life',`${lifeOf()} of 10: ${lifeBand(lifeOf()).n}`)))}
+    ${sect('More plan settings',rowsCard(chevRow('data-act="pq" data-q="focus"','Muscles to focus on',pqVal('focus')), chevRow('data-act="kindopen"','Coaching style',KINDS[kindOf()].n), chevRow('data-act="lifeopen"','Daily activity level',`${lifeOf()} of 10: ${lifeBand(lifeOf()).n}`)))}
     ${use}</div></div>${impactBar()}`; }
 function viewSafety(){ editStart(); const p=S.prof, age=+p.age||0, teenAuto=age>=13&&age<=17, tOn=teenOn(p), sOn=seniorOn(p), ad=adaptOf(p), side=p.adaptSide==='l'?'l':'r', box=h=>`<div class="card pgc">${h}</div>`;
   return `${pgHead(PAGE_N.safety)}<div class="pgb cols"><div>
-    ${sect('What to look after',rowsCard(pqRow('limits'),chevRow('data-act="stageopen"','Women\'s health and life stage',lifeLine())),'Safe swaps happen on their own')}
+    ${sect('Limits and life stage',rowsCard(pqRow('limits'),chevRow('data-act="stageopen"','Women\'s health and life stage',lifeLine())),'Safe swaps happen on their own')}
     ${sect('Age',box(`<label class="tgl"><input type="checkbox" data-act="teenmode"${tOn?' checked':''}${teenAuto?' disabled':''}><span><b>Teen Mode (ages 13 to 17)</b><small>${teenAuto?'On for your age. ':''}Technique first, 8 to 15 reps, and food for growing. No weight-loss targets.</small></span></label>
       <label class="tgl"><input type="checkbox" data-act="seniormode"${sOn?' checked':''}><span><b>Senior Mode (60 and up, or your choice)</b><small>Slower tempo, longer warm-ups and a little balance work. Your experience still counts.</small></span></label>`))}</div>
   <div>
-    ${sect('Adaptive training',box(`<div class="chips sm" role="group" aria-label="Adaptive mode">${Object.entries(ADAPT_N).map(([k,n])=>`<button class="chip" data-act="adaptset" data-v="${k}" aria-pressed="${ad===k}">${esc(n)}</button>`).join('')}</div>
+    ${sect('Adaptive modes',box(`<div class="chips sm" role="group" aria-label="Adaptive mode">${Object.entries(ADAPT_N).map(([k,n])=>`<button class="chip" data-act="adaptset" data-v="${k}" aria-pressed="${ad===k}">${esc(n)}</button>`).join('')}</div>
       ${ad==='seated'?'<p class="note sm">Upper body and core from a seat. Weekly targets follow, so your legs never show as behind.</p>':''}
-      ${ad==='one_arm'||ad==='one_leg'?`<div class="setl"><span>Training side<small>One-sided moves log as a single side</small></span><div class="seg sm" role="group" aria-label="Training side"><button data-act="adaptside" data-v="l" aria-pressed="${side==='l'}">Left</button><button data-act="adaptside" data-v="r" aria-pressed="${side==='r'}">Right</button></div></div>`:''}`))}
-    ${sect('Impact',box(`<label class="tgl"><input type="checkbox" data-act="impactov"${p.impactOv?' checked':''}><span><b>Allow jumps and higher-impact cardio</b><small>Instead of the joint-friendly default. Knee, back and bone limits still apply.</small></span></label>`))}</div></div>${impactBar()}`; }
+      ${ad==='one_arm'||ad==='one_leg'?`<div class="setl"><span>Training side<small>One-sided exercises log as a single side</small></span><div class="seg sm" role="group" aria-label="Training side"><button data-act="adaptside" data-v="l" aria-pressed="${side==='l'}">Left</button><button data-act="adaptside" data-v="r" aria-pressed="${side==='r'}">Right</button></div></div>`:''}`))}
+    ${sect('Jumps and high impact',box(`<label class="tgl"><input type="checkbox" data-act="impactov"${p.impactOv?' checked':''}><span><b>Allow jumps and higher-impact cardio</b><small>Instead of the joint-friendly default. Knee, back and bone limits still apply.</small></span></label>`))}</div></div>${impactBar()}`; }
 function viewPrefs(){ const box=h=>`<div class="card pgc">${h}</div>`;
   return `${pgHead(PAGE_N.prefs)}<div class="pgb cols"><div>
     ${sect('Workouts',box(`<div class="setl"><span>Units</span><div class="seg sm" role="group" aria-label="Units"><button data-act="unit" data-v="lb" aria-pressed="${S.unit==='lb'}">lb</button><button data-act="unit" data-v="kg" aria-pressed="${S.unit==='kg'}">kg</button></div></div>
-      <div class="setl"><span>Rest between sets<small>Big lifts about ${restSec({m:{quads:1,glutes:1},type:'reps'})} sec, smaller moves about ${restSec({m:{biceps:1},type:'reps'})}</small></span><span class="stepper"><button data-act="rest" data-d="-15" aria-label="Less rest">${PM(-1)}</button><output>${restLab()}</output><button data-act="rest" data-d="15" aria-label="More rest">${PM(1)}</button></span></div>
+      <div class="setl"><span>Rest between sets<small>Big lifts about ${restSec({m:{quads:1,glutes:1},type:'reps'})} sec, smaller exercises about ${restSec({m:{biceps:1},type:'reps'})}</small></span><span class="stepper"><button data-act="rest" data-d="-15" aria-label="Less rest">${PM(-1)}</button><output>${restLab()}</output><button data-act="rest" data-d="15" aria-label="More rest">${PM(1)}</button></span></div>
       <label class="tgl"><input type="checkbox" data-act="sound"${S.sound?' checked':''}><span><b>Sounds</b><small>Countdowns, rest and side changes</small></span></label>`))}</div>
   <div>
-    ${sect('Estimates and ideas',box(`${teenOn()? '': `<label class="tgl"><input type="checkbox" data-act="calest"${S.prof.showCalorieEstimates!==0?' checked':''}><span><b>Calorie estimates</b><small>From your weight and working time</small></span></label>`}
-      <label class="tgl"><input type="checkbox" data-act="geartips"${S.prof.showGearTips!==0?' checked':''}><span><b>Gear ideas</b><small>One at a time, only when it would really help</small></span></label>`))}
-    ${sect('Start over',rowsCard(chevRow('data-act="resetup"','Run setup again','Your logged workouts stay')))}</div></div>`; }
+    ${sect(teenOn()? 'Equipment ideas': 'Calorie estimates and equipment ideas',box(`${teenOn()? '': `<label class="tgl"><input type="checkbox" data-act="calest"${S.prof.showCalorieEstimates!==0?' checked':''}><span><b>Calorie estimates</b><small>From your weight and working time</small></span></label>`}
+      <label class="tgl"><input type="checkbox" data-act="geartips"${S.prof.showGearTips!==0?' checked':''}><span><b>Equipment ideas</b><small>One at a time, only when it would really help</small></span></label>`))}
+    ${sect('Setup',rowsCard(chevRow('data-act="resetup"','Run setup again','Your logged workouts stay')))}</div></div>`; }
 function viewData(){ const n=Object.keys(S.progress).filter(d=>logCount(S.progress[d])).length;
   return `${pgHead(PAGE_N.data)}<div class="pgb one">
     ${sect('On this device',`<div class="card pgc"><p class="pgn"><b>${n}</b><span>${n===1?'logged workout':'logged workouts'}</span></p><p class="note">${esc(syncMsg)}</p><p class="note sm">Spotter has no server and no account. Save a backup file before you clear your browser or move to a new phone.</p></div>`)}
@@ -151,7 +151,7 @@ function viewProfile(){ const p=S.prof, b=S.body, fig=BUILD.f?'f':'m', zone=(h,s
       <div class="setl"><span>3D figure<small>Here and in every exercise</small></span><div class="seg sm" role="group" aria-label="3D figure">${[['m','Male'],['f','Female']].map(([k,n])=>`<button data-act="figset" data-v="${k}" aria-pressed="${fig===k}">${n}</button>`).join('')}</div></div></div></section>
     ${sect('Your build',buildCard(),'Change anything and the figure follows')}</div>
   <div>
-    ${zone('Where you\'re starting','Picks your version of each move',['exp','push','pull','jog'])}
-    ${zone('How you move','Picks moves you can get into today',['hinge','squat','ovh','tight'])}
+    ${zone('Fitness Baseline','Picks your version of each exercise',['exp','push','pull','jog'])}
+    ${zone('Mobility Check','Picks exercises you can get into today',['hinge','squat','ovh','tight'])}
     ${zone('Recovery','Sets how much training you can bounce back from',['sleep','stress','eat','pro'])}
     ${AUTO()? '': coachWhyCard()}</div></div>`; }

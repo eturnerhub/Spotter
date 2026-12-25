@@ -140,7 +140,7 @@ function foldRow(d){ const f=S.fold[d]; if(!f) return null; const items=itemsFor
   const trimmed=Object.keys(f.prev).some(id=>!f.add.some(a=>a.id===id)), dropped=Object.keys(f.prev).filter(id=>((S.mods[d]||{})[id]||{}).skip).length, ar=f.areas.slice(0,3), one=ar.length===1&&!/s$/.test(ar[0]), first=f.from[0], L=planOf(first).L;
   const h= f.kind==='catch'? `Catching up on ${listJoin(f.from.map(dayName))}`: `${dayName(first)}'s ${L?L.name:'workout'}, added to this one`;
   const what= !names.length? `${when} already covers what ${f.kind==='catch'?'those days':dayName(first)} would have trained, so nothing extra is needed.`
-    : f.kind==='catch'? `${when} covers what fell furthest behind${ar.length?`: your ${listJoin(ar)}`:''}. ${cap1(plural(names.length,'move'))} ${names.length===1?'is':'are'} added, marked in the list below.`
+    : f.kind==='catch'? `${when} covers what you missed most${ar.length?`: your ${listJoin(ar)}`:''}. ${cap1(plural(names.length,'exercise'))} ${names.length===1?'is':'are'} added, marked in the list below.`
     : `${cap1(listJoin(names))} ${names.length===1?'is':'are'} added from ${dayName(first)}${ar.length?`, so your ${listJoin(ar)} still ${one?'gets':'get'} worked this week`:''}.`;
   const tl= names.length? (trimmed? ` ${dropped?'A few other sets were trimmed or skipped':'A few sets elsewhere were trimmed'} to keep it about ${minsOf(items)} min.`: ` About ${minsOf(items)} min in all.`): '';
   return {tag:'Missed workout', tone:'miss', h, t:what+tl, btn:`<div class="lrow"><button class="btn ghost" data-act="unfold" data-d2="${d}">Keep ${today?'today':dayName(d)} as planned</button></div>`}; }
@@ -148,15 +148,15 @@ function foldRow(d){ const f=S.fold[d]; if(!f) return null; const items=itemsFor
 function movedRow(d){ const to=S.missed[d]; if(!to) return null; const f=S.fold[to], L=planOf(to).L, whole=mvOf(to);
   if(whole) return {tag:'Missed workout', tone:'miss', h: hasWork(to)? `Made up on ${dayName(to)}`: `Moved to ${dayName(to)}`, t: hasWork(to)? 'The whole workout moved to the rest day after it.': `${dayName(to)} was a rest day, so the whole workout moved there.`,
     btn:`<div class="lrow"><button class="btn mint" data-date="${to}">See ${dayName(to)}</button></div>`};
-  return {tag:'Missed workout', tone:'miss', h:`Moved to ${dayName(to)}`, t: f&&f.kind==='catch'? `${dayName(to)} is a catch-up day that covers this workout's key moves.`: `This workout's key moves were added to ${dayName(to)}'s ${L?L.name:'workout'}.`,
+  return {tag:'Missed workout', tone:'miss', h:`Moved to ${dayName(to)}`, t: f&&f.kind==='catch'? `${dayName(to)} is a catch-up day that covers this workout's main exercises.`: `This workout's main exercises were added to ${dayName(to)}'s ${L?L.name:'workout'}.`,
     btn:`<div class="lrow"><button class="btn mint" data-date="${to}">See ${dayName(to)}</button></div>`}; }
 // where a moved workout came from, shown on the day it moved to (in the hero, so it's seen before anything else)
 function movedHere(d){ const from=mvOf(d); if(!from||hasWork(d)||d<todayISO()) return '';
   return `<div class="hmv">${ico('fwd')}<span><b>Moved here from ${esc(dayName(from))}</b><small>You missed it, and ${d===todayISO()?'today':dayName(d)} was a rest day, so nothing gets skipped.</small></span><button class="btn xs ghost" data-act="mvrest" data-d2="${d}">Rest instead</button></div>`; }
 // a rest day kept after a missed workout was moved to it: where the work goes, and a way to take the workout back
 function restKept(d){ const from=mvNo(d); if(!from||d<todayISO()) return '';
-  return `<div class="hmv">${ico('fwd')}<span><b>${esc(dayName(from))}'s workout goes into your next ones</b><small>${AUTO()? 'Its sets are spread over the workouts left, so the week still adds up.': 'Its key moves are added to your next workout.'}</small></span><button class="btn xs ghost" data-act="mvback" data-d2="${d}">Do it today</button></div>`; }
+  return `<div class="hmv">${ico('fwd')}<span><b>${esc(dayName(from))}'s workout goes into your next ones</b><small>${AUTO()? 'Its sets are spread over the workouts left, so the week still adds up.': 'Its main exercises are added to your next workout.'}</small></span><button class="btn xs ghost" data-act="mvback" data-d2="${d}">Do it today</button></div>`; }
 // a heads-up on a rest day when missed work is waiting for the next workout
 function foldAhead(d){ for(let k=1;k<=3;k++){ const t=addD(d,k), f=S.fold[t]; if(!f) continue;
     return {tag:'Coming up', tone:'miss', h: f.kind==='catch'? `${dayName(t)} is a catch-up day.`: `${dayName(f.from[0])}'s workout moves to ${dayName(t)}.`,
-      t: f.kind==='catch'? `It covers the key moves from ${listJoin(f.from.map(dayName))}.`: `Its key moves are added to ${dayName(t)}'s session, so nothing gets skipped.`}; } return null; }
+      t: f.kind==='catch'? `It covers the main exercises from ${listJoin(f.from.map(dayName))}.`: `Its main exercises are added to ${dayName(t)}'s session, so nothing gets skipped.`}; } return null; }

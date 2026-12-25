@@ -21,8 +21,7 @@ function planCopy(st){ const o=Object.assign({},st); for(const k of PLAN_KEYS) i
 function patchPlan(st,patch){ const o=planCopy(st), P=Object.assign({},patch), p=o.prof;
   for(const k of PROF_PATCH) if(P[k]!==undefined) p[k]=clone(P[k]); if(P.prof) Object.assign(p,clone(P.prof));
   if(Array.isArray(P.dow)) p.dow=P.dow.slice(); else if(P.days) p.dow=DAYMAP[Math.max(1,Math.min(7,Math.round(P.days)))].slice();
-  if(P.gear){ const id=P.gear.id||o.gear.def, g=o.gear.sets[id]; if(g){ const T=v=>({dataset:{v}});
-    for(const k of P.gear.add||[]) if(!hasEq(g,k)) slotEdit(g,'tog',T(k)); for(const k of P.gear.remove||[]) if(hasEq(g,k)) slotEdit(g,'tog',T(k));
+  if(P.gear){ const id=P.gear.id||o.gear.def, g=o.gear.sets[id]; if(g){ for(const k of P.gear.add||[]) gearPut(g,k,true); for(const k of P.gear.remove||[]) gearPut(g,k,false);
     if(P.gear.db){ g.db=P.gear.db.slice().sort((a,b)=>a-b); g.has.db=1; } if(P.gear.one) g.one=P.gear.one.slice(); o.gear.sets[id]=cleanGearSet(id,g); } }
   // (your data is cleaned as a whole when it's saved; here only the parts that changed, with no history to read through)
   const c=sanitize({loadouts:{},prof:p,body:o.body,gear:o.gear,light:o.light,since:o.since}); o.prof=c.prof; o.gear=c.gear;
@@ -36,22 +35,22 @@ function planAhead(o){ return withState(o,()=>{ const t=todayISO(), days=[], vol
   for(let i=hasWork(t)?1:0, n=0;n<7;i++,n++){ const d=addD(t,i), L=planOf(d).L; if(!L||L.rec) continue; const items=itemsFor(d), lift=items.filter(x=>partOf(exOf(x))==='main'&&!exOf(x).nc&&!x.primer); if(!items.length) continue;
     const m=minsOf(items); mins+=m; days.push({d,name:L.name,mins:m,lift:lift.map(x=>x.ex),sets:lift.reduce((a,x)=>a+x.sets,0)}); for(const x of lift) addVol(vol,x,1); }
   const ws=wkStart(t), T=AUTO()? autoTargets(ws): {}, g=gearOf(t); return {days,vol,mins:days.length? Math.round(mins/days.length): 0,cap:(o.prof.mins||30)+(T._addMin||0),lim:limSet(t),g,unl:unlocks(g),cardio:RX().cardio.wk,auto:AUTO()}; }); }
-const gearPieces=(a,b)=>EQUIP.map(x=>x[0]).filter(k=>k!=='machines'&&hasEq(b,k)&&!hasEq(a,k));
-const usesPiece=(ex,k)=>{ const n=NEED[ex]||{}, al=EQ_ALIAS.find(a=>a.includes(k))||[k]; return (n.need||[]).flat().concat(n.load||[]).some(q=>al.includes(q)||{bb:'barbell',ez:'ez_bar',kb:'kettlebell',stack:'cable'}[q]===k); };
+const gearPieces=(a,b)=>Object.keys(GEAR).filter(k=>hasEq(b,k)&&!hasEq(a,k));
+const usesPiece=(ex,k)=>{ const n=NEED[ex]||{}, b=baseEq(k); return (n.need||[]).flat().some(q=>baseEq(q)===b)||{bb:'barbell',ez:'ez_bar',trap:'trap_bar',kb:'kettlebell',stack:'cable',db:'db',smith:'smith'}[n.load]===b; };
 // why one move replaced another, in a few words
 function swapWhy(from,to,A,B,x){ const P=x.patch, low=pieceName;
-  if(!avail(from,B.g)){ const k=x.lost.find(q=>usesPiece(from,q)); return k? `Needs the ${low(k)}`: x.dbCh? 'Needs a weight you don\'t have here': 'Needs gear you don\'t have here'; }
+  if(!avail(from,B.g)){ const k=x.lost.find(q=>usesPiece(from,q)); return k? `Needs the ${low(k)}`: x.dbCh? 'Needs a weight you don\'t have here': 'Needs equipment you don\'t have here'; }
   { const k=x.got.find(q=>usesPiece(to,q)&&!avail(to,A.g)); if(k) return `Uses your ${low(k)}`; }
   if(B.lim.has(from)&&!A.lim.has(from)){ const l=x.lims.find(q=>LIMITS[q]); return l? `Easier on your ${LIMITS[l].n.toLowerCase()}`: 'Easier on your joints'; }
   if(x.focus.length&&x.focus.some(m=>(EX[to].m[m]||0)>(EX[from].m[m]||0))) return `More for your ${mLow(x.focus.find(m=>(EX[to].m[m]||0)>(EX[from].m[m]||0)))}`;
   if(P.musclePriority||P.priorityTime) return 'Makes room for your focus';
   if(P.sports||P.disc) return x.sport? `Helps with ${x.sport}`: 'Fits what you train for';
   if(P.life!=null||P.lifeT) return 'Fits the days you have';
-  if(P.variety) return {explorer:'Something fresh',focused:'Sticks with what you know',balanced:'A steadier mix'}[x.st.prof.variety]||'A steadier mix';
+  if(P.variety) return {explorer:'Exercises change more often',focused:'Exercises stay the same longer',balanced:'Fits medium variety'}[x.st.prof.variety]||'Fits medium variety';
   if(P.pfocus) return `Fits a ${PFOCUS[x.st.prof.pfocus].n.toLowerCase()} focus`;
   if(P.mins) return `Fits ${x.st.prof.mins} minutes`;
   if(P.dow||P.days||P.split) return 'Fits the new week';
-  return x.got.length||x.dbCh? 'A better fit for your gear': 'Fits the new plan'; }
+  return x.got.length||x.dbCh? 'A better match for your equipment': 'Fits the new plan'; }
 const previewPlanImpact=(state,patch)=> planDiff(state,patchPlan(state,patch||{}),patch||{});
 // two states compared. patch says what changed between them, for the reasons
 function planDiff(state,next,patch){ const st0=freshAhead(planCopy(state)), st1=freshAhead(planCopy(next)), A=planAhead(st0), B=planAhead(st1);
@@ -75,7 +74,7 @@ function planDiff(state,next,patch){ const st0=freshAhead(planCopy(state)), st1=
   // the plain pills: what you gain, what gives a little
   const gains=[], tradeoffs=[], S5=v=>Math.round(v);
   if(dB!==dA){ const n=Math.abs(dB-dA); (dB>dA? gains: tradeoffs).push(dB>dA? `${n} more training ${n===1?'day':'days'}`: `${n} fewer training ${n===1?'day':'days'}`); (dB>dA? tradeoffs: gains).push(dB>dA? `${n} fewer rest ${n===1?'day':'days'}`: `${n} more rest ${n===1?'day':'days'}`); }
-  if(B.unl!==A.unl) (B.unl>A.unl? gains: tradeoffs).push(`${Math.abs(B.unl-A.unl)} ${B.unl>A.unl?'more':'fewer'} moves to pick from`);
+  if(B.unl!==A.unl) (B.unl>A.unl? gains: tradeoffs).push(`${Math.abs(B.unl-A.unl)} ${B.unl>A.unl?'more':'fewer'} exercises to pick from`);
   if(x.lims.length) gains.push(`Easier on your ${listJoin(x.lims.slice(0,2).map(l=>LIMITS[l].n.toLowerCase()))}`);
   const dv=MAIN.concat(Object.keys(MINOR)).map(m=>[m,S5((B.vol[m]||0)-(A.vol[m]||0))]).filter(([m,v])=>Math.abs(v)>=2&&(MAIN.includes(m)||x.focus.includes(m))).sort((a,b)=>(x.focus.includes(b[0])-x.focus.includes(a[0]))||Math.abs(b[1])-Math.abs(a[1]));
   for(const [m,v] of dv.filter(q=>q[1]>0).slice(0,2)) gains.push(`${v} more sets a week for ${mLow(m)}`); for(const [m,v] of dv.filter(q=>q[1]<0).slice(0,2)) tradeoffs.push(`${-v} fewer sets a week for ${mLow(m)}`);

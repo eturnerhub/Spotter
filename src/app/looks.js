@@ -9,7 +9,7 @@ const MILES=[
   ['w10','10 workouts','Log 10 workouts','workouts',10,'workout'],
   ['w25','25 workouts','Log 25 workouts','workouts',25,'workout'],
   ['block1','First 4-week block','Train four weeks in a row','run',4,'week'],
-  ['pr10','10 personal bests','Beat your best 10 times','prs',10,'best'],
+  ['pr10','10 personal records','Set 10 personal records','prs',10,'record'],
   ['weeks6','6 weeks of training','Train in 6 different weeks','weeks',6,'week'],
   ['sets500','500 sets','Finish 500 lifting sets','sets',500,'set'],
   ['cardio300','300 minutes of cardio','Add up 300 minutes of cardio','cardio',300,'minute'],
@@ -18,7 +18,7 @@ const MILES=[
   ['weeks12','12 weeks of training','Train in 12 different weeks','weeks',12,'week'],
   ['lb100k','100,000 lb lifted','Lift 100,000 lb in all','lbs',100000,'lb'],
   ['sets1000','1,000 sets','Finish 1,000 lifting sets','sets',1000,'set'],
-  ['pr25','25 personal bests','Beat your best 25 times','prs',25,'best'],
+  ['pr25','25 personal records','Set 25 personal records','prs',25,'record'],
   ['w100','100 workouts','Log 100 workouts','workouts',100,'workout']];
 // everything the milestones count, in one pass over the log
 function trainStats(history){ const st={workouts:0,sets:0,reps:0,lbs:0,prs:0,cardio:0,cools:0,weeks:0,run:0}, best={}, wk={}; let sec=0;
@@ -26,7 +26,7 @@ function trainStats(history){ const st={workouts:0,sets:0,reps:0,lbs:0,prs:0,car
     for(const id in (p.l||{})) for(const x of p.l[id]){ const ex=x&&EX[x.e]; if(!ex||!didSet(x)) continue; n++; const ph=partOf(ex);
       if(ph==='cardio') sec+=x.s||0; else if(ph==='cool') cool++;
       if(ph!=='main'||ex.warm) continue; st.sets++; if(x.s==null){ st.reps+=xReps(x); st.lbs+=xLoad(x)*(ex.eq==='pair'?2:1); }
-      const k=x.e+(x.lv?'|lv':''), v=strengthOf(x); if(best[k]!=null&&v>best[k]+.01) beat.add(k); if(best[k]==null||v>best[k]) best[k]=v; }
+      const k=bestKey(x), v=strengthOf(x); if(best[k]!=null&&v>best[k]+.01) beat.add(k); if(best[k]==null||v>best[k]) best[k]=v; }
     st.prs+=beat.size; if(cool) st.cools++; if(p.fin||n>=3){ st.workouts++; const w=wkStart(d); wk[w]=(wk[w]||0)+1; } }
   const W=Object.keys(wk).sort(); st.weeks=W.length; let run=0; W.forEach((w,i)=>{ run= i&&daysBetween(W[i-1],w)===7? run+1: 1; st.run=Math.max(st.run,run); });
   st.cardio=Math.floor(sec/60); st.lbs=Math.round(st.lbs); return st; }

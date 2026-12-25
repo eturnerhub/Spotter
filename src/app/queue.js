@@ -11,7 +11,7 @@ function wqHTML(){ const d=ui.date, items=itemsFor(d), p=S.progress[d]||{d:{}}, 
   const row=x=>{ const it=x.it, ex=exOf(it), st=x.st, n=doneOf(p,it), ph=phaseOf(it), head= last&&ph!==last? `<li class="wqs">${phPill(ph)}</li>`: ''; last=ph;
     const sub= st!=='done'&&n>0? `${n} of ${it.sets} ${cardioIt(it)?'rounds':'sets'} done`: rxChip(it);
     const lab=`${ex.name}. ${{cur:'Current',next:'Up next',todo:'Still to do',done:'Done'}[st]}. ${zoneOf(ex)}. ${sub}`;
-    return head+`<li data-id="${it.id}"><button class="wqr st-${st}" ${phA(ph)} data-act="wqgo" data-id="${it.id}" data-st="${st}" aria-label="${esc(lab)}"${st==='cur'?' aria-current="true"':''}><span class="wqi" aria-hidden="true">${x.ic}</span><span class="wqn"><b>${esc(ex.name)}</b><small>${esc(sub)}</small></span><span class="wqz">${esc(zoneOf(ex))}</span></button></li>`; };
+    return head+`<li data-id="${it.id}"><button class="wqr st-${st}" ${phA(ph)} data-act="wqgo" data-id="${it.id}" data-st="${st}" aria-label="${esc(lab)}"${st==='cur'?' aria-current="true"':''}><span class="wqi" aria-hidden="true">${x.ic}</span><span class="wqn"><b>${esc(ex.name)}</b><small>${rangeHtml(sub)}</small></span><span class="wqz">${esc(zoneOf(ex))}</span></button></li>`; };
   let now=null;
   for(const it of items){ const ph=phaseOf(it), full=doneOf(p,it)>=it.sets, num= ph==='main'? ++wn: 0, ic= full? '✓': num? String(num): ico({warm:'flame',cardio:'heart',cool:'leaf'}[ph]||'flame');
     if(cur&&it.id===cur.id&&!full) now={it,ic,st:'cur'}; else if(full) done.push({it,ic,st:'done'}); else left.push({it,ic,st:'todo'}); }
@@ -19,7 +19,7 @@ function wqHTML(){ const d=ui.date, items=itemsFor(d), p=S.progress[d]||{d:{}}, 
   if(left.length){ const at=x=>items.indexOf(x.it), c=cur? items.indexOf(cur): -1; left.sort((a,b)=> (at(a)<c)-(at(b)<c)||at(a)-at(b)); left[0].st='next'; }
   // (within each group, a soft pill says which part of the session the moves belong to, and again when that changes, so it reads as a timeline)
   const sec=(k,h,rows)=> { last=''; return rows.length? `<h4 class="wqh k-${k}"><span>${h}</span>${phPill(phaseOf(rows[0].it))}</h4><ul>${rows.map(row).join('')}</ul>`: ''; };
-  const busy= T&&T.date===d? `<p class="wqb">${ico('clock')}<span>The timer is running. Finish or cancel it to change moves.</span></p>`: '';
+  const busy= T&&T.date===d? `<p class="wqb">${ico('clock')}<span>The timer is running. Finish or cancel it to change exercises.</span></p>`: '';
   return `<header class="wq-h"><div><b>Today's exercises</b><small>${done.length} of ${items.length} done</small></div><button class="btn ghost sm" data-act="wqclose">Close</button></header>
     ${busy}<div class="wq-l">${sec('cur','Current',now? [now]: [])}${sec('next','Up next',left)}${sec('done','Done',done)}</div>
     <div class="wq-g" data-act="wqclose" aria-hidden="true"><i></i></div>`; }
@@ -39,7 +39,7 @@ function wqClose(after){ if(!WQ){ if(after) after(); return; } wqTo(false,after)
 // go to a move picked from the list. One that isn't finished comes to the front of what's left, so what you skipped follows it
 function queueJump(id){ const d=ui.date, p=S.progress[d]||{d:{}}, it=itemsFor(d).find(x=>x.id===id), cur=sesCur(d,itemsFor(d),p); if(!it) return;
   if(cur&&cur.id===id){ wqClose(); return; }
-  if(T&&T.date===d){ toast('The timer is running. Finish or cancel it to change moves.'); return; }
+  if(T&&T.date===d){ toast('The timer is running. Finish or cancel it to change exercises.'); return; }
   const full=doneOf(p,it)>=it.sets, u=snapshot(), was=ui.active, R0= R&&R.date===d? Object.assign({},R): null, left= cur&&doneOf(p,cur)<cur.sets? cur: null;
   if(ui.cele){ clearTimeout(ui.celeT); ui.cele=null; ui.celeF=null; } ui.fins=null; lockDay(d);
   if(!full){ const ids=itemsFor(d).map(x=>x.id), byId=new Map(itemsFor(d).map(x=>[x.id,x])), to=ids.findIndex(k=>doneOf(p,byId.get(k))<byId.get(k).sets), from=ids.indexOf(id);

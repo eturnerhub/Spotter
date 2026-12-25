@@ -29,7 +29,7 @@ const LIBOWN={fav:()=>Object.keys((S.pref||{}).like||{}), no:()=>prefNo()};
 function ownRow(id,k,g,lim){ return `<div class="ownr">${exRow(id,g,lim)}<button class="btn sm ghost" data-act="prefrm" data-k="${k}" data-ex="${id}">${k==='no'?'Bring back':'Remove'}</button></div>`; }
 function libResults(){ const g=gearOf(todayISO()), lim=limSet(), own=LIBOWN[ui.libG];
   if(own){ const L=own().filter(id=>EX[id]&&libMatch(id,ui.libQ)); return L.length? `<section class="lfam"><p class="note">${ui.libG==='no'?'Spotter leaves these out of every workout.':'Spotter picks these first when they fit.'}</p><div class="lown">${L.map(id=>ownRow(id,ui.libG,g,lim)).join('')}</div></section>`
-    : `<p class="empty">${ui.libQ? 'None of them match that.': ui.libG==='no'? 'Nothing is set aside. When you swap a move out, you can ask Spotter not to pick it again.': 'No favorites yet. When you swap a move, or finish a workout, you can mark one to see more often.'}</p>`; }
+    : `<p class="empty">${ui.libQ? 'None of them match that.': ui.libG==='no'? 'Nothing is left out. When you swap an exercise out, you can ask Spotter not to pick it again.': 'No favorites yet. When you swap an exercise, or finish a workout, you can mark one to see more often.'}</p>`; }
   const preg=pregOn(S.prof), ids=Object.keys(EX).filter(id=>libMatch(id,ui.libQ)&&(!ui.libG||libFam(id)===ui.libG)&&(ui.libAll||avail(id,g))&&!(preg&&(HEATX.includes(id)||COLDX.includes(id))));
   if(!ids.length) return `<p class="empty">No exercises match${ui.libAll?'':` with ${esc(g.name)}`}.${ui.libAll?'':' <button class="btn sm ghost" data-act="liball">Show everything</button>'}</p>`;
   return LFAM.map(([f,n])=>{ const list=ids.filter(id=>libFam(id)===f); if(!list.length) return '';
@@ -38,9 +38,9 @@ function libResults(){ const g=gearOf(todayISO()), lim=limSet(), own=LIBOWN[ui.l
     return `<section class="lfam f-${f}"><h2>${n}<small>${list.length}</small></h2>${ms.map(m=>{ const L=list.filter(id=>mainM(id)===m); if(!L.length) return '';
       return sect(`${esc(MUSCLES[m].name)} <small>${L.length}</small>`,`<div class="lmus" style="${mStyle(m)}"><div class="lgrid">${L.map(id=>exRow(id,g,lim)).join('')}</div></div>`,esc(splitNote(MUSCLES[m].fn).h)); }).join('')}</section>`; }).join(''); }
 function viewExercises(){ const g=gearOf(todayISO()), n=k=>LIBOWN[k]().filter(id=>EX[id]).length, own=(k,lab)=>`<button class="chip" data-act="libg" data-g="${k}" aria-pressed="${ui.libG===k}">${ico(k==='fav'?'star':'minus')}${lab}${n(k)?` <small>${n(k)}</small>`:''}</button>`;
-  return `<header class="phd"><h1>Exercises</h1><p class="meta">${Object.keys(EX).length} moves. Tap one to see how it's done.</p></header>
+  return `<header class="phd"><h1>Exercises</h1><p class="meta">${Object.keys(EX).length} exercises. Tap one to see how it's done.</p></header>
     <div class="libbar"><input class="search" id="lq" type="search" placeholder="Search by name or muscle" aria-label="Search exercises" value="${esc(ui.libQ)}"></div>
-    <div class="chips libf" role="group" aria-label="Show" data-keepx="libf"><button class="chip" data-act="libg" data-g="" aria-pressed="${!ui.libG}">All</button>${own('fav','Favorites')}${own('no','Set aside')}${LFAM.map(([k,n2])=>`<button class="chip lc f-${k}" data-act="libg" data-g="${k}" aria-pressed="${ui.libG===k}">${n2}</button>`).join('')}</div>
+    <div class="chips libf" role="group" aria-label="Show" data-keepx="libf"><button class="chip" data-act="libg" data-g="" aria-pressed="${!ui.libG}">All</button>${own('fav','Favorites')}${own('no','Left out')}${LFAM.map(([k,n2])=>`<button class="chip lc f-${k}" data-act="libg" data-g="${k}" aria-pressed="${ui.libG===k}">${n2}</button>`).join('')}</div>
     ${LIBOWN[ui.libG]?'':`<label class="tgl inline"><input type="checkbox" data-act="libfit"${ui.libAll?'':' checked'}><span><b>Only what I can do with ${esc(g.name)}</b></span></label>`}
     <div id="lres">${libResults()}</div>`; }
 
@@ -51,7 +51,7 @@ function histHTML(id){ const t=liftTrends().find(x=>x.e===id)||null; let pts=t? 
   if(!pts){ for(const d of Object.keys(S.progress).sort()){ const l=S.progress[d].l; if(!l) continue; for(const k in l) for(const x of l[k]) if(x.e===id&&didSet(x)){ pts=[{d,s:strengthOf(x),x}]; break; } if(pts) break; } }
   if(!pts) return '';
   const bst=pts.reduce((p,q)=>q.s>p.s?q:p), up=pts.length>1? bst.s/pts[0].s-1: 0;
-  return `<section class="hist"><h3 class="h3">Your history with this move</h3><div class="hsum"><div><b>${esc(bestTxt(bst.x))}</b><small>best set · ${esc(nice(bst.d,{month:'short',day:'numeric'}))}</small></div>${pts.length>1?`<div><b>${up>.005?'+'+Math.round(up*100)+'%':'Steady'}</b><small>since ${esc(nice(pts[0].d,{month:'short',day:'numeric'}))}</small></div>${spark(pts)}`:''}</div>
+  return `<section class="hist"><h3 class="h3">Your history with this exercise</h3><div class="hsum"><div><b>${esc(bestTxt(bst.x))}</b><small>best set · ${esc(nice(bst.d,{month:'short',day:'numeric'}))}</small></div>${pts.length>1?`<div><b>${up>.005?'+'+Math.round(up*100)+'%':'Steady'}</b><small>since ${esc(nice(pts[0].d,{month:'short',day:'numeric'}))}</small></div>${spark(pts)}`:''}</div>
     <ul class="hlist">${pts.slice(-5).reverse().map(p=>`<li><span>${esc(nice(p.d,{weekday:'short',month:'short',day:'numeric'}))}</span><b>${esc(bestTxt(p.x))}</b></li>`).join('')}</ul></section>`; }
 function guideLadderHTML(id){ const tm=typeof treeMeta==='function'? treeMeta(id): null; if(!tm) return '';
   const ut=treeUnlockTxt(id);
@@ -61,7 +61,7 @@ function openGuide(id){
   const ex=EX[id]; if(!ex) return; const d=todayISO(), r=planOf(d), g=gearOf(d), ok=avail(id,g), lim=limSet().has(id);
   const chips=Object.entries(ex.m).sort((a,b)=>b[1]-a[1]).map(([m,w])=>`<span class="mchip" style="${mStyle(m)}">${esc(MUSCLES[m].name)} <small>${w>=1?'main':w>=.5?'helps':'minor'}</small></span>`).join('');
   const inToday= r.L&&itemsFor(d).some(x=>x.ex===id);
-  const adds= ex.warm? '': `<div class="gadd">${!ok?`<p class="note">Not possible with ${esc(g.name)}. It needs ${esc(listJoin(gearNeed(id)))}.</p>`:''}${lim?'<p class="note">You marked a limit this move can aggravate. Go light, and skip it if it hurts.</p>':''}
+  const adds= ex.warm? '': `<div class="gadd">${!ok?`<p class="note">Not possible with ${esc(g.name)}. It needs ${esc(listJoin(gearNeed(id)))}.</p>`:''}${lim?'<p class="note">You marked a limit this exercise can aggravate. Go light, and skip it if it hurts.</p>':''}
     <div class="lrow">${r.L&&ok?(inToday?'<span class="pill">In today\'s workout</span>':`<button class="btn mint" data-act="addtoday" data-ex="${id}">Add to today</button>`):''}${AUTO()&&!Object.keys(S.loadouts).length? '': `<button class="btn ghost" data-act="addto" data-ex="${id}">Add to a workout</button>`}</div></div>`;
   openSheet(`<div class="gw f-${libFam(id)}"><div class="shh"><h2>${esc(ex.name)}</h2><button class="btn ghost sm" data-act="close">${sheetStack.length?'Back':'Close'}</button></div>
   ${noPose(id)? `<div class="fbox big rec">${figSVG(id)}</div>`: `<div class="fbox big" data-anim="${id}">${figSVG(id,0,'','both')}<span class="phase"></span><button class="btn sm pp" data-act="pp">Pause</button></div>`}
@@ -120,7 +120,7 @@ function badgeList(){ const L=allLogs(), sets=L.reduce((a,x)=>a+x.done,0), st=st
     ['full','Cleared','Finish every set of a workout',Math.min(1,L.filter(x=>x.full).length),1,'check'],
     ['perfect','Perfect week','Every planned workout in one week',Math.min(1,st.best),1,'cal'],
     ['streak3','Three in a row','3 perfect weeks back to back',Math.min(3,st.best),3,'flame'],
-    ['pb3','Getting stronger','Beat your best on 3 different exercises',Math.min(3,pbs),3,'up'],
+    ['pb3','Getting stronger','Set a personal record on 3 different exercises',Math.min(3,pbs),3,'up'],
     ['s100','100 sets','100 sets logged',Math.min(100,sets),100,'bell'],
     ['s500','500 sets','500 sets logged',Math.min(500,sets),500,'bell'],
     ['legs5','Leg day loyal','5 leg-focused workouts',Math.min(5,legs),5,'leg'],
@@ -134,10 +134,10 @@ const badgeSVG=b=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[b
 // your best set on each exercise, by estimated strength (Epley) or most reps or seconds
 function bestLifts(){ const B={};
   for(const d of Object.keys(S.progress).sort()){ const l=S.progress[d].l; if(!l) continue;
-    for(const id in l) for(const x of l[id]){ if(!EX[x.e]||EX[x.e].warm) continue; const s=strengthOf(x), bk=x.e+(x.lv?'|lv':''), b=B[bk];
+    for(const id in l) for(const x of l[id]){ if(!EX[x.e]||EX[x.e].warm) continue; const s=strengthOf(x), bk=bestKey(x), b=B[bk];
       if(!b){ B[bk]={e:x.e,x,d,s,first:s,ups:0}; } else if(s>b.s+.01){ b.x=x; b.d=d; b.s=s; b.ups++; } } }
   return Object.values(B).sort((a,b)=>b.d.localeCompare(a.d)); }
-const bestTxt=x=> x.lv? `Level ${x.lv} × ${x.r}`: x.s!=null? `${x.s} sec`: x.w>0? `${wDisp(x.w)} × ${x.r}`: `${x.r} reps`;
+const bestTxt=x=> x.lv? `Level ${x.lv} × ${x.r}`: x.s!=null? `${x.s} sec`: x.w>0? `${wDisp(x.w)} × ${x.r}`: `${x.r} reps${withTxt(x)? ` · ${withTxt(x)}`: ''}`;
 /* ---------- Progress: how consistent you've been, and whether you're getting stronger ---------- */
 // each week of the month: one square per planned workout (done, missed, today or still to come), plus any extra workouts
 function monthWeeks(a,b,L){ const today=todayISO(), out=[];
@@ -148,14 +148,16 @@ function monthWeeks(a,b,L){ const today=todayISO(), out=[];
 // new personal bests set during a month (one per exercise per day)
 function monthBests(a,b){ const best={}, hits=new Set();
   for(const d of Object.keys(S.progress).sort()){ if(d>b) break; const l=S.progress[d].l; if(!l) continue;
-    for(const id in l) for(const x of l[id]){ if(!EX[x.e]||EX[x.e].warm||!didSet(x)) continue; const v=strengthOf(x);
-      if(best[x.e]!=null&&v>best[x.e]+.01&&d>=a) hits.add(x.e+d); if(best[x.e]==null||v>best[x.e]) best[x.e]=v; } }
+    for(const id in l) for(const x of l[id]){ if(!EX[x.e]||EX[x.e].warm||!didSet(x)) continue; const v=strengthOf(x), k=bestKey(x);
+      if(best[k]!=null&&v>best[k]+.01&&d>=a) hits.add(x.e+d); if(best[k]==null||v>best[k]) best[k]=v; } }
   return hits.size; }
 // your best set each session, per exercise, for the lifts you've done at least twice
 function liftTrends(){ const T={};
   for(const d of Object.keys(S.progress).sort()){ const l=S.progress[d].l; if(!l) continue; const day={};
     for(const id in l) for(const x of l[id]){ if(!EX[x.e]||EX[x.e].warm||!didSet(x)) continue; const v=strengthOf(x); if(!day[x.e]||v>day[x.e].s) day[x.e]={s:v,x}; }
     for(const e in day) (T[e]=T[e]||{e,pts:[]}).pts.push({d,s:day[e].s,x:day[e].x}); }
+  // (only the sessions counted the way the last one was: a level isn't a weight, and a band isn't just reps)
+  for(const t of Object.values(T)){ const k=bestKey(t.pts[t.pts.length-1].x); t.pts=t.pts.filter(q=>bestKey(q.x)===k); }
   return Object.values(T).filter(t=>t.pts.length>=2).map(t=>{ const f=t.pts[0], bst=t.pts.reduce((p,q)=>q.s>p.s?q:p); return Object.assign(t,{first:f,best:bst,up:bst.s/f.s-1}); })
     .sort((p,q)=>(q.up>.005)-(p.up>.005)||q.pts.length-p.pts.length||q.up-p.up); }
 const spark=pts=>{ const vs=pts.slice(-10).map(p=>p.s), lo=Math.min(...vs), hi=Math.max(...vs), r=hi-lo||1, n=vs.length;
@@ -174,24 +176,24 @@ function openLogDay(d){ const x=dayLog(d), p=S.progress[d]; if(!x) return; const
 function coachWhyCard(){ const R=RX(), w=R.why.slice(0,6);
   const base=`Up to about ${R.top} hard sets a week for each muscle${R.F.length?`, ${R.topF} for your priorities`:''}. That's what your recovery supports right now.`;
   return `<section class="card cwhy">${ttl('spark','How your plan is set up','good','Worked out from your answers and your build')}
-    <ul class="whyl"><li>${ico('chart')}<div><b>Weekly volume</b><span>${esc(base)}</span></div></li>${w.map(([i,h,t])=>`<li>${ico(i)}<div><b>${esc(h)}</b><span>${esc(t)}</span></div></li>`).join('')}</ul>
+    <ul class="whyl"><li>${ico('chart')}<div><b>Weekly sets</b><span>${esc(base)}</span></div></li>${w.map(([i,h,t])=>`<li>${ico(i)}<div><b>${esc(h)}</b><span>${esc(t)}</span></div></li>`).join('')}</ul>
     <p class="note">Changed an answer? Rebuild to fit your plan to it. Your logged workouts stay.</p><button class="btn ghost" data-act="rebuild">Rebuild my plan</button></section>`; }
 const hTxt=h=> S.unit==='kg'? Math.round(h*2.54)+' cm': `${Math.floor(h/12)} ft ${h%12} in`;
 /* the top of Profile: you, at a glance, as a scoreboard */
 /* Profile: every answer as one row (the question, and your answer under it), grouped the way the Exercises page groups
    moves. Tapping a row opens its choices with a line on what the answer changes. */
 const PQS={
-  exp:{h:'Lifting experience', s:'Newer lifters start with fewer sets and simpler moves.', map:()=>EXPS},
-  push:{h:'Push-ups in a row', s:'Good form, chest close to the floor. Picks your pressing moves and where their reps start.', map:()=>PUSHES},
-  pull:{h:'Pull-ups in a row', s:'From a dead hang, chin over the bar. Picks your back moves and where their reps start.', map:()=>PULLS},
+  exp:{h:'Lifting experience', s:'Newer lifters start with fewer sets and simpler exercises.', map:()=>EXPS},
+  push:{h:'Push-ups in a row', s:'Good form, chest close to the floor. Picks your pressing exercises and how many reps they start at.', map:()=>PUSHES},
+  pull:{h:'Pull-ups in a row', s:'From a dead hang, chin over the bar. Picks your back exercises and how many reps they start at.', map:()=>PULLS},
   jog:{h:'How long can you jog without stopping?', r:'Jogging without a stop', s:'Sets how hard your cardio gets.', map:()=>JOGS},
   hinge:{h:POS.hinge.n, s:POS.hinge.q, map:()=>POS.hinge.opt, get:()=>mobOf(null,'hinge'), mob:1},
   squat:{h:POS.squat.n, s:POS.squat.q, map:()=>POS.squat.opt, get:()=>mobOf(null,'squat'), mob:1},
   ovh:{h:POS.ovh.n, s:POS.ovh.q, map:()=>POS.ovh.opt, get:()=>mobOf(null,'ovh'), mob:1},
   focus:{h:'Muscles to bring up', s:'Each gets about 15% more sets a week.', multi:1, act:'focus-t', key:'f', cur:()=>S.body.focus||[], map:()=>FOCUS_N},
   tight:{h:'Tight spots', s:'Their stretches go into cool-downs and rest days.', multi:1, act:'ptight', key:'v', cur:()=>S.prof.tight||[], map:()=>Object.fromEntries(Object.entries(TIGHT).map(([k,v])=>[k,v.n]))},
-  limits:{h:'Go easy on', s:'Moves that load these are swapped for gentler ones.', multi:1, act:'plim', key:'v', cur:()=>S.prof.limits||[], map:()=>Object.fromEntries(Object.entries(LIMITS).map(([k,l])=>[k,l.n]))},
-  sleep:{h:'Sleep on most nights', s:'Muscle is built while you sleep, so short nights mean a little less volume.', map:()=>SLEEPS},
+  limits:{h:'Go easy on', s:'Exercises that load these are swapped for gentler ones.', multi:1, act:'plim', key:'v', cur:()=>S.prof.limits||[], map:()=>Object.fromEntries(Object.entries(LIMITS).map(([k,l])=>[k,l.n]))},
+  sleep:{h:'Sleep on most nights', s:'Muscle is built while you sleep, so short nights mean slightly fewer sets.', map:()=>SLEEPS},
   stress:{h:'Stress lately', s:'Stress uses up the same recovery as training.', def:'mid', map:()=>STRESS},
   move:{h:'Your day', s:'Sitting a lot adds mobility work and a little cardio.', map:()=>MOVES},
   sport:{h:'Other sports or hard activity', s:'Counts toward your cardio and recovery.', def:'none', map:()=>SPORTS},
@@ -210,11 +212,11 @@ function openPQ(k){ const draft=['limits','focus'].includes(k); if(draft) editSt
     <p class="note">${esc(q.s)}${q.multi?' Pick any that fit.':''}</p><div class="optl">${opts}</div>
     ${k==='limits'?`<p class="note">${esc(PAIN_RULE)} This is general guidance, not medical advice.</p>`:''}
     ${k==='cardio'? (()=>{ const C=cardioWhy(); return `<div class="rinfo${C.fatJob?' rk':''}">${ico('heart')}<p>${C.fatJob? `<b>Cardio is doing a job for you.</b> With fat to lose, your plan has about ${C.wk} minutes a week. Less or off is fine, but fat comes off slower. If it's the effort you mind, rate a workout's cardio as too much and pick easier: steady instead of bursts.`: `<b>You're lean,</b> so cardio here is mostly for your heart. Less is fine.`}</p></div>`; })(): ''}
-    ${q.mob?`<p class="note">Any answer but the first swaps the moves that need this position for ones you can do now, adds the stretches or strength work that make it easier, and asks you to check again in three weeks.</p>`:''}${draft?impactBar():''}`,()=>openPQ(k)); }
+    ${q.mob?`<p class="note">Any answer but the first swaps the exercises that need this position for ones you can do now, adds the stretches or strength work that make it easier, and asks you to check again in three weeks.</p>`:''}${draft?impactBar():''}`,()=>openPQ(k)); }
 // the three movement checks in one sheet (for anyone who set up before they existed)
 function openMob(){ ui.pq='mob'; const m=S.prof.mob||{};
-  openSheet(`<div class="shh"><h2>How you move</h2><button class="btn ghost sm" data-act="close">Done</button></div>
-    <p class="note">Try each one for a second. Spotter picks moves you can get into today, and adds the stretches or strength work that make the rest easier.</p>
+  openSheet(`<div class="shh"><h2>Mobility Check</h2><button class="btn ghost sm" data-act="close">Done</button></div>
+    <p class="note">Try each one for a second. Spotter picks exercises you can get into today, and adds the stretches or strength work that make the rest easier.</p>
     ${Object.entries(POS).map(([k,P])=>`<p class="lbl lq">${esc(P.n)}<small>${esc(P.q)}</small></p><div class="chips stack" role="group">${Object.entries(P.opt).map(([v,n])=>`<button class="chip" data-act="pmob" data-k="${k}" data-v="${v}" aria-pressed="${m[k]===v}">${esc(n)}</button>`).join('')}</div>`).join('')}`,openMob); }
 /* backups: everything Spotter knows, as one file you keep. Moving to a new device or a new copy of the app is a
    download here and a restore there. */
@@ -313,10 +315,10 @@ function lifeSlider(P,v,tags){ v=+v||4; const b=lifeBand(v);
     <div class="lfs" aria-hidden="true"><span>Seated</span><span>On your feet</span><span>Heavy work</span></div>
     ${v>=5?`<p class="lbl">Any of these?<small>Pick any that fit</small></p><div class="chips">${Object.entries(LIFE_T).map(([k,n])=>`<button class="chip" data-act="${P}lt" data-v="${k}" aria-pressed="${(tags||[]).includes(k)}">${esc(n)}</button>`).join('')}</div>`:''}</div>`; }
 function openKind(){ ui.pq='kind';
-  openSheet(`<div class="shh"><h2>How hands-on Spotter is</h2><button class="btn ghost sm" data-act="close">Close</button></div>
+  openSheet(`<div class="shh"><h2>Coaching style</h2><button class="btn ghost sm" data-act="close">Close</button></div>
     <p class="note">Each one sets the parts around your workouts. You can still change any of them in Weekly Schedule &amp; Mode.</p>${kindOpts(kindOf(),'kindset',cardioWhy().fatJob)}`,openKind); }
 function openLife(){ ui.pq='life';
-  openSheet(`<div class="shh"><h2>Your daily life</h2><button class="btn ghost sm" data-act="close">Done</button></div>
+  openSheet(`<div class="shh"><h2>Daily activity level</h2><button class="btn ghost sm" data-act="close">Done</button></div>
     <p class="note">How hard your body works before you train. One rough day? Use the check-in on Home instead.</p>${lifeSlider('pl',lifeOf(),S.prof.lifeT)}`,openLife); }
 function startSetup(){ const p=S.prof, g=S.gear.sets[S.gear.def];
   ui.setup={i:0, legacy:!!p.legacy&&Object.keys(S.loadouts).length>0, keep:!!p.legacy&&Object.keys(S.loadouts).length>0,
@@ -331,7 +333,7 @@ function viewSetup(){ const U=ui.setup, step=SETUP[U.i]||'start', d=U.d, n=SETUP
     <p>Tell Spotter your focus, where you train, and how much time you've got. It builds each session fresh and coaches you through every rep.</p>
     ${U.legacy?'<p class="note">Your plan and every workout you\'ve logged are safe. A few quick questions help Spotter fit them to where you train.</p>':'<p class="note">About a minute, completely offline on this device. Change any answer later.</p><div class="lrow"><button class="btn ghost sm" data-act="suquick">Quick start with defaults</button><button class="btn ghost sm" data-act="bkopen">Restore a backup</button></div>'}</div>`;
   else if(step==='train'){
-    body=`<h2>What's your main focus?</h2><p class="note">All safe moves for your equipment stay open. Your focus simply puts the best matches first.</p>
+    body=`<h2>What's your main focus?</h2><p class="note">Every safe exercise for your equipment stays open. Your focus puts the best matches first.</p>
       <div class="bigopts">${Object.entries(PFOCUS).map(([k,x])=>`<button class="bopt${d.pfocus===k?' on':''}" data-act="su" data-f="pfocus" data-v="${k}" aria-pressed="${d.pfocus===k}"><b>${esc(x.n)}</b><small>${esc(x.s)}</small></button>`).join('')}</div>
       <p class="lbl">Session variety</p>
       <div class="seg sm wrap n3" role="group" aria-label="Variety dial">${Object.entries(VARIETY).map(([k,x])=>`<button data-act="su" data-f="variety" data-v="${k}" aria-pressed="${d.variety===k}">${esc(x.n)}</button>`).join('')}</div>
@@ -341,24 +343,24 @@ function viewSetup(){ const U=ui.setup, step=SETUP[U.i]||'start', d=U.d, n=SETUP
         <div class="chips sm spk">${Object.entries(SPORT).map(([k,x])=>`<button class="chip" data-act="suspt" data-k="${k}" aria-pressed="${!!(d.sports||{})[k]}">${esc(x.n)}</button>`).join('')}</div>
         <p class="lbl">Plan style</p>${kindOpts(d.kind,'sukind',false)}</details>`; }
   else if(step==='start'){
-    body=`<h2>Where are you starting from?</h2><p class="note">Your best guess is fine. These set safe starting weights, reps, and cardio pace so the first week feels right.</p>
+    body=`<h2>Fitness Baseline</h2><p class="note">Your best guess is fine. These set safe starting weights, reps, and cardio pace so the first week feels right.</p>
       <p class="lbl">Lifting experience</p>${ch('exp',EXPS)}
       <p class="lbl">Push-ups in a row, good form</p>${ch('push',PUSHES)}
       <p class="lbl">Pull-ups in a row, from a dead hang</p>${ch('pull',PULLS)}
       <p class="lbl">How long can you jog without stopping?</p>${ch('jog',JOGS)}
       <details class="more"><summary>Optional: quick movement check (hinge, squat, overhead)</summary>
         ${Object.entries(POS).map(([k,P])=>`<p class="lbl lq">${esc(P.n)}<small>${esc(P.q)}</small></p><div class="chips stack" role="group">${Object.entries(P.opt).map(([v,n])=>`<button class="chip" data-act="sumob" data-k="${k}" data-v="${v}" aria-pressed="${(d.mob||{})[k]===v}">${esc(n)}</button>`).join('')}</div>`).join('')}</details>`; }
-  else if(step==='days') body=`<h2>Your weekly rhythm</h2>
+  else if(step==='days') body=`<h2>Your training week</h2>
     <p class="lbl">Tap the days you want to train</p>${daysPicker(d,'su')}
     <p class="note">${esc(styleNote(d,U.gear))}</p>${d.style==='custom'?'':restNote(buildPlan(Object.assign({},S.prof,d),cleanGearSet(U.gear.id,U.gear),d.focus,{style:d.style,dayset:d.dayset}),'sudset')}
     <p class="lbl">Minutes per workout</p>${minsSlider('su',d.mins)}
     <p class="lbl">How physical are your days?</p>${lifeSlider('su',d.life,d.lifeT)}`;
   else if(step==='gear'){ const g=U.gear; body=`<h2>Where will you train most?</h2><p class="note">This becomes your usual equipment. Add other places (like a hotel or park) any time from the menu.</p>
     <div class="tpls">${Object.entries(GEAR_PRESETS).map(([k,x])=>`<button class="tpl${U.tpl===k?' on':''}" data-act="supre" data-v="${k}">${loIcon(x)}<span><b>${esc(x.name)}</b><small>${esc(x.note)}</small></span></button>`).join('')}</div>
-    ${U.tpl?`<h3 class="h3">What's in it</h3><p class="note">Tap anything that isn't right.</p><label class="field">Name<input id="sugname" maxlength="24" value="${esc(g.name)}"></label>${slotsHTML(g,'su',U.dbOpen,false)}`:''}`; }
+    ${U.tpl?`<h3 class="h3">What's in it</h3><p class="note">Tap anything that isn't right.</p><label class="field">Name<input id="sugname" maxlength="24" value="${esc(g.name)}"></label>${eqBrowser(g,'su')}`:''}`; }
   else if(step==='body'){ const bb=Object.assign({},S.body,{hIn:U.body.hIn,lb:U.body.lb,bfm:'est',bf:0}), pp=Object.assign({},S.prof,{sex:d.sex,age:d.age,exp:d.exp}), ps=picChoices(bb,pp), wU=S.unit==='kg'?'cm':'in';
     const wVal= U.waistIn? (S.unit==='kg'? Math.round(U.waistIn*2.54): U.waistIn): '';
-    body=`<h2>About you &amp; your build</h2><p class="note">Helps size fueling targets, figures, and joint protection. Everything stays on this device.</p>
+    body=`<h2>About you &amp; your build</h2><p class="note">Sets your calorie targets, your 3D figure and how careful to be with your joints. Everything stays on this device.</p>
     <div class="bgrid sub">
       <label class="wide">First name<input id="suname" maxlength="20" autocomplete="given-name" value="${esc(d.name||'')}" placeholder="Optional, so the coach can greet you"></label>
       <label>Height${S.unit==='kg'? `<input id="subcm" type="number" inputmode="numeric" value="${Math.round(U.body.hIn*2.54)}">`:`<span class="two"><select id="suft" aria-label="Feet">${[4,5,6,7].map(n=>`<option${n===Math.floor(U.body.hIn/12)?' selected':''}>${n}</option>`).join('')}</select>ft<select id="suin" aria-label="Inches">${[...Array(12).keys()].map(n=>`<option${n===U.body.hIn%12?' selected':''}>${n}</option>`).join('')}</select>in</span>`}</label>
@@ -369,7 +371,7 @@ function viewSetup(){ const U=ui.setup, step=SETUP[U.i]||'start', d=U.d, n=SETUP
     <p class="lbl">Which looks most like you?<small>Visual silhouette, no tools needed</small></p>
     <div class="bpics su">${ps.map(v=>fatPic(bb,pp,v,U.bfMode==='pic'&&U.bf===v,'subf')).join('')}</div>
     <button class="btn ghost sm" data-act="suexpbf">${U.bfOpen?'Hide waist &amp; manual %':'Prefer Waist measurement or manual %?'}</button>
-    ${U.bfOpen? `<div class="subfx"><p class="note sm">Measure at belly-button level after a normal breath out—don't use your jeans tag.</p>
+    ${U.bfOpen? `<div class="subfx"><p class="note sm">Measure at belly-button level after a normal breath out. Your jeans size isn't the same number.</p>
       <div class="bgrid"><label>Waist (${wU})<input id="suwaist" type="number" inputmode="decimal" step=".5" value="${wVal}" placeholder="${S.unit==='kg'?'86':'34'}"></label>
       <label>Or Body Fat %<input id="subfpct" type="number" inputmode="decimal" min="3" max="60" step=".5" value="${U.bfMode==='pct'&&U.bf?U.bf:''}" placeholder="Optional"></label></div></div>`:''}
     <p class="lbl">Anything to go easy on?<small>Optional</small></p>
@@ -394,9 +396,9 @@ function autoPreview(d,g){ const keep={prof:S.prof,gear:S.gear,body:S.body,mode:
     S.gear={sets:Object.assign({},S.gear.sets,{[g.id]:g}),def:g.id}; S.body=Object.assign({},S.body,{focus:d.focus||[]}); S.mode='auto'; GENV++;
     const dows=trainDows(), seq=autoSeq(dows.length), t=todayISO(); let first=null; for(let k=0;k<8&&!first;k++){ const x=addD(t,k); if(genDay(x)) first=x; }
     if(d.kind==='stretch'){ let sd=null, sdD=''; for(let k=0;k<8&&!sd;k++){ sdD=addD(t,k); sd=stretchDay(sdD); }
-      return `<p class="note">No workouts: your days are stretching and mobility, built fresh from how you move and what feels tight.</p>
+      return `<p class="note">No workouts: your days are stretching and mobility, built fresh from your Mobility Check and what feels tight.</p>
       <div class="pat sm">${DOW.map((n,i)=>`<div class="pchip${dows.includes(i)?' on':''}"><b>${n}</b><span>${dows.includes(i)?'Stretch':'Rest'}</span></div>`).join('')}</div>
-      ${sd?`<p class="note">Each one is about ${minsOf(itemsFor(sdD))} minutes: an easy walk, ${plural(sd.rx.mob.length,'mobility move')} and ${plural(sd.rx.str.length,'stretch')}.</p>`:''}`; }
+      ${sd?`<p class="note">Each one is about ${minsOf(itemsFor(sdD))} minutes: an easy walk, ${plural(sd.rx.mob.length,'mobility exercise')} and ${plural(sd.rx.str.length,'stretch')}.</p>`:''}`; }
     const A=first&&genDay(first), items=A? A.items: [];
     return `<p class="note">No fixed workouts. Spotter builds each one fresh from your sets, your recovery and the time and equipment you have that day.</p>
       <div class="pat sm">${DOW.map((n,i)=>{ const j=dows.indexOf(i); return `<div class="pchip${j>-1?' on':''}"><b>${n}</b><span>${j>-1?esc(ATYPES[seq[j]].n):'Rest'}</span></div>`; }).join('')}</div>

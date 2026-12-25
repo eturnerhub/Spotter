@@ -12,11 +12,11 @@ const ACT_AREAS={
 const ACTIVITIES=[
   {k:'golf', n:'Golf', sp:'golf', kw:'golf,driving range,tee time,links,9 holes,18 holes,putting',
     pre:[
-      {k:'range', l:'Driving range', mins:45, met:3.0, cardio:10, ms:['lower_back','obliques','forearms','upper_back'], guard:['lower_back','forearms'], legCut:0, hingeSwap:0, cool:['mob_thoracic_open_book','rot_thread_the_needle'], why:'Swinging at the range works your upper back, core and grip. Easy on the legs, with extra upper-back counter-rotation.'},
-      {k:'9_cart', l:'9 holes (cart)', mins:110, met:3.3, cardio:20, ms:['lower_back','obliques','forearms'], guard:['lower_back','forearms'], legCut:0, hingeSwap:1, cool:['mob_thoracic_open_book','figure_four_stretch'], why:'9 holes in a cart taxes your lower back, core and grip. Heavy spinal hinges swap to back-friendly moves while leg volume stays put.'},
-      {k:'9_walk', l:'9 holes (walking)', mins:120, met:4.3, cardio:45, ms:['quads','calves','lower_back','obliques','forearms'], guard:['lower_back','forearms','calves'], legCut:.25, hingeSwap:1, cool:['calf_stretch','mob_thoracic_open_book','figure_four_stretch'], why:'Walking 9 holes brings steady aerobic work plus rotational trunk load. Legs dial back slightly and calf/upper-back relief joins your cool-down.'},
-      {k:'18_cart', l:'18 holes (cart)', mins:220, met:3.5, cardio:35, ms:['lower_back','obliques','forearms','upper_back'], guard:['lower_back','forearms','obliques'], legCut:0, hingeSwap:1, cool:['mob_thoracic_open_book','figure_four_stretch','hip_flexor_stretch'], why:'18 holes in a cart gives moderate aerobic credit (~3.5 METs) and fatigues your lumbar spine, core and grip. Heavy spinal hinges swap for back-friendly lifts while most leg volume stays intact, plus upper-back counter-rotation and hip decompression.'},
-      {k:'18_walk', l:'18 holes (walking)', mins:240, met:4.5, cardio:90, ms:['quads','calves','glutes','lower_back','obliques','forearms'], guard:['lower_back','forearms','obliques','quads','calves'], legCut:.45, hingeSwap:1, cool:['calf_stretch','mob_thoracic_open_book','figure_four_stretch'], why:'Walking 18 holes covers full aerobic cardio (~4.5 METs), drops post-lift cardio and nudges fueling/hydration. Lumbar, core and grip are protected, leg volume dials back today (shifted later in the week), and calf/foot relief plus upper-back rotation join your cool-down.'}
+      {k:'range', l:'Driving range', mins:45, met:3.0, cardio:10, ms:['lower_back','obliques','forearms','upper_back'], guard:['lower_back','forearms'], legCut:0, hingeSwap:0, cool:['mob_thoracic_open_book','rot_thread_the_needle'], why:'Swinging at the range works your upper back, core and grip. It goes easy on your legs, so your cool-down adds an upper-back stretch.'},
+      {k:'9_cart', l:'9 holes (cart)', mins:110, met:3.3, cardio:20, ms:['lower_back','obliques','forearms'], guard:['lower_back','forearms'], legCut:0, hingeSwap:1, cool:['mob_thoracic_open_book','figure_four_stretch'], why:'9 holes in a cart works your lower back, core and grip. Heavy deadlifts are swapped for exercises that are easier on your back. Leg work stays the same.'},
+      {k:'9_walk', l:'9 holes (walking)', mins:120, met:4.3, cardio:45, ms:['quads','calves','lower_back','obliques','forearms'], guard:['lower_back','forearms','calves'], legCut:.25, hingeSwap:1, cool:['calf_stretch','mob_thoracic_open_book','figure_four_stretch'], why:'Walking 9 holes is steady cardio, and the swings work your middle. Legs get a little less today, and your cool-down adds calf and upper-back stretches.'},
+      {k:'18_cart', l:'18 holes (cart)', mins:220, met:3.5, cardio:35, ms:['lower_back','obliques','forearms','upper_back'], guard:['lower_back','forearms','obliques'], legCut:0, hingeSwap:1, cool:['mob_thoracic_open_book','figure_four_stretch','hip_flexor_stretch'], why:'18 holes in a cart counts as some cardio and tires your lower back, core and grip. Heavy deadlifts are swapped for exercises that are easier on your back, most leg work stays, and your cool-down adds upper-back and hip stretches.'},
+      {k:'18_walk', l:'18 holes (walking)', mins:240, met:4.5, cardio:90, ms:['quads','calves','glutes','lower_back','obliques','forearms'], guard:['lower_back','forearms','obliques','quads','calves'], legCut:.45, hingeSwap:1, cool:['calf_stretch','mob_thoracic_open_book','figure_four_stretch'], why:'Walking 18 holes covers your cardio for the day, so there is none after lifting, and you get a little more food and water. It goes easy on your lower back, core and grip. Some leg work moves to later in the week, and your cool-down adds calf, foot and upper-back stretches.'}
     ]},
   {k:'pickleball', n:'Pickleball', sp:'pickle', kw:'pickleball,paddle,dink,racquet,court',
     pre:[
@@ -233,7 +233,7 @@ function actGuard(d){ const td=actsFor(d).filter(a=>a.applied!==0), yd=actsFor(a
     if((a.legCut||0)>=.35) legCut=Math.max(legCut,Math.round(a.legCut*.4*100)/100);
     if(a.hingeSwap&&a.effort==='brutal') hingeSwap=1;
     for(const k of (a.cool||[]).slice(0,1)) if(!cool.includes(k)) cool.push(k);
-    if(!td.length) why.push(`Yesterday's ${a.name.toLowerCase()} (${a.label.toLowerCase()}) still shows in your readiness — today goes slightly easier on worked areas.`); }
+    if(!td.length) why.push(`Yesterday's ${a.name.toLowerCase()} (${a.label.toLowerCase()}) is still in your muscles, so today goes slightly easier on them.`); }
   return {ms, lvl, legCut:Math.min(.55,legCut), hingeSwap, cardioDrop, cool, why, entries:td.concat(yd)}; }
 
 // fueling & hydration nudge for day d (consumed by body.js foodTargets)
@@ -268,13 +268,13 @@ function openActivityLogger(d){ d=d||ui.date||todayISO();
   let body='';
   if(U.step==='pick'){
     body=`<div class="shh"><h2>Log activity</h2><button class="btn ghost sm" data-act="close">Close</button></div>
-      <p class="note">Tap what you did. Spotter previews how today's workout, cardio and fueling adapt before changing anything.</p>
+      <p class="note">Tap what you did. Spotter shows how it changes today's workout, cardio and food before anything is saved.</p>
       <label class="field actsearch"><input id="actq" type="search" value="${esc(U.q||'')}" placeholder="Search golf, bouldering, paddling, shoveling snow..." autocomplete="off"></label>
       <div id="actlist">${actGridHTML(d,U.q)}</div>`; }
   else if(U.step==='preset'){
     const A=actFind(U.k); if(!A){ U.step='pick'; return openActivityLogger(d); }
     body=`<div class="shh"><h2>${esc(A.n)}</h2><button class="btn ghost sm" data-act="actback">Back</button></div>
-      <p class="note">Pick the closest match — no manual muscle picking needed.</p>
+      <p class="note">Pick the closest match. Spotter knows which muscles it works.</p>
       <div class="bigopts">${A.pre.map(p=>`<button class="bopt" data-act="actpre" data-p="${p.k}"><b>${esc(p.l)}</b><small>~${p.mins} min · ${p.cardio} min cardio credit · ~${p.met} METs</small></button>`).join('')}</div>`; }
   else if(U.step==='custom'){
     const areas=Object.entries(ACT_AREAS).map(([k,v])=>`<button class="chip" data-act="actarea" data-v="${k}" aria-pressed="${U.area===k}">${esc(v.n)}</button>`).join('');
@@ -293,7 +293,7 @@ function openActivityLogger(d){ d=d||ui.date||todayISO();
       <p class="note">${esc(entry.label)} · ~${entry.mins} min (~${entry.met} METs). Worked outside the gym stays separate from your lifting volume bars.</p>
       <p class="lbl">How hard did it feel?</p>${effSeg}
       ${meta}
-      ${tcard({ic:'out', h:`Adapt today for ${entry.name.toLowerCase()}`, why:entry.why||`Protects worked muscles, credits ${entry.cardioMin} min cardio and nudges fueling/hydration.`, P,
+      ${tcard({ic:'out', h:`Adapt today for ${entry.name.toLowerCase()}`, why:entry.why||`Goes easy on the muscles it worked, counts ${entry.cardioMin} min of cardio, and adds a little food and water.`, P,
         applyAct:`data-act="actapply" data-mode="1"`, applyTxt:'Apply', keepAct:`data-act="actapply" data-mode="0"`, keepTxt:'Keep original'})}`; }
   openSheet(body); }
 
@@ -311,7 +311,7 @@ function applyActivity(applyPlan){ const U=ui.act; if(!U) return; const d=U.d||t
   S.acts=S.acts||{}; S.acts[d]=(S.acts[d]||[]).concat(entry).slice(-6);
   if(applyPlan) unlockDay(d);
   GENV++; persist(); ui.act=null; closeAll(); render();
-  toast(applyPlan? `${entry.name} logged — today's workout and fueling adapted.`: `${entry.name} logged for cardio & fueling; workout kept as planned.`, u); }
+  toast(applyPlan? `${entry.name} logged. Today's workout and food changed to match.`: `${entry.name} logged. It counts toward cardio and food, and your workout stays as planned.`, u); }
 
 function removeActivity(d,aid){ const list=actsFor(d); if(!list.length) return; const u=snapshot();
   const next=list.filter(x=>x.id!==aid); if(next.length) S.acts[d]=next; else delete S.acts[d];

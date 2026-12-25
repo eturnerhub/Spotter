@@ -10,12 +10,12 @@
                     longer or further, and the dial stays where you like it
    band, bw         nothing to set */
 const ERG=new Set(['rowing','rower_z2','rower_500m_int','skierg_z2','skierg_int']);
-const HASDIAL=k=>!!(EX[k]&&EX[k].warm)&&partOf(EX[k])==='cardio'&&((NEED[k]||{}).need||[]).flat().some(x=>['rower','skierg','bike','elliptical','stair_climber'].includes(x));
+const HASDIAL=k=>!!(EX[k]&&EX[k].warm)&&partOf(EX[k])==='cardio'&&((NEED[k]||{}).need||[]).flat().some(x=>['rower','skierg','bike','elliptical','stair_climber'].includes(baseEq(x)));
 function modesFor(k){ const ex=EX[k], ld=(NEED[k]||{}).load; if(!ex) return ['bw'];
   if(ex.warm) return ERG.has(k)? ['dial_time','bw']: HASDIAL(k)? ['bw','dial_time']: ['bw'];
   if(ex.eq==='band') return ['band'];
   if(ld==='mach') return ['weight','level','plates_per_side']; if(ld==='stack') return ['weight','level'];
-  if(BAR_MIN[ld]) return ['weight','plates_per_side']; return ld? ['weight']: ['bw']; }
+  if(BAR_TOP[ld]) return ['weight','plates_per_side']; return ld? ['weight']: ['bw']; }
 function modeOf(k,g){ const M=modesFor(k), v=g&&g.id&&((S.loadoutInputModes||{})[g.id]||{})[k]; return M.includes(v)? v: M[0]; }
 const levelOn=(k,g)=>modeOf(k,g)==='level';
 function setInputMode(gid,k,m){ const A=S.loadoutInputModes=S.loadoutInputModes||{}, M=modesFor(k); if(!S.gear.sets[gid]||!M.includes(m)) return false;
@@ -40,8 +40,8 @@ function lastDial(k,d){ for(const x of Object.keys(S.progress).filter(y=>y<d).so
 function lastDist(k,d,sec){ for(const x of Object.keys(S.progress).filter(y=>y<d).sort().reverse()){ const l=S.progress[x].l; for(const id in l||{}) for(const z of l[id]) if(z.e===k&&z.dm&&(!sec||Math.abs((z.s||0)-sec)<=sec*.2)) return {dm:z.dm,s:z.s,d:x}; } return null; }
 function stampDial(x,g,d){ if(exOf(x).warm&&modeOf(x.ex,g)==='dial_time') x.dl=x.dl||lastDial(x.ex,d); else delete x.dl; return x; }
 // in words
-const barOf=k=>BAR_MIN[(NEED[k]||{}).load]||0;
-const plateSide=(k,w)=>Math.max(0,(w-barOf(k))/2);
+const barOf=(k,d)=>{ const ld=(NEED[k]||{}).load; return BAR_TOP[ld]? barMin(ld,gearOf(d||ui.date||todayISO())): 0; };
+const plateSide=(k,w,d)=>Math.max(0,(w-barOf(k,d))/2);
 const platesOn=(k,d)=>modeOf(k,gearOf(d||ui.date||todayISO()))==='plates_per_side';
 function plateTxt(k,w){ const s=plateSide(k,w); return s>0? `${wDisp(s)} a side`: barOf(k)? 'just the bar': 'no plates'; }
 // a weight as this place shows it: "90 lb", or "45 lb a side"
@@ -53,7 +53,7 @@ const MODE_WHY={weight:'You pick a weight in pounds or kilos.',plates_per_side:'
 function modeSet(id,v){ const d=ui.date, it=itemsFor(d).find(x=>x.id===id), g=gearOf(d); if(!it||v===modeOf(it.ex,g)||!setInputMode(g.id,it.ex,v)) return false;
   const m=S.mods[d]&&S.mods[d][it.id]; if(m){ delete m.wt; delete m.lv; delete m.dl; if(!Object.keys(m).length) delete S.mods[d][it.id]; } persist(); render(); return true; }
 const modeNext=(k,g)=>{ const M=modesFor(k); return M[(M.indexOf(modeOf(k,g))+1)%M.length]; };
-function modeCycle(id){ const it=itemsFor(ui.date).find(x=>x.id===id); if(!it) return; const g=gearOf(ui.date), v=modeNext(it.ex,g); if(modeSet(id,v)) toast(`${({weight:'Weight',plates_per_side:'Plates on each side',level:'The number on the stack',dial_time:'Dial and time',bw:'Time only'})[v]||IMODES[v]}, for this move at ${g.name}.`); }
+function modeCycle(id){ const it=itemsFor(ui.date).find(x=>x.id===id); if(!it) return; const g=gearOf(ui.date), v=modeNext(it.ex,g); if(modeSet(id,v)) toast(`${({weight:'Weight',plates_per_side:'Plates on each side',level:'The number on the stack',dial_time:'Dial and time',bw:'Time only'})[v]||IMODES[v]}, for this exercise at ${g.name}.`); }
 /* the sheet behind the Weight, Level or Dial tile in a workout: how this machine counts here, and where to set it */
 function openMode(id){ const d=ui.date, it=itemsFor(d).find(x=>x.id===id); if(!it) return; const g=gearOf(d), M=modesFor(it.ex), m=modeOf(it.ex,g), ex=exOf(it); ui.modeId=id;
   const val= m==='level'? it.lv: m==='dial_time'? it.dl: +it.wt||0, lab= m==='level'? 'Level': m==='dial_time'? 'Dial': 'Weight', show= m==='level'||m==='dial_time'? String(val): val>0? esc(loadTxt(it.ex,val,d)): 'None';

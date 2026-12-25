@@ -28,28 +28,28 @@ function RX(pp){ const p=pp||S.prof, b=S.body;
   const teen=teenOn(p), sen=seniorOn(p), senCap=seniorCapable(p), ad=adaptOf(p);
   // recovery
   let rec=1;
-  if(p.sleep==='lo'){ rec*=.85; why.push(['moon','Short sleep, so a little less volume','Under 6 hours of sleep slows recovery, so each muscle gets about 15% fewer hard sets a week. More sleep is the cheapest way to grow faster.']); }
+  if(p.sleep==='lo'){ rec*=.85; why.push(['moon','Short sleep, so fewer sets','Under 6 hours of sleep slows recovery, so each muscle gets about 15% fewer hard sets a week. More sleep is the cheapest way to grow faster.']); }
   else if(p.sleep==='mid') rec*=.94;
-  if(eatLess(p)){ rec*=.9; why.push(['flame','Eating less: keep the muscle','In a calorie deficit your body recovers a bit slower, so the plan trims volume slightly and keeps the weights heavy. That tells your body to hold on to muscle while the fat comes off.']); }
+  if(eatLess(p)){ rec*=.9; why.push(['flame','Eating less: keep the muscle','Eating less means your body recovers a bit slower, so you get slightly fewer sets and keep the weights heavy. That tells your body to hold on to muscle while the fat comes off.']); }
   else if(p.eat==='more') rec*=1.05;
   if(age>=60) rec*=.85; else if(age>=50) rec*=.9; else if(age>=40) rec*=.95;
   // stress and other hard training draw on the same recovery as lifting
-  if(p.stress==='hi'){ rec*=.9; why.push(['moon','A busy stretch: a little less volume','Stress uses up some of the same recovery your muscles need, so the plan trims about 10% of the weekly sets. Sleep and food matter even more right now.']); }
-  if(sportLoad(p)==='lots'){ rec*=.93; why.push(['out','Room for your other sport','You train hard 3 or more other days a week, so lifting volume and cardio both come down a little to leave room to recover.']); }
+  if(p.stress==='hi'){ rec*=.9; why.push(['moon','A stressful time: fewer sets','Stress uses up some of the same recovery your muscles need, so the plan trims about 10% of the weekly sets. Sleep and food matter even more right now.']); }
+  if(sportLoad(p)==='lots'){ rec*=.93; why.push(['out','Room for your other sport','You train hard 3 or more other days a week, so you get a little less lifting and cardio, to leave room to recover.']); }
   // your daily life already works your body: the harder it is, the less training on top of it you can recover from
   const LV=lifeOf(p), LT=p.lifeT||[];
-  if(LV>=9){ rec*=.88; why.push(['body','Your days are hard physical work','Your job already loads your back, legs and grip, so lifting volume comes down about 12%. Heavy low-back moves are swapped for supported ones, and cool-downs lean on decompression.']); }
-  else if(LV>=7){ rec*=.93; why.push(['body','A physically demanding day job','Your days already work you hard, so volume comes down a little. Moves that load the lower back are swapped for supported ones, and cool-downs add joint care.']); }
+  if(LV>=9){ rec*=.88; why.push(['body','Your days are hard physical work','Your job already loads your back, legs and grip, so you get about 12% fewer sets. Heavy lower-back exercises are swapped for supported ones, and cool-downs add more back stretches.']); }
+  else if(LV>=7){ rec*=.93; why.push(['body','A physically demanding day job','Your days already work you hard, so you get slightly fewer sets. Exercises that load the lower back are swapped for supported ones, and cool-downs add joint care.']); }
   else if(LV>=5) { rec*=.97; why.push(['body','On your feet most of the day','Cool-downs add calf, foot and low-back relief, and leg work stays sensible so standing all day doesn\'t get harder.']); }
   if(LT.includes('sleep')) rec*=.95;
   if(teen) why.push(['spark','Teen Mode','Technique first, 8 to 15 reps, steady form before adding weight, and enough food to grow. No weight-loss targets.']);
-  if(sen) why.push(['clock','Senior Mode',senCap? 'Longer warm-ups and a little balance work are built in. You keep progressing as usual.': 'A slower tempo, joint-friendly moves, longer warm-ups and a little balance work are built in.']);
+  if(sen) why.push(['clock','Senior Mode',senCap? 'Longer warm-ups and a little balance work are built in. You keep progressing as usual.': 'A slower tempo, joint-friendly exercises, longer warm-ups and a little balance work are built in.']);
   else if(age>=40) why.push(['clock','Longer warm-ups',`At ${age}, joints and tendons like a longer warm-up and stretches held a little longer. Both are built in.`]);
   if(ad==='seated') why.push(['body','Seated / Wheelchair Mode','Workouts, warm-ups, cardio, and weekly muscle targets are tailored for seated upper-body and core training.']);
-  else if(ad==='one_arm') why.push(['body',`One-Arm Mode (${p.adaptSide==='l'?'Left':'Right'})`,'Upper-body selection and swaps stick to one-arm friendly moves with clean single-side logging while lower body trains normally.']);
-  else if(ad==='one_leg') why.push(['body',`One-Leg Mode (${p.adaptSide==='l'?'Left':'Right'})`,'Lower-body selection and swaps stick to single-leg and supported machine moves with clean single-side logging while upper body trains normally.']);
+  else if(ad==='one_arm') why.push(['body',`One-Arm Mode (${p.adaptSide==='l'?'Left':'Right'})`,'Upper-body exercises and swaps are ones you can do with one arm, logged for that side. Lower body trains as usual.']);
+  else if(ad==='one_leg') why.push(['body',`One-Leg Mode (${p.adaptSide==='l'?'Left':'Right'})`,'Lower-body exercises and swaps are single-leg or on a supported machine, logged for that side. Upper body trains as usual.']);
   const base= p.exp==='new'? 12: p.exp==='back'? 18: 20, top=Math.round(base*rec), topF=Math.round(base*rec*1.15+.5);
-  if(p.exp==='new') why.push(['chart','A gentle start','New lifters grow well on fewer sets: up to about 12 hard sets a week for each muscle, at most 3 sets of one move. That leaves energy to learn good form.']);
+  if(p.exp==='new') why.push(['chart','A gentle start','New lifters grow well on fewer sets: up to about 12 hard sets a week for each muscle, at most 3 sets of one exercise. That leaves energy to learn good form.']);
   const sess= p.exp==='new'||(age>=55&&!senCap)||p.sleep==='lo'? 8: 10;
   // priorities from your build: an area well below the rest of you gets extra sets
   const regs=Object.keys(B.mus).filter(r=>r!=='core'), avgM=regs.reduce((a,r)=>a+B.mus[r],0)/regs.length;
@@ -61,8 +61,8 @@ function RX(pp){ const p=pp||S.prof, b=S.body;
   for(const k in POS){ const v=mobOf(p,k), P=POS[k], nm=P.n.toLowerCase(); if(!v||v==='ok') continue;
     const st=listJoin(P.str.map(t=>TIGHT[t].n.toLowerCase()));
     why.push(['body', v==='pain'? `${P.n}: nothing that hurts`: v==='weak'? `${P.n}: building the strength to hold it`: `${P.n}: loosening up for it`,
-      v==='pain'? `Moves that put you in that position are out for now. If it keeps hurting, a physical therapist can find out why.`
-      : `${v==='hard'?'Moves that need it are swapped for ones you can do now.':'Moves that hold you there the whole set are swapped for supported ones, and the rest use a shorter range.'}${v==='weak'?' Extra sets for the muscles that hold the position, so it gets easier.':` Stretches for your ${st} go into every warm-up and cool-down.`} Spotter asks you to check it again in three weeks.`]); }
+      v==='pain'? `Exercises that put you in that position are out for now. If it keeps hurting, a physical therapist can find out why.`
+      : `${v==='hard'?'Exercises that need it are swapped for ones you can do now.':'Exercises that hold you there the whole set are swapped for supported ones, and the rest use a shorter range.'}${v==='weak'?' Extra sets for the muscles that hold the position, so it gets easier.':` Stretches for your ${st} go into every warm-up and cool-down.`} Spotter asks you to check it again in three weeks.`]); }
   // cardio: more when there's fat to lose or the day is spent sitting, less when you're lean and building
   let wk= teen? 60: fat<.25? 30: fat<.5? 60: fat<.8? 90: 120;
   if(eatLess(p)) wk+=30; if(p.eat==='more'&&fat<.5) wk=Math.min(wk,30);   // (pregnant / teen: no fat-loss boost)
@@ -76,7 +76,7 @@ function RX(pp){ const p=pp||S.prof, b=S.body;
   const cushion=jointCushion(p,B);
   const ageLow=((age>=55||sen)&&(!senCap||!!p.seniorMode))&&!p.impactOv;
   const low= lim.includes('knee')||lim.includes('back')||!!p.bone||ageLow||p.jog==='walk'||cushion||ad==='seated'||ad==='one_leg';
-  if(cushion) why.push(['heart','Joint-friendly impact default','Starting with low-impact cardio and supported strength moves to keep joints comfortable while building a base. You can adjust impact anytime in Body & Safety.']);
+  if(cushion) why.push(['heart','Low impact to start','Low-impact cardio and supported strength exercises keep your joints comfortable while you get going. Change it any time under Limits in the Menu.']);
   // (endurance as your main focus keeps it steady: long easy cardio builds the base distance needs)
   // (pregnant: a pace you can talk through, so no bursts)
   const ST=lifeStage(todayISO(),p);
@@ -86,7 +86,7 @@ function RX(pp){ const p=pp||S.prof, b=S.body;
     if(fb.vol<0) why.push(['spark','A little less work for now','Your recent ratings said workouts were too hard or too long, so each muscle gets a few fewer sets a week. It eases back as new ratings come in.']);
     else if(fb.vol>0) why.push(['spark','A little more work','Your recent ratings said workouts felt easy, so each muscle gets a few more sets a week.']);
     if(fb.card<0) why.push(['heart','Less cardio for now','You said there was too much cardio, so the cardio at the end of workouts is shorter.']);
-    if(no) why.push(['swap',`${plural(no,'move')} set aside`,'Moves you didn\'t like, or that hurt, stay out of your plans. Bring any of them back in Profile.']); }
+    if(no) why.push(['swap',`${plural(no,'exercise')} left out`,'Exercises you didn\'t like, or that hurt, stay out of your plans. Bring any of them back in Profile.']); }
   if(p.pull==='none') why.push(['up','Working toward your first pull-up','Rows build the same back muscles for now. Once you can do one pull-up, change your answer in Profile and they join your plan.']);
   const days=Math.max(1,p.days||3), mins=p.mins||30;
   // at most about a quarter of a workout goes to cardio, so the lifting keeps its time; the rest is walking on days off
@@ -103,18 +103,18 @@ function RX(pp){ const p=pp||S.prof, b=S.body;
   if(p.pro==='rarely') why.push(['spark','Protein is your easy win','Muscle is built from protein. Getting some at every meal (a palm-sized portion) can make as much difference as the workouts themselves.']);
   // spare the lower back: 1 on demanding days, 2 on heavy ones (or when you lift heavy things all day)
   const spare= LV>=9? 2: LV>=7||LT.includes('load')? 1: 0;
-  if(p.kind==='care') why.push(['body','Body care built in','An extra mobility move in every warm-up, and longer cool-downs with stretches held a little longer.']);
+  if(p.kind==='care') why.push(['body','Body care built in','An extra mobility exercise in every warm-up, and longer cool-downs with stretches held a little longer.']);
   // what you train, in a line each: these lead the reasons, since they're your own picks
   const tw=[];
   if(p.kind!=='stretch'){
     if(pf==='health') tw.push(['leaf','Whole-body health focus','Balanced lifting paired with extra mobility in warm-ups and cool-downs.']);
     else if(pf==='stamina'&&p.cardio!=='off') tw.push(['heart','Stamina & conditioning focus','More weekly cardio and conditioning finishers alongside supportive strength work.']);
-    else if(pf==='sports') tw.push(['up','Sports & athletic prep','Crisp power and rotational primers before lifting, with weekly strength targets protected.']);
+    else if(pf==='sports') tw.push(['up','Sports & athletic prep','Quick power and turning exercises before lifting. Your weekly strength targets stay the same.']);
     if(p.cardio!=='off'&&DL('cardio')==='main') tw.push(['heart','Cardio is a main focus','More cardio each week, with short hard bursts on the days you\'re fresh for them.']);
-    if(p.cardio!=='off'&&DL('endurance')==='main') tw.push(['out','Endurance is a main focus','More easy, steady cardio that builds your base. Leg strength stays in your week to keep your stride strong.']);
+    if(p.cardio!=='off'&&DL('endurance')==='main') tw.push(['out','Endurance is a main focus','More easy, steady cardio to build your endurance. Leg strength stays in your week.']);
     if(p.cardio!=='off'&&DL('combat')==='main') tw.push(['flame','Combat training','Shadow boxing is your cardio, with a little more of it each week.']);
     if(DL('calis')==='main') tw.push(['bw','Bodyweight first','Push-ups, pull-ups, dips and split squats come before the weighted versions whenever your equipment allows.']);
-    if(DL('mobility')==='main'&&p.kind!=='care') tw.push(['leaf','Mobility is a main focus','An extra mobility move in every warm-up, and longer cool-downs with stretches held a little longer.']);
+    if(DL('mobility')==='main'&&p.kind!=='care') tw.push(['leaf','Mobility is a main focus','An extra mobility exercise in every warm-up, and longer cool-downs with stretches held a little longer.']);
     if(DL('strength')==='some') tw.push(['db','Lifting sprinkled in','Lifting stays in your week, and more of each session goes to your main focus.']); }
   for(const x of sportsOn(p)){ const S0=SPORT[x.k], nm=x.k==='other'&&p.sportO? p.sportO: S0.n, tr=S0.tr.filter(traitLive).map(t=>TRAIT[t].n.toLowerCase());
     if(x.k==='other') continue;
@@ -444,7 +444,7 @@ function openSuggest(d){ const U=ui.sug&&ui.sug.d===d? ui.sug: (ui.sug={d,mins:S
     <p class="lbl">How long</p><div class="chips" role="group" aria-label="How long">${[20,30,45,60].map(m=>`<button class="chip" data-act="sugmins" data-v="${m}" aria-pressed="${U.mins===m}">${m} min</button>`).join('')}</div>
     <div class="sgl">${parts.map(ph=>{ const its=prev.filter(x=>phaseOf(x)===ph); return its.length? `<section class="sgp" ${phA(ph)}><h4>${PHN[ph]}</h4><ol class="xlist">${its.map(row).join('')}</ol></section>`: ''; }).join('')}</div>
     <p class="note">About ${minsOf(prev)} min, warm-up to cool-down.</p>
-    <div class="lrow"><button class="btn go" data-act="sugstart">${ico('check')}Start this workout</button>${res.rec?'':'<button class="btn ghost" data-act="sugshuf">Different moves</button>'}</div>`); }
+    <div class="lrow"><button class="btn go" data-act="sugstart">${ico('check')}Start this workout</button>${res.rec?'':'<button class="btn ghost" data-act="sugshuf">Different exercises</button>'}</div>`); }
 function startSuggest(t){ const U=ui.sug; if(!U||!U.res) return; const d=U.d, res=U.res, u=snapshot();
   S.bonus[d]={name:res.name,items:res.items.map(x=>Object.assign({},x)),rec:res.rec?1:0,mins:U.mins}; ui.sug=null; persist(); closeAll();
   ui.date=d; ui.active=null; ui.pane='watch'; ui.step=0; if(t) sesFrom(t); ui.live=d; unlockAudio(); wake(); render(); toast(`${res.name} added for today.`,u); }
