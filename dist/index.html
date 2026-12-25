@@ -3391,6 +3391,8 @@ body[data-calm] #main *::after{animation-play-state:paused!important}
 :root .pgc>.tgl+.tgl,:root .pgc>.setl+.tgl{box-shadow:inset 0 1px 0 var(--row-line)}
 :root .pgc>.setl{border-bottom:0}:root .pgc>.setl+.setl{box-shadow:inset 0 1px 0 var(--row-line)}
 .pgn{display:flex;align-items:baseline;gap:8px;margin:0 0 6px}.pgn b{font:700 30px/1 var(--disp);font-stretch:var(--dstr)}.pgn span{color:var(--ink-2)}
+/* the light theme: the picked part of a switch is white on its grey track (it was the same grey, and only the ink told them apart) */
+:root[data-theme=daylight] .seg button[aria-pressed=true]{background:#fff;box-shadow:0 1px 3px rgba(17,20,28,.18),0 0 0 1px rgba(17,20,28,.05)}
 #main:has(>.impact){display:flex;flex-direction:column;min-height:calc(100vh - 18px - var(--tabh) - env(safe-area-inset-bottom,0px));min-height:calc(100dvh - 18px - var(--tabh) - env(safe-area-inset-bottom,0px))}
 #main:has(>.impact)>.pgb{flex:1 0 auto;width:100%}
 #main:has(>.impact)>.pgbar{flex:none}
@@ -3399,7 +3401,10 @@ main:has(#main>.impact){padding-bottom:calc(var(--tabh) + env(safe-area-inset-bo
 @media(min-width:900px){#main>.impact{bottom:0;border-radius:16px 16px 0 0}#main:has(>.impact){min-height:calc(100vh - 78px)}main:has(#main>.impact){padding-bottom:0}#main>.impact>.btn{max-width:320px}}
 @media(max-height:480px){#main>.impact{position:static}}
 .seg.n2{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))}
+.seg.n3{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))}
 .seg.n4{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))}
+:root .seg.n3 button{padding-inline:4px}
+:root .fuelc>.seg{margin:0 0 10px}
 .afoc{grid-template-columns:1fr 1fr;margin:8px 0 4px}
 :root .afoc .bopt:not(.on){border-color:var(--hair)}
 @media(max-width:350px){.afoc{grid-template-columns:1fr}}
@@ -11576,7 +11581,7 @@ function sportFx(k,v){ const x=SPORT[k], tr=x.tr.filter(traitLive).map(t=>TRAIT[
   return `${(v.days||[]).length>=3? 'The day before you play goes a little lighter on': 'The day before you play goes easy on'} ${x.gn}. ${adds}${later}`.trim(); }
 function trainEdParts(T,P){ const sp=T.sports||{}, pf=T.pfocus||'strength', vr=T.variety||'balanced';
   const pfCards=Object.entries(PFOCUS).map(([k,x])=>`<button class="bopt${pf===k?' on':''}" data-act="${P}pfc" data-v="${k}" aria-pressed="${pf===k}"><b>${esc(x.n)}</b><small>${esc(x.s)}</small></button>`).join('');
-  const vrSeg=`<div class="seg sm wrap" role="group" aria-label="Variety dial">${Object.entries(VARIETY).map(([k,x])=>`<button data-act="${P}var" data-v="${k}" aria-pressed="${vr===k}">${esc(x.n)}</button>`).join('')}</div>
+  const vrSeg=`<div class="seg sm wrap n3" role="group" aria-label="Variety dial">${Object.entries(VARIETY).map(([k,x])=>`<button data-act="${P}var" data-v="${k}" aria-pressed="${vr===k}">${esc(x.n)}</button>`).join('')}</div>
     <p class="note sm">${esc(VARIETY[vr].s)}</p>`;
   const sps=Object.keys(SPORT).filter(k=>sp[k]).map(k=>{ const v=sp[k], x=SPORT[k];
     return `<div class="sprow" data-anchor="sp-${k}"><b>${esc(k==='other'? (T.sportO||'Something else'): x.n)}</b>
@@ -17624,7 +17629,7 @@ function viewSetup(){ const U=ui.setup, step=SETUP[U.i]||'start', d=U.d, n=SETUP
     body=`<h2>What's your main focus?</h2><p class="note">All safe moves for your equipment stay open. Your focus simply puts the best matches first.</p>
       <div class="bigopts">${Object.entries(PFOCUS).map(([k,x])=>`<button class="bopt${d.pfocus===k?' on':''}" data-act="su" data-f="pfocus" data-v="${k}" aria-pressed="${d.pfocus===k}"><b>${esc(x.n)}</b><small>${esc(x.s)}</small></button>`).join('')}</div>
       <p class="lbl">Session variety</p>
-      <div class="seg sm wrap" role="group" aria-label="Variety dial">${Object.entries(VARIETY).map(([k,x])=>`<button data-act="su" data-f="variety" data-v="${k}" aria-pressed="${d.variety===k}">${esc(x.n)}</button>`).join('')}</div>
+      <div class="seg sm wrap n3" role="group" aria-label="Variety dial">${Object.entries(VARIETY).map(([k,x])=>`<button data-act="su" data-f="variety" data-v="${k}" aria-pressed="${d.variety===k}">${esc(x.n)}</button>`).join('')}</div>
       <p class="note sm">${esc(VARIETY[d.variety||'balanced'].s)}</p>
       <details class="more"><summary>Play any sports or prefer stretching-only?</summary>
         <p class="lbl">Sports &amp; hobbies<small>Optional</small></p>
@@ -18241,7 +18246,7 @@ function fuelTab(){ const light=appView().progress.diet==='light', dm= light? 's
   const ex=[ft.burnKcal? `${ft.burnKcal} for today's workout`: '', ft.actKcal? `${ft.actKcal} for your activity`: ''].filter(Boolean), cell=(v,l)=>`<li><b>${v}</b><span>${l}</span></li>`;
   const tgt=`<div class="ftg"><p><b>${ft.cal.toLocaleString()}</b> kcal a day</p><small>${esc(why)}${ex.length? ` Today adds ${esc(listJoin(ex))}.`: ''}</small><ul>${cell(`${ft.pro[0]} to ${ft.pro[1]} g`,'protein')}${dm==='full'? cell(`${ft.carb} g`,'carbs')+cell(`${ft.fat} g`,'fat'): cell(kg? `${ft.water} L`: `${Math.round(ft.water*33.8)} oz`,'water')+cell(`${ft.fiber} g`,'fiber')}</ul></div>`;
   const fold=(h,t)=>`<details class="more"><summary>${h}</summary><p class="note">${t}</p></details>`;
-  return `<div class="cols"><div><section class="sct">${sch('Daily targets')}<div class="card fuelc">${light? '': `<div class="seg sm wrap"role="group" aria-label="How much to track">${[['off','Off'],['simple','Simple'],['full','Full']].map(([k,n])=>`<button data-act="dietmode" data-v="${k}" aria-pressed="${dm===k}">${n}</button>`).join('')}</div>`}
+  return `<div class="cols"><div><section class="sct">${sch('Daily targets')}<div class="card fuelc">${light? '': `<div class="seg sm wrap n3" role="group" aria-label="How much to track">${[['off','Off'],['simple','Simple'],['full','Full']].map(([k,n])=>`<button data-act="dietmode" data-v="${k}" aria-pressed="${dm===k}">${n}</button>`).join('')}</div>`}
       ${dm==='off'? '<p class="note">Off. Simple shows calories and protein. Full adds carbs and fat.</p>': tgt}
       ${dm==='off'||light||!appView().tabs.plan? '': calOn()&&!ft.preg&&!ft.lact? `<label class="tgl"><input type="checkbox" data-act="burncred"${S.prof.burnCredit?' checked':''}><span><b>Match food to your workouts</b><small>${S.prof.burnCredit? 'Less on rest days, more after a workout': 'Off: training is averaged into every day'}</small></span></label>`: ''}
       ${dm==='off'? '': fold('Why this much protein?','It\'s set from your lean weight: enough to repair and build after lifting. Three or four meals of 25 to 40 g works well: eggs, chicken, Greek yogurt, fish or tofu.')+(dm==='full'? fold('Why carbs?','They refill the energy your muscles train on. Rice, potatoes, oats, fruit and bread all count.'): '')+fold('Why water and fiber?',`About ${ft.fiber} g of fiber and ${kg?ft.water+' L':Math.round(ft.water*33.8)+' oz'} of water a day keeps you full and training well.`)}

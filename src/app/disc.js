@@ -159,7 +159,7 @@ function sportFx(k,v){ const x=SPORT[k], tr=x.tr.filter(traitLive).map(t=>TRAIT[
   return `${(v.days||[]).length>=3? 'The day before you play goes a little lighter on': 'The day before you play goes easy on'} ${x.gn}. ${adds}${later}`.trim(); }
 function trainEdParts(T,P){ const sp=T.sports||{}, pf=T.pfocus||'strength', vr=T.variety||'balanced';
   const pfCards=Object.entries(PFOCUS).map(([k,x])=>`<button class="bopt${pf===k?' on':''}" data-act="${P}pfc" data-v="${k}" aria-pressed="${pf===k}"><b>${esc(x.n)}</b><small>${esc(x.s)}</small></button>`).join('');
-  const vrSeg=`<div class="seg sm wrap" role="group" aria-label="Variety dial">${Object.entries(VARIETY).map(([k,x])=>`<button data-act="${P}var" data-v="${k}" aria-pressed="${vr===k}">${esc(x.n)}</button>`).join('')}</div>
+  const vrSeg=`<div class="seg sm wrap n3" role="group" aria-label="Variety dial">${Object.entries(VARIETY).map(([k,x])=>`<button data-act="${P}var" data-v="${k}" aria-pressed="${vr===k}">${esc(x.n)}</button>`).join('')}</div>
     <p class="note sm">${esc(VARIETY[vr].s)}</p>`;
   const sps=Object.keys(SPORT).filter(k=>sp[k]).map(k=>{ const v=sp[k], x=SPORT[k];
     return `<div class="sprow" data-anchor="sp-${k}"><b>${esc(k==='other'? (T.sportO||'Something else'): x.n)}</b>

@@ -334,7 +334,7 @@ function viewSetup(){ const U=ui.setup, step=SETUP[U.i]||'start', d=U.d, n=SETUP
     body=`<h2>What's your main focus?</h2><p class="note">All safe moves for your equipment stay open. Your focus simply puts the best matches first.</p>
       <div class="bigopts">${Object.entries(PFOCUS).map(([k,x])=>`<button class="bopt${d.pfocus===k?' on':''}" data-act="su" data-f="pfocus" data-v="${k}" aria-pressed="${d.pfocus===k}"><b>${esc(x.n)}</b><small>${esc(x.s)}</small></button>`).join('')}</div>
       <p class="lbl">Session variety</p>
-      <div class="seg sm wrap" role="group" aria-label="Variety dial">${Object.entries(VARIETY).map(([k,x])=>`<button data-act="su" data-f="variety" data-v="${k}" aria-pressed="${d.variety===k}">${esc(x.n)}</button>`).join('')}</div>
+      <div class="seg sm wrap n3" role="group" aria-label="Variety dial">${Object.entries(VARIETY).map(([k,x])=>`<button data-act="su" data-f="variety" data-v="${k}" aria-pressed="${d.variety===k}">${esc(x.n)}</button>`).join('')}</div>
       <p class="note sm">${esc(VARIETY[d.variety||'balanced'].s)}</p>
       <details class="more"><summary>Play any sports or prefer stretching-only?</summary>
         <p class="lbl">Sports &amp; hobbies<small>Optional</small></p>
