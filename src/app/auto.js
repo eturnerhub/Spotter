@@ -752,7 +752,7 @@ function applyKind(k){ const p=S.prof;
 function setKind(k){ if(!KINDS[k]) return; const u=snapshot(), today=todayISO();
   for(const d in S.progress) if(d<=today&&logCount(S.progress[d])) lockDay(d,true);
   applyKind(k); GENV++; persist(); closeSheet(); render();
-  toast(`${KINDS[k].n}.`,u, k==='lift'&&cardioWhy().fatJob? 'Cardio is off now. With fat to lose, that slows fat loss: turn it back on any time on the Plan page.': k==='stretch'? 'Your days are stretching and mobility now. Workouts come back if you switch.': ''); }
+  toast(`${KINDS[k].n}.`,u, k==='lift'&&cardioWhy().fatJob? 'Cardio is off now. With fat to lose, that slows fat loss: turn it back on any time in Weekly Schedule & Mode.': k==='stretch'? 'Your days are stretching and mobility now. Workouts come back if you switch.': ''); }
 function setMode(m){ const u=snapshot(), today=todayISO();
   // past and started days keep what they were, whichever plan made them
   for(const d in S.progress) if(d<=today&&logCount(S.progress[d])) lockDay(d,true);

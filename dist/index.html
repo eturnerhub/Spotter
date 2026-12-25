@@ -32,7 +32,7 @@
 --prop:light-dark(#8D928C,#7B817C);--prop2:light-dark(#727771,#5F6560);--prop3:light-dark(#5D625D,#4B504C);--wall:light-dark(#E6E8EC,#2A2E37);--wall2:light-dark(#DADDE3,#24282F);--wall3:light-dark(#C6CAD2,#1E2128);
 
 --k-up:light-dark(#6E7FCB,#8F9DE0);--k-push:var(--g-push);--k-pull:var(--g-pull);--k-lo:var(--g-legs);--k-full:var(--g-core);--k-rest:light-dark(#E2E5EB,#2A2F3A);
---r:16px;--tabh:64px}
+--r:16px;--tabh:68px}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%;scroll-padding-top:90px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Archivo',system-ui,-apple-system,'Segoe UI',sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
@@ -461,8 +461,6 @@ details.more{margin-top:8px}details.more summary{cursor:pointer;color:var(--mint
 .hart .mark svg{width:40px;height:40px;fill:var(--mintink)}
 
 /* Loadouts */
-.lohd .backb{display:inline-flex;align-items:center;gap:4px;border:0;background:transparent;color:var(--mint2);font-weight:700;font-size:15px;padding:4px 6px 4px 0;margin-bottom:6px;min-height:36px}
-.lohd .backb .ic{width:20px;height:20px}
 .lolay{display:grid;gap:14px}
 .loclasses{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none}
 .loclasses::-webkit-scrollbar{display:none}
@@ -2887,32 +2885,12 @@ body.ses-on .tabbar{visibility:hidden}
 
 /* ---------- Batch 2: accessible nav + Menu, workout-first Home & distinct section looks ---------- */
 :root .top .wrap{gap:14px}
-:root .tabbar .menub{display:flex;align-items:center;justify-content:center;gap:6px;background:transparent;border:0;color:var(--mut);font-weight:700;font-size:14px;padding:8px 12px;border-radius:12px;position:relative;cursor:pointer}
-:root .tabbar .menub svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
-:root .tabbar .menub:hover{color:var(--ink);background:color-mix(in srgb,var(--ov) 6%,transparent)}
-@media(min-width:900px){
-  :root .tabbar .menub{margin-left:8px;padding:8px 14px;border:1px solid var(--line);background:color-mix(in srgb,var(--ov) 4%,transparent);color:var(--ink)}
-}
 @media(max-width:899px){
   :root .top{background:none}
   :root .tabbar{display:grid;grid-template-columns:repeat(var(--tabs,4),minmax(0,1fr));gap:2px}
   :root .tab{justify-content:center;min-width:0}
-  :root .tabbar .menub{flex-direction:column;gap:3px;font-size:11.5px;padding:6px 4px;border-radius:12px;min-width:0}
-  :root .tabbar .menub::before{content:'';position:absolute;left:0;top:22%;bottom:22%;width:1px;background:color-mix(in srgb,var(--ov) 10%,transparent)}
 }
-:root .drawer{position:fixed;inset:0;z-index:80;background:rgba(6,8,22,.64);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:flex;justify-content:flex-start}
-:root .drawer[hidden]{display:none}
-:root .drpan{width:min(340px,88vw);max-width:100%;height:100%;background:var(--bg);border-right:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 16px 40px color-mix(in srgb,var(--sh) 45%,transparent)}
-:root .drhd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);flex:none}
-:root .drhd .brand{margin-right:0}
-:root .drbody{flex:1;min-height:0;overflow-y:auto;padding:12px 12px calc(20px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px}
 
-:root .drow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:11px 12px;color:var(--ink)}
-:root .drow:hover{background:var(--card2)}
-:root .drow>.ic{width:20px;height:20px;color:var(--mint2);flex:none}
-:root .drow>span{flex:1;min-width:0}
-:root .drow b{display:block;font-size:15px;line-height:1.25}
-:root .drow small{display:block;font-size:12.5px;color:var(--mut);line-height:1.3;margin-top:2px;overflow-wrap:anywhere}
 
 /* Home Hero: compact stat pills so the workout + Start button sit boldly above the fold */
 :root .hhero{padding:18px 18px 16px}
@@ -3390,24 +3368,41 @@ body[data-calm] #main *::after{animation-play-state:paused!important}
 .isw{display:flex;align-items:center;flex-wrap:wrap;gap:2px 6px;margin:7px 0 0;font-size:13.5px}
 .isw small{color:var(--mut);font-size:13px}
 
-/* ---------- the Menu and its pages ---------- */
-:root .drhd{border-bottom:0;padding:16px 16px 8px}
-:root .drpan{background:var(--sheet-bg);border-right:1px solid var(--edge)}
-:root .drbody{padding-top:4px}
-.drlist{display:grid}
-:root .drow{border:0;border-radius:0;background:none;padding:14px 6px;gap:14px;box-shadow:inset 0 1px 0 var(--hair);min-height:64px}
-:root .drow:first-child{box-shadow:none}
-:root .drow:hover{background:color-mix(in srgb,var(--ov) 5%,transparent)}
-:root .drow>.ic{width:22px;height:22px;color:var(--accent)}
-:root .drow b{font-size:16px}
-:root .drow small{font-size:13.5px}
-:root .menub[aria-current=page]{color:var(--accent-ink)}
+/* ---------- the Menu's pages ----------
+   One look for all of them (pgHead, menu.js): a bar that stays at the top with the way back and the title, then the page's
+   chapters. The bar is frosted but nearly solid, so what scrolls under it never reads through. Where a page changes the plan,
+   what it would do and Done stay pinned just above the tabs. */
+:root{--gut:max(4vw,16px)}
+.pgbar{position:sticky;top:0;z-index:25;display:flex;align-items:center;gap:12px;min-height:54px;margin:-18px calc(-1*var(--gut)) 16px;padding:calc(5px + env(safe-area-inset-top,0px)) var(--gut) 5px;background:color-mix(in srgb,var(--bg) 95%,transparent);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);box-shadow:0 1px 0 var(--hair)}
+:root .pgbar .backb{flex:none;display:inline-flex;align-items:center;gap:3px;min-height:44px;margin:0 0 0 -5px;padding:0 4px 0 0;border:0;background:none;color:var(--accent-ink);font:inherit;font-size:15.5px;font-weight:650;white-space:nowrap}
+.pgbar .backb .ic{width:20px;height:20px}
+:root .pgbar h1{flex:1;min-width:0;margin:0;font-size:18px;line-height:1.18;font-weight:700;letter-spacing:0;color:var(--ink);text-wrap:balance}
+@media(min-width:900px){.pgbar{top:60px;border-radius:0 0 16px 16px}}
+.pgb.one{max-width:680px}
+.pgb.in{animation:pgin .24s cubic-bezier(.22,1,.36,1)}
+@keyframes pgin{from{opacity:0;transform:translateX(26px)}}
+@media(prefers-reduced-motion:reduce){.pgb.in{animation:none}}
+:root .card.pgc{padding:14px 16px}
+:root .pgc>:first-child{margin-top:0}:root .pgc>:last-child{margin-bottom:0}
+:root :is(.pgc,.card.rows)>.setl>span:first-child{font-size:15.5px;font-weight:650}
+:root .pgc>.note.sm{margin:11px 0 0}
+:root .pgc .tgl{margin:0;padding:12px 0;border:0;background:none}
+:root .pgc .tgl:first-child{padding-top:2px}:root .pgc .tgl:last-child{padding-bottom:2px}
+:root .pgc>.tgl+.tgl,:root .pgc>.setl+.tgl{box-shadow:inset 0 1px 0 var(--row-line)}
+:root .pgc>.setl{border-bottom:0}:root .pgc>.setl+.setl{box-shadow:inset 0 1px 0 var(--row-line)}
+.pgn{display:flex;align-items:baseline;gap:8px;margin:0 0 6px}.pgn b{font:700 30px/1 var(--disp);font-stretch:var(--dstr)}.pgn span{color:var(--ink-2)}
+#main:has(>.impact){display:flex;flex-direction:column;min-height:calc(100vh - 18px - var(--tabh) - env(safe-area-inset-bottom,0px));min-height:calc(100dvh - 18px - var(--tabh) - env(safe-area-inset-bottom,0px))}
+#main:has(>.impact)>.pgb{flex:1 0 auto;width:100%}
+#main:has(>.impact)>.pgbar{flex:none}
+#main>.impact{--pad:var(--gut);bottom:calc(var(--tabh) + env(safe-area-inset-bottom,0px));z-index:20;margin-top:24px;padding-bottom:12px;background:color-mix(in srgb,var(--bg) 95%,transparent)}
+main:has(#main>.impact){padding-bottom:calc(var(--tabh) + env(safe-area-inset-bottom,0px))}
+@media(min-width:900px){#main>.impact{bottom:0;border-radius:16px 16px 0 0}#main:has(>.impact){min-height:calc(100vh - 78px)}main:has(#main>.impact){padding-bottom:0}#main>.impact>.btn{max-width:320px}}
+@media(max-height:480px){#main>.impact{position:static}}
+.seg.n2{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))}
 .seg.n4{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))}
-.drhd h2{font-family:var(--disp);font-stretch:var(--dstr);font-size:23px;padding-left:6px}
 .afoc{grid-template-columns:1fr 1fr;margin:8px 0 4px}
 :root .afoc .bopt:not(.on){border-color:var(--hair)}
 @media(max-width:350px){.afoc{grid-template-columns:1fr}}
-.lohd .backb{margin-bottom:4px}
 
 /* ---------- Appearance & Unlocks ---------- */
 .lkprev{display:flex;align-items:stretch;gap:6px;border-radius:24px;background:radial-gradient(90% 120% at 0 0,color-mix(in srgb,var(--ambient-1) 34%,transparent),transparent 70%),color-mix(in srgb,var(--surface) 82%,transparent);overflow:hidden;min-height:176px}
@@ -3482,21 +3477,19 @@ body[data-calm] #main *::after{animation-play-state:paused!important}
 :root .sch h2 small{font:inherit;color:var(--eye-2);margin-left:3px}
 .sch p{margin:3px 0 0;font-size:13px;line-height:1.4;color:var(--eye-2)}
 :root .eye{margin:26px 0 10px}
-.shh+.eye,.drlist>.eye:first-child{margin-top:8px}
+.shh+.eye{margin-top:8px}
 .sct>.card,.sct>:last-child>.card:last-child{margin-bottom:0}
 .sct>.card+.card{margin-top:10px}
 :root .starc{margin-bottom:26px}
 /* rows in a card: a title, one quiet line, and room to breathe */
 :root .card.rows{padding:3px 16px}
 :root .prow{gap:13px;margin:0;padding:14px 0;min-height:64px;border-top:0;box-shadow:inset 0 1px 0 var(--row-line);flex-wrap:nowrap}
-:root .prow:first-child,:root .eye+.drow,:root .jlist li:first-child{box-shadow:none}
-:root .drow{box-shadow:inset 0 1px 0 var(--row-line)}
-:root .drow b{font-weight:650}:root .drow small{font-size:13px;line-height:1.4}
+:root .prow:first-child,:root .jlist li:first-child{box-shadow:none}
 :root .lmus{padding-top:4px}:root .lmus .excard+.excard{border-top:1px solid var(--row-line)}
 :root .prow .zi{flex:1;min-width:0;display:grid;gap:3px}
 :root .prow .zi b{font-size:16px;font-weight:650;line-height:1.25}
 :root .prow .zi small{margin:0;font-size:13px;line-height:1.4;color:var(--mut)}
-:root :is(.prow,.drow) .chev{width:auto;height:auto;background:none;font-size:21px;font-weight:500;color:var(--mut);opacity:.75}
+:root .prow .chev{width:auto;height:auto;background:none;font-size:21px;font-weight:500;color:var(--mut);opacity:.75}
 .mpill{flex:none;padding:4px 10px;border-radius:99px;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink-2);background:color-mix(in srgb,var(--ov) 8%,transparent);white-space:nowrap}
 .pic{flex:none;width:22px;display:grid;place-items:center;color:var(--accent)}
 .pic .ic{width:21px;height:21px}
@@ -3911,14 +3904,13 @@ body[data-calm] #main *::after{animation-play-state:paused!important}
     <button class="tab" data-go="today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7M6 9.6V20h12V9.6M10 20v-5.5h4V20"/></svg>Home</button>
     <button class="tab" data-go="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg>Train</button>
     <button class="tab" data-go="progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 0 1 0-4.4zM6.5 9.5h11M12 9.5v5.5M12 15l-3 5.5M12 15l3 5.5"/></svg>Health</button>
-    <button class="menub" data-act="drawer" aria-label="Open menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
+    <button class="tab" data-go="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
   </nav>
 </div></header>
 <main><div class="wrap" id="main"></div></main>
 <div class="tm" id="tm" hidden></div>
 <div class="ses" id="ses" hidden role="dialog" aria-modal="true" aria-label="Workout"></div>
 <div class="wq" id="wq" hidden></div>
-<div class="drawer" id="drawer" hidden></div>
 <div class="sheet" id="sheet" hidden></div>
 <div class="toast" id="toast" role="status" hidden></div>
 <div class="sr" aria-live="polite" id="live"></div>
@@ -11574,7 +11566,7 @@ const traitCool=()=>[...new Set(traitList().flatMap(t=>(TRAIT[t]&&TRAIT[t].cool)
 // pure bodyweight moves (nothing to load them with): what calisthenics as a main focus leans toward
 const isBwMove=k=>{ const n=NEED[k]||{}; return !n.load&&!(n.need||[]).some(g=>g.some(x=>['cable','machines','bb','kb','bands'].includes(x))); };
 
-/* ---------- Focus & Variety + Sports editor (used in Setup and Drawer) ---------- */
+/* ---------- the Focus & Variety editor ---------- */
 function sportFx(k,v){ const x=SPORT[k], tr=x.tr.filter(traitLive).map(t=>TRAIT[t].n.toLowerCase()), soon=x.tr.filter(t=>!traitLive(t)).map(t=>TRAIT[t].n.toLowerCase());
   if(k==='other') return 'Spotter keeps it in mind.';
   if(v.s==='pause') return 'Kept for later. Nothing changes until you set it back in season.';
@@ -11582,7 +11574,7 @@ function sportFx(k,v){ const x=SPORT[k], tr=x.tr.filter(traitLive).map(t=>TRAIT[
   if(v.s==='off') return `${adds}${later}`.trim()||'Spotter keeps it in mind.';
   if(!(v.days||[]).length) return 'Pick the days you play, so Spotter keeps you fresh for them.';
   return `${(v.days||[]).length>=3? 'The day before you play goes a little lighter on': 'The day before you play goes easy on'} ${x.gn}. ${adds}${later}`.trim(); }
-function trainEd(T,P,o){ const sp=T.sports||{}, pf=T.pfocus||'strength', vr=T.variety||'balanced';
+function trainEdParts(T,P){ const sp=T.sports||{}, pf=T.pfocus||'strength', vr=T.variety||'balanced';
   const pfCards=Object.entries(PFOCUS).map(([k,x])=>`<button class="bopt${pf===k?' on':''}" data-act="${P}pfc" data-v="${k}" aria-pressed="${pf===k}"><b>${esc(x.n)}</b><small>${esc(x.s)}</small></button>`).join('');
   const vrSeg=`<div class="seg sm wrap" role="group" aria-label="Variety dial">${Object.entries(VARIETY).map(([k,x])=>`<button data-act="${P}var" data-v="${k}" aria-pressed="${vr===k}">${esc(x.n)}</button>`).join('')}</div>
     <p class="note sm">${esc(VARIETY[vr].s)}</p>`;
@@ -11592,10 +11584,7 @@ function trainEd(T,P,o){ const sp=T.sports||{}, pf=T.pfocus||'strength', vr=T.va
       <div class="seg sm" role="group" aria-label="Season">${Object.entries(SEAS).filter(([s])=>!(x.noSeason&&s==='off')).map(([s,n])=>`<button data-act="${P}sse" data-k="${k}" data-v="${s}" aria-pressed="${v.s===s}">${x.noSeason&&s==='in'?'Playing':n}</button>`).join('')}</div>
       ${v.s==='in'?`<div class="chips sm dpk" role="group" aria-label="Days you play">${DOW.map((n,i)=>`<button class="chip" data-act="${P}sdy" data-k="${k}" data-v="${i}" aria-pressed="${(v.days||[]).includes(i)}">${n}</button>`).join('')}</div>`:''}
       <p class="tfx">${esc(sportFx(k,v))}</p></div>`; }).join('');
-  return `<p class="lbl">Primary focus</p><div class="bigopts">${pfCards}</div>
-    <p class="lbl">Variety dial</p>${vrSeg}
-    <p class="lbl">Sports and hobbies<small>Optional — Spotter protects play days</small></p>
-    <div class="chips sm spk" data-anchor="spk">${Object.entries(SPORT).map(([k,x])=>`<button class="chip" data-act="${P}spt" data-k="${k}" aria-pressed="${!!sp[k]}">${esc(x.n)}</button>`).join('')}</div>${sps}`; }
+  return {focus:`<div class="bigopts">${pfCards}</div>`, variety:vrSeg, sports:`<div class="chips sm spk" data-anchor="spk">${Object.entries(SPORT).map(([k,x])=>`<button class="chip" data-act="${P}spt" data-k="${k}" aria-pressed="${!!sp[k]}">${esc(x.n)}</button>`).join('')}</div>${sps}`}; }
 // your picks as the editor works on them
 const trainOf=p=>({pfocus:pfocusOf(p),variety:varietyOf(p),disc:clone(discOf(p)),sports:clone(p.sports||{}),discO:p.discO||'',sportO:p.sportO||''});
 // one tap in the editor
@@ -11612,17 +11601,9 @@ function trainTap(T,f,t,lifts){ const k=t.dataset.k, v=t.dataset.v;
   return true; }
 // the old other-sports answer, now worked out from your in-season play days
 function trainSport(T){ const on=Object.values(T.sports||{}).filter(x=>x.s==='in'), n=new Set(on.flatMap(x=>x.days||[])).size; return n>=3? 'lots': n? 'some': 'none'; }
-function openTrain(){ ui.pq='train'; editStart(); const T=trainOf(S.prof);
-  openSheet(`<div class="shh"><h2>Focus &amp; Variety</h2></div>
-    <p class="note">Every safe move for your equipment stays open. Your focus puts the best matches first, and the variety dial sets how much sessions rotate.</p>
-    ${trainEd(T,'pd',{kind:kindOf(),cardOff:S.prof.cardio==='off'? 'Cardio is off in your plan right now. Turn it back on in Edit plan and this comes in.': ''})}${impactBar()}`,openTrain); }
 // a change from Focus & Variety: saved now, and workouts already logged stay as they were
 function trainSave(T){ const today=todayISO(); for(const d in S.progress) if(d<=today&&logCount(S.progress[d])) lockDay(d,true);
   Object.assign(S.prof,{pfocus:T.pfocus||pfocusOf(),variety:T.variety||varietyOf(),disc:T.disc,sports:T.sports,discO:T.discO,sportO:T.sportO,sport:trainSport(T)}); GENV++; persist(); }
-// one line for Drawer / Profile
-function trainLine(p){ p=p||S.prof; const pf=PFOCUS[pfocusOf(p)].n, vr=VARIETY[varietyOf(p)].n;
-  const sp=sportsOn(p).map(x=>x.k==='other'&&p.sportO? p.sportO: SPORT[x.k].n);
-  return [pf, vr, sp.length? sp.join(', '): ''].filter(Boolean).join(' · '); }
 
 /* ---------- 7 Universal Pillars ("Switch It Up / Try a Session" on Train Tab) ---------- */
 const PILLARS=[
@@ -11784,7 +11765,7 @@ const PREG_STOP='Stop and call your doctor or midwife if you have bleeding, flui
 // traits your stage brings into workouts (with sports' traits): balance and an upper-back move for menopause
 const stageTraits=d=>{ const T=lifeStage(d); return T&&T.s==='meno'? ['balance','thext']: []; };
 
-/* ---------- the editor: Health / Drawer sheet (pd) and setup (su) ---------- */
+/* ---------- the editor: its page (pd) and setup (su) ---------- */
 const lifeDraft=p=>({cyc:p.cyc?1:0, cycCtx:CYC_CTX[p.cycCtx]? p.cycCtx: '', stage:p.stage||'', due:p.due||'', born:p.born||'', clear:p.clear?1:0,
   lact:p.lact?1:0, bone:p.bone?1:0, rti:{leak:p.rti&&p.rti.leak?1:0, heavy:p.rti&&p.rti.heavy?1:0, pain:p.rti&&p.rti.pain?1:0}});
 function lifeEd(L,P){ const T=lifeStage(todayISO(),L), on=(k,v)=>`aria-pressed="${L[k]===v}"`;
@@ -11819,7 +11800,7 @@ function lifeTap(L,f,t){ const v=t.dataset.v;
   else return false; return true; }
 function openLifeStage(){ ui.pq='stage'; const L=lifeDraft(S.prof);
   openSheet(`<div class="shh"><h2>Women's health &amp; life stage</h2><button class="btn ghost sm" data-act="close">Done</button></div>
-    <p class="note">All optional, and it stays on this device. Spotter isn't medical advice.</p>${lifeEd(L,'pd')}`); }
+    <p class="note">All optional, and it stays on this device. Spotter isn't medical advice.</p>${lifeEd(L,'pd')}`,openLifeStage); }
 function lifeSave(L){ const today=todayISO(); for(const d in S.progress) if(d<=today&&logCount(S.progress[d])) lockDay(d,true);
   Object.assign(S.prof,lifeDraft(L)); GENV++; persist(); }
 function lifeLine(p){ p=p||S.prof; const T=lifeStage(todayISO(),p), a=[];
@@ -12706,7 +12687,7 @@ const bodyKey=B=> B? [B.bw,B.fat,B.shF,B.hpF,B.belly,B.f,...Object.values(B.mus|
 function bodyChanged(prevOnly){ BUILD=calcBuild(S.body,false); persist(); if((ui.view==='profile'||ui.view==='progress')&&document.querySelector('.bbuild')) refreshBuild(prevOnly); else render(); }
 function calcBuild(b,useGoal){ const B=bodyModel(b,S&&S.prof,useGoal? {lb:b.goal}: null); B.key=bodyKey(B); return B; }
 BUILD=calcBuild(S.body,false);
-const ui={live:null, ovr:null, loSel:null, loFrom:'today', loDb:false, covOpen:null, covPrev:null, wkT:null, dayT:null, view:'today', homeTab:'workout', trainTab:'plan', drawer:false, date:todayISO(), active:null, pane:'watch', step:0, spin:false, yaw:40, month:todayISO(), wk:wkStart(todayISO()), planTab:'week', statMode:'plan',
+const ui={live:null, nav:[], sub:0, loSel:null, loDb:false, covOpen:null, covPrev:null, wkT:null, dayT:null, view:'today', homeTab:'workout', trainTab:'plan', date:todayISO(), active:null, pane:'watch', step:0, spin:false, yaw:40, month:todayISO(), wk:wkStart(todayISO()), planTab:'week', statMode:'plan',
   adjT:null, focusPick:null, libQ:'', libG:'', libAll:false, pickLo:null, confirm:null, openLo:null, edit:null, setup:null, treeDismiss:{}};
 
 /* ---------- persistence ---------- */
@@ -14621,7 +14602,7 @@ function applyKind(k){ const p=S.prof;
 function setKind(k){ if(!KINDS[k]) return; const u=snapshot(), today=todayISO();
   for(const d in S.progress) if(d<=today&&logCount(S.progress[d])) lockDay(d,true);
   applyKind(k); GENV++; persist(); closeSheet(); render();
-  toast(`${KINDS[k].n}.`,u, k==='lift'&&cardioWhy().fatJob? 'Cardio is off now. With fat to lose, that slows fat loss: turn it back on any time on the Plan page.': k==='stretch'? 'Your days are stretching and mobility now. Workouts come back if you switch.': ''); }
+  toast(`${KINDS[k].n}.`,u, k==='lift'&&cardioWhy().fatJob? 'Cardio is off now. With fat to lose, that slows fat loss: turn it back on any time in Weekly Schedule & Mode.': k==='stretch'? 'Your days are stretching and mobility now. Workouts come back if you switch.': ''); }
 function setMode(m){ const u=snapshot(), today=todayISO();
   // past and started days keep what they were, whichever plan made them
   for(const d in S.progress) if(d<=today&&logCount(S.progress[d])) lockDay(d,true);
@@ -15086,19 +15067,19 @@ function lockTile(kind,v,C,cur){ const open=lookOpen(v), m=open? null: mileFor(v
 const SLOTS=[['theme','Colors','Buttons, cards and the glow behind them'],['heatPalette','Muscle heat map','How hard each muscle worked, on every body map. It stays when you change your colors'],['pattern','Background','What sits behind the cards. It steps back during a workout'],['finish','Card finish','The edge of every card, and the trim on your 3D figure']];
 function viewLooks(){ const C=computeMilestoneUnlocks(), L=look(), got=Object.keys(S.appearance.earned).length, nx=C.next, amb=S.appearance.ambient;
   queueMicrotask(()=>requestAnimationFrame(paintLocker));
-  return `${menuHead('Appearance & Unlocks')}
+  return `${pgHead(PAGE_N.looks)}
     <section class="lit-card lkprev" aria-hidden="true"><span class="lkfig"><canvas></canvas></span><span class="lkx"><small>Your look</small><b>${esc(LOOKS.theme[L.theme])}</b><span>${esc(LOOKS.pattern[L.pattern])}, ${esc(LOOKS.finish[L.finish].toLowerCase())}</span><span class="lkhn"><i class="lkheat"></i>${esc(LOOKS.heatPalette[L.heatPalette])} map</span></span></section>
     <div class="lkamb"><span>Room light</span><div class="seg sm" role="group" aria-label="Room light">${Object.entries(LOOKS.ambient).map(([k,n])=>`<button data-act="lookset" data-k="ambient" data-v="${k}" aria-pressed="${amb===k}">${n}</button>`).join('')}</div></div>
     ${mileBar(nx,got)}
     ${SLOTS.map(([k,h,s])=>`<section class="lslot"><h2>${h}</h2><p>${s}</p>${k==='heatPalette'? `<div class="lkmw"><div class="lkmap" aria-hidden="true">${bodySVG(LKMAP,5)}</div><p class="lkey4"><span>A little</span><i class="lkheat"></i><span>Full week</span></p></div>`: ''}<div class="lgridx k-${k}">${Object.keys(LOOKS[k]).map(v=>lockTile(k,v,C,L[k])).join('')}</div></section>`).join('')}
     <p class="note lkn">Looks open from what you log, and stay open. Tap a locked one to try it on.</p>`; }
 // the next milestone, as one bar. Also on Health, where a tap opens the locker
-function mileBar(nx,got,go){ const n=Object.keys(LOOK_NEEDS).length, tag=go?'button':'div'; if(!nx) return `<${tag} class="milb done"${go?' data-act="drgo" data-r="looks"':''}><span class="mlt"><b>Every look is open</b><span>${n} of ${n}</span></span></${tag}>`;
-  return `<${tag} class="milb"${go?' data-act="drgo" data-r="looks"':''}><span class="mlt"><b>Next unlock: ${esc(nx.opens.name)}</b><span>${got} of ${n} open</span></span><i class="lbar"><b style="width:${nx.pct}%"></b></i><span class="mls"><span>${esc(nx.how)}</span><span>${esc(mileTxt(nx))}</span></span></${tag}>`; }
+function mileBar(nx,got,go){ const n=Object.keys(LOOK_NEEDS).length, tag=go?'button':'div'; if(!nx) return `<${tag} class="milb done"${go?' data-act="page" data-v="looks"':''}><span class="mlt"><b>Every look is open</b><span>${n} of ${n}</span></span></${tag}>`;
+  return `<${tag} class="milb"${go?' data-act="page" data-v="looks"':''}><span class="mlt"><b>Next unlock: ${esc(nx.opens.name)}</b><span>${got} of ${n} open</span></span><i class="lbar"><b style="width:${nx.pct}%"></b></i><span class="mls"><span>${esc(nx.how)}</span><span>${esc(mileTxt(nx))}</span></span></${tag}>`; }
 
 /* ---------- editing the plan as a draft, with what it would do shown live ----------
-   Edit plan, What you train for, Safety & Modes and the joints list change your plan while they're open, but nothing about
-   the plan is saved until they close: EDIT keeps what it was, and saving writes that instead (saveable, core.js). A strip
+   Weekly Schedule & Mode, Focus & Variety, Limits, Age & Adaptive Modes and the joints list change your plan while they're open,
+   but nothing about the plan is saved until you leave them: EDIT keeps what it was, and saving writes that instead (saveable, core.js). A strip
    pinned above Done compares the plan you have with the plan you'd get (planDiff, impact.js). Undo puts it back in one tap;
    Done, or tapping outside, keeps it. Anything else that happens meanwhile (a logged set) is saved as usual. */
 let EDIT=null;
@@ -15107,7 +15088,10 @@ const editPut=was=>{ for(const k of EDIT_KEYS) if(was[k]!==undefined) S[k]=clone
 // d: the draft is about that one day (Adjust today), and the strip compares just it
 function editStart(d){ if(EDIT) return; const was={}; for(const k of EDIT_KEYS) if(S[k]!==undefined) was[k]=clone(S[k]);
   // which sheet it began on: the draft ends when that one goes, not one opened from it
-  EDIT={was,d:d||null,html:'',level:$('#sheet').hidden? 0: RESHEET? sheetStack.length: sheetStack.length+1}; }
+  EDIT={was,d:d||null,html:'',level:$('#sheet').hidden? 0: RESHEET? sheetStack.length: sheetStack.length+1};
+  // or which page: that draft ends when you leave the page, not when you go one deeper from it
+  if(onPage()) EDIT.pg={at:ui.nav.length,v:ui.view,sub:ui.sub}; }
+function editLeft(){ const P=EDIT&&EDIT.pg; if(!P) return; const q= ui.nav.length===P.at? {v:ui.view,sub:ui.sub}: ui.nav[P.at]; if(!q||q.v!==P.v||(q.sub||0)!==(P.sub||0)) editEnd(); }
 const editBase=()=>Object.assign({},S,EDIT.was);
 const editChanged=()=> !!EDIT&&EDIT_KEYS.some(k=>k!=='gen'&&JSON.stringify(EDIT.was[k])!==JSON.stringify(S[k]));
 function editEnd(){ if(!EDIT) return; const E=EDIT, ch=editChanged(); EDIT=null; clearTimeout(E.t);
@@ -15116,12 +15100,12 @@ function editEnd(){ if(!EDIT) return; const E=EDIT, ch=editChanged(); EDIT=null;
 // leaving the app with a sheet still open keeps what's on it: the phone may not bring this page back
 function editPark(){ if(!EDIT) return; if(!EDIT.d) unlockUpcoming(); const E=EDIT; EDIT=null; try{ saveLocal(); }finally{ EDIT=E; } }
 document.addEventListener('visibilitychange',()=>{ if(document.hidden) editPark(); }); addEventListener('pagehide',editPark);
-function editUndo(){ if(!EDIT) return; editPut(EDIT.was); EDIT.html=''; render(); if(SHFN) reSheet(SHFN); impactSoon(0); }
+function editUndo(){ if(!EDIT) return; editPut(EDIT.was); EDIT.html=''; render(); if(SHFN&&!EDIT.pg) reSheet(SHFN); impactSoon(0); }
 // what differs between two states, as previewPlanImpact's patch would say it, so the reasons read the same
 function patchBetween(a,b){ const P={}, J=JSON.stringify; for(const k of PROF_PATCH.concat('dow')) if(J(a.prof[k])!==J(b.prof[k])) P[k]=b.prof[k]; if(J(a.gear)!==J(b.gear)) P.gear={}; if(J(a.musclePriority)!==J(b.musclePriority)) P.musclePriority=b.musclePriority; return P; }
 const impIdle=()=> EDIT&&EDIT.d? `<p class="imi">${esc(dayShape(S,EDIT.d).txt)}</p>`: '<p class="imi">Change something to see what it does to your plan.</p>';
-const impactBar=()=>{ impactSoon(0); return `<div class="impact"><div class="imp" role="status" aria-live="polite">${EDIT&&EDIT.html||impIdle()}</div><button class="btn mint" data-act="close">Done</button></div>`; };
-function impactSoon(ms){ if(!EDIT) return; clearTimeout(EDIT.t); EDIT.t=setTimeout(()=>{ const el=$('#sheet .imp'); if(!EDIT||!el) return; const b=editBase(), h=!editChanged()? impIdle(): EDIT.d? dayImpact(b,EDIT.d): impactHTML(planDiff(b,S,patchBetween(b,S)),1); EDIT.html=h; morphHTML(el,h); },ms||0); }
+const impactBar=()=>{ impactSoon(0); return `<div class="impact"><div class="imp" role="status" aria-live="polite">${EDIT&&EDIT.html||impIdle()}</div><button class="btn mint" data-act="${onPage()?'pgback':'close'}">Done</button></div>`; };
+function impactSoon(ms){ if(!EDIT) return; clearTimeout(EDIT.t); EDIT.t=setTimeout(()=>{ const el=$('#sheet .imp')||$('#main .imp'); if(!EDIT||!el) return; const b=editBase(), h=!editChanged()? impIdle(): EDIT.d? dayImpact(b,EDIT.d): impactHTML(planDiff(b,S,patchBetween(b,S)),1); EDIT.html=h; morphHTML(el,h); },ms||0); }
 // one day, as it comes out in a given state
 function dayShape(st,d){ return withState(st===S? S: planCopy(st),()=>{ const L=planOf(d).L, items=L? itemsFor(d): [], lift=items.filter(x=>!exOf(x).warm); return {name:L? dayTitle(d): 'Rest', min:items.length? minsOf(items): 0, sets:setsOf(lift), ex:lift.map(x=>x.ex), txt:L? `${dayTitle(d)}: ${plural(lift.length||items.length,'move')}, about ${minsOf(items)} min.`: 'Rest day.'}; }); }
 const ipair=(a,b,u)=>`<span class="ipair"><s>${a}</s>${ico('fwd')}<b>${b}</b>${u?' '+u:''}</span>`;
@@ -15136,103 +15120,133 @@ function impactHTML(D,undo){ const B=[];
     ${up.length||dn.length? `<ul class="ipl">${up.map(t=>`<li class="ipu">${ico('up')}<span>${esc(t)}</span></li>`).join('')}${dn.map(t=>`<li class="ipd">${ico('down')}<span>${esc(t)}</span></li>`).join('')}</ul>`: ''}
     ${sw? `<p class="isw"><s>${esc(sw.from)}</s>${ico('fwd')}<b>${esc(sw.to)}</b><small>${D.swaps.length>1? `and ${plural(D.swaps.length-1,'more swap')}`: esc(sw.reason)}</small></p>`: ''}${!D.changed? '<p class="imi">Same workouts as before.</p>': ''}`; }
 
-/* ---------- the Menu, and everything it opens ----------
-   One home for each setting. Three rows open pages (Equipment, Fitness Profile, Appearance & Unlocks), three open sheets
-   (Plan & Focus, Safety & Modes, App Settings). A page opened from here lights up Menu at the bottom, not a tab, and its
-   back button says where it goes: Menu, or the tab you came from. */
-const MENU_PAGES=['loadouts','profile','looks'], FROM_N={today:'Home',plan:'Train',exercises:'Exercises',progress:'Health',builder:'Train'};
-// open one of those pages, remembering where from (menu: 1 if it was the Menu)
-function openPage(v,menu){ if(!MENU_PAGES.includes(ui.view)) ui.loFrom=ui.view; ui.backMenu=menu?1:0; if(v==='loadouts'){ ui.loSel=ui.loSel&&S.gear.sets[ui.loSel]&&ui.view==='loadouts'? ui.loSel: gearOf(ui.date).id; ui.loDb=false; } go(v); }
-function menuBack(){ const m=ui.backMenu; go(VIEWS[ui.loFrom]&&!MENU_PAGES.includes(ui.loFrom)? ui.loFrom: 'today'); if(m) openDrawer(); }
-const menuHead=(t,sub)=>`<header class="phd lohd"><button class="backb" data-act="menuback">${ico('back')}<span>${ui.backMenu? 'Menu': FROM_N[ui.loFrom]||'Home'}</span></button><h1>${esc(t)}</h1>${sub?`<p class="meta">${sub}</p>`:''}</header>`;
+/* ---------- the Menu, and its pages ----------
+   Menu is the fourth tab, drawn like the other three. Everything in it opens the same way: a full page with one bar pinned to
+   the top (pgHead: the way back, then the title), never a sheet. A small editor opened from one of those pages (a joints list,
+   how much you sleep) becomes a page of its own too: openSheet (events.js) hands its content here instead (subPage).
+   The same pages open from elsewhere, and the back button then names that place: Edit plan on Train says Train.
+
+   ui.nav holds the pages under the one you're on, with how far down each was scrolled. Every page also adds one step to the
+   browser's history, so the phone's own back swipe does what the back button does. */
+const PAGE_N={loadouts:'Equipment & Loadouts',sched:'Weekly Schedule & Mode',focus:'Focus & Variety',profile:'Fitness Profile',safety:'Limits, Age & Adaptive Modes',looks:'Appearance & Unlocks',prefs:'Display & Coaching Preferences',data:'Data, Backups & Restore',about:'About & Wellness Disclaimer'};
+const MENU_PAGES=[...Object.keys(PAGE_N),'sub'];
+// what a back button calls the page it goes to
+const BACK_N={today:'Home',plan:'Train',exercises:'Exercises',progress:'Health',builder:'Train',menu:'Menu',loadouts:'Equipment',sched:'Schedule',focus:'Focus',profile:'Profile',safety:'Limits',looks:'Looks',prefs:'Preferences',data:'Backups',about:'About',sub:'Back'};
+const onPage=()=>MENU_PAGES.includes(ui.view)&&!ui.setup&&$('#sheet').hidden;
+// editors shown as a page: what draws each one (fn), or what it said when it opened
+const SUBS=new Map(); let SUBN=0, CAP=null;
+
+/* the browser's history follows ui.nav, one step for each page open over a tab. navSync brings it in line after any change: it
+   adds the steps that are missing, or goes back over the ones that are gone, and only ever over its own (NAV.p counts them), so
+   it can't leave the app. Going back takes the browser a moment, so anything that changes meanwhile waits for it (NAV.busy) */
+const NAV={p:0,busy:0};
+const navDesc=k=>{ const a=ui.nav.map(x=>({v:x.v,sub:x.sub||0,top:x.top||0})), c= k<a.length? a[k]: {v:ui.view,sub:ui.sub||0}; return {sp:1,v:c.v,sub:c.sub,nav:a.slice(0,k)}; };
+function navSync(){ if(NAV.busy) return; const n=ui.nav.length;
+  try{ if(NAV.p>n){ const by=n-NAV.p; NAV.p=n; NAV.busy=setTimeout(()=>{ NAV.busy=0; navSync(); },800); history.go(by); return; }
+    if(NAV.p===n) history.replaceState(navDesc(n),'','#'+ui.view);
+    while(NAV.p<n){ const d=navDesc(NAV.p+1); history.pushState(d,'','#'+d.v); NAV.p++; } }
+  catch(e){ NAV.p=n; } }
+function openPage(v,sub){ if(v!=='sub'&&!PAGE_N[v]) return; if(!$('#sheet').hidden) closeAll(); if(HERO&&HERO.sel()) HERO.choose(null);
+  if(v===ui.view&&v!=='sub'){ render(); return; }
+  if(v==='loadouts'){ ui.loSel=gearOf(ui.date).id; ui.loDb=false; }
+  ui.nav.push({v:ui.view,sub:ui.sub||0,top:scrollY}); ui.view=v; ui.sub=v==='sub'? sub: 0; ui.live=null; navSync(); ui.pgIn=1; render(); scrollTo(0,0);
+  const b=$('#main .backb'); b&&b.focus({preventScroll:true}); }
+// back n pages (one, unless said), to where you were on that page
+function pageBack(n){ n=Math.min(n||1,ui.nav.length); if(!n){ go('today'); return; } const to=ui.nav[ui.nav.length-n];
+  ui.nav.length-=n; ui.view=to.v; ui.sub=to.sub||0; navSync(); render(); scrollTo(0,to.top||0); editLeft(); }
+function subPage(html,fn){ const id=++SUBN; SUBS.set(id,{html,fn:fn||null}); openPage('sub',id); }
+// the phone's back swipe, the browser's buttons, or an address typed by hand
+addEventListener('popstate',e=>{ const st=e.state; if(NAV.busy){ clearTimeout(NAV.busy); NAV.busy=0; navSync(); return; }
+  if(!st||!st.sp){ route(); return; } const nav=st.nav||[], d=nav.length; NAV.p=d;
+  // something open on top (a sheet, the pulled-down list, the workout) closes first, and the page under it stays
+  if(!ui.setup&&(!$('#sheet').hidden||WQ||(SES&&!$('#ses').hidden))){ if(!$('#sheet').hidden) closeSheet(); else if(WQ) wqClose(); else closeWork(); navSync(); return; }
+  const was=ui.nav; if(HERO&&HERO.sel()) HERO.choose(null); ui.live=null;
+  if(d<was.length){ const to=was[d]; ui.nav=was.slice(0,d); ui.view=to.v; ui.sub=to.sub||0; }
+  else { ui.nav=nav.filter(x=>VIEWS[x.v]); ui.view=VIEWS[st.v]? st.v: 'today'; ui.sub=st.sub||0; }
+  while(ui.view==='sub'&&!SUBS.has(ui.sub)){ const b=ui.nav.pop()||{v:'menu'}; ui.view=b.v; ui.sub=b.sub||0; }
+  navSync(); render(); scrollTo(0,d<was.length? was[d].top||0: 0); editLeft(); });
+try{ history.scrollRestoration='manual'; }catch(e){}
+
+const pgHead=t=>{ const b=ui.nav[ui.nav.length-1]; return `<header class="pgbar"><button class="backb" data-act="pgback">${ico('back')}<span>${esc(BACK_N[b?b.v:'today']||'Back')}</span></button><h1>${esc(t)}</h1></header>`; };
 const chevRow=(attrs,h,s)=>`<button class="zrow prow" ${attrs}><span class="zi"><b>${esc(h)}</b><small>${esc(s)}</small></span><i class="chev" aria-hidden="true">›</i></button>`;
-function drawerHTML(){ const g=gearOf(todayISO()), M=appView().menu, L=look(), lim=(S.prof.limits||[]).length;
-  const row=(r,ic,title,sub)=>`<button class="drow" data-act="drgo" data-r="${r}">${ico(ic)}<span><b>${esc(title)}</b><small>${esc(sub)}</small></span><i class="chev" aria-hidden="true">›</i></button>`;
-  return `<div class="drpan" role="dialog" aria-modal="true" aria-label="Menu">
-    <div class="drhd"><h2>Menu</h2><button class="iconb sm" data-act="drawer-close" aria-label="Close menu">${ico('x')}</button></div>
-    <div class="drbody"><nav class="drlist" aria-label="Menu">
-      <p class="eye">Training</p>${M.training? row('gear','home','Equipment & Loadouts',`${g.name}, ${plural(Object.keys(S.gear.sets).length,'place')}`): ''}
-      ${row('plan','spark','Plan & Focus',M.training? `${APPFOCI[appView().focus]}, ${plural(trainDows().length,'day')} a week`: APPFOCI[appView().focus])}
-      <p class="eye">You</p>${row('fit','body','Fitness Profile',`${hTxt(S.body.hIn)}, ${fmt(toU(S.body.lb))} ${unit()}`)}
-      ${row('safety','heart','Safety & Modes',[lim? plural(lim,'joint')+' to look after': '',inclusiveLine()!=='Standard'? inclusiveLine(): '',lifeLine()!=='Off'? lifeLine(): ''].filter(Boolean).join(', ')||'Nothing to look after')}
-      <p class="eye">App</p>${row('looks','flame','Appearance & Unlocks',`${LOOKS.theme[L.theme]}, ${Object.keys(S.appearance.earned).length} of ${Object.keys(LOOK_NEEDS).length} open`)}
-      ${row('prefs','gear','App Settings',`${S.unit==='kg'?'Kilograms':'Pounds'}, rest, sounds, backups`)}
-    </nav></div></div>`; }
-function openDrawer(){ const el=$('#drawer'); if(!el) return; ui.drawer=true; el.innerHTML=drawerHTML(); el.hidden=false; document.body.style.overflow='hidden'; const b=$('.menub'); if(b) b.setAttribute('aria-expanded','true'); const c=$('[data-act=drawer-close]',el); c&&c.focus({preventScroll:true}); }
-function closeDrawer(){ const el=$('#drawer'); ui.drawer=false; if(!el||el.hidden) return; el.hidden=true; el.innerHTML=''; if($('#sheet').hidden) document.body.style.overflow=''; const b=$('.menub'); if(b) b.setAttribute('aria-expanded','false'); }
-function openDrawerRoute(r){ const inMenu=ui.drawer; closeDrawer();
-  const F={gear:()=>openPage('loadouts',inMenu), fit:()=>openPage('profile',inMenu), body:()=>openPage('profile',inMenu), looks:()=>openPage('looks',inMenu), plan:openPlanSheet, sched:openSchedSheet, focus:openTrain, safety:openSafetySheet, prefs:openAppSettings, data:openDataSheet, about:openAboutSheet}[r]; if(F) F(); }
-// what Spotter is for, who builds the plan, and the way into the things that shape it
-function openPlanSheet(){ const M=appView().menu, dows=trainDows();
-  openSheet(`<div class="shh"><h2>Plan &amp; Focus</h2><button class="btn ghost sm" data-act="close">Done</button></div>
-    <p class="eye">What you use Spotter for</p><div class="bigopts afoc" role="group" aria-label="What you use Spotter for">${Object.entries(APPFOCI).map(([k,n])=>`<button class="bopt${appView().focus===k?' on':''}" data-act="appfocus" data-v="${k}" aria-pressed="${appView().focus===k}"><b>${n}</b><small>${APPFOCUS_S[k]}</small></button>`).join('')}</div>
-    ${M.training? `<p class="eye">Who builds the plan</p><div class="seg sm wrap" role="group" aria-label="Who builds the plan"><button data-act="mode" data-v="auto" aria-pressed="${AUTO()}">Spotter</button><button data-act="mode" data-v="custom" aria-pressed="${!AUTO()}">I do</button></div>
-    <p class="note sm">${AUTO()?'Spotter builds each workout from your recovery, your logs and the time you have.':'You make the workouts and place them on days, on Train.'}</p>
-    <p class="eye">What shapes it</p>
-    <div class="zrows">${AUTO()? chevRow('data-act="editplan"','Days, minutes and split',`${plural(dows.length,'day')}, ${S.prof.mins||30} min, ${(SPLITN[S.prof.split]||SPLITN.auto).toLowerCase()}`): ''}
-      ${chevRow('data-act="trainopen"','What you train for',trainLine())}
-      ${chevRow('data-act="pq" data-q="focus"','Areas to bring up',pqVal('focus'))}
-      ${chevRow('data-act="kindopen"','Coaching style',KINDS[kindOf()].n)}
-      ${chevRow('data-act="lifeopen"','Your daily life',`${lifeOf()} of 10: ${lifeBand(lifeOf()).n}`)}</div>`: '<p class="note">Your workouts and equipment are kept. Pick another one any time to bring them back.</p>'}`,openPlanSheet); }
+const rowsCard=(...r)=>`<div class="card rows">${r.join('')}</div>`;
+// an editor on a page: the title goes in the bar, and its own Done or Close isn't needed
+function viewSub(){ const q=SUBS.get(ui.sub); if(!q) return ''; let h=q.html; if(q.fn){ const c=CAP; CAP={html:''}; try{ q.fn(); h=CAP.html; } finally{ CAP=c; } }
+  const m=/^\s*<div class="shh"><h2>([\s\S]*?)<\/h2>[\s\S]*?<\/div>/.exec(h), t=document.createElement('i'); t.innerHTML=m? m[1]: ''; const body=m? h.slice(m[0].length): h, k=body.lastIndexOf('<div class="impact">');
+  return `${pgHead(t.textContent)}<div class="pgb one"><div class="card pgc">${k>-1? body.slice(0,k): body}</div></div>${k>-1? body.slice(k): ''}`; }
+
+function viewMenu(){ const g=gearOf(todayISO()), M=appView().menu, L=look(), lim=(S.prof.limits||[]).length;
+  const row=(v,ic,sub)=>`<button class="zrow prow" data-act="page" data-v="${v}"><span class="pic">${ico(ic)}</span><span class="zi"><b>${esc(PAGE_N[v])}</b><small>${esc(sub)}</small></span><i class="chev" aria-hidden="true">›</i></button>`;
+  const safe=[lim? plural(lim,'joint')+' to look after': '',inclusiveLine()!=='Standard'? inclusiveLine(): '',lifeLine()!=='Off'? lifeLine(): ''].filter(Boolean).join(', ')||'Nothing to look after';
+  return `<header class="phd"><h1>Menu</h1></header>
+    <div class="cols mnu"><div>
+      ${sect('Plan &amp; focus',rowsCard(M.training? row('loadouts','db',`${g.name}, ${plural(Object.keys(S.gear.sets).length,'place')}`): '', M.training? row('sched','cal',AUTO()? `${plural(trainDows().length,'day')} a week, ${S.prof.mins||30} min`: 'Your own workouts'): '', row('focus','spark',M.training? `${PFOCUS[pfocusOf(S.prof)].n}, ${VARIETY[varietyOf(S.prof)].n.toLowerCase()} variety`: APPFOCI[appView().focus])))}
+      ${sect('Profile &amp; safety',rowsCard(row('profile','user',`${hTxt(S.body.hIn)}, ${fmt(toU(S.body.lb))} ${unit()}`), row('safety','heart',safe)))}</div>
+    <div>${sect('App settings',rowsCard(row('looks','flame',`${LOOKS.theme[L.theme]}, ${Object.keys(S.appearance.earned).length} of ${Object.keys(LOOK_NEEDS).length} open`), row('prefs','gear',`${S.unit==='kg'?'Kilograms':'Pounds'}, rest, sounds`), row('data','list','Save a backup, or bring one back'), row('about','leaf','General wellness, not medical advice')))}</div></div>`; }
+
 const APPFOCUS_S={both:'Workouts and food, side by side', workout:'No food anywhere, just weigh-ins', diet:'Calories, macros and weight', lifting_light_fuel:'Workouts, plus calories and protein on one line'};
-// the one place for days, minutes, split and the parts around the lifting. A draft until it closes (edit.js)
-function openSchedSheet(){ editStart(); const dows=trainDows(), sp=S.prof.split in SPLITN? S.prof.split: 'auto', seq=autoSeq(dows.length), cd=S.prof.cardio||'auto', st= S.prof.stretch===0? 'off': {'-1':'less','0':'auto','1':'more'}[String((S.pref||{}).str||0)];
-  const seg=(act,cur,o,lab)=>`<div class="seg sm wrap n4" role="group" aria-label="${lab}">${Object.entries(o).map(([k,n])=>`<button data-act="${act}" data-v="${k}" aria-pressed="${cur===k}">${n}</button>`).join('')}</div>`;
-  openSheet(`<div class="shh"><h2>Edit plan</h2></div>
-    <p class="eye">Training days</p>
-    <div class="dowpick sm" role="group" aria-label="Training days">${DOW.map((n,i)=>`<button data-act="adow" data-v="${i}" aria-pressed="${dows.includes(i)}">${n.slice(0,2)}</button>`).join('')}</div>
-    <p class="eye">Minutes per workout</p>${minsSlider('amins',S.prof.mins||30)}
-    <p class="eye">How to split the week</p>
-    <div class="chips sm" role="group" aria-label="Split">${Object.entries(SPLITN).map(([k,n])=>`<button class="chip" data-act="asplit" data-v="${k}" aria-pressed="${sp===k}">${n}</button>`).join('')}</div>
-    <p class="splt">${dows.map((x,i)=>`<span><b>${DOW[x]}</b>${esc(ATYPES[seq[i]].n)}</span>`).join('')}</p>
-    <p class="eye">Cardio</p>${seg('cardset',cd,{off:'Off',less:'Less',auto:'Normal',more:'More'},'Cardio')}${(cd==='off'||cd==='less')&&cardioWhy().fatJob? `<p class="note sm mwarn">${ico('heart')}<span>With fat to lose, less cardio means slower fat loss. Lifting still counts, and easy walks on rest days help.</span></p>`: ''}
-    <p class="eye">Stretching</p>${seg('strset',st,{off:'Off',less:'Light',auto:'Normal',more:'More'},'Stretching')}
-    <label class="tgl"><input type="checkbox" data-act="l4"${S.light.every4?' checked':''}><span><b>Every 4th week lighter</b><small>3 building weeks, then an easier one to recover</small></span></label>
-    ${impactBar()}`,openSchedSheet); }
-function openSafetySheet(){ editStart(); const p=S.prof, age=+p.age||0, teenAuto=age>=13&&age<=17, tOn=teenOn(p), sOn=seniorOn(p), ad=adaptOf(p), side=p.adaptSide==='l'?'l':'r';
-  openSheet(`<div class="shh"><h2>Safety &amp; Modes</h2></div>
-    <p class="note">Tell Spotter what to look after. Safe swaps happen on their own.</p>
-    <div class="zrows">${pqRow('limits')}${chevRow('data-act="stageopen"','Women\'s health and life stage',lifeLine())}</div>
-    <p class="eye">Age</p>
-    <label class="tgl"><input type="checkbox" data-act="teenmode"${tOn?' checked':''}${teenAuto?' disabled':''}><span><b>Teen Mode (ages 13 to 17)</b><small>${teenAuto?'On for your age. ':''}Technique first, 8 to 15 reps, and food for growing. No weight-loss targets.</small></span></label>
-    <label class="tgl"><input type="checkbox" data-act="seniormode"${sOn?' checked':''}><span><b>Senior Mode (60 and up, or your choice)</b><small>Slower tempo, longer warm-ups and a little balance work. Your experience still counts.</small></span></label>
-    <p class="eye">Adaptive training</p>
-    <div class="chips sm" role="group" aria-label="Adaptive mode">${Object.entries(ADAPT_N).map(([k,n])=>`<button class="chip" data-act="adaptset" data-v="${k}" aria-pressed="${ad===k}">${esc(n)}</button>`).join('')}</div>
-    ${ad==='seated'?'<p class="note sm">Upper body and core from a seat. Weekly targets follow, so your legs never show as behind.</p>':''}
-    ${ad==='one_arm'||ad==='one_leg'?`<div class="setl"><span>Training side<small>One-sided moves log as a single side</small></span><div class="seg sm" role="group" aria-label="Training side"><button data-act="adaptside" data-v="l" aria-pressed="${side==='l'}">Left</button><button data-act="adaptside" data-v="r" aria-pressed="${side==='r'}">Right</button></div></div>`:''}
-    <label class="tgl"><input type="checkbox" data-act="impactov"${p.impactOv?' checked':''}><span><b>Allow jumps and higher-impact cardio</b><small>Instead of the joint-friendly default. Knee, back and bone limits still apply.</small></span></label>
-    ${impactBar()}`,openSafetySheet); }
-function openAppSettings(){
-  openSheet(`<div class="shh"><h2>App Settings</h2><button class="btn ghost sm" data-act="close">Done</button></div>
-    <p class="eye">Workouts</p>
-    <div class="setl"><span>Units</span><div class="seg sm" role="group" aria-label="Units"><button data-act="unit" data-v="lb" aria-pressed="${S.unit==='lb'}">lb</button><button data-act="unit" data-v="kg" aria-pressed="${S.unit==='kg'}">kg</button></div></div>
-    <div class="setl"><span>Rest between sets<small>Big lifts about ${restSec({m:{quads:1,glutes:1},type:'reps'})} sec, smaller moves about ${restSec({m:{biceps:1},type:'reps'})}</small></span><span class="stepper"><button data-act="rest" data-d="-15" aria-label="Less rest">${PM(-1)}</button><output>${restLab()}</output><button data-act="rest" data-d="15" aria-label="More rest">${PM(1)}</button></span></div>
-    <label class="tgl"><input type="checkbox" data-act="sound"${S.sound?' checked':''}><span><b>Sounds</b><small>Countdowns, rest and side changes</small></span></label>
-    <p class="eye">Estimates and ideas</p>
-    ${teenOn()? '': `<label class="tgl"><input type="checkbox" data-act="calest"${S.prof.showCalorieEstimates!==0?' checked':''}><span><b>Calorie estimates</b><small>From your weight and working time</small></span></label>`}
-    <label class="tgl"><input type="checkbox" data-act="geartips"${S.prof.showGearTips!==0?' checked':''}><span><b>Gear ideas</b><small>One at a time, only when it would really help</small></span></label>
-    <p class="eye">Your data</p>
-    <div class="zrows">${chevRow('data-act="drgo" data-r="data"','Backups','Save everything to a file, or bring it back')}${chevRow('data-act="drgo" data-r="about"','About and wellness','General wellness, not medical advice')}</div>
-    <div class="lrow"><button class="btn ghost" data-act="resetup">Run setup again</button></div>`,openAppSettings); }
-function openDataSheet(){ const n=Object.keys(S.progress).filter(d=>logCount(S.progress[d])).length;
-  openSheet(`<div class="shh"><h2>Backups</h2><button class="btn ghost sm" data-act="close">Done</button></div>
-    <p class="note">${esc(syncMsg)} You have ${plural(n,'logged workout')} on this device.</p>
-    <p class="note sm">Spotter has no server and no account. Save a backup file before you clear your browser or move to a new phone.</p>
-    <div class="lrow"><button class="btn mint" data-act="bkdown">Download a backup</button><button class="btn ghost" data-act="bkopen">Restore a backup</button></div>`); }
-function openAboutSheet(){
-  openSheet(`<div class="shh"><h2>About and wellness</h2><button class="btn ghost sm" data-act="close">Close</button></div>
-    <div class="aboutb">
-      <h4>Stays on this device</h4>
-      <p>Everything you log stays in your browser, on this device. There's no server, no account and no tracking, and it works offline once it's loaded.</p>
-      <h4>General wellness, not medical advice</h4>
-      <p>Spotter gives general fitness coaching and food estimates based on published exercise science. It isn't medical advice, diagnosis or physical therapy.</p>
+/* Weekly Schedule & Mode: who builds the plan, and the one place for days, minutes, split and the parts around the lifting.
+   A draft until you leave (edit.js) */
+function viewSched(){ editStart(); const A=AUTO(), dows=trainDows(), sp=S.prof.split in SPLITN? S.prof.split: 'auto', seq=A? autoSeq(dows.length): [], cd=S.prof.cardio||'auto', st= S.prof.stretch===0? 'off': {'-1':'less','0':'auto','1':'more'}[String((S.pref||{}).str||0)];
+  const seg=(act,cur,o,lab)=>`<div class="seg sm wrap n4" role="group" aria-label="${lab}">${Object.entries(o).map(([k,n])=>`<button data-act="${act}" data-v="${k}" aria-pressed="${cur===k}">${n}</button>`).join('')}</div>`, box=h=>`<div class="card pgc">${h}</div>`;
+  const who=sect('Who builds the plan',box(`<div class="seg sm wrap n2" role="group" aria-label="Who builds the plan"><button data-act="mode" data-v="auto" aria-pressed="${A}">Spotter</button><button data-act="mode" data-v="custom" aria-pressed="${!A}">I do</button></div>
+      <p class="note sm">${A?'Spotter builds each workout from your recovery, your logs and the time you have.':'You make the workouts and place them on days, on Train.'}</p>`));
+  if(!A) return `${pgHead(PAGE_N.sched)}<div class="pgb one">${who}</div>${impactBar()}`;
+  return `${pgHead(PAGE_N.sched)}<div class="pgb cols"><div>
+    ${sect('Training days',box(`<div class="dowpick sm" role="group" aria-label="Training days">${DOW.map((n,i)=>`<button data-act="adow" data-v="${i}" aria-pressed="${dows.includes(i)}">${n.slice(0,2)}</button>`).join('')}</div>`))}
+    ${sect('Minutes per workout',box(minsSlider('amins',S.prof.mins||30)))}
+    ${sect('How to split the week',box(`<div class="chips sm" role="group" aria-label="Split">${Object.entries(SPLITN).map(([k,n])=>`<button class="chip" data-act="asplit" data-v="${k}" aria-pressed="${sp===k}">${n}</button>`).join('')}</div>
+      <p class="splt">${dows.map((x,i)=>`<span><b>${DOW[x]}</b>${esc(ATYPES[seq[i]].n)}</span>`).join('')}</p>`))}</div>
+  <div>
+    ${sect('Cardio',box(seg('cardset',cd,{off:'Off',less:'Less',auto:'Normal',more:'More'},'Cardio')+((cd==='off'||cd==='less')&&cardioWhy().fatJob? `<p class="note sm mwarn">${ico('heart')}<span>With fat to lose, less cardio means slower fat loss. Lifting still counts, and easy walks on rest days help.</span></p>`: '')))}
+    ${sect('Stretching',box(seg('strset',st,{off:'Off',less:'Light',auto:'Normal',more:'More'},'Stretching')))}
+    ${sect('Lighter weeks',box(`<label class="tgl"><input type="checkbox" data-act="l4"${S.light.every4?' checked':''}><span><b>Every 4th week lighter</b><small>3 building weeks, then an easier one to recover</small></span></label>`))}
+    ${who}</div></div>${impactBar()}`; }
+/* Focus & Variety: what you use Spotter for, what you train for, and what else shapes each workout */
+function viewFocus(){ editStart(); ui.pq='train'; const M=appView().menu, T=trainOf(S.prof), F=appView().focus;
+  const use=sect('What you use Spotter for',`<div class="card pgc"><div class="bigopts afoc" role="group" aria-label="What you use Spotter for">${Object.entries(APPFOCI).map(([k,n])=>`<button class="bopt${F===k?' on':''}" data-act="appfocus" data-v="${k}" aria-pressed="${F===k}"><b>${n}</b><small>${APPFOCUS_S[k]}</small></button>`).join('')}</div>${M.training? '': '<p class="note sm">Your workouts and equipment are kept. Pick another one any time to bring them back.</p>'}</div>`);
+  if(!M.training) return `${pgHead(PAGE_N.focus)}<div class="pgb one">${use}</div>${impactBar()}`;
+  const E=trainEdParts(T,'pd');
+  return `${pgHead(PAGE_N.focus)}<div class="pgb cols"><div>
+    ${sect('Primary focus',`<div class="card pgc">${E.focus}</div>`,'Puts the best matches first. Every safe move stays open')}
+    ${sect('Variety',`<div class="card pgc">${E.variety}</div>`)}
+    ${sect('Sports and hobbies',`<div class="card pgc">${E.sports}</div>`,'Optional. Spotter protects the days you play')}</div>
+  <div>
+    ${sect('What else shapes it',rowsCard(chevRow('data-act="pq" data-q="focus"','Areas to bring up',pqVal('focus')), chevRow('data-act="kindopen"','Coaching style',KINDS[kindOf()].n), chevRow('data-act="lifeopen"','Your daily life',`${lifeOf()} of 10: ${lifeBand(lifeOf()).n}`)))}
+    ${use}</div></div>${impactBar()}`; }
+function viewSafety(){ editStart(); const p=S.prof, age=+p.age||0, teenAuto=age>=13&&age<=17, tOn=teenOn(p), sOn=seniorOn(p), ad=adaptOf(p), side=p.adaptSide==='l'?'l':'r', box=h=>`<div class="card pgc">${h}</div>`;
+  return `${pgHead(PAGE_N.safety)}<div class="pgb cols"><div>
+    ${sect('What to look after',rowsCard(pqRow('limits'),chevRow('data-act="stageopen"','Women\'s health and life stage',lifeLine())),'Safe swaps happen on their own')}
+    ${sect('Age',box(`<label class="tgl"><input type="checkbox" data-act="teenmode"${tOn?' checked':''}${teenAuto?' disabled':''}><span><b>Teen Mode (ages 13 to 17)</b><small>${teenAuto?'On for your age. ':''}Technique first, 8 to 15 reps, and food for growing. No weight-loss targets.</small></span></label>
+      <label class="tgl"><input type="checkbox" data-act="seniormode"${sOn?' checked':''}><span><b>Senior Mode (60 and up, or your choice)</b><small>Slower tempo, longer warm-ups and a little balance work. Your experience still counts.</small></span></label>`))}</div>
+  <div>
+    ${sect('Adaptive training',box(`<div class="chips sm" role="group" aria-label="Adaptive mode">${Object.entries(ADAPT_N).map(([k,n])=>`<button class="chip" data-act="adaptset" data-v="${k}" aria-pressed="${ad===k}">${esc(n)}</button>`).join('')}</div>
+      ${ad==='seated'?'<p class="note sm">Upper body and core from a seat. Weekly targets follow, so your legs never show as behind.</p>':''}
+      ${ad==='one_arm'||ad==='one_leg'?`<div class="setl"><span>Training side<small>One-sided moves log as a single side</small></span><div class="seg sm" role="group" aria-label="Training side"><button data-act="adaptside" data-v="l" aria-pressed="${side==='l'}">Left</button><button data-act="adaptside" data-v="r" aria-pressed="${side==='r'}">Right</button></div></div>`:''}`))}
+    ${sect('Impact',box(`<label class="tgl"><input type="checkbox" data-act="impactov"${p.impactOv?' checked':''}><span><b>Allow jumps and higher-impact cardio</b><small>Instead of the joint-friendly default. Knee, back and bone limits still apply.</small></span></label>`))}</div></div>${impactBar()}`; }
+function viewPrefs(){ const box=h=>`<div class="card pgc">${h}</div>`;
+  return `${pgHead(PAGE_N.prefs)}<div class="pgb cols"><div>
+    ${sect('Workouts',box(`<div class="setl"><span>Units</span><div class="seg sm" role="group" aria-label="Units"><button data-act="unit" data-v="lb" aria-pressed="${S.unit==='lb'}">lb</button><button data-act="unit" data-v="kg" aria-pressed="${S.unit==='kg'}">kg</button></div></div>
+      <div class="setl"><span>Rest between sets<small>Big lifts about ${restSec({m:{quads:1,glutes:1},type:'reps'})} sec, smaller moves about ${restSec({m:{biceps:1},type:'reps'})}</small></span><span class="stepper"><button data-act="rest" data-d="-15" aria-label="Less rest">${PM(-1)}</button><output>${restLab()}</output><button data-act="rest" data-d="15" aria-label="More rest">${PM(1)}</button></span></div>
+      <label class="tgl"><input type="checkbox" data-act="sound"${S.sound?' checked':''}><span><b>Sounds</b><small>Countdowns, rest and side changes</small></span></label>`))}</div>
+  <div>
+    ${sect('Estimates and ideas',box(`${teenOn()? '': `<label class="tgl"><input type="checkbox" data-act="calest"${S.prof.showCalorieEstimates!==0?' checked':''}><span><b>Calorie estimates</b><small>From your weight and working time</small></span></label>`}
+      <label class="tgl"><input type="checkbox" data-act="geartips"${S.prof.showGearTips!==0?' checked':''}><span><b>Gear ideas</b><small>One at a time, only when it would really help</small></span></label>`))}
+    ${sect('Start over',rowsCard(chevRow('data-act="resetup"','Run setup again','Your logged workouts stay')))}</div></div>`; }
+function viewData(){ const n=Object.keys(S.progress).filter(d=>logCount(S.progress[d])).length;
+  return `${pgHead(PAGE_N.data)}<div class="pgb one">
+    ${sect('On this device',`<div class="card pgc"><p class="pgn"><b>${n}</b><span>${n===1?'logged workout':'logged workouts'}</span></p><p class="note">${esc(syncMsg)}</p><p class="note sm">Spotter has no server and no account. Save a backup file before you clear your browser or move to a new phone.</p></div>`)}
+    ${sect('Backups',rowsCard(chevRow('data-act="bkdown"','Download a backup','Everything, in one file you keep'),chevRow('data-act="bkopen"','Restore a backup','From a file, or pasted text')))}</div>`; }
+function viewAbout(){ const box=h=>`<div class="card pgc aboutb">${h}</div>`;
+  return `${pgHead(PAGE_N.about)}<div class="pgb one">
+    ${sect('General wellness, not medical advice',box(`<p>Spotter gives general fitness coaching and food estimates based on published exercise science. It isn't medical advice, diagnosis or physical therapy.</p>
       <p>${esc(PAIN_RULE)}</p>
-      <p>If you're pregnant, recovering after birth, managing bone loss or have a medical condition, check with your doctor, midwife or physical therapist before changing how you train.</p>
-    </div>`); }
+      <p>If you're pregnant, recovering after birth, managing bone loss or have a medical condition, check with your doctor, midwife or physical therapist before changing how you train.</p>`))}
+    ${sect('Stays on this device',box(`<p>Everything you log stays in your browser, on this device. There's no server, no account and no tracking, and it works offline once it's loaded.</p>`))}</div>`; }
 /* Fitness Profile: your body, your figure, where you're starting and how you recover. Nothing here has a second home */
 function viewProfile(){ const p=S.prof, b=S.body, fig=BUILD.f?'f':'m', zone=(h,sub,keys)=>sect(h,`<div class="card rows">${keys.map(pqRow).join('')}</div>`,sub);
-  return `${menuHead('Fitness Profile','Every answer shapes your plan, and stays on this device.')}
-  <div class="cols"><div>
+  return `${pgHead(PAGE_N.profile)}
+  <div class="pgb cols"><div>
     <section class="sct">${sch('About you')}<div class="card rows"><div class="buildc pfields">
         <label class="zrow pf"><b>First name</b><input id="bname" maxlength="20" autocomplete="given-name" value="${esc(p.name||'')}" placeholder="Optional"></label>
         <label class="zrow pf"><b>Height</b>${S.unit==='kg'? `<span class="two"><input id="bcm" type="number" inputmode="numeric" min="137" max="229" value="${Math.round(b.hIn*2.54)}">cm</span>`:
@@ -16920,7 +16934,7 @@ function setGearDay(gid,day){ const d=day||ui.date, before=work(itemsFor(d)), u=
     let a=after.find(x=>x.id===b.id)||after.find((x,j)=>!matched.has(j)&&topM(x.ex)===topM(b.ex))||(after[i]&&!matched.has(i)? after[i]: null);
     if(a) matched.add(after.indexOf(a));
     if(!a) ch.push(`${EX[b.ex].name} skipped (nothing here works the same muscles)`); else if(a.ex!==b.ex) ch.push(`${EX[b.ex].name} → ${EX[a.ex].name}`); else if(a.wt!==b.wt) ch.push(`${EX[a.ex].name} ${b.wt==='bw'?'no weight':wDisp(+b.wt)} → ${a.wt==='bw'?'no weight':wDisp(+a.wt)}`); }
-  persist(); if(day&&!$('#sheet').hidden){ render(); reSheet(()=>ui.adjD===d&&AUTO()? openTodayAdj(d): openDay(d)); } else closeAll(); if(ui.view==='loadouts'&&ui.loFrom==='today'){ ui.view='today'; history.replaceState(null,'','#today'); } render(); toast(`${gearOf(d).name} equipped${ui.eqTxt||(d===todayISO()?' for today':'')}.`,u,ch.length? ch.slice(0,4).join('. ')+(ch.length>4?` and ${ch.length-4} more.`:'.'): 'Nothing needed to change.'); }
+  persist(); if(day&&!$('#sheet').hidden){ render(); reSheet(()=>ui.adjD===d&&AUTO()? openTodayAdj(d): openDay(d)); } else closeAll(); if(ui.view==='loadouts'&&ui.nav.length===1&&ui.nav[0].v==='today') pageBack(); render(); toast(`${gearOf(d).name} equipped${ui.eqTxt||(d===todayISO()?' for today':'')}.`,u,ch.length? ch.slice(0,4).join('. ')+(ch.length>4?` and ${ch.length-4} more.`:'.'): 'Nothing needed to change.'); }
 
 /* ---------- timers ---------- */
 let T=null, R=null, tick=null;
@@ -17250,7 +17264,7 @@ function viewLoadouts(){
     +(sets.length<8?`<button class="locls add" data-act="lonew"><span class="loi">${ico('plus')}</span><b>New set</b><small>From a template</small></button>`:'');
   const pv= g.id!==eq.id? loPreview(g,d): null;
   const pvHTML= pv? `<section class="card lopv"><h3>${d===todayISO()?'Today':esc(nice(d,{weekday:'long'}))} with ${esc(g.name)}</h3>${pv.ch.length? `<ul class="chg">${pv.ch.map(([k,a,b])=>`<li class="${k==='out'?'out':k==='swap'?'up':''}"><span class="cs" aria-hidden="true">${k==='out'?PM('x'):k==='swap'?'⇄':'≈'}</span><div><b>${esc(a)}</b><small>${esc(b)}</small></div></li>`).join('')}</ul>`: `<p class="note">${esc(pv.name)} works as planned with this loadout.</p>`}</section>`: '';
-  return `${menuHead('Equipment','One set for each place you train.')}
+  return `${pgHead(PAGE_N.loadouts)}
   <div class="lolay"><div class="loclasses" role="list">${cards}</div>
     <div class="lodet">
       <section class="card lohero">${loIcon(g,'big')}<div class="lot"><input class="loname" id="loname" value="${esc(g.name)}" maxlength="24" aria-label="Equipment set name"><p class="meta">${g.id===eq.id?`<span class="pill">In use ${d===todayISO()?'today':esc(nice(d,{weekday:'short'}))}</span>`:''}${g.id===S.gear.def?'<span class="pill quiet">Usual</span>':''}</p></div>
@@ -17490,7 +17504,7 @@ function openPQ(k){ const draft=['limits','focus'].includes(k); if(draft) editSt
 function openMob(){ ui.pq='mob'; const m=S.prof.mob||{};
   openSheet(`<div class="shh"><h2>How you move</h2><button class="btn ghost sm" data-act="close">Done</button></div>
     <p class="note">Try each one for a second. Spotter picks moves you can get into today, and adds the stretches or strength work that make the rest easier.</p>
-    ${Object.entries(POS).map(([k,P])=>`<p class="lbl lq">${esc(P.n)}<small>${esc(P.q)}</small></p><div class="chips stack" role="group">${Object.entries(P.opt).map(([v,n])=>`<button class="chip" data-act="pmob" data-k="${k}" data-v="${v}" aria-pressed="${m[k]===v}">${esc(n)}</button>`).join('')}</div>`).join('')}`); }
+    ${Object.entries(POS).map(([k,P])=>`<p class="lbl lq">${esc(P.n)}<small>${esc(P.q)}</small></p><div class="chips stack" role="group">${Object.entries(P.opt).map(([v,n])=>`<button class="chip" data-act="pmob" data-k="${k}" data-v="${v}" aria-pressed="${m[k]===v}">${esc(n)}</button>`).join('')}</div>`).join('')}`,openMob); }
 /* backups: everything Spotter knows, as one file you keep. Moving to a new device or a new copy of the app is a
    download here and a restore there. */
 function backupText(){ return JSON.stringify(Object.assign(clone(S),{app:'spotter',savedAt:new Date().toISOString()})); }
@@ -17518,13 +17532,13 @@ function openBackup(){ openSheet(`<div class="shh"><h2>Restore a backup</h2><but
    it's still there after a reload. Undo puts back exactly what was stored before: the saved text, the copy kept safe, the lock. */
 function restoreBackup(txt){ let d=null; try{ d=JSON.parse(String(txt||'').trim()); }catch(e){}
   const err=$('#bkerr'), bad=m=>{ if(err){ err.hidden=false; err.textContent=m; } };
-  if(!d||typeof d!=='object'||!d.prof||!d.progress) return bad("That isn't a Spotter backup. Download one from Profile, Settings in the copy that has your data.");
+  if(!d||typeof d!=='object'||!d.prof||!d.progress) return bad("That isn't a Spotter backup. Download one from the Menu, in Data, Backups & Restore, in the copy that has your data.");
   const was={S, err:LOADERR, raw:readRaw(KEY), rescue:readRaw(KEY+':rescue'), build:BUILD};
   HOLDSAVE=true;
   try{ S=sanitize(d); if(S.mode==='new') migrateMode(); S.prof.done=S.prof.done||1; }
   catch(e){ HOLDSAVE=false; S=was.S; return bad("That backup couldn't be read. Download a fresh one from the copy that has your data and try again."); }
   HOLDSAVE=false; LOADERR=null; dropRescue();
-  BUILD=calcBuild(S.body,false); ui.setup=null; claimUnlocks(); applyLook(); persist(); closeSheet(); ui.view='today'; ui.date=todayISO(); render();
+  BUILD=calcBuild(S.body,false); ui.setup=null; claimUnlocks(); applyLook(); persist(); ui.date=todayISO(); go('today');
   toast(`Restored. ${plural(Object.keys(S.progress).filter(x=>logCount(S.progress[x])).length,'workout')} and your profile are back.`, ()=>{
     S=was.S; LOADERR=was.err; BUILD=was.build; GENV++;
     try{ if(was.raw!=null) localStorage.setItem(KEY,was.raw); else localStorage.removeItem(KEY); if(was.rescue!=null) localStorage.setItem(KEY+':rescue',was.rescue); }catch(e){}
@@ -17589,10 +17603,10 @@ function lifeSlider(P,v,tags){ v=+v||4; const b=lifeBand(v);
     ${v>=5?`<p class="lbl">Any of these?<small>Pick any that fit</small></p><div class="chips">${Object.entries(LIFE_T).map(([k,n])=>`<button class="chip" data-act="${P}lt" data-v="${k}" aria-pressed="${(tags||[]).includes(k)}">${esc(n)}</button>`).join('')}</div>`:''}</div>`; }
 function openKind(){ ui.pq='kind';
   openSheet(`<div class="shh"><h2>How hands-on Spotter is</h2><button class="btn ghost sm" data-act="close">Close</button></div>
-    <p class="note">Each one sets the parts around your workouts. You can still change any of them in Edit plan.</p>${kindOpts(kindOf(),'kindset',cardioWhy().fatJob)}`); }
+    <p class="note">Each one sets the parts around your workouts. You can still change any of them in Weekly Schedule &amp; Mode.</p>${kindOpts(kindOf(),'kindset',cardioWhy().fatJob)}`,openKind); }
 function openLife(){ ui.pq='life';
   openSheet(`<div class="shh"><h2>Your daily life</h2><button class="btn ghost sm" data-act="close">Done</button></div>
-    <p class="note">How hard your body works before you train. One rough day? Use the check-in on Home instead.</p>${lifeSlider('pl',lifeOf(),S.prof.lifeT)}`); }
+    <p class="note">How hard your body works before you train. One rough day? Use the check-in on Home instead.</p>${lifeSlider('pl',lifeOf(),S.prof.lifeT)}`,openLife); }
 function startSetup(){ const p=S.prof, g=S.gear.sets[S.gear.def];
   ui.setup={i:0, legacy:!!p.legacy&&Object.keys(S.loadouts).length>0, keep:!!p.legacy&&Object.keys(S.loadouts).length>0,
     d:{kind:kindOf(),pfocus:pfocusOf(p),variety:varietyOf(p),life:lifeOf(p),lifeT:(p.lifeT||[]).slice(),sleep:p.sleep||'ok',move:p.move||'mix',eat:p.eat||'same',push:p.push||'',pull:p.pull||'',jog:p.jog||'',stress:p.stress||'mid',sport:p.sport||'none',tight:(p.tight||[]).slice(),mob:Object.assign({},p.mob),exp:p.exp,days:p.days,mins:p.mins,style:p.split&&p.split!=='custom'?p.split:'auto',custom:null,dayset:null,limits:p.limits.slice(),sex:p.sex,age:p.age,name:p.name||'',focus:(S.body.focus||[]).slice(),
@@ -17698,10 +17712,9 @@ function finishSetup(){ const U=ui.setup, d=U.d, u=snapshot();
   // the kind of plan first (it sets cardio and stretching), so the plan is built from it
   if(!U.keep) applyKind(d.kind||'full');
   if(!U.keep) useBuilt(buildPlan(S.prof,S.gear.sets[gid],S.body.focus,{style:d.style,custom:d.custom,dayset:d.dayset}));
-  BUILD=calcBuild(S.body,false); ui.setup=null; ui.view='today'; ui.date=todayISO(); ui.active=null; persist(); render(); window.scrollTo(0,0);
+  BUILD=calcBuild(S.body,false); ui.setup=null; ui.date=todayISO(); ui.active=null; persist(); go('today');
   toast(U.keep?'All set. Your plan now fits your equipment.':S.prof.kind==='stretch'&&S.mode==='auto'? 'Your stretching plan is ready.': S.mode==='auto'?"Spotter's plan is ready. Every workout is built fresh for you.":'Your plan is ready.',u); }
 
-/* ---------- Top-Left Side Drawer (8 rows in 3 groups) ---------- */
 
 /* ---------- Body: what your training is doing inside you, what's ahead, and what to eat for it ----------
    Everything here is built from your profile, your plan and what you've logged. Facts are kept short and sourced. */
@@ -18124,7 +18137,7 @@ const careSpots=()=>{ const p=S.prof, T=(p.tight||[]).filter(k=>TIGHT[k]).map(k=
 const careMoves=()=>{ const m=S.prof.mob||{}, K=Object.keys(POS), set=K.filter(k=>m[k]), off=set.filter(k=>MOB_W[m[k]]); return !set.length? 'Not checked yet': `${set.length}/${K.length} checked · ${off.length>1? `${off.length} to work on`: off.length? `${POS[off[0]].n}: ${MOB_W[m[off[0]]]}`: 'All clear'}`; };
 function careCard(){ const plan=appView().tabs.plan, v=lifeOf(), row=(ic,act,h,t)=>`<button class="zrow prow" ${act}><span class="pic">${ico(ic)}</span><span class="zi"><b>${h}</b><small>${esc(t)}</small></span><i class="chev" aria-hidden="true">›</i></button>`;
   return sect('Readiness &amp; body care',`<div class="card rows care">${row('out','data-act="lifeopen"','Daily life load',`${v}/10 · ${lifeBand(v).n}`)}${plan? row('heart','data-act="careopen"','Tight spots &amp; limits',careSpots())+row('body','data-act="mobopen"','Movement checks',careMoves()): ''}
-    ${row('user','data-act="drgo" data-r="fit"','Your measurements &amp; figure',`${hTxt(S.body.hIn)} · ${fmt(toU(S.body.lb))} ${unit()}`)}</div>`); }
+    ${row('user','data-act="page" data-v="profile"','Your measurements &amp; figure',`${hTxt(S.body.hIn)} · ${fmt(toU(S.body.lb))} ${unit()}`)}</div>`); }
 // tight spots and joints to go easy on, together. Each is saved as it's tapped, like everywhere else they can be changed
 function openCare(){ ui.pq='care'; const chips=k=>`<div class="chips" role="group" aria-label="${esc(PQS[k].h)}">${Object.entries(PQS[k].map()).map(([v,n])=>`<button class="chip" data-act="${PQS[k].act}" data-v="${v}" aria-pressed="${PQS[k].cur().includes(v)}">${esc(n)}</button>`).join('')}</div>`;
   openSheet(`<div class="shh"><h2>Tight spots and limits</h2><button class="btn ghost sm" data-act="close">Done</button></div>
@@ -18707,39 +18720,43 @@ let lastFocus=null, sheetStack=[];
 // SHFN: what draws the sheet on top, so any change can redraw it (reTop) and closing one shows the one under it up to date
 let RESHEET=false, SHFN=null;
 const reTop=()=>{ if(!$('#sheet').hidden&&SHFN) reSheet(SHFN); };
-function openSheet(html,fn){ const sh0=$('#sheet'), sn=$('.shin',sh0);
+// (on one of the Menu's pages there are no sheets: what would be one becomes a page of its own, menu.js)
+function openSheet(html,fn){ if(CAP){ CAP.html=html; return; } if(onPage()){ if(RESHEET) render(); else subPage(html,fn); return; }
+  const sh0=$('#sheet'), sn=$('.shin',sh0);
   // redrawing the sheet that's already up: change only what changed, so it doesn't flash or replay its slide-in
   if(RESHEET&&!sh0.hidden&&sn){ if(fn) SHFN=fn; morphHTML(sn,html); animRun(); return; }
   if(sh0.hidden) lastFocus=document.activeElement; else sheetStack.push({html:sn.innerHTML,fn:SHFN,top:sn.scrollTop}); SHFN=fn||null;
   const sh=$('#sheet'); sh.innerHTML=`<div class="shin" role="dialog" aria-modal="true">${html}</div>`; sh.hidden=false; document.body.style.overflow='hidden';
   // over the workout, a sheet is its own solid layer: the workout under it is taken off the screen and holds still (holdSes)
   if(SES&&!$('#ses').hidden){ sh.classList.add('over'); $('#ses').classList.add('under'); holdSes(true); } animRun(); const c=$('[data-act=close]',sh); c&&c.focus({preventScroll:true}); }
-function closeSheet(){ const sh=$('#sheet'); if(sh.hidden) return;
-  const lv=sheetStack.length-1, done=EDIT&&lv<EDIT.level;
+function closeSheet(){ const sh=$('#sheet'); if(sh.hidden){ if(ui.view==='sub') pageBack(); return; }
+  const lv=sheetStack.length-1, done=EDIT&&!EDIT.pg&&lv<EDIT.level;
   if(sheetStack.length){ const b=sheetStack.pop(), sn=$('.shin',sh); SHFN=b.fn; if(done) editEnd(); sn.innerHTML=b.html; if(b.fn) reSheet(b.fn); sn.scrollTop=b.top||0; animRun(); return; }
   SHFN=null; sh.hidden=true; sh.innerHTML=''; sh.classList.remove('over'); $('#ses').classList.remove('under'); if(!WQ) holdSes(false); document.body.style.overflow=''; ui.gdraft=null; ui.msheet=null; ui.covOpen=null; if(lastFocus&&lastFocus.isConnected) lastFocus.focus({preventScroll:true}); if(done) editEnd(); }
-function closeAll(){ sheetStack=[]; closeSheet(); }
+function closeAll(){ sheetStack=[]; if($('#sheet').hidden&&ui.view==='sub'){ let n=1; while(n<ui.nav.length&&ui.nav[ui.nav.length-n].v==='sub') n++; pageBack(n); return; } closeSheet(); }
 // redraw the open sheet in place, keeping its scroll position
-function reSheet(fn){ const sh=$('#sheet'), st=sh.hidden?0:$('.shin',sh).scrollTop; RESHEET=true; try{ fn(); } finally{ RESHEET=false; } const n=$('#sheet .shin'); if(n) n.scrollTop=st; }
+function reSheet(fn){ if(onPage()){ render(); return; } const sh=$('#sheet'), st=sh.hidden?0:$('.shin',sh).scrollTop; RESHEET=true; try{ fn(); } finally{ RESHEET=false; } const n=$('#sheet .shin'); if(n) n.scrollTop=st; }
 
 /* ---------- render ---------- */
 const LOGO='<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="11" width="4" height="10" rx="1.6"/><rect x="25" y="11" width="4" height="10" rx="1.6"/><rect x="7.5" y="8" width="4" height="16" rx="1.6"/><rect x="20.5" y="8" width="4" height="16" rx="1.6"/><rect x="11" y="14.6" width="10" height="2.8" rx="1.2"/></svg>';
 let ANCHOR=null;
-const VIEWS={today:viewToday, plan:viewTrain, exercises:()=>{ ui.trainTab='lib'; ui.bview='home'; return viewTrain(); }, progress:viewHealth, profile:viewProfile, loadouts:viewLoadouts, looks:viewLooks, builder:viewBuilder};
+const VIEWS={today:viewToday, plan:viewTrain, exercises:()=>{ ui.trainTab='lib'; ui.bview='home'; return viewTrain(); }, progress:viewHealth, builder:viewBuilder,
+  menu:viewMenu, loadouts:viewLoadouts, sched:viewSched, focus:viewFocus, profile:viewProfile, safety:viewSafety, looks:viewLooks, prefs:viewPrefs, data:viewData, about:viewAbout, sub:viewSub};
 let LASTV='';
 function render(){
   const setup=!!ui.setup; if(!setup){ autoMove(); autoFold(); } document.body.dataset.view= setup? 'setup': ui.view;
-  // pages that belong to the Menu light up Menu, not one of the tabs
-  const tv= MENU_PAGES.includes(ui.view)? 'menu': (ui.view==='builder'||ui.view==='exercises')? 'plan': ui.view; if(LPREV&&ui.view!=='looks') endTry(1);
-  { const mb=$('.menub'); if(mb) mb.setAttribute('aria-current',!setup&&tv==='menu'?'page':'false'); }
+  // a page opened over a tab leaves that tab lit: it's where the back button goes
+  const root=ui.nav.length? ui.nav[0].v: ui.view, tv= MENU_PAGES.includes(root)? 'menu': (root==='builder'||root==='exercises')? 'plan': root; if(LPREV&&ui.view!=='looks') endTry(1);
   const AV=appView(); $('.tabbar').style.setProperty('--tabs',String(1+Object.values(AV.tabs).filter(Boolean).length));
   $$('.tab').forEach(b=>{ b.hidden=AV.tabs[b.dataset.go]===false; b.setAttribute('aria-current', !setup&&b.dataset.go===tv?'page':'false'); });
   const kx={}; for(const el of $$('[data-keepx]')) kx[el.dataset.keepx]=el.scrollLeft;
   const sesUp=!setup&&ui.view==='today'&&SES&&SES===ui.date&&!$('#ses').hidden&&!$('#ses').classList.contains('leave')&&sesLive(SES);
   // the same page again: change only what changed, so nothing blinks, pictures keep moving and the scroll stays put.
   // A different page is drawn fresh.
-  if(!sesUp){ const m=$('#main'), key= setup? 'setup:'+(ui.setup.i||0): ui.view+(ui.view==='plan'?':'+(ui.trainTab||'plan'): ui.view==='progress'? ':'+healthTab(): ''), html= setup? viewSetup(): VIEWS[ui.view]();
-    if(key===LASTV&&m.firstChild) morphHTML(m,html); else { m.innerHTML=html; LASTV=key; } }
+  if(!sesUp){ const m=$('#main'), key= setup? 'setup:'+(ui.setup.i||0): ui.view+(ui.view==='plan'?':'+(ui.trainTab||'plan'): ui.view==='progress'? ':'+healthTab(): ui.view==='sub'? ':'+ui.sub: ''), html= setup? viewSetup(): VIEWS[ui.view]();
+    if(key===LASTV&&m.firstChild) morphHTML(m,html); else { m.innerHTML=html; LASTV=key; }
+    // a page opened over another comes in from the right, once
+    if(ui.pgIn){ ui.pgIn=0; const b=$('.pgb',m); if(b){ b.classList.add('in'); b.addEventListener('animationend',()=>b.classList.remove('in'),{once:true}); } } }
   renderSes();
   // a workout is open: the moving patterns and shimmers behind it stop (looks.css)
   document.body.toggleAttribute('data-calm',!setup&&!!SES&&!$('#ses').hidden);
@@ -18908,7 +18925,10 @@ function setDay(dt,val){ const def=tplFor(wkStart(dt)).days[dowOf(dt)], cur=S.ov
   const lo= val==='rest'? null: val; const o={lo}; if(cur&&'light' in cur&&lo) o.light=cur.light;
   if(lo===def&&!('light' in o)) delete S.overrides[dt]; else S.overrides[dt]=o; }
 const VIEW_ALIAS={home:'today',train:'plan',health:'progress'};
-const go=v=>{ v=VIEW_ALIAS[v]||v; ui.view=VIEWS[v]? v: 'today'; if(HERO&&HERO.sel()) HERO.choose(null); closeDrawer(); closeAll(); if(location.hash.slice(1)!==ui.view) history.replaceState(null,'','#'+ui.view); render(); window.scrollTo(0,0); };
+// to a tab: whatever pages were open over the last one are left behind. Leaving Home, or anything opened over it, also puts the
+// workout away: it's picked up again with Continue, never by itself
+const go=v=>{ v=VIEW_ALIAS[v]||v; if(PAGE_N[v]){ openPage(v); return; } if(!$('#sheet').hidden) closeAll(); ui.nav=[]; ui.sub=0; ui.view=VIEWS[v]&&v!=='sub'? v: 'today'; if(ui.view!=='today') ui.live=null;
+  if(HERO&&HERO.sel()) HERO.choose(null); navSync(); render(); window.scrollTo(0,0); editLeft(); };
 // where the session grows from: the button that opened it
 const sesFrom=t=>{ const r=t.getBoundingClientRect(); ui.sesFrom=[r.left+r.width/2,r.top+r.height/2]; ui.sesIn=1; };
 // the X on the workout: what's logged is kept, and Home has Continue
@@ -18919,7 +18939,7 @@ function editTarget(){ const E=ui.edit; if(!E) return null; const it=itemsFor(ui
 
 /* ---------- events ---------- */
 document.addEventListener('pointerdown',unlockAudio);
-document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&$('#drawer')&&!$('#drawer').hidden) closeDrawer(); else if(e.key==='Escape'&&!$('#sheet').hidden) closeSheet(); else if(e.key==='Escape'&&WQ) wqClose(); else if(e.key==='Escape'&&SES&&!$('#ses').hidden) leaveSes(()=>{ ui.ovr=ui.date; ui.live=null; ui.edit=null; render(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!$('#sheet').hidden) closeSheet(); else if(e.key==='Escape'&&WQ) wqClose(); else if(e.key==='Escape'&&SES&&!$('#ses').hidden) closeWork();
   const t=e.target; if((e.key==='ArrowRight'||e.key==='ArrowLeft')&&t.classList&&t.classList.contains('xt')){ const n=e.key==='ArrowRight'? t.nextElementSibling: t.previousElementSibling; if(n){ e.preventDefault(); n.click(); requestAnimationFrame(()=>{ const o=$('.xt.on'); o&&o.focus(); }); } } });
 document.addEventListener('click',e=>{
   // a tap anywhere else puts the note away (but not the tap that made it)
@@ -18932,10 +18952,10 @@ document.addEventListener('click',e=>{
   const a=t.dataset.act; if(!a) return; const id=t.dataset.id, inSheet=!$('#sheet').hidden;
   // remember where the tapped row sits on screen, so a re-render keeps it right under your finger
   const an= t.closest(inSheet? '#sheet [data-anchor]': '#main [data-anchor]'); ANCHOR= an? {id:an.dataset.anchor, top:an.getBoundingClientRect().top, sheet:inSheet}: null;
-  // Focus, variety and sports: the same editor in setup (su) and on the Drawer / Profile sheet (pd)
+  // Focus, variety and sports: the same taps in setup (su) and on Focus & Variety (pd)
   { const m=/^(su|pd)(pfc|var|dsc|dlv|spt|sse|sdy)$/.exec(a); if(m){ if(m[1]==='su'){ const d=ui.setup.d; d.disc=d.disc||clone(discOf({kind:d.kind==='custom'?'full':d.kind})); if(trainTap(d,m[2],t,d.kind!=='stretch')) render(); }
-      else { const T=trainOf(S.prof); if(trainTap(T,m[2],t,kindOf()!=='stretch')){ trainSave(T); render(); reSheet(openTrain); } } return; } }
-  // cycle and life stage: buttons in setup (su) and on Health / Drawer sheet (pd); checkboxes handled in change listener
+      else { const T=trainOf(S.prof); if(trainTap(T,m[2],t,kindOf()!=='stretch')){ trainSave(T); render(); } } return; } }
+  // cycle and life stage: buttons in setup (su) and on its page (pd); checkboxes handled in change listener
   { const m=/^(su|pd)(cyc|cctx|clr|stg)$/.exec(a); if(m){ if(m[1]==='su'){ const d=ui.setup.d; setupRead(); if(lifeTap(d.life2||(d.life2=lifeDraft(S.prof)),m[2],t)) render(); }
       else { const L=lifeDraft(S.prof); if(lifeTap(L,m[2],t)){ lifeSave(L); render(); reSheet(openLifeStage); } } return; } }
   switch(a){
@@ -19113,7 +19133,7 @@ document.addEventListener('click',e=>{
     // the set just done is right: back to the move, or on to the next one if this move is finished
     case 'sdok': { const E=ui.edit; if(!E) break; if(E.adv&&E.adv!=='fin') nextUp(); else closeEdit(false); } break;
     case 'rgo': restDone(); break;
-    case 'close': closeSheet(); break;
+    case 'close': if(onPage()) pageBack(); else closeSheet(); break;
     case 'pp': { const fb=t.closest('.fbox'); if(fb.dataset.paused){ delete fb.dataset.paused; t.textContent='Pause'; } else { fb.dataset.paused='1'; t.textContent='Play'; } } break;
     case 'undo-toast': if(toast.undo){ const f=toast.undo; hideToast(); f(); } break;
     case 'toast-x': hideToast(); break;
@@ -19251,7 +19271,7 @@ document.addEventListener('click',e=>{
     case 'sutight': { const a2=ui.setup.d.tight||(ui.setup.d.tight=[]), i=a2.indexOf(t.dataset.v); if(i>-1) a2.splice(i,1); else a2.push(t.dataset.v); render(); } break;
     case 'ball': ui['ball'+t.dataset.k]=!ui['ball'+t.dataset.k]; render(); break;
     case 'focus-t': { const f=t.dataset.f, arr=S.body.focus||(S.body.focus=[]), i=arr.indexOf(f); if(i>-1) arr.splice(i,1); else arr.push(f); persist(); render(); if(ui.pq==='focus'&&!$('#sheet').hidden) reSheet(()=>openPQ('focus')); } break;
-    case 'golo': openPage('loadouts',0); if(t.dataset.g){ ui.loSel=t.dataset.g; render(); } break;
+    case 'golo': openPage('loadouts'); if(t.dataset.g){ ui.loSel=t.dataset.g; render(); } break;
     case 'losel': ui.loSel=t.dataset.g; ui.loDb=false; ui.confirm=null; render(); break;
     case 'lonew': openNewLoadout(); break;
     case 'lotpl': { if(Object.keys(S.gear.sets).length>=8) break; const v=t.dataset.v, P=GEAR_PRESETS[v]||{name:'New set',icon:'custom',has:{},db:[]}, id=newId(), u=snapshot();
@@ -19268,8 +19288,8 @@ document.addEventListener('click',e=>{
       // and nothing else points at it: weeks, week templates, or equipment you were using for a while
       for(const k in S.weekGear) if(S.weekGear[k]===id) delete S.weekGear[k]; for(const w in S.weeks) if(S.weeks[w].gear===id) S.weeks[w].gear=null; if(S.gearTmp&&S.gearTmp.g===id) S.gearTmp=null; GENV++; ui.loSel=gearOf(ui.date).id; persist(); render(); toast(`Deleted ${g.name}.`,u); }); break;
     case 'loback': go(t.dataset.v); break;
-    case 'menuback': menuBack(); break;
-    case 'editplan': openSchedSheet(); break;
+    case 'pgback': pageBack(); break;
+    case 'editplan': openPage('sched'); break;
     case 'editundo': editUndo(); break;
     case 'figset': if((BUILD.f?'f':'m')!==t.dataset.v){ S.body.fig=t.dataset.v; bodyChanged(); render(); toast(`${t.dataset.v==='f'?'Female':'Male'} figure, here and in every exercise.`); } break;
     case 'lookset': { endTry(1); if(chooseLook(t.dataset.k,t.dataset.v)){ persist(); render(); } } break;
@@ -19278,7 +19298,7 @@ document.addEventListener('click',e=>{
     case 'strset': { const v=t.dataset.v; S.prof.stretch= v==='off'? 0: 1; S.pref.str= v==='less'? -1: v==='more'? 1: 0; persist(); render(); reTop(); } break;
     case 'unit': { if(ui.setup) setupRead(); S.unit=t.dataset.v; persist(); render(); reTop(); } break;
     case 'rest': S.rest=Math.max(0,Math.min(180,S.rest+(+t.dataset.d))); persist(); render(); reTop(); break;
-    case 'resetup': closeAll(); closeDrawer(); startSetup(); window.scrollTo(0,0); break;
+    case 'resetup': go('today'); startSetup(); window.scrollTo(0,0); break;
 
     /* first run */
     case 'sumob': { const m=ui.setup.d.mob=ui.setup.d.mob||{}, k=t.dataset.k; if(m[k]===t.dataset.v) delete m[k]; else m[k]=t.dataset.v; render(); } break;
@@ -19357,12 +19377,10 @@ document.addEventListener('click',e=>{
       toast(v? `${ROUGH[v].h}. The week picks up what it can.`: 'Back to the normal plan.',u); } break;
     // how hands-on Spotter is, and how physical your days are
     case 'kindopen': openKind(); break;
-    case 'trainopen': openTrain(); break;
     case 'rescuedl': downloadBackup(LOADRAW||readRaw(KEY+':rescue')); break;
     case 'stageopen': openLifeStage(); break;
-    case 'safetyopen': openSafetySheet(); break;
-    case 'adaptset': { const v=t.dataset.v; if(!ADAPT_N[v]||adaptOf()===v) break; const u=snapshot(); S.prof.adapt=v; unlockUpcoming(); persist(); render(); reSheet(openSafetySheet); toast(v==='none'?'Switched back to Standard training.':`${ADAPT_N[v]} mode active.`,u); } break;
-    case 'adaptside': { const v=t.dataset.v==='l'?'l':'r'; if(S.prof.adaptSide===v) break; const u=snapshot(); S.prof.adaptSide=v; persist(); render(); reSheet(openSafetySheet); toast(`Training side set to ${v==='l'?'Left':'Right'}.`,u); } break;
+    case 'adaptset': { const v=t.dataset.v; if(!ADAPT_N[v]||adaptOf()===v) break; const u=snapshot(); S.prof.adapt=v; unlockUpcoming(); persist(); render(); toast(v==='none'?'Switched back to Standard training.':`${ADAPT_N[v]} mode active.`,u); } break;
+    case 'adaptside': { const v=t.dataset.v==='l'?'l':'r'; if(S.prof.adaptSide===v) break; const u=snapshot(); S.prof.adaptSide=v; persist(); render(); toast(`Training side set to ${v==='l'?'Left':'Right'}.`,u); } break;
     case 'kindset': setKind(t.dataset.v); break;
     case 'lifeopen': openLife(); break;
     case 'pllt': { const k=t.dataset.v, a2=S.prof.lifeT||[]; S.prof.lifeT= a2.includes(k)? a2.filter(x=>x!==k): a2.concat(k); persist(); render(); reSheet(openLife); } break;
@@ -19380,9 +19398,7 @@ document.addEventListener('click',e=>{
     case 'sukeep': ui.setup.keep=t.dataset.v==='1'; render(); break;
     case 'subf': ui.setup.bfMode='pic'; ui.setup.bf= ui.setup.bf===+t.dataset.v? 0: +t.dataset.v; render(); break;
     case 'suexpbf': setupRead(); ui.setup.bfOpen=!ui.setup.bfOpen; render(); break;
-    case 'drawer': openDrawer(); break;
-    case 'drawer-close': closeDrawer(); break;
-    case 'drgo': openDrawerRoute(t.dataset.r); break;
+    case 'page': openPage(t.dataset.v); break;
     case 'wph': lineTo(t.dataset.v); break;
     case 'traintab': ui.trainTab=t.dataset.v||'plan'; if(ui.view!=='plan'){ go('plan'); break; } render(); window.scrollTo(0,0); break;
     case 'tryopen': openTryPreview(t.dataset.sid); break;
@@ -19495,8 +19511,8 @@ document.addEventListener('change',e=>{
   else if(a==='calest'){ S.prof.showCalorieEstimates=t.checked?1:0; persist(); render(); }
   else if(a==='burncred'){ S.prof.burnCredit=t.checked?1:0; persist(); render(); }
   else if(a==='impactov'){ S.prof.impactOv=t.checked?1:0; unlockUpcoming(); persist(); render(); reTop(); }
-  else if(a==='teenmode'){ const u=snapshot(); S.prof.teenMode=t.checked?1:0; unlockUpcoming(); persist(); render(); reSheet(openSafetySheet); toast(t.checked?'Teen Mode on: 8 to 15 reps, and food for growing.':'Teen Mode off.',u); }
-  else if(a==='seniormode'){ const u=snapshot(); const age=+S.prof.age||0; if(t.checked){ S.prof.seniorMode=1; S.prof.seniorOff=0; } else { S.prof.seniorMode=0; S.prof.seniorOff=age>=60?1:0; } unlockUpcoming(); persist(); render(); reSheet(openSafetySheet); toast(t.checked?'Senior Mode on.':'Senior Mode off.',u); }
+  else if(a==='teenmode'){ const u=snapshot(); S.prof.teenMode=t.checked?1:0; unlockUpcoming(); persist(); render(); toast(t.checked?'Teen Mode on: 8 to 15 reps, and food for growing.':'Teen Mode off.',u); }
+  else if(a==='seniormode'){ const u=snapshot(); const age=+S.prof.age||0; if(t.checked){ S.prof.seniorMode=1; S.prof.seniorOff=0; } else { S.prof.seniorMode=0; S.prof.seniorOff=age>=60?1:0; } unlockUpcoming(); persist(); render(); toast(t.checked?'Senior Mode on.':'Senior Mode off.',u); }
   else if(a==='dxnewgear'){ const d=t.dataset.d2||ui.adjD||ui.date, on=t.checked?1:0, u=snapshot(); setDx(d,'newGear',on?null:0); render(); reSheet(()=>openTodayAdj(d)); toast(on?'Prioritizing newly available gym gear for unstarted lifts.':'Keeping your usual baseline lifts today.',u); }
   else if(a==='eqnewgear'){ if(ui.eq){ ui.eq.newGear=t.checked?1:0; reSheet(()=>openEquip(ui.eq.d)); } }
   else if(a==='lgoal'){ S.light.goal=t.checked; persist(); render(); }
@@ -19526,9 +19542,9 @@ document.addEventListener('input',e=>{ const t=e.target;
   else if(t.id==='lq'){ ui.libQ=t.value; $('#lres').innerHTML=libResults(); } });
 document.addEventListener('submit',e=>{ if(e.target.id==='rnf'){ e.preventDefault(); const L=S.loadouts[e.target.dataset.lo], v=$('#rnv').value.trim().slice(0,24); if(L&&v){ L.name=v; persist(); } closeAll(); render(); } });
 $('#sheet').addEventListener('click',e=>{ if(e.target.id==='sheet') closeAll(); });
-if($('#drawer')) $('#drawer').addEventListener('click',e=>{ if(e.target.id==='drawer') closeDrawer(); });
-function route(){ let h=location.hash.slice(1); h={home:'today',train:'plan',health:'progress',workout:'today',week:'plan',stats:'plan',month:'progress',settings:'profile'}[h]||h; ui.view= VIEWS[h]? h: 'today'; if(HERO&&HERO.sel()) HERO.choose(null); closeDrawer(); closeAll(); render(); window.scrollTo(0,0); }
-window.addEventListener('hashchange',route);
+// an address typed by hand: a tab, or a page from the Menu with the Menu under it
+function route(){ let h=location.hash.slice(1); h={home:'today',train:'plan',health:'progress',workout:'today',week:'plan',stats:'plan',month:'progress',settings:'prefs'}[h]||h; ui.nav= PAGE_N[h]? [{v:'menu'}]: []; ui.sub=0; ui.view= VIEWS[h]&&h!=='sub'? h: 'today'; ui.live=null; NAV.p=0;
+  if(HERO&&HERO.sel()) HERO.choose(null); navSync(); closeAll(); render(); window.scrollTo(0,0); editLeft(); }
 // a save from before Spotter's plan: keep every day already trained exactly as it was, take your training days from your
 // main week, then switch to Spotter's plan (your own workouts stay, one tap away on the Plan page)
 // saves from before the Spotter plan: keep every logged day exactly as it was, then switch to the dynamic plan
@@ -19552,7 +19568,7 @@ function bootData(){
 bootData(); applyLook();
 // opening or reloading always lands on Home, whatever was on screen before. A workout under way waits there behind Continue, with
 // its stopwatch stopped where it was when the app was last open
-ui.view='today'; if(location.hash.slice(1)!=='today') history.replaceState(null,'','#today');
+ui.view='today'; navSync();
 for(const d of [addD(todayISO(),-1),todayISO()]){ const X=(S.progress[d]||{}).xt; if(X&&X.c){ X.t[X.c]=Math.max(0,Math.floor((Math.min(Date.now(),Math.max(X.sn||0,S.updatedAt||0,X.at))-X.at)/1000)); X.c=''; X.at=0; delete X.sn; } }
 if(!S.prof.done) startSetup(); else { render(); window.scrollTo(0,0); }
 initDb();

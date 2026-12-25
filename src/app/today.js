@@ -974,7 +974,7 @@ function setGearDay(gid,day){ const d=day||ui.date, before=work(itemsFor(d)), u=
     let a=after.find(x=>x.id===b.id)||after.find((x,j)=>!matched.has(j)&&topM(x.ex)===topM(b.ex))||(after[i]&&!matched.has(i)? after[i]: null);
     if(a) matched.add(after.indexOf(a));
     if(!a) ch.push(`${EX[b.ex].name} skipped (nothing here works the same muscles)`); else if(a.ex!==b.ex) ch.push(`${EX[b.ex].name} → ${EX[a.ex].name}`); else if(a.wt!==b.wt) ch.push(`${EX[a.ex].name} ${b.wt==='bw'?'no weight':wDisp(+b.wt)} → ${a.wt==='bw'?'no weight':wDisp(+a.wt)}`); }
-  persist(); if(day&&!$('#sheet').hidden){ render(); reSheet(()=>ui.adjD===d&&AUTO()? openTodayAdj(d): openDay(d)); } else closeAll(); if(ui.view==='loadouts'&&ui.loFrom==='today'){ ui.view='today'; history.replaceState(null,'','#today'); } render(); toast(`${gearOf(d).name} equipped${ui.eqTxt||(d===todayISO()?' for today':'')}.`,u,ch.length? ch.slice(0,4).join('. ')+(ch.length>4?` and ${ch.length-4} more.`:'.'): 'Nothing needed to change.'); }
+  persist(); if(day&&!$('#sheet').hidden){ render(); reSheet(()=>ui.adjD===d&&AUTO()? openTodayAdj(d): openDay(d)); } else closeAll(); if(ui.view==='loadouts'&&ui.nav.length===1&&ui.nav[0].v==='today') pageBack(); render(); toast(`${gearOf(d).name} equipped${ui.eqTxt||(d===todayISO()?' for today':'')}.`,u,ch.length? ch.slice(0,4).join('. ')+(ch.length>4?` and ${ch.length-4} more.`:'.'): 'Nothing needed to change.'); }
 
 /* ---------- timers ---------- */
 let T=null, R=null, tick=null;

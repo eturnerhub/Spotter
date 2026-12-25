@@ -40,24 +40,41 @@
 .isw{display:flex;align-items:center;flex-wrap:wrap;gap:2px 6px;margin:7px 0 0;font-size:13.5px}
 .isw small{color:var(--mut);font-size:13px}
 
-/* ---------- the Menu and its pages ---------- */
-:root .drhd{border-bottom:0;padding:16px 16px 8px}
-:root .drpan{background:var(--sheet-bg);border-right:1px solid var(--edge)}
-:root .drbody{padding-top:4px}
-.drlist{display:grid}
-:root .drow{border:0;border-radius:0;background:none;padding:14px 6px;gap:14px;box-shadow:inset 0 1px 0 var(--hair);min-height:64px}
-:root .drow:first-child{box-shadow:none}
-:root .drow:hover{background:color-mix(in srgb,var(--ov) 5%,transparent)}
-:root .drow>.ic{width:22px;height:22px;color:var(--accent)}
-:root .drow b{font-size:16px}
-:root .drow small{font-size:13.5px}
-:root .menub[aria-current=page]{color:var(--accent-ink)}
+/* ---------- the Menu's pages ----------
+   One look for all of them (pgHead, menu.js): a bar that stays at the top with the way back and the title, then the page's
+   chapters. The bar is frosted but nearly solid, so what scrolls under it never reads through. Where a page changes the plan,
+   what it would do and Done stay pinned just above the tabs. */
+:root{--gut:max(4vw,16px)}
+.pgbar{position:sticky;top:0;z-index:25;display:flex;align-items:center;gap:12px;min-height:54px;margin:-18px calc(-1*var(--gut)) 16px;padding:calc(5px + env(safe-area-inset-top,0px)) var(--gut) 5px;background:color-mix(in srgb,var(--bg) 95%,transparent);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);box-shadow:0 1px 0 var(--hair)}
+:root .pgbar .backb{flex:none;display:inline-flex;align-items:center;gap:3px;min-height:44px;margin:0 0 0 -5px;padding:0 4px 0 0;border:0;background:none;color:var(--accent-ink);font:inherit;font-size:15.5px;font-weight:650;white-space:nowrap}
+.pgbar .backb .ic{width:20px;height:20px}
+:root .pgbar h1{flex:1;min-width:0;margin:0;font-size:18px;line-height:1.18;font-weight:700;letter-spacing:0;color:var(--ink);text-wrap:balance}
+@media(min-width:900px){.pgbar{top:60px;border-radius:0 0 16px 16px}}
+.pgb.one{max-width:680px}
+.pgb.in{animation:pgin .24s cubic-bezier(.22,1,.36,1)}
+@keyframes pgin{from{opacity:0;transform:translateX(26px)}}
+@media(prefers-reduced-motion:reduce){.pgb.in{animation:none}}
+:root .card.pgc{padding:14px 16px}
+:root .pgc>:first-child{margin-top:0}:root .pgc>:last-child{margin-bottom:0}
+:root :is(.pgc,.card.rows)>.setl>span:first-child{font-size:15.5px;font-weight:650}
+:root .pgc>.note.sm{margin:11px 0 0}
+:root .pgc .tgl{margin:0;padding:12px 0;border:0;background:none}
+:root .pgc .tgl:first-child{padding-top:2px}:root .pgc .tgl:last-child{padding-bottom:2px}
+:root .pgc>.tgl+.tgl,:root .pgc>.setl+.tgl{box-shadow:inset 0 1px 0 var(--row-line)}
+:root .pgc>.setl{border-bottom:0}:root .pgc>.setl+.setl{box-shadow:inset 0 1px 0 var(--row-line)}
+.pgn{display:flex;align-items:baseline;gap:8px;margin:0 0 6px}.pgn b{font:700 30px/1 var(--disp);font-stretch:var(--dstr)}.pgn span{color:var(--ink-2)}
+#main:has(>.impact){display:flex;flex-direction:column;min-height:calc(100vh - 18px - var(--tabh) - env(safe-area-inset-bottom,0px));min-height:calc(100dvh - 18px - var(--tabh) - env(safe-area-inset-bottom,0px))}
+#main:has(>.impact)>.pgb{flex:1 0 auto;width:100%}
+#main:has(>.impact)>.pgbar{flex:none}
+#main>.impact{--pad:var(--gut);bottom:calc(var(--tabh) + env(safe-area-inset-bottom,0px));z-index:20;margin-top:24px;padding-bottom:12px;background:color-mix(in srgb,var(--bg) 95%,transparent)}
+main:has(#main>.impact){padding-bottom:calc(var(--tabh) + env(safe-area-inset-bottom,0px))}
+@media(min-width:900px){#main>.impact{bottom:0;border-radius:16px 16px 0 0}#main:has(>.impact){min-height:calc(100vh - 78px)}main:has(#main>.impact){padding-bottom:0}#main>.impact>.btn{max-width:320px}}
+@media(max-height:480px){#main>.impact{position:static}}
+.seg.n2{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))}
 .seg.n4{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))}
-.drhd h2{font-family:var(--disp);font-stretch:var(--dstr);font-size:23px;padding-left:6px}
 .afoc{grid-template-columns:1fr 1fr;margin:8px 0 4px}
 :root .afoc .bopt:not(.on){border-color:var(--hair)}
 @media(max-width:350px){.afoc{grid-template-columns:1fr}}
-.lohd .backb{margin-bottom:4px}
 
 /* ---------- Appearance & Unlocks ---------- */
 .lkprev{display:flex;align-items:stretch;gap:6px;border-radius:24px;background:radial-gradient(90% 120% at 0 0,color-mix(in srgb,var(--ambient-1) 34%,transparent),transparent 70%),color-mix(in srgb,var(--surface) 82%,transparent);overflow:hidden;min-height:176px}
@@ -132,21 +149,19 @@
 :root .sch h2 small{font:inherit;color:var(--eye-2);margin-left:3px}
 .sch p{margin:3px 0 0;font-size:13px;line-height:1.4;color:var(--eye-2)}
 :root .eye{margin:26px 0 10px}
-.shh+.eye,.drlist>.eye:first-child{margin-top:8px}
+.shh+.eye{margin-top:8px}
 .sct>.card,.sct>:last-child>.card:last-child{margin-bottom:0}
 .sct>.card+.card{margin-top:10px}
 :root .starc{margin-bottom:26px}
 /* rows in a card: a title, one quiet line, and room to breathe */
 :root .card.rows{padding:3px 16px}
 :root .prow{gap:13px;margin:0;padding:14px 0;min-height:64px;border-top:0;box-shadow:inset 0 1px 0 var(--row-line);flex-wrap:nowrap}
-:root .prow:first-child,:root .eye+.drow,:root .jlist li:first-child{box-shadow:none}
-:root .drow{box-shadow:inset 0 1px 0 var(--row-line)}
-:root .drow b{font-weight:650}:root .drow small{font-size:13px;line-height:1.4}
+:root .prow:first-child,:root .jlist li:first-child{box-shadow:none}
 :root .lmus{padding-top:4px}:root .lmus .excard+.excard{border-top:1px solid var(--row-line)}
 :root .prow .zi{flex:1;min-width:0;display:grid;gap:3px}
 :root .prow .zi b{font-size:16px;font-weight:650;line-height:1.25}
 :root .prow .zi small{margin:0;font-size:13px;line-height:1.4;color:var(--mut)}
-:root :is(.prow,.drow) .chev{width:auto;height:auto;background:none;font-size:21px;font-weight:500;color:var(--mut);opacity:.75}
+:root .prow .chev{width:auto;height:auto;background:none;font-size:21px;font-weight:500;color:var(--mut);opacity:.75}
 .mpill{flex:none;padding:4px 10px;border-radius:99px;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink-2);background:color-mix(in srgb,var(--ov) 8%,transparent);white-space:nowrap}
 .pic{flex:none;width:22px;display:grid;place-items:center;color:var(--accent)}
 .pic .ic{width:21px;height:21px}
