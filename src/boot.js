@@ -12,6 +12,8 @@
 window.BOOT=(()=>{
   const H=document.documentElement, KEY='ethan-workout-v1', TRACE=580, FADE=220, now=()=>performance.now(), still=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const B={raw:null,up:false,styled:true};
+  // a new version can be here before the app is (a fast connection, and most files the same). It's noted, and said once Home is up (events.js)
+  { const W=navigator.serviceWorker; if(W&&W.controller) W.addEventListener('controllerchange',()=>{ B.newer=true; if(B.onnewer) B.onnewer(); }); }
   /* ---- 1: the look ---- */
   try{ B.raw=localStorage.getItem(KEY)||localStorage.getItem(KEY+':rescue'); }catch(e){}
   { const r=B.raw||'', i=r.indexOf('"appearance":{'), a= i<0? '': r.slice(i,i+1500), NEEDS=/*NEEDS*/, get=k=>{ const m=new RegExp('"'+k+'":"([\\w-]+)"').exec(a); return m? m[1]: ''; };

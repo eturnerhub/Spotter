@@ -155,6 +155,11 @@ def update(b):
     ok(V()!=v1 and len(V())==1 and json.loads(pg.evaluate("localStorage['%s']"%KEY))['progress'].keys()==json.loads(s)['progress'].keys() and not er,f'Update opens it: only its files are kept, and every logged day is there {V()} {er[:2]}'); pg.wait_for_timeout(1500)
     # left open: coming back to it after a while looks too, and coming straight back doesn't
     D4=tempfile.mkdtemp(); build(D4,("Welcome to Spotter</h1>","Welcome to Spotter 3</h1>")); swap(D4); seen=[]; h.do_GET=lambda s2: (seen.append(s2.path),H.do_GET(s2))[1]; back="()=>document.dispatchEvent(new Event('visibilitychange'))"; pg.evaluate(back); pg.wait_for_timeout(1500); n=len(seen); pg.evaluate("()=>{ const n=Date.now.bind(Date); Date.now=()=>n()+2*36e5; }"); pg.evaluate(back); pg.wait_for_selector('#toast:not([hidden]) .btn',timeout=15000); ok(n==0 and 'update' in pg.inner_text('#toast').lower(),'left open for two hours, it looks when you come back, without opening it again'); pg.click('#toast .btn'); pg.wait_for_timeout(400); opened(pg); j3=js()
+    # so quick that it's here before the app is: the app starts only once the new version has taken over
+    D5=tempfile.mkdtemp(); build(D5,("Welcome to Spotter</h1>","Welcome to Spotter 4</h1>")); swap(D5); p2=ctx.new_page(); p2.add_init_script("""let B, here=false; navigator.serviceWorker.addEventListener('controllerchange',()=>{ here=true; }); Object.defineProperty(window,'BOOT',{get:()=>B,set:v=>{ B=v; const run=v.run; v.run=g=>{ let n=0; const t=setInterval(()=>{ if(here||++n>120){ clearInterval(t); window.__here=here; run(g); } },50); }; }})"""); p2.goto(W); p2.wait_for_function("window.BOOT&&BOOT.up&&!document.getElementById('boot')",timeout=20000)
+    try: p2.wait_for_selector('#toast:not([hidden]) .btn',timeout=8000); t=p2.inner_text('#toast')
+    except Exception: t='nothing'
+    ok(p2.evaluate('window.__here') and 'update' in t.lower(),f'and one that arrives before the app is up is said as well: {t.replace(chr(10)," / ")}'); p2.close(); pg.reload(); opened(pg); j3=js()
     srv.shutdown(); srv.server_close(); pg.reload(); opened(pg); ok(js()==j3!=j1 and pg.is_visible('.hhero [data-act=start]'),'and it opens with no signal'); ctx.close()
 
 with sync_playwright() as p:

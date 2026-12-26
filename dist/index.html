@@ -10,6 +10,8 @@
 <script>window.BOOT=(()=>{
   const H=document.documentElement, KEY='ethan-workout-v1', TRACE=580, FADE=220, now=()=>performance.now(), still=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const B={raw:null,up:false,styled:true};
+  // a new version can be here before the app is (a fast connection, and most files the same). It's noted, and said once Home is up (events.js)
+  { const W=navigator.serviceWorker; if(W&&W.controller) W.addEventListener('controllerchange',()=>{ B.newer=true; if(B.onnewer) B.onnewer(); }); }
   /* ---- 1: the look ---- */
   try{ B.raw=localStorage.getItem(KEY)||localStorage.getItem(KEY+':rescue'); }catch(e){}
   { const r=B.raw||'', i=r.indexOf('"appearance":{'), a= i<0? '': r.slice(i,i+1500), NEEDS={ultraviolet:'block1','emerald-volt':'w25','solar-flare':'pr10','arctic-glass':'w50','tactical-grid':'pr25','carbon-weave':'lb100k','topo-contours':'cardio300','aurora-drift':'weeks12','frosted-rim':'stretch25','prism-shimmer':'sets500','brushed-gold':'w100','plasma-violet':'w10','emerald-surge':'weeks6','solar-gold':'sets1000'}, get=k=>{ const m=new RegExp('"'+k+'":"([\\w-]+)"').exec(a); return m? m[1]: ''; };
@@ -20341,9 +20343,9 @@ try{ yield* firstPlans(); yield* firstDraw(); }
 catch(e){ if(!LOADRAW||LOADERR) throw e; LOADERR=e; try{ localStorage.setItem(KEY,LOADRAW); }catch(_){} keepRescue(LOADRAW); console.error('Spotter could not show your saved data; it is kept safe on this device.', e);
   S=sanitize(null); BUILD=calcBuild(S.body,false); GENV++; ui.setup=null; LASTV=''; applyLook(); yield* firstDraw(); }
 // (unless this page is that version already, which it can be when the one before it still opened from the web)
-if(navigator.serviceWorker&&navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener('controllerchange',async()=>{
-  try{ const m=await (await caches.open((await caches.keys()).pop())).match('./'); if(m&&(await m.text()).includes(BOOT.files[0])) return; }catch(e){}
-  NEWVER=true; sayUpdate(); });
+BOOT.onnewer=async()=>{ try{ const m=await (await caches.open((await caches.keys()).pop())).match('./'); if(m&&(await m.text()).includes(BOOT.files[0])) return; }catch(e){}
+  NEWVER=true; sayUpdate(); };
+if(BOOT.newer) BOOT.onnewer();
 // local testing only: lets the test scripts read app state when the page is opened from a file
 if(location.protocol==='file:') window.__t=c=>{ BOOT.clear(); return eval(c); };
 
