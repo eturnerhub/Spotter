@@ -3,13 +3,19 @@
 <script>
 // the app icon: the brand mark (src/brand.svg, in its own two colors) lit on a near-black tile.
 // kind: 'tile' has rounded corners of its own, 'full' runs to the edge and is rounded by the phone, 'mask' keeps the mark inside the
-// circle Android may cut it to, 'tab' is the small one in a browser tab, with the mark as large as it goes
+// circle Android may cut it to, 'tab' is the small one in a browser tab, with the mark as large as it goes.
+// 'launch' isn't an icon: it's what an Android phone shows by itself while the app starts. So it's the opening screen's first frame (boot.css):
+// the mark unlit, grey on the app's own background. The phone draws the picture 275 dp wide, and the mark is 132 of those in the app.
+// (Android 12 and up: a 240 dp circle, two thirds of 360, and Google shrinks a maskable picture by .8/.611 so the circle it promises fits)
+const unlit=svg=>'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" fill="none" stroke="#454560"><circle cx="50" cy="50" r="41" stroke-width="3.8"/>'+[...svg.matchAll(/class="boot-path boot-s-[wd]" d="([^"]+)"/g)].map(m=>`<path d="${m[1]}" stroke-width="2" stroke-linejoin="round"/>`).join('')+'</svg>';
 async function draw(svg,size,kind){ const c=document.getElementById('c'); c.width=c.height=size; const x=c.getContext('2d'); x.clearRect(0,0,size,size);
-  const im=new Image(), k={tile:.86,full:.88,mask:.8,tab:1.06}[kind]*size; im.src='data:image/svg+xml,'+encodeURIComponent(svg.replace('width="100" height="100"',`width="${k}" height="${k}"`)); await im.decode();
+  if(kind==='launch') svg=unlit(svg);
+  const im=new Image(), k={tile:.86,full:.88,mask:.8,tab:1.06,launch:132/275}[kind]*size; im.src='data:image/svg+xml,'+encodeURIComponent(svg.replace('width="100" height="100"',`width="${k}" height="${k}"`)); await im.decode();
   // the light behind it, worked out pixel by pixel: the browser's own gradients add a fine noise, and the files come out much larger
   const D=x.createImageData(size,size), S=[[0,26,27,56],[.55,14,15,34],[1,8,9,21]];
   for(let j=0,o=0;j<size;j++) for(let i=0;i<size;i++,o+=4){ const t=Math.min(1,Math.hypot(i+.5-size/2,j+.5-size*.48)/(size*.72)), n= t<.55? 0: 1, u=(t-S[n][0])/(S[n+1][0]-S[n][0]); for(let q=0;q<3;q++) D.data[o+q]=Math.round(S[n][q+1]+(S[n+1][q+1]-S[n][q+1])*u); D.data[o+3]=255; }
-  x.putImageData(D,0,0); x.drawImage(im,(size-k)/2,(size-k)/2,k,k);
+  if(kind==='launch'){ x.fillStyle='#080915'; x.fillRect(0,0,size,size); } else x.putImageData(D,0,0);
+  x.drawImage(im,(size-k)/2,(size-k)/2,k,k);
   if(kind==='tile'||kind==='tab'){ const p= kind==='tile'? size*.04: 0, w=size-2*p; x.globalCompositeOperation='destination-in'; x.fillStyle='#000'; x.beginPath(); x.roundRect(p,p,w,w,size*.23); x.fill(); x.globalCompositeOperation='source-over'; }
   return c.toDataURL('image/png'); }
 </script></body></html>
