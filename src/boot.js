@@ -2,8 +2,9 @@
    The first script on the page: before the styles, and long before the app. Three jobs.
    1 The look. The saved theme, glow and colors are read straight from the saved data and put on <html>, so the very first thing on
      the screen is already in them. (applyLook, looks.js, does it properly once the app is up.)
-   2 The opening. #boot shows the mark, which draws itself in 580 ms while the app gets ready behind it, then fades into Home. It
-     never waits for anything but those two, and it's gone from the page after. With reduced motion the mark just sits there.
+   2 The opening. #boot shows the mark unlit. Its light draws itself in 580 ms while the app gets ready behind it, then it fades into
+     Home. It never waits for anything but those two, and it's gone from the page after. With reduced motion the mark just sits there.
+     Opened from the icon on an Android phone, the phone's own launch screen is still on top at first (see behind).
    3 The work. The app's own code is one generator (build.py wraps it), run a slice at a time so the mark keeps moving. BOOT.due()
      says when a slice has been long enough; the code then yields, and carries on after the next frame. Nothing outside startup
      needs to know about any of this.
@@ -18,29 +19,45 @@ window.BOOT=(()=>{
     for(const [k,at] of [['theme','theme'],['heatPalette','heat'],['ambient','ambient'],['pattern','pattern'],['finish','finish'],['workoutAccent','work'],['dietAccent','diet']]){ const v=get(k); if(v&&(!NEEDS[v]||get(NEEDS[v]))) H.dataset[at]=v; } }
 
   /* ---- 2: the opening ---- */
-  let el=null, T0=0, painted=false, gone=false, files=B.files=[];
+  // T0: when the light started to draw (its first frame). plan: when it's meant to. 0 until that's known
+  let el=null, T0=0, plan=0, painted=false, gone=false, files=B.files=[];
+  /* An installed app on Android opens behind a launch screen of the phone's own: our icon on a plain background, standing still. Chrome
+     only lets go of it once our first frame is on the screen, and then fades it over 300 ms. The light draws fastest at the start, so
+     it would be all but done before anyone could see it: a finished logo, then a finished logo again. So there it waits until as good
+     as nothing is left of that screen: the fade, and what a phone that's busy starting an app takes to begin it. Not after a reload
+     (an update, or trying again), which has no launch screen. */
+  const LAUNCH=340, behind=()=>/Android/.test(navigator.userAgent)&&!matchMedia('(display-mode: browser)').matches&&(performance.getEntriesByType('navigation')[0]||{}).type!=='reload';
+  // f, once the first frame has really been on the display. The browser says when. (If it never does, a good while after it was made)
+  const seen=f=>{ let on=false; const go=()=>{ if(!on){ on=true; f(); } }; try{ new PerformanceObserver((l,o)=>{ o.disconnect(); go(); }).observe({type:'paint',buffered:true}); }catch(e){} requestAnimationFrame(()=>setTimeout(go,1500)); };
   // f, once the next frame is on the screen (or soon, when the page is hidden and there are no frames)
   const CH=new MessageChannel(); let next=null; CH.port1.onmessage=()=>{ const f=next; next=null; if(f) f(); };
   const frame=f=>{ const me=next=()=>{ clearTimeout(t); f(); }, t=setTimeout(()=>{ if(next===me){ next=null; f(); } },document.hidden? 0: 150); requestAnimationFrame(()=>{ if(next===me) CH.port2.postMessage(0); }); };
   // called right under #boot. js and css: the app's own files, when it isn't all in this one page (build_app.py)
   B.show=(js,css)=>{ el=document.getElementById('boot'); files=B.files=[js,css].filter(Boolean); const c=()=>getComputedStyle(H).getPropertyValue('--canvas').trim(), bar=document.querySelector('meta[name=theme-color]');
     if(!c()) H.dataset.theme='synth-pulse'; bar.content=c();
-    if(!still){ const P=[...el.querySelectorAll('.boot-path')]; for(const p of P){ const n=p.getTotalLength(); p.style.strokeDasharray=n+' '+(n+10); p.style.strokeDashoffset=n+4; }   // (4 past the end, so the round tip doesn't show before it starts)
-      el.getBoundingClientRect(); for(const p of P){ p.style.transition=`stroke-dashoffset ${TRACE}ms cubic-bezier(.22,1,.36,1)`; p.style.strokeDashoffset=0; } }
-    requestAnimationFrame(()=>{ T0=now(); });
-    frame(()=>{ painted=true; T0=T0||now(); if(css){ B.styled=false; const l=document.createElement('link'); l.rel='stylesheet'; l.href=css; l.onload=()=>{ B.styled=true; }; l.onerror=()=>fail(new Error('styles')); document.head.append(l); }
+    // each stroke hidden: one dash as long as it is, pushed back by all of that (and 4 more, so its round tip doesn't show)
+    const P= still? []: [...el.querySelectorAll('.boot-path')].map(p=>{ const n=p.getTotalLength(); p.style.strokeDasharray=n+' '+(n+10); p.style.strokeDashoffset=n+4; return [p,n+4]; });
+    // the light. After the first frame, and as an animation of its own: the browser skips a CSS transition that's set up before the page has
+    // shown anything, and in the installed app, where this page is small and here at once, that was every time: the mark was just there
+    // (it counts from when it really starts, which is the next frame, or much later on a page nobody can see yet)
+    const draw=()=>{ if(gone) return; plan=now(); el.classList.add('lit'); let a=null; const on=()=>{ T0=T0||now(); }; for(const [p,n] of P){ p.style.strokeDashoffset=0; if(p.animate) a=p.animate([{strokeDashoffset:n},{strokeDashoffset:0}],{duration:TRACE,easing:'cubic-bezier(.22,1,.36,1)'}); } if(a) a.ready.then(on,on); else on(); };
+    frame(()=>{ painted=true; if(!still&&behind()) seen(()=>{ plan=now()+LAUNCH; setTimeout(draw,LAUNCH); }); else draw(); if(css){ B.styled=false; const l=document.createElement('link'); l.rel='stylesheet'; l.href=css; l.onload=()=>{ B.styled=true; }; l.onerror=()=>fail(new Error('styles')); document.head.append(l); }
       if(js){ const s=document.createElement('script'); s.src=js; s.onerror=()=>fail(new Error('app')); document.body.append(s); } start(); }); };
   const leave=()=>{ if(gone) return; gone=true; const e=el; e.classList.add('out'); setTimeout(()=>e.remove(),FADE+30); after(); };
 
   /* ---- 3: the work ---- */
-  let gen=null, it=null, t0=0, sync=false; const SOON=[()=>{ try{ sessionStorage.removeItem('boot-again'); }catch(e){} }], IDLE=[];
-  // how long a slice may be: short while the mark is moving fast, longer as it settles, and nearly whole frames once it's drawn
-  const slice=()=>{ const t=now()-T0; return still||document.hidden? 50: t<320? 9: t<TRACE? 22: 45; };
+  let gen=null, it=null, t0=0, ready=0, sync=false; const SOON=[()=>{ try{ sessionStorage.removeItem('boot-again'); }catch(e){} }], IDLE=[];
+  // how long a slice may be: short while the light is moving fast, longer as it settles, and as long as it likes when nothing moves, but
+  // over by the time the light is due
+  const slice=()=>{ const t=now()-(T0||plan); return !plan||still||document.hidden? 50: t<0? Math.max(9,Math.min(50,-t)): t<320? 9: t<TRACE? 22: 45; };
   B.due=()=> !!it&&!sync&&now()-t0>slice();
   B.run=g=>{ gen=g; if(painted) start(); };
   function start(){ if(gen&&!it&&!B.up){ it=gen(); go(); } }
   function go(){ if(!it) return; t0=now(); let r; try{ r=it.next(); }catch(e){ fail(e); return; } if(!r.done){ frame(go); return; }
-    it=null; B.up=true; frame(()=>{ const left= still? 0: T0+TRACE-now(); if(left>0) setTimeout(leave,left); else leave(); }); }
+    it=null; B.up=true; ready=now(); frame(end); }
+  // Home is ready behind it. It goes as soon as the mark is drawn. If the light hasn't even started, it waits for that too, unless nobody is
+  // looking, and never for long
+  function end(){ const left= still? 0: T0? T0+TRACE-now(): document.hidden||now()-ready>3000? 0: 40; if(left>0) setTimeout(end,left); else leave(); }
   B.soon=f=>{ SOON.push(f); }; B.idle=g=>{ IDLE.push(g()); if(gone) after(); };
   const ric=window.requestIdleCallback||(f=>setTimeout(()=>f({timeRemaining:()=>8}),50)); let resting=false;
   const flush=()=>{ while(SOON.length) try{ SOON.shift()(); }catch(e){ console.error(e); } };
