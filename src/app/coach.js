@@ -210,7 +210,9 @@ function cardioPick(g,R,d,role,o){ const lim=limSet(d), legs=!!(o&&o.legs), no=(
   return pool[0]||['march_in_place','shadow_boxing'].find(ok)||''; }
 // how the last round of this burst move went: rounds planned, rounds done, and the work time
 function burstLast(ex,d){ for(const k of Object.keys(S.progress).filter(x=>x<d).sort().reverse()){ const p=S.progress[k], L=p.l&&p.l['c-'+ex]; if(!L||!L.length) continue;
-  const done=(p.d||{})['c-'+ex]||L.length, of=L[0].of||done; return {done:Math.min(done,of),of,sec:L[0].ps||L[0].s||0,reps:L[0].pr||0}; } return null; }
+  const done=(p.d||{})['c-'+ex]||L.length, of=L[0].of||done, sec=L[0].ps||L[0].s||0;
+  if(sec>180||(of<2&&sec>90)) return null;   // one long steady block (easier cardio) isn't rounds to build on: the rounds start over
+  return {done:Math.min(done,of),of,sec,reps:L[0].pr||0}; } return null; }
 /* hard bursts: a few rounds, sized to how fit you are, then one more each time you finish them all, up to about six
    minutes of work and rest. Miss rounds and it steps back to what you managed. Respects maxSec caps on high-impact/turf drills. */
 function cardioItem(ex,mins,d){ const e=EX[ex], p=S.prof, fit= p.jog==='twenty'? 2: p.jog==='ten'&&p.exp!=='new'? 1: 0;

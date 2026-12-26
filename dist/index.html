@@ -13919,7 +13919,9 @@ function cardioPick(g,R,d,role,o){ const lim=limSet(d), legs=!!(o&&o.legs), no=(
   return pool[0]||['march_in_place','shadow_boxing'].find(ok)||''; }
 // how the last round of this burst move went: rounds planned, rounds done, and the work time
 function burstLast(ex,d){ for(const k of Object.keys(S.progress).filter(x=>x<d).sort().reverse()){ const p=S.progress[k], L=p.l&&p.l['c-'+ex]; if(!L||!L.length) continue;
-  const done=(p.d||{})['c-'+ex]||L.length, of=L[0].of||done; return {done:Math.min(done,of),of,sec:L[0].ps||L[0].s||0,reps:L[0].pr||0}; } return null; }
+  const done=(p.d||{})['c-'+ex]||L.length, of=L[0].of||done, sec=L[0].ps||L[0].s||0;
+  if(sec>180||(of<2&&sec>90)) return null;   // one long steady block (easier cardio) isn't rounds to build on: the rounds start over
+  return {done:Math.min(done,of),of,sec,reps:L[0].pr||0}; } return null; }
 /* hard bursts: a few rounds, sized to how fit you are, then one more each time you finish them all, up to about six
    minutes of work and rest. Miss rounds and it steps back to what you managed. Respects maxSec caps on high-impact/turf drills. */
 function cardioItem(ex,mins,d){ const e=EX[ex], p=S.prof, fit= p.jog==='twenty'? 2: p.jog==='ten'&&p.exp!=='new'? 1: 0;
@@ -14921,12 +14923,14 @@ function refreshTodayGear(d){ const p=S.progress[d], started=!!(p&&logCount(p));
     if(skipTop[tm]>0){ skipTop[tm]--; continue; }
     pool.push(x);
   }
-  const taken=new Set(), nextItems=[];
+  const taken=new Set(), nextItems=[], same=new Map();
   G.pg=G.pg||{};
+  // an exercise that's in both versions keeps its own slot. (Given away, its id would come back with it below, and two exercises with one id share every set you log)
+  for(const it of G.items) if(!exOf(it).warm&&!doneIds.has(it.id)){ const i=pool.findIndex((x,j)=>!taken.has(j)&&x.ex===it.ex); if(i>=0){ taken.add(i); same.set(it,i); } }
   for(const it of G.items){
     if(exOf(it).warm||doneIds.has(it.id)){ nextItems.push(it); continue; }
     const m0=topM(it.ex);
-    let idx=pool.findIndex((x,i)=>!taken.has(i)&&topM(x.ex)===m0);
+    let idx=same.has(it)? same.get(it): pool.findIndex((x,i)=>!taken.has(i)&&topM(x.ex)===m0);
     if(idx<0) idx=pool.findIndex((x,i)=>!taken.has(i)&&cosSim(EX[it.ex].m,EX[x.ex].m)>=.5);
     if(idx<0) idx=pool.findIndex((x,i)=>!taken.has(i));
     if(idx<0) continue; // drop extra unstarted slot when regenerated plan has fewer lifts
@@ -14939,7 +14943,8 @@ function refreshTodayGear(d){ const p=S.progress[d], started=!!(p&&logCount(p));
   // append any additional lifts from the regenerated plan (e.g. toggling gym gear back ON)
   for(let i=0;i<pool.length;i++){
     if(taken.has(i)) continue;
-    const cand=pool[i], nxt=mkItem(cand);
+    const cand=pool[i]; let id=cand.id, n=nextItems.length; while(nextItems.some(q=>q.id===id)) id=gid(++n,cand.ex);
+    const nxt=mkItem(Object.assign({},cand,{id}));
     if(cand.pg) G.pg[nxt.id]=cand.pg;
     nextItems.push(nxt);
   }

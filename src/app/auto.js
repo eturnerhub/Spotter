@@ -734,12 +734,14 @@ function refreshTodayGear(d){ const p=S.progress[d], started=!!(p&&logCount(p));
     if(skipTop[tm]>0){ skipTop[tm]--; continue; }
     pool.push(x);
   }
-  const taken=new Set(), nextItems=[];
+  const taken=new Set(), nextItems=[], same=new Map();
   G.pg=G.pg||{};
+  // an exercise that's in both versions keeps its own slot. (Given away, its id would come back with it below, and two exercises with one id share every set you log)
+  for(const it of G.items) if(!exOf(it).warm&&!doneIds.has(it.id)){ const i=pool.findIndex((x,j)=>!taken.has(j)&&x.ex===it.ex); if(i>=0){ taken.add(i); same.set(it,i); } }
   for(const it of G.items){
     if(exOf(it).warm||doneIds.has(it.id)){ nextItems.push(it); continue; }
     const m0=topM(it.ex);
-    let idx=pool.findIndex((x,i)=>!taken.has(i)&&topM(x.ex)===m0);
+    let idx=same.has(it)? same.get(it): pool.findIndex((x,i)=>!taken.has(i)&&topM(x.ex)===m0);
     if(idx<0) idx=pool.findIndex((x,i)=>!taken.has(i)&&cosSim(EX[it.ex].m,EX[x.ex].m)>=.5);
     if(idx<0) idx=pool.findIndex((x,i)=>!taken.has(i));
     if(idx<0) continue; // drop extra unstarted slot when regenerated plan has fewer lifts
@@ -752,7 +754,8 @@ function refreshTodayGear(d){ const p=S.progress[d], started=!!(p&&logCount(p));
   // append any additional lifts from the regenerated plan (e.g. toggling gym gear back ON)
   for(let i=0;i<pool.length;i++){
     if(taken.has(i)) continue;
-    const cand=pool[i], nxt=mkItem(cand);
+    const cand=pool[i]; let id=cand.id, n=nextItems.length; while(nextItems.some(q=>q.id===id)) id=gid(++n,cand.ex);
+    const nxt=mkItem(Object.assign({},cand,{id}));
     if(cand.pg) G.pg[nxt.id]=cand.pg;
     nextItems.push(nxt);
   }
