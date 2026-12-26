@@ -868,8 +868,8 @@ try{ yield* firstPlans(); yield* firstDraw(); }
 catch(e){ if(!LOADRAW||LOADERR) throw e; LOADERR=e; try{ localStorage.setItem(KEY,LOADRAW); }catch(_){} keepRescue(LOADRAW); console.error('Spotter could not show your saved data; it is kept safe on this device.', e);
   S=sanitize(null); BUILD=calcBuild(S.body,false); GENV++; ui.setup=null; LASTV=''; applyLook(); yield* firstDraw(); }
 // (unless this page is that version already, which it can be when the one before it still opened from the web)
-if(navigator.serviceWorker&&navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener('controllerchange',async()=>{
-  try{ const m=await (await caches.open((await caches.keys()).pop())).match('./'); if(m&&(await m.text()).includes(BOOT.files[0])) return; }catch(e){}
-  NEWVER=true; sayUpdate(); });
+BOOT.onnewer=async()=>{ try{ const m=await (await caches.open((await caches.keys()).pop())).match('./'); if(m&&(await m.text()).includes(BOOT.files[0])) return; }catch(e){}
+  NEWVER=true; sayUpdate(); };
+if(BOOT.newer) BOOT.onnewer();
 // local testing only: lets the test scripts read app state when the page is opened from a file
 if(location.protocol==='file:') window.__t=c=>{ BOOT.clear(); return eval(c); };

@@ -1,7 +1,7 @@
 // Random people, and named ones, through the whole engine: their weeks behind them, nine days ahead, missed days, half a workout, another
 // place in the middle of it, swaps, Train anyway and built plans. Every exercise is checked: real sets and reps, equipment they have, no
 // limit broken, a weight they own, nothing twice, warm-up before lifting before cardio before cool-down, and the time they asked for.
-// (N, seed, {more, who, eg}) gives {viol, days, items, time}. Run by audit_checks.py engine
+// (N, seed, {more, who, place, eg}) gives {viol, days, items, time}. place: everyone has a second place to change to. Run by audit_checks.py engine
 (function(N,seed,opt){ opt=opt||{}; let x=seed>>>0||1; const R=()=>{ x^=x<<13; x>>>=0; x^=x>>>17; x^=x<<5; x>>>=0; return x/4294967296; }, pick=a=>a[Math.floor(R()*a.length)], ch=p=>R()<p, some=(a,p)=>a.filter(()=>R()<p);
  const viol={}, add=(k,msg)=>{ const v=viol[k]=viol[k]||{n:0,eg:[]}; v.n++; if(v.eg.length<(opt.eg||3)) v.eg.push(msg); };
  const T=todayISO(), BADTXT=/NaN|undefined|\[object|Infinity|\bnull\b/, stats={days:0,sess:0,items:0,over:[],names:{}};
@@ -25,7 +25,7 @@
    const G=pick(GEARS)(); const g=cleanGearSet('stress01',{name:'Place',icon:G.icon||'home',gv:G.gv==null?2:G.gv,has:G.has,db:G.db||[],kb:G.kb||[],one:G.one||[],gearConfig:G.cfg||{}}); S.gear={sets:{stress01:g},def:'stress01'};
    // a person you name, on top of the random one: answers (p), the equipment, and how they use the app (focus)
    const W=opt.who&&opt.who[n%opt.who.length]; if(W){ Object.assign(p,{adapt:'none',seniorMode:0,stage:'',teenMode:0,kind:'full'},W.p||{}); if(W.focus) S.appFocus=W.focus; if(W.gear) S.gear.sets.stress01=cleanGearSet('stress01',Object.assign({name:'Place',icon:'home',gv:2},W.gear)); if(p.dow&&!(W.p||{}).dow) p.dow=[0,1,2,3,4,5,6].slice(0,p.days), p.days=p.dow.length; }
-   if(ch(.2)){ const G2=pick(GEARS)(); S.gear.sets.stress02=cleanGearSet('stress02',{name:'Other',icon:G2.icon||'home',gv:2,has:G2.has,db:G2.db||[],kb:G2.kb||[],gearConfig:G2.cfg||{}}); }
+   if(ch(.2)||opt.place){ const G2=pick(GEARS)(); S.gear.sets.stress02=cleanGearSet('stress02',{name:'Other',icon:G2.icon||'home',gv:2,has:G2.has,db:G2.db||[],kb:G2.kb||[],gearConfig:G2.cfg||{}}); }
    S.progress={}; S.gen={}; S.mods={}; S.subs={}; S.extra={}; S.order={}; S.dayx={}; S.missed={}; S.fold={}; S.sore={}; S.acts={}; S.wfb={}; S.bonus={}; S.gearDay={}; S.weekGear={}; S.gearTmp=undefined; S.loadoutInputModes={}; S.autoKeep={ex:{},mus:{}}; S.pendingNewGear={}; S.gearSnooze={}; S.musclePriority={}; S.priorityPlan={blk:'',time:pick(['cap','add'])};
    S.pref={no:{},like:{},vol:pick([0,0,-3,-1,1,2]),card:pick([0,0,-2,1]),mus:{},skip:{},str:pick([0,0,-1,1]),tree:{}}; for(const k of some(Object.keys(EX),.02)) S.pref.no[k]=pick(['dis','hurt','pos']); for(const k of some(Object.keys(EX),.02)) if(!S.pref.no[k]) S.pref.like[k]=1;
    const hist=pick([0,0,10,30,60]); S.since=addD(T,-hist); S.light={goal:true,every4:ch(.3),start:wkStart(S.since)};

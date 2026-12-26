@@ -21,14 +21,15 @@ assert '</script' not in parts['THREE'].lower()
 parts['FONT']="@font-face{font-family:'Archivo';font-style:normal;font-weight:100 900;font-stretch:62% 125%;font-display:swap;src:url(data:font/woff2;base64,"+base64.b64encode(open(FONT,'rb').read()).decode()+") format('woff2')}"
 # the brand mark, drawn once in src/brand.svg (the app icons use it too). In the page its glow is defined once, at the top (<!--GLOW-->),
 # with a softer one for light surfaces, so no two copies share an id; <!--MARK 40--> is a copy 40 px wide, and brandMark(px) draws one
-# from the app
+# from the app. "unlit" (the opening screen) has the ring and the S under it once more in grey, for before the light gets there (boot.css)
 import re
 BRAND=open('src/brand.svg').read(); flat=lambda x: re.sub(r'\s*\n\s*','',x)
 glow=flat(re.search(r'<filter.*?</filter>',BRAND,re.S).group(0)); inner=flat(BRAND[BRAND.index('</defs>')+7:BRAND.index('</svg>')])
 assert glow.count('slope="0.52"')==1 and glow.count('id="spotter-glow"')==1 and inner.count('spotter-glow')==1 and '`' not in inner
 t=t.replace('<!--GLOW-->','<svg class="glows" width="0" height="0" aria-hidden="true"><defs>'+glow+glow.replace('id="spotter-glow"','id="spotter-glow-soft"').replace('slope="0.52"','slope="0.24"')+'</defs></svg>')
 t=t.replace('<!--WORD-->',flat(open('src/wordmark.svg').read()).replace(' xmlns="http://www.w3.org/2000/svg"',' class="word"').strip())
-t=re.sub(r'<!--MARK (\d+)-->',lambda m:f'<svg aria-hidden="true" viewBox="0 0 100 100" width="{m[1]}" height="{m[1]}" fill="none" class="spotter-mark">{inner}</svg>',t)
+off=''.join(re.sub(r' (class|fill|stroke|stroke-linecap)="[^"]*"','',x).replace(' ',' class="boot-off" ',1) for x in re.findall(r'<circle[^>]*>|<path class="boot-path boot-s-[^>]*>',inner)); assert off.count('boot-off')==3, 'the unlit mark'
+t=re.sub(r'<!--MARK (\d+)( unlit)?-->',lambda m:f'<svg aria-hidden="true" viewBox="0 0 100 100" width="{m[1]}" height="{m[1]}" fill="none" class="spotter-mark">{inner.replace("<g ",off+"<g ",1) if m[2] else inner}</svg>',t)
 parts['MARK']=inner
 # the browser tab's icon: the mark, without its glow, on a rounded tile. The app redraws it in the colors on the page (tabLook, looks.js);
 # until then, and in the app's icons/favicon.svg, it has the default ones
