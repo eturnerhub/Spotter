@@ -94,10 +94,10 @@ function addWaterOz(d,delta){ d=d||ui.date||todayISO(); const u=snapshot();
 function dietHeroPane(d){ const ft=foodTargets(d), tot=foodTotals(d), full=S.prof.dietMode!=='simple', rem=ft.cal-tot.cal, kg=S.unit==='kg', oz=Math.round(ft.water*33.8);
   const why= ft.burnKcal? `${ft.burnKcal} added for your workout`: ft.actKcal? `${ft.actKcal} added for your activity`: ft.lact? 'Extra for breastfeeding': ft.preg? 'Extra for pregnancy': ft.teen? 'Enough to grow on': ft.lose? 'Set to lose fat': ft.gain? 'Set to build muscle': 'For your size and activity';
   const bar=(n,v,pct)=>`<li><span>${n}</span><i class="lbar"><b style="width:${Math.min(100,Math.round(pct*100))}%"></b></i><small>${v}</small></li>`;
-  const kc=calFood(), pl=ft.pro[0]-tot.p, big= kc? `${tot.n? Math.abs(rem).toLocaleString(): ft.cal.toLocaleString()} <small>kcal ${tot.n? (rem>=0? 'left': 'over'): 'to eat'}</small>`: `${pl>0? pl: tot.p} g <small>protein ${pl<=0? 'today': tot.n? 'to go': 'to eat'}</small>`;
+  const kc=calFood(), pl=ft.pro[0]-tot.p, big= kc? `${tot.n? numTxt(Math.abs(rem)): numTxt(ft.cal)} <small>kcal ${tot.n? (rem>=0? 'left': 'over'): 'to eat'}</small>`: `${pl>0? pl: tot.p} g <small>protein ${pl<=0? 'today': tot.n? 'to go': 'to eat'}</small>`;
   return `<section class="hero dhero hhero"><p class="hgr">Food ${d===todayISO()?'today':esc(nice(d,{weekday:'long'}))}</p>
     <h1>${big}</h1><p class="hline">${esc(why)}</p>
-    <ul class="hwl dbars">${kc? bar('Calories',`${tot.cal.toLocaleString()} of ${ft.cal.toLocaleString()}`,tot.cal/ft.cal): ''}${bar('Protein',`${tot.p} of ${ft.pro[0]} g`,tot.p/ft.pro[0])}${!kc? bar('Meals',`${tot.meals} of 3`,tot.meals/3): full? bar('Carbs',`${tot.c} of ${ft.carb} g`,tot.c/ft.carb)+bar('Fat',`${tot.f} of ${ft.fat} g`,tot.f/ft.fat): ''}${bar('Water',kg? `${(tot.w*.02957).toFixed(1)} of ${ft.water} L`: `${tot.w} of ${oz} oz`,tot.w/oz)}</ul>
+    <ul class="hwl dbars">${kc? bar('Calories',`${numTxt(tot.cal)} of ${numTxt(ft.cal)}`,tot.cal/ft.cal): ''}${bar('Protein',`${tot.p} of ${ft.pro[0]} g`,tot.p/ft.pro[0])}${!kc? bar('Meals',`${tot.meals} of 3`,tot.meals/3): full? bar('Carbs',`${tot.c} of ${ft.carb} g`,tot.c/ft.carb)+bar('Fat',`${tot.f} of ${ft.fat} g`,tot.f/ft.fat): ''}${bar('Water',kg? `${(tot.w*.02957).toFixed(1)} of ${ft.water} L`: `${tot.w} of ${oz} oz`,tot.w/oz)}</ul>
     <div class="hgo"><button class="btn go dgo" data-act="foodopen" data-d2="${d}" data-tab="add">Log food</button>
     ${hRow(hAct(`data-act="wateradd" data-d2="${d}" data-oz="8"`,'drop','Add water',kg?'240 ml':'8 oz'),hAct(`data-act="foodopen" data-d2="${d}" data-tab="log"`,'list',tot.n?'Today\'s log':'Food log',tot.n?plural(tot.n,'item'):'Empty'),hActivity(d))}</div></section>`; }
 
@@ -119,7 +119,7 @@ function openFoodLogger(d,tab){ d=d||ui.date||todayISO();
   if(tab) U.tab=tab;
   const ft=foodTargets(d), tot=foodTotals(d), F=foodDay(d), rem=ft.cal-tot.cal, kc=calFood();
   const tabs=`<div class="seg sm" role="tablist"><button data-act="foodtab" data-v="add" aria-pressed="${U.tab==='add'}">Add food</button><button data-act="foodtab" data-v="custom" aria-pressed="${U.tab==='custom'}">Custom</button><button data-act="foodtab" data-v="log" aria-pressed="${U.tab==='log'}">Today (${tot.n})</button></div>`;
-  const sumBar=`<div class="fsum"><span>${kc? `<b>${tot.cal.toLocaleString()}</b><small>of ${ft.cal.toLocaleString()} kcal</small>`: `<b>${tot.meals} of 3</b><small>meals</small>`}</span><span><b>${tot.p}g</b><small>protein</small></span><span><b>${tot.c}g</b><small>carbs</small></span><span><b>${tot.f}g</b><small>fat</small></span></div>`;
+  const sumBar=`<div class="fsum"><span>${kc? `<b>${numTxt(tot.cal)}</b><small>of ${numTxt(ft.cal)} kcal</small>`: `<b>${tot.meals} of 3</b><small>meals</small>`}</span><span><b>${tot.p}g</b><small>protein</small></span><span><b>${tot.c}g</b><small>carbs</small></span><span><b>${tot.f}g</b><small>fat</small></span></div>`;
   let body='';
   if(U.tab==='add'){
     const mChips=Object.entries(MEALS).map(([k,n])=>`<button class="chip" data-act="foodmeal" data-v="${k}" aria-pressed="${U.meal===k}">${n}</button>`).join('');
@@ -149,5 +149,5 @@ function openFoodLogger(d,tab){ d=d||ui.date||todayISO();
       <p class="lbl">Meals &amp; snacks</p>${itemsHTML}
       <div class="lrow"><button class="btn ghost sm" data-go="progress">${kc? 'Daily calories': 'Daily food'} and weigh-ins</button></div>`; }
   openSheet(`<div class="shh"><h2>Daily food log</h2><button class="btn ghost sm" data-act="close">Done</button></div>
-    <p class="note sm">${!kc? `Protein: ${tot.p} of ${ft.pro[0]} g`: rem>=0? `${rem.toLocaleString()} kcal remaining`: `${Math.abs(rem).toLocaleString()} kcal over target`} · saved only on this device.</p>
+    <p class="note sm">${!kc? `Protein: ${tot.p} of ${ft.pro[0]} g`: rem>=0? `${numTxt(rem)} kcal remaining`: `${numTxt(Math.abs(rem))} kcal over target`} · saved only on this device.</p>
     ${sumBar}${tabs}${body}`); }

@@ -158,6 +158,27 @@ main:has(#main>.impact){padding-bottom:calc(var(--tabh) + env(safe-area-inset-bo
 .ltp{display:grid;gap:5px;padding:0 3px}
 .ltp small{color:var(--mut);font-size:12.5px;font-variant-numeric:tabular-nums}
 .lkn{margin-top:16px}
+/* Section & Logo Colors: the logo and both sides of Home wearing the two colors, then ten to pick from for each side */
+.acx{border-radius:20px;border:1px solid var(--edge);background:color-mix(in srgb,var(--surface) 80%,transparent);padding:16px}
+.acp{display:flex;align-items:center;gap:16px;padding-bottom:16px;border-bottom:1px solid var(--hair)}
+.acw{flex:1;min-width:0;max-width:440px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.acw>span{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:38px;padding:4px;border-radius:12px;font-size:14px;font-weight:700;white-space:nowrap}
+.act{background:color-mix(in srgb,var(--accent-workout) 13%,var(--raise));border:1px solid color-mix(in srgb,var(--accent-workout) 26%,transparent)}
+.act.d{background:color-mix(in srgb,var(--accent-diet) 13%,var(--raise));border-color:color-mix(in srgb,var(--accent-diet) 26%,transparent)}
+.act .ic{width:17px;height:17px;color:var(--accent-workout)}.act.d .ic{color:var(--accent-diet)}
+.acgo{color:var(--go-ink);background:linear-gradient(100deg,var(--go-1),var(--go-2))}
+.acgo.d{color:var(--fuel-ink);background:linear-gradient(100deg,var(--fuel-1),var(--fuel-2))}
+.acs{padding-top:14px}
+.ach{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}
+.ach b{display:block;font-size:15.5px;line-height:1.25}.ach small{color:var(--mut);font-size:13.5px}
+.acg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.acb{display:grid;place-items:center;min-height:48px;padding:0;border:0;border-radius:14px;background:none}
+.acb i{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--sw)}
+.acb[aria-pressed=true] i{box-shadow:0 0 0 3px var(--surface),0 0 0 5px var(--ink)}
+.acb .ic{width:17px;height:17px;color:var(--on-c)}
+@media(max-width:370px){.acp{gap:12px}.acp .spotter-mark{width:72px;height:72px}.acw>span{gap:4px;padding:4px 2px;font-size:13px}.act .ic{width:15px;height:15px}}
+@media(min-width:760px){.acx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}.acp{grid-column:1/-1}}
+@media(prefers-reduced-motion:no-preference){.acp .spotter-mark path{transition:stroke .25s ease}}
 /* trying on a locked look: 5 seconds, counted down along the bottom edge */
 .ltry{position:fixed;left:12px;right:12px;bottom:calc(var(--tabh,64px) + 12px + env(safe-area-inset-bottom,0px));z-index:45;max-width:480px;margin:0 auto;display:grid;gap:8px;padding:13px 16px 15px;border-radius:18px;border:1px solid var(--edge);background:color-mix(in srgb,var(--raise) 94%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 14px 44px -10px color-mix(in srgb,var(--sh) 80%,transparent);overflow:hidden;animation:up .22s cubic-bezier(.2,.7,.3,1)}
 .ltr{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
@@ -204,6 +225,10 @@ main:has(#main>.impact){padding-bottom:calc(var(--tabh) + env(safe-area-inset-bo
 @media(max-width:379px){:root .trnav .seg{grid-template-columns:minmax(0,.95fr) minmax(0,1.2fr) minmax(0,.85fr)}}
 @media(max-width:350px){:root .trnav .seg button{padding-inline:4px;font-size:13.5px}}
 .phd h1{font-size:29px;line-height:1.05}
+.mhd{display:flex;align-items:center;gap:12px}.mhd h1{flex:1}
+@media(min-width:900px){.mhd .spotter-mark{display:none}}
+.abrand{display:grid;justify-items:center;gap:8px;padding:6px 0 18px}
+.abrand b{font-family:var(--disp);font-stretch:var(--dstr);font-size:26px;line-height:1;letter-spacing:-.02em}
 :root .phd:not(.mast){padding:4px 4px 0;margin:0 0 14px;background:none;box-shadow:none;border:0}
 .planh{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 12px}
 .planh .meta{grid-column:1/-1}
@@ -277,12 +302,14 @@ main:has(#main>.impact){padding-bottom:calc(var(--tabh) + env(safe-area-inset-bo
 :root .tview>*{margin:0}
 :root .hdeck{margin:0;padding:0;background:none;border:0;box-shadow:none}
 :root .hdeck-tabs{background:color-mix(in srgb,var(--well) 70%,transparent);border:1px solid var(--hair);border-radius:14px;margin-bottom:10px}
-:root .hdt,:root .hdt.on,:root .hdt.d.on{color:var(--mut)}
-:root .hdt.on{color:var(--ink)}
+:root .hdt{color:var(--mut)}
+:root .hdt.on,:root .hdt.d.on{color:var(--ink)}
 :root .hdt .ic{color:inherit}
-:root .hdt.on .ic{color:var(--accent)}
-:root .hdt.d.on .ic{color:var(--fuel)}
-:root .hdt-ind,:root .hdeck[data-tab=diet] .hdt-ind{background:var(--raise);border:1px solid var(--hair);box-shadow:none;border-radius:11px}
+/* the switch wears the two sides' own colors (Appearance & Unlocks, Section & Logo Colors) */
+:root .hdt.on .ic{color:var(--accent-workout)}
+:root .hdt.d.on .ic{color:var(--accent-diet)}
+:root .hdt-ind,:root .hdeck[data-tab=diet] .hdt-ind{background:color-mix(in srgb,var(--accent-workout) 13%,var(--raise));border:1px solid color-mix(in srgb,var(--accent-workout) 26%,transparent);box-shadow:none;border-radius:11px}
+:root .hdeck[data-tab=diet] .hdt-ind{background:color-mix(in srgb,var(--accent-diet) 13%,var(--raise));border-color:color-mix(in srgb,var(--accent-diet) 26%,transparent)}
 :root .hero.hhero{padding:18px 18px 14px;border-radius:24px;border:1px solid var(--edge);background:color-mix(in srgb,var(--surface) 80%,transparent);box-shadow:var(--edge-in,none),var(--shadow)}
 :root .hero.hhero::before{display:none}
 .hgr{color:var(--ink-2);font-size:15px;margin:0;display:flex;align-items:center;gap:6px}
@@ -305,14 +332,14 @@ main:has(#main>.impact){padding-bottom:calc(var(--tabh) + env(safe-area-inset-bo
 :root .hhero .hmus li,:root .hhero .hmus li+li{border:0}
 :root .hhero .hmus small{font-size:14px;color:var(--mut);font-family:var(--body);font-weight:500}
 .hgo{margin-top:auto}
-:root .hhero .btn.go{width:100%;margin:0;font-size:18px;min-height:52px;border-radius:16px;color:var(--cta-ink);background:linear-gradient(100deg,var(--cta-1),var(--cta-2));box-shadow:0 8px 26px -8px color-mix(in srgb,var(--cta-glow) 65%,transparent)}
+:root .hhero .btn.go{width:100%;margin:0;font-size:18px;min-height:52px;border-radius:16px;color:var(--go-ink);background:linear-gradient(100deg,var(--go-1),var(--go-2));box-shadow:0 8px 26px -8px color-mix(in srgb,var(--go-glow) 65%,transparent)}
 :root .hhero .btn.go.dgo{color:var(--fuel-ink);background:linear-gradient(100deg,var(--fuel-1),var(--fuel-2));box-shadow:0 8px 26px -8px color-mix(in srgb,var(--fuel) 50%,transparent)}
 :root .hhero .hacts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:10px 0 0}
 :root .hhero .hacts.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
 :root .hhero .hbtn{display:grid;justify-items:center;align-content:start;gap:1px;min-height:74px;padding:9px 4px 7px;border:0;border-radius:14px;background:none;color:var(--ink);text-align:center}
 :root .hhero .hbtn:hover{background:color-mix(in srgb,var(--ov) 5%,transparent)}
 :root .hhero .hbtn+.hbtn{border-left:1px solid var(--hair);border-radius:0}
-:root .hhero .hbtn .ic{width:21px;height:21px;margin-bottom:3px;color:var(--accent)}
+:root .hhero .hbtn .ic{width:21px;height:21px;margin-bottom:3px;color:var(--accent-workout)}
 :root .hhero .hbtn.on .ic{color:var(--hi)}
 :root .dhero .hbtn .ic{color:var(--fuel)}
 :root .hhero .hbtn b{font-size:14px;line-height:1.2;font-weight:700}

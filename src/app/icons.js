@@ -74,6 +74,10 @@ const sect=(h,body,sub,cls)=>`<section class="sct${cls?' '+cls:''}">${sch(h,sub)
 // page header: icon tile, eyebrow and the big title
 const PM=d=> ico(d==='x'?'x':d<0?'minus':'plus','pm');
 const ico=(k,cls)=>`<svg viewBox="0 0 24 24" class="ic${cls?' '+cls:''}" aria-hidden="true"><path d="${IC[k]||IC.custom}"/></svg>`;
+// the brand mark, px wide. Under 24 px it goes without its glow, which only blurs lines that thin
+const BRAND=`/*MARK*/`, brandMark=px=>`<svg aria-hidden="true" viewBox="0 0 100 100" width="${px}" height="${px}" fill="none" class="spotter-mark${px<24?' tiny':''}">${BRAND}</svg>`;
+// the browser tab's icon, before its colors are filled in (tabLook, looks.js)
+const TABICON=`/*TAB*/`;
 const LO_KINDS={home:'Home',apt:'Apartment gym',hotel:'Hotel',gym:'Gym',park:'Park',bw:'Bodyweight',custom:'Custom'};
 // the signature behind every hero: weight-plate rings with a volt centre, and two lane lines along the bottom
 function scene(kind){

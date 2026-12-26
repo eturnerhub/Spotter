@@ -10,7 +10,7 @@ function diffTxt(fromId,toId){ const a=EX[fromId].m, b=EX[toId].m, more=[], less
 function altList(fromId,btns,skip,g,d){ const dt=d||(typeof ui!=='undefined'&&ui.date)||todayISO(), a=alts(fromId,5,skip,g,dt); if(!a.length) return '<p class="note">Nothing else your equipment allows works these muscles.</p>';
   const delta=typeof deltaGearOf==='function'&&prioritizeNewGear(dt)? deltaGearOf(dt): null, base=S.gear&&S.gear.sets[S.gear.def];
   return `<ul class="alist">${a.map(([k,sim])=>{ const tn=swapTradeNote(fromId,k), tb=typeof treeBadge==='function'? treeBadge(k): '', gt=delta&&delta.size&&exUsesDelta(k,delta,g,base);
-    return `<li><span class="athumb">${figSVG(k,1)}</span><div><b>${esc(EX[k].name)}</b>${gt?'<span class="gtag">Gym gear</span>':''}${tb?`<span class="tbadge">${esc(tb)}</span>`:''}<small>${Math.round(sim*100)}% match · ${esc(diffTxt(fromId,k))}</small>${tn?`<small class="tradenote">${esc(tn)}</small>`:''}</div><div class="ab"><button class="btn sm ghost" data-guide="${k}">How</button>${btns(k)}</div></li>`; }).join('')}</ul>`; }
+    return `<li><span class="athumb">${figThumb(k)}</span><div><b>${esc(EX[k].name)}</b>${gt?'<span class="gtag">Gym gear</span>':''}${tb?`<span class="tbadge">${esc(tb)}</span>`:''}<small>${Math.round(sim*100)}% match · ${esc(diffTxt(fromId,k))}</small>${tn?`<small class="tradenote">${esc(tn)}</small>`:''}</div><div class="ab"><button class="btn sm ghost" data-guide="${k}">How</button>${btns(k)}</div></li>`; }).join('')}</ul>`; }
 
 /* ---------- starter plan builder ----------
    Picks a split from days a week, fills each workout slot with the best exercise your gear and limits allow,

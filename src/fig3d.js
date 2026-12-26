@@ -553,7 +553,7 @@ function dbPlace(an,S,size){
   return out;
 }
 function drawView(an,P,m,cam,bld,props){
-  const S=skeleton(an,P,bld), bw=S.bw, tw=bld.waist, parts=[], nf=an.nf||'';
+  const S=skeleton(an,P,bld), bw=bld.bw, tw=bld.waist, parts=[], nf=an.nf||'';
   // ch = which piece of the body it belongs to; pieces of one chain are drawn as one seamless shape
   const T=(p,tags,ch,x)=>{ p.g=Object.assign(p.g||{},{tags}); p.ch=ch; p.oc=(x&&x.oc)||ch; if(x&&x.ell) p.g.ell=x.ell; return p; };
   // torso
@@ -757,6 +757,8 @@ function figSVG(id,u,cls,mode){ if(EX[id]&&EX[id].rec) return recCard(id,cls); i
   if(mode==='orbit'&&typeof GL!=='undefined'&&GL.ok){ const ob=GL.orbitBox(id); return `<canvas class="figsvg figc ${cls||''}" data-fig="${id}" data-mode="orbit" style="aspect-ratio:${Math.round(ob.w)} / ${Math.round(ob.h)}" aria-hidden="true"></canvas>`; }
   if(typeof GL!=='undefined'&&GL.ok){ const p=vbox(id,mode).str.split(' '); return `<canvas class="figsvg figc ${cls||''}" data-fig="${id}" data-u="${u==null?1:u}" data-mode="${mode}" style="aspect-ratio:${p[2]} / ${p[3]}" aria-hidden="true"></canvas>`; }
   return `<svg viewBox="${vbox(id,mode).str}" class="figsvg ${cls||''}" data-mode="${mode}" aria-hidden="true"><g class="figg">${figInner(id,u==null?1:u,null,mode)}</g></svg>`; }
+// a small still of an exercise for a list. Its box has a size of its own (.athumb), so the page doesn't wait while the figure's frame is worked out
+function figThumb(id){ const x=EX[id]; return GL.ok&&x&&!x.rec&&!(x.anim||{}).np? `<canvas class="figsvg figc" data-fig="${id}" data-u="1" data-mode="${bestView(id)}" aria-hidden="true"></canvas>`: figSVG(id,1); }
 const STAND={db:'none',A:{hip:[120,95],t:180,aN:[4,4,8,6],lN:{to:[121,176,10],k:1,f:90}},B:{},tAB:1,tBA:1};
 // a standing figure for a body (bld from bodyModel). view: front (default), side or back
 function standSVG(bld,m,view){ view=view||'front';

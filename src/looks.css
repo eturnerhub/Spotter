@@ -4,55 +4,87 @@
      1 canvas    --canvas --surface --raise --well --nav --sheet-bg, --ink --ink-2 --mut, --ov (what lightens a surface: white on
                  the dark, ink on the light) and --sh (what darkens it), --ambient-1 and -2 (the two washes of light)
      2 accents   --accent (tabs, picked things, sliders, switches) with --accent-ink for words and --on-accent on top of it,
-                 --hi for a number worth a look, --cta-1 -2 -ink for the workout's big button and --fuel-1 -2 -ink for food's
+                 --hi for a number worth a look, --cta-1 -2 -ink for the workout's big button and --fuel-1 -2 -ink for food's,
+                 --pair-w and --pair-d for the two sides of the app (further down)
      3 split     --g-push --g-pull --g-legs --g-core
      3b on a light theme only: --sa --sb --sc, how strong the see-through words are, and --deep, how much of its own colour a
                  coloured word keeps (the rest is ink)
      4 the same in every theme: the four parts of a workout (theme.css, [data-phase]) and --good, the green that only ever
                  means done, a new best, or gear you have
    Any element can carry data-theme to show another theme inside it: that's how the locker draws its cards. */
+/* (everything between the "first" marks is also read before the first frame, for the opening screen: boot.css, build.py) */
+/*<first*/
 [data-theme=synth-pulse]{--canvas:#080915;--surface:#14152B;--raise:#212343;--well:#0A0B1A;--nav:#0B0C1B;--sheet-bg:#12132A;
   --ink:#F2F0FF;--ink-2:#CDCBEA;--mut:#A5A3CB;--ambient-1:#B324C9;--ambient-2:#5A3BFF;
   --accent:#A896FF;--accent-ink:#C3B6FF;--on-accent:#140C36;--hi:#F6B8FF;--hi-ink:#F9D2FF;
-  --cta-1:#FF9BE3;--cta-2:#B893FF;--cta-ink:#1B0733;--cta-glow:#C45CFF;--fuel:#7FD6F2;--fuel-1:#8BE6EE;--fuel-2:#86B4FF;--fuel-ink:#06182E;
+  --cta-1:#FF9BE3;--cta-2:#B893FF;--cta-ink:#1B0733;--cta-glow:#C45CFF;--pair-w:#C084FC;--pair-d:#22D3EE;--fuel-1:#8BE6EE;--fuel-2:#86B4FF;--fuel-ink:#06182E;
   --g-push:#FF8FA9;--g-pull:#7FB2FF;--g-legs:#BE93FF;--g-core:#FFCB7D}
 [data-theme=kinetic-carbon]{--canvas:#0B0C0E;--surface:#17191C;--raise:#26292E;--well:#0E0F11;--nav:#0E0F12;--sheet-bg:#15171A;
   --ink:#F4F5F7;--ink-2:#CDD0D5;--mut:#A0A5AD;--ambient-1:#2B5F9E;--ambient-2:#3A4757;
   --accent:#78B2FF;--accent-ink:#A5CCFF;--on-accent:#04172F;--hi:#FFFFFF;--hi-ink:#FFFFFF;
-  --cta-1:#F5F7FA;--cta-2:#B9D4F7;--cta-ink:#0C1420;--cta-glow:#78B2FF;--fuel:#9FD3D8;--fuel-1:#B9E6E4;--fuel-2:#93C3D6;--fuel-ink:#06201F;
+  --cta-1:#F5F7FA;--cta-2:#B9D4F7;--cta-ink:#0C1420;--cta-glow:#78B2FF;--pair-w:#78B2FF;--pair-d:#9FE3EA;--fuel-1:#B9E6E4;--fuel-2:#93C3D6;--fuel-ink:#06201F;
   --g-push:#F29B86;--g-pull:#86B5F0;--g-legs:#B3A4E8;--g-core:#E3C989}
 [data-theme=warm-forge]{--canvas:#120C09;--surface:#221813;--raise:#382821;--well:#150E0B;--nav:#160F0B;--sheet-bg:#1F1611;
   --ink:#FFF3EA;--ink-2:#E6CFC0;--mut:#BFA392;--ambient-1:#C24A16;--ambient-2:#8A2B1D;
   --accent:#FF9F62;--accent-ink:#FFBD91;--on-accent:#2C1002;--hi:#FFC98A;--hi-ink:#FFDDB2;
-  --cta-1:#FFB770;--cta-2:#FF8A4F;--cta-ink:#2A0F02;--cta-glow:#FF7A33;--fuel:#D9C27A;--fuel-1:#EBD694;--fuel-2:#CDAE5E;--fuel-ink:#251A02;
+  --cta-1:#FFB770;--cta-2:#FF8A4F;--cta-ink:#2A0F02;--cta-glow:#FF7A33;--pair-w:#FF9F62;--pair-d:#F0D27C;--fuel-1:#EBD694;--fuel-2:#CDAE5E;--fuel-ink:#251A02;
   --g-push:#FF9276;--g-pull:#9DB9D9;--g-legs:#D79BB8;--g-core:#F0C26E}
 [data-theme=daylight]{color-scheme:light;--canvas:#EEF0F8;--surface:#FFFFFF;--raise:#E6E9F5;--well:#E9ECF6;--nav:#FFFFFF;--sheet-bg:#FFFFFF;
   --ink:#15172E;--ink-2:#363A57;--mut:#4E5372;--ov:#262B57;--sh:#5A6288;--ambient-1:#B9A8FF;--ambient-2:#9CC7FF;--hair:rgb(38 43 87 / .13);
   --accent:#4F46DD;--accent-ink:#4038BE;--on-accent:#FFFFFF;--hi:#7A2FB5;--hi-ink:#6A259F;
-  --cta-1:#5B4FF0;--cta-2:#4338CA;--cta-ink:#FFFFFF;--cta-glow:#8F86F5;--fuel:#0B6E86;--fuel-1:#0E7C95;--fuel-2:#0A5F78;--fuel-ink:#FFFFFF;
+  --cta-1:#5B4FF0;--cta-2:#4338CA;--cta-ink:#FFFFFF;--cta-glow:#8F86F5;--pair-w:#8B3FE0;--pair-d:#0891B2;--fuel-1:#0E7C95;--fuel-2:#0A5F78;--fuel-ink:#FFFFFF;
   --g-push:#C43D5C;--g-pull:#2C66C9;--g-legs:#7A45CC;--g-core:#96660A;
   --good:#0B7D50;--good-ink:#085E3C;--on-good:#FFFFFF;--warn:#C0402E;--warn-ink:#A33323;--ph-warm:#7D5B00;--ph-cardio:#9C4103;--ph-cool:#0B6696;--ph-cool-ink:#0B6696;
   --sa:93%;--sb:86%;--sc:82%;--deep:.62}
 [data-theme=ultraviolet]{--canvas:#0B0416;--surface:#1A0F2C;--raise:#2D1B4A;--well:#0E061B;--nav:#10071E;--sheet-bg:#180D29;
   --ink:#F8F0FF;--ink-2:#DCCBEF;--mut:#B49FCB;--ambient-1:#8A1BE6;--ambient-2:#2B1BD6;
   --accent:#D08BFF;--accent-ink:#E0B0FF;--on-accent:#260540;--hi:#9BE8FF;--hi-ink:#C2F1FF;
-  --cta-1:#E3A3FF;--cta-2:#A66BFF;--cta-ink:#1E0438;--cta-glow:#A13BFF;--fuel:#8FC6FF;--fuel-1:#A8D8FF;--fuel-2:#86A8FF;--fuel-ink:#07173A;
+  --cta-1:#E3A3FF;--cta-2:#A66BFF;--cta-ink:#1E0438;--cta-glow:#A13BFF;--pair-w:#D08BFF;--pair-d:#7CC0FF;--fuel-1:#A8D8FF;--fuel-2:#86A8FF;--fuel-ink:#07173A;
   --g-push:#FF8FC6;--g-pull:#86B0FF;--g-legs:#C08CFF;--g-core:#F5D07A}
 [data-theme=arctic-glass]{--canvas:#06121A;--surface:#0F212C;--raise:#1B3543;--well:#071720;--nav:#081821;--sheet-bg:#0E1F2A;
   --ink:#EDF9FF;--ink-2:#C3DCE8;--mut:#93B2C1;--ambient-1:#1E8FB8;--ambient-2:#2F6FD0;
   --accent:#7FDDF2;--accent-ink:#A9E9F7;--on-accent:#032430;--hi:#D9F6FF;--hi-ink:#E9FBFF;
-  --cta-1:#D2F6FF;--cta-2:#83CFF0;--cta-ink:#04212E;--cta-glow:#4CB8E0;--fuel:#A9D8C9;--fuel-1:#C2EBDD;--fuel-2:#95C9C6;--fuel-ink:#04241E;
+  --cta-1:#D2F6FF;--cta-2:#83CFF0;--cta-ink:#04212E;--cta-glow:#4CB8E0;--pair-w:#7FDDF2;--pair-d:#A8E8D4;--fuel-1:#C2EBDD;--fuel-2:#95C9C6;--fuel-ink:#04241E;
   --g-push:#F2A08F;--g-pull:#8EB8FF;--g-legs:#B7A8F5;--g-core:#EBD28C}
 [data-theme=solar-flare]{--canvas:#140609;--surface:#260F14;--raise:#421C22;--well:#18080C;--nav:#1A090D;--sheet-bg:#230E13;
   --ink:#FFF4E8;--ink-2:#EFCFC2;--mut:#C9A096;--ambient-1:#D42A2A;--ambient-2:#C9760F;
   --accent:#FFC247;--accent-ink:#FFD683;--on-accent:#2B1700;--hi:#FFE08A;--hi-ink:#FFECB6;
-  --cta-1:#FFD65E;--cta-2:#FF9A3D;--cta-ink:#2C1200;--cta-glow:#FF7A1F;--fuel:#F2A9B0;--fuel-1:#FFC3C2;--fuel-2:#F094A3;--fuel-ink:#360611;
+  --cta-1:#FFD65E;--cta-2:#FF9A3D;--cta-ink:#2C1200;--cta-glow:#FF7A1F;--pair-w:#FFC247;--pair-d:#FF9AA6;--fuel-1:#FFC3C2;--fuel-2:#F094A3;--fuel-ink:#360611;
   --g-push:#FF8B7E;--g-pull:#9FB6EE;--g-legs:#DB9BD2;--g-core:#FFCB5C}
 [data-theme=emerald-volt]{--canvas:#050F0B;--surface:#0F1F18;--raise:#1B3429;--well:#07140F;--nav:#081510;--sheet-bg:#0D1C16;
   --ink:#F0FBF2;--ink-2:#C7DDCF;--mut:#97B5A3;--ambient-1:#0D7A4F;--ambient-2:#6B8F12;
   --accent:#CDF24B;--accent-ink:#DDF77F;--on-accent:#1A2400;--hi:#E6FF8F;--hi-ink:#F0FFBB;
-  --cta-1:#E2FF6B;--cta-2:#AEE033;--cta-ink:#182200;--cta-glow:#9CD61A;--fuel:#8FDCE0;--fuel-1:#A9EEEA;--fuel-2:#7FCBD6;--fuel-ink:#042423;
+  --cta-1:#E2FF6B;--cta-2:#AEE033;--cta-ink:#182200;--cta-glow:#9CD61A;--pair-w:#CDF24B;--pair-d:#7FDDE8;--fuel-1:#A9EEEA;--fuel-2:#7FCBD6;--fuel-ink:#042423;
   --g-push:#F5A58C;--g-pull:#8FBEF0;--g-legs:#C0AAF0;--g-core:#F0D36B}
+
+/* ---------- the two sides of the app: workouts and food ----------
+   Each theme has a pair of its own (--pair-w, --pair-d). A color picked in Appearance & Unlocks takes its place (data-work and
+   data-diet, looks.js). Everything that belongs to a side reads --accent-workout or --accent-diet: the brand mark, Home's switch
+   between the two, and each side's icons, bars and big button. */
+[data-theme]{--accent-workout:var(--own-w,var(--pair-w));--accent-diet:var(--own-d,var(--pair-d));--fuel:var(--accent-diet);--spotter-ring-track:rgb(255 255 255 / .09);
+  --go-1:var(--cta-1);--go-2:var(--cta-2);--go-ink:var(--cta-ink);--go-glow:var(--cta-glow)}
+[data-theme=daylight]{--spotter-ring-track:rgb(15 23 42 / .12)}
+/* the colors to pick from: a bright one for the dark themes and a deep one for Daylight, each easy to read on that theme's cards.
+   No green: green only ever means done */
+[data-theme]{--c-violet:#C084FC;--c-magenta:#F07BE6;--c-pink:#FF8FBF;--c-coral:#FF9583;--c-orange:#FFA25C;--c-amber:#FFCB52;--c-cyan:#22D3EE;--c-sky:#7AB8FF;--c-indigo:#9FA6FF;--c-silver:#DDE3F2;--on-c:#0B0E22}
+[data-theme=daylight]{--c-violet:#8B3FE0;--c-magenta:#A81FA8;--c-pink:#C01F6B;--c-coral:#BF3A22;--c-orange:#A84A06;--c-amber:#855C00;--c-cyan:#0B7A96;--c-sky:#1B68C4;--c-indigo:#4A4FD6;--c-silver:#475069;--on-c:#FFFFFF}
+[data-work=violet]{--own-w:var(--c-violet)}[data-diet=violet]{--own-d:var(--c-violet)}
+[data-work=magenta]{--own-w:var(--c-magenta)}[data-diet=magenta]{--own-d:var(--c-magenta)}
+[data-work=pink]{--own-w:var(--c-pink)}[data-diet=pink]{--own-d:var(--c-pink)}
+[data-work=coral]{--own-w:var(--c-coral)}[data-diet=coral]{--own-d:var(--c-coral)}
+[data-work=orange]{--own-w:var(--c-orange)}[data-diet=orange]{--own-d:var(--c-orange)}
+[data-work=amber]{--own-w:var(--c-amber)}[data-diet=amber]{--own-d:var(--c-amber)}
+[data-work=cyan]{--own-w:var(--c-cyan)}[data-diet=cyan]{--own-d:var(--c-cyan)}
+[data-work=sky]{--own-w:var(--c-sky)}[data-diet=sky]{--own-d:var(--c-sky)}
+[data-work=indigo]{--own-w:var(--c-indigo)}[data-diet=indigo]{--own-d:var(--c-indigo)}
+[data-work=silver]{--own-w:var(--c-silver)}[data-diet=silver]{--own-d:var(--c-silver)}
+/* the big button on a side is the theme's own (--go is its --cta) until a color is picked for that side; then it follows the color,
+   with words that read on it */
+[data-work]{--go-1:color-mix(in oklab,var(--accent-workout) 74%,#FFFFFF);--go-2:var(--accent-workout);--go-ink:color-mix(in oklab,var(--accent-workout) 14%,#07081A);--go-glow:var(--accent-workout)}
+[data-diet]{--fuel-1:color-mix(in oklab,var(--accent-diet) 74%,#FFFFFF);--fuel-2:var(--accent-diet);--fuel-ink:color-mix(in oklab,var(--accent-diet) 14%,#07081A)}
+[data-theme=daylight][data-work]{--go-1:var(--accent-workout);--go-2:color-mix(in oklab,var(--accent-workout) 84%,#000000);--go-ink:#FFFFFF}
+[data-theme=daylight][data-diet]{--fuel-1:var(--accent-diet);--fuel-2:color-mix(in oklab,var(--accent-diet) 84%,#000000);--fuel-ink:#FFFFFF}
+/*first>*/
 
 /* ---------- the muscle map: its own colours, whatever the theme ----------
    data-heat is a separate choice (Appearance & Unlocks, "Muscle heat map"). --heat-1 to --heat-4 run from a little to a full
@@ -78,15 +110,17 @@
 
 /* ---------- the room: two wide washes of light behind every page ----------
    Fixed behind the page, so scrolling costs nothing. Lush, subtle or off only changes how strong they are. */
+/*<first*/
 html{background:var(--canvas)}
 :root body{background:transparent}
 body::before,body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none}
-body::before{background:radial-gradient(130% 58% at 4% -6%,color-mix(in srgb,var(--ambient-1) 52%,transparent),color-mix(in srgb,var(--ambient-1) 17%,transparent) 42%,transparent 74%),
+body::before,#boot::before{background:radial-gradient(130% 58% at 4% -6%,color-mix(in srgb,var(--ambient-1) 52%,transparent),color-mix(in srgb,var(--ambient-1) 17%,transparent) 42%,transparent 74%),
   radial-gradient(120% 62% at 106% 30%,color-mix(in srgb,var(--ambient-2) 44%,transparent),color-mix(in srgb,var(--ambient-2) 14%,transparent) 46%,transparent 76%),
   radial-gradient(110% 40% at 20% 108%,color-mix(in srgb,var(--ambient-1) 26%,transparent),transparent 70%);opacity:var(--amb-on,1);transition:opacity .4s}
 [data-ambient=lush]{--amb-on:1;--amb-ses:1}[data-ambient=subtle]{--amb-on:.42;--amb-ses:.55}[data-ambient=off]{--amb-on:0;--amb-ses:0}
 /* the light theme's washes are pale already */
-[data-theme=daylight] body::before,body[data-theme=daylight]::before{opacity:calc(var(--amb-on,1)*.9)}
+[data-theme=daylight] :is(body,#boot)::before,body[data-theme=daylight]::before{opacity:calc(var(--amb-on,1)*.9)}
+/*first>*/
 
 /* ---------- patterns ----------
    One layer over the washes and under the cards, drawn in CSS. Aurora is the only one that moves, slowly, and not with

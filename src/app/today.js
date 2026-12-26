@@ -10,7 +10,7 @@ function weekStrip(d){ const ws=wkStart(d), today=todayISO();
   const chips=[0,1,2,3,4,5,6].map(i=>{ const dt=addD(ws,i), rr=planOf(dt), st=dayStatus(dt);
     return `<button class="dchip${dt===d?' on':''}${dt===today?' tdy':''}" data-date="${dt}" aria-pressed="${dt===d}" aria-label="${nice(dt,{weekday:'long',month:'long',day:'numeric'})}, ${esc(rr.L?dayTitle(dt):'Rest')}${st==='moved'?`, moved to ${dayName(S.missed[dt])}`:''}"><b>${DOW[i]}</b><span>${parseD(dt).getDate()}</span>${dotI(dt)}</button>`; }).join('');
   // the month and year always show, so it's clear where the week sits; a week across two months names both
-  const e=addD(ws,6), a=parseD(ws), b=parseD(e), mo=(x,o)=>x.toLocaleDateString(undefined,o), lab= a.getMonth()===b.getMonth()? mo(a,{month:'long',year:'numeric'}): a.getFullYear()===b.getFullYear()? `${mo(a,{month:'short'})} to ${mo(b,{month:'short'})} ${b.getFullYear()}`: `${mo(a,{month:'short',year:'numeric'})} to ${mo(b,{month:'short',year:'numeric'})}`;
+  const e=addD(ws,6), a=parseD(ws), b=parseD(e), mo=dateTxt, lab= a.getMonth()===b.getMonth()? mo(a,{month:'long',year:'numeric'}): a.getFullYear()===b.getFullYear()? `${mo(a,{month:'short'})} to ${mo(b,{month:'short'})} ${b.getFullYear()}`: `${mo(a,{month:'short',year:'numeric'})} to ${mo(b,{month:'short',year:'numeric'})}`;
   return `<p class="wkmo"><b>${esc(lab)}</b>${ws!==wkStart(today)?`<button class="btn xs ghost" data-date="${today}">Back to today</button>`:''}</p><div class="wkrow"><button class="iconb" data-act="wk" data-d="-7" aria-label="Previous week">${ico('back')}</button><div class="days" role="group" aria-label="Day">${chips}</div><button class="iconb" data-act="wk" data-d="7" aria-label="Next week">${ico('fwd')}</button></div>`; }
 
 /* ---------- the coach: short notes built from your plan, loadout and history ---------- */
@@ -69,7 +69,7 @@ const hGear=d=>{ const g=gearOf(d); return `<button class="hbtn" data-act="gearp
 const hRow=(...b)=>`<div class="hacts n${b.filter(Boolean).length}">${b.join('')}</div>`;
 // food in one line, only with Lifting + light fuel. With both on, Diet is one swipe away on the card above, so it isn't said twice
 function fuelStrip(d){ if(!appView().home.fuel) return ''; const ft=foodTargets(d), col=(v,l)=>`<span><b>${v}</b><small>${l}</small></span>`;
-  return `<button class="fuelst" data-act="gofuel" aria-label="Food today">${ico('leaf')}${calFood()? col(ft.cal.toLocaleString(),'kcal'): ''}${col(`${ft.pro[0]} to ${ft.pro[1]} g`,'protein')}${calFood()? '': col(S.unit==='kg'? `${ft.water} L`: `${Math.round(ft.water*33.8)} oz`,'water')}<i class="chev" aria-hidden="true">›</i></button>`; }
+  return `<button class="fuelst" data-act="gofuel" aria-label="Food today">${ico('leaf')}${calFood()? col(numTxt(ft.cal),'kcal'): ''}${col(`${ft.pro[0]} to ${ft.pro[1]} g`,'protein')}${calFood()? '': col(S.unit==='kg'? `${ft.water} L`: `${Math.round(ft.water*33.8)} oz`,'water')}<i class="chev" aria-hidden="true">›</i></button>`; }
 // this week on Home: the seven days, how far each part of the body is, and cardio
 function homeWeekSummary(d){ const wkK=calOn()? burnWeek(wkStart(d)): 0, ws=wkStart(d), today=todayISO(), T= AUTO()? autoTargets(ws): targets(), doneV=wkDoneVol(ws);
   const dots=wkDates(ws).map((x,i)=>`<span class="hwd${x===today?' tdy':''}" role="img" aria-label="${DAYS[i]}, ${DOTN[dayDot(x)]}"><b>${DOW[i][0]}</b>${dotI(x)}</span>`).join('');
@@ -99,7 +99,7 @@ function homeHeroDeck(d,woHTML){ const V=Object.assign({},appView().home), p=S.p
   return `<section class="hdeck" data-tab="${tab}">
     <div class="hdeck-tabs" role="tablist" aria-label="Today focus">
       <button role="tab" class="hdt${!isD?' on':''}" data-act="htab" data-v="workout" aria-selected="${!isD}">${ico('db')}<span>Workout</span></button>
-      <button role="tab" class="hdt d${isD?' on':''}" data-act="htab" data-v="diet" aria-selected="${isD}">${ico('leaf')}<span>Diet</span>${tot.n?`<em>${calFood()? tot.cal.toLocaleString(): `${tot.p} g`}</em>`:''}</button>
+      <button role="tab" class="hdt d${isD?' on':''}" data-act="htab" data-v="diet" aria-selected="${isD}">${ico('leaf')}<span>Diet</span>${tot.n?`<em>${calFood()? numTxt(tot.cal): `${tot.p} g`}</em>`:''}</button>
       <i class="hdt-ind" aria-hidden="true"></i>
     </div>
     <div class="hdeck-vp" data-hdeck="1">
@@ -111,17 +111,20 @@ function homeHeroDeck(d,woHTML){ const V=Object.assign({},appView().home), p=S.p
   </section>`; }
 // the numbers under a hero's title, in one line
 const heroStats=a=>`<ul class="hst">${a.filter(Boolean).map(([v,l])=>`<li><b>${v}</b><span>${l}</span></li>`).join('')}</ul>`;
-function viewToday(){
+// Home, a part at a time: it stops between them while the app is opening (src/boot.js), and is drawn in one go every other time
+function viewToday(){ const g=todaySteps(); let r; do r=g.next(); while(!r.done); return r.value; }
+function* inTurn(...F){ let h=''; for(const f of F){ if(BOOT.due()) yield; h+=f(); } return h; }
+function* todaySteps(){
   const d=ui.date, r=planOf(d), items=itemsFor(d), p=S.progress[d]||{d:{}}, today=todayISO(), g=gearOf(d), V=appView().home;
   const total=setsOf(work(items)), done=work(items).reduce((a,it)=>a+doneOf(p,it),0);
-  const strip=`<header class="thd">${weekStrip(d)}</header>`+loadFailCard()+saveFailCard(), actBanner=actDayBanner(d);
+  if(BOOT.due()) yield; const strip=`<header class="thd">${weekStrip(d)}</header>`+loadFailCard()+saveFailCard(), actBanner=actDayBanner(d); if(BOOT.due()) yield;
   // food only: no workout cards, unless one is already underway
   if(!V.hero.includes('workout')&&!(logCount(p)&&!p.fin)&&ui.live!==d){ SES=null; return strip+`<div class="tview">${homeHeroDeck(d,'')}${actBanner}</div>`; }
   // rest day: what's next, a way to train anyway, and a short recovery session
   if(!r.L){ let nx=null; for(let k=1;k<8;k++){ const dt=addD(d,k); if(planOf(dt).L){ nx=dt; break; } }
     const wo=`<section class="hero rest hhero">${scene('night')}<p class="hgr">${greet(d)}</p><h1>Rest day</h1><p class="meta">${nx?`Next up: ${esc(dayTitle(nx))}, ${esc(nice(nx,{weekday:'long'}))}`:'Nothing planned this week'}</p>${restKept(d)}
         ${hRow(hAct(AUTO()? `data-act="dayadj" data-d2="${d}"`: 'data-act="sugopen"','spark','Train today','Your call'),nx?hAct(`data-date="${nx}"`,'cal','See next',nice(nx,{weekday:'long'})):'',hActivity(d))}</section>`;
-    return strip+`<div class="tview">${homeHeroDeck(d,wo)}${actBanner}${fuelStrip(d)}${recoveryCard(d)}${homeWeekSummary(d)}${coachPanel(d)}</div>`; }
+    return strip+`<div class="tview">${yield* inTurn(()=>homeHeroDeck(d,wo)+actBanner+fuelStrip(d),()=>recoveryCard(d),()=>homeWeekSummary(d),()=>coachPanel(d))}</div>`; }
   // your own workout, and none of it can be done here (Spotter's warm-up or cardio alone isn't a workout), or it's still empty
   if(!items.length||(!AUTO()&&!r.L.rec&&!r.L.sd&&!items.some(x=>!x.blk)&&!hasWork(d))){
     const wo=`<section class="hero hhero">${scene()}<p class="hgr">${greet(d)}</p><h1>${esc(r.L.name)}</h1><p class="meta">${r.L.items.length? `Nothing in this workout works with ${esc(g.name)}.`: 'This workout has no exercises yet. Add some on Train.'}</p>${hRow(hGear(d),hAct('data-act="goplan"','edit','Adjust day','Pick another'),hActivity(d))}</section>`;
@@ -130,7 +133,7 @@ function viewToday(){
   SES= sesLive(d)? d: null;   // the workout itself opens on its own layer (sessionView) over this page
   if(p.fin){ const s=daySummary(d), mins=p.s? Math.max(1,workMins(p)): 0, kc=calOn()? burnDay(d).kcal: 0;
     const line= s.bests.length? `New personal record on ${listJoin(s.bests.slice(0,2).map(b=>exLow(b.it.ex)))}. That's real progress.`: s.sets>=s.total? 'Every set done. Recovery starts now: eat well and sleep.': `${s.sets} of ${s.total} sets. Showing up is the part that counts most.`;
-    const wo=`<section class="hero done hhero">${scene('done')}<p class="hgr ok">${ico('check')}Done</p><h1>${esc(dayTitle(d))}</h1>${heroStats([[s.sets,'sets'],s.lbs?[Math.round(toU(s.lbs)).toLocaleString(),unit()]:[s.reps,'reps'],mins?[mins,'min']:0,kc>=5?[kcalTxt(kc),'kcal est.']:0])}<p class="hline">${esc(line)}</p>
+    const wo=`<section class="hero done hhero">${scene('done')}<p class="hgr ok">${ico('check')}Done</p><h1>${esc(dayTitle(d))}</h1>${heroStats([[s.sets,'sets'],s.lbs?[numTxt(Math.round(toU(s.lbs))),unit()]:[s.reps,'reps'],mins?[mins,'min']:0,kc>=5?[kcalTxt(kc),'kcal est.']:0])}<p class="hline">${esc(line)}</p>
         ${hRow(hAct('data-act="golive"','list','Open it','Every set'),hAct('data-act="reopen"','restart','Reopen','Add more'),hActivity(d))}</section>`;
     return strip+`<div class="tview">${homeHeroDeck(d,wo)}${actBanner}${fuelStrip(d)}
       ${(x=>x?`<section class="card">${x}</section>`:'')(rateCard(items,p,d))}${homeWeekSummary(d)}
@@ -144,14 +147,14 @@ function viewToday(){
       <div class="hgo"><button class="btn go" data-act="start">${rec?(r.L.id==='auto'||r.L.sd?'Start stretching':'Start recovery'):done>0?`Continue, ${done} of ${total} sets`:'Start workout'}</button>
       ${hRow(hGear(d),r.bonus? hAct('data-act="bonusdel"','x','Not today','Remove it'): hAdjust(d),hActivity(d))}</div></section>`;
   const NG=breakIn(d,items), ban=NG&&!NG.seen? `<div class="ngl">${ico('spark')}<span>${esc(NG.text)}</span><button class="iconb sm" data-act="ngseen" aria-label="Got it">${ico('x')}</button></div>`: '';
-  return strip+`<div class="tview">${homeHeroDeck(d,wo)}${ban}${actBanner}${checkIns(d)}${fuelStrip(d)}${coachWhisper(d,!!ban)}${coachPanel(d,true)}${planList(d,items)}${homeWeekSummary(d)}</div>`; }
+  return strip+`<div class="tview">${yield* inTurn(()=>homeHeroDeck(d,wo)+ban+actBanner,()=>checkIns(d)+fuelStrip(d),()=>coachWhisper(d,!!ban),()=>coachPanel(d,true),()=>planList(d,items),()=>homeWeekSummary(d))}</div>`; }
 /* a rest day's recovery: a quick check-in on how you feel, then a short session built from your last few days */
 function recoveryCard(d){ const P=recoveryPlan(d), B=dayBlocks(d,[],gearOf(d),{plan:P}), items=[...B.warm,...B.cardio,...B.cool], past=d<todayISO(), ft=foodTargets();
   const basics= S.prof.sleep==='lo'? `Most repair happens while you sleep, so tonight's the night for 7 hours or more. Aim for ${ft.pro[0]} to ${ft.pro[1]} g of protein today too.`
     : `The repair itself happens in sleep and food: 7 hours or more tonight, and ${ft.pro[0]} to ${ft.pro[1]} g of protein today.`;
   return `<section class="card zone z-rec">${ttl('leaf','Recovery','good',`About ${P.mins} minutes, built from your last few days`)}
     ${past?'':`<p class="lbl">Anything sore today? <small>Tap the exact muscles</small></p>${soreChips(d)}`}
-    <ol class="rlist">${items.map(it=>{ const ph=phaseOf(it); return `<li class="g-${ph}"><button class="rrow" data-guide="${it.ex}"><span class="athumb">${figSVG(it.ex,1)}</span><span class="exm"><b>${esc(exOf(it).name)}</b><span class="rxl">${rxLine(it)}</span><small>${ph==='cardio'?'Easy pace, you can talk':ph==='warm'?'Loosen up':'Stretch, breathe slowly'}</small></span></button></li>`; }).join('')}</ol>
+    <ol class="rlist">${items.map(it=>{ const ph=phaseOf(it); return `<li class="g-${ph}"><button class="rrow" data-guide="${it.ex}"><span class="athumb">${figThumb(it.ex)}</span><span class="exm"><b>${esc(exOf(it).name)}</b><span class="rxl">${rxLine(it)}</span><small>${ph==='cardio'?'Easy pace, you can talk':ph==='warm'?'Loosen up':'Stretch, breathe slowly'}</small></span></button></li>`; }).join('')}</ol>
     <ul class="rwhy">${P.why.map(w=>`<li>${esc(w)}</li>`).join('')}<li>${esc(basics)}</li></ul>
     ${past?'':`<button class="btn go" data-act="recstart">${ico('check')}Start recovery</button>`}</section>`; }
 /* the plan for a day, in its parts: visual exercise cards with interactive phase tabs instead of a long dull list */
@@ -555,7 +558,7 @@ function sesAnim(el,kind,after){ const r=ui.sesFrom, rm=RM.matches;
     const cv=$('canvas.bfig',burst); if(cv&&hid){ const t0=performance.now(), ez=q=>q<.5? 2*q*q: 1-2*(1-q)*(1-q);
       const step=now=>{ if(!burst.isConnected) return; const t=(now-t0)/1000;
         const u= t<.7? 0: t<1.45? ez((t-.7)/.75): t<1.6? 1: t<2.25? 1-ez((t-1.6)/.65): 0;
-        try{ GL.paint(cv,hid,Math.round(u*50)/50,mode,BUILD); }catch(e){ return; } if(t<2.9) requestAnimationFrame(step); };
+        if(!GL.up) need3D(); else try{ GL.paint(cv,hid,Math.round(u*50)/50,mode,BUILD); }catch(e){ return; } if(t<2.9) requestAnimationFrame(step); };
       requestAnimationFrame(step); } }
   // done when every animation in it has finished (with a timer as a backstop)
   let fired=false; const end=()=>{ if(fired) return; fired=true; clearTimeout(sesAnim.t); el.classList.remove(kind); if(burst) burst.remove(); if(after) after(); };
@@ -747,7 +750,7 @@ function swapSheet(){ const d=ui.date, W=ui.sw, items=itemsFor(d), it=W&&items.f
   // you picked something cold on a lifting day: say why that's a poor time, what to do today instead, and when it fits
   if(W.cold&&EX[W.cold]) return head+chosen+coldGuard(it,W.cold,d);
   const sub=k=>{ const e=EX[k]; return e.rec? (e.cold&&!e.mild&&liftDay(d)? 'Best on a rest day': e.tempo||''): e.lo?'Easy on the joints':e.kind==='int'?'Short bursts':'Steady pace'; };
-  const rows=ks=>`<ul class="alist">${ks.map(k=>`<li${EX[k].cold&&!EX[k].mild&&liftDay(d)?' class="later"':''}><span class="athumb${noPose(k)?' rc':''}">${figSVG(k,1)}</span><div><b>${esc(EX[k].name)}</b><small>${esc(sub(k))}</small></div><div class="ab"><button class="btn sm ghost" data-guide="${k}">How</button>${btns(k)}</div></li>`).join('')}</ul>`;
+  const rows=ks=>`<ul class="alist">${ks.map(k=>`<li${EX[k].cold&&!EX[k].mild&&liftDay(d)?' class="later"':''}><span class="athumb${noPose(k)?' rc':''}">${figThumb(k)}</span><div><b>${esc(EX[k].name)}</b><small>${esc(sub(k))}</small></div><div class="ab"><button class="btn sm ghost" data-guide="${k}">How</button>${btns(k)}</div></li>`).join('')}</ul>`;
   const list= wl? (wl.length||wr.length? (wl.length? rows(wl): '')+(wr.length? `<h4 class="swh">Recovery you have here</h4>${rows(wr)}`: ''): '<p class="note">Nothing else fits here with your equipment.</p>'): altList(it.ex,btns,skip,g,d);
   const tm= !ex.warm&&typeof treeMeta==='function'? treeMeta(it.ex): null;
   const pv= tm? treePrevValid(it.ex,g,lim): null, nx= tm? treeNextValid(it.ex,g,lim): null;
@@ -806,7 +809,7 @@ function receipt(items,p,d){ const B=calOn()? burnDay(d): null, s=daySummary(d),
   const parts=['warm','main','cardio','cool'].map(ph=>{ const L=items.filter(x=>phaseOf(x)===ph); if(!L.length) return ''; const m=ph==='main', n=m? setsOf(L): L.length, k=m? L.reduce((a,x)=>a+Math.min(x.sets,doneOf(p,x)),0): L.filter(x=>doneOf(p,x)>=x.sets).length, kc=B? B.parts[ph]: 0;
     return `<li ${phA(ph)}><span><u aria-hidden="true"></u>${m?'Lifting':PHN[ph]}</span><i aria-hidden="true"></i><b>${k>=n? (m? plural(n,'set'): 'Done'): `${k} of ${n}${m?' sets':''}`}${kc>=5? `, ${kcalTxt(kc)} kcal`: ''}</b></li>`; }).join('');
   return `<section class="rcp"><header><div><h2>${esc(dayTitle(d))}</h2><p>${esc(nice(d,{weekday:'short',month:'short',day:'numeric'}))}${mins? `, ${hmTxt(mins)}`: ''}</p></div>${top.length? `<span class="rcb" aria-hidden="true">${bodySVG(v,5)}</span>`: ''}</header>
-    <p class="rct"><b>${s.lbs? Math.round(toU(s.lbs)).toLocaleString(): s.reps}</b> ${s.lbs? `${unit()} lifted`: 'reps'}</p>
+    <p class="rct"><b>${s.lbs? numTxt(Math.round(toU(s.lbs))): s.reps}</b> ${s.lbs? `${unit()} lifted`: 'reps'}</p>
     ${heroStats([[`${s.sets}<small>/${s.total}</small>`,'sets'],s.lbs?[s.reps,'reps']:0,[s.bests.length,s.bests.length===1?'personal record':'personal records'],B&&B.kcal>=5?[kcalTxt(B.kcal),'kcal est.']:0])}
     <ul class="rcl2 fph" aria-label="What you did in each part">${parts}</ul>
     ${s.bests.length? `<ul class="rcl2 bests" aria-label="Personal records">${s.bests.map(b=>line(`${ico('star')}${esc(exOf(b.it).name)}`,`${esc(amt(b.top))}${b.top.w>0? ` <em>+${b.up}%</em>`: ''}`)).join('')}</ul>`: ''}

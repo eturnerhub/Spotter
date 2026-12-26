@@ -56,7 +56,7 @@ function viewSub(){ const q=SUBS.get(ui.sub); if(!q) return ''; let h=q.html; if
 function viewMenu(){ const g=gearOf(todayISO()), M=appView().menu, L=look(), lim=(S.prof.limits||[]).length;
   const row=(v,ic,sub)=>`<button class="zrow prow" data-act="page" data-v="${v}"><span class="pic">${ico(ic)}</span><span class="zi"><b>${esc(PAGE_N[v])}</b><small>${esc(sub)}</small></span><i class="chev" aria-hidden="true">›</i></button>`;
   const safe=[lim? 'Easy on '+plural(lim,'joint'): '',inclusiveLine()!=='Standard'? inclusiveLine(): '',lifeLine()!=='Off'? lifeLine(): ''].filter(Boolean).join(', ')||'No limits set';
-  return `<header class="phd"><h1>Menu</h1></header>
+  return `<header class="phd mhd"><h1>Menu</h1>${brandMark(44)}</header>
     <div class="cols mnu"><div>
       ${sect('Plan &amp; focus',rowsCard(M.training? row('loadouts','db',`${g.name}, ${plural(Object.keys(S.gear.sets).length,'place')}`): '', M.training? row('sched','cal',AUTO()? `${plural(trainDows().length,'day')} a week, ${S.prof.mins||30} min`: 'Your own workouts'): '', row('focus','spark',M.training? `${PFOCUS[pfocusOf(S.prof)].n}, ${VARIETY[varietyOf(S.prof)].n.toLowerCase()} variety`: APPFOCI[appView().focus])))}
       ${sect('Profile &amp; safety',rowsCard(row('profile','user',`${hTxt(S.body.hIn)}, ${fmt(toU(S.body.lb))} ${unit()}`), row('safety','heart',safe)))}</div>
@@ -132,7 +132,7 @@ function viewData(){ const n=Object.keys(S.progress).filter(d=>logCount(S.progre
     ${sect('On this device',`<div class="card pgc"><p class="pgn"><b>${n}</b><span>${n===1?'logged workout':'logged workouts'}</span></p><p class="note">${SAVEBAD? "This phone isn't letting Spotter save. Download a backup below so nothing is lost.": 'Saved on this device.'}</p><p class="note sm">Spotter has no server and no account. Save a backup file before you clear your browser or move to a new phone.</p></div>`)}
     ${sect('Backups',rowsCard(chevRow('data-act="bkdown"','Download a backup','Everything, in one file you keep'),chevRow('data-act="bkopen"','Restore a backup','From a file, or pasted text')))}</div>`; }
 function viewAbout(){ const box=h=>`<div class="card pgc aboutb">${h}</div>`;
-  return `${pgHead(PAGE_N.about)}<div class="pgb one">
+  return `${pgHead(PAGE_N.about)}<div class="pgb one"><div class="abrand">${brandMark(88)}<b>Spotter</b></div>
     ${sect('General wellness, not medical advice',box(`<p>Spotter gives general fitness coaching and food estimates based on published exercise science. It isn't medical advice, diagnosis or physical therapy.</p>
       <p>${esc(PAIN_RULE)}</p>
       <p>If you're pregnant, recovering after birth, managing bone loss or have a medical condition, check with your doctor, midwife or physical therapist before changing how you train.</p>`))}

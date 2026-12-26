@@ -208,7 +208,7 @@ function muscleSheet(m){ const Tw=wkTpl(), v=tplVol(Tw), st=muscleWeek(m,Tw), gd
   const notes=muscleVerdict(m,st,v).map(([k,x])=>`<div class="ins ${k==='good'?'good':k==='warn'?'warn':''}">${ico(k==='good'?'check':k==='warn'?'flame':'spark')}<div><span class="lone">${esc(x)}</span></div></div>`).join('');
   const step=(act,id,val2,lab,dn,up)=>`<span class="stp"><button data-act="${act}" data-id="${id}" data-d="-1" aria-label="${dn}">${PM(-1)}</button><output>${val2}</output><button data-act="${act}" data-id="${id}" data-d="1" aria-label="${up}">${PM(1)}</button><small>${lab}</small></span>`;
   const srcRow=r=>{ const it=r.item, ex=EX[r.ex], L=r.lo&&S.loadouts[r.lo], wt= it&&it.wt!=='bw'? fmt(toU(+it.wt)): it&&wtOptions(it).length>1? 'BW': null;
-    return `<li class="src" data-anchor="src-${m}-${r.id}"><div class="srh"><span class="athumb sm">${figSVG(r.ex,1)}</span><div><b>${esc(ex.name)}</b>
+    return `<li class="src" data-anchor="src-${m}-${r.id}"><div class="srh"><span class="athumb sm">${figThumb(r.ex)}</span><div><b>${esc(ex.name)}</b>
         <span class="srm">${L?`<span class="wkp k-${LOKIND(L.name)}">${esc(L.name)}</span>`:`<span class="wkp">Extra</span>`}<span>${esc(r.days.join(', '))}</span><span class="cnt">${fmt(r.tot)} a week</span></span>${srcTag(m,r,v)}</div></div>
       ${it?`<div class="eds">${step('covset',r.id,it.sets,'sets',it.sets<=1?'Remove':'One set less','One set more').replace(`data-d="-1" aria-label="Remove">${PM(-1)}`,`data-d="-1" aria-label="Remove">${PM('x')}`)}${ex.type==='time'? step('covrep',r.id,tLen(it.sec),'time','Less time','More time'): step('covrep',r.id,it.reps,'reps','One rep less','One rep more')}${wt!=null? step('covwt',r.id,wt,unit(),'Lighter','Heavier'): ''}</div>`:''}</li>`; };
   const direct=st.src.filter(r=>r.w>=1), helps=st.src.filter(r=>r.w<1);
@@ -221,7 +221,7 @@ function muscleSheet(m){ const Tw=wkTpl(), v=tplVol(Tw), st=muscleWeek(m,Tw), gd
   const addList= cands.length? `<ul class="madd">${cands.map(k=>{
       const btns=los.map(lo=>{ const L=S.loadouts[lo], has=L.items.find(x=>x.ex===k), n= has? 1: base, e=addEffect(k,lo,n,v);
         return `<button class="chip sm${e.block?' blocked':''}" data-act="covadd" data-ex="${k}" data-lo="${lo}"${e.block?` data-why="${esc(e.block)}"`:''}><span class="lk k-${LOKIND(L.name)}"></span>${esc(L.name)}<small>+${n}</small>${e.warn&&!e.block?'<i class="wdot" title="Pushes something above target"></i>':''}</button>`; }).join('');
-      return `<li data-anchor="add-${m}-${k}"><span class="athumb sm">${figSVG(k,1)}</span><div><b>${esc(EX[k].name)}</b><small>${esc(worksTxt(EX[k]))}</small><div class="chips">${btns||'<span class="note">Add a workout to your week first.</span>'}</div></div></li>`; }).join('')}</ul>`
+      return `<li data-anchor="add-${m}-${k}"><span class="athumb sm">${figThumb(k)}</span><div><b>${esc(EX[k].name)}</b><small>${esc(worksTxt(EX[k]))}</small><div class="chips">${btns||'<span class="note">Add a workout to your week first.</span>'}</div></div></li>`; }).join('')}</ul>`
     : main? `<p class="note">Nothing you can do with ${esc(gd.name)} works this muscle directly yet.</p>`: '';
   const needs= main&&['none','light','close'].includes(t);
   const add= !addList? '': needs? `<h4 class="sec"><span class="role r3">Add an exercise</span><small>tap a workout to add it there</small></h4>${addList}`

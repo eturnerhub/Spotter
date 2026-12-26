@@ -27,4 +27,6 @@ const LOOKS={
   finish:{satin:'Satin Border','frosted-rim':'Frosted Glass Rim','prism-shimmer':'Prism Shimmer','brushed-gold':'Brushed Gold Edge'}};
 // which look needs which milestone (computeMilestoneUnlocks works out how far along each one is)
 const LOOK_NEEDS={ultraviolet:'block1','emerald-volt':'w25','solar-flare':'pr10','arctic-glass':'w50','tactical-grid':'pr25','carbon-weave':'lb100k','topo-contours':'cardio300','aurora-drift':'weeks12','frosted-rim':'stretch25','prism-shimmer':'sets500','brushed-gold':'w100','plasma-violet':'w10','emerald-surge':'weeks6','solar-gold':'sets1000'};
-const LOOK_DEF={theme:'synth-pulse',heatPalette:'classic-ember',ambient:'lush',pattern:'smooth',finish:'satin'};
+// a color of your own for each side of the app ('' goes with the theme). The colors themselves are in looks.css, a bright and a deep one each
+const ACCENTS={violet:'Violet',magenta:'Magenta',pink:'Pink',coral:'Coral',orange:'Orange',amber:'Amber',cyan:'Cyan',sky:'Sky',indigo:'Indigo',silver:'Silver'};
+const LOOK_DEF={theme:'synth-pulse',heatPalette:'classic-ember',ambient:'lush',pattern:'smooth',finish:'satin',workoutAccent:'',dietAccent:''};

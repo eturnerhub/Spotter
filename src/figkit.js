@@ -2,8 +2,8 @@
    Every weight, bar, bench and machine part the figure uses, built here from a few simple shapes so they all look like one set:
    rounded edges, matte black iron, brushed steel and soft pads, lit by the same studio light as the body. No textures, no files.
    Sizes are in the figure's own units (see fig3d.js). Shapes that every clip shares are made once and kept (userData.keep). */
-const KIT=(()=>{
-  if(typeof THREE==='undefined'||typeof FB==='undefined'||!FB.plain) return null;
+let KIT=null;   // made when 3D starts (figgl.js)
+function kitMake(){
   const M={iron:FB.plain('#33343f',.30), face:FB.plain('#454755',.22), bar:FB.plain('#a4a7b6',.72), grip:FB.plain('#7f8292',.45), pad:FB.plain('#46435a',.10), padlt:FB.plain('#5a566f',.10), leg:FB.plain('#6b6c80',.38), frame:FB.plain('#565869',.34), step:FB.plain('#54516a',.08), mat:FB.plain('#3b394d',.04), wall:FB.plain('#b9b3bd',0), cable:FB.plain('#8b8ea3',.35), band:FB.plain('#e0744a',.1), rope:FB.plain('#6d6878',.03), pin:FB.plain('#e8743f',.2), ring:FB.plain('#b98a5e',.2), wood:FB.plain('#a97f58',.15), rubber:FB.plain('#2c2d37',.06), ball:FB.plain('#4b4d61',.12)};
   const GEO={}, keep=(k,f)=>{ if(!GEO[k]){ GEO[k]=f(); GEO[k].userData.keep=1; } return GEO[k]; }, mesh=(g,m)=>new THREE.Mesh(g,m);
   // a shape turned on a lathe: pts are [radius, height] from bottom to top; hard corners stay crisp because each gets its own small bevel
@@ -87,4 +87,4 @@ const KIT=(()=>{
     pullbar(put,p){ const c=(y,r,h,z,m)=>{ const o=mesh(new THREE.CylinderGeometry(r,r,h,18),m); o.rotation.x=Math.PI/2; put(o,[p.x,y,z]); }; const L=p.len||42; c(p.y,1.3,2*L,0,M.bar); for(const s of [-1,1]){ c(p.y,1.5,17,s*(L>46? L-13: 22),M.grip); put(mesh(rbox(3.6,19,3.4,1),M.frame),[p.x,p.y-7.6,s*(L+.4)]); put(mesh(rbox(9,2.6,6,1),M.leg),[p.x,p.y-16.2,s*(L+.4)]); } }
   };
   const ringGeo=()=>keep('rng',()=>new THREE.TorusGeometry(4.7,1.0,12,40));
-  return Object.assign(kit,{M,ringGeo,rbox,lathe,tube,dumbbell,barbell,ezbar,handle,kettlebell,plate,roller,rod,ball,bag}); })();
+  return Object.assign(kit,{M,ringGeo,rbox,lathe,tube,dumbbell,barbell,ezbar,handle,kettlebell,plate,roller,rod,ball,bag}); }

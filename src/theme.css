@@ -104,8 +104,8 @@
 
 :root .hero .hmus li{font-size:17px}
 :root .hero .hmus li small{font-family:var(--disp);font-stretch:var(--dstr);font-size:18px;font-weight:700;color:var(--mut)}
-:root .hero .btn.go{background:linear-gradient(180deg,var(--cta-1),var(--cta-2));color:var(--cta-ink);font-size:21px;box-shadow:0 10px 30px color-mix(in srgb,var(--cta-1) 26%,transparent)}
-:root .hero .btn.go:hover{background:linear-gradient(180deg,var(--cta-1),var(--cta-2))}
+:root .hero .btn.go{background:linear-gradient(180deg,var(--go-1),var(--go-2));color:var(--go-ink);font-size:21px;box-shadow:0 10px 30px color-mix(in srgb,var(--go-1) 26%,transparent)}
+:root .hero .btn.go:hover{background:linear-gradient(180deg,var(--go-1),var(--go-2))}
 :root .hero .hbtn{background:color-mix(in srgb,var(--ov) 7%,transparent);border:0;border-radius:16px}
 /* the plan */
 :root .plan{margin:22px 0 8px}
@@ -185,11 +185,8 @@
 
 :root :is(.ins,.crow) .chip:not([aria-pressed=true]){background:var(--card2)}
 
-/* first run: the welcome is a lit stage, not a box */
-:root .hart{height:200px;background:radial-gradient(60% 80% at 30% 55%,color-mix(in srgb,var(--hi) 30%,transparent),transparent 70%),radial-gradient(60% 80% at 75% 35%,color-mix(in srgb,var(--accent) 30%,transparent),transparent 70%)!important;border-radius:0;margin:0 -16px 10px;overflow:visible}
-:root .hart .scene,:root .hart .sky{display:none}
-:root .hart .mark{left:50%;top:50%;transform:translate(-50%,-50%);width:104px;height:104px;border-radius:32px;background:linear-gradient(180deg,var(--cta-1),var(--cta-2));box-shadow:0 18px 50px color-mix(in srgb,var(--cta-1) 35%,transparent)}
-:root .hart .mark svg{width:62px;height:62px;fill:var(--cta-ink)}
+/* first run: the mark, lit by its own colors. The light ends inside the box, so the box never shows */
+.hart{display:grid;place-items:center;height:184px;margin:0 -16px 10px;background:radial-gradient(closest-side at 40% 50%,color-mix(in srgb,var(--accent-workout) 26%,transparent),transparent),radial-gradient(closest-side at 60% 50%,color-mix(in srgb,var(--accent-diet) 20%,transparent),transparent)}
 :root body[data-view=setup] h1{font-size:clamp(44px,12vw,56px);line-height:.95}
 :root body[data-view=setup] h2{font-family:var(--disp);font-stretch:var(--dstr);font-weight:700;font-size:27px;line-height:1}
 /* the suggested workout: each part under its own colour */
@@ -223,9 +220,6 @@
 
 :root body[data-view=setup] h1{font-size:clamp(36px,10vw,44px)}
 :root body[data-view=setup] h2{font-size:22px}
-:root .hart{height:160px}
-:root .hart .mark{width:84px;height:84px;border-radius:26px}
-:root .hart .mark svg{width:50px;height:50px}
 
 /* one surface for every card (its light comes from the room behind it), one edge (the finish), and one accent inside */
 :root .card{--tt:var(--accent-ink);background:color-mix(in srgb,var(--surface) 80%,transparent);border:1px solid var(--edge);border-radius:22px;box-shadow:var(--edge-in,none),var(--shadow);margin-bottom:14px}
@@ -1363,7 +1357,7 @@
 :root .hdt{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:7px;padding:9px 8px;border:0;border-radius:12px;background:transparent;color:var(--mut);font-size:14px;font-weight:750;cursor:pointer;transition:color .2s ease;min-width:0}
 :root .hdt .ic{width:17px;height:17px;flex:none}
 :root .hdt.on{color:var(--ink)}
-:root .hdt em{font-style:normal;font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:color-mix(in srgb,var(--fuel) 16%,transparent);color:color-mix(in srgb,var(--fuel) calc(100%*var(--deep,.88)),var(--ink));white-space:nowrap}
+:root .hdt em{font-style:normal;font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:color-mix(in srgb,var(--fuel) 16%,transparent);color:color-mix(in srgb,var(--fuel) 45%,var(--ink));white-space:nowrap}
 :root .hdt-ind{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:12px;background:color-mix(in srgb,var(--ov) 10%,transparent);border:1px solid color-mix(in srgb,var(--ov) 12%,transparent);transition:transform .24s cubic-bezier(.2,.8,.25,1),background-color .24s ease,border-color .24s ease;pointer-events:none}
 :root .hdeck[data-tab=diet] .hdt-ind{transform:translateX(100%);background:color-mix(in srgb,var(--good) 14%,transparent);border-color:color-mix(in srgb,var(--good) 30%,transparent)}
 :root .hdeck-vp{overflow:hidden;border-radius:26px;touch-action:pan-y}
@@ -1389,7 +1383,7 @@
 :root .ftile>div{min-width:0;flex:1}
 :root .ftile b{display:block;font-size:14px;line-height:1.2}
 :root .ftile small{display:block;font-size:12px;color:var(--mut);margin-top:2px;line-height:1.25}
-:root .fcalp{flex:none;padding:4px 9px;border-radius:999px;background:color-mix(in srgb,var(--fuel) 16%,transparent);color:color-mix(in srgb,var(--fuel) calc(100%*var(--deep,.88)),var(--ink));font-family:var(--disp);font-size:13.5px;font-weight:800;white-space:nowrap}
+:root .fcalp{flex:none;padding:4px 9px;border-radius:999px;background:color-mix(in srgb,var(--fuel) 16%,transparent);color:color-mix(in srgb,var(--fuel) 45%,var(--ink));font-family:var(--disp);font-size:13.5px;font-weight:800;white-space:nowrap}
 :root .fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:6px 0}
 :root .fwater{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;border-radius:16px;background:color-mix(in srgb,var(--ph-cool) 10%,transparent);border:1px solid color-mix(in srgb,var(--ph-cool) 25%,transparent);margin:10px 0}
 :root .fwater b{display:block;font-size:14.5px}

@@ -1,13 +1,15 @@
 <!DOCTYPE html><html><head><style>html,body{margin:0;background:transparent}</style></head><body>
 <canvas id="c"></canvas>
 <script>
-// the Spotter mark: a dark dumbbell on the gold tile used in the app's header
-function draw(size,mask){ const c=document.getElementById('c'); c.width=c.height=size; const x=c.getContext('2d'); x.clearRect(0,0,size,size);
-  const g=x.createLinearGradient(0,0,size,size); g.addColorStop(0,'#FFE08A'); g.addColorStop(1,'#FFC94D');
-  if(mask){ x.fillStyle=g; x.fillRect(0,0,size,size); }
-  else { const r=size*.23, p=size*.04, w=size-2*p; x.fillStyle=g; x.beginPath(); x.roundRect(p,p,w,w,r); x.fill(); }
-  // the logo's 32-unit box, scaled into the tile (smaller inside the maskable safe zone)
-  const k= mask? size*.62/32: size*.78/32, o=(size-32*k)/2; x.fillStyle='#2A1B00';
-  for(const [rx,ry,rw,rh,rr] of [[3,11,4,10,1.6],[25,11,4,10,1.6],[7.5,8,4,16,1.6],[20.5,8,4,16,1.6],[11,14.6,10,2.8,1.2]]){ x.beginPath(); x.roundRect(o+rx*k,o+ry*k,rw*k,rh*k,rr*k); x.fill(); }
+// the app icon: the brand mark (src/brand.svg, in its own two colors) lit on a near-black tile.
+// kind: 'tile' has rounded corners of its own, 'full' runs to the edge and is rounded by the phone, 'mask' keeps the mark inside the
+// circle Android may cut it to, 'tab' is the small one in a browser tab, with the mark as large as it goes
+async function draw(svg,size,kind){ const c=document.getElementById('c'); c.width=c.height=size; const x=c.getContext('2d'); x.clearRect(0,0,size,size);
+  const im=new Image(), k={tile:.86,full:.88,mask:.8,tab:1.06}[kind]*size; im.src='data:image/svg+xml,'+encodeURIComponent(svg.replace('width="100" height="100"',`width="${k}" height="${k}"`)); await im.decode();
+  // the light behind it, worked out pixel by pixel: the browser's own gradients add a fine noise, and the files come out much larger
+  const D=x.createImageData(size,size), S=[[0,26,27,56],[.55,14,15,34],[1,8,9,21]];
+  for(let j=0,o=0;j<size;j++) for(let i=0;i<size;i++,o+=4){ const t=Math.min(1,Math.hypot(i+.5-size/2,j+.5-size*.48)/(size*.72)), n= t<.55? 0: 1, u=(t-S[n][0])/(S[n+1][0]-S[n][0]); for(let q=0;q<3;q++) D.data[o+q]=Math.round(S[n][q+1]+(S[n+1][q+1]-S[n][q+1])*u); D.data[o+3]=255; }
+  x.putImageData(D,0,0); x.drawImage(im,(size-k)/2,(size-k)/2,k,k);
+  if(kind==='tile'||kind==='tab'){ const p= kind==='tile'? size*.04: 0, w=size-2*p; x.globalCompositeOperation='destination-in'; x.fillStyle='#000'; x.beginPath(); x.roundRect(p,p,w,w,size*.23); x.fill(); x.globalCompositeOperation='source-over'; }
   return c.toDataURL('image/png'); }
 </script></body></html>

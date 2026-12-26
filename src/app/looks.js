@@ -4,7 +4,9 @@
    asks for a perfect week or can be lost: once earned it's kept in S.appearance.earned, even when very old workouts leave
    the log. The saved choices are S.appearance {theme, heatPalette, ambient, pattern, finish}; look() is what to actually show,
    with the default in place of anything not open yet. applyLook() puts them on the page as data-theme, data-heat, data-ambient,
-   data-pattern and data-finish for the stylesheet, and gives the 3D figure the finish's rim and trim colours (FB.FINISH, figbody.js). */
+   data-pattern and data-finish for the stylesheet, and gives the 3D figure the finish's rim and trim colours (FB.FINISH, figbody.js).
+   The two sides of the app can have a color of their own: S.appearance.workoutAccent and dietAccent hold a name from ACCENTS
+   (lists.js), or '' to match the theme. They go on the page as data-work and data-diet, and the browser tab's icon is redrawn in them. */
 const MILES=[
   ['w10','10 workouts','Log 10 workouts','workouts',10,'workout'],
   ['w25','25 workouts','Log 25 workouts','workouts',25,'workout'],
@@ -42,10 +44,14 @@ const lookOpen=v=> !LOOK_NEEDS[v]||!!S.appearance.earned[LOOK_NEEDS[v]];
 function look(){ const A=S.appearance, o={}; for(const k in LOOKS) o[k]= LOOKS[k][A[k]]&&lookOpen(A[k])? A[k]: LOOK_DEF[k]; return o; }
 // false when it isn't open yet
 function chooseLook(kind,v){ if(!LOOKS[kind]||!LOOKS[kind][v]||!lookOpen(v)) return false; S.appearance[kind]=v; applyLook(); return true; }
+const SIDES={work:'workoutAccent',diet:'dietAccent'};
+function chooseAccent(side,v){ if(!SIDES[side]||(v&&!Object.keys(ACCENTS).includes(v))) return false; S.appearance[SIDES[side]]=v||''; applyLook(); return true; }
+// the browser tab's icon: the mark on a tile of the page's own color, in the colors on the page right now
+function tabLook(css){ const el=$('#favicon'), h=TABICON.replace(/var\((--[\w-]+), ?((?:[^()]|\([^()]*\))*)\)/g,(m,k,def)=>css.getPropertyValue(k).trim()||def); if(el&&tabLook.on!==h){ tabLook.on=h; el.href='data:image/svg+xml,'+encodeURIComponent(h); } }
 let LOOK_ON='satin';
 const LOOK_AT=k=> k==='heatPalette'? 'heat': k;   // the attribute each choice goes by on the page
 // (on <html> as well as <body>, so the page behind everything takes the theme's colour too)
-function applyLook(L){ L=L||look(); for(const el of [document.documentElement,document.body]) for(const k in L) el.dataset[LOOK_AT(k)]=L[k];
-  readHeat(); if(typeof GL!=='undefined'&&GL&&GL.theme) GL.theme(); const mt=$('meta[name=theme-color]'); if(mt) mt.content=getComputedStyle(document.body).getPropertyValue('--canvas').trim()||'#080915';
-  // the figure only changes when the finish does
-  if(L.finish!==LOOK_ON&&typeof FB!=='undefined'&&FB.setLook&&typeof THREE!=='undefined'){ LOOK_ON=L.finish; FB.setLook(Object.assign({accent:null},FB.LOOKS.clay,FB.FINISH[L.finish]||{})); } }
+function applyLook(L){ L=L||look(); for(const el of [document.documentElement,document.body]) { for(const k in L) el.dataset[LOOK_AT(k)]=L[k]; for(const k in SIDES){ const v=S.appearance[SIDES[k]]; if(v) el.dataset[k]=v; else delete el.dataset[k]; } }
+  readHeat(); if(GL.up) GL.theme(); const css=getComputedStyle(document.body), mt=$('meta[name=theme-color]'); if(mt) mt.content=css.getPropertyValue('--canvas').trim()||'#080915'; tabLook(css);
+  // the figure only changes when the finish does (figgl.js puts it on when 3D starts later than this)
+  if(L.finish!==LOOK_ON){ LOOK_ON=L.finish; if(GL.up) dress3D(); } }

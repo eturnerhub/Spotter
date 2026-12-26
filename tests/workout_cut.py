@@ -14,8 +14,11 @@ with sync_playwright() as p:
     b,ctx,pg,errs=page(p,w=w,h=h,dpr=1); pg.goto(_U); pg.wait_for_timeout(500); E(pg,setup); pg.wait_for_timeout(300)
     rep={}
     def chk(lab,root='#ses'):
-        pg.wait_for_timeout(700); pg.evaluate(CLIP); pg.wait_for_timeout(60); r=pg.evaluate("s=>window.__clip(document.querySelector(s))",root)
-        r=[x for x in (r or []) if 'div#live.sr' not in str(x) and '.peek' not in str(x)]
+        # (a card may still be growing when the computer is busy: what's cut has to be cut a second later too)
+        for wait in (700,1200):
+            pg.wait_for_timeout(wait); pg.evaluate(CLIP); pg.wait_for_timeout(60); r=pg.evaluate("s=>window.__clip(document.querySelector(s))",root)
+            r=[x for x in (r or []) if 'div#live.sr' not in str(x) and '.peek' not in str(x)]
+            if not r: break
         if r: rep[lab]=r
     E(pg,"(()=>{ for(let k=0;k<7;k++){ const x=addD(todayISO(),k); if(planOf(x).L){ ui.date=x; break; } } go('today'); return 0; })()"); pg.wait_for_timeout(400)
     pg.click('[data-act=start]'); pg.wait_for_timeout(3300); chk('start (warm-up)')

@@ -19,7 +19,7 @@ function libMatch(id,q){ if(!q) return true; const ex=EX[id]; q=q.trim().toLower
   return ex.name.toLowerCase().includes(q)||Object.keys(ex.m).some(k=>MUSCLES[k].name.toLowerCase().includes(q))||LFAM.find(g=>g[0]===libFam(id))[1].toLowerCase().includes(q); }
 function exRow(id,g,lim){ const ex=EX[id], ok=avail(id,g), lm=lim.has(id), main=mainM(id), help=Object.entries(ex.m).filter(([k,w])=>k!==main&&w>=.5).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
   const tb=typeof treeBadge==='function'? treeBadge(id): '';
-  return `<button class="excard" data-guide="${id}"><span class="athumb">${figSVG(id,1)}</span><span class="exi"><b>${esc(ex.name)}</b>
+  return `<button class="excard" data-guide="${id}"><span class="athumb">${figThumb(id)}</span><span class="exi"><b>${esc(ex.name)}</b>
     ${tb?`<span class="tbadge">${esc(tb)}</span>`:''}
     ${help.length?`<span class="helps">${help.map(k=>`<i style="${mStyle(k)}">${esc(MUSCLES[k].name)}</i>`).join('')}</span>`:ex.warm&&ex.wk?`<small>${esc(ex.wk.join(', '))}</small>`:''}
     <small class="eq">${esc(gearText(id))}${gearOpt(id)?', weights optional':''}</small>${!ok?`<em>Not with ${esc(g.name)}</em>`:lm?'<em>Not in your plan for now</em>':''}</span></button>`; }
@@ -85,7 +85,7 @@ function openAddTo(exId){
 // pick an exercise to add to a workout (from the Plan tab)
 function pickList(){ const g=S.gear.sets[S.gear.def], L=S.loadouts[ui.pickLo], inL=new Set(L? L.items.map(x=>x.ex): []);
   return Object.keys(EX).filter(id=>libMatch(id,ui.libQ)&&!inL.has(id)).sort((a,b)=>(avail(b,g)?1:0)-(avail(a,g)?1:0)).map(id=>{ const ex=EX[id], ok=avail(id,g);
-    return `<li><span class="athumb">${figSVG(id,1)}</span><div><b>${esc(ex.name)}</b><small>${esc(worksTxt(ex))}${ok?'':` · not with ${esc(g.name)}`}</small></div><div class="ab"><button class="btn sm ghost" data-guide="${id}">How</button><button class="btn sm mint" data-act="padd" data-ex="${id}"${ok?'':' disabled'}>Add</button></div></li>`; }).join('')||'<li class="empty">No exercises match.</li>'; }
+    return `<li><span class="athumb">${figThumb(id)}</span><div><b>${esc(ex.name)}</b><small>${esc(worksTxt(ex))}${ok?'':` · not with ${esc(g.name)}`}</small></div><div class="ab"><button class="btn sm ghost" data-guide="${id}">How</button><button class="btn sm mint" data-act="padd" data-ex="${id}"${ok?'':' disabled'}>Add</button></div></li>`; }).join('')||'<li class="empty">No exercises match.</li>'; }
 function openPicker(lo){ ui.pickLo=lo; ui.libQ='';
   openSheet(`<div class="shh"><h2>Add to ${esc(S.loadouts[lo].name)}</h2><button class="btn ghost sm" data-act="close">Close</button></div>
     <input class="search" id="pq" type="search" placeholder="Search by name or muscle" aria-label="Search exercises"><ul class="alist" id="plist">${pickList()}</ul>`); }
@@ -305,7 +305,7 @@ function startSetup(){ const p=S.prof, g=S.gear.sets[S.gear.def];
 function viewSetup(){ const U=ui.setup, step=SETUP[U.i]||'start', d=U.d, n=SETUP.length;
   const ch=(f,map)=>`<div class="chips big" role="group">${Object.entries(map).map(([k,v])=>`<button class="chip" data-act="su" data-f="${f}" data-v="${k}" aria-pressed="${d[f]===k}">${esc(v)}</button>`).join('')}</div>`;
   let body='';
-  if(step==='welcome') body=loadFailCard()+`<div class="hello"><div class="hart">${scene()}<span class="mark" aria-hidden="true">${LOGO}</span></div><h1>Welcome to Spotter</h1>
+  if(step==='welcome') body=loadFailCard()+`<div class="hello"><div class="hart">${brandMark(148)}</div><h1>Welcome to Spotter</h1>
     <p>Tell Spotter your focus, where you train, and how much time you've got. It builds each session fresh and coaches you through every rep.</p>
     ${U.legacy?'<p class="note">Your plan and every workout you\'ve logged are safe. A few quick questions help Spotter fit them to where you train.</p>':'<p class="note">About a minute, completely offline on this device. Change any answer later.</p><div class="lrow"><button class="btn ghost sm" data-act="suquick">Quick start with defaults</button><button class="btn ghost sm" data-act="bkopen">Restore a backup</button></div>'}</div>`;
   else if(step==='train'){
